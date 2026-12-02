@@ -1,0 +1,10 @@
+{
+  "description": "Access application destinations are opaque unions encoded through the key dictionary, which had no entry for the `path_pattern` of a destination override, so `pathPattern` reached the wire unchanged and Cloudflare rejected the request with `path_pattern is required for destination overrides` (observed 2026-12-02 on POST /accounts/{account_id}/access/apps).",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/metadata/keyDictionary/pathPattern",
+      "value": "path_pattern"
+    }
+  ]
+}
