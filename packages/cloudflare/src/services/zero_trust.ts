@@ -570,6 +570,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   wmId: "wm_id",
   wordList: "word_list",
   workerId: "worker_id",
+  pathPattern: "path_pattern",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
