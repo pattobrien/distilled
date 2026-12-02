@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   argoSmartRouting: "argo_smart_routing",
   createdOn: "created_on",
@@ -28,7 +28,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   originDirect: "origin_direct",
   originDns: "origin_dns",
   originPort: "origin_port",
-  originWorkerId: "origin_worker_id",
   perPage: "per_page",
   proxyProtocol: "proxy_protocol",
   resultInfo: "result_info",
@@ -36,6 +35,11 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   totalCount: "total_count",
   trafficType: "traffic_type",
   virtualNetworkId: "virtual_network_id",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  originWorkerId: "origin_worker_id",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -1195,10 +1199,11 @@ function __c1(j: number): any {
           ],
           ["id", "createdOn", "dns", "modifiedOn", "protocol", "originDirect"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.suspend(() =>
-        __S(11, __c1, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(11, __c1, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "UpdateAppResponse" });
   }
 }
@@ -1260,10 +1265,11 @@ function __c2(j: number): any {
           ],
           ["id", "createdOn", "dns", "modifiedOn", "protocol", "originDirect"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.suspend(() =>
-        __S(19, __c2, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(19, __c2, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "CreateAppResponse" });
   }
 }
@@ -1504,10 +1510,11 @@ function __c10(j: number): any {
           ],
           ["id", "createdOn", "dns", "modifiedOn", "protocol", "originDirect"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(81, __c10, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(81, __c10, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "GetAppResponse" });
   }
 }
@@ -1526,7 +1533,10 @@ function __c11(j: number): any {
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListAppsRequest" });
     case 1:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 2:
       return S.suspend(() =>
         S.Struct({

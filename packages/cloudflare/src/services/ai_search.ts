@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   aiGatewayId: "ai_gateway_id",
   aiSearchModel: "ai_search_model",
@@ -46,11 +46,8 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   endedAt: "ended_at",
   engineVersion: "engine_version",
   excludeItems: "exclude_items",
-  expectedType: "expected_type",
   fieldName: "field_name",
-  fileData: "file_data",
   fileEmbedErrors: "file_embed_errors",
-  fileId: "file_id",
   fileSize: "file_size",
   fusionMethod: "fusion_method",
   hybridSearchEnabled: "hybrid_search_enabled",
@@ -122,6 +119,17 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   waitForCompletion: "wait_for_completion",
   webCrawler: "web_crawler",
   workerDomain: "worker_domain",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  fileData: "file_data",
+  fileId: "file_id",
+};
+
+const KEY_DICTIONARY_2: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  expectedType: "expected_type",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -6458,7 +6466,10 @@ export const uploadNamespaceInstanceItem: API.OperationMethod<
 function __c0(j: number): any {
   switch (j) {
     case 0:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -6502,7 +6513,10 @@ function __c0(j: number): any {
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ChatCompletionsInstanceRequest" });
     case 7:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 8:
       return S.suspend(() =>
         S.Struct({
@@ -6654,7 +6668,10 @@ function __c6(j: number): any {
         }),
       ).annotate({ identifier: "NamespacesChatCompletionsRequestAiSearchOptions" });
     case 3:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -6684,7 +6701,10 @@ function __c6(j: number): any {
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ChatCompletionsNamespaceRequest" });
     case 7:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 8:
       return S.suspend(() =>
         S.Struct({
@@ -6743,7 +6763,10 @@ function __c8(j: number): any {
 function __c9(j: number): any {
   switch (j) {
     case 0:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -6788,7 +6811,10 @@ function __c9(j: number): any {
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ChatCompletionsNamespaceInstanceRequest" });
     case 7:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 8:
       return S.suspend(() =>
         S.Struct({
@@ -8329,7 +8355,10 @@ function __c57(j: number): any {
         }),
       ).annotate({ identifier: "InstancesSearchRequestAiSearchOptions" });
     case 3:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -8389,7 +8418,10 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "NamespacesSearchRequestAiSearchOptions" });
     case 3:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -8454,7 +8486,10 @@ function __c60(j: number): any {
         }),
       ).annotate({ identifier: "NamespacesInstancesSearchRequestAiSearchOptions" });
     case 3:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -8817,6 +8852,7 @@ function __c69(j: number): any {
             values: ["custom_metadata_value_not_indexed", "custom_metadata_field_not_filterable"],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 5:
       return S.Array(__S(1108, __c69, 4));
