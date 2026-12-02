@@ -15,7 +15,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   checkPresence: "check_presence",
   createdOn: "created_on",

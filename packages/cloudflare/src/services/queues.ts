@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   backlogBytes: "backlog_bytes",
   backlogCount: "backlog_count",
@@ -48,16 +48,17 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   producersTotalCount: "producers_total_count",
   queueId: "queue_id",
   queueName: "queue_name",
+  repoName: "repo_name",
   resultInfo: "result_info",
   retryDelay: "retry_delay",
   scriptName: ["script_name", "script"],
+  scriptTag: "script_tag",
   startedAt: "started_at",
   timestampMs: "timestamp_ms",
   totalCount: "total_count",
   visibilityTimeoutMs: "visibility_timeout_ms",
   workerName: "worker_name",
   workflowName: "workflow_name",
-  repoName: "repo_name",
   zoneId: "zone_id",
 };
 

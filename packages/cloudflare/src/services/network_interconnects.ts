@@ -15,8 +15,9 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
+  ccrDeviceName: "ccr_device_name",
   conduitName: "conduit_name",
   custIp: "cust_ip",
   customerAsn: "customer_asn",
@@ -26,6 +27,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   p2pIp: "p2p_ip",
   pairingKey: "pairing_key",
   slotId: "slot_id",
+  virtualPortReservationId: "virtual_port_reservation_id",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */

@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   autoRefreshSeconds: "auto_refresh_seconds",
   checkedTime: "checked_time",
@@ -25,6 +25,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   createdOn: "created_on",
   createdTime: "created_time",
   dataLag: "data_lag",
+  deadGlue: "dead_glue",
   digestAlgorithm: "digest_algorithm",
   digestType: "digest_type",
   dnssecMultiSigner: "dnssec_multi_signer",
@@ -39,8 +40,12 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   internalRecordQuota: "internal_record_quota",
   internalRecordUsage: "internal_record_usage",
   ipRange: "ip_range",
+  ipSet: "ip_set",
+  ipv4Groups: "ipv4_groups",
   ipv4Only: "ipv4_only",
+  ipv6Groups: "ipv6_groups",
   ipv6Only: "ipv6_only",
+  isGlue: "is_glue",
   ixfrEnable: "ixfr_enable",
   keyTag: "key_tag",
   keyType: "key_type",
@@ -58,6 +63,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   modifiedOn: "modified_on",
   modifiedTime: "modified_time",
   multiProvider: "multi_provider",
+  nameserverSetId: "nameserver_set_id",
   nsSet: "ns_set",
   nsTtl: "ns_ttl",
   perPage: "per_page",
@@ -71,6 +77,8 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   referenceZoneId: "reference_zone_id",
   resultInfo: "result_info",
   secondaryOverrides: "secondary_overrides",
+  shadowedBy: "shadowed_by",
+  shadowedRecordsCount: "shadowed_records_count",
   soaSerial: "soa_serial",
   tagsModifiedOn: "tags_modified_on",
   timeDelta: "time_delta",

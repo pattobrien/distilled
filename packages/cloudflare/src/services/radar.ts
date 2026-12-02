@@ -15,7 +15,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   android: "ANDROID",
   asMembersCount: "as_members_count",
@@ -33,6 +33,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   asnInfo: "asn_info",
   asname: "ASName",
   brandImpersonation: "BrandImpersonation",
+  cERTIFICATE: "CERTIFICATE",
   certificate: "CERTIFICATE",
   clean: "CLEAN",
   completionTokens: "completion_tokens",
@@ -42,6 +43,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   countryData: "country_data",
   createdAt: "created_at",
   credentialHarvester: "CredentialHarvester",
+  dSA: "DSA",
   dataTime: "data_time",
   detectedTs: "detected_ts",
   distinctOrigins: "distinct_origins",
@@ -51,6 +53,8 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   distinctPrefixesIpv4: "distinct_prefixes_ipv4",
   distinctPrefixesIpv6: "distinct_prefixes_ipv6",
   dsa: "DSA",
+  eCDSA: "ECDSA",
+  eXPIRED: "EXPIRED",
   ecdsa: "ECDSA",
   encrypted: "ENCRYPTED",
   entriesCount: "entries_count",
@@ -109,6 +113,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   minHijackTs: "min_hijack_ts",
   minTs: "min_ts",
   modifiedAt: "modified_at",
+  nEGATIVE: "NEGATIVE",
   negative: "NEGATIVE",
   negativePrompt: "negative_prompt",
   noMatch: "no_match",
@@ -126,6 +131,8 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   other: "OTHER",
   over_100GBPS: "OVER_100_GBPS",
   over_3HOURS: "OVER_3_HOURS",
+  pOSITIVE: "POSITIVE",
+  pRECERTIFICATE: "PRECERTIFICATE",
   pass: "PASS",
   peerAsns: "peer_asns",
   peerCount: "peer_count",
@@ -146,6 +153,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   presencePenalty: "presence_penalty",
   promptTokens: "prompt_tokens",
   queryTime: "query_time",
+  rSA: "RSA",
   repetitionPenalty: "repetition_penalty",
   responseFormat: "response_format",
   resultInfo: "result_info",
@@ -184,6 +192,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   udp: "UDP",
   under_10MINS: "UNDER_10_MINS",
   under_500MBPS: "UNDER_500_MBPS",
+  vALID: "VALID",
   valid: "VALID",
   victimAsns: "victim_asns",
   victimCountries: "victim_countries",

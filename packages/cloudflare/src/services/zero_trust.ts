@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   acId: "ac_id",
   accessClientId: "access_client_id",
@@ -212,6 +212,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   enabledEntries: "enabled_entries",
   enabledUploadPhase: "enabled_upload_phase",
   encodingVersion: "encoding_version",
+  entryCount: "entry_count",
   entryId: "entry_id",
   entryName: "entry_name",
   errorDescription: "error_description",
@@ -237,6 +238,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   fnrId: "fnr_id",
   footerLinks: "footer_links",
   footerText: "footer_text",
+  forceAuthn: "force_authn",
   forensicCopy: "forensic_copy",
   friendlyName: "friendly_name",
   gatewayDeviceId: "gateway_device_id",
@@ -277,6 +279,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   includeContext: "include_context",
   insecureDisableDnssecValidation: "insecure_disable_dnssec_validation",
   inspectionMode: "inspection_mode",
+  integrationId: "integration_id",
   integrationType: "integration_type",
   integrationUid: "integration_uid",
   intelId: "intel_id",
@@ -329,6 +332,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   loggedAt: "logged_at",
   loginDesign: "login_design",
   loginMethod: "login_method",
+  loginPageAutoPrompt: "login_page_auto_prompt",
   logoPath: "logo_path",
   logoUrl: "logo_url",
   macAddress: "mac_address",
@@ -344,6 +348,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   maxFileSizeMb: "max-file-size-mb",
   maxMatchBytes: "max_match_bytes",
   maxRiskLevel: "max_risk_level",
+  maxSsoUrlLength: "max_sso_url_length",
   mcpCode: "mcp_code",
   mcpServerId: "mcp_server_id",
   mfaConfig: "mfa_config",
@@ -384,6 +389,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   overrideIps: "override_ips",
   packetSizeBytes: "packet-size-bytes",
   pathCookieAttribute: "path_cookie_attribute",
+  pathPattern: "path_pattern",
   payloadLog: "payload_log",
   payloadLogging: "payload_logging",
   perPage: "per_page",
@@ -396,6 +402,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   pkceEnabled: "pkce_enabled",
   policyId: "policy_id",
   policyIds: "policy_ids",
+  policyResolutionAccountId: "policy_resolution_account_id",
   portProtocols: "port_protocols",
   portRange: "port_range",
   portalAlias: "portal_alias",
@@ -420,6 +427,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   redirectUris: "redirect_uris",
   redirectUrl: "redirect_url",
   referenceId: "reference_id",
+  referencedBy: "referenced_by",
   refreshTokenOptions: "refresh_token_options",
   registerInterfaceIpWithDns: "register_interface_ip_with_dns",
   registrationId: "registration_id",
@@ -455,6 +463,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   sccmVpnBoundarySupport: "sccm_vpn_boundary_support",
   scimBaseUrl: "scim_base_url",
   scimConfig: "scim_config",
+  scriptTag: "script_tag",
   seatDeprovision: "seat_deprovision",
   seatUid: "seat_uid",
   secureWebGateway: "secure_web_gateway",
@@ -537,6 +546,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   uploadedOn: "uploaded_on",
   urlBrowserIsolationEnabled: "url_browser_isolation_enabled",
   useClientlessIsolationAppLauncherUrl: "use_clientless_isolation_app_launcher_url",
+  useLoginHint: "use_login_hint",
   useZtVirtualIp: "use_zt_virtual_ip",
   usedCustomRegexEntries: "used_custom_regex_entries",
   usedDatasetCells: "used_dataset_cells",
@@ -545,6 +555,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   userEmail: "user_email",
   userId: "user_id",
   userIdentity: "user_identity",
+  userPopulations: "user_populations",
   userRiskScore: "user_risk_score",
   userSeatExpirationInactiveTime: "user_seat_expiration_inactive_time",
   userUid: "user_uid",
@@ -552,6 +563,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   usersApproved: "users_approved",
   usersBlocked: "users_blocked",
   usersErrored: "users_errored",
+  validatorIds: "validator_ids",
   validityPeriodDays: "validity_period_days",
   versionConfig: "version_config",
   viewId: "view_id",
@@ -570,7 +582,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   wmId: "wm_id",
   wordList: "word_list",
   workerId: "worker_id",
-  pathPattern: "path_pattern",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */

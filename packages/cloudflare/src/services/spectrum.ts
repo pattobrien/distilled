@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   argoSmartRouting: "argo_smart_routing",
   createdOn: "created_on",
@@ -28,6 +28,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   originDirect: "origin_direct",
   originDns: "origin_dns",
   originPort: "origin_port",
+  originWorkerId: "origin_worker_id",
   perPage: "per_page",
   proxyProtocol: "proxy_protocol",
   resultInfo: "result_info",

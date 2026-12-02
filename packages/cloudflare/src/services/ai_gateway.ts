@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   accountId: "account_id",
   accountTag: "account_tag",
@@ -103,6 +103,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   s9: "S9",
   secretId: "secret_id",
   secretPreview: "secret_preview",
+  setupIntentId: "setup_intent_id",
   spendLimits: "spend_limits",
   startTime: "start_time",
   statusCode: "status_code",

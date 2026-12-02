@@ -15,7 +15,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   aiBotsMigrationOptOut: "ai_bots_migration_opt_out",
   aiBotsProtection: "ai_bots_protection",
@@ -31,6 +31,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   enableJs: "enable_js",
   fightMode: "fight_mode",
   isRobotsTxtManaged: "is_robots_txt_managed",
+  jsdApiResultsEnabled: "jsd_api_results_enabled",
   optimizeWordpress: "optimize_wordpress",
   sbfmDefinitelyAutomated: "sbfm_definitely_automated",
   sbfmLikelyAutomated: "sbfm_likely_automated",

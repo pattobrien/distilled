@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   affectedAsns: "affected_asns",
   affectedComponents: "affected_components",
@@ -26,12 +26,17 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   alertBody: "alert_body",
   alertInterval: "alert_interval",
   alertTriggerPreferences: "alert_trigger_preferences",
+  alertTriggerPreferencesLongWindow: "alert_trigger_preferences_long_window",
+  alertTriggerPreferencesMinimumThreshold: "alert_trigger_preferences_minimum_threshold",
+  alertTriggerPreferencesOperator: "alert_trigger_preferences_operator",
+  alertTriggerPreferencesShortWindow: "alert_trigger_preferences_short_window",
   alertTriggerPreferencesValue: "alert_trigger_preferences_value",
   alertType: "alert_type",
   createdAt: "created_at",
   endTime: "end_time",
   eventSource: "event_source",
   eventType: "event_type",
+  executionInterval: "execution_interval",
   groupBy: "group_by",
   healthCheckId: "health_check_id",
   incidentImpact: "incident_impact",
@@ -62,11 +67,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   tunnelId: "tunnel_id",
   tunnelName: "tunnel_name",
   updatedAt: "updated_at",
-  alertTriggerPreferencesOperator: "alert_trigger_preferences_operator",
-  alertTriggerPreferencesShortWindow: "alert_trigger_preferences_short_window",
-  alertTriggerPreferencesLongWindow: "alert_trigger_preferences_long_window",
-  alertTriggerPreferencesMinimumThreshold: "alert_trigger_preferences_minimum_threshold",
-  executionInterval: "execution_interval",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
