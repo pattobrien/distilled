@@ -1,5 +1,9 @@
 # @distilled.cloud/executor
 
+Effect-native SDK for the [Executor](https://executor.sh) management API,
+generated from the OpenAPI document every self-hosted Executor instance serves
+at `/openapi.json`.
+
 ## Installation
 
 ```bash

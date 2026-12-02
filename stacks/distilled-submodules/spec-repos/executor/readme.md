@@ -1,5 +1,9 @@
 # spec-mirror-executor
 
+A git mirror of [Executor](https://executor.sh)'s OpenAPI description. Executor publishes no standalone spec artefact: each instance serves `/openapi.json`. The mirror starts the self-hosted image at a pinned release tag, fetches that document, and commits it as a JSON file so the repo serves as a versioned snapshot.
+
+The mirror is updated every 24 hours and is designed to be used as a stable git submodule.
+
 ## Usage as a submodule
 
 ```sh
