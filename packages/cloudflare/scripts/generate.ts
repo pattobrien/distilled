@@ -68,22 +68,59 @@ const unionMemberWireNames = (shapes: Record<string, any>): Map<string, Set<stri
   return wireNames;
 };
 
+const memberTsNames = (shapes: Record<string, any>): Set<string> =>
+  new Set(
+    Object.values<any>(shapes)
+      .filter((shape) => shape.type === "structure")
+      .flatMap((shape) => memberBases(shape, memberName).map((member) => member.tsName)),
+  );
+
+const wireSpellings = (entry: string | ReadonlyArray<string>): ReadonlyArray<string> =>
+  typeof entry === "string" ? [entry] : entry;
+
 const keyDictionaryOf = (model: any): KeyDictionary | undefined => {
+  const shapes: Record<string, any> = model.shapes ?? {};
   const curated: KeyDictionary = model.metadata?.keyDictionary ?? {};
   const derived: KeyDictionary = {};
+  const wireOwners = new Map<string, string>();
   const ambiguous: string[] = [];
-  for (const [tsName, spellings] of unionMemberWireNames(model.shapes ?? {})) {
-    if (tsName in curated) continue;
+  for (const [tsName, spellings] of unionMemberWireNames(shapes)) {
     const [wireName] = spellings;
-    if (spellings.size > 1) ambiguous.push(`${tsName} (${[...spellings].join(", ")})`);
-    else if (wireName !== undefined && wireName !== tsName) derived[tsName] = wireName;
+    if (wireName === undefined) continue;
+    if (spellings.size > 1) {
+      if (!(tsName in curated)) ambiguous.push(`${tsName} (${[...spellings].join(", ")})`);
+      continue;
+    }
+    const owner = wireOwners.get(wireName);
+    if (owner !== undefined && owner !== tsName) {
+      ambiguous.push(`${wireName} (${owner}, ${tsName})`);
+      continue;
+    }
+    wireOwners.set(wireName, tsName);
+    if (!(tsName in curated) && wireName !== tsName) derived[tsName] = wireName;
   }
   if (ambiguous.length > 0) {
     throw new Error(
-      `union members share a TS name across wire names; settle each in the model's /metadata/keyDictionary: ${ambiguous.join("; ")}`,
+      `union members share a TS name across wire names, or a wire name across TS names; settle each in the model's /metadata/keyDictionary: ${ambiguous.join("; ")}`,
     );
   }
-  const entries = Object.entries({ ...curated, ...derived }).sort(([a], [b]) =>
+  const members = memberTsNames(shapes);
+  const contested: string[] = [];
+  const kept = Object.entries(curated).filter(([tsName, entry]) => {
+    const owners = wireSpellings(entry).flatMap((wireName) => {
+      const owner = wireOwners.get(wireName);
+      return owner !== undefined && owner !== tsName ? [`${wireName} -> ${owner}`] : [];
+    });
+    if (owners.length === 0) return true;
+    if (members.has(tsName)) contested.push(`${tsName} (${owners.join(", ")})`);
+    return false;
+  });
+  if (contested.length > 0) {
+    throw new Error(
+      `curated key dictionary entries claim wire names that spec union members own, and their TS names are members elsewhere in the model; settle each in the model's /metadata/keyDictionary: ${contested.join("; ")}`,
+    );
+  }
+  const entries = [...kept, ...Object.entries(derived)].sort(([a], [b]) =>
     a < b ? -1 : a > b ? 1 : 0,
   );
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
