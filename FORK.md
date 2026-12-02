@@ -17,6 +17,8 @@ not merged yet.
   [alchemy-run/distilled#956](https://github.com/alchemy-run/distilled/pull/956).
 - The Namespace SDK in `packages/namespacelabs`, with core's `emptyJsonBody` protocol option it
   needs for Connect-JSON. Not yet proposed upstream.
+- The Executor SDK in `packages/executor`, with the generator's `errorDiscriminator` option it
+  needs for errors that share a status and differ by a `_tag` field. Not yet proposed upstream.
 - The fork release workflow `.github/workflows/release-fork.yml` and its scripts
   `scripts/release/fork-publish.ts` and `scripts/release/fork-next-version.ts`.
 

@@ -127,6 +127,7 @@ export const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
       "huggingface",
       "typesafe-ai",
       "opencode",
+      "executor",
     ],
   ],
   [
@@ -155,6 +156,7 @@ export const SEARCH_HINTS: Record<string, string> = {
   cloudflare: "workers r2 kv d1",
   github: "git repos actions",
   forgejo: "git gitea",
+  executor: "mcp agents apps tools self-hosted",
   linear: "issues project management",
   auth0: "auth oidc",
   clerk: "auth users",
