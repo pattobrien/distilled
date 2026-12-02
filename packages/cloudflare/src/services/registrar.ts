@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   acceptFoa: "accept_foa",
   approveTransfer: "approve_transfer",
@@ -36,6 +36,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   registryStatuses: "registry_statuses",
   renewalCost: "renewal_cost",
   supportedTld: "supported_tld",
+  transferCost: "transfer_cost",
   transferIn: "transfer_in",
   unlockDomain: "unlock_domain",
   updatedAt: "updated_at",

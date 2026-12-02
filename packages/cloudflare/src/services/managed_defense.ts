@@ -15,6 +15,12 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
+  expiresIn: "expires_in",
+  importError: "import_error",
+};
+
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
 const TELEMETRY = {
   system: "cloudflare-api",
@@ -1042,7 +1048,7 @@ export const createVulnerabilityDiscoveryScan: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(34, __c1, 2) as any as S.Schema<CreateVulnerabilityDiscoveryScanRequest>,
-  output: __S(130, __c4, 2) as any as S.Schema<CreateVulnerabilityDiscoveryScanResponse>,
+  output: __S(160, __c5, 0) as any as S.Schema<CreateVulnerabilityDiscoveryScanResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1058,8 +1064,8 @@ export const getVulnerabilityDiscoveryReport: API.OperationMethod<
   GetVulnerabilityDiscoveryReportError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c5, 0) as any as S.Schema<GetVulnerabilityDiscoveryReportRequest>,
-  output: __S(161, __c5, 1) as any as S.Schema<GetVulnerabilityDiscoveryReportResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<GetVulnerabilityDiscoveryReportRequest>,
+  output: __S(193, __c6, 1) as any as S.Schema<GetVulnerabilityDiscoveryReportResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1075,8 +1081,8 @@ export const getVulnerabilityDiscoveryRepository: API.OperationMethod<
   GetVulnerabilityDiscoveryRepositoryError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<GetVulnerabilityDiscoveryRepositoryRequest>,
-  output: __S(257, __c8, 1) as any as S.Schema<GetVulnerabilityDiscoveryRepositoryResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<GetVulnerabilityDiscoveryRepositoryRequest>,
+  output: __S(289, __c9, 1) as any as S.Schema<GetVulnerabilityDiscoveryRepositoryResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1092,8 +1098,8 @@ export const getVulnerabilityDiscoveryScan: API.OperationMethod<
   GetVulnerabilityDiscoveryScanError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c11, 0) as any as S.Schema<GetVulnerabilityDiscoveryScanRequest>,
-  output: __S(130, __c4, 2) as any as S.Schema<GetVulnerabilityDiscoveryScanResponse>,
+  input: __S(384, __c12, 0) as any as S.Schema<GetVulnerabilityDiscoveryScanRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<GetVulnerabilityDiscoveryScanResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1109,8 +1115,8 @@ export const listVulnerabilityDiscoveryRepositories: API.OperationMethod<
   ListVulnerabilityDiscoveryRepositoriesError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c12, 0) as any as S.Schema<ListVulnerabilityDiscoveryRepositoriesRequest>,
-  output: __S(386, __c12, 2) as any as S.Schema<ListVulnerabilityDiscoveryRepositoriesResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<ListVulnerabilityDiscoveryRepositoriesRequest>,
+  output: __S(418, __c13, 2) as any as S.Schema<ListVulnerabilityDiscoveryRepositoriesResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1126,8 +1132,8 @@ export const listVulnerabilityDiscoveryScans: API.OperationMethod<
   ListVulnerabilityDiscoveryScansError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(417, __c13, 1) as any as S.Schema<ListVulnerabilityDiscoveryScansRequest>,
-  output: __S(418, __c13, 2) as any as S.Schema<ListVulnerabilityDiscoveryScansResponse>,
+  input: __S(449, __c14, 1) as any as S.Schema<ListVulnerabilityDiscoveryScansRequest>,
+  output: __S(450, __c14, 2) as any as S.Schema<ListVulnerabilityDiscoveryScansResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1143,8 +1149,8 @@ export const vulnerabilityDiscoveryScansGetReport: API.OperationMethod<
   VulnerabilityDiscoveryScansGetReportError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c14, 0) as any as S.Schema<VulnerabilityDiscoveryScansGetReportRequest>,
-  output: __S(453, __c14, 5) as any as S.Schema<VulnerabilityDiscoveryScansGetReportResponse>,
+  input: __S(480, __c15, 0) as any as S.Schema<VulnerabilityDiscoveryScansGetReportRequest>,
+  output: __S(485, __c15, 5) as any as S.Schema<VulnerabilityDiscoveryScansGetReportResponse>,
   errors: [CloudflareRateLimited, CloudflareError],
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
@@ -1162,20 +1168,22 @@ function __c0(j: number): any {
           idempotencyKey: S.optional(S.String.pipe(T.Header("Idempotency-Key"))),
           name: S.String,
           workerScriptName: S.optional(S.String.pipe(T.Body("worker_script_name"))),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos",
-            code: 200,
-          }),
-        ),
+        })
+          .pipe(
+            T.Http({
+              method: "POST",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateVulnerabilityDiscoveryRepositoryRequest" });
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([["repository", "upload"], ["repository"]]));
     case 2:
-      return S.suspend(() => __S(1, __c0, 1).pipe(T.EnvelopePayloadRoot())).annotate({
-        identifier: "CreateVulnerabilityDiscoveryRepositoryResponse",
-      });
+      return S.suspend(() =>
+        __S(1, __c0, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "CreateVulnerabilityDiscoveryRepositoryResponse" });
   }
 }
 function __c1(j: number): any {
@@ -1197,13 +1205,15 @@ function __c1(j: number): any {
           idempotencyKey: S.optional(S.String.pipe(T.Header("Idempotency-Key"))),
           repos: __S(33, __c1, 1),
           telemetryWindow: S.optional(__S(64, __c2, 0).pipe(T.Body("telemetry_window"))),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans",
-            code: 200,
-          }),
-        ),
+        })
+          .pipe(
+            T.Http({
+              method: "POST",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateVulnerabilityDiscoveryScanRequest" });
   }
 }
@@ -1238,7 +1248,11 @@ function __c4(j: number): any {
       ).annotate({ identifier: "CreateVulnerabilityDiscoveryScanResponseRepositoriesItem" });
     case 1:
       return S.Array(__S(128, __c4, 0));
-    case 2:
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -1250,11 +1264,11 @@ function __c4(j: number): any {
           status: S.String,
           submittedAt: S.String.pipe(T.Body("submitted_at")),
           telemetryWindow: S.optional(S.NullOr(__S(64, __c2, 0)).pipe(T.Body("telemetry_window"))),
-        }),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateVulnerabilityDiscoveryScanResponse" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1262,26 +1276,28 @@ function __c5(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           repoId: S.String.pipe(T.Label("repo_id")),
           scanId: S.String.pipe(T.Label("scan_id")),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos/{repo_id}/scans/{scan_id}/report",
-            code: 200,
-          }),
-        ),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos/{repo_id}/scans/{scan_id}/report",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          publication: __S(192, __c6, 0),
-          report: __S(228, __c7, 4),
+          publication: __S(224, __c7, 0),
+          report: __S(260, __c8, 4),
           repositoryId: S.String.pipe(T.Body("repository_id")),
           scanId: S.String.pipe(T.Body("scan_id")),
-        }),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportResponse" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1312,7 +1328,7 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportFindingsItemReachabilityItem",
       });
     case 3:
-      return S.Array(__S(194, __c6, 2));
+      return S.Array(__S(226, __c7, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -1343,7 +1359,7 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportFindingsItemTraceItem",
       });
     case 7:
-      return S.Array(__S(198, __c6, 6));
+      return S.Array(__S(230, __c7, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
@@ -1361,8 +1377,8 @@ function __c6(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          broad: __S(200, __c6, 8),
-          targeted: __S(200, __c6, 8),
+          broad: __S(232, __c7, 8),
+          targeted: __S(232, __c7, 8),
         }),
       ).annotate({
         identifier: "GetVulnerabilityDiscoveryReportResponseReportFindingsItemWafRules",
@@ -1377,7 +1393,7 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportFindingsItemExternalLinksItem",
       });
     case 11:
-      return S.Array(__S(202, __c6, 10));
+      return S.Array(__S(234, __c7, 10));
     case 12:
       return S.suspend(() =>
         S.Struct({
@@ -1385,19 +1401,19 @@ function __c6(j: number): any {
           conditions: __S(96, __c3, 0),
           cwe: S.String,
           impact: S.String,
-          location: __S(193, __c6, 1),
-          reachability: __S(195, __c6, 3),
-          remediation: __S(196, __c6, 4),
+          location: __S(225, __c7, 1),
+          reachability: __S(227, __c7, 3),
+          remediation: __S(228, __c7, 4),
           rootCause: S.String.pipe(T.Body("root_cause")),
           severity: S.String,
           severityBasis: S.String.pipe(T.Body("severity_basis")),
           summary: S.String,
-          telemetry: __S(197, __c6, 5),
+          telemetry: __S(229, __c7, 5),
           title: S.String,
-          trace: __S(199, __c6, 7),
-          wafRules: __S(201, __c6, 9).pipe(T.Body("waf_rules")),
+          trace: __S(231, __c7, 7),
+          wafRules: __S(233, __c7, 9).pipe(T.Body("waf_rules")),
           attackerPosition: S.optional(S.NullOr(S.String).pipe(T.Body("attacker_position"))),
-          externalLinks: S.optional(S.NullOr(__S(203, __c6, 11)).pipe(T.Body("external_links"))),
+          externalLinks: S.optional(S.NullOr(__S(235, __c7, 11)).pipe(T.Body("external_links"))),
           impactIds: S.optional(S.NullOr(__S(96, __c3, 0)).pipe(T.Body("impact_ids"))),
           openQuestion: S.optional(S.NullOr(S.String).pipe(T.Body("open_question"))),
           proofMethod: S.optional(S.NullOr(S.String).pipe(T.Body("proof_method"))),
@@ -1406,7 +1422,7 @@ function __c6(j: number): any {
         }),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportResponseReportFindingsItem" });
     case 13:
-      return S.Array(__S(204, __c6, 12));
+      return S.Array(__S(236, __c7, 12));
     case 14:
       return S.suspend(() =>
         S.Struct({
@@ -1420,7 +1436,7 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextHttpErrorPathsItem",
       });
     case 15:
-      return S.Array(__S(206, __c6, 14));
+      return S.Array(__S(238, __c7, 14));
     case 16:
       return S.suspend(() =>
         S.Struct({
@@ -1434,12 +1450,12 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextHttpHotPathsItem",
       });
     case 17:
-      return S.Array(__S(208, __c6, 16));
+      return S.Array(__S(240, __c7, 16));
     case 18:
       return S.suspend(() =>
         S.Struct({
-          errorPaths: __S(207, __c6, 15).pipe(T.Body("error_paths")),
-          hotPaths: __S(209, __c6, 17).pipe(T.Body("hot_paths")),
+          errorPaths: __S(239, __c7, 15).pipe(T.Body("error_paths")),
+          hotPaths: __S(241, __c7, 17).pipe(T.Body("hot_paths")),
           requestVolume: S.Number.pipe(T.Body("request_volume")),
         }),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextHttp" });
@@ -1466,13 +1482,13 @@ function __c6(j: number): any {
           "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafRulesItemPathsItem",
       });
     case 21:
-      return S.Array(__S(212, __c6, 20));
+      return S.Array(__S(244, __c7, 20));
     case 22:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           hitVolume: S.Number.pipe(T.Body("hit_volume")),
-          paths: __S(213, __c6, 21),
+          paths: __S(245, __c7, 21),
           ruleId: S.String.pipe(T.Body("rule_id")),
           ruleVersion: S.Number.pipe(T.Body("rule_version")),
         }),
@@ -1480,12 +1496,12 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafRulesItem",
       });
     case 23:
-      return S.Array(__S(214, __c6, 22));
+      return S.Array(__S(246, __c7, 22));
     case 24:
       return S.suspend(() =>
         S.Struct({
           hitVolume: S.Number.pipe(T.Body("hit_volume")),
-          rules: __S(215, __c6, 23),
+          rules: __S(247, __c7, 23),
         }),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWaf" });
     case 25:
@@ -1499,7 +1515,7 @@ function __c6(j: number): any {
           "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWebAssetsOperationsItemRiskLabelsItem",
       });
     case 26:
-      return S.Array(__S(217, __c6, 25));
+      return S.Array(__S(249, __c7, 25));
     case 27:
       return S.suspend(() =>
         S.Struct({
@@ -1518,15 +1534,15 @@ function __c6(j: number): any {
           endpoint: S.String,
           host: S.String,
           method: S.String,
-          riskLabels: __S(218, __c6, 26).pipe(T.Body("risk_labels")),
-          performance: S.optional(S.NullOr(__S(219, __c6, 27))),
+          riskLabels: __S(250, __c7, 26).pipe(T.Body("risk_labels")),
+          performance: S.optional(S.NullOr(__S(251, __c7, 27))),
         }),
       ).annotate({
         identifier:
           "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWebAssetsOperationsItem",
       });
     case 29:
-      return S.Array(__S(220, __c6, 28));
+      return S.Array(__S(252, __c7, 28));
     case 30:
       return S.suspend(() =>
         S.Struct({
@@ -1541,10 +1557,10 @@ function __c6(j: number): any {
         identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWebAssetsPathsItem",
       });
     case 31:
-      return S.Array(__S(222, __c6, 30));
+      return S.Array(__S(254, __c7, 30));
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1558,13 +1574,13 @@ function __c7(j: number): any {
           "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWebAssetsRiskTypesItem",
       });
     case 1:
-      return S.Array(__S(224, __c7, 0));
+      return S.Array(__S(256, __c8, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(221, __c6, 29),
-          paths: __S(223, __c6, 31),
-          riskTypes: __S(225, __c7, 1).pipe(T.Body("risk_types")),
+          operations: __S(253, __c7, 29),
+          paths: __S(255, __c7, 31),
+          riskTypes: __S(257, __c8, 1).pipe(T.Body("risk_types")),
         }),
       ).annotate({
         identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWebAssets",
@@ -1572,28 +1588,28 @@ function __c7(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          http: __S(210, __c6, 18),
-          target: __S(211, __c6, 19),
-          waf: __S(216, __c6, 24),
-          webAssets: __S(226, __c7, 2).pipe(T.Body("web_assets")),
+          http: __S(242, __c7, 18),
+          target: __S(243, __c7, 19),
+          waf: __S(248, __c7, 24),
+          webAssets: __S(258, __c8, 2).pipe(T.Body("web_assets")),
         }),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContext" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          findings: __S(205, __c6, 13),
+          findings: __S(237, __c7, 13),
           overallSeverity: S.String.pipe(T.Body("overall_severity")),
           repositoryId: S.String.pipe(T.Body("repository_id")),
           repositoryName: S.String.pipe(T.Body("repository_name")),
           summary: S.String,
-          trafficContext: __S(227, __c7, 3).pipe(T.Body("traffic_context")),
-          externalLinks: S.optional(S.NullOr(__S(203, __c6, 11)).pipe(T.Body("external_links"))),
+          trafficContext: __S(259, __c8, 3).pipe(T.Body("traffic_context")),
+          externalLinks: S.optional(S.NullOr(__S(235, __c7, 11)).pipe(T.Body("external_links"))),
           limitations: S.optional(S.NullOr(__S(96, __c3, 0))),
         }),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryReportResponseReport" });
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1602,24 +1618,26 @@ function __c8(j: number): any {
           repoId: S.String.pipe(T.Label("repo_id")),
           scanCursor: S.optional(S.String.pipe(T.Query("scan_cursor"))),
           scanLimit: S.optional(S.Number.pipe(T.Query("scan_limit"))),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos/{repo_id}",
-            code: 200,
-          }),
-        ),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos/{repo_id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryRepositoryRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          repository: __S(289, __c9, 1),
-          scans: __S(320, __c10, 0),
-        }),
+          repository: __S(321, __c10, 1),
+          scans: __S(353, __c11, 1),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryRepositoryResponse" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1638,15 +1656,9 @@ function __c9(j: number): any {
           name: S.String,
           readiness: S.String,
           source: S.String,
-          importError: S.optional(S.NullOr(__S(288, __c9, 0)).pipe(T.Body("import_error"))),
+          importError: S.optional(S.NullOr(__S(320, __c10, 0)).pipe(T.Body("import_error"))),
         }),
       ).annotate({ identifier: "GetVulnerabilityDiscoveryRepositoryResponseRepository" });
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(130, __c4, 2));
   }
 }
 function __c11(j: number): any {
@@ -1654,16 +1666,19 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          accountId: S.String.pipe(T.Label("account_id")),
-          scanId: S.String.pipe(T.Label("scan_id")),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans/{scan_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetVulnerabilityDiscoveryScanRequest" });
+          id: S.String,
+          completedAt: S.String.pipe(T.Body("completed_at")),
+          message: S.String,
+          phase: S.String,
+          repositories: __S(129, __c4, 1),
+          startedAt: S.String.pipe(T.Body("started_at")),
+          status: S.String,
+          submittedAt: S.String.pipe(T.Body("submitted_at")),
+          telemetryWindow: S.optional(S.NullOr(__S(64, __c2, 0)).pipe(T.Body("telemetry_window"))),
+        }),
+      ).annotate({ identifier: "GetVulnerabilityDiscoveryRepositoryResponseScansItem" });
+    case 1:
+      return S.Array(__S(352, __c11, 0));
   }
 }
 function __c12(j: number): any {
@@ -1672,25 +1687,46 @@ function __c12(j: number): any {
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListVulnerabilityDiscoveryRepositoriesRequest" });
-    case 1:
-      return S.Array(__S(289, __c9, 1));
-    case 2:
-      return S.suspend(() => __S(385, __c12, 1).pipe(T.EnvelopePayloadRoot())).annotate({
-        identifier: "ListVulnerabilityDiscoveryRepositoriesResponse",
-      });
+          scanId: S.String.pipe(T.Label("scan_id")),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans/{scan_id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "GetVulnerabilityDiscoveryScanRequest" });
   }
 }
 function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          cursor: S.optional(S.String.pipe(T.Query())),
+          limit: S.optional(S.Number.pipe(T.Query())),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/repos",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListVulnerabilityDiscoveryRepositoriesRequest" });
+    case 1:
+      return S.Array(__S(321, __c10, 1));
+    case 2:
+      return S.suspend(() =>
+        __S(417, __c13, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListVulnerabilityDiscoveryRepositoriesResponse" });
+  }
+}
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
@@ -1701,45 +1737,49 @@ function __c13(j: number): any {
           cursor: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           repo: S.optional(S.String.pipe(T.Query())),
-          status: S.optional(__S(416, __c13, 0).pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans",
-            code: 200,
-          }),
-        ),
+          status: S.optional(__S(448, __c14, 0).pipe(T.Query())),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListVulnerabilityDiscoveryScansRequest" });
     case 2:
-      return S.suspend(() => __S(320, __c10, 0).pipe(T.EnvelopePayloadRoot())).annotate({
-        identifier: "ListVulnerabilityDiscoveryScansResponse",
-      });
+      return S.suspend(() =>
+        __S(353, __c11, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListVulnerabilityDiscoveryScansResponse" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           scanId: S.String.pipe(T.Label("scan_id")),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans/{scan_id}/report",
-            code: 200,
-          }),
-        ),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/managed-defense/vulnerability-discovery/scans/{scan_id}/report",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "VulnerabilityDiscoveryScansGetReportRequest" });
     case 1:
-      return S.Array(__S(228, __c7, 4));
+      return S.Array(__S(260, __c8, 4));
     case 2:
       return S.suspend(() =>
         S.Struct({
           executiveSummary: S.String.pipe(T.Body("executive_summary")),
           generatedAt: S.String.pipe(T.Body("generated_at")),
           overallSeverity: S.String.pipe(T.Body("overall_severity")),
-          repositories: __S(449, __c14, 1),
+          repositories: __S(481, __c15, 1),
           schemaVersion: S.Number.pipe(T.Body("schema_version")),
           title: S.String,
         }),
@@ -1754,15 +1794,15 @@ function __c14(j: number): any {
         }),
       ).annotate({ identifier: "VulnerabilityDiscoveryScansGetReportResponseRepositoriesItem" });
     case 4:
-      return S.Array(__S(451, __c14, 3));
+      return S.Array(__S(483, __c15, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          publication: __S(192, __c6, 0),
-          report: __S(450, __c14, 2),
-          repositories: __S(452, __c14, 4),
+          publication: __S(224, __c7, 0),
+          report: __S(482, __c15, 2),
+          repositories: __S(484, __c15, 4),
           scanId: S.String.pipe(T.Body("scan_id")),
-        }),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "VulnerabilityDiscoveryScansGetReportResponse" });
   }
 }

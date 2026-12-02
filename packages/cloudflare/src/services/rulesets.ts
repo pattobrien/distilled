@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   actionParameters: "action_parameters",
   additionalCacheablePorts: "additional_cacheable_ports",
@@ -51,9 +51,11 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   hotlinkProtection: "hotlink_protection",
   ignoreQueryStringsOrder: "ignore_query_strings_order",
   lastUpdated: "last_updated",
+  linkMaze: "link_maze",
   matchPattern: "match_pattern",
   matchedData: "matched_data",
   maxAge: "max-age",
+  mediaTypes: "media_types",
   minimumFileSize: "minimum_file_size",
   mitigationTimeout: "mitigation_timeout",
   mustRevalidate: "must-revalidate",
@@ -64,6 +66,7 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   opportunisticEncryption: "opportunistic_encryption",
   originCacheControl: "origin_cache_control",
   originErrorPagePassthru: "origin_error_page_passthru",
+  originRangeRequests: "origin_range_requests",
   passwordExpression: "password_expression",
   perPage: "per_page",
   preserveDuplicates: "preserve_duplicates",
@@ -103,6 +106,8 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   targetUrl: "target_url",
   transformedRequestFields: "transformed_request_fields",
   usernameExpression: "username_expression",
+  webmcpEnabled: "webmcp_enabled",
+  webmcpPacks: "webmcp_packs",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */

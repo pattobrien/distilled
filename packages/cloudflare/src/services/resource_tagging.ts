@@ -17,12 +17,16 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   accessApplicationId: "access_application_id",
+  namespaceId: "namespace_id",
+  namespaceName: "namespace_name",
   resourceId: "resource_id",
   resourceType: "resource_type",
   resultInfo: "result_info",
+  scriptName: "script_name",
+  tagsUpdatedAt: "tags_updated_at",
   workerId: "worker_id",
   zoneId: "zone_id",
 };

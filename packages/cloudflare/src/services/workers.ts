@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   abrLevel: "abr_level",
   allowedDestinationAddresses: "allowed_destination_addresses",
@@ -62,8 +62,10 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   hasModules: "has_modules",
   headSamplingRate: "head_sampling_rate",
   htmlHandling: "html_handling",
+  ignoreBaseConfig: "ignore_base_config",
   indexName: "index_name",
   instanceName: "instance_name",
+  internalEnv: "internal_env",
   invocationLogs: "invocation_logs",
   keepAssets: "keep_assets",
   keepBindings: "keep_bindings",
@@ -90,11 +92,14 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   perPage: "per_page",
   placementMode: "placement_mode",
   placementStatus: "placement_status",
+  previewId: "preview_id",
+  previewName: "preview_name",
   previewToken: "preview_token",
   previewsEnabled: "previews_enabled",
   propagationPolicy: "propagation_policy",
   queueName: "queue_name",
   renamedClasses: "renamed_classes",
+  renamedTo: "renamed_to",
   resultInfo: "result_info",
   rowsRead: "rows_read",
   runWorkerFirst: "run_worker_first",
@@ -110,11 +115,14 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   tailConsumers: "tail_consumers",
   tailUrl: "tail_url",
   totalCount: "total_count",
+  transferFrom: "transfer_from",
   transferredClasses: "transferred_classes",
+  transferredTo: "transferred_to",
   tunnelId: "tunnel_id",
   usageModel: "usage_model",
   versionId: "version_id",
   versionTags: "version_tags",
+  workerName: "worker_name",
   workersAlias: "workers/alias",
   workersDev: "workers_dev",
   workersMessage: "workers/message",
@@ -124,10 +132,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   wranglerSessionConfig: "wrangler-session-config",
   zoneId: "zone_id",
   zoneName: "zone_name",
-  previewId: "preview_id",
-  previewName: "preview_name",
-  workerName: "worker_name",
-  ignoreBaseConfig: "ignore_base_config",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */

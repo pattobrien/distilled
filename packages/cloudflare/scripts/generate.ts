@@ -14,6 +14,7 @@
 
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
 import { type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
+import { memberBases, smithyWireName } from "@distilled.cloud/dev/codegen/members";
 import { camel, lowerFirst } from "@distilled.cloud/dev/codegen/naming";
 
 const ENVELOPE_PAYLOAD_TRAIT = "com.cloudflare.protocols#envelopePayload";
@@ -26,23 +27,111 @@ const DEEP_QUERY_TRAIT = "com.cloudflare.protocols#deepQuery";
 const HOST_TRAIT = "com.cloudflare.protocols#host";
 const VERBATIM_PAYLOAD_TRAIT = "com.cloudflare.protocols#verbatimPayload";
 
+type KeyDictionary = Record<string, string | ReadonlyArray<string>>;
+
+// Docs wire names are snake_case; the TS surface is camelCase.
+// Verbatim (emitted quoted) when camelizing would mangle the v0 surface:
+// dashed keys ("cve-2021-44228"), digit segments ("lan_1", "tls_1_3"),
+// and $-prefixed keys ("$metadata"). Leading underscores strip before
+// camelizing ("_metadata" → "metadata", the converter's digit-prefix
+// "_600" → "600"), and the first letter lowercases ("Host" → "host").
+const memberName = (n: string) => {
+  if (n.includes("-") || n.startsWith("$")) return n;
+  const stripped = n.replace(/^_+/, "");
+  if (/_\d/.test(stripped)) return stripped;
+  return lowerFirst(camel(stripped));
+};
+
+const unionMemberWireNames = (shapes: Record<string, any>): Map<string, Set<string>> => {
+  const wireNames = new Map<string, Set<string>>();
+  const visited = new Set<string>();
+  const pending = Object.keys(shapes).filter((id) => shapes[id].type === "union");
+  for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const shape = shapes[id];
+    if (shape?.type === "union") {
+      pending.push(...Object.values<{ target: string }>(shape.members ?? {}).map((m) => m.target));
+    } else if (shape?.type === "list") {
+      pending.push(shape.member.target);
+    } else if (shape?.type === "map") {
+      pending.push(shape.value.target);
+    } else if (shape?.type === "structure") {
+      for (const member of memberBases(shape, memberName)) {
+        const spellings = wireNames.get(member.tsName) ?? new Set<string>();
+        spellings.add(smithyWireName(member.traits, member.name, "other"));
+        wireNames.set(member.tsName, spellings);
+        pending.push(member.target);
+      }
+    }
+  }
+  return wireNames;
+};
+
+const memberTsNames = (shapes: Record<string, any>): Set<string> =>
+  new Set(
+    Object.values<any>(shapes)
+      .filter((shape) => shape.type === "structure")
+      .flatMap((shape) => memberBases(shape, memberName).map((member) => member.tsName)),
+  );
+
+const wireSpellings = (entry: string | ReadonlyArray<string>): ReadonlyArray<string> =>
+  typeof entry === "string" ? [entry] : entry;
+
+const keyDictionaryOf = (model: any): KeyDictionary | undefined => {
+  const shapes: Record<string, any> = model.shapes ?? {};
+  const curated: KeyDictionary = model.metadata?.keyDictionary ?? {};
+  const derived: KeyDictionary = {};
+  const wireOwners = new Map<string, string>();
+  const ambiguous: string[] = [];
+  for (const [tsName, spellings] of unionMemberWireNames(shapes)) {
+    const [wireName] = spellings;
+    if (wireName === undefined) continue;
+    if (spellings.size > 1) {
+      if (!(tsName in curated)) ambiguous.push(`${tsName} (${[...spellings].join(", ")})`);
+      continue;
+    }
+    const owner = wireOwners.get(wireName);
+    if (owner !== undefined && owner !== tsName) {
+      ambiguous.push(`${wireName} (${owner}, ${tsName})`);
+      continue;
+    }
+    wireOwners.set(wireName, tsName);
+    if (!(tsName in curated) && wireName !== tsName) derived[tsName] = wireName;
+  }
+  if (ambiguous.length > 0) {
+    throw new Error(
+      `union members share a TS name across wire names, or a wire name across TS names; settle each in the model's /metadata/keyDictionary: ${ambiguous.join("; ")}`,
+    );
+  }
+  const members = memberTsNames(shapes);
+  const contested: string[] = [];
+  const kept = Object.entries(curated).filter(([tsName, entry]) => {
+    const owners = wireSpellings(entry).flatMap((wireName) => {
+      const owner = wireOwners.get(wireName);
+      return owner !== undefined && owner !== tsName ? [`${wireName} -> ${owner}`] : [];
+    });
+    if (owners.length === 0) return true;
+    if (members.has(tsName)) contested.push(`${tsName} (${owners.join(", ")})`);
+    return false;
+  });
+  if (contested.length > 0) {
+    throw new Error(
+      `curated key dictionary entries claim wire names that spec union members own, and their TS names are members elsewhere in the model; settle each in the model's /metadata/keyDictionary: ${contested.join("; ")}`,
+    );
+  }
+  const entries = [...kept, ...Object.entries(derived)].sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+};
+
 /** Cloudflare's provider spec for the shared smithy→SDK compiler. */
 const makeCfSpec = (
-  keyDictionary?: Record<string, string | ReadonlyArray<string>>,
+  keyDictionary?: KeyDictionary,
   opAliases?: Array<{ alias: string; target: string }>,
 ): SdkSpec => ({
-  // Docs wire names are snake_case; the TS surface is camelCase.
-  // Verbatim (emitted quoted) when camelizing would mangle the v0 surface:
-  // dashed keys ("cve-2021-44228"), digit segments ("lan_1", "tls_1_3"),
-  // and $-prefixed keys ("$metadata"). Leading underscores strip before
-  // camelizing ("_metadata" → "metadata", the converter's digit-prefix
-  // "_600" → "600"), and the first letter lowercases ("Host" → "host").
-  memberName: (n: string) => {
-    if (n.includes("-") || n.startsWith("$")) return n;
-    const stripped = n.replace(/^_+/, "");
-    if (/_\d/.test(stripped)) return stripped;
-    return lowerFirst(camel(stripped));
-  },
+  memberName,
   nullableTrait: NULLABLE_TRAIT,
   // v0 surface: every optional body member is `?: X | null` — the v4 API
   // freely returns explicit nulls for absent optional fields.
@@ -118,7 +207,7 @@ const makeCfSpec = (
     ? {
         rootKeyDictionary: {
           dict: keyDictionary,
-          doc: "Fallback camelCase→wire mapping for opaque content (mined from the distilled SDK).",
+          doc: "Fallback camelCase→wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK).",
         },
       }
     : {}),
@@ -169,5 +258,5 @@ runGeneratorCli({
   manualSpecsDir: "manual-specs",
   // Per-service fallback key dictionary and route aliases arrive via the
   // model's metadata (baked into .generated-specs by spec-to-smithy).
-  spec: (model) => makeCfSpec(model.metadata?.keyDictionary, model.metadata?.opAliases),
+  spec: (model) => makeCfSpec(keyDictionaryOf(model), model.metadata?.opAliases),
 });
