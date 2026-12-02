@@ -17,18 +17,22 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   accessApplicationId: "access_application_id",
-  namespaceId: "namespace_id",
-  namespaceName: "namespace_name",
   resourceId: "resource_id",
   resourceType: "resource_type",
   resultInfo: "result_info",
-  scriptName: "script_name",
-  tagsUpdatedAt: "tags_updated_at",
   workerId: "worker_id",
   zoneId: "zone_id",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  namespaceId: "namespace_id",
+  namespaceName: "namespace_name",
+  scriptName: "script_name",
+  tagsUpdatedAt: "tags_updated_at",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -4634,10 +4638,11 @@ function __c1(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(9, __c1, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(9, __c1, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "PutAccountTagResponse" });
   }
 }
@@ -4774,10 +4779,11 @@ function __c3(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(25, __c3, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(25, __c3, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "PutZoneTagResponse" });
   }
 }
@@ -4946,10 +4952,11 @@ function __c7(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(57, __c7, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(57, __c7, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "GetAccountTagResponse" });
   }
 }
@@ -5110,10 +5117,11 @@ function __c10(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(81, __c10, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(81, __c10, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "GetZoneTagResponse" });
   }
 }
@@ -5272,6 +5280,7 @@ function __c13(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 3:
       return S.Array(__S(106, __c13, 2));

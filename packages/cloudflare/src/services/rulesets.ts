@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   actionParameters: "action_parameters",
   additionalCacheablePorts: "additional_cacheable_ports",
@@ -51,11 +51,9 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   hotlinkProtection: "hotlink_protection",
   ignoreQueryStringsOrder: "ignore_query_strings_order",
   lastUpdated: "last_updated",
-  linkMaze: "link_maze",
   matchPattern: "match_pattern",
   matchedData: "matched_data",
   maxAge: "max-age",
-  mediaTypes: "media_types",
   minimumFileSize: "minimum_file_size",
   mitigationTimeout: "mitigation_timeout",
   mustRevalidate: "must-revalidate",
@@ -66,7 +64,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   opportunisticEncryption: "opportunistic_encryption",
   originCacheControl: "origin_cache_control",
   originErrorPagePassthru: "origin_error_page_passthru",
-  originRangeRequests: "origin_range_requests",
   passwordExpression: "password_expression",
   perPage: "per_page",
   preserveDuplicates: "preserve_duplicates",
@@ -106,6 +103,18 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   targetUrl: "target_url",
   transformedRequestFields: "transformed_request_fields",
   usernameExpression: "username_expression",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  linkMaze: "link_maze",
+};
+
+const KEY_DICTIONARY_2: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  linkMaze: "link_maze",
+  mediaTypes: "media_types",
+  originRangeRequests: "origin_range_requests",
   webmcpEnabled: "webmcp_enabled",
   webmcpPacks: "webmcp_packs",
 };
@@ -31282,6 +31291,7 @@ function __c6(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(48, __c6, 0));
@@ -31692,6 +31702,7 @@ function __c9(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(72, __c9, 0));
@@ -32102,6 +32113,7 @@ function __c12(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(96, __c12, 0));
@@ -32506,6 +32518,7 @@ function __c15(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(120, __c15, 0));
@@ -32791,6 +32804,7 @@ function __c25(j: number): any {
             "ref",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 1:
       return S.Unknown.pipe(
@@ -33139,6 +33153,7 @@ function __c25(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Array(__S(201, __c25, 1));
@@ -33509,6 +33524,7 @@ function __c28(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(224, __c28, 0));
@@ -33859,6 +33875,7 @@ function __c28(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 3:
       return S.Array(__S(226, __c28, 2));
@@ -34232,6 +34249,7 @@ function __c31(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(248, __c31, 0));
@@ -34582,6 +34600,7 @@ function __c31(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 3:
       return S.Array(__S(250, __c31, 2));
@@ -34732,6 +34751,7 @@ function __c34(j: number): any {
             "ref",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 1:
       return S.Unknown.pipe(
@@ -35080,6 +35100,7 @@ function __c34(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Array(__S(273, __c34, 1));
@@ -35444,6 +35465,7 @@ function __c37(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(296, __c37, 0));
@@ -35794,6 +35816,7 @@ function __c37(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 3:
       return S.Array(__S(298, __c37, 2));
@@ -36200,6 +36223,7 @@ function __c40(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(320, __c40, 0));

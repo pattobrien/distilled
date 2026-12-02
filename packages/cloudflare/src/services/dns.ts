@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   autoRefreshSeconds: "auto_refresh_seconds",
   checkedTime: "checked_time",
@@ -25,7 +25,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   createdOn: "created_on",
   createdTime: "created_time",
   dataLag: "data_lag",
-  deadGlue: "dead_glue",
   digestAlgorithm: "digest_algorithm",
   digestType: "digest_type",
   dnssecMultiSigner: "dnssec_multi_signer",
@@ -40,12 +39,8 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   internalRecordQuota: "internal_record_quota",
   internalRecordUsage: "internal_record_usage",
   ipRange: "ip_range",
-  ipSet: "ip_set",
-  ipv4Groups: "ipv4_groups",
   ipv4Only: "ipv4_only",
-  ipv6Groups: "ipv6_groups",
   ipv6Only: "ipv6_only",
-  isGlue: "is_glue",
   ixfrEnable: "ixfr_enable",
   keyTag: "key_tag",
   keyType: "key_type",
@@ -63,7 +58,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   modifiedOn: "modified_on",
   modifiedTime: "modified_time",
   multiProvider: "multi_provider",
-  nameserverSetId: "nameserver_set_id",
   nsSet: "ns_set",
   nsTtl: "ns_ttl",
   perPage: "per_page",
@@ -77,8 +71,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   referenceZoneId: "reference_zone_id",
   resultInfo: "result_info",
   secondaryOverrides: "secondary_overrides",
-  shadowedBy: "shadowed_by",
-  shadowedRecordsCount: "shadowed_records_count",
   soaSerial: "soa_serial",
   tagsModifiedOn: "tags_modified_on",
   timeDelta: "time_delta",
@@ -88,6 +80,26 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   tsigId: "tsig_id",
   zoneDefaults: "zone_defaults",
   zoneMode: "zone_mode",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  deadGlue: "dead_glue",
+  isGlue: "is_glue",
+  shadowedBy: "shadowed_by",
+  shadowedRecordsCount: "shadowed_records_count",
+};
+
+const KEY_DICTIONARY_2: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  ipSet: "ip_set",
+  ipv4Groups: "ipv4_groups",
+  ipv6Groups: "ipv6_groups",
+};
+
+const KEY_DICTIONARY_3: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  nameserverSetId: "nameserver_set_id",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -13078,6 +13090,7 @@ function __c0(j: number): any {
             "tagsModifiedOn",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 8:
       return S.Array(__S(7, __c0, 7));
@@ -13282,6 +13295,7 @@ function __c0(j: number): any {
             "tagsModifiedOn",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 10:
       return S.Array(__S(9, __c0, 9));
@@ -13486,6 +13500,7 @@ function __c0(j: number): any {
             "tagsModifiedOn",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 12:
       return S.Array(__S(11, __c0, 11));
@@ -13690,6 +13705,7 @@ function __c0(j: number): any {
             "tagsModifiedOn",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 14:
       return S.Array(__S(13, __c0, 13));
@@ -14203,10 +14219,11 @@ function __c2(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.suspend(() =>
-        __S(35, __c2, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(35, __c2, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "CreateRecordResponse" });
   }
 }
@@ -14281,10 +14298,11 @@ function __c6(j: number): any {
           ["id", "advanced", "createdOn", "ipSet", "name", "nameservers"],
           ["id", "advanced", "createdOn", "ipSet", "name", "nameservers"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 4:
       return S.suspend(() =>
-        __S(99, __c6, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(99, __c6, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "CreateSettingsAccountNameserverSetResponse" });
   }
 }
@@ -15321,10 +15339,11 @@ function __c39(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(625, __c39, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(625, __c39, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "GetRecordResponse" });
   }
 }
@@ -15435,10 +15454,11 @@ function __c44(j: number): any {
           ["id", "advanced", "createdOn", "ipSet", "name", "nameservers"],
           ["id", "advanced", "createdOn", "ipSet", "name", "nameservers"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.suspend(() =>
-        __S(705, __c44, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(705, __c44, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "GetSettingsAccountNameserverSetResponse" });
   }
 }
@@ -15455,6 +15475,7 @@ function __c45(j: number): any {
     case 1:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([["type"], ["type", "nsSet"], ["nameserverSetId", "type"]]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 2:
       return S.suspend(() =>
@@ -16164,6 +16185,7 @@ function __c57(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 3:
       return S.Array(__S(914, __c57, 2));
@@ -16254,6 +16276,7 @@ function __c60(j: number): any {
           ["id", "advanced", "createdOn", "ipSet", "name", "nameservers"],
           ["id", "advanced", "createdOn", "ipSet", "name", "nameservers"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Array(__S(961, __c60, 1));
@@ -16870,10 +16893,11 @@ function __c65(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.suspend(() =>
-        __S(1043, __c65, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(1043, __c65, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "PatchRecordResponse" });
   }
 }
@@ -16958,6 +16982,7 @@ function __c69(j: number): any {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([["type"], ["type", "nsSet"], ["nameserverSetId", "type"]]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
       return S.suspend(() =>
@@ -16978,6 +17003,7 @@ function __c69(j: number): any {
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([["type"], ["type", "nsSet"], ["nameserverSetId", "type"]]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
       return S.suspend(() =>
@@ -17436,6 +17462,7 @@ function __c70(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.Array(__S(1121, __c70, 1));
@@ -17772,6 +17799,7 @@ function __c72(j: number): any {
             "tagsModifiedOn",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.Array(__S(1155, __c72, 3));
@@ -18292,10 +18320,11 @@ function __c74(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.suspend(() =>
-        __S(1187, __c74, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(1187, __c74, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "UpdateRecordResponse" });
   }
 }

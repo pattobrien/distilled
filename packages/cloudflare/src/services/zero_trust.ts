@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   acId: "ac_id",
   accessClientId: "access_client_id",
@@ -212,7 +212,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   enabledEntries: "enabled_entries",
   enabledUploadPhase: "enabled_upload_phase",
   encodingVersion: "encoding_version",
-  entryCount: "entry_count",
   entryId: "entry_id",
   entryName: "entry_name",
   errorDescription: "error_description",
@@ -238,7 +237,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   fnrId: "fnr_id",
   footerLinks: "footer_links",
   footerText: "footer_text",
-  forceAuthn: "force_authn",
   forensicCopy: "forensic_copy",
   friendlyName: "friendly_name",
   gatewayDeviceId: "gateway_device_id",
@@ -279,7 +277,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   includeContext: "include_context",
   insecureDisableDnssecValidation: "insecure_disable_dnssec_validation",
   inspectionMode: "inspection_mode",
-  integrationId: "integration_id",
   integrationType: "integration_type",
   integrationUid: "integration_uid",
   intelId: "intel_id",
@@ -332,7 +329,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   loggedAt: "logged_at",
   loginDesign: "login_design",
   loginMethod: "login_method",
-  loginPageAutoPrompt: "login_page_auto_prompt",
   logoPath: "logo_path",
   logoUrl: "logo_url",
   macAddress: "mac_address",
@@ -348,7 +344,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   maxFileSizeMb: "max-file-size-mb",
   maxMatchBytes: "max_match_bytes",
   maxRiskLevel: "max_risk_level",
-  maxSsoUrlLength: "max_sso_url_length",
   mcpCode: "mcp_code",
   mcpServerId: "mcp_server_id",
   mfaConfig: "mfa_config",
@@ -389,7 +384,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   overrideIps: "override_ips",
   packetSizeBytes: "packet-size-bytes",
   pathCookieAttribute: "path_cookie_attribute",
-  pathPattern: "path_pattern",
   payloadLog: "payload_log",
   payloadLogging: "payload_logging",
   perPage: "per_page",
@@ -402,7 +396,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   pkceEnabled: "pkce_enabled",
   policyId: "policy_id",
   policyIds: "policy_ids",
-  policyResolutionAccountId: "policy_resolution_account_id",
   portProtocols: "port_protocols",
   portRange: "port_range",
   portalAlias: "portal_alias",
@@ -427,7 +420,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   redirectUris: "redirect_uris",
   redirectUrl: "redirect_url",
   referenceId: "reference_id",
-  referencedBy: "referenced_by",
   refreshTokenOptions: "refresh_token_options",
   registerInterfaceIpWithDns: "register_interface_ip_with_dns",
   registrationId: "registration_id",
@@ -463,7 +455,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   sccmVpnBoundarySupport: "sccm_vpn_boundary_support",
   scimBaseUrl: "scim_base_url",
   scimConfig: "scim_config",
-  scriptTag: "script_tag",
   seatDeprovision: "seat_deprovision",
   seatUid: "seat_uid",
   secureWebGateway: "secure_web_gateway",
@@ -546,7 +537,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   uploadedOn: "uploaded_on",
   urlBrowserIsolationEnabled: "url_browser_isolation_enabled",
   useClientlessIsolationAppLauncherUrl: "use_clientless_isolation_app_launcher_url",
-  useLoginHint: "use_login_hint",
   useZtVirtualIp: "use_zt_virtual_ip",
   usedCustomRegexEntries: "used_custom_regex_entries",
   usedDatasetCells: "used_dataset_cells",
@@ -555,7 +545,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   userEmail: "user_email",
   userId: "user_id",
   userIdentity: "user_identity",
-  userPopulations: "user_populations",
   userRiskScore: "user_risk_score",
   userSeatExpirationInactiveTime: "user_seat_expiration_inactive_time",
   userUid: "user_uid",
@@ -563,7 +552,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   usersApproved: "users_approved",
   usersBlocked: "users_blocked",
   usersErrored: "users_errored",
-  validatorIds: "validator_ids",
   validityPeriodDays: "validity_period_days",
   versionConfig: "version_config",
   viewId: "view_id",
@@ -582,6 +570,49 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   wmId: "wm_id",
   wordList: "word_list",
   workerId: "worker_id",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  pathPattern: "path_pattern",
+};
+
+const KEY_DICTIONARY_2: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  policyResolutionAccountId: "policy_resolution_account_id",
+};
+
+const KEY_DICTIONARY_3: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  pathPattern: "path_pattern",
+  policyResolutionAccountId: "policy_resolution_account_id",
+  userPopulations: "user_populations",
+};
+
+const KEY_DICTIONARY_4: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  validatorIds: "validator_ids",
+};
+
+const KEY_DICTIONARY_5: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  integrationId: "integration_id",
+  validatorIds: "validator_ids",
+};
+
+const KEY_DICTIONARY_6: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  forceAuthn: "force_authn",
+  loginPageAutoPrompt: "login_page_auto_prompt",
+  maxSsoUrlLength: "max_sso_url_length",
+  useLoginHint: "use_login_hint",
+};
+
+const KEY_DICTIONARY_7: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  entryCount: "entry_count",
+  referencedBy: "referenced_by",
+  scriptTag: "script_tag",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -106011,10 +106042,11 @@ function __c65(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 4:
       return S.suspend(() =>
-        __S(2083, __c65, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(2083, __c65, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "CreateDlpProfileCustomResponse" });
   }
 }
@@ -106989,6 +107021,7 @@ function __c94(j: number): any {
           ["redirectUrl", "restrictToAccountMembers"],
           ["loginPageAutoPrompt", "redirectUrl"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 1:
       return S.Unknown.pipe(
@@ -107164,10 +107197,11 @@ function __c94(j: number): any {
             "scimConfig",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(3009, __c94, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(3009, __c94, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "CreateIdentityProviderResponse" });
   }
 }
@@ -110548,10 +110582,11 @@ function __c236(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
       return S.suspend(() =>
-        __S(7552, __c236, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(7552, __c236, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
       ).annotate({ identifier: "GetAccessApplicationResponse" });
   }
 }
@@ -110624,10 +110659,11 @@ function __c238(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.suspend(() =>
-        __S(7617, __c238, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(7617, __c238, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "GetAccessApplicationPolicyForAccountResponse" });
   }
 }
@@ -110687,10 +110723,11 @@ function __c239(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.suspend(() =>
-        __S(7649, __c239, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(7649, __c239, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "GetAccessApplicationPolicyForZoneResponse" });
   }
 }
@@ -113594,10 +113631,11 @@ function __c333(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(10657, __c333, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(10657, __c333, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "GetDlpCustomEntryResponse" });
   }
 }
@@ -113893,10 +113931,11 @@ function __c341(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(10913, __c341, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(10913, __c341, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "GetDlpEntriesIntegrationResponse" });
   }
 }
@@ -114019,10 +114058,11 @@ function __c342(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(10945, __c342, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(10945, __c342, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "GetDlpEntriesPredefinedResponse" });
   }
 }
@@ -114145,10 +114185,11 @@ function __c343(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(10977, __c343, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(10977, __c343, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "GetDlpEntryResponse" });
   }
 }
@@ -114241,10 +114282,11 @@ function __c346(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 2:
       return S.suspend(() =>
-        __S(11073, __c346, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(11073, __c346, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "GetDlpProfileResponse" });
   }
 }
@@ -114313,10 +114355,11 @@ function __c347(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 2:
       return S.suspend(() =>
-        __S(11105, __c347, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(11105, __c347, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "GetDlpProfileCustomResponse" });
   }
 }
@@ -114383,6 +114426,7 @@ function __c348(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(11137, __c348, 1));
@@ -114517,10 +114561,11 @@ function __c354(j: number): any {
           ],
           { key: "kind", values: ["proximity_words", "worker"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 2:
       return S.suspend(() =>
-        __S(11329, __c354, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(11329, __c354, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
       ).annotate({ identifier: "GetDlpValidatorResponse" });
   }
 }
@@ -115115,10 +115160,11 @@ function __c371(j: number): any {
             "scimConfig",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 1:
       return S.suspend(() =>
-        __S(11872, __c371, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(11872, __c371, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "GetIdentityProviderResponse" });
   }
 }
@@ -116186,6 +116232,7 @@ function __c409(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Array(__S(13089, __c409, 1));
@@ -116255,6 +116302,7 @@ function __c410(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Array(__S(13121, __c410, 1));
@@ -116665,6 +116713,7 @@ function __c413(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
       return S.Array(__S(13216, __c413, 0));
@@ -120138,6 +120187,7 @@ function __c489(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(15649, __c489, 1));
@@ -120500,6 +120550,7 @@ function __c499(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(15969, __c499, 1));
@@ -120617,6 +120668,7 @@ function __c500(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(16001, __c500, 1));
@@ -120734,6 +120786,7 @@ function __c501(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(16033, __c501, 1));
@@ -120828,6 +120881,7 @@ function __c503(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 2:
       return S.Array(__S(16097, __c503, 1));
@@ -121057,10 +121111,11 @@ function __c512(j: number): any {
           ],
           { key: "kind", values: ["proximity_words", "worker"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 2:
       return S.suspend(() =>
-        __S(16385, __c512, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(16385, __c512, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
       ).annotate({ identifier: "ListDlpValidatorsResponse" });
   }
 }
@@ -121815,6 +121870,7 @@ function __c531(j: number): any {
             "scimConfig",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 1:
       return S.Array(__S(16992, __c531, 0));
@@ -124299,6 +124355,7 @@ function __c608(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 4:
       return S.Array(__S(19459, __c608, 3));
@@ -125239,7 +125296,10 @@ function __c647(j: number): any {
 function __c648(j: number): any {
   switch (j) {
     case 0:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+      );
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -125320,7 +125380,10 @@ function __c649(j: number): any {
         ]),
       );
     case 1:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -125721,17 +125784,21 @@ function __c649(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 8:
       return S.suspend(() =>
-        __S(20775, __c649, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(20775, __c649, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
       ).annotate({ identifier: "UpdateAccessApplicationResponse" });
   }
 }
 function __c650(j: number): any {
   switch (j) {
     case 0:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+      );
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -125882,10 +125949,11 @@ function __c651(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 4:
       return S.suspend(() =>
-        __S(20835, __c651, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(20835, __c651, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "UpdateAccessApplicationPolicyForAccountResponse" });
   }
 }
@@ -126078,10 +126146,11 @@ function __c653(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 4:
       return S.suspend(() =>
-        __S(20899, __c653, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(20899, __c653, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "UpdateAccessApplicationPolicyForZoneResponse" });
   }
 }
@@ -127849,10 +127918,11 @@ function __c705(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(22561, __c705, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(22561, __c705, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "UpdateDlpEntryResponse" });
   }
 }
@@ -128043,10 +128113,11 @@ function __c710(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 4:
       return S.suspend(() =>
-        __S(22723, __c710, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(22723, __c710, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "UpdateDlpProfileCustomResponse" });
   }
 }
@@ -128316,6 +128387,7 @@ function __c719(j: number): any {
           ["redirectUrl", "restrictToAccountMembers"],
           ["loginPageAutoPrompt", "redirectUrl"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 1:
       return S.Unknown.pipe(
@@ -128491,10 +128563,11 @@ function __c719(j: number): any {
             "scimConfig",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(23009, __c719, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(23009, __c719, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "UpdateIdentityProviderResponse" });
   }
 }
@@ -128528,7 +128601,10 @@ function __c720(j: number): any {
 function __c721(j: number): any {
   switch (j) {
     case 0:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+      );
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -128602,7 +128678,10 @@ function __c722(j: number): any {
         ]),
       );
     case 1:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+      );
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -129003,10 +129082,11 @@ function __c722(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 8:
       return S.suspend(() =>
-        __S(23111, __c722, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(23111, __c722, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
       ).annotate({ identifier: "CreateAccessApplicationResponse" });
   }
 }
@@ -129350,7 +129430,10 @@ function __c733(j: number): any {
 function __c734(j: number): any {
   switch (j) {
     case 0:
-      return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases([[], []]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+      );
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -129499,10 +129582,11 @@ function __c735(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 4:
       return S.suspend(() =>
-        __S(23523, __c735, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(23523, __c735, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "CreateAccessApplicationPolicyForAccountResponse" });
   }
 }
@@ -129711,10 +129795,11 @@ function __c738(j: number): any {
             "updatedAt",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 4:
       return S.suspend(() =>
-        __S(23619, __c738, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(23619, __c738, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_2)),
       ).annotate({ identifier: "CreateAccessApplicationPolicyForZoneResponse" });
   }
 }
@@ -129741,6 +129826,7 @@ function __c739(j: number): any {
             "sessionDuration",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 1:
       return S.Array(__S(23648, __c739, 0));

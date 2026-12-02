@@ -15,7 +15,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   aiBotsMigrationOptOut: "ai_bots_migration_opt_out",
   aiBotsProtection: "ai_bots_protection",
@@ -31,7 +31,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   enableJs: "enable_js",
   fightMode: "fight_mode",
   isRobotsTxtManaged: "is_robots_txt_managed",
-  jsdApiResultsEnabled: "jsd_api_results_enabled",
   optimizeWordpress: "optimize_wordpress",
   sbfmDefinitelyAutomated: "sbfm_definitely_automated",
   sbfmLikelyAutomated: "sbfm_likely_automated",
@@ -40,6 +39,11 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   staleZoneConfiguration: "stale_zone_configuration",
   suppressSessionScore: "suppress_session_score",
   usingLatestModel: "using_latest_model",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  jsdApiResultsEnabled: "jsd_api_results_enabled",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -967,10 +971,11 @@ function __c2(j: number): any {
             "usingLatestModel",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
-        __S(9, __c2, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(9, __c2, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "GetBotManagementResponse" });
   }
 }
@@ -1147,10 +1152,11 @@ function __c4(j: number): any {
             "usingLatestModel",
           ],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 3:
       return S.suspend(() =>
-        __S(18, __c4, 2).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(18, __c4, 2).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_1)),
       ).annotate({ identifier: "PutBotManagementResponse" });
   }
 }

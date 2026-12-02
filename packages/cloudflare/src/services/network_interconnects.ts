@@ -15,9 +15,8 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
-  ccrDeviceName: "ccr_device_name",
   conduitName: "conduit_name",
   custIp: "cust_ip",
   customerAsn: "customer_asn",
@@ -27,6 +26,11 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   p2pIp: "p2p_ip",
   pairingKey: "pairing_key",
   slotId: "slot_id",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  ccrDeviceName: "ccr_device_name",
   virtualPortReservationId: "virtual_port_reservation_id",
 };
 
@@ -790,6 +794,7 @@ function __c5(j: number): any {
           ],
           ["account", "name", "region", "type", "virtualPortReservationId", "owner", "speed"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.Array(__S(21, __c5, 1));

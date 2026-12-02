@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   backlogBytes: "backlog_bytes",
   backlogCount: "backlog_count",
@@ -48,18 +48,22 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   producersTotalCount: "producers_total_count",
   queueId: "queue_id",
   queueName: "queue_name",
-  repoName: "repo_name",
   resultInfo: "result_info",
   retryDelay: "retry_delay",
   scriptName: ["script_name", "script"],
-  scriptTag: "script_tag",
   startedAt: "started_at",
   timestampMs: "timestamp_ms",
   totalCount: "total_count",
   visibilityTimeoutMs: "visibility_timeout_ms",
   workerName: "worker_name",
   workflowName: "workflow_name",
+  repoName: "repo_name",
   zoneId: "zone_id",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  scriptTag: "script_tag",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -2739,6 +2743,7 @@ function __c8(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 1:
       return S.suspend(() =>
@@ -2794,6 +2799,7 @@ function __c8(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 3:
       return S.suspend(() =>
@@ -2922,6 +2928,7 @@ function __c13(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
@@ -3121,6 +3128,7 @@ function __c17(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
@@ -3308,6 +3316,7 @@ function __c20(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>
@@ -3505,6 +3514,7 @@ function __c24(j: number): any {
             ],
           },
         ),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.suspend(() =>

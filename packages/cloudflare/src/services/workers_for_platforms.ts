@@ -17,7 +17,7 @@ const __s: any[] = [];
 
 export type { CloudflareOpError, CloudflareOpContext };
 
-/** Fallback camelCase->wire mapping for opaque content (union member keys from the spec, plus entries mined from the distilled SDK). */
+/** Fallback camelCase->wire mapping for opaque content (mined from the distilled SDK). */
 const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   allowedDestinationAddresses: "allowed_destination_addresses",
   allowedSenderAddresses: "allowed_sender_addresses",
@@ -70,7 +70,6 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   propagationPolicy: "propagation_policy",
   queueName: "queue_name",
   renamedClasses: "renamed_classes",
-  renamedTo: "renamed_to",
   runWorkerFirst: "run_worker_first",
   scriptCount: "script_count",
   scriptName: "script_name",
@@ -80,15 +79,20 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
   startupTimeMs: "startup_time_ms",
   storeId: "store_id",
   tailConsumers: "tail_consumers",
-  transferFrom: "transfer_from",
   transferredClasses: "transferred_classes",
-  transferredTo: "transferred_to",
   trustedWorkers: "trusted_workers",
   tunnelId: "tunnel_id",
   usageModel: "usage_model",
   versionId: "version_id",
   versionTags: "version_tags",
   workflowName: "workflow_name",
+};
+
+const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  renamedTo: "renamed_to",
+  transferFrom: "transfer_from",
+  transferredTo: "transferred_to",
 };
 
 /** Span facts shared by every operation (com.distilled.telemetry#service). */
@@ -6537,6 +6541,7 @@ function __c12(j: number): any {
           ["state", "transferredTo", "type"],
           ["state", "storage", "transferFrom", "type", "container"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 2:
       return S.Record(S.String, __S(385, __c12, 1));
@@ -6988,6 +6993,7 @@ function __c18(j: number): any {
           ["state", "transferredTo", "type"],
           ["state", "storage", "transferFrom", "type", "container"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.Record(S.String, __S(579, __c18, 3));
@@ -7371,6 +7377,7 @@ function __c24(j: number): any {
           ["state", "transferredTo", "type"],
           ["state", "storage", "transferFrom", "type", "container"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 4:
       return S.Record(S.String, __S(771, __c24, 3));
@@ -7645,6 +7652,7 @@ function __c24(j: number): any {
           ["state", "transferredTo", "type"],
           ["state", "storage", "transferFrom", "type", "container"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 21:
       return S.Record(S.String, __S(788, __c24, 20));
@@ -8130,6 +8138,7 @@ function __c26(j: number): any {
           ["state", "transferredTo", "type"],
           ["state", "storage", "transferFrom", "type", "container"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 21:
       return S.Record(S.String, __S(852, __c26, 20));
@@ -8219,6 +8228,7 @@ function __c27(j: number): any {
           ["state", "transferredTo", "type"],
           ["state", "storage", "transferFrom", "type", "container"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 3:
       return S.Record(S.String, __S(866, __c27, 2));
