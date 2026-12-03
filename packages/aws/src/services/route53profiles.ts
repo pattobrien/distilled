@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -103,7 +105,8 @@ export class InternalServiceErrorException
   extends /*@__PURE__*/ S.TaggedError<InternalServiceErrorException>()(
     "InternalServiceErrorException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
-  ) {}
+    /*@__PURE__*/ T.Retryable(),
+  ).pipe(C.withRetryableError) {}
 export class InvalidNextTokenException
   extends /*@__PURE__*/ S.TaggedError<InvalidNextTokenException>()("InvalidNextTokenException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -117,7 +120,7 @@ export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     ResourceType: /*@__PURE__*/ S.optional(S.String),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceExistsException
   extends /*@__PURE__*/ S.TaggedError<ResourceExistsException>()("ResourceExistsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -129,9 +132,11 @@ export class ResourceNotFoundException
     ResourceType: /*@__PURE__*/ S.optional(S.String),
   }) {}
 export class ThrottlingException
-  extends /*@__PURE__*/ S.TaggedError<ThrottlingException>()("ThrottlingException", {
-    message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  extends /*@__PURE__*/ S.TaggedError<ThrottlingException>()(
+    "ThrottlingException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.Retryable({ throttling: true }),
+  ).pipe(C.withRetryableError, C.withThrottlingError) {}
 export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()("ValidationException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -145,11 +150,13 @@ export interface Tag {
   Value: string;
 }
 export type TagList = Tag[];
+export type Priority = number;
 export interface AssociateProfileRequest {
   ProfileId: string;
   ResourceId: string;
   Name: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
+  Priority?: number | undefined;
 }
 export type AccountId = string;
 export type ProfileStatus =
@@ -162,18 +169,19 @@ export type ProfileStatus =
   | (string & {});
 export type Rfc3339Timestamp = Date;
 export interface ProfileAssociation {
-  Id?: string;
-  Name?: string;
-  OwnerId?: string;
-  ProfileId?: string;
-  ResourceId?: string;
-  Status?: ProfileStatus;
-  StatusMessage?: string;
-  CreationTime?: Date;
-  ModificationTime?: Date;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  OwnerId?: string | undefined;
+  ProfileId?: string | undefined;
+  ResourceId?: string | undefined;
+  Status?: ProfileStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreationTime?: Date | undefined;
+  ModificationTime?: Date | undefined;
+  Priority?: number | undefined;
 }
 export interface AssociateProfileResponse {
-  ProfileAssociation?: ProfileAssociation;
+  ProfileAssociation?: ProfileAssociation | undefined;
 }
 export type Arn = string;
 export type ResourceProperties = string;
@@ -181,122 +189,123 @@ export interface AssociateResourceToProfileRequest {
   ProfileId: string;
   ResourceArn: string;
   Name: string;
-  ResourceProperties?: string;
+  ResourceProperties?: string | undefined;
 }
 export interface ProfileResourceAssociation {
-  Id?: string;
-  Name?: string;
-  OwnerId?: string;
-  ProfileId?: string;
-  ResourceArn?: string;
-  ResourceType?: string;
-  ResourceProperties?: string;
-  Status?: ProfileStatus;
-  StatusMessage?: string;
-  CreationTime?: Date;
-  ModificationTime?: Date;
+  Id?: string | undefined;
+  Name?: string | undefined;
+  OwnerId?: string | undefined;
+  ProfileId?: string | undefined;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  ResourceProperties?: string | undefined;
+  Status?: ProfileStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreationTime?: Date | undefined;
+  ModificationTime?: Date | undefined;
 }
 export interface AssociateResourceToProfileResponse {
-  ProfileResourceAssociation?: ProfileResourceAssociation;
+  ProfileResourceAssociation?: ProfileResourceAssociation | undefined;
 }
 export type CreatorRequestId = string;
 export interface CreateProfileRequest {
   Name: string;
-  ClientToken: string;
-  Tags?: Tag[];
+  ClientToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ShareStatus = "NOT_SHARED" | "SHARED_WITH_ME" | "SHARED_BY_ME" | (string & {});
 export interface Profile {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  OwnerId?: string;
-  Status?: ProfileStatus;
-  StatusMessage?: string;
-  ShareStatus?: ShareStatus;
-  CreationTime?: Date;
-  ModificationTime?: Date;
-  ClientToken?: string;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  OwnerId?: string | undefined;
+  Status?: ProfileStatus | undefined;
+  StatusMessage?: string | undefined;
+  ShareStatus?: ShareStatus | undefined;
+  CreationTime?: Date | undefined;
+  ModificationTime?: Date | undefined;
+  ClientToken?: string | undefined;
 }
 export interface CreateProfileResponse {
-  Profile?: Profile;
+  Profile?: Profile | undefined;
 }
 export interface DeleteProfileRequest {
   ProfileId: string;
 }
 export interface DeleteProfileResponse {
-  Profile?: Profile;
+  Profile?: Profile | undefined;
 }
 export interface DisassociateProfileRequest {
   ProfileId: string;
   ResourceId: string;
 }
 export interface DisassociateProfileResponse {
-  ProfileAssociation?: ProfileAssociation;
+  ProfileAssociation?: ProfileAssociation | undefined;
 }
 export interface DisassociateResourceFromProfileRequest {
   ProfileId: string;
   ResourceArn: string;
 }
 export interface DisassociateResourceFromProfileResponse {
-  ProfileResourceAssociation?: ProfileResourceAssociation;
+  ProfileResourceAssociation?: ProfileResourceAssociation | undefined;
 }
 export interface GetProfileRequest {
   ProfileId: string;
 }
 export interface GetProfileResponse {
-  Profile?: Profile;
+  Profile?: Profile | undefined;
 }
 export interface GetProfileAssociationRequest {
   ProfileAssociationId: string;
 }
 export interface GetProfileAssociationResponse {
-  ProfileAssociation?: ProfileAssociation;
+  ProfileAssociation?: ProfileAssociation | undefined;
 }
 export interface GetProfileResourceAssociationRequest {
   ProfileResourceAssociationId: string;
 }
 export interface GetProfileResourceAssociationResponse {
-  ProfileResourceAssociation?: ProfileResourceAssociation;
+  ProfileResourceAssociation?: ProfileResourceAssociation | undefined;
 }
 export type MaxResults = number;
 export type NextToken = string;
 export interface ListProfileAssociationsRequest {
-  ResourceId?: string;
-  ProfileId?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ResourceId?: string | undefined;
+  ProfileId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ProfileAssociations = ProfileAssociation[];
 export interface ListProfileAssociationsResponse {
-  ProfileAssociations?: ProfileAssociation[];
-  NextToken?: string;
+  ProfileAssociations?: ProfileAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListProfileResourceAssociationsRequest {
   ProfileId: string;
-  ResourceType?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ResourceType?: string | undefined;
+  ResourceArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ProfileResourceAssociations = ProfileResourceAssociation[];
 export interface ListProfileResourceAssociationsResponse {
-  ProfileResourceAssociations?: ProfileResourceAssociation[];
-  NextToken?: string;
+  ProfileResourceAssociations?: ProfileResourceAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListProfilesRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ProfileSummary {
-  Id?: string;
-  Arn?: string;
-  Name?: string;
-  ShareStatus?: ShareStatus;
+  Id?: string | undefined;
+  Arn?: string | undefined;
+  Name?: string | undefined;
+  ShareStatus?: ShareStatus | undefined;
 }
 export type ProfileSummaryList = ProfileSummary[];
 export interface ListProfilesResponse {
-  ProfileSummaries?: ProfileSummary[];
-  NextToken?: string;
+  ProfileSummaries?: ProfileSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
@@ -316,13 +325,21 @@ export interface UntagResourceRequest {
   TagKeys: string[];
 }
 export interface UntagResourceResponse {}
+export interface UpdateProfileAssociationRequest {
+  ProfileAssociationId: string;
+  Name?: string | undefined;
+  Priority?: number | undefined;
+}
+export interface UpdateProfileAssociationResponse {
+  ProfileAssociation: ProfileAssociation;
+}
 export interface UpdateProfileResourceAssociationRequest {
   ProfileResourceAssociationId: string;
-  Name?: string;
-  ResourceProperties?: string;
+  Name?: string | undefined;
+  ResourceProperties?: string | undefined;
 }
 export interface UpdateProfileResourceAssociationResponse {
-  ProfileResourceAssociation?: ProfileResourceAssociation;
+  ProfileResourceAssociation?: ProfileResourceAssociation | undefined;
 }
 export type ExceptionMessage = string;
 export type AssociateProfileError =
@@ -336,11 +353,24 @@ export type AssociateProfileError =
   | ValidationException
   | CommonErrors;
 /**
- * Associates a Route 53 Profiles profile with a VPC. A VPC can have only one Profile associated with it, but a Profile can be associated with 1000 of VPCs (and you can request a higher quota).
- * For more information, see https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html#limits-api-entities.
+ * Associates a Route 53 Profiles profile with a VPC. A VPC can have up to two Profile associations. A Profile can be associated with up to 1,000 VPCs, and you can request a higher quota for the number of VPCs. For more information, see Quotas on Route 53 Profiles.
+ *
+ * Route 53 VPC Resolver evaluates the Profile associations for a VPC in priority order, starting with the lowest `Priority` value. If the VPC has no other Profile associations, you can omit `Priority`, and the association gets priority 100. When the VPC already has a Profile association, you must specify a `Priority`, and each Profile association for the VPC must have a unique priority. To change the priority of an existing association, use `UpdateProfileAssociation`.
+ *
+ * The request fails with a `ValidationException` in these cases:
+ *
+ * - You omit `Priority`, and the VPC already has a Profile association.
+ *
+ * - Another Profile association for the VPC already uses the priority that you specify.
+ *
+ * - The priority is outside the range 100-9900.
+ *
+ * - The Profile is already associated with the VPC, and you specify a different `Name` or `Priority`. To change the priority, use UpdateProfileAssociation.
+ *
+ * The request fails with a `LimitExceededException` if the VPC already has the maximum number of Profile associations.
  */
 export const associateProfile: API.OperationMethod<
-  AssociateProfileRequest,
+  AssociateProfileRequest & RegionInput,
   AssociateProfileResponse,
   AssociateProfileError,
   Credentials | HttpClient.HttpClient
@@ -357,6 +387,7 @@ export const associateProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateProfile",
@@ -375,10 +406,10 @@ export type AssociateResourceToProfileError =
   | ValidationException
   | CommonErrors;
 /**
- * Associates a DNS reource configuration to a Route 53 Profile.
+ * Associates a DNS resource configuration to a Route 53 Profile.
  */
 export const associateResourceToProfile: API.OperationMethod<
-  AssociateResourceToProfileRequest,
+  AssociateResourceToProfileRequest & RegionInput,
   AssociateResourceToProfileResponse,
   AssociateResourceToProfileError,
   Credentials | HttpClient.HttpClient
@@ -395,6 +426,7 @@ export const associateResourceToProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateResourceToProfile",
@@ -413,7 +445,7 @@ export type CreateProfileError =
  * Creates an empty Route 53 Profile.
  */
 export const createProfile: API.OperationMethod<
-  CreateProfileRequest,
+  CreateProfileRequest & RegionInput,
   CreateProfileResponse,
   CreateProfileError,
   Credentials | HttpClient.HttpClient
@@ -427,6 +459,7 @@ export const createProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateProfile",
@@ -445,7 +478,7 @@ export type DeleteProfileError =
  * Deletes the specified Route 53 Profile. Before you can delete a profile, you must first disassociate it from all VPCs.
  */
 export const deleteProfile: API.OperationMethod<
-  DeleteProfileRequest,
+  DeleteProfileRequest & RegionInput,
   DeleteProfileResponse,
   DeleteProfileError,
   Credentials | HttpClient.HttpClient
@@ -459,6 +492,7 @@ export const deleteProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProfile",
@@ -478,7 +512,7 @@ export type DisassociateProfileError =
  * Dissociates a specified Route 53 Profile from the specified VPC.
  */
 export const disassociateProfile: API.OperationMethod<
-  DisassociateProfileRequest,
+  DisassociateProfileRequest & RegionInput,
   DisassociateProfileResponse,
   DisassociateProfileError,
   Credentials | HttpClient.HttpClient
@@ -493,6 +527,7 @@ export const disassociateProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateProfile",
@@ -514,7 +549,7 @@ export type DisassociateResourceFromProfileError =
  * Dissoaciated a specified resource, from the Route 53 Profile.
  */
 export const disassociateResourceFromProfile: API.OperationMethod<
-  DisassociateResourceFromProfileRequest,
+  DisassociateResourceFromProfileRequest & RegionInput,
   DisassociateResourceFromProfileResponse,
   DisassociateResourceFromProfileError,
   Credentials | HttpClient.HttpClient
@@ -531,6 +566,7 @@ export const disassociateResourceFromProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateResourceFromProfile",
@@ -548,7 +584,7 @@ export type GetProfileError =
  * Returns information about a specified Route 53 Profile, such as whether whether the Profile is shared, and the current status of the Profile.
  */
 export const getProfile: API.OperationMethod<
-  GetProfileRequest,
+  GetProfileRequest & RegionInput,
   GetProfileResponse,
   GetProfileError,
   Credentials | HttpClient.HttpClient
@@ -561,6 +597,7 @@ export const getProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfile",
@@ -575,10 +612,10 @@ export type GetProfileAssociationError =
   | ValidationException
   | CommonErrors;
 /**
- * Retrieves a Route 53 Profile association for a VPC. A VPC can have only one Profile association, but a Profile can be associated with up to 5000 VPCs.
+ * Retrieves a Route 53 Profile association for a VPC. A VPC can have up to two Profile associations, and a Profile can be associated with up to 1,000 VPCs.
  */
 export const getProfileAssociation: API.OperationMethod<
-  GetProfileAssociationRequest,
+  GetProfileAssociationRequest & RegionInput,
   GetProfileAssociationResponse,
   GetProfileAssociationError,
   Credentials | HttpClient.HttpClient
@@ -591,6 +628,7 @@ export const getProfileAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfileAssociation",
@@ -609,7 +647,7 @@ export type GetProfileResourceAssociationError =
  * Returns information about a specified Route 53 Profile resource association.
  */
 export const getProfileResourceAssociation: API.OperationMethod<
-  GetProfileResourceAssociationRequest,
+  GetProfileResourceAssociationRequest & RegionInput,
   GetProfileResourceAssociationResponse,
   GetProfileResourceAssociationError,
   Credentials | HttpClient.HttpClient
@@ -623,6 +661,7 @@ export const getProfileResourceAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfileResourceAssociation",
@@ -641,7 +680,7 @@ export type ListProfileAssociationsError =
  * Lists all the VPCs that the specified Route 53 Profile is associated with.
  */
 export const listProfileAssociations: API.PaginatedOperationMethod<
-  ListProfileAssociationsRequest,
+  ListProfileAssociationsRequest & RegionInput,
   ListProfileAssociationsResponse,
   ListProfileAssociationsError,
   Credentials | HttpClient.HttpClient,
@@ -656,6 +695,7 @@ export const listProfileAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileAssociations",
@@ -682,7 +722,7 @@ export type ListProfileResourceAssociationsError =
  * Lists all the resource associations for the specified Route 53 Profile.
  */
 export const listProfileResourceAssociations: API.PaginatedOperationMethod<
-  ListProfileResourceAssociationsRequest,
+  ListProfileResourceAssociationsRequest & RegionInput,
   ListProfileResourceAssociationsResponse,
   ListProfileResourceAssociationsError,
   Credentials | HttpClient.HttpClient,
@@ -699,6 +739,7 @@ export const listProfileResourceAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileResourceAssociations",
@@ -723,7 +764,7 @@ export type ListProfilesError =
  * Lists all the Route 53 Profiles associated with your Amazon Web Services account.
  */
 export const listProfiles: API.PaginatedOperationMethod<
-  ListProfilesRequest,
+  ListProfilesRequest & RegionInput,
   ListProfilesResponse,
   ListProfilesError,
   Credentials | HttpClient.HttpClient,
@@ -738,6 +779,7 @@ export const listProfiles: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfiles",
@@ -762,7 +804,7 @@ export type ListTagsForResourceError =
  * Lists the tags that you associated with the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -776,6 +818,7 @@ export const listTagsForResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -793,7 +836,7 @@ export type TagResourceError =
  * Adds one or more tags to a specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -806,6 +849,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -824,7 +868,7 @@ export type UntagResourceError =
  * Removes one or more tags from a specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -838,11 +882,57 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
   telemetry: TELEMETRY,
   span: "UntagResource",
+}));
+
+export type UpdateProfileAssociationError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServiceErrorException
+  | InvalidParameterException
+  | LimitExceededException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Updates the name or priority of the specified Route 53 Profile association with a VPC. Route 53 VPC Resolver evaluates the Profile associations for a VPC in priority order, starting with the lowest value. Only the account that created the association can update it.
+ *
+ * When you change the priority, the association status is `UPDATING` until the change propagates, and then `COMPLETE`. While the status is `UPDATING`, Route 53 VPC Resolver might still use the previous priority for some queries. When the status is `COMPLETE`, the new priority applies to all queries from the VPC.
+ *
+ * The request fails with a `ValidationException` if another Profile association for the VPC already uses the priority that you specify, or if the priority is outside the range 100-9900.
+ *
+ * You can update an association whose status is `CREATING`, `UPDATING`, or `COMPLETE`. The request fails with a `ConflictException` if the association status is `DELETING`, `DELETED`, or `FAILED`, or if the account that owns the association is inactive.
+ */
+export const updateProfileAssociation: API.OperationMethod<
+  UpdateProfileAssociationRequest & RegionInput,
+  UpdateProfileAssociationResponse,
+  UpdateProfileAssociationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(92, __c23, 0) as any as S.Schema<UpdateProfileAssociationRequest>,
+  output: __S(93, __c23, 1) as any as S.Schema<UpdateProfileAssociationResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServiceErrorException,
+    InvalidParameterException,
+    LimitExceededException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateProfileAssociation",
+  telemetry: TELEMETRY,
+  span: "UpdateProfileAssociation",
 }));
 
 export type UpdateProfileResourceAssociationError =
@@ -859,12 +949,12 @@ export type UpdateProfileResourceAssociationError =
  * Updates the specified Route 53 Profile resourse association.
  */
 export const updateProfileResourceAssociation: API.OperationMethod<
-  UpdateProfileResourceAssociationRequest,
+  UpdateProfileResourceAssociationRequest & RegionInput,
   UpdateProfileResourceAssociationResponse,
   UpdateProfileResourceAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(92, __c23, 0) as any as S.Schema<UpdateProfileResourceAssociationRequest>,
+  input: __S(96, __c24, 0) as any as S.Schema<UpdateProfileResourceAssociationRequest>,
   output: __S(24, __c6, 0) as any as S.Schema<UpdateProfileResourceAssociationResponse>,
   errors: [
     AccessDeniedException,
@@ -876,6 +966,7 @@ export const updateProfileResourceAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateProfileResourceAssociation",
@@ -893,6 +984,7 @@ function __c0(j: number): any {
           ResourceId: S.String,
           Name: S.String,
           Tags: S.optional(__S(5, __c1, 1)),
+          Priority: S.optional(S.Number),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/profileassociation" }),
@@ -938,6 +1030,7 @@ function __c3(j: number): any {
           StatusMessage: S.optional(S.String),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ModificationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          Priority: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ProfileAssociation" });
   }
@@ -998,7 +1091,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Tags: S.optional(__S(5, __c1, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/profile" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateProfileRequest" });
@@ -1184,6 +1277,7 @@ function __c16(j: number): any {
         S.Struct({
           ProfileId: S.String.pipe(T.HttpLabel("ProfileId")),
           ResourceType: S.optional(S.String).pipe(T.HttpQuery("resourceType")),
+          ResourceArn: S.optional(S.String).pipe(T.HttpQuery("resourceArn")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
         }).pipe(
@@ -1313,6 +1407,31 @@ function __c22(j: number): any {
   }
 }
 function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ProfileAssociationId: S.String.pipe(T.HttpLabel("ProfileAssociationId")),
+          Name: S.optional(S.String),
+          Priority: S.optional(S.Number),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PATCH", uri: "/profileassociation/{ProfileAssociationId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "UpdateProfileAssociationRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ ProfileAssociation: __S(12, __c3, 0) })).annotate({
+        identifier: "UpdateProfileAssociationResponse",
+      });
+  }
+}
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

@@ -4,7 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownStackitError } from "../errors.ts";
+import { StackitServiceErrors } from "../errors.ts";
 import { StackitProtocol, type StackitOpError, type StackitOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -31,24 +31,40 @@ export class BadRequest
     /*@__PURE__*/ S.TaggedError<BadRequest>()("BadRequest", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400 }],
-  ) {}
+  )
+{
+  declare readonly body?: Response4xx | string;
+}
 
 export class Conflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Conflict>()("Conflict", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409 }],
-  ) {}
+  )
+{
+  declare readonly body?: Response4xx | string;
+}
 
 export class NotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404 }],
   ) {}
@@ -62,22 +78,22 @@ export interface CreateAccessTokenRequest {
   /** The Telemetry Router UUID. */
   telemetryRouterId: string;
   /** The description of the access token. */
-  description?: string;
+  description?: string | undefined;
   /** The selected display name of the access token. */
   displayName: string;
   /** The time-to-live (TTL) in days for the access token. If not set, token will not expire. */
-  ttl?: number | null;
+  ttl?: number | null | undefined;
 }
 export type CreateAccessTokenResponseStatus = "active" | "expired" | "deleting";
 export interface CreateAccessTokenResponse {
   /** The user ID of the creator of the access token. */
   creatorId: string;
   /** The description of the access token. */
-  description?: string;
+  description?: string | undefined;
   /** The selected display name of the access token. */
   displayName: string;
   /** The date and time until the access token is valid to (inclusively). */
-  expirationTime?: string | null;
+  expirationTime?: string | null | undefined;
   /** An auto generated unique id which identifies the access token. */
   id: string;
   status: CreateAccessTokenResponseStatus;
@@ -99,7 +115,7 @@ export interface ConfigFilterAttributes {
 export type ConfigFilterAttributesList = Array<ConfigFilterAttributes>;
 export interface ConfigFilter {
   attributes: ConfigFilterAttributesList;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 /** Basic auth to authenticate at the OpenTelemetry URI */
 export interface DestinationConfigOpenTelemetryBasicAuth {
@@ -107,9 +123,9 @@ export interface DestinationConfigOpenTelemetryBasicAuth {
   username: string;
 }
 export interface DestinationConfigOpenTelemetry {
-  basicAuth?: DestinationConfigOpenTelemetryBasicAuth;
+  basicAuth?: DestinationConfigOpenTelemetryBasicAuth | undefined;
   /** A bearer token to authenticate at the OpenTelemetry URI. */
-  bearerToken?: string;
+  bearerToken?: string | Redacted.Redacted<string> | undefined;
   /** The URI for reaching the resource. */
   uri: string;
 }
@@ -119,16 +135,16 @@ export interface DestinationConfigS3AccessKey {
   secret: string | Redacted.Redacted<string>;
 }
 export interface DestinationConfigS3 {
-  accessKey?: DestinationConfigS3AccessKey;
+  accessKey?: DestinationConfigS3AccessKey | undefined;
   bucket: string;
   /** The URI for reaching the resource. */
   endpoint: string;
 }
 export interface DestinationConfig {
   configType: DestinationConfigType | (string & {});
-  filter?: ConfigFilter;
-  openTelemetry?: DestinationConfigOpenTelemetry;
-  s3?: DestinationConfigS3;
+  filter?: ConfigFilter | undefined;
+  openTelemetry?: DestinationConfigOpenTelemetry | undefined;
+  s3?: DestinationConfigS3 | undefined;
 }
 export interface CreateDestinationRequest {
   /** The STACKIT portal project UUID the resource is located in. */
@@ -139,7 +155,7 @@ export interface CreateDestinationRequest {
   telemetryRouterId: string;
   config: DestinationConfig;
   /** The description is a longer text chosen by the user to provide more context for the resource. */
-  description?: string;
+  description?: string | undefined;
   /** The display name is a short name chosen by the user to identify the resource. */
   displayName: string;
 }
@@ -154,7 +170,7 @@ export interface DestinationResponse {
   /** The credential type for the resource. */
   credentialType: DestinationResponseCredentialType;
   /** The description is a longer text chosen by the user to provide more context for the resource. */
-  description?: string;
+  description?: string | undefined;
   /** The display name is a short name chosen by the user to identify the resource. */
   displayName: string;
   /** A auto generated unique id which identifies the resource. */
@@ -163,16 +179,18 @@ export interface DestinationResponse {
   status: DestinationResponseStatus;
 }
 export type CreateTelemetryRouterRequestRegionId = "eu01" | "eu02";
+export type ResourceLabels = { [key: string]: string | undefined };
 export interface CreateTelemetryRouterRequest {
   /** The STACKIT portal project UUID the resource is located in. */
   projectId: string;
   /** The STACKIT region name the resource is located in. */
   regionId: CreateTelemetryRouterRequestRegionId | (string & {});
   /** The description is a longer text chosen by the user to provide more context for the resource. */
-  description?: string;
+  description?: string | undefined;
   /** The display name is a short name chosen by the user to identify the resource. */
   displayName: string;
-  filter?: ConfigFilter;
+  filter?: ConfigFilter | undefined;
+  resourceLabels?: ResourceLabels | undefined;
 }
 /** The current status of the resource. */
 export type TelemetryRouterResponseStatus = "reconciling" | "active" | "deleting";
@@ -180,12 +198,15 @@ export interface TelemetryRouterResponse {
   /** The point in time the resource was created. */
   creationTime: string;
   /** The description is a longer text chosen by the user to provide more context for the resource. */
-  description?: string;
+  description?: string | undefined;
+  /** The number of destinations configured for the telemetry router. */
+  destinationCount?: number | undefined;
   /** The display name is a short name chosen by the user to identify the resource. */
   displayName: string;
-  filter?: ConfigFilter;
+  filter?: ConfigFilter | undefined;
   /** A auto generated unique id which identifies the resource. */
   id: string;
+  resourceLabels?: ResourceLabels | undefined;
   /** The current status of the resource. */
   status: TelemetryRouterResponseStatus;
   /** The URI for reaching the resource. */
@@ -224,7 +245,7 @@ export interface DeleteTelemetryRouterRequest {
   /** The Telemetry Router UUID. */
   telemetryRouterId: string;
   /** If true, deletes all child resources. If false, the resource remains in a 'deletion state' while child resources exist. */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 export interface DeleteTelemetryRouterResponse {}
 export type GetAccessTokenRequestRegionId = "eu01" | "eu02";
@@ -243,11 +264,11 @@ export interface GetAccessTokenResponse2 {
   /** The user ID of the creator of the access token. */
   creatorId: string;
   /** The description of the access token. */
-  description?: string;
+  description?: string | undefined;
   /** The selected display name of the access token. */
   displayName: string;
   /** The date and time until the access token is valid to (inclusively). */
-  expirationTime?: string | null;
+  expirationTime?: string | null | undefined;
   /** An auto generated unique id which identifies the access token. */
   id: string;
   status: GetAccessTokenResponseStatus;
@@ -281,20 +302,20 @@ export interface ListAccessTokensRequest {
   /** The Telemetry Router UUID. */
   telemetryRouterId: string;
   /** A token to retrieve the next page of results. */
-  pageToken?: string;
+  pageToken?: string | undefined;
   /** Maximum number of items to return */
-  pageSize?: number;
+  pageSize?: number | undefined;
 }
 export type AccessTokenBaseResponseStatus = "active" | "expired" | "deleting";
 export interface AccessTokenBaseResponse {
   /** The user ID of the creator of the access token. */
   creatorId: string;
   /** The description of the access token. */
-  description?: string;
+  description?: string | undefined;
   /** The selected display name of the access token. */
   displayName: string;
   /** The date and time until the access token is valid to (inclusively). */
-  expirationTime?: string | null;
+  expirationTime?: string | null | undefined;
   /** An auto generated unique id which identifies the access token. */
   id: string;
   status: AccessTokenBaseResponseStatus;
@@ -303,7 +324,7 @@ export type ListAccessTokensResponseAccessTokensList = Array<AccessTokenBaseResp
 export interface ListAccessTokensResponse {
   accessTokens: ListAccessTokensResponseAccessTokensList;
   /** A token to retrieve the next page of results. */
-  nextPageToken?: string;
+  nextPageToken?: string | undefined;
 }
 export type ListDestinationsRequestRegionId = "eu01" | "eu02";
 export interface ListDestinationsRequest {
@@ -314,15 +335,15 @@ export interface ListDestinationsRequest {
   /** The Telemetry Router UUID. */
   telemetryRouterId: string;
   /** A token to retrieve the next page of results. */
-  pageToken?: string;
+  pageToken?: string | undefined;
   /** Maximum number of items to return */
-  pageSize?: number;
+  pageSize?: number | undefined;
 }
 export type ListDestinationsResponseDestinationsList = Array<DestinationResponse>;
 export interface ListDestinationsResponse {
   destinations: ListDestinationsResponseDestinationsList;
   /** A token to retrieve the next page of results. */
-  nextPageToken?: string;
+  nextPageToken?: string | undefined;
 }
 export type ListTelemetryRoutersRequestRegionId = "eu01" | "eu02";
 export interface ListTelemetryRoutersRequest {
@@ -331,15 +352,107 @@ export interface ListTelemetryRoutersRequest {
   /** The STACKIT region name the resource is located in. */
   regionId: ListTelemetryRoutersRequestRegionId | (string & {});
   /** A token to retrieve the next page of results. */
-  pageToken?: string;
+  pageToken?: string | undefined;
   /** Maximum number of items to return */
-  pageSize?: number;
+  pageSize?: number | undefined;
 }
 export type ListTelemetryRoutersResponseTelemetryRoutersList = Array<TelemetryRouterResponse>;
 export interface ListTelemetryRoutersResponse {
   /** A token to retrieve the next page of results. */
-  nextPageToken?: string;
+  nextPageToken?: string | undefined;
   telemetryRouters: ListTelemetryRoutersResponseTelemetryRoutersList;
+}
+export type PartialUpdateAccessTokenRequestRegionId = "eu01" | "eu02";
+export interface PartialUpdateAccessTokenRequest {
+  /** The STACKIT portal project UUID the resource is located in. */
+  projectId: string;
+  /** The STACKIT region name the resource is located in. */
+  regionId: PartialUpdateAccessTokenRequestRegionId | (string & {});
+  /** The Telemetry Router UUID. */
+  telemetryRouterId: string;
+  /** The Access Token UUID. */
+  accessTokenId: string;
+  description?: string | null | undefined;
+  displayName?: string | null | undefined;
+}
+export type PartialUpdateAccessTokenResponseStatus = "active" | "expired" | "deleting";
+export interface PartialUpdateAccessTokenResponse {
+  /** The user ID of the creator of the access token. */
+  creatorId: string;
+  /** The description of the access token. */
+  description?: string | undefined;
+  /** The selected display name of the access token. */
+  displayName: string;
+  /** The date and time until the access token is valid to (inclusively). */
+  expirationTime?: string | null | undefined;
+  /** An auto generated unique id which identifies the access token. */
+  id: string;
+  status: PartialUpdateAccessTokenResponseStatus;
+}
+export type PartialUpdateDestinationRequestRegionId = "eu01" | "eu02";
+export type ConfigFilterPatchAttributesList = Array<ConfigFilterAttributes>;
+export interface ConfigFilterPatch {
+  attributes?: ConfigFilterPatchAttributesList | undefined;
+  disabled?: boolean | undefined;
+}
+/** Basic auth to authenticate at the OpenTelemetry URI */
+export interface DestinationConfigPatchOpenTelemetryBasicAuth {
+  password?: string | Redacted.Redacted<string> | undefined;
+  username?: string | undefined;
+}
+export interface DestinationConfigPatchOpenTelemetry {
+  basicAuth?: DestinationConfigPatchOpenTelemetryBasicAuth | undefined;
+  /** A bearer token to authenticate at the OpenTelemetry URI. */
+  bearerToken?: string | Redacted.Redacted<string> | undefined;
+  /** The URI for reaching the resource. */
+  uri?: string | undefined;
+}
+/** The S3 access key */
+export interface DestinationConfigPatchS3AccessKey {
+  id?: string | undefined;
+  secret?: string | Redacted.Redacted<string> | undefined;
+}
+export interface DestinationConfigPatchS3 {
+  accessKey?: DestinationConfigPatchS3AccessKey | undefined;
+  bucket?: string | undefined;
+  /** The URI for reaching the resource. */
+  endpoint?: string | undefined;
+}
+export interface DestinationConfigPatch {
+  configType?: DestinationConfigType | (string & {}) | undefined;
+  filter?: ConfigFilterPatch | undefined;
+  openTelemetry?: DestinationConfigPatchOpenTelemetry | undefined;
+  s3?: DestinationConfigPatchS3 | undefined;
+}
+export interface PartialUpdateDestinationRequest {
+  /** The STACKIT portal project UUID the resource is located in. */
+  projectId: string;
+  /** The STACKIT region name the resource is located in. */
+  regionId: PartialUpdateDestinationRequestRegionId | (string & {});
+  /** The Telemetry Router UUID. */
+  telemetryRouterId: string;
+  /** The Destination UUID. */
+  destinationId: string;
+  config?: DestinationConfigPatch | undefined;
+  /** The description is a longer text chosen by the user to provide more context for the resource. */
+  description?: string | undefined;
+  /** The display name is a short name chosen by the user to identify the resource. */
+  displayName?: string | undefined;
+}
+export type PartialUpdateTelemetryRouterRequestRegionId = "eu01" | "eu02";
+export interface PartialUpdateTelemetryRouterRequest {
+  /** The STACKIT portal project UUID the resource is located in. */
+  projectId: string;
+  /** The STACKIT region name the resource is located in. */
+  regionId: PartialUpdateTelemetryRouterRequestRegionId | (string & {});
+  /** The Telemetry Router UUID. */
+  telemetryRouterId: string;
+  /** The description is a longer text chosen by the user to provide more context for the resource. */
+  description?: string | undefined;
+  /** The display name is a short name chosen by the user to identify the resource. */
+  displayName?: string | undefined;
+  filter?: ConfigFilterPatch | undefined;
+  resourceLabels?: ResourceLabels | undefined;
 }
 export type UpdateAccessTokenRequestRegionId = "eu01" | "eu02";
 export interface UpdateAccessTokenRequest {
@@ -351,19 +464,19 @@ export interface UpdateAccessTokenRequest {
   telemetryRouterId: string;
   /** The Access Token UUID. */
   accessTokenId: string;
-  description?: string | null;
-  displayName?: string | null;
+  description?: string | null | undefined;
+  displayName?: string | null | undefined;
 }
 export type UpdateAccessTokenResponseStatus = "active" | "expired" | "deleting";
 export interface UpdateAccessTokenResponse {
   /** The user ID of the creator of the access token. */
   creatorId: string;
   /** The description of the access token. */
-  description?: string;
+  description?: string | undefined;
   /** The selected display name of the access token. */
   displayName: string;
   /** The date and time until the access token is valid to (inclusively). */
-  expirationTime?: string | null;
+  expirationTime?: string | null | undefined;
   /** An auto generated unique id which identifies the access token. */
   id: string;
   status: UpdateAccessTokenResponseStatus;
@@ -378,11 +491,11 @@ export interface UpdateDestinationRequest {
   telemetryRouterId: string;
   /** The Destination UUID. */
   destinationId: string;
-  config?: DestinationConfig;
+  config?: DestinationConfig | undefined;
   /** The description is a longer text chosen by the user to provide more context for the resource. */
-  description?: string;
+  description?: string | undefined;
   /** The display name is a short name chosen by the user to identify the resource. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 export type UpdateTelemetryRouterRequestRegionId = "eu01" | "eu02";
 export interface UpdateTelemetryRouterRequest {
@@ -393,10 +506,15 @@ export interface UpdateTelemetryRouterRequest {
   /** The Telemetry Router UUID. */
   telemetryRouterId: string;
   /** The description is a longer text chosen by the user to provide more context for the resource. */
-  description?: string;
+  description?: string | undefined;
   /** The display name is a short name chosen by the user to identify the resource. */
-  displayName?: string;
-  filter?: ConfigFilter;
+  displayName?: string | undefined;
+  filter?: ConfigFilter | undefined;
+  resourceLabels?: ResourceLabels | undefined;
+}
+export interface Response4xx {
+  /** A message containing the reason for failure */
+  message: string;
 }
 export type CreateAccessTokenError = BadRequest | NotFound | Conflict | StackitOpError;
 /** Create a new access token for the given Telemetry Router. */
@@ -406,9 +524,10 @@ export const createAccessToken: API.OperationMethod<
   CreateAccessTokenError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c8, 0) as any as S.Schema<CreateAccessTokenRequest>,
-  output: __S(65, __c8, 1) as any as S.Schema<CreateAccessTokenResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(104, __c13, 0) as any as S.Schema<CreateAccessTokenRequest>,
+  output: __S(105, __c13, 1) as any as S.Schema<CreateAccessTokenResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -423,9 +542,10 @@ export const createDestination: API.OperationMethod<
   CreateDestinationError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(72, __c9, 0) as any as S.Schema<CreateDestinationRequest>,
-  output: __S(85, __c10, 5) as any as S.Schema<DestinationResponse>,
-  errors: [BadRequest, Conflict, UnknownStackitError],
+  input: __S(112, __c14, 0) as any as S.Schema<CreateDestinationRequest>,
+  output: __S(125, __c15, 5) as any as S.Schema<DestinationResponse>,
+  errors: [BadRequest, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -440,9 +560,10 @@ export const createTelemetryRouter: API.OperationMethod<
   CreateTelemetryRouterError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c12, 0) as any as S.Schema<CreateTelemetryRouterRequest>,
-  output: __S(104, __c13, 0) as any as S.Schema<TelemetryRouterResponse>,
-  errors: [BadRequest, Conflict, UnknownStackitError],
+  input: __S(136, __c17, 0) as any as S.Schema<CreateTelemetryRouterRequest>,
+  output: __S(145, __c18, 1) as any as S.Schema<TelemetryRouterResponse>,
+  errors: [BadRequest, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -457,9 +578,10 @@ export const deleteAccessToken: API.OperationMethod<
   DeleteAccessTokenError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<DeleteAccessTokenRequest>,
-  output: __S(120, __c15, 0) as any as S.Schema<DeleteAccessTokenResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(152, __c19, 0) as any as S.Schema<DeleteAccessTokenRequest>,
+  output: __S(160, __c20, 0) as any as S.Schema<DeleteAccessTokenResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -474,9 +596,10 @@ export const deleteDestination: API.OperationMethod<
   DeleteDestinationError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<DeleteDestinationRequest>,
-  output: __S(120, __c15, 0) as any as S.Schema<DeleteDestinationResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(168, __c21, 0) as any as S.Schema<DeleteDestinationRequest>,
+  output: __S(160, __c20, 0) as any as S.Schema<DeleteDestinationResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -491,9 +614,10 @@ export const deleteTelemetryRouter: API.OperationMethod<
   DeleteTelemetryRouterError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(136, __c17, 0) as any as S.Schema<DeleteTelemetryRouterRequest>,
-  output: __S(120, __c15, 0) as any as S.Schema<DeleteTelemetryRouterResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(176, __c22, 0) as any as S.Schema<DeleteTelemetryRouterRequest>,
+  output: __S(160, __c20, 0) as any as S.Schema<DeleteTelemetryRouterResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -508,9 +632,10 @@ export const getAccessToken: API.OperationMethod<
   GetAccessTokenError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<GetAccessTokenRequest>,
-  output: __S(152, __c19, 0) as any as S.Schema<GetAccessTokenResponse2>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(184, __c23, 0) as any as S.Schema<GetAccessTokenRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<GetAccessTokenResponse2>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -525,9 +650,10 @@ export const getDestination: API.OperationMethod<
   GetDestinationError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<GetDestinationRequest>,
-  output: __S(85, __c10, 5) as any as S.Schema<DestinationResponse>,
-  errors: [BadRequest, NotFound, UnknownStackitError],
+  input: __S(8, __c1, 0) as any as S.Schema<GetDestinationRequest>,
+  output: __S(125, __c15, 5) as any as S.Schema<DestinationResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -542,9 +668,10 @@ export const getTelemetryRouter: API.OperationMethod<
   GetTelemetryRouterError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c1, 0) as any as S.Schema<GetTelemetryRouterRequest>,
-  output: __S(104, __c13, 0) as any as S.Schema<TelemetryRouterResponse>,
-  errors: [BadRequest, Conflict, UnknownStackitError],
+  input: __S(16, __c2, 0) as any as S.Schema<GetTelemetryRouterRequest>,
+  output: __S(145, __c18, 1) as any as S.Schema<TelemetryRouterResponse>,
+  errors: [BadRequest, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -559,9 +686,10 @@ export const listAccessTokens: API.OperationMethod<
   ListAccessTokensError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c2, 0) as any as S.Schema<ListAccessTokensRequest>,
-  output: __S(18, __c2, 2) as any as S.Schema<ListAccessTokensResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(24, __c3, 0) as any as S.Schema<ListAccessTokensRequest>,
+  output: __S(26, __c3, 2) as any as S.Schema<ListAccessTokensResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -576,9 +704,10 @@ export const listDestinations: API.OperationMethod<
   ListDestinationsError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<ListDestinationsRequest>,
-  output: __S(26, __c3, 2) as any as S.Schema<ListDestinationsResponse>,
-  errors: [BadRequest, UnknownStackitError],
+  input: __S(32, __c4, 0) as any as S.Schema<ListDestinationsRequest>,
+  output: __S(34, __c4, 2) as any as S.Schema<ListDestinationsResponse>,
+  errors: [BadRequest],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -593,13 +722,68 @@ export const listTelemetryRouters: API.OperationMethod<
   ListTelemetryRoutersError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c4, 0) as any as S.Schema<ListTelemetryRoutersRequest>,
-  output: __S(34, __c4, 2) as any as S.Schema<ListTelemetryRoutersResponse>,
-  errors: [BadRequest, UnknownStackitError],
+  input: __S(40, __c5, 0) as any as S.Schema<ListTelemetryRoutersRequest>,
+  output: __S(42, __c5, 2) as any as S.Schema<ListTelemetryRoutersResponse>,
+  errors: [BadRequest],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTelemetryRouters",
+}));
+
+export type PartialUpdateAccessTokenError = BadRequest | NotFound | Conflict | StackitOpError;
+/** Patch an existing access token for the given Telemetry Router by its ID. */
+export const partialUpdateAccessToken: API.OperationMethod<
+  PartialUpdateAccessTokenRequest,
+  PartialUpdateAccessTokenResponse,
+  PartialUpdateAccessTokenError,
+  StackitOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(48, __c6, 0) as any as S.Schema<PartialUpdateAccessTokenRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<PartialUpdateAccessTokenResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
+  protocol: StackitProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "PartialUpdateAccessToken",
+}));
+
+export type PartialUpdateDestinationError = BadRequest | NotFound | Conflict | StackitOpError;
+/** Patches the given destination. */
+export const partialUpdateDestination: API.OperationMethod<
+  PartialUpdateDestinationRequest,
+  DestinationResponse,
+  PartialUpdateDestinationError,
+  StackitOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(61, __c7, 5) as any as S.Schema<PartialUpdateDestinationRequest>,
+  output: __S(125, __c15, 5) as any as S.Schema<DestinationResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
+  protocol: StackitProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "PartialUpdateDestination",
+}));
+
+export type PartialUpdateTelemetryRouterError = BadRequest | NotFound | Conflict | StackitOpError;
+/** Patches the given Telemetry Router. */
+export const partialUpdateTelemetryRouter: API.OperationMethod<
+  PartialUpdateTelemetryRouterRequest,
+  TelemetryRouterResponse,
+  PartialUpdateTelemetryRouterError,
+  StackitOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(72, __c9, 0) as any as S.Schema<PartialUpdateTelemetryRouterRequest>,
+  output: __S(145, __c18, 1) as any as S.Schema<TelemetryRouterResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
+  protocol: StackitProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "PartialUpdateTelemetryRouter",
 }));
 
 export type UpdateAccessTokenError = BadRequest | NotFound | Conflict | StackitOpError;
@@ -610,9 +794,10 @@ export const updateAccessToken: API.OperationMethod<
   UpdateAccessTokenError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c5, 0) as any as S.Schema<UpdateAccessTokenRequest>,
-  output: __S(152, __c19, 0) as any as S.Schema<UpdateAccessTokenResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(80, __c10, 0) as any as S.Schema<UpdateAccessTokenRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<UpdateAccessTokenResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -627,9 +812,10 @@ export const updateDestination: API.OperationMethod<
   UpdateDestinationError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c6, 0) as any as S.Schema<UpdateDestinationRequest>,
-  output: __S(85, __c10, 5) as any as S.Schema<DestinationResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(88, __c11, 0) as any as S.Schema<UpdateDestinationRequest>,
+  output: __S(125, __c15, 5) as any as S.Schema<DestinationResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -644,9 +830,10 @@ export const updateTelemetryRouter: API.OperationMethod<
   UpdateTelemetryRouterError,
   StackitOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(56, __c7, 0) as any as S.Schema<UpdateTelemetryRouterRequest>,
-  output: __S(104, __c13, 0) as any as S.Schema<TelemetryRouterResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownStackitError],
+  input: __S(96, __c12, 0) as any as S.Schema<UpdateTelemetryRouterRequest>,
+  output: __S(145, __c18, 1) as any as S.Schema<TelemetryRouterResponse>,
+  errors: [BadRequest, NotFound, Conflict],
+  serviceErrors: StackitServiceErrors,
   protocol: StackitProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -655,6 +842,16 @@ export const updateTelemetryRouter: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          message: S.String,
+        }),
+      ).annotate({ identifier: "Response4xx" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -674,7 +871,7 @@ function __c0(j: number): any {
       ).annotate({ identifier: "GetDestinationRequest" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -693,7 +890,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "GetTelemetryRouterRequest" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -713,17 +910,17 @@ function __c2(j: number): any {
         ),
       ).annotate({ identifier: "ListAccessTokensRequest" });
     case 1:
-      return S.Array(__S(152, __c19, 0));
+      return S.Array(__S(192, __c24, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          accessTokens: __S(17, __c2, 1),
+          accessTokens: __S(25, __c3, 1),
           nextPageToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAccessTokensResponse" });
   }
 }
-function __c3(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -743,17 +940,17 @@ function __c3(j: number): any {
         ),
       ).annotate({ identifier: "ListDestinationsRequest" });
     case 1:
-      return S.Array(__S(85, __c10, 5));
+      return S.Array(__S(125, __c15, 5));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          destinations: __S(25, __c3, 1),
+          destinations: __S(33, __c4, 1),
           nextPageToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListDestinationsResponse" });
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -772,17 +969,135 @@ function __c4(j: number): any {
         ),
       ).annotate({ identifier: "ListTelemetryRoutersRequest" });
     case 1:
-      return S.Array(__S(104, __c13, 0));
+      return S.Array(__S(145, __c18, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextPageToken: S.optional(S.String),
-          telemetryRouters: __S(33, __c4, 1),
+          telemetryRouters: __S(41, __c5, 1),
         }),
       ).annotate({ identifier: "ListTelemetryRoutersResponse" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          projectId: S.String.pipe(T.Label()),
+          regionId: S.String.pipe(T.Label()),
+          telemetryRouterId: S.String.pipe(T.Label()),
+          accessTokenId: S.String.pipe(T.Label()),
+          description: S.optional(S.NullOr(S.String)),
+          displayName: S.optional(S.NullOr(S.String)),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/v1/projects/{projectId}/regions/{regionId}/telemetry-routers/{telemetryRouterId}/access-tokens/{accessTokenId}",
+            code: 200,
+            baseUrl: "https://telemetry-router.api.stackit.cloud",
+          }),
+        ),
+      ).annotate({ identifier: "PartialUpdateAccessTokenRequest" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          username: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DestinationConfigPatchOpenTelemetryBasicAuth" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          basicAuth: S.optional(__S(56, __c7, 0)),
+          bearerToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          uri: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DestinationConfigPatchOpenTelemetry" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          secret: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "DestinationConfigPatchS3AccessKey" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          accessKey: S.optional(__S(58, __c7, 2)),
+          bucket: S.optional(S.String),
+          endpoint: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DestinationConfigPatchS3" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          configType: S.optional(S.String),
+          filter: S.optional(__S(64, __c8, 0)),
+          openTelemetry: S.optional(__S(57, __c7, 1)),
+          s3: S.optional(__S(59, __c7, 3)),
+        }),
+      ).annotate({ identifier: "DestinationConfigPatch" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          projectId: S.String.pipe(T.Label()),
+          regionId: S.String.pipe(T.Label()),
+          telemetryRouterId: S.String.pipe(T.Label()),
+          destinationId: S.String.pipe(T.Label()),
+          config: S.optional(__S(60, __c7, 4)),
+          description: S.optional(S.String),
+          displayName: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/v1/projects/{projectId}/regions/{regionId}/telemetry-routers/{telemetryRouterId}/destinations/{destinationId}",
+            code: 200,
+            baseUrl: "https://telemetry-router.api.stackit.cloud",
+          }),
+        ),
+      ).annotate({ identifier: "PartialUpdateDestinationRequest" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          attributes: S.optional(__S(130, __c16, 2)),
+          disabled: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "ConfigFilterPatch" });
+  }
+}
+function __c9(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          projectId: S.String.pipe(T.Label()),
+          regionId: S.String.pipe(T.Label()),
+          telemetryRouterId: S.String.pipe(T.Label()),
+          description: S.optional(S.String),
+          displayName: S.optional(S.String),
+          filter: S.optional(__S(64, __c8, 0)),
+          resourceLabels: S.optional(__S(144, __c18, 0)),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/v1/projects/{projectId}/regions/{regionId}/telemetry-routers/{telemetryRouterId}",
+            code: 200,
+            baseUrl: "https://telemetry-router.api.stackit.cloud",
+          }),
+        ),
+      ).annotate({ identifier: "PartialUpdateTelemetryRouterRequest" });
+  }
+}
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -804,7 +1119,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "UpdateAccessTokenRequest" });
   }
 }
-function __c6(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -813,7 +1128,7 @@ function __c6(j: number): any {
           regionId: S.String.pipe(T.Label()),
           telemetryRouterId: S.String.pipe(T.Label()),
           destinationId: S.String.pipe(T.Label()),
-          config: S.optional(__S(84, __c10, 4)),
+          config: S.optional(__S(124, __c15, 4)),
           description: S.optional(S.String),
           displayName: S.optional(S.String),
         }).pipe(
@@ -827,7 +1142,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "UpdateDestinationRequest" });
   }
 }
-function __c7(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -837,7 +1152,8 @@ function __c7(j: number): any {
           telemetryRouterId: S.String.pipe(T.Label()),
           description: S.optional(S.String),
           displayName: S.optional(S.String),
-          filter: S.optional(__S(91, __c11, 3)),
+          filter: S.optional(__S(131, __c16, 3)),
+          resourceLabels: S.optional(__S(144, __c18, 0)),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -849,7 +1165,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "UpdateTelemetryRouterRequest" });
   }
 }
-function __c8(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -883,7 +1199,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CreateAccessTokenResponse" });
   }
 }
-function __c9(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -891,7 +1207,7 @@ function __c9(j: number): any {
           projectId: S.String.pipe(T.Label()),
           regionId: S.String.pipe(T.Label()),
           telemetryRouterId: S.String.pipe(T.Label()),
-          config: __S(84, __c10, 4),
+          config: __S(124, __c15, 4),
           description: S.optional(S.String),
           displayName: S.String,
         }).pipe(
@@ -905,7 +1221,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "CreateDestinationRequest" });
   }
 }
-function __c10(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -917,8 +1233,8 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          basicAuth: S.optional(__S(80, __c10, 0)),
-          bearerToken: S.optional(S.String),
+          basicAuth: S.optional(__S(120, __c15, 0)),
+          bearerToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
           uri: S.String,
         }),
       ).annotate({ identifier: "DestinationConfigOpenTelemetry" });
@@ -932,7 +1248,7 @@ function __c10(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          accessKey: S.optional(__S(82, __c10, 2)),
+          accessKey: S.optional(__S(122, __c15, 2)),
           bucket: S.String,
           endpoint: S.String,
         }),
@@ -941,15 +1257,15 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           configType: S.String,
-          filter: S.optional(__S(91, __c11, 3)),
-          openTelemetry: S.optional(__S(81, __c10, 1)),
-          s3: S.optional(__S(83, __c10, 3)),
+          filter: S.optional(__S(131, __c16, 3)),
+          openTelemetry: S.optional(__S(121, __c15, 1)),
+          s3: S.optional(__S(123, __c15, 3)),
         }),
       ).annotate({ identifier: "DestinationConfig" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          config: __S(84, __c10, 4),
+          config: __S(124, __c15, 4),
           creationTime: S.String,
           credentialType: S.String,
           description: S.optional(S.String),
@@ -960,7 +1276,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "DestinationResponse" });
   }
 }
-function __c11(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -970,21 +1286,21 @@ function __c11(j: number): any {
           key: S.String,
           level: S.String,
           matcher: S.String,
-          values: __S(88, __c11, 0),
+          values: __S(128, __c16, 0),
         }),
       ).annotate({ identifier: "ConfigFilterAttributes" });
     case 2:
-      return S.Array(__S(89, __c11, 1));
+      return S.Array(__S(129, __c16, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          attributes: __S(90, __c11, 2),
+          attributes: __S(130, __c16, 2),
           disabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ConfigFilter" });
   }
 }
-function __c12(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -993,7 +1309,8 @@ function __c12(j: number): any {
           regionId: S.String.pipe(T.Label()),
           description: S.optional(S.String),
           displayName: S.String,
-          filter: S.optional(__S(91, __c11, 3)),
+          filter: S.optional(__S(131, __c16, 3)),
+          resourceLabels: S.optional(__S(144, __c18, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1005,23 +1322,27 @@ function __c12(j: number): any {
       ).annotate({ identifier: "CreateTelemetryRouterRequest" });
   }
 }
-function __c13(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
+      return S.Record(S.String, S.String);
+    case 1:
       return S.suspend(() =>
         S.Struct({
           creationTime: S.String,
           description: S.optional(S.String),
+          destinationCount: S.optional(S.Number),
           displayName: S.String,
-          filter: S.optional(__S(91, __c11, 3)),
+          filter: S.optional(__S(131, __c16, 3)),
           id: S.String,
+          resourceLabels: S.optional(__S(144, __c18, 0)),
           status: S.String,
           uri: S.String,
         }),
       ).annotate({ identifier: "TelemetryRouterResponse" });
   }
 }
-function __c14(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1041,13 +1362,13 @@ function __c14(j: number): any {
       ).annotate({ identifier: "DeleteAccessTokenRequest" });
   }
 }
-function __c15(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteAccessTokenResponse" });
   }
 }
-function __c16(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1067,7 +1388,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "DeleteDestinationRequest" });
   }
 }
-function __c17(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1087,7 +1408,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "DeleteTelemetryRouterRequest" });
   }
 }
-function __c18(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1107,7 +1428,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "GetAccessTokenRequest" });
   }
 }
-function __c19(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

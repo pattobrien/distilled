@@ -1,32 +1,38 @@
+import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
-import type * as Duration from "effect/Duration";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientError from "effect/http/HttpClientError";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
-import type * as HttpClientResponse from "effect/http/HttpClientResponse";
-import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import { pipeArguments } from "effect/Pipeable";
 import * as Ref from "effect/Ref";
+import * as References from "effect/References";
 import * as S from "effect/Schema";
 import type * as AST from "effect/SchemaAST";
-import * as Scope from "effect/Scope";
-import type * as Stream from "effect/Stream";
+import * as Stream from "effect/Stream";
 import { SingleShotGen } from "effect/Utils";
-import { getAnn, rawResponseRootSymbol } from "./annotations.ts";
+import { getAnn, getProps, rawResponseRootSymbol } from "./annotations.ts";
 import { isThrottling } from "./category.ts";
 import * as Pagination from "./pagination.ts";
+import type { Operation, Protocol } from "./protocol.ts";
+import { takeLastRequest } from "./retry-state.ts";
 import {
   type Backoff,
+  BOUNDED_HINT_MAX_EXTRA_MS,
   defaultOptions,
   type Options as RetryOptions,
   type Policy as RetryPolicy,
+  type RetryOverride,
+  defaultWith,
   resolveServerRetryHintCapMs,
-  serverHintMillis,
 } from "./retry.ts";
+import { SdkError } from "./sdk-error.ts";
+import * as Send from "./send.ts";
 import * as Telemetry from "./telemetry.ts";
+import { idempotencyTokenSymbol } from "./trait.ts";
 
 //#region Protocol
 
@@ -54,51 +60,21 @@ export interface ProtocolOperationConfig {
    */
   readonly endpointHostPrefix?: string;
   readonly pagination?: Pagination.PaginatedTrait;
+  /**
+   * How a server-streaming operation's body is framed, for protocols that
+   * read it per operation (core/protocol-rest takes a `StreamFraming`, e.g.
+   * `ndjson` from core/ndjson). Set only on the operations that stream, so
+   * programs that call none never bundle the framing.
+   */
+  readonly framing?: unknown;
+  /**
+   * One frame of `.stream()`, for an operation whose plain call has its own
+   * output and streams only when its input asks (see
+   * {@link OperationConfig.streamInput}). Protocols decode each frame
+   * against it instead of an element of the output's `items`.
+   */
+  readonly items?: S.Top;
 }
-
-/**
- * The Protocol service knows how to turn a value into an HTTP request using
- * only the input schema's trait annotations, and how to turn a response back
- * into an output value using the output schema's trait annotations.
- *
- * Swap implementations by providing a different `Layer<Protocol>`.
- */
-export class Protocol
-  extends /*@__PURE__*/ Context.Service<
-    Protocol,
-    {
-      readonly encode: (args: {
-        readonly input: unknown;
-        readonly inputAst: AST.AST;
-        /** The operation's config (memoized per operation -- see {@link ProtocolOperationConfig}). */
-        readonly config: ProtocolOperationConfig;
-      }) => Effect.Effect<HttpClientRequest.HttpClientRequest>;
-      readonly decode: (args: {
-        readonly response: HttpClientResponse.HttpClientResponse;
-        readonly outputAst: AST.AST;
-        /**
-         * The operation's declared error classes (from `OperationConfig.errors`).
-         * Protocols use these to surface wire failures as the operation's typed
-         * errors -- e.g. by consulting matcher metadata stamped on the class.
-         */
-        readonly errors: ReadonlyArray<ApiErrorClass>;
-        /** The operation's config (memoized per operation -- see {@link ProtocolOperationConfig}). */
-        readonly config: ProtocolOperationConfig;
-      }) => Effect.Effect<unknown>;
-      /**
-       * Optional whole-call implementation. When present, `API.make` runs a
-       * call as `call(operation, input)` instead of encode -> HttpClient ->
-       * decode, so a protocol can read the context once, build the request
-       * synchronously and decode the response without intermediate effects.
-       * It must read the `HttpClient` from the calling fiber's context and
-       * produce the same request, result and errors as encode/decode.
-       */
-      readonly call?: (operation: PreparedOperation, input: unknown) => Effect.Effect<unknown>;
-    }
-  >()("Protocol") {}
-
-/** The service a protocol layer provides. */
-export type ProtocolShape = (typeof Protocol)["Service"];
 
 /**
  * One operation as a protocol's {@link Protocol.call} sees it. Built once per
@@ -122,14 +98,15 @@ export interface PreparedOperation {
  * successful `Exit` (e.g. a `Credentials` service holding
  * `Effect.succeed(config)`), so a resolved value costs no fiber step.
  */
-export const withValue = <A, B>(
-  effect: Effect.Effect<A, any, any>,
-  f: (a: A) => Effect.Effect<B, any, any>,
-): Effect.Effect<B, any, any> =>
+export const withValue = <A, E, R, B, E2, R2>(
+  effect: Effect.Effect<A, E, R>,
+  f: (a: A) => Effect.Effect<B, E2, R2>,
+): Effect.Effect<B, E | E2, R | R2> =>
   Exit.isExit(effect)
     ? Exit.isSuccess(effect)
       ? f(effect.value as A)
-      : (effect as unknown as Effect.Effect<never, any>)
+      : // A failed Exit never produces its value.
+        (effect as Exit.Exit<never, E>)
     : Effect.flatMap(effect, f);
 
 export type ApiErrorClass = {
@@ -179,34 +156,11 @@ export interface OperationSchemas<I, O> {
 // nothing extra.
 
 /**
- * Protocol layers are built once per process and shared by every operation
- * call (keyed by layer value identity -- generated operations all reference the
- * same module-level layer const). The build runs against a process-lifetime
- * scope, and concurrent first calls are deduplicated through a private
- * MemoMap.
- *
- * Contract for protocol implementations: the layer build must not capture
- * per-call context. Anything call-dependent -- credentials, per-request
- * options -- must be resolved inside `encode`/`decode`, which execute on the
- * calling fiber and therefore see the caller's services on every request.
+ * The operation's protocol, kept on `prepared` from its first call on (the
+ * warm path reads it there).
  */
-const protocolMemoMap = /*@__PURE__*/ Layer.makeMemoMapUnsafe();
-const protocolScope = /*@__PURE__*/ Scope.makeUnsafe();
-const protocolContexts = /*@__PURE__*/ new WeakMap<
-  Layer.Layer<Protocol, any, any>,
-  Context.Context<Protocol>
->();
-
-const protocolContext = <PE, PR>(
-  layer: Layer.Layer<Protocol, PE, PR>,
-): Effect.Effect<Context.Context<Protocol>, PE, PR> => {
-  const cached = protocolContexts.get(layer);
-  if (cached) return Effect.succeed(cached);
-  return Effect.map(Layer.buildWithMemoMap(layer, protocolMemoMap, protocolScope), (ctx) => {
-    protocolContexts.set(layer, ctx);
-    return ctx;
-  });
-};
+const protocolOf = (prepared: Prepared): Effect.Effect<Protocol<any, any>> =>
+  Effect.succeed((prepared.service = prepared.cfg.protocol));
 
 export interface OperationConfig<
   I extends S.Top,
@@ -214,23 +168,38 @@ export interface OperationConfig<
   PE,
   PR,
   E extends readonly ApiErrorClass[] = readonly ApiErrorClass[],
+  SE extends readonly ApiErrorClass[] = readonly ApiErrorClass[],
 > {
   input?: I;
   output?: O;
+  /** The errors declared on the operation: only this operation returns them. */
   errors?: E;
   /**
-   * The protocol layer that knows how to encode/decode this operation's wire
-   * format. Built once per process and shared across all operations that
-   * reference the same layer value -- it must resolve call-dependent services
-   * (credentials etc.) inside encode/decode, not at build time.
+   * The errors declared on the operation's service: the same list on every
+   * operation of the service. The protocol matches a failed response
+   * against the operation's classes, then these.
    */
-  protocol: Layer.Layer<Protocol, PE, PR>;
+  serviceErrors?: SE;
+  /**
+   * What encodes and decodes this operation's wire format: a protocol
+   * (core/protocol), an object whose type states the errors the protocol
+   * declares (`PE`) and what its methods read (`PR`), so the operation's
+   * type gets them from the protocol. It resolves call-dependent services
+   * (credentials etc.) inside encode/decode, on the calling fiber.
+   */
+  protocol: Protocol<PE, PR>;
   /**
    * SDK-specific retry service tag (see `core/retry`). When provided and the
    * caller's context carries a policy under this tag, every call is retried
    * per that policy (e.g. `Layer.succeed(Cloudflare.Retry.Retry, factory)`).
    */
   retry?: Context.Key<any, RetryPolicy>;
+  /**
+   * The operation's `distilled.retry#policy` trait (the service's, with the
+   * operation's on top): numbers that replace the default policy's when the
+   * caller's context carries no policy. A caller's policy ignores it.
+   */
+  retryPolicy?: RetryOverride;
   /**
    * The wire operation name for RPC-style protocols (see
    * {@link ProtocolOperationConfig.operationName}).
@@ -249,27 +218,57 @@ export interface OperationConfig<
    * its `op` (a string is just the op).
    */
   span?: Telemetry.SpanConfig | string;
+  /** The body framing of a server-streaming operation (see {@link ProtocolOperationConfig.framing}). */
+  framing?: unknown;
+  /** One frame of `.stream()` (see {@link ProtocolOperationConfig.items}). */
+  items?: S.Top;
+  /**
+   * Input members `.stream()` sets over the caller's, for an operation that
+   * streams only when its input asks (Boat's `executeSandboxCommand` with
+   * `stream: true`). The plain call sends the caller's input as given.
+   */
+  streamInput?: Readonly<Record<string, unknown>>;
 }
 
 /**
  * Wrap one operation call with the caller-provided retry policy, if the
  * operation declares a retry tag and the context carries a policy for it.
  */
-/** Delay before retry `attempt` (0-based) under `b`, in milliseconds. */
-const backoffDelay = (b: Backoff, attempt: number, error: unknown): Effect.Effect<number> => {
-  const base = Math.min(b.baseMs * b.factor ** attempt, b.capMs);
-  const jitter = () => Math.random() * (b.jitterMs ?? 0);
-  if (b.serverHint && (error as { retryAfter?: unknown } | null)?.retryAfter !== undefined) {
-    return Effect.map(resolveServerRetryHintCapMs(), (capMs) => {
-      const hint = serverHintMillis(error, capMs);
-      return (hint ?? base) + jitter();
-    });
+/**
+ * Delay before retry `attempt` (0-based) under `b`, in milliseconds, or
+ * `undefined` when the server asked for a wait over the hint cap.
+ * `boundedHintMs` is the response's `x-amz-retry-after` /
+ * `x-distilled-retry-after`.
+ */
+const backoffDelay = (
+  b: Backoff,
+  attempt: number,
+  error: unknown,
+  boundedHintMs: number | undefined,
+): Effect.Effect<number | undefined> => {
+  const throttling = isThrottling(error);
+  let t: number;
+  if (b.fullJitter) {
+    const base = throttling && b.throttlingBaseMs !== undefined ? b.throttlingBaseMs : b.baseMs;
+    t = Math.random() * Math.min(base * b.factor ** attempt, b.capMs);
+  } else {
+    const base = Math.min(b.baseMs * b.factor ** attempt, b.capMs);
+    const floored =
+      b.minThrottleMs !== undefined && base < b.minThrottleMs && throttling
+        ? b.minThrottleMs
+        : base;
+    t = floored + Math.random() * (b.jitterMs ?? 0);
   }
-  const floored =
-    b.minThrottleMs !== undefined && base < b.minThrottleMs && isThrottling(error)
-      ? b.minThrottleMs
-      : base;
-  return Effect.succeed(floored + jitter());
+  if (!b.serverHint) return Effect.succeed(t);
+  if (boundedHintMs !== undefined) {
+    return Effect.succeed(Math.min(Math.max(boundedHintMs, t), t + BOUNDED_HINT_MAX_EXTRA_MS));
+  }
+  const hint = (error as { retryAfter?: unknown } | null)?.retryAfter;
+  if (!Duration.isDuration(hint)) return Effect.succeed(t);
+  const hintMs = Duration.toMillis(hint);
+  return Effect.map(resolveServerRetryHintCapMs(), (capMs) =>
+    hintMs > capMs ? undefined : Math.max(t, hintMs),
+  );
 };
 
 const NO_BACKOFF: Backoff = { baseMs: 0, factor: 1, capMs: 0 };
@@ -306,15 +305,20 @@ const backoffSleep = (
  */
 const applyRetry = (
   base: Effect.Effect<any, any, any>,
-  retryKey: Context.Key<any, RetryPolicy> | undefined,
+  cfg: OperationConfig<any, any, any, any, any>,
   debug: Telemetry.DebugHooks | undefined,
 ): Effect.Effect<any, any, any> => {
+  const retryKey = cfg.retry;
   const first = debug === undefined ? base : debug.attempt(base, 1);
   return retryKey === undefined
     ? first
     : Effect.catch(first, (error) =>
         Effect.flatMap(Effect.serviceOption(retryKey), (opt) => {
-          if (Option.isNone(opt)) return retryWith(base, defaultOptions, error, debug);
+          if (Option.isNone(opt)) {
+            const options =
+              cfg.retryPolicy === undefined ? defaultOptions : defaultWith(cfg.retryPolicy);
+            return retryWith(base, options, error, debug);
+          }
           const policy = opt.value;
           if (typeof policy !== "function") return retryWith(base, policy, error, debug);
           return Effect.flatMap(Ref.make<unknown>(error), (lastError) =>
@@ -351,8 +355,9 @@ const retryWith = (
     };
     return Effect.flatMap(schedule.step, (next) => {
       let attempt = 0;
+      // A request whose body could be read only once is never sent again.
       const loop = (e: unknown): Effect.Effect<any, any, any> =>
-        !keepGoing(e)
+        !keepGoing(e) || takeLastRequest().oneShot
           ? Effect.fail(e)
           : Effect.clockWith((clock) =>
               Effect.matchEffect(next(clock.currentTimeMillisUnsafe(), e), {
@@ -367,14 +372,36 @@ const retryWith = (
     });
   }
   const b = opts.backoff ?? NO_BACKOFF;
-  const step = (e: unknown, n: number): Effect.Effect<any, any, any> =>
-    !keepGoing(e) || (b.maxRetries !== undefined && n >= b.maxRetries)
-      ? Effect.fail(e)
-      : Effect.flatMap(backoffDelay(b, n, e), (ms) =>
-          Effect.flatMap(backoffSleep(ms, n + 1, e), () =>
-            Effect.catch(again(n + 2), (next) => step(next, n + 1)),
-          ),
-        );
+  const budget = b.budget;
+  const step = (e: unknown, n: number): Effect.Effect<any, any, any> => {
+    if (!keepGoing(e) || (b.maxRetries !== undefined && n >= b.maxRetries)) {
+      return Effect.fail(e);
+    }
+    // Read now, on the fiber that sent the request that failed.
+    const last = takeLastRequest();
+    // Its body could be read only once: a retry would send it empty.
+    if (last.oneShot) return Effect.fail(e);
+    return Effect.flatMap(backoffDelay(b, n, e, last.hintMs), (ms) => {
+      if (ms === undefined) return Effect.fail(e);
+      // No host: the request went out without `send` (`./send.ts`), so no
+      // success would ever refill a bucket. Such calls are not budgeted.
+      const budgeted = budget !== undefined && last.host !== "";
+      const cost = budgeted ? budget.withdraw(last.host, isThrottling(e)) : undefined;
+      if (budgeted && cost === undefined) {
+        return b.longPoll ? Effect.flatMap(Effect.sleep(ms), () => Effect.fail(e)) : Effect.fail(e);
+      }
+      const next =
+        cost === undefined
+          ? again(n + 2)
+          : Effect.map(again(n + 2), (value) => {
+              budget!.refund(last.host, cost);
+              return value;
+            });
+      return Effect.flatMap(backoffSleep(ms, n + 1, e), () =>
+        Effect.catch(next, (failed) => step(failed, n + 1)),
+      );
+    });
+  };
   return step(error, 0);
 };
 
@@ -391,21 +418,58 @@ interface OperationState {
   readonly strategy?: Pagination.PaginationStrategy;
 }
 
-interface Prepared extends PreparedOperation {
+interface Prepared extends Operation {
   readonly cfg: OperationConfig<any, any, any, any, any>;
-  /** The built protocol service, once its layer has been built. */
-  service?: ProtocolShape;
-  /** The operation span's facts, from the telemetry traits; built on the first traced call. */
-  info?: Telemetry.OperationInfo;
+  /** The operation's protocol, from its first call on (see {@link protocolOf}). */
+  service?: Protocol<any, any>;
+  /** The operation span's facts, from the telemetry traits. */
+  readonly info: Telemetry.OperationInfo;
+  /** Input members marked `T.IdempotencyToken()`, with their format; read on the first call. */
+  idempotencyTokens?: ReadonlyArray<readonly [name: string, format: unknown]>;
 }
 
-const infoOf = (p: Prepared): Telemetry.OperationInfo =>
-  (p.info ??= Telemetry.operationInfo(
-    p.cfg.telemetry,
-    p.cfg.span,
-    p.cfg.operationName,
-    p.inputAst,
-  ));
+/** A UUIDv7 (RFC 9562): 48-bit Unix milliseconds, then version, variant and random bits. */
+const uuidv7 = (): string => {
+  const b = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const ms = Date.now();
+  const high = Math.floor(ms / 2 ** 32);
+  const low = ms % 2 ** 32;
+  b[0] = high >>> 8;
+  b[1] = high & 0xff;
+  b[2] = low >>> 24;
+  b[3] = (low >>> 16) & 0xff;
+  b[4] = (low >>> 8) & 0xff;
+  b[5] = low & 0xff;
+  b[6] = (b[6]! & 0x0f) | 0x70;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  let hex = "";
+  for (const x of b) hex += x.toString(16).padStart(2, "0");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
+/**
+ * `input` with each missing idempotency token set to a new UUID. Called once
+ * per call, outside the retry, so every attempt sends the same token; the
+ * caller's own value and object are left as they are.
+ */
+const withIdempotencyTokens = (p: Prepared, input: unknown): unknown => {
+  const tokens = (p.idempotencyTokens ??= getProps(p.inputAst).flatMap((prop) => {
+    const format = getAnn(prop.type, idempotencyTokenSymbol);
+    return typeof prop.name === "string" && format !== undefined
+      ? [[prop.name, format] as const]
+      : [];
+  }));
+  if (tokens.length === 0 || input === null || typeof input !== "object") return input;
+  let filled: Record<string, unknown> | undefined;
+  for (const [name, format] of tokens) {
+    if ((input as Record<string, unknown>)[name] === undefined) {
+      filled ??= { ...(input as Record<string, unknown>) };
+      // `globalThis.crypto`, not `node:crypto`, so this runs in browsers too.
+      filled[name] = format === "uuidv7" ? uuidv7() : globalThis.crypto.randomUUID();
+    }
+  }
+  return filled ?? input;
+};
 
 const stateKey = /*@__PURE__*/ Symbol.for("@distilled.cloud/core/api/OperationState");
 
@@ -418,18 +482,94 @@ const stateKey = /*@__PURE__*/ Symbol.for("@distilled.cloud/core/api/OperationSt
 const prepare = (state: OperationState): Prepared => {
   if (state.prepared) return state.prepared;
   const cfg = state.configFn();
+  const inputAst: AST.AST = cfg.input!.ast;
   return (state.prepared = {
     cfg,
     config: cfg,
-    inputAst: cfg.input!.ast,
+    inputAst,
+    info: Telemetry.operationInfo(cfg.telemetry, cfg.span, cfg.operationName, inputAst),
     outputAst: cfg.output!.ast,
-    errors: cfg.errors ?? [],
+    // What the protocol matches a failed response against: the operation's
+    // declared classes, then its service's. The protocol receives them as
+    // `DeclaredErrorClass` (core/protocol).
+    errors:
+      cfg.serviceErrors === undefined
+        ? (cfg.errors ?? [])
+        : [...(cfg.errors ?? []), ...cfg.serviceErrors],
     compiled: undefined,
     service: undefined,
   });
 };
 
+/**
+ * {@link prepare} for the call paths: a config that can't be built (a
+ * generated config that throws, a lazy service whose module doesn't match
+ * its stub) fails the call with {@link SdkError} instead of crashing it.
+ */
+const prepareOr = (state: OperationState): Prepared | SdkError => {
+  if (state.prepared) return state.prepared;
+  try {
+    return prepare(state);
+  } catch (cause) {
+    return new SdkError({
+      message: `the operation could not be loaded: ${cause instanceof Error ? cause.message : String(cause)}`,
+    });
+  }
+};
+
 const stateOf = (op: unknown): OperationState => (op as Record<symbol, OperationState>)[stateKey]!;
+
+/**
+ * The defect boundary: what a failed operation fails with. Nothing thrown
+ * while an operation runs crashes the fiber: a `throw` in a plain helper
+ * under its protocol's `encode`, `decode`, `call` or `stream`, a
+ * `JSON.parse`, a property read on a `null` the spec says is an object. It
+ * becomes the failure of an {@link SdkError} that names the operation and
+ * what was thrown, and carries the thrown value as its `cause`. Any other
+ * cause (a typed failure, an interrupt) fails as it is.
+ *
+ * With a `callSite`, the failure also gets the operation as a stack frame
+ * at the caller's line, so `Cause.pretty` prints
+ * `at S3.GetObject (user.ts:12:5)`; no stack-frame context is provided per
+ * call.
+ *
+ * A call that succeeds pays no Effect step of its own for the boundary: the
+ * places that run an operation (the call, `.stream()`, `.pages()` and
+ * `.items()`, {@link encodeRequest}) come here from the one failure handler
+ * around them.
+ */
+const failed = (
+  state: OperationState,
+  cause: Cause.Cause<unknown>,
+  callSite?: (() => string | undefined) | undefined,
+): Effect.Effect<never, unknown> => {
+  // Not loaded: nothing of the operation ran.
+  const prepared = state.prepared;
+  if (prepared === undefined) return Effect.failCause(cause);
+  const name = prepared.info.name;
+  const die = cause.reasons.find(Cause.isDieReason);
+  if (die !== undefined) {
+    const error = new SdkError({ message: `${name} threw: ${String(die.defect)}` });
+    error.cause = die.defect;
+    cause = Cause.fail(error);
+  }
+  if (callSite === undefined) return Effect.failCause(cause);
+  return Effect.withFiber((fiber) =>
+    Effect.failCause(
+      Cause.annotate(
+        cause,
+        Context.make(Cause.StackTrace, {
+          name,
+          stack: callSite,
+          parent:
+            Context.getOrUndefined(Cause.annotations(cause), Cause.StackTrace) ??
+            fiber.getRef(References.CurrentStackFrame),
+        }),
+        { overwrite: true },
+      ),
+    ),
+  );
+};
 
 /**
  * The span facts an operation's calls carry (name, kind, fixed attributes,
@@ -437,7 +577,39 @@ const stateOf = (op: unknown): OperationState => (op as Record<symbol, Operation
  * tests and tooling.
  */
 export const describeOperation = (op: unknown): Telemetry.OperationInfo =>
-  infoOf(prepare(stateOf(op)));
+  prepare(stateOf(op)).info;
+
+/**
+ * The HTTP request a call to `op` with `input` would send, built by the
+ * operation's protocol (`Protocol.encode`) and not sent: no retry, no span,
+ * no response. It fails as the call would before sending (bad input,
+ * credentials, endpoint), or with {@link SdkError} when the operation can't
+ * be loaded; the operation's type does not tell those failures from a
+ * response's, so the error is `unknown`. Presigning builds on it.
+ */
+export const encodeRequest = <I, O, E, R>(
+  op: OperationMethod<I, O, E, R>,
+  input: I,
+): Effect.Effect<HttpClientRequest.HttpClientRequest, unknown, R> =>
+  Effect.suspend(() => {
+    const state = stateOf(op) as OperationState | undefined;
+    if (state === undefined) return Effect.fail(new SdkError({ message: "not an operation" }));
+    const prepared = prepareOr(state);
+    if (prepared instanceof SdkError) return Effect.fail(prepared);
+    const encode = (service: Protocol<any, any>) =>
+      Effect.catchCause(
+        Effect.suspend(() =>
+          service.encode({
+            input: withIdempotencyTokens(prepared, input),
+            inputAst: prepared.inputAst,
+            config: prepared.cfg,
+          }),
+        ),
+        (cause) => failed(state, cause),
+      );
+    if (prepared.service !== undefined) return encode(prepared.service);
+    return Effect.flatMap(protocolOf(prepared), encode);
+  });
 
 const defineState = (op: unknown, state: OperationState): OperationState => {
   Object.defineProperty(op, stateKey, { value: state });
@@ -446,7 +618,7 @@ const defineState = (op: unknown, state: OperationState): OperationState => {
 
 const runWith = (
   p: Prepared,
-  protocol: ProtocolShape,
+  protocol: Protocol<any, any>,
   input: unknown,
 ): Effect.Effect<any, any, any> => {
   if (protocol.call !== undefined) return protocol.call(p, input);
@@ -455,7 +627,7 @@ const runWith = (
     const context = fiber.context as Context.Context<any>;
     const client = Context.get(context, HttpClient.HttpClient);
     return Effect.flatMap(protocol.encode({ input, inputAst, config: cfg }), (request) =>
-      Effect.flatMap(Telemetry.execute(context, client, request), (response) =>
+      Effect.flatMap(Send.send(context, client, request), (response) =>
         protocol.decode({ response, outputAst, errors, config: cfg }),
       ),
     );
@@ -463,28 +635,27 @@ const runWith = (
 };
 
 const callUntraced = (
-  state: OperationState,
+  p: Prepared,
   input: unknown,
   debug: Telemetry.DebugHooks | undefined,
 ): Effect.Effect<any, any, any> => {
-  // Warm path: the operation is prepared and its protocol built, so the call
-  // is whatever the protocol returns, with no wrapper effects around it.
-  const p = state.prepared;
-  if (p?.service !== undefined) return applyRetry(runWith(p, p.service, input), p.cfg.retry, debug);
+  // Warm path: the operation has its protocol, so the call is whatever the
+  // protocol returns, with no wrapper effects around it.
+  if (p.service !== undefined) {
+    return applyRetry(runWith(p, p.service, withIdempotencyTokens(p, input)), p.cfg, debug);
+  }
   return Effect.suspend(() => {
-    const prepared = prepare(state);
-    const call = Effect.flatMap(
+    const callInput = withIdempotencyTokens(p, input);
+    // The retry wraps only `runWith`, as on the warm path, so a protocol's
+    // `call` runs once per call.
+    return Effect.flatMap(
       debug === undefined
-        ? protocolContext(prepared.cfg.protocol)
-        : debug.phase("distilled.setup", protocolContext(prepared.cfg.protocol), {
+        ? protocolOf(p)
+        : debug.phase("distilled.setup", protocolOf(p), {
             "distilled.setup.first_call": true,
           }),
-      (protocolCtx) => {
-        const service = (prepared.service = Context.get(protocolCtx, Protocol));
-        return runWith(prepared, service, input);
-      },
+      (service) => applyRetry(runWith(p, service, callInput), p.cfg, debug),
     );
-    return applyRetry(call, prepared.cfg.retry, debug);
   });
 };
 
@@ -492,6 +663,10 @@ const callUntraced = (
  * BRAINSTORM: the call in its operation span (recorded only when an
  * exporter is installed), whose stack frame is the caller (captured here,
  * synchronously, while the caller is still on the JS stack).
+ *
+ * The one `catchCause` around the call is where every failed call ends up
+ * ({@link failed}). The whole call runs under it, the part that runs before
+ * any Effect of the protocol does included.
  */
 const callOperation = (
   state: OperationState,
@@ -499,12 +674,23 @@ const callOperation = (
   entry: Function,
 ): Effect.Effect<any, any, any> => {
   const callSite = Telemetry.captureCallSite(entry);
-  return Effect.withFiber((fiber) => {
-    const debug = fiber.getRef(Telemetry.Debug);
-    return Telemetry.operationSpan(fiber, debug, infoOf(prepare(state)), callSite, input, (sent) =>
-      callUntraced(state, sent, debug),
-    );
-  });
+  return Effect.catchCause(
+    Effect.withFiber((fiber) => {
+      const debug = fiber.getRef(Telemetry.Debug);
+      const prepared = prepareOr(state);
+      if (prepared instanceof SdkError) return Effect.fail(prepared);
+      return Telemetry.operationSpan(
+        fiber,
+        debug,
+        prepared.info,
+        callSite,
+        input,
+        (sent) => callUntraced(prepared, sent, debug),
+        debug === undefined ? undefined : { input: prepared.inputAst, output: prepared.outputAst },
+      );
+    }),
+    (cause) => failed(state, cause, callSite),
+  );
 };
 
 /**
@@ -573,18 +759,36 @@ const makeOperation = (state: OperationState, proto: object): any => {
   return Object.setPrototypeOf(fn, proto);
 };
 
+/**
+ * What an operation `make` builds can fail with: its own errors, its
+ * service's, its protocol's, the HTTP client's, and {@link SdkError}, which
+ * `make` itself fails with when the operation's config can't be loaded or
+ * its protocol can't stream.
+ */
+export type MadeError<
+  E extends readonly ApiErrorClass[],
+  SE extends readonly ApiErrorClass[],
+  PE,
+> =
+  | InstanceType<E[number]>
+  | InstanceType<SE[number]>
+  | PE
+  | HttpClientError.HttpClientError
+  | SdkError;
+
 export function make<
   I extends S.Top,
   O extends S.Top,
   PE,
   PR,
   const E extends readonly ApiErrorClass[] = readonly [],
+  const SE extends readonly ApiErrorClass[] = readonly [],
 >(
-  configFn: () => OperationConfig<I, O, PE, PR, E>,
+  configFn: () => OperationConfig<I, O, PE, PR, E, SE>,
 ): OperationMethod<
   S.Schema.Type<I>,
   S.Schema.Type<O>,
-  InstanceType<E[number]> | PE | HttpClientError.HttpClientError,
+  MadeError<E, SE, PE>,
   PR | HttpClient.HttpClient
 > {
   return makeOperation({ configFn }, OperationProto);
@@ -649,29 +853,48 @@ export interface PaginatedOperationConfig<
   PE,
   PR,
   E extends readonly ApiErrorClass[] = readonly ApiErrorClass[],
-> extends OperationConfig<I, O, PE, PR, E> {
+  SE extends readonly ApiErrorClass[] = readonly ApiErrorClass[],
+> extends OperationConfig<I, O, PE, PR, E, SE> {
   /** How to advance between pages (mirrors the `smithy.api#paginated` trait). */
   pagination: Pagination.PaginatedTrait;
 }
 
 /** `.pages` / `.items` over any call function (the operation itself or a context-bound one). */
 const streamsOf = (state: OperationState, call: (input: any) => Effect.Effect<any, any, any>) => {
-  const pag = () => (prepare(state).cfg as PaginatedOperationConfig<any, any, any, any>).pagination;
-  // Data operations carry their strategy in the config.
-  const paginate =
-    state.strategy ??
-    (prepare(state).cfg as { strategy?: Pagination.PaginationStrategy }).strategy ??
-    Pagination.paginateWithDefaults;
-  const pages = (input: Record<string, unknown>) => paginate(call, input, pag());
-  const items = (input: Record<string, unknown>) => {
-    const p = pag();
-    if (!p.items) return pages(input);
-    // A bare-array response's schema is its sole member's value
-    // (`RawResponseRoot`), so the member `items` names is the page itself.
-    return getAnn(prepare(state).outputAst, rawResponseRootSymbol) !== undefined
-      ? Pagination.extractArrayItems(pages(input))
-      : Pagination.extractItems(pages(input), p.items);
+  // The defect boundary of a stream of pages (see `failed`): each page is a
+  // call with its own, and this one is for the code that runs between two
+  // pages (the strategy that reads the next token, the items of a page).
+  // Each pull runs under the handler: `Stream.catchCause` would do the same
+  // and adds about 300 bytes to every bundle with a paginated operation.
+  const guarded = (make: () => Stream.Stream<any, any, any>): Stream.Stream<any, any, any> =>
+    Stream.transformPull(Stream.suspend(make), (pull) =>
+      Effect.succeed(Effect.catchCause(pull, (cause) => failed(state, cause))),
+    );
+  const pagesOf = (prepared: Prepared, input: Record<string, unknown>) => {
+    const cfg = prepared.cfg as PaginatedOperationConfig<any, any, any, any> & {
+      strategy?: Pagination.PaginationStrategy;
+    };
+    // Data operations carry their strategy in the config.
+    const paginate = state.strategy ?? cfg.strategy ?? Pagination.paginateWithDefaults;
+    return paginate(call, input, cfg.pagination);
   };
+  const pages = (input: Record<string, unknown>): Stream.Stream<any, any, any> =>
+    guarded(() => {
+      const prepared = prepareOr(state);
+      return prepared instanceof SdkError ? Stream.fail(prepared) : pagesOf(prepared, input);
+    });
+  const items = (input: Record<string, unknown>): Stream.Stream<any, any, any> =>
+    guarded(() => {
+      const prepared = prepareOr(state);
+      if (prepared instanceof SdkError) return Stream.fail(prepared);
+      const p = (prepared.cfg as PaginatedOperationConfig<any, any, any, any>).pagination;
+      if (!p.items) return pagesOf(prepared, input);
+      // A bare-array response's schema is its sole member's value
+      // (`RawResponseRoot`), so the member `items` names is the page itself.
+      return getAnn(prepared.outputAst, rawResponseRootSymbol) !== undefined
+        ? Pagination.extractArrayItems(pagesOf(prepared, input))
+        : Pagination.extractItems(pagesOf(prepared, input), p.items);
+    });
   return { pages, items };
 };
 
@@ -719,16 +942,137 @@ export function makePaginated<
   PE,
   PR,
   const E extends readonly ApiErrorClass[] = readonly [],
+  const SE extends readonly ApiErrorClass[] = readonly [],
 >(
-  configFn: () => PaginatedOperationConfig<I, O, PE, PR, E>,
+  configFn: () => PaginatedOperationConfig<I, O, PE, PR, E, SE>,
   strategy?: Pagination.PaginationStrategy,
 ): PaginatedOperationMethod<
   S.Schema.Type<I>,
   S.Schema.Type<O>,
-  InstanceType<E[number]> | PE | HttpClientError.HttpClientError,
+  MadeError<E, SE, PE>,
   PR | HttpClient.HttpClient
 > {
   return makeOperation(strategy ? { configFn, strategy } : { configFn }, PaginatedOperationProto);
+}
+
+//#endregion
+
+//#region MakeStreaming
+
+/** The message type of a server-streaming output, `{ items: Message[] }`. */
+export type StreamedItem<O> = O extends { readonly items: ReadonlyArray<infer Item> }
+  ? Item
+  : O extends { readonly items?: ReadonlyArray<infer Item> | undefined }
+    ? Item
+    : unknown;
+
+/**
+ * The callable half of a server-streaming operation: the call, which
+ * collects the whole stream into `{ items }`, plus `.stream(input)`, which
+ * emits each message as it arrives.
+ */
+export interface StreamingCall<I, O, E, R, Item> {
+  (input: I): Effect.Effect<O, E, R>;
+  readonly stream: (input: I) => Stream.Stream<Item, E, R>;
+}
+
+/**
+ * A server-streaming operation: usable both ways an {@link OperationMethod}
+ * is, with `.stream` on both the operation and the requirement-free call
+ * function `yield* operation` returns.
+ */
+export type StreamingOperationMethod<I, O, E, R, Item = StreamedItem<O>> = Effect.Effect<
+  StreamingCall<I, O, E, never, Item>,
+  never,
+  R
+> &
+  StreamingCall<I, O, E, R, Item> &
+  OperationSchemas<I, O>;
+
+/** The `.stream()` of an operation its protocol can't stream: fails with {@link SdkError}. */
+export const cannotStream = (
+  operation: Pick<PreparedOperation, "config">,
+): Stream.Stream<never, SdkError> =>
+  Stream.fail(
+    new SdkError({
+      message: `${operation.config.operationName ?? "this operation"}: its protocol can't stream`,
+    }),
+  );
+
+/** `.stream(input)` over an operation's protocol. */
+const streamCall =
+  (state: OperationState) =>
+  (input: unknown): Stream.Stream<any, any, any> =>
+    Stream.catchCause(
+      Stream.unwrap(
+        Effect.suspend(() => {
+          const prepared = prepareOr(state);
+          if (prepared instanceof SdkError) return Effect.succeed(Stream.fail(prepared));
+          const fixed = prepared.cfg.streamInput;
+          const sent = fixed === undefined ? input : { ...(input as object), ...fixed };
+          const run = (service: Protocol<any, any>) =>
+            service.stream === undefined ? cannotStream(prepared) : service.stream(prepared, sent);
+          return prepared.service !== undefined
+            ? Effect.succeed(run(prepared.service))
+            : Effect.map(protocolOf(prepared), run);
+        }),
+      ),
+      (cause) => Stream.fromEffect(failed(state, cause)),
+    );
+
+const StreamingOperationProto: object = /*@__PURE__*/ Object.create(OperationProto, {
+  stream: {
+    get(this: any) {
+      const fn = streamCall(stateOf(this));
+      Object.defineProperty(this, "stream", { value: fn, configurable: true });
+      return fn;
+    },
+    configurable: true,
+  },
+  // `yield* operation` returns a context-bound call; its `.stream` gets the
+  // same fallback (not snapshot) context.
+  asEffect: {
+    value(this: any) {
+      const state = stateOf(this);
+      return Effect.map(Effect.context(), (context) => {
+        const merge = (current: Context.Context<any>): Context.Context<any> =>
+          Context.merge(context, current);
+        const call = (input: unknown) => Effect.updateContext(this(input), merge);
+        return Object.assign(call, {
+          stream: (input: unknown) => Stream.updateContext(streamCall(state)(input), merge),
+        });
+      });
+    },
+    configurable: true,
+    writable: true,
+  },
+});
+
+/**
+ * Like {@link make}, for a server-streaming RPC whose output is `{ items }`:
+ * calling it collects the stream, and `.stream(input)` emits each message as
+ * the protocol receives it (see {@link Protocol.stream}).
+ *
+ * An operation that streams only when its input asks keeps its own output:
+ * its config sets `items` (one frame) and `streamInput` (what `.stream()`
+ * sends), and the plain call is a normal call.
+ */
+export function makeStreaming<
+  I extends S.Top,
+  O extends S.Top,
+  PE,
+  PR,
+  const E extends readonly ApiErrorClass[] = readonly [],
+  const SE extends readonly ApiErrorClass[] = readonly [],
+>(
+  configFn: () => OperationConfig<I, O, PE, PR, E, SE>,
+): StreamingOperationMethod<
+  S.Schema.Type<I>,
+  S.Schema.Type<O>,
+  MadeError<E, SE, PE>,
+  PR | HttpClient.HttpClient
+> {
+  return makeOperation({ configFn }, StreamingOperationProto);
 }
 
 //#endregion
@@ -879,11 +1223,13 @@ const dataState = function (this: DataFn): OperationState {
 };
 let dataProto: object | undefined;
 let dataPaginatedProto: object | undefined;
+let dataStreamingProto: object | undefined;
 /**
  * While a lazy service loads its full module (see {@link lazyService}), the module's
- * definitions go to it instead (kind 0 operation, 1 paginated, 2 error class).
+ * definitions go to it instead (kind 0 operation, 1 paginated, 2 error class,
+ * 3 streaming).
  */
-let definer: ((fn: DataFn, kind: 0 | 1 | 2) => unknown) | undefined;
+let definer: ((fn: DataFn, kind: 0 | 1 | 2 | 3) => unknown) | undefined;
 
 /** Runs `f` with `d` receiving the definitions it evaluates. */
 const defining = (d: typeof definer, f: () => void): void => {
@@ -921,11 +1267,22 @@ const asOpPaginated = (fn: DataFn): any =>
     })),
   );
 
+const asOpStreaming = (fn: DataFn): any =>
+  Object.setPrototypeOf(
+    fn,
+    (dataStreamingProto ??= Object.create(StreamingOperationProto, {
+      [stateKey]: { get: dataState, configurable: true },
+    })),
+  );
+
 /** An operation described by data (see the region header). */
 export const op = (fn: DataFn): any => (definer ? definer(fn, 0) : asOp(fn));
 
 /** A paginated operation described by data; its config may name a `strategy`. */
 export const opPaginated = (fn: DataFn): any => (definer ? definer(fn, 1) : asOpPaginated(fn));
+
+/** A server-streaming operation described by data. */
+export const opStreaming = (fn: DataFn): any => (definer ? definer(fn, 3) : asOpStreaming(fn));
 
 /** The call path of a data operation. */
 export const call = (op: unknown, input: unknown): Effect.Effect<any, any, any> =>
@@ -1007,7 +1364,7 @@ export const newError = (props: unknown, newTarget: Function | undefined, data: 
  * which passes its own URL and the namespaces every stub imports.
  *
  * `kinds` has one letter per operation definition of the full module: `o`
- * plain, `p` paginated. While the stub's load evaluates the full module,
+ * plain, `p` paginated, `s` server-streaming. While the stub's load evaluates the full module,
  * `op` / `opPaginated` / `error` hand back the stub's placeholders in
  * definition order instead of new values, and each placeholder takes the
  * data function it stands for: the full module's operations, error lists
@@ -1039,7 +1396,10 @@ interface LazyService {
   ei: number;
 }
 
-const define = (svc: LazyService, fn: DataFn, kind: 0 | 1 | 2): any => {
+/** The stub letter of each operation kind (see {@link lazyService}). */
+const KIND_LETTERS = ["o", "p", "", "s"] as const;
+
+const define = (svc: LazyService, fn: DataFn, kind: 0 | 1 | 2 | 3): any => {
   if (kind === 2) {
     const i = svc.ei++;
     if (i >= svc.e.length) throw new Error(`distilled: ${svc.spec}: error ${i} has no stub`);
@@ -1047,7 +1407,7 @@ const define = (svc: LazyService, fn: DataFn, kind: 0 | 1 | 2): any => {
     return svc.e[i];
   }
   const i = svc.oi++;
-  if (i >= svc.o.length || (svc.kinds[i] === "p") !== (kind === 1))
+  if (i >= svc.o.length || svc.kinds[i] !== KIND_LETTERS[kind])
     throw new Error(`distilled: ${svc.spec}: operation ${i} does not match its stub`);
   svc.od![i] = fn;
   return svc.o[i];
@@ -1150,12 +1510,17 @@ const sliced = (svc: LazyService): SliceIndex | false => {
   svc.ix = false;
   if (svc.at === undefined || svc.od) return false;
   try {
+    // oxlint-disable-next-line distilled/no-function-constructor -- probes whether the host allows it (a CSP may not)
     Function("");
     const file = fileOf(svc);
     svc.ix = indexOf(file, read({ file }, svc.at, svc.len!));
     svc.od = [];
     svc.ed = [];
-  } catch {}
+  } catch {
+    // Code from strings is blocked, or the slice can't be read: load the
+    // whole module instead (`svc.ix` stays `false`).
+    svc.ix = false;
+  }
   return svc.ix;
 };
 
@@ -1259,6 +1624,7 @@ const evaluate = (svc: LazyService, ix: SliceIndex, k: number): any => {
     });
     text += read(ix, at, end! - at);
   } else text = read(ix, start!, end! - start!);
+  // oxlint-disable-next-line distilled/no-function-constructor -- the distilled-lazy loader compiles one declaration of a bundled service
   return Function(...names, `"use strict";return(${text}\n)${url}`)(...values);
 };
 
@@ -1278,6 +1644,7 @@ const compileBody = (
 ): Function => {
   const text = read(ix, start, end - start);
   const keep = names.map((n) => !own.includes(n));
+  // oxlint-disable-next-line distilled/no-function-constructor -- the distilled-lazy loader compiles one declaration of a bundled service
   return Function(
     ...names.filter((_, i) => keep[i]),
     ...own,
@@ -1374,11 +1741,11 @@ export const lazyService = (
   if (!primed && at !== undefined) prime(svc);
   return {
     o: () => {
-      const paginated = kinds[svc.o.length] === "p";
+      const kind = kinds[svc.o.length];
       const f: DataFn = function op(x) {
         return x === D ? dataOf(svc, 0, svc.o.indexOf(op))(D) : call(op, x);
       };
-      svc.o.push(paginated ? asOpPaginated(f) : asOp(f));
+      svc.o.push(kind === "p" ? asOpPaginated(f) : kind === "s" ? asOpStreaming(f) : asOp(f));
       return f;
     },
     e: (name: string) => {

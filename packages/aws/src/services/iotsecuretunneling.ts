@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -119,7 +121,7 @@ export class LimitExceededException
       /*@__PURE__*/ T.AwsQueryError({ code: "LimitExceededException", httpResponseCode: 403 }),
       /*@__PURE__*/ T.HttpError(403),
     ),
-  ).pipe(C.withAuthError) {}
+  ).pipe(C.withAuthError, C.withThrottlingError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -133,7 +135,7 @@ export type TunnelId = string;
 export type DeleteFlag = boolean;
 export interface CloseTunnelRequest {
   tunnelId: string;
-  delete?: boolean;
+  delete?: boolean | undefined;
 }
 export interface CloseTunnelResponse {}
 export interface DescribeTunnelRequest {
@@ -143,20 +145,20 @@ export type TunnelArn = string;
 export type TunnelStatus = "OPEN" | "CLOSED" | (string & {});
 export type ConnectionStatus = "CONNECTED" | "DISCONNECTED" | (string & {});
 export interface ConnectionState {
-  status?: ConnectionStatus;
-  lastUpdatedAt?: Date;
+  status?: ConnectionStatus | undefined;
+  lastUpdatedAt?: Date | undefined;
 }
 export type Description = string;
 export type ThingName = string;
 export type Service = string;
 export type ServiceList = string[];
 export interface DestinationConfig {
-  thingName?: string;
+  thingName?: string | undefined;
   services: string[];
 }
 export type TimeoutInMin = number;
 export interface TimeoutConfig {
-  maxLifetimeTimeoutMinutes?: number;
+  maxLifetimeTimeoutMinutes?: number | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
@@ -166,71 +168,71 @@ export interface Tag {
 }
 export type TagList = Tag[];
 export interface Tunnel {
-  tunnelId?: string;
-  tunnelArn?: string;
-  status?: TunnelStatus;
-  sourceConnectionState?: ConnectionState;
-  destinationConnectionState?: ConnectionState;
-  description?: string;
-  destinationConfig?: DestinationConfig;
-  timeoutConfig?: TimeoutConfig;
-  tags?: Tag[];
-  createdAt?: Date;
-  lastUpdatedAt?: Date;
+  tunnelId?: string | undefined;
+  tunnelArn?: string | undefined;
+  status?: TunnelStatus | undefined;
+  sourceConnectionState?: ConnectionState | undefined;
+  destinationConnectionState?: ConnectionState | undefined;
+  description?: string | undefined;
+  destinationConfig?: DestinationConfig | undefined;
+  timeoutConfig?: TimeoutConfig | undefined;
+  tags?: Tag[] | undefined;
+  createdAt?: Date | undefined;
+  lastUpdatedAt?: Date | undefined;
 }
 export interface DescribeTunnelResponse {
-  tunnel?: Tunnel;
+  tunnel?: Tunnel | undefined;
 }
 export type AmazonResourceName = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export type MaxResults = number;
 export type NextToken = string;
 export interface ListTunnelsRequest {
-  thingName?: string;
-  maxResults?: number;
-  nextToken?: string;
+  thingName?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface TunnelSummary {
-  tunnelId?: string;
-  tunnelArn?: string;
-  status?: TunnelStatus;
-  description?: string;
-  createdAt?: Date;
-  lastUpdatedAt?: Date;
+  tunnelId?: string | undefined;
+  tunnelArn?: string | undefined;
+  status?: TunnelStatus | undefined;
+  description?: string | undefined;
+  createdAt?: Date | undefined;
+  lastUpdatedAt?: Date | undefined;
 }
 export type TunnelSummaryList = TunnelSummary[];
 export interface ListTunnelsResponse {
-  tunnelSummaries?: TunnelSummary[];
-  nextToken?: string;
+  tunnelSummaries?: TunnelSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface OpenTunnelRequest {
-  description?: string;
-  tags?: Tag[];
-  destinationConfig?: DestinationConfig;
-  timeoutConfig?: TimeoutConfig;
+  description?: string | undefined;
+  tags?: Tag[] | undefined;
+  destinationConfig?: DestinationConfig | undefined;
+  timeoutConfig?: TimeoutConfig | undefined;
 }
 export type ClientAccessToken = string | redacted.Redacted<string>;
 export interface OpenTunnelResponse {
-  tunnelId?: string;
-  tunnelArn?: string;
-  sourceAccessToken?: string | redacted.Redacted<string>;
-  destinationAccessToken?: string | redacted.Redacted<string>;
+  tunnelId?: string | undefined;
+  tunnelArn?: string | undefined;
+  sourceAccessToken?: string | redacted.Redacted<string> | undefined;
+  destinationAccessToken?: string | redacted.Redacted<string> | undefined;
 }
 export type ClientMode = "SOURCE" | "DESTINATION" | "ALL" | (string & {});
 export interface RotateTunnelAccessTokenRequest {
   tunnelId: string;
   clientMode: ClientMode;
-  destinationConfig?: DestinationConfig;
+  destinationConfig?: DestinationConfig | undefined;
 }
 export interface RotateTunnelAccessTokenResponse {
-  tunnelArn?: string;
-  sourceAccessToken?: string | redacted.Redacted<string>;
-  destinationAccessToken?: string | redacted.Redacted<string>;
+  tunnelArn?: string | undefined;
+  sourceAccessToken?: string | redacted.Redacted<string> | undefined;
+  destinationAccessToken?: string | redacted.Redacted<string> | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -253,7 +255,7 @@ export type CloseTunnelError = ResourceNotFoundException | CommonErrors;
  * Requires permission to access the CloseTunnel action.
  */
 export const closeTunnel: API.OperationMethod<
-  CloseTunnelRequest,
+  CloseTunnelRequest & RegionInput,
   CloseTunnelResponse,
   CloseTunnelError,
   Credentials | HttpClient.HttpClient
@@ -261,6 +263,7 @@ export const closeTunnel: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<CloseTunnelRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<CloseTunnelResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CloseTunnel",
@@ -275,7 +278,7 @@ export type DescribeTunnelError = ResourceNotFoundException | CommonErrors;
  * Requires permission to access the DescribeTunnel action.
  */
 export const describeTunnel: API.OperationMethod<
-  DescribeTunnelRequest,
+  DescribeTunnelRequest & RegionInput,
   DescribeTunnelResponse,
   DescribeTunnelError,
   Credentials | HttpClient.HttpClient
@@ -283,6 +286,7 @@ export const describeTunnel: API.OperationMethod<
   input: __S(8, __c2, 0) as any as S.Schema<DescribeTunnelRequest>,
   output: __S(11, __c2, 3) as any as S.Schema<DescribeTunnelResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTunnel",
@@ -295,7 +299,7 @@ export type ListTagsForResourceError = ResourceNotFoundException | CommonErrors;
  * Lists the tags for the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -303,6 +307,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(28, __c7, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(29, __c7, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -318,7 +323,7 @@ export type ListTunnelsError = CommonErrors;
  * Requires permission to access the ListTunnels action.
  */
 export const listTunnels: API.PaginatedOperationMethod<
-  ListTunnelsRequest,
+  ListTunnelsRequest & RegionInput,
   ListTunnelsResponse,
   ListTunnelsError,
   Credentials | HttpClient.HttpClient,
@@ -327,6 +332,7 @@ export const listTunnels: API.PaginatedOperationMethod<
   input: __S(32, __c8, 0) as any as S.Schema<ListTunnelsRequest>,
   output: __S(35, __c8, 3) as any as S.Schema<ListTunnelsResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTunnels",
@@ -347,7 +353,7 @@ export type OpenTunnelError = LimitExceededException | CommonErrors;
  * Requires permission to access the OpenTunnel action.
  */
 export const openTunnel: API.OperationMethod<
-  OpenTunnelRequest,
+  OpenTunnelRequest & RegionInput,
   OpenTunnelResponse,
   OpenTunnelError,
   Credentials | HttpClient.HttpClient
@@ -355,6 +361,7 @@ export const openTunnel: API.OperationMethod<
   input: __S(36, __c9, 0) as any as S.Schema<OpenTunnelRequest>,
   output: __S(37, __c9, 1) as any as S.Schema<OpenTunnelResponse>,
   errors: [LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "OpenTunnel",
@@ -375,7 +382,7 @@ export type RotateTunnelAccessTokenError = ResourceNotFoundException | CommonErr
  * remaining 8 hours.
  */
 export const rotateTunnelAccessToken: API.OperationMethod<
-  RotateTunnelAccessTokenRequest,
+  RotateTunnelAccessTokenRequest & RegionInput,
   RotateTunnelAccessTokenResponse,
   RotateTunnelAccessTokenError,
   Credentials | HttpClient.HttpClient
@@ -383,6 +390,7 @@ export const rotateTunnelAccessToken: API.OperationMethod<
   input: __S(40, __c10, 0) as any as S.Schema<RotateTunnelAccessTokenRequest>,
   output: __S(41, __c10, 1) as any as S.Schema<RotateTunnelAccessTokenResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RotateTunnelAccessToken",
@@ -395,7 +403,7 @@ export type TagResourceError = ResourceNotFoundException | CommonErrors;
  * A resource tag.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -403,6 +411,7 @@ export const tagResource: API.OperationMethod<
   input: __S(44, __c11, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -415,7 +424,7 @@ export type UntagResourceError = ResourceNotFoundException | CommonErrors;
  * Removes a tag from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -423,6 +432,7 @@ export const untagResource: API.OperationMethod<
   input: __S(48, __c12, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(4, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",

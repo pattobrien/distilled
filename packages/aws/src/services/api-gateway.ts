@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -115,7 +117,7 @@ export class LimitExceededException
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class NotFoundException
   extends /*@__PURE__*/ S.TaggedError<NotFoundException>()(
     "NotFoundException",
@@ -132,7 +134,7 @@ export class ServiceUnavailableException
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TooManyRequestsException
   extends /*@__PURE__*/ S.TaggedError<TooManyRequestsException>()(
     "TooManyRequestsException",
@@ -143,7 +145,7 @@ export class TooManyRequestsException
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class UnauthorizedException
   extends /*@__PURE__*/ S.TaggedError<UnauthorizedException>()(
     "UnauthorizedException",
@@ -151,72 +153,112 @@ export class UnauthorizedException
     /*@__PURE__*/ T.HttpError(401),
   ).pipe(C.withAuthError) {}
 export interface StageKey {
-  restApiId?: string;
-  stageName?: string;
+  restApiId?: string | undefined;
+  stageName?: string | undefined;
 }
 export type ListOfStageKeys = StageKey[];
 export type MapOfStringToString = { [key: string]: string | undefined };
 export interface CreateApiKeyRequest {
-  name?: string;
-  description?: string;
-  enabled?: boolean;
-  generateDistinctId?: boolean;
-  value?: string | redacted.Redacted<string>;
-  stageKeys?: StageKey[];
-  customerId?: string;
-  tags?: { [key: string]: string | undefined };
+  name?: string | undefined;
+  description?: string | undefined;
+  enabled?: boolean | undefined;
+  generateDistinctId?: boolean | undefined;
+  value?: string | redacted.Redacted<string> | undefined;
+  stageKeys?: StageKey[] | undefined;
+  customerId?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ListOfString = string[];
 export interface ApiKey {
-  id?: string;
-  value?: string | redacted.Redacted<string>;
-  name?: string;
-  customerId?: string;
-  description?: string;
-  enabled?: boolean;
-  createdDate?: Date;
-  lastUpdatedDate?: Date;
-  stageKeys?: string[];
-  tags?: { [key: string]: string | undefined };
+  id?: string | undefined;
+  value?: string | redacted.Redacted<string> | undefined;
+  name?: string | undefined;
+  customerId?: string | undefined;
+  description?: string | undefined;
+  enabled?: boolean | undefined;
+  createdDate?: Date | undefined;
+  lastUpdatedDate?: Date | undefined;
+  stageKeys?: string[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
-export type AuthorizerType = "TOKEN" | "REQUEST" | "COGNITO_USER_POOLS" | (string & {});
+export type AuthorizerType = "TOKEN" | "REQUEST" | "COGNITO_USER_POOLS" | "JWT" | (string & {});
 export type ProviderARN = string;
 export type ListOfARNs = string[];
+export type JwtClaimFormat = "SINGLE_STRING" | (string & {});
+export interface JwtAdditionalClaim {
+  claimName: string;
+  format: JwtClaimFormat;
+  required?: boolean | undefined;
+  expectedValues?: string[] | undefined;
+}
+export type ListOfJwtAdditionalClaim = JwtAdditionalClaim[];
+export interface JwtIssuerInput {
+  issuer: string;
+  audiences: string[];
+  additionalClaims?: JwtAdditionalClaim[] | undefined;
+}
+export type ListOfJwtIssuerInput = JwtIssuerInput[];
+export type JwtSigningAlgorithm =
+  | "RS256"
+  | "RS384"
+  | "RS512"
+  | "ES256"
+  | "ES384"
+  | "ES512"
+  | (string & {});
+export type ListOfJwtSigningAlgorithm = JwtSigningAlgorithm[];
+export interface JwtConfigurationInput {
+  issuers: JwtIssuerInput[];
+  defaultAlgorithms: JwtSigningAlgorithm[];
+}
 export interface CreateAuthorizerRequest {
   restApiId: string;
   name: string;
   type: AuthorizerType;
-  providerARNs?: string[];
-  authType?: string;
-  authorizerUri?: string;
-  authorizerCredentials?: string;
-  identitySource?: string;
-  identityValidationExpression?: string;
-  authorizerResultTtlInSeconds?: number;
+  providerARNs?: string[] | undefined;
+  authType?: string | undefined;
+  authorizerUri?: string | undefined;
+  authorizerCredentials?: string | undefined;
+  identitySource?: string | undefined;
+  identityValidationExpression?: string | undefined;
+  authorizerResultTtlInSeconds?: number | undefined;
+  jwtConfiguration?: JwtConfigurationInput | undefined;
+}
+export interface JwtIssuer {
+  issuer?: string | undefined;
+  audiences?: string[] | undefined;
+  additionalClaims?: JwtAdditionalClaim[] | undefined;
+  jwksUri?: string | undefined;
+}
+export type ListOfJwtIssuer = JwtIssuer[];
+export interface JwtConfiguration {
+  issuers?: JwtIssuer[] | undefined;
+  defaultAlgorithms?: JwtSigningAlgorithm[] | undefined;
 }
 export interface Authorizer {
-  id?: string;
-  name?: string;
-  type?: AuthorizerType;
-  providerARNs?: string[];
-  authType?: string;
-  authorizerUri?: string;
-  authorizerCredentials?: string;
-  identitySource?: string;
-  identityValidationExpression?: string;
-  authorizerResultTtlInSeconds?: number;
+  id?: string | undefined;
+  name?: string | undefined;
+  type?: AuthorizerType | undefined;
+  providerARNs?: string[] | undefined;
+  authType?: string | undefined;
+  authorizerUri?: string | undefined;
+  authorizerCredentials?: string | undefined;
+  identitySource?: string | undefined;
+  identityValidationExpression?: string | undefined;
+  authorizerResultTtlInSeconds?: number | undefined;
+  jwtConfiguration?: JwtConfiguration | undefined;
 }
 export interface CreateBasePathMappingRequest {
   domainName: string;
-  domainNameId?: string;
-  basePath?: string;
+  domainNameId?: string | undefined;
+  basePath?: string | undefined;
   restApiId: string;
-  stage?: string;
+  stage?: string | undefined;
 }
 export interface BasePathMapping {
-  basePath?: string;
-  restApiId?: string;
-  stage?: string;
+  basePath?: string | undefined;
+  restApiId?: string | undefined;
+  stage?: string | undefined;
 }
 export type CacheClusterSize =
   | "0.5"
@@ -229,34 +271,36 @@ export type CacheClusterSize =
   | "237"
   | (string & {});
 export interface DeploymentCanarySettings {
-  percentTraffic?: number;
-  stageVariableOverrides?: { [key: string]: string | undefined };
-  useStageCache?: boolean;
+  percentTraffic?: number | undefined;
+  stageVariableOverrides?: { [key: string]: string | undefined } | undefined;
+  useStageCache?: boolean | undefined;
 }
 export interface CreateDeploymentRequest {
   restApiId: string;
-  stageName?: string;
-  stageDescription?: string;
-  description?: string;
-  cacheClusterEnabled?: boolean;
-  cacheClusterSize?: CacheClusterSize;
-  variables?: { [key: string]: string | undefined };
-  canarySettings?: DeploymentCanarySettings;
-  tracingEnabled?: boolean;
+  stageName?: string | undefined;
+  stageDescription?: string | undefined;
+  description?: string | undefined;
+  cacheClusterEnabled?: boolean | undefined;
+  cacheClusterSize?: CacheClusterSize | undefined;
+  variables?: { [key: string]: string | undefined } | undefined;
+  canarySettings?: DeploymentCanarySettings | undefined;
+  tracingEnabled?: boolean | undefined;
 }
 export interface MethodSnapshot {
-  authorizationType?: string;
-  apiKeyRequired?: boolean;
+  authorizationType?: string | undefined;
+  apiKeyRequired?: boolean | undefined;
 }
 export type MapOfMethodSnapshot = { [key: string]: MethodSnapshot | undefined };
 export type PathToMapOfMethodSnapshot = {
   [key: string]: { [key: string]: MethodSnapshot | undefined } | undefined;
 };
 export interface Deployment {
-  id?: string;
-  description?: string;
-  createdDate?: Date;
-  apiSummary?: { [key: string]: { [key: string]: MethodSnapshot | undefined } | undefined };
+  id?: string | undefined;
+  description?: string | undefined;
+  createdDate?: Date | undefined;
+  apiSummary?:
+    | { [key: string]: { [key: string]: MethodSnapshot | undefined } | undefined }
+    | undefined;
 }
 export type DocumentationPartType =
   | "API"
@@ -275,10 +319,10 @@ export type DocumentationPartType =
 export type DocumentationPartLocationStatusCode = string;
 export interface DocumentationPartLocation {
   type: DocumentationPartType;
-  path?: string;
-  method?: string;
-  statusCode?: string;
-  name?: string;
+  path?: string | undefined;
+  method?: string | undefined;
+  statusCode?: string | undefined;
+  name?: string | undefined;
 }
 export interface CreateDocumentationPartRequest {
   restApiId: string;
@@ -286,28 +330,28 @@ export interface CreateDocumentationPartRequest {
   properties: string;
 }
 export interface DocumentationPart {
-  id?: string;
-  location?: DocumentationPartLocation;
-  properties?: string;
+  id?: string | undefined;
+  location?: DocumentationPartLocation | undefined;
+  properties?: string | undefined;
 }
 export interface CreateDocumentationVersionRequest {
   restApiId: string;
   documentationVersion: string;
-  stageName?: string;
-  description?: string;
+  stageName?: string | undefined;
+  description?: string | undefined;
 }
 export interface DocumentationVersion {
-  version?: string;
-  createdDate?: Date;
-  description?: string;
+  version?: string | undefined;
+  createdDate?: Date | undefined;
+  description?: string | undefined;
 }
 export type EndpointType = "REGIONAL" | "EDGE" | "PRIVATE" | (string & {});
 export type ListOfEndpointType = EndpointType[];
 export type IpAddressType = "ipv4" | "dualstack" | (string & {});
 export interface EndpointConfiguration {
-  types?: EndpointType[];
-  ipAddressType?: IpAddressType;
-  vpcEndpointIds?: string[];
+  types?: EndpointType[] | undefined;
+  ipAddressType?: IpAddressType | undefined;
+  vpcEndpointIds?: string[] | undefined;
 }
 export type SecurityPolicy =
   | "TLS_1_0"
@@ -327,8 +371,8 @@ export type SecurityPolicy =
   | (string & {});
 export type EndpointAccessMode = "BASIC" | "STRICT" | (string & {});
 export interface MutualTlsAuthenticationInput {
-  truststoreUri?: string;
-  truststoreVersion?: string;
+  truststoreUri?: string | undefined;
+  truststoreVersion?: string | undefined;
 }
 export type RoutingMode =
   | "BASE_PATH_MAPPING_ONLY"
@@ -337,21 +381,21 @@ export type RoutingMode =
   | (string & {});
 export interface CreateDomainNameRequest {
   domainName: string;
-  certificateName?: string;
-  certificateBody?: string;
-  certificatePrivateKey?: string;
-  certificateChain?: string;
-  certificateArn?: string;
-  regionalCertificateName?: string;
-  regionalCertificateArn?: string;
-  endpointConfiguration?: EndpointConfiguration;
-  tags?: { [key: string]: string | undefined };
-  securityPolicy?: SecurityPolicy;
-  endpointAccessMode?: EndpointAccessMode;
-  mutualTlsAuthentication?: MutualTlsAuthenticationInput;
-  ownershipVerificationCertificateArn?: string;
-  policy?: string;
-  routingMode?: RoutingMode;
+  certificateName?: string | undefined;
+  certificateBody?: string | undefined;
+  certificatePrivateKey?: string | undefined;
+  certificateChain?: string | undefined;
+  certificateArn?: string | undefined;
+  regionalCertificateName?: string | undefined;
+  regionalCertificateArn?: string | undefined;
+  endpointConfiguration?: EndpointConfiguration | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  securityPolicy?: SecurityPolicy | undefined;
+  endpointAccessMode?: EndpointAccessMode | undefined;
+  mutualTlsAuthentication?: MutualTlsAuthenticationInput | undefined;
+  ownershipVerificationCertificateArn?: string | undefined;
+  policy?: string | undefined;
+  routingMode?: RoutingMode | undefined;
 }
 export type DomainNameStatus =
   | "AVAILABLE"
@@ -362,74 +406,74 @@ export type DomainNameStatus =
   | "FAILED"
   | (string & {});
 export interface MutualTlsAuthentication {
-  truststoreUri?: string;
-  truststoreVersion?: string;
-  truststoreWarnings?: string[];
+  truststoreUri?: string | undefined;
+  truststoreVersion?: string | undefined;
+  truststoreWarnings?: string[] | undefined;
 }
 export interface DomainName {
-  domainName?: string;
-  domainNameId?: string;
-  domainNameArn?: string;
-  certificateName?: string;
-  certificateArn?: string;
-  certificateUploadDate?: Date;
-  regionalDomainName?: string;
-  regionalHostedZoneId?: string;
-  regionalCertificateName?: string;
-  regionalCertificateArn?: string;
-  distributionDomainName?: string;
-  distributionHostedZoneId?: string;
-  endpointConfiguration?: EndpointConfiguration;
-  domainNameStatus?: DomainNameStatus;
-  domainNameStatusMessage?: string;
-  securityPolicy?: SecurityPolicy;
-  endpointAccessMode?: EndpointAccessMode;
-  tags?: { [key: string]: string | undefined };
-  mutualTlsAuthentication?: MutualTlsAuthentication;
-  ownershipVerificationCertificateArn?: string;
-  managementPolicy?: string;
-  policy?: string;
-  routingMode?: RoutingMode;
+  domainName?: string | undefined;
+  domainNameId?: string | undefined;
+  domainNameArn?: string | undefined;
+  certificateName?: string | undefined;
+  certificateArn?: string | undefined;
+  certificateUploadDate?: Date | undefined;
+  regionalDomainName?: string | undefined;
+  regionalHostedZoneId?: string | undefined;
+  regionalCertificateName?: string | undefined;
+  regionalCertificateArn?: string | undefined;
+  distributionDomainName?: string | undefined;
+  distributionHostedZoneId?: string | undefined;
+  endpointConfiguration?: EndpointConfiguration | undefined;
+  domainNameStatus?: DomainNameStatus | undefined;
+  domainNameStatusMessage?: string | undefined;
+  securityPolicy?: SecurityPolicy | undefined;
+  endpointAccessMode?: EndpointAccessMode | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  mutualTlsAuthentication?: MutualTlsAuthentication | undefined;
+  ownershipVerificationCertificateArn?: string | undefined;
+  managementPolicy?: string | undefined;
+  policy?: string | undefined;
+  routingMode?: RoutingMode | undefined;
 }
 export type AccessAssociationSourceType = "VPCE" | (string & {});
 export interface CreateDomainNameAccessAssociationRequest {
   domainNameArn: string;
   accessAssociationSourceType: AccessAssociationSourceType;
   accessAssociationSource: string;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface DomainNameAccessAssociation {
-  domainNameAccessAssociationArn?: string;
-  domainNameArn?: string;
-  accessAssociationSourceType?: AccessAssociationSourceType;
-  accessAssociationSource?: string;
-  tags?: { [key: string]: string | undefined };
+  domainNameAccessAssociationArn?: string | undefined;
+  domainNameArn?: string | undefined;
+  accessAssociationSourceType?: AccessAssociationSourceType | undefined;
+  accessAssociationSource?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateModelRequest {
   restApiId: string;
   name: string;
-  description?: string;
-  schema?: string;
+  description?: string | undefined;
+  schema?: string | undefined;
   contentType: string;
 }
 export interface Model {
-  id?: string;
-  name?: string;
-  description?: string;
-  schema?: string;
-  contentType?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  description?: string | undefined;
+  schema?: string | undefined;
+  contentType?: string | undefined;
 }
 export interface CreateRequestValidatorRequest {
   restApiId: string;
-  name?: string;
-  validateRequestBody?: boolean;
-  validateRequestParameters?: boolean;
+  name?: string | undefined;
+  validateRequestBody?: boolean | undefined;
+  validateRequestParameters?: boolean | undefined;
 }
 export interface RequestValidator {
-  id?: string;
-  name?: string;
-  validateRequestBody?: boolean;
-  validateRequestParameters?: boolean;
+  id?: string | undefined;
+  name?: string | undefined;
+  validateRequestBody?: boolean | undefined;
+  validateRequestParameters?: boolean | undefined;
 }
 export interface CreateResourceRequest {
   restApiId: string;
@@ -439,121 +483,121 @@ export interface CreateResourceRequest {
 export type MapOfStringToBoolean = { [key: string]: boolean | undefined };
 export type StatusCode = string;
 export interface MethodResponse {
-  statusCode?: string;
-  responseParameters?: { [key: string]: boolean | undefined };
-  responseModels?: { [key: string]: string | undefined };
+  statusCode?: string | undefined;
+  responseParameters?: { [key: string]: boolean | undefined } | undefined;
+  responseModels?: { [key: string]: string | undefined } | undefined;
 }
 export type MapOfMethodResponse = { [key: string]: MethodResponse | undefined };
 export type IntegrationType = "HTTP" | "AWS" | "MOCK" | "HTTP_PROXY" | "AWS_PROXY" | (string & {});
 export type ConnectionType = "INTERNET" | "VPC_LINK" | (string & {});
 export type ContentHandlingStrategy = "CONVERT_TO_BINARY" | "CONVERT_TO_TEXT" | (string & {});
 export interface IntegrationResponse {
-  statusCode?: string;
-  selectionPattern?: string;
-  responseParameters?: { [key: string]: string | undefined };
-  responseTemplates?: { [key: string]: string | undefined };
-  contentHandling?: ContentHandlingStrategy;
+  statusCode?: string | undefined;
+  selectionPattern?: string | undefined;
+  responseParameters?: { [key: string]: string | undefined } | undefined;
+  responseTemplates?: { [key: string]: string | undefined } | undefined;
+  contentHandling?: ContentHandlingStrategy | undefined;
 }
 export type MapOfIntegrationResponse = { [key: string]: IntegrationResponse | undefined };
 export interface TlsConfig {
-  insecureSkipVerification?: boolean;
+  insecureSkipVerification?: boolean | undefined;
 }
 export type ResponseTransferMode = "BUFFERED" | "STREAM" | (string & {});
 export interface Integration {
-  type?: IntegrationType;
-  httpMethod?: string;
-  uri?: string;
-  connectionType?: ConnectionType;
-  connectionId?: string;
-  credentials?: string;
-  requestParameters?: { [key: string]: string | undefined };
-  requestTemplates?: { [key: string]: string | undefined };
-  passthroughBehavior?: string;
-  contentHandling?: ContentHandlingStrategy;
-  timeoutInMillis?: number;
-  cacheNamespace?: string;
-  cacheKeyParameters?: string[];
-  integrationResponses?: { [key: string]: IntegrationResponse | undefined };
-  tlsConfig?: TlsConfig;
-  responseTransferMode?: ResponseTransferMode;
-  integrationTarget?: string;
+  type?: IntegrationType | undefined;
+  httpMethod?: string | undefined;
+  uri?: string | undefined;
+  connectionType?: ConnectionType | undefined;
+  connectionId?: string | undefined;
+  credentials?: string | undefined;
+  requestParameters?: { [key: string]: string | undefined } | undefined;
+  requestTemplates?: { [key: string]: string | undefined } | undefined;
+  passthroughBehavior?: string | undefined;
+  contentHandling?: ContentHandlingStrategy | undefined;
+  timeoutInMillis?: number | undefined;
+  cacheNamespace?: string | undefined;
+  cacheKeyParameters?: string[] | undefined;
+  integrationResponses?: { [key: string]: IntegrationResponse | undefined } | undefined;
+  tlsConfig?: TlsConfig | undefined;
+  responseTransferMode?: ResponseTransferMode | undefined;
+  integrationTarget?: string | undefined;
 }
 export interface Method {
-  httpMethod?: string;
-  authorizationType?: string;
-  authorizerId?: string;
-  apiKeyRequired?: boolean;
-  requestValidatorId?: string;
-  operationName?: string;
-  requestParameters?: { [key: string]: boolean | undefined };
-  requestModels?: { [key: string]: string | undefined };
-  methodResponses?: { [key: string]: MethodResponse | undefined };
-  methodIntegration?: Integration;
-  authorizationScopes?: string[];
+  httpMethod?: string | undefined;
+  authorizationType?: string | undefined;
+  authorizerId?: string | undefined;
+  apiKeyRequired?: boolean | undefined;
+  requestValidatorId?: string | undefined;
+  operationName?: string | undefined;
+  requestParameters?: { [key: string]: boolean | undefined } | undefined;
+  requestModels?: { [key: string]: string | undefined } | undefined;
+  methodResponses?: { [key: string]: MethodResponse | undefined } | undefined;
+  methodIntegration?: Integration | undefined;
+  authorizationScopes?: string[] | undefined;
 }
 export type MapOfMethod = { [key: string]: Method | undefined };
 export interface Resource {
-  id?: string;
-  parentId?: string;
-  pathPart?: string;
-  path?: string;
-  resourceMethods?: { [key: string]: Method | undefined };
+  id?: string | undefined;
+  parentId?: string | undefined;
+  pathPart?: string | undefined;
+  path?: string | undefined;
+  resourceMethods?: { [key: string]: Method | undefined } | undefined;
 }
 export type ApiKeySourceType = "HEADER" | "AUTHORIZER" | (string & {});
 export interface CreateRestApiRequest {
   name: string;
-  description?: string;
-  version?: string;
-  cloneFrom?: string;
-  binaryMediaTypes?: string[];
-  minimumCompressionSize?: number;
-  apiKeySource?: ApiKeySourceType;
-  endpointConfiguration?: EndpointConfiguration;
-  policy?: string;
-  tags?: { [key: string]: string | undefined };
-  disableExecuteApiEndpoint?: boolean;
-  securityPolicy?: SecurityPolicy;
-  endpointAccessMode?: EndpointAccessMode;
+  description?: string | undefined;
+  version?: string | undefined;
+  cloneFrom?: string | undefined;
+  binaryMediaTypes?: string[] | undefined;
+  minimumCompressionSize?: number | undefined;
+  apiKeySource?: ApiKeySourceType | undefined;
+  endpointConfiguration?: EndpointConfiguration | undefined;
+  policy?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  disableExecuteApiEndpoint?: boolean | undefined;
+  securityPolicy?: SecurityPolicy | undefined;
+  endpointAccessMode?: EndpointAccessMode | undefined;
 }
 export type ApiStatus = "UPDATING" | "AVAILABLE" | "PENDING" | "FAILED" | (string & {});
 export interface RestApi {
-  id?: string;
-  name?: string;
-  description?: string;
-  createdDate?: Date;
-  version?: string;
-  warnings?: string[];
-  binaryMediaTypes?: string[];
-  minimumCompressionSize?: number;
-  apiKeySource?: ApiKeySourceType;
-  endpointConfiguration?: EndpointConfiguration;
-  policy?: string;
-  tags?: { [key: string]: string | undefined };
-  disableExecuteApiEndpoint?: boolean;
-  rootResourceId?: string;
-  securityPolicy?: SecurityPolicy;
-  endpointAccessMode?: EndpointAccessMode;
-  apiStatus?: ApiStatus;
-  apiStatusMessage?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  description?: string | undefined;
+  createdDate?: Date | undefined;
+  version?: string | undefined;
+  warnings?: string[] | undefined;
+  binaryMediaTypes?: string[] | undefined;
+  minimumCompressionSize?: number | undefined;
+  apiKeySource?: ApiKeySourceType | undefined;
+  endpointConfiguration?: EndpointConfiguration | undefined;
+  policy?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  disableExecuteApiEndpoint?: boolean | undefined;
+  rootResourceId?: string | undefined;
+  securityPolicy?: SecurityPolicy | undefined;
+  endpointAccessMode?: EndpointAccessMode | undefined;
+  apiStatus?: ApiStatus | undefined;
+  apiStatusMessage?: string | undefined;
 }
 export interface CanarySettings {
-  percentTraffic?: number;
-  deploymentId?: string;
-  stageVariableOverrides?: { [key: string]: string | undefined };
-  useStageCache?: boolean;
+  percentTraffic?: number | undefined;
+  deploymentId?: string | undefined;
+  stageVariableOverrides?: { [key: string]: string | undefined } | undefined;
+  useStageCache?: boolean | undefined;
 }
 export interface CreateStageRequest {
   restApiId: string;
   stageName: string;
   deploymentId: string;
-  description?: string;
-  cacheClusterEnabled?: boolean;
-  cacheClusterSize?: CacheClusterSize;
-  variables?: { [key: string]: string | undefined };
-  documentationVersion?: string;
-  canarySettings?: CanarySettings;
-  tracingEnabled?: boolean;
-  tags?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  cacheClusterEnabled?: boolean | undefined;
+  cacheClusterSize?: CacheClusterSize | undefined;
+  variables?: { [key: string]: string | undefined } | undefined;
+  documentationVersion?: string | undefined;
+  canarySettings?: CanarySettings | undefined;
+  tracingEnabled?: boolean | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type CacheClusterStatus =
   | "CREATE_IN_PROGRESS"
@@ -568,75 +612,75 @@ export type UnauthorizedCacheControlHeaderStrategy =
   | "SUCCEED_WITHOUT_RESPONSE_HEADER"
   | (string & {});
 export interface MethodSetting {
-  metricsEnabled?: boolean;
-  loggingLevel?: string;
-  dataTraceEnabled?: boolean;
-  throttlingBurstLimit?: number;
-  throttlingRateLimit?: number;
-  cachingEnabled?: boolean;
-  cacheTtlInSeconds?: number;
-  cacheDataEncrypted?: boolean;
-  requireAuthorizationForCacheControl?: boolean;
-  unauthorizedCacheControlHeaderStrategy?: UnauthorizedCacheControlHeaderStrategy;
+  metricsEnabled?: boolean | undefined;
+  loggingLevel?: string | undefined;
+  dataTraceEnabled?: boolean | undefined;
+  throttlingBurstLimit?: number | undefined;
+  throttlingRateLimit?: number | undefined;
+  cachingEnabled?: boolean | undefined;
+  cacheTtlInSeconds?: number | undefined;
+  cacheDataEncrypted?: boolean | undefined;
+  requireAuthorizationForCacheControl?: boolean | undefined;
+  unauthorizedCacheControlHeaderStrategy?: UnauthorizedCacheControlHeaderStrategy | undefined;
 }
 export type MapOfMethodSettings = { [key: string]: MethodSetting | undefined };
 export interface AccessLogSettings {
-  format?: string;
-  destinationArn?: string;
+  format?: string | undefined;
+  destinationArn?: string | undefined;
 }
 export interface Stage {
-  deploymentId?: string;
-  clientCertificateId?: string;
-  stageName?: string;
-  description?: string;
-  cacheClusterEnabled?: boolean;
-  cacheClusterSize?: CacheClusterSize;
-  cacheClusterStatus?: CacheClusterStatus;
-  methodSettings?: { [key: string]: MethodSetting | undefined };
-  variables?: { [key: string]: string | undefined };
-  documentationVersion?: string;
-  accessLogSettings?: AccessLogSettings;
-  canarySettings?: CanarySettings;
-  tracingEnabled?: boolean;
-  webAclArn?: string;
-  tags?: { [key: string]: string | undefined };
-  createdDate?: Date;
-  lastUpdatedDate?: Date;
+  deploymentId?: string | undefined;
+  clientCertificateId?: string | undefined;
+  stageName?: string | undefined;
+  description?: string | undefined;
+  cacheClusterEnabled?: boolean | undefined;
+  cacheClusterSize?: CacheClusterSize | undefined;
+  cacheClusterStatus?: CacheClusterStatus | undefined;
+  methodSettings?: { [key: string]: MethodSetting | undefined } | undefined;
+  variables?: { [key: string]: string | undefined } | undefined;
+  documentationVersion?: string | undefined;
+  accessLogSettings?: AccessLogSettings | undefined;
+  canarySettings?: CanarySettings | undefined;
+  tracingEnabled?: boolean | undefined;
+  webAclArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  createdDate?: Date | undefined;
+  lastUpdatedDate?: Date | undefined;
 }
 export interface ThrottleSettings {
-  burstLimit?: number;
-  rateLimit?: number;
+  burstLimit?: number | undefined;
+  rateLimit?: number | undefined;
 }
 export type MapOfApiStageThrottleSettings = { [key: string]: ThrottleSettings | undefined };
 export interface ApiStage {
-  apiId?: string;
-  stage?: string;
-  throttle?: { [key: string]: ThrottleSettings | undefined };
+  apiId?: string | undefined;
+  stage?: string | undefined;
+  throttle?: { [key: string]: ThrottleSettings | undefined } | undefined;
 }
 export type ListOfApiStage = ApiStage[];
 export type QuotaPeriodType = "DAY" | "WEEK" | "MONTH" | (string & {});
 export interface QuotaSettings {
-  limit?: number;
-  offset?: number;
-  period?: QuotaPeriodType;
+  limit?: number | undefined;
+  offset?: number | undefined;
+  period?: QuotaPeriodType | undefined;
 }
 export interface CreateUsagePlanRequest {
   name: string;
-  description?: string;
-  apiStages?: ApiStage[];
-  throttle?: ThrottleSettings;
-  quota?: QuotaSettings;
-  tags?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  apiStages?: ApiStage[] | undefined;
+  throttle?: ThrottleSettings | undefined;
+  quota?: QuotaSettings | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface UsagePlan {
-  id?: string;
-  name?: string;
-  description?: string;
-  apiStages?: ApiStage[];
-  throttle?: ThrottleSettings;
-  quota?: QuotaSettings;
-  productCode?: string;
-  tags?: { [key: string]: string | undefined };
+  id?: string | undefined;
+  name?: string | undefined;
+  description?: string | undefined;
+  apiStages?: ApiStage[] | undefined;
+  throttle?: ThrottleSettings | undefined;
+  quota?: QuotaSettings | undefined;
+  productCode?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateUsagePlanKeyRequest {
   usagePlanId: string;
@@ -644,26 +688,26 @@ export interface CreateUsagePlanKeyRequest {
   keyType: string;
 }
 export interface UsagePlanKey {
-  id?: string;
-  type?: string;
-  value?: string;
-  name?: string;
+  id?: string | undefined;
+  type?: string | undefined;
+  value?: string | undefined;
+  name?: string | undefined;
 }
 export interface CreateVpcLinkRequest {
   name: string;
-  description?: string;
+  description?: string | undefined;
   targetArns: string[];
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type VpcLinkStatus = "AVAILABLE" | "PENDING" | "DELETING" | "FAILED" | (string & {});
 export interface VpcLink {
-  id?: string;
-  name?: string;
-  description?: string;
-  targetArns?: string[];
-  status?: VpcLinkStatus;
-  statusMessage?: string;
-  tags?: { [key: string]: string | undefined };
+  id?: string | undefined;
+  name?: string | undefined;
+  description?: string | undefined;
+  targetArns?: string[] | undefined;
+  status?: VpcLinkStatus | undefined;
+  statusMessage?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface DeleteApiKeyRequest {
   apiKey: string;
@@ -676,7 +720,7 @@ export interface DeleteAuthorizerRequest {
 export interface DeleteAuthorizerResponse {}
 export interface DeleteBasePathMappingRequest {
   domainName: string;
-  domainNameId?: string;
+  domainNameId?: string | undefined;
   basePath: string;
 }
 export interface DeleteBasePathMappingResponse {}
@@ -701,7 +745,7 @@ export interface DeleteDocumentationVersionRequest {
 export interface DeleteDocumentationVersionResponse {}
 export interface DeleteDomainNameRequest {
   domainName: string;
-  domainNameId?: string;
+  domainNameId?: string | undefined;
 }
 export interface DeleteDomainNameResponse {}
 export interface DeleteDomainNameAccessAssociationRequest {
@@ -810,40 +854,40 @@ export interface FlushStageCacheRequest {
 }
 export interface FlushStageCacheResponse {}
 export interface GenerateClientCertificateRequest {
-  description?: string;
-  tags?: { [key: string]: string | undefined };
+  description?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ClientCertificate {
-  clientCertificateId?: string;
-  description?: string;
-  pemEncodedCertificate?: string;
-  createdDate?: Date;
-  expirationDate?: Date;
-  tags?: { [key: string]: string | undefined };
+  clientCertificateId?: string | undefined;
+  description?: string | undefined;
+  pemEncodedCertificate?: string | undefined;
+  createdDate?: Date | undefined;
+  expirationDate?: Date | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetAccountRequest {}
 export interface Account {
-  cloudwatchRoleArn?: string;
-  throttleSettings?: ThrottleSettings;
-  features?: string[];
-  apiKeyVersion?: string;
+  cloudwatchRoleArn?: string | undefined;
+  throttleSettings?: ThrottleSettings | undefined;
+  features?: string[] | undefined;
+  apiKeyVersion?: string | undefined;
 }
 export interface GetApiKeyRequest {
   apiKey: string;
-  includeValue?: boolean;
+  includeValue?: boolean | undefined;
 }
 export interface GetApiKeysRequest {
-  position?: string;
-  limit?: number;
-  nameQuery?: string;
-  customerId?: string;
-  includeValues?: boolean;
+  position?: string | undefined;
+  limit?: number | undefined;
+  nameQuery?: string | undefined;
+  customerId?: string | undefined;
+  includeValues?: boolean | undefined;
 }
 export type ListOfApiKey = ApiKey[];
 export interface ApiKeys {
-  warnings?: string[];
-  items?: ApiKey[];
-  position?: string;
+  warnings?: string[] | undefined;
+  items?: ApiKey[] | undefined;
+  position?: string | undefined;
 }
 export interface GetAuthorizerRequest {
   restApiId: string;
@@ -851,56 +895,56 @@ export interface GetAuthorizerRequest {
 }
 export interface GetAuthorizersRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfAuthorizer = Authorizer[];
 export interface Authorizers {
-  items?: Authorizer[];
-  position?: string;
+  items?: Authorizer[] | undefined;
+  position?: string | undefined;
 }
 export interface GetBasePathMappingRequest {
   domainName: string;
-  domainNameId?: string;
+  domainNameId?: string | undefined;
   basePath: string;
 }
 export interface GetBasePathMappingsRequest {
   domainName: string;
-  domainNameId?: string;
-  position?: string;
-  limit?: number;
+  domainNameId?: string | undefined;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfBasePathMapping = BasePathMapping[];
 export interface BasePathMappings {
-  items?: BasePathMapping[];
-  position?: string;
+  items?: BasePathMapping[] | undefined;
+  position?: string | undefined;
 }
 export interface GetClientCertificateRequest {
   clientCertificateId: string;
 }
 export interface GetClientCertificatesRequest {
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfClientCertificate = ClientCertificate[];
 export interface ClientCertificates {
-  items?: ClientCertificate[];
-  position?: string;
+  items?: ClientCertificate[] | undefined;
+  position?: string | undefined;
 }
 export interface GetDeploymentRequest {
   restApiId: string;
   deploymentId: string;
-  embed?: string[];
+  embed?: string[] | undefined;
 }
 export interface GetDeploymentsRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfDeployment = Deployment[];
 export interface Deployments {
-  items?: Deployment[];
-  position?: string;
+  items?: Deployment[] | undefined;
+  position?: string | undefined;
 }
 export interface GetDocumentationPartRequest {
   restApiId: string;
@@ -909,17 +953,17 @@ export interface GetDocumentationPartRequest {
 export type LocationStatusType = "DOCUMENTED" | "UNDOCUMENTED" | (string & {});
 export interface GetDocumentationPartsRequest {
   restApiId: string;
-  type?: DocumentationPartType;
-  nameQuery?: string;
-  path?: string;
-  position?: string;
-  limit?: number;
-  locationStatus?: LocationStatusType;
+  type?: DocumentationPartType | undefined;
+  nameQuery?: string | undefined;
+  path?: string | undefined;
+  position?: string | undefined;
+  limit?: number | undefined;
+  locationStatus?: LocationStatusType | undefined;
 }
 export type ListOfDocumentationPart = DocumentationPart[];
 export interface DocumentationParts {
-  items?: DocumentationPart[];
-  position?: string;
+  items?: DocumentationPart[] | undefined;
+  position?: string | undefined;
 }
 export interface GetDocumentationVersionRequest {
   restApiId: string;
@@ -927,71 +971,71 @@ export interface GetDocumentationVersionRequest {
 }
 export interface GetDocumentationVersionsRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfDocumentationVersion = DocumentationVersion[];
 export interface DocumentationVersions {
-  items?: DocumentationVersion[];
-  position?: string;
+  items?: DocumentationVersion[] | undefined;
+  position?: string | undefined;
 }
 export interface GetDomainNameRequest {
   domainName: string;
-  domainNameId?: string;
+  domainNameId?: string | undefined;
 }
 export type ResourceOwner = "SELF" | "OTHER_ACCOUNTS" | (string & {});
 export interface GetDomainNameAccessAssociationsRequest {
-  position?: string;
-  limit?: number;
-  resourceOwner?: ResourceOwner;
+  position?: string | undefined;
+  limit?: number | undefined;
+  resourceOwner?: ResourceOwner | undefined;
 }
 export type ListOfDomainNameAccessAssociation = DomainNameAccessAssociation[];
 export interface DomainNameAccessAssociations {
-  items?: DomainNameAccessAssociation[];
-  position?: string;
+  items?: DomainNameAccessAssociation[] | undefined;
+  position?: string | undefined;
 }
 export interface GetDomainNamesRequest {
-  position?: string;
-  limit?: number;
-  resourceOwner?: ResourceOwner;
+  position?: string | undefined;
+  limit?: number | undefined;
+  resourceOwner?: ResourceOwner | undefined;
 }
 export type ListOfDomainName = DomainName[];
 export interface DomainNames {
-  items?: DomainName[];
-  position?: string;
+  items?: DomainName[] | undefined;
+  position?: string | undefined;
 }
 export interface GetExportRequest {
   restApiId: string;
   stageName: string;
   exportType: string;
-  parameters?: { [key: string]: string | undefined };
-  accepts?: string;
+  parameters?: { [key: string]: string | undefined } | undefined;
+  accepts?: string | undefined;
 }
 export interface ExportResponse {
-  contentType?: string;
-  contentDisposition?: string;
-  body?: T.StreamingOutputBody;
+  contentType?: string | undefined;
+  contentDisposition?: string | undefined;
+  body?: T.StreamingOutputBody | undefined;
 }
 export interface GetGatewayResponseRequest {
   restApiId: string;
   responseType: GatewayResponseType;
 }
 export interface GatewayResponse {
-  responseType?: GatewayResponseType;
-  statusCode?: string;
-  responseParameters?: { [key: string]: string | undefined };
-  responseTemplates?: { [key: string]: string | undefined };
-  defaultResponse?: boolean;
+  responseType?: GatewayResponseType | undefined;
+  statusCode?: string | undefined;
+  responseParameters?: { [key: string]: string | undefined } | undefined;
+  responseTemplates?: { [key: string]: string | undefined } | undefined;
+  defaultResponse?: boolean | undefined;
 }
 export interface GetGatewayResponsesRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfGatewayResponse = GatewayResponse[];
 export interface GatewayResponses {
-  items?: GatewayResponse[];
-  position?: string;
+  items?: GatewayResponse[] | undefined;
+  position?: string | undefined;
 }
 export interface GetIntegrationRequest {
   restApiId: string;
@@ -1018,24 +1062,24 @@ export interface GetMethodResponseRequest {
 export interface GetModelRequest {
   restApiId: string;
   modelName: string;
-  flatten?: boolean;
+  flatten?: boolean | undefined;
 }
 export interface GetModelsRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfModel = Model[];
 export interface Models {
-  items?: Model[];
-  position?: string;
+  items?: Model[] | undefined;
+  position?: string | undefined;
 }
 export interface GetModelTemplateRequest {
   restApiId: string;
   modelName: string;
 }
 export interface Template {
-  value?: string;
+  value?: string | undefined;
 }
 export interface GetRequestValidatorRequest {
   restApiId: string;
@@ -1043,77 +1087,77 @@ export interface GetRequestValidatorRequest {
 }
 export interface GetRequestValidatorsRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfRequestValidator = RequestValidator[];
 export interface RequestValidators {
-  items?: RequestValidator[];
-  position?: string;
+  items?: RequestValidator[] | undefined;
+  position?: string | undefined;
 }
 export interface GetResourceRequest {
   restApiId: string;
   resourceId: string;
-  embed?: string[];
+  embed?: string[] | undefined;
 }
 export interface GetResourcesRequest {
   restApiId: string;
-  position?: string;
-  limit?: number;
-  embed?: string[];
+  position?: string | undefined;
+  limit?: number | undefined;
+  embed?: string[] | undefined;
 }
 export type ListOfResource = Resource[];
 export interface Resources {
-  items?: Resource[];
-  position?: string;
+  items?: Resource[] | undefined;
+  position?: string | undefined;
 }
 export interface GetRestApiRequest {
   restApiId: string;
 }
 export interface GetRestApisRequest {
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfRestApi = RestApi[];
 export interface RestApis {
-  items?: RestApi[];
-  position?: string;
+  items?: RestApi[] | undefined;
+  position?: string | undefined;
 }
 export interface GetSdkRequest {
   restApiId: string;
   stageName: string;
   sdkType: string;
-  parameters?: { [key: string]: string | undefined };
+  parameters?: { [key: string]: string | undefined } | undefined;
 }
 export interface SdkResponse {
-  contentType?: string;
-  contentDisposition?: string;
-  body?: T.StreamingOutputBody;
+  contentType?: string | undefined;
+  contentDisposition?: string | undefined;
+  body?: T.StreamingOutputBody | undefined;
 }
 export interface GetSdkTypeRequest {
   id: string;
 }
 export interface SdkConfigurationProperty {
-  name?: string;
-  friendlyName?: string;
-  description?: string;
-  required?: boolean;
-  defaultValue?: string;
+  name?: string | undefined;
+  friendlyName?: string | undefined;
+  description?: string | undefined;
+  required?: boolean | undefined;
+  defaultValue?: string | undefined;
 }
 export type ListOfSdkConfigurationProperty = SdkConfigurationProperty[];
 export interface SdkType {
-  id?: string;
-  friendlyName?: string;
-  description?: string;
-  configurationProperties?: SdkConfigurationProperty[];
+  id?: string | undefined;
+  friendlyName?: string | undefined;
+  description?: string | undefined;
+  configurationProperties?: SdkConfigurationProperty[] | undefined;
 }
 export interface GetSdkTypesRequest {
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfSdkType = SdkType[];
 export interface SdkTypes {
-  items?: SdkType[];
+  items?: SdkType[] | undefined;
 }
 export interface GetStageRequest {
   restApiId: string;
@@ -1121,37 +1165,37 @@ export interface GetStageRequest {
 }
 export interface GetStagesRequest {
   restApiId: string;
-  deploymentId?: string;
+  deploymentId?: string | undefined;
 }
 export type ListOfStage = Stage[];
 export interface Stages {
-  item?: Stage[];
+  item?: Stage[] | undefined;
 }
 export interface GetTagsRequest {
   resourceArn: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export interface Tags {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetUsageRequest {
   usagePlanId: string;
-  keyId?: string;
+  keyId?: string | undefined;
   startDate: string;
   endDate: string;
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfLong = number[];
 export type ListOfUsage = number[][];
 export type MapOfKeyUsages = { [key: string]: number[][] | undefined };
 export interface Usage {
-  usagePlanId?: string;
-  startDate?: string;
-  endDate?: string;
-  items?: { [key: string]: number[][] | undefined };
-  position?: string;
+  usagePlanId?: string | undefined;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  items?: { [key: string]: number[][] | undefined } | undefined;
+  position?: string | undefined;
 }
 export interface GetUsagePlanRequest {
   usagePlanId: string;
@@ -1162,127 +1206,127 @@ export interface GetUsagePlanKeyRequest {
 }
 export interface GetUsagePlanKeysRequest {
   usagePlanId: string;
-  position?: string;
-  limit?: number;
-  nameQuery?: string;
+  position?: string | undefined;
+  limit?: number | undefined;
+  nameQuery?: string | undefined;
 }
 export type ListOfUsagePlanKey = UsagePlanKey[];
 export interface UsagePlanKeys {
-  items?: UsagePlanKey[];
-  position?: string;
+  items?: UsagePlanKey[] | undefined;
+  position?: string | undefined;
 }
 export interface GetUsagePlansRequest {
-  position?: string;
-  keyId?: string;
-  limit?: number;
+  position?: string | undefined;
+  keyId?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfUsagePlan = UsagePlan[];
 export interface UsagePlans {
-  items?: UsagePlan[];
-  position?: string;
+  items?: UsagePlan[] | undefined;
+  position?: string | undefined;
 }
 export interface GetVpcLinkRequest {
   vpcLinkId: string;
 }
 export interface GetVpcLinksRequest {
-  position?: string;
-  limit?: number;
+  position?: string | undefined;
+  limit?: number | undefined;
 }
 export type ListOfVpcLink = VpcLink[];
 export interface VpcLinks {
-  items?: VpcLink[];
-  position?: string;
+  items?: VpcLink[] | undefined;
+  position?: string | undefined;
 }
 export type ApiKeysFormat = "csv" | (string & {});
 export interface ImportApiKeysRequest {
   body: T.StreamingInputBody;
   format: ApiKeysFormat;
-  failOnWarnings?: boolean;
+  failOnWarnings?: boolean | undefined;
 }
 export interface ApiKeyIds {
-  ids?: string[];
-  warnings?: string[];
+  ids?: string[] | undefined;
+  warnings?: string[] | undefined;
 }
 export type PutMode = "merge" | "overwrite" | (string & {});
 export interface ImportDocumentationPartsRequest {
   restApiId: string;
-  mode?: PutMode;
-  failOnWarnings?: boolean;
+  mode?: PutMode | undefined;
+  failOnWarnings?: boolean | undefined;
   body: T.StreamingInputBody;
 }
 export interface DocumentationPartIds {
-  ids?: string[];
-  warnings?: string[];
+  ids?: string[] | undefined;
+  warnings?: string[] | undefined;
 }
 export interface ImportRestApiRequest {
-  failOnWarnings?: boolean;
-  parameters?: { [key: string]: string | undefined };
+  failOnWarnings?: boolean | undefined;
+  parameters?: { [key: string]: string | undefined } | undefined;
   body: T.StreamingInputBody;
 }
 export interface PutGatewayResponseRequest {
   restApiId: string;
   responseType: GatewayResponseType;
-  statusCode?: string;
-  responseParameters?: { [key: string]: string | undefined };
-  responseTemplates?: { [key: string]: string | undefined };
+  statusCode?: string | undefined;
+  responseParameters?: { [key: string]: string | undefined } | undefined;
+  responseTemplates?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutIntegrationRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
   type: IntegrationType;
-  integrationHttpMethod?: string;
-  uri?: string;
-  connectionType?: ConnectionType;
-  connectionId?: string;
-  credentials?: string;
-  requestParameters?: { [key: string]: string | undefined };
-  requestTemplates?: { [key: string]: string | undefined };
-  passthroughBehavior?: string;
-  cacheNamespace?: string;
-  cacheKeyParameters?: string[];
-  contentHandling?: ContentHandlingStrategy;
-  timeoutInMillis?: number;
-  tlsConfig?: TlsConfig;
-  responseTransferMode?: ResponseTransferMode;
-  integrationTarget?: string;
+  integrationHttpMethod?: string | undefined;
+  uri?: string | undefined;
+  connectionType?: ConnectionType | undefined;
+  connectionId?: string | undefined;
+  credentials?: string | undefined;
+  requestParameters?: { [key: string]: string | undefined } | undefined;
+  requestTemplates?: { [key: string]: string | undefined } | undefined;
+  passthroughBehavior?: string | undefined;
+  cacheNamespace?: string | undefined;
+  cacheKeyParameters?: string[] | undefined;
+  contentHandling?: ContentHandlingStrategy | undefined;
+  timeoutInMillis?: number | undefined;
+  tlsConfig?: TlsConfig | undefined;
+  responseTransferMode?: ResponseTransferMode | undefined;
+  integrationTarget?: string | undefined;
 }
 export interface PutIntegrationResponseRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
   statusCode: string;
-  selectionPattern?: string;
-  responseParameters?: { [key: string]: string | undefined };
-  responseTemplates?: { [key: string]: string | undefined };
-  contentHandling?: ContentHandlingStrategy;
+  selectionPattern?: string | undefined;
+  responseParameters?: { [key: string]: string | undefined } | undefined;
+  responseTemplates?: { [key: string]: string | undefined } | undefined;
+  contentHandling?: ContentHandlingStrategy | undefined;
 }
 export interface PutMethodRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
   authorizationType: string;
-  authorizerId?: string;
-  apiKeyRequired?: boolean;
-  operationName?: string;
-  requestParameters?: { [key: string]: boolean | undefined };
-  requestModels?: { [key: string]: string | undefined };
-  requestValidatorId?: string;
-  authorizationScopes?: string[];
+  authorizerId?: string | undefined;
+  apiKeyRequired?: boolean | undefined;
+  operationName?: string | undefined;
+  requestParameters?: { [key: string]: boolean | undefined } | undefined;
+  requestModels?: { [key: string]: string | undefined } | undefined;
+  requestValidatorId?: string | undefined;
+  authorizationScopes?: string[] | undefined;
 }
 export interface PutMethodResponseRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
   statusCode: string;
-  responseParameters?: { [key: string]: boolean | undefined };
-  responseModels?: { [key: string]: string | undefined };
+  responseParameters?: { [key: string]: boolean | undefined } | undefined;
+  responseModels?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutRestApiRequest {
   restApiId: string;
-  mode?: PutMode;
-  failOnWarnings?: boolean;
-  parameters?: { [key: string]: string | undefined };
+  mode?: PutMode | undefined;
+  failOnWarnings?: boolean | undefined;
+  parameters?: { [key: string]: string | undefined } | undefined;
   body: T.StreamingInputBody;
 }
 export interface RejectDomainNameAccessAssociationRequest {
@@ -1299,40 +1343,40 @@ export type MapOfStringToList = { [key: string]: string[] | undefined };
 export interface TestInvokeAuthorizerRequest {
   restApiId: string;
   authorizerId: string;
-  headers?: { [key: string]: string | undefined };
-  multiValueHeaders?: { [key: string]: string[] | undefined };
-  pathWithQueryString?: string;
-  body?: string;
-  stageVariables?: { [key: string]: string | undefined };
-  additionalContext?: { [key: string]: string | undefined };
+  headers?: { [key: string]: string | undefined } | undefined;
+  multiValueHeaders?: { [key: string]: string[] | undefined } | undefined;
+  pathWithQueryString?: string | undefined;
+  body?: string | undefined;
+  stageVariables?: { [key: string]: string | undefined } | undefined;
+  additionalContext?: { [key: string]: string | undefined } | undefined;
 }
 export interface TestInvokeAuthorizerResponse {
-  clientStatus?: number;
-  log?: string;
-  latency?: number;
-  principalId?: string;
-  policy?: string;
-  authorization?: { [key: string]: string[] | undefined };
-  claims?: { [key: string]: string | undefined };
+  clientStatus?: number | undefined;
+  log?: string | undefined;
+  latency?: number | undefined;
+  principalId?: string | undefined;
+  policy?: string | undefined;
+  authorization?: { [key: string]: string[] | undefined } | undefined;
+  claims?: { [key: string]: string | undefined } | undefined;
 }
 export interface TestInvokeMethodRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
-  pathWithQueryString?: string;
-  body?: string;
-  headers?: { [key: string]: string | undefined };
-  multiValueHeaders?: { [key: string]: string[] | undefined };
-  clientCertificateId?: string;
-  stageVariables?: { [key: string]: string | undefined };
+  pathWithQueryString?: string | undefined;
+  body?: string | undefined;
+  headers?: { [key: string]: string | undefined } | undefined;
+  multiValueHeaders?: { [key: string]: string[] | undefined } | undefined;
+  clientCertificateId?: string | undefined;
+  stageVariables?: { [key: string]: string | undefined } | undefined;
 }
 export interface TestInvokeMethodResponse {
-  status?: number;
-  body?: string;
-  headers?: { [key: string]: string | undefined };
-  multiValueHeaders?: { [key: string]: string[] | undefined };
-  log?: string;
-  latency?: number;
+  status?: number | undefined;
+  body?: string | undefined;
+  headers?: { [key: string]: string | undefined } | undefined;
+  multiValueHeaders?: { [key: string]: string[] | undefined } | undefined;
+  log?: string | undefined;
+  latency?: number | undefined;
 }
 export interface UntagResourceRequest {
   resourceArn: string;
@@ -1341,121 +1385,121 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export type Op = "add" | "remove" | "replace" | "move" | "copy" | "test" | (string & {});
 export interface PatchOperation {
-  op?: Op;
-  path?: string;
-  value?: string;
-  from?: string;
+  op?: Op | undefined;
+  path?: string | undefined;
+  value?: string | undefined;
+  from?: string | undefined;
 }
 export type ListOfPatchOperation = PatchOperation[];
 export interface UpdateAccountRequest {
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateApiKeyRequest {
   apiKey: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateAuthorizerRequest {
   restApiId: string;
   authorizerId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateBasePathMappingRequest {
   domainName: string;
-  domainNameId?: string;
+  domainNameId?: string | undefined;
   basePath: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateClientCertificateRequest {
   clientCertificateId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateDeploymentRequest {
   restApiId: string;
   deploymentId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateDocumentationPartRequest {
   restApiId: string;
   documentationPartId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateDocumentationVersionRequest {
   restApiId: string;
   documentationVersion: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateDomainNameRequest {
   domainName: string;
-  domainNameId?: string;
-  patchOperations?: PatchOperation[];
+  domainNameId?: string | undefined;
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateGatewayResponseRequest {
   restApiId: string;
   responseType: GatewayResponseType;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateIntegrationRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateIntegrationResponseRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
   statusCode: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateMethodRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateMethodResponseRequest {
   restApiId: string;
   resourceId: string;
   httpMethod: string;
   statusCode: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateModelRequest {
   restApiId: string;
   modelName: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateRequestValidatorRequest {
   restApiId: string;
   requestValidatorId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateResourceRequest {
   restApiId: string;
   resourceId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateRestApiRequest {
   restApiId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateStageRequest {
   restApiId: string;
   stageName: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateUsageRequest {
   usagePlanId: string;
   keyId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateUsagePlanRequest {
   usagePlanId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export interface UpdateVpcLinkRequest {
   vpcLinkId: string;
-  patchOperations?: PatchOperation[];
+  patchOperations?: PatchOperation[] | undefined;
 }
 export type CreateApiKeyError =
   | BadRequestException
@@ -1469,7 +1513,7 @@ export type CreateApiKeyError =
  * Create an ApiKey resource.
  */
 export const createApiKey: API.OperationMethod<
-  CreateApiKeyRequest,
+  CreateApiKeyRequest & RegionInput,
   ApiKey,
   CreateApiKeyError,
   Credentials | HttpClient.HttpClient
@@ -1484,6 +1528,7 @@ export const createApiKey: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApiKey",
@@ -1503,13 +1548,13 @@ export type CreateAuthorizerError =
  * Adds a new Authorizer resource to an existing RestApi resource.
  */
 export const createAuthorizer: API.OperationMethod<
-  CreateAuthorizerRequest,
+  CreateAuthorizerRequest & RegionInput,
   Authorizer,
   CreateAuthorizerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1048, __c131, 0) as any as S.Schema<CreateAuthorizerRequest>,
-  output: __S(1056, __c132, 0) as any as S.Schema<Authorizer>,
+  input: __S(1051, __c131, 3) as any as S.Schema<CreateAuthorizerRequest>,
+  output: __S(1069, __c133, 5) as any as S.Schema<Authorizer>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1518,6 +1563,7 @@ export const createAuthorizer: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAuthorizer",
@@ -1537,13 +1583,13 @@ export type CreateBasePathMappingError =
  * Creates a new BasePathMapping resource.
  */
 export const createBasePathMapping: API.OperationMethod<
-  CreateBasePathMappingRequest,
+  CreateBasePathMappingRequest & RegionInput,
   BasePathMapping,
   CreateBasePathMappingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1160, __c145, 0) as any as S.Schema<CreateBasePathMappingRequest>,
-  output: __S(1168, __c146, 0) as any as S.Schema<BasePathMapping>,
+  input: __S(1168, __c146, 0) as any as S.Schema<CreateBasePathMappingRequest>,
+  output: __S(1176, __c147, 0) as any as S.Schema<BasePathMapping>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1552,6 +1598,7 @@ export const createBasePathMapping: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBasePathMapping",
@@ -1572,7 +1619,7 @@ export type CreateDeploymentError =
  * Creates a Deployment resource, which makes a specified RestApi callable over the internet.
  */
 export const createDeployment: API.OperationMethod<
-  CreateDeploymentRequest,
+  CreateDeploymentRequest & RegionInput,
   Deployment,
   CreateDeploymentError,
   Credentials | HttpClient.HttpClient
@@ -1588,6 +1635,7 @@ export const createDeployment: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDeployment",
@@ -1607,7 +1655,7 @@ export type CreateDocumentationPartError =
  * Creates a documentation part.
  */
 export const createDocumentationPart: API.OperationMethod<
-  CreateDocumentationPartRequest,
+  CreateDocumentationPartRequest & RegionInput,
   DocumentationPart,
   CreateDocumentationPartError,
   Credentials | HttpClient.HttpClient
@@ -1622,6 +1670,7 @@ export const createDocumentationPart: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDocumentationPart",
@@ -1641,7 +1690,7 @@ export type CreateDocumentationVersionError =
  * Creates a documentation version
  */
 export const createDocumentationVersion: API.OperationMethod<
-  CreateDocumentationVersionRequest,
+  CreateDocumentationVersionRequest & RegionInput,
   DocumentationVersion,
   CreateDocumentationVersionError,
   Credentials | HttpClient.HttpClient
@@ -1656,6 +1705,7 @@ export const createDocumentationVersion: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDocumentationVersion",
@@ -1674,7 +1724,7 @@ export type CreateDomainNameError =
  * Creates a new domain name.
  */
 export const createDomainName: API.OperationMethod<
-  CreateDomainNameRequest,
+  CreateDomainNameRequest & RegionInput,
   DomainName,
   CreateDomainNameError,
   Credentials | HttpClient.HttpClient
@@ -1688,6 +1738,7 @@ export const createDomainName: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDomainName",
@@ -1707,7 +1758,7 @@ export type CreateDomainNameAccessAssociationError =
  * domain name.
  */
 export const createDomainNameAccessAssociation: API.OperationMethod<
-  CreateDomainNameAccessAssociationRequest,
+  CreateDomainNameAccessAssociationRequest & RegionInput,
   DomainNameAccessAssociation,
   CreateDomainNameAccessAssociationError,
   Credentials | HttpClient.HttpClient
@@ -1721,6 +1772,7 @@ export const createDomainNameAccessAssociation: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDomainNameAccessAssociation",
@@ -1740,7 +1792,7 @@ export type CreateModelError =
  * Adds a new Model resource to an existing RestApi resource.
  */
 export const createModel: API.OperationMethod<
-  CreateModelRequest,
+  CreateModelRequest & RegionInput,
   Model,
   CreateModelError,
   Credentials | HttpClient.HttpClient
@@ -1755,6 +1807,7 @@ export const createModel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateModel",
@@ -1774,7 +1827,7 @@ export type CreateRequestValidatorError =
  * Creates a RequestValidator of a given RestApi.
  */
 export const createRequestValidator: API.OperationMethod<
-  CreateRequestValidatorRequest,
+  CreateRequestValidatorRequest & RegionInput,
   RequestValidator,
   CreateRequestValidatorError,
   Credentials | HttpClient.HttpClient
@@ -1789,6 +1842,7 @@ export const createRequestValidator: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRequestValidator",
@@ -1808,7 +1862,7 @@ export type CreateResourceError =
  * Creates a Resource resource.
  */
 export const createResource: API.OperationMethod<
-  CreateResourceRequest,
+  CreateResourceRequest & RegionInput,
   Resource,
   CreateResourceError,
   Credentials | HttpClient.HttpClient
@@ -1823,6 +1877,7 @@ export const createResource: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResource",
@@ -1841,7 +1896,7 @@ export type CreateRestApiError =
  * Creates a new RestApi resource.
  */
 export const createRestApi: API.OperationMethod<
-  CreateRestApiRequest,
+  CreateRestApiRequest & RegionInput,
   RestApi,
   CreateRestApiError,
   Credentials | HttpClient.HttpClient
@@ -1855,6 +1910,7 @@ export const createRestApi: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRestApi",
@@ -1874,7 +1930,7 @@ export type CreateStageError =
  * Creates a new Stage resource that references a pre-existing Deployment for the API.
  */
 export const createStage: API.OperationMethod<
-  CreateStageRequest,
+  CreateStageRequest & RegionInput,
   Stage,
   CreateStageError,
   Credentials | HttpClient.HttpClient
@@ -1889,6 +1945,7 @@ export const createStage: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateStage",
@@ -1908,7 +1965,7 @@ export type CreateUsagePlanError =
  * Creates a usage plan with the throttle and quota limits, as well as the associated API stages, specified in the payload.
  */
 export const createUsagePlan: API.OperationMethod<
-  CreateUsagePlanRequest,
+  CreateUsagePlanRequest & RegionInput,
   UsagePlan,
   CreateUsagePlanError,
   Credentials | HttpClient.HttpClient
@@ -1923,6 +1980,7 @@ export const createUsagePlan: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUsagePlan",
@@ -1942,7 +2000,7 @@ export type CreateUsagePlanKeyError =
  * Creates a usage plan key for adding an existing API key to a usage plan.
  */
 export const createUsagePlanKey: API.OperationMethod<
-  CreateUsagePlanKeyRequest,
+  CreateUsagePlanKeyRequest & RegionInput,
   UsagePlanKey,
   CreateUsagePlanKeyError,
   Credentials | HttpClient.HttpClient
@@ -1957,6 +2015,7 @@ export const createUsagePlanKey: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUsagePlanKey",
@@ -1975,7 +2034,7 @@ export type CreateVpcLinkError =
  * Creates a VPC link, under the caller's account in a selected region, in an asynchronous operation that typically takes 2-4 minutes to complete and become operational. The caller must have permissions to create and update VPC Endpoint services.
  */
 export const createVpcLink: API.OperationMethod<
-  CreateVpcLinkRequest,
+  CreateVpcLinkRequest & RegionInput,
   VpcLink,
   CreateVpcLinkError,
   Credentials | HttpClient.HttpClient
@@ -1989,6 +2048,7 @@ export const createVpcLink: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVpcLink",
@@ -2007,7 +2067,7 @@ export type DeleteApiKeyError =
  * Deletes the ApiKey resource.
  */
 export const deleteApiKey: API.OperationMethod<
-  DeleteApiKeyRequest,
+  DeleteApiKeyRequest & RegionInput,
   DeleteApiKeyResponse,
   DeleteApiKeyError,
   Credentials | HttpClient.HttpClient
@@ -2021,6 +2081,7 @@ export const deleteApiKey: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApiKey",
@@ -2039,7 +2100,7 @@ export type DeleteAuthorizerError =
  * Deletes an existing Authorizer resource.
  */
 export const deleteAuthorizer: API.OperationMethod<
-  DeleteAuthorizerRequest,
+  DeleteAuthorizerRequest & RegionInput,
   DeleteAuthorizerResponse,
   DeleteAuthorizerError,
   Credentials | HttpClient.HttpClient
@@ -2053,6 +2114,7 @@ export const deleteAuthorizer: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAuthorizer",
@@ -2071,7 +2133,7 @@ export type DeleteBasePathMappingError =
  * Deletes the BasePathMapping resource.
  */
 export const deleteBasePathMapping: API.OperationMethod<
-  DeleteBasePathMappingRequest,
+  DeleteBasePathMappingRequest & RegionInput,
   DeleteBasePathMappingResponse,
   DeleteBasePathMappingError,
   Credentials | HttpClient.HttpClient
@@ -2085,6 +2147,7 @@ export const deleteBasePathMapping: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBasePathMapping",
@@ -2103,7 +2166,7 @@ export type DeleteClientCertificateError =
  * Deletes the ClientCertificate resource.
  */
 export const deleteClientCertificate: API.OperationMethod<
-  DeleteClientCertificateRequest,
+  DeleteClientCertificateRequest & RegionInput,
   DeleteClientCertificateResponse,
   DeleteClientCertificateError,
   Credentials | HttpClient.HttpClient
@@ -2117,6 +2180,7 @@ export const deleteClientCertificate: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteClientCertificate",
@@ -2136,7 +2200,7 @@ export type DeleteDeploymentError =
  * Deletes a Deployment resource. Deleting a deployment will only succeed if there are no Stage resources associated with it.
  */
 export const deleteDeployment: API.OperationMethod<
-  DeleteDeploymentRequest,
+  DeleteDeploymentRequest & RegionInput,
   DeleteDeploymentResponse,
   DeleteDeploymentError,
   Credentials | HttpClient.HttpClient
@@ -2151,6 +2215,7 @@ export const deleteDeployment: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDeployment",
@@ -2169,7 +2234,7 @@ export type DeleteDocumentationPartError =
  * Deletes a documentation part
  */
 export const deleteDocumentationPart: API.OperationMethod<
-  DeleteDocumentationPartRequest,
+  DeleteDocumentationPartRequest & RegionInput,
   DeleteDocumentationPartResponse,
   DeleteDocumentationPartError,
   Credentials | HttpClient.HttpClient
@@ -2183,6 +2248,7 @@ export const deleteDocumentationPart: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDocumentationPart",
@@ -2201,7 +2267,7 @@ export type DeleteDocumentationVersionError =
  * Deletes a documentation version.
  */
 export const deleteDocumentationVersion: API.OperationMethod<
-  DeleteDocumentationVersionRequest,
+  DeleteDocumentationVersionRequest & RegionInput,
   DeleteDocumentationVersionResponse,
   DeleteDocumentationVersionError,
   Credentials | HttpClient.HttpClient
@@ -2215,6 +2281,7 @@ export const deleteDocumentationVersion: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDocumentationVersion",
@@ -2233,7 +2300,7 @@ export type DeleteDomainNameError =
  * Deletes the DomainName resource.
  */
 export const deleteDomainName: API.OperationMethod<
-  DeleteDomainNameRequest,
+  DeleteDomainNameRequest & RegionInput,
   DeleteDomainNameResponse,
   DeleteDomainNameError,
   Credentials | HttpClient.HttpClient
@@ -2247,6 +2314,7 @@ export const deleteDomainName: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDomainName",
@@ -2264,10 +2332,10 @@ export type DeleteDomainNameAccessAssociationError =
 /**
  * Deletes the DomainNameAccessAssociation resource.
  *
- * Only the AWS account that created the DomainNameAccessAssociation resource can delete it. To stop an access association source in another AWS account from accessing your private custom domain name, use the RejectDomainNameAccessAssociation operation.
+ * Only the Amazon Web Services account that created the DomainNameAccessAssociation resource can delete it. To stop an access association source in another Amazon Web Services account from accessing your private custom domain name, use the RejectDomainNameAccessAssociation operation.
  */
 export const deleteDomainNameAccessAssociation: API.OperationMethod<
-  DeleteDomainNameAccessAssociationRequest,
+  DeleteDomainNameAccessAssociationRequest & RegionInput,
   DeleteDomainNameAccessAssociationResponse,
   DeleteDomainNameAccessAssociationError,
   Credentials | HttpClient.HttpClient
@@ -2281,6 +2349,7 @@ export const deleteDomainNameAccessAssociation: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDomainNameAccessAssociation",
@@ -2299,7 +2368,7 @@ export type DeleteGatewayResponseError =
  * Clears any customization of a GatewayResponse of a specified response type on the given RestApi and resets it with the default settings.
  */
 export const deleteGatewayResponse: API.OperationMethod<
-  DeleteGatewayResponseRequest,
+  DeleteGatewayResponseRequest & RegionInput,
   DeleteGatewayResponseResponse,
   DeleteGatewayResponseError,
   Credentials | HttpClient.HttpClient
@@ -2313,6 +2382,7 @@ export const deleteGatewayResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGatewayResponse",
@@ -2331,7 +2401,7 @@ export type DeleteIntegrationError =
  * Represents a delete integration.
  */
 export const deleteIntegration: API.OperationMethod<
-  DeleteIntegrationRequest,
+  DeleteIntegrationRequest & RegionInput,
   DeleteIntegrationResponse,
   DeleteIntegrationError,
   Credentials | HttpClient.HttpClient
@@ -2345,6 +2415,7 @@ export const deleteIntegration: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIntegration",
@@ -2363,7 +2434,7 @@ export type DeleteIntegrationResponseError =
  * Represents a delete integration response.
  */
 export const deleteIntegrationResponse: API.OperationMethod<
-  DeleteIntegrationResponseRequest,
+  DeleteIntegrationResponseRequest & RegionInput,
   DeleteIntegrationResponseResponse,
   DeleteIntegrationResponseError,
   Credentials | HttpClient.HttpClient
@@ -2377,6 +2448,7 @@ export const deleteIntegrationResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIntegrationResponse",
@@ -2394,7 +2466,7 @@ export type DeleteMethodError =
  * Deletes an existing Method resource.
  */
 export const deleteMethod: API.OperationMethod<
-  DeleteMethodRequest,
+  DeleteMethodRequest & RegionInput,
   DeleteMethodResponse,
   DeleteMethodError,
   Credentials | HttpClient.HttpClient
@@ -2402,6 +2474,7 @@ export const deleteMethod: API.OperationMethod<
   input: __S(624, __c78, 0) as any as S.Schema<DeleteMethodRequest>,
   output: __S(528, __c66, 0) as any as S.Schema<DeleteMethodResponse>,
   errors: [ConflictException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMethod",
@@ -2420,7 +2493,7 @@ export type DeleteMethodResponseError =
  * Deletes an existing MethodResponse resource.
  */
 export const deleteMethodResponse: API.OperationMethod<
-  DeleteMethodResponseRequest,
+  DeleteMethodResponseRequest & RegionInput,
   DeleteMethodResponseResponse,
   DeleteMethodResponseError,
   Credentials | HttpClient.HttpClient
@@ -2434,6 +2507,7 @@ export const deleteMethodResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMethodResponse",
@@ -2452,7 +2526,7 @@ export type DeleteModelError =
  * Deletes a model.
  */
 export const deleteModel: API.OperationMethod<
-  DeleteModelRequest,
+  DeleteModelRequest & RegionInput,
   DeleteModelResponse,
   DeleteModelError,
   Credentials | HttpClient.HttpClient
@@ -2466,6 +2540,7 @@ export const deleteModel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteModel",
@@ -2484,7 +2559,7 @@ export type DeleteRequestValidatorError =
  * Deletes a RequestValidator of a given RestApi.
  */
 export const deleteRequestValidator: API.OperationMethod<
-  DeleteRequestValidatorRequest,
+  DeleteRequestValidatorRequest & RegionInput,
   DeleteRequestValidatorResponse,
   DeleteRequestValidatorError,
   Credentials | HttpClient.HttpClient
@@ -2498,6 +2573,7 @@ export const deleteRequestValidator: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRequestValidator",
@@ -2516,7 +2592,7 @@ export type DeleteResourceError =
  * Deletes a Resource resource.
  */
 export const deleteResource: API.OperationMethod<
-  DeleteResourceRequest,
+  DeleteResourceRequest & RegionInput,
   DeleteResourceResponse,
   DeleteResourceError,
   Credentials | HttpClient.HttpClient
@@ -2530,6 +2606,7 @@ export const deleteResource: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResource",
@@ -2548,7 +2625,7 @@ export type DeleteRestApiError =
  * Deletes the specified API.
  */
 export const deleteRestApi: API.OperationMethod<
-  DeleteRestApiRequest,
+  DeleteRestApiRequest & RegionInput,
   DeleteRestApiResponse,
   DeleteRestApiError,
   Credentials | HttpClient.HttpClient
@@ -2562,6 +2639,7 @@ export const deleteRestApi: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRestApi",
@@ -2581,7 +2659,7 @@ export type DeleteStageError =
  * Deletes a Stage resource.
  */
 export const deleteStage: API.OperationMethod<
-  DeleteStageRequest,
+  DeleteStageRequest & RegionInput,
   DeleteStageResponse,
   DeleteStageError,
   Credentials | HttpClient.HttpClient
@@ -2596,6 +2674,7 @@ export const deleteStage: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStage",
@@ -2614,7 +2693,7 @@ export type DeleteUsagePlanError =
  * Deletes a usage plan of a given plan Id.
  */
 export const deleteUsagePlan: API.OperationMethod<
-  DeleteUsagePlanRequest,
+  DeleteUsagePlanRequest & RegionInput,
   DeleteUsagePlanResponse,
   DeleteUsagePlanError,
   Credentials | HttpClient.HttpClient
@@ -2628,6 +2707,7 @@ export const deleteUsagePlan: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUsagePlan",
@@ -2646,7 +2726,7 @@ export type DeleteUsagePlanKeyError =
  * Deletes a usage plan key and remove the underlying API key from the associated usage plan.
  */
 export const deleteUsagePlanKey: API.OperationMethod<
-  DeleteUsagePlanKeyRequest,
+  DeleteUsagePlanKeyRequest & RegionInput,
   DeleteUsagePlanKeyResponse,
   DeleteUsagePlanKeyError,
   Credentials | HttpClient.HttpClient
@@ -2660,6 +2740,7 @@ export const deleteUsagePlanKey: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUsagePlanKey",
@@ -2678,7 +2759,7 @@ export type DeleteVpcLinkError =
  * Deletes an existing VpcLink of a specified identifier.
  */
 export const deleteVpcLink: API.OperationMethod<
-  DeleteVpcLinkRequest,
+  DeleteVpcLinkRequest & RegionInput,
   DeleteVpcLinkResponse,
   DeleteVpcLinkError,
   Credentials | HttpClient.HttpClient
@@ -2692,6 +2773,7 @@ export const deleteVpcLink: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVpcLink",
@@ -2711,7 +2793,7 @@ export type FlushStageAuthorizersCacheError =
  * Flushes all authorizer cache entries on a stage.
  */
 export const flushStageAuthorizersCache: API.OperationMethod<
-  FlushStageAuthorizersCacheRequest,
+  FlushStageAuthorizersCacheRequest & RegionInput,
   FlushStageAuthorizersCacheResponse,
   FlushStageAuthorizersCacheError,
   Credentials | HttpClient.HttpClient
@@ -2726,6 +2808,7 @@ export const flushStageAuthorizersCache: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "FlushStageAuthorizersCache",
@@ -2745,7 +2828,7 @@ export type FlushStageCacheError =
  * Flushes a stage's cache.
  */
 export const flushStageCache: API.OperationMethod<
-  FlushStageCacheRequest,
+  FlushStageCacheRequest & RegionInput,
   FlushStageCacheResponse,
   FlushStageCacheError,
   Credentials | HttpClient.HttpClient
@@ -2760,6 +2843,7 @@ export const flushStageCache: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "FlushStageCache",
@@ -2778,7 +2862,7 @@ export type GenerateClientCertificateError =
  * Generates a ClientCertificate resource.
  */
 export const generateClientCertificate: API.OperationMethod<
-  GenerateClientCertificateRequest,
+  GenerateClientCertificateRequest & RegionInput,
   ClientCertificate,
   GenerateClientCertificateError,
   Credentials | HttpClient.HttpClient
@@ -2792,6 +2876,7 @@ export const generateClientCertificate: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GenerateClientCertificate",
@@ -2809,7 +2894,7 @@ export type GetAccountError =
  * Gets information about the current Account resource.
  */
 export const getAccount: API.OperationMethod<
-  GetAccountRequest,
+  GetAccountRequest & RegionInput,
   Account,
   GetAccountError,
   Credentials | HttpClient.HttpClient
@@ -2817,6 +2902,7 @@ export const getAccount: API.OperationMethod<
   input: __S(736, __c92, 0) as any as S.Schema<GetAccountRequest>,
   output: __S(744, __c93, 0) as any as S.Schema<Account>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccount",
@@ -2834,7 +2920,7 @@ export type GetApiKeyError =
  * Gets information about the current ApiKey resource.
  */
 export const getApiKey: API.OperationMethod<
-  GetApiKeyRequest,
+  GetApiKeyRequest & RegionInput,
   ApiKey,
   GetApiKeyError,
   Credentials | HttpClient.HttpClient
@@ -2842,6 +2928,7 @@ export const getApiKey: API.OperationMethod<
   input: __S(752, __c94, 0) as any as S.Schema<GetApiKeyRequest>,
   output: __S(952, __c119, 0) as any as S.Schema<ApiKey>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApiKey",
@@ -2859,7 +2946,7 @@ export type GetApiKeysError =
  * Gets information about the current ApiKeys resource.
  */
 export const getApiKeys: API.PaginatedOperationMethod<
-  GetApiKeysRequest,
+  GetApiKeysRequest & RegionInput,
   ApiKeys,
   GetApiKeysError,
   Credentials | HttpClient.HttpClient,
@@ -2868,6 +2955,7 @@ export const getApiKeys: API.PaginatedOperationMethod<
   input: __S(760, __c95, 0) as any as S.Schema<GetApiKeysRequest>,
   output: __S(762, __c95, 2) as any as S.Schema<ApiKeys>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApiKeys",
@@ -2891,14 +2979,15 @@ export type GetAuthorizerError =
  * Describe an existing Authorizer resource.
  */
 export const getAuthorizer: API.OperationMethod<
-  GetAuthorizerRequest,
+  GetAuthorizerRequest & RegionInput,
   Authorizer,
   GetAuthorizerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(768, __c96, 0) as any as S.Schema<GetAuthorizerRequest>,
-  output: __S(1056, __c132, 0) as any as S.Schema<Authorizer>,
+  output: __S(1069, __c133, 5) as any as S.Schema<Authorizer>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAuthorizer",
@@ -2916,7 +3005,7 @@ export type GetAuthorizersError =
  * Describe an existing Authorizers resource.
  */
 export const getAuthorizers: API.OperationMethod<
-  GetAuthorizersRequest,
+  GetAuthorizersRequest & RegionInput,
   Authorizers,
   GetAuthorizersError,
   Credentials | HttpClient.HttpClient
@@ -2924,6 +3013,7 @@ export const getAuthorizers: API.OperationMethod<
   input: __S(776, __c97, 0) as any as S.Schema<GetAuthorizersRequest>,
   output: __S(778, __c97, 2) as any as S.Schema<Authorizers>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAuthorizers",
@@ -2941,14 +3031,15 @@ export type GetBasePathMappingError =
  * Describe a BasePathMapping resource.
  */
 export const getBasePathMapping: API.OperationMethod<
-  GetBasePathMappingRequest,
+  GetBasePathMappingRequest & RegionInput,
   BasePathMapping,
   GetBasePathMappingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(784, __c98, 0) as any as S.Schema<GetBasePathMappingRequest>,
-  output: __S(1168, __c146, 0) as any as S.Schema<BasePathMapping>,
+  output: __S(1176, __c147, 0) as any as S.Schema<BasePathMapping>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBasePathMapping",
@@ -2966,7 +3057,7 @@ export type GetBasePathMappingsError =
  * Represents a collection of BasePathMapping resources.
  */
 export const getBasePathMappings: API.PaginatedOperationMethod<
-  GetBasePathMappingsRequest,
+  GetBasePathMappingsRequest & RegionInput,
   BasePathMappings,
   GetBasePathMappingsError,
   Credentials | HttpClient.HttpClient,
@@ -2975,6 +3066,7 @@ export const getBasePathMappings: API.PaginatedOperationMethod<
   input: __S(792, __c99, 0) as any as S.Schema<GetBasePathMappingsRequest>,
   output: __S(794, __c99, 2) as any as S.Schema<BasePathMappings>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBasePathMappings",
@@ -2998,7 +3090,7 @@ export type GetClientCertificateError =
  * Gets information about the current ClientCertificate resource.
  */
 export const getClientCertificate: API.OperationMethod<
-  GetClientCertificateRequest,
+  GetClientCertificateRequest & RegionInput,
   ClientCertificate,
   GetClientCertificateError,
   Credentials | HttpClient.HttpClient
@@ -3006,6 +3098,7 @@ export const getClientCertificate: API.OperationMethod<
   input: __S(800, __c100, 0) as any as S.Schema<GetClientCertificateRequest>,
   output: __S(728, __c91, 0) as any as S.Schema<ClientCertificate>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClientCertificate",
@@ -3023,7 +3116,7 @@ export type GetClientCertificatesError =
  * Gets a collection of ClientCertificate resources.
  */
 export const getClientCertificates: API.PaginatedOperationMethod<
-  GetClientCertificatesRequest,
+  GetClientCertificatesRequest & RegionInput,
   ClientCertificates,
   GetClientCertificatesError,
   Credentials | HttpClient.HttpClient,
@@ -3032,6 +3125,7 @@ export const getClientCertificates: API.PaginatedOperationMethod<
   input: __S(808, __c101, 0) as any as S.Schema<GetClientCertificatesRequest>,
   output: __S(810, __c101, 2) as any as S.Schema<ClientCertificates>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClientCertificates",
@@ -3056,7 +3150,7 @@ export type GetDeploymentError =
  * Gets information about a Deployment resource.
  */
 export const getDeployment: API.OperationMethod<
-  GetDeploymentRequest,
+  GetDeploymentRequest & RegionInput,
   Deployment,
   GetDeploymentError,
   Credentials | HttpClient.HttpClient
@@ -3070,6 +3164,7 @@ export const getDeployment: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDeployment",
@@ -3088,7 +3183,7 @@ export type GetDeploymentsError =
  * Gets information about a Deployments collection.
  */
 export const getDeployments: API.PaginatedOperationMethod<
-  GetDeploymentsRequest,
+  GetDeploymentsRequest & RegionInput,
   Deployments,
   GetDeploymentsError,
   Credentials | HttpClient.HttpClient,
@@ -3103,6 +3198,7 @@ export const getDeployments: API.PaginatedOperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDeployments",
@@ -3126,7 +3222,7 @@ export type GetDocumentationPartError =
  * Gets a documentation part.
  */
 export const getDocumentationPart: API.OperationMethod<
-  GetDocumentationPartRequest,
+  GetDocumentationPartRequest & RegionInput,
   DocumentationPart,
   GetDocumentationPartError,
   Credentials | HttpClient.HttpClient
@@ -3134,6 +3230,7 @@ export const getDocumentationPart: API.OperationMethod<
   input: __S(832, __c104, 0) as any as S.Schema<GetDocumentationPartRequest>,
   output: __S(121, __c15, 1) as any as S.Schema<DocumentationPart>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDocumentationPart",
@@ -3151,7 +3248,7 @@ export type GetDocumentationPartsError =
  * Gets documentation parts.
  */
 export const getDocumentationParts: API.OperationMethod<
-  GetDocumentationPartsRequest,
+  GetDocumentationPartsRequest & RegionInput,
   DocumentationParts,
   GetDocumentationPartsError,
   Credentials | HttpClient.HttpClient
@@ -3159,6 +3256,7 @@ export const getDocumentationParts: API.OperationMethod<
   input: __S(840, __c105, 0) as any as S.Schema<GetDocumentationPartsRequest>,
   output: __S(842, __c105, 2) as any as S.Schema<DocumentationParts>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDocumentationParts",
@@ -3175,7 +3273,7 @@ export type GetDocumentationVersionError =
  * Gets a documentation version.
  */
 export const getDocumentationVersion: API.OperationMethod<
-  GetDocumentationVersionRequest,
+  GetDocumentationVersionRequest & RegionInput,
   DocumentationVersion,
   GetDocumentationVersionError,
   Credentials | HttpClient.HttpClient
@@ -3183,6 +3281,7 @@ export const getDocumentationVersion: API.OperationMethod<
   input: __S(848, __c106, 0) as any as S.Schema<GetDocumentationVersionRequest>,
   output: __S(216, __c27, 0) as any as S.Schema<DocumentationVersion>,
   errors: [NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDocumentationVersion",
@@ -3200,7 +3299,7 @@ export type GetDocumentationVersionsError =
  * Gets documentation versions.
  */
 export const getDocumentationVersions: API.OperationMethod<
-  GetDocumentationVersionsRequest,
+  GetDocumentationVersionsRequest & RegionInput,
   DocumentationVersions,
   GetDocumentationVersionsError,
   Credentials | HttpClient.HttpClient
@@ -3208,6 +3307,7 @@ export const getDocumentationVersions: API.OperationMethod<
   input: __S(856, __c107, 0) as any as S.Schema<GetDocumentationVersionsRequest>,
   output: __S(858, __c107, 2) as any as S.Schema<DocumentationVersions>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDocumentationVersions",
@@ -3225,7 +3325,7 @@ export type GetDomainNameError =
  * Represents a domain name that is contained in a simpler, more intuitive URL that can be called.
  */
 export const getDomainName: API.OperationMethod<
-  GetDomainNameRequest,
+  GetDomainNameRequest & RegionInput,
   DomainName,
   GetDomainNameError,
   Credentials | HttpClient.HttpClient
@@ -3233,6 +3333,7 @@ export const getDomainName: API.OperationMethod<
   input: __S(864, __c108, 0) as any as S.Schema<GetDomainNameRequest>,
   output: __S(321, __c40, 1) as any as S.Schema<DomainName>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDomainName",
@@ -3250,7 +3351,7 @@ export type GetDomainNameAccessAssociationsError =
  * Represents a collection on DomainNameAccessAssociations resources.
  */
 export const getDomainNameAccessAssociations: API.OperationMethod<
-  GetDomainNameAccessAssociationsRequest,
+  GetDomainNameAccessAssociationsRequest & RegionInput,
   DomainNameAccessAssociations,
   GetDomainNameAccessAssociationsError,
   Credentials | HttpClient.HttpClient
@@ -3258,6 +3359,7 @@ export const getDomainNameAccessAssociations: API.OperationMethod<
   input: __S(872, __c109, 0) as any as S.Schema<GetDomainNameAccessAssociationsRequest>,
   output: __S(874, __c109, 2) as any as S.Schema<DomainNameAccessAssociations>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDomainNameAccessAssociations",
@@ -3275,7 +3377,7 @@ export type GetDomainNamesError =
  * Represents a collection of DomainName resources.
  */
 export const getDomainNames: API.PaginatedOperationMethod<
-  GetDomainNamesRequest,
+  GetDomainNamesRequest & RegionInput,
   DomainNames,
   GetDomainNamesError,
   Credentials | HttpClient.HttpClient,
@@ -3284,6 +3386,7 @@ export const getDomainNames: API.PaginatedOperationMethod<
   input: __S(880, __c110, 0) as any as S.Schema<GetDomainNamesRequest>,
   output: __S(882, __c110, 2) as any as S.Schema<DomainNames>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDomainNames",
@@ -3309,7 +3412,7 @@ export type GetExportError =
  * Exports a deployed version of a RestApi in a specified format.
  */
 export const getExport: API.OperationMethod<
-  GetExportRequest,
+  GetExportRequest & RegionInput,
   ExportResponse,
   GetExportError,
   Credentials | HttpClient.HttpClient
@@ -3324,6 +3427,7 @@ export const getExport: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetExport",
@@ -3341,7 +3445,7 @@ export type GetGatewayResponseError =
  * Gets a GatewayResponse of a specified response type on the given RestApi.
  */
 export const getGatewayResponse: API.OperationMethod<
-  GetGatewayResponseRequest,
+  GetGatewayResponseRequest & RegionInput,
   GatewayResponse,
   GetGatewayResponseError,
   Credentials | HttpClient.HttpClient
@@ -3349,6 +3453,7 @@ export const getGatewayResponse: API.OperationMethod<
   input: __S(904, __c113, 0) as any as S.Schema<GetGatewayResponseRequest>,
   output: __S(912, __c114, 0) as any as S.Schema<GatewayResponse>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGatewayResponse",
@@ -3366,7 +3471,7 @@ export type GetGatewayResponsesError =
  * Gets the GatewayResponses collection on the given RestApi. If an API developer has not added any definitions for gateway responses, the result will be the API Gateway-generated default GatewayResponses collection for the supported response types.
  */
 export const getGatewayResponses: API.OperationMethod<
-  GetGatewayResponsesRequest,
+  GetGatewayResponsesRequest & RegionInput,
   GatewayResponses,
   GetGatewayResponsesError,
   Credentials | HttpClient.HttpClient
@@ -3374,6 +3479,7 @@ export const getGatewayResponses: API.OperationMethod<
   input: __S(920, __c115, 0) as any as S.Schema<GetGatewayResponsesRequest>,
   output: __S(922, __c115, 2) as any as S.Schema<GatewayResponses>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGatewayResponses",
@@ -3391,7 +3497,7 @@ export type GetIntegrationError =
  * Get the integration settings.
  */
 export const getIntegration: API.OperationMethod<
-  GetIntegrationRequest,
+  GetIntegrationRequest & RegionInput,
   Integration,
   GetIntegrationError,
   Credentials | HttpClient.HttpClient
@@ -3399,6 +3505,7 @@ export const getIntegration: API.OperationMethod<
   input: __S(928, __c116, 0) as any as S.Schema<GetIntegrationRequest>,
   output: __S(402, __c50, 2) as any as S.Schema<Integration>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIntegration",
@@ -3416,7 +3523,7 @@ export type GetIntegrationResponseError =
  * Represents a get integration response.
  */
 export const getIntegrationResponse: API.OperationMethod<
-  GetIntegrationResponseRequest,
+  GetIntegrationResponseRequest & RegionInput,
   IntegrationResponse,
   GetIntegrationResponseError,
   Credentials | HttpClient.HttpClient
@@ -3424,6 +3531,7 @@ export const getIntegrationResponse: API.OperationMethod<
   input: __S(968, __c121, 0) as any as S.Schema<GetIntegrationResponseRequest>,
   output: __S(392, __c49, 0) as any as S.Schema<IntegrationResponse>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIntegrationResponse",
@@ -3440,7 +3548,7 @@ export type GetMethodError =
  * Describe an existing Method resource.
  */
 export const getMethod: API.OperationMethod<
-  GetMethodRequest,
+  GetMethodRequest & RegionInput,
   Method,
   GetMethodError,
   Credentials | HttpClient.HttpClient
@@ -3448,6 +3556,7 @@ export const getMethod: API.OperationMethod<
   input: __S(976, __c122, 0) as any as S.Schema<GetMethodRequest>,
   output: __S(417, __c52, 1) as any as S.Schema<Method>,
   errors: [NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMethod",
@@ -3464,7 +3573,7 @@ export type GetMethodResponseError =
  * Describes a MethodResponse resource.
  */
 export const getMethodResponse: API.OperationMethod<
-  GetMethodResponseRequest,
+  GetMethodResponseRequest & RegionInput,
   MethodResponse,
   GetMethodResponseError,
   Credentials | HttpClient.HttpClient
@@ -3472,6 +3581,7 @@ export const getMethodResponse: API.OperationMethod<
   input: __S(984, __c123, 0) as any as S.Schema<GetMethodResponseRequest>,
   output: __S(409, __c51, 1) as any as S.Schema<MethodResponse>,
   errors: [NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMethodResponse",
@@ -3489,7 +3599,7 @@ export type GetModelError =
  * Describes an existing model defined for a RestApi resource.
  */
 export const getModel: API.OperationMethod<
-  GetModelRequest,
+  GetModelRequest & RegionInput,
   Model,
   GetModelError,
   Credentials | HttpClient.HttpClient
@@ -3497,6 +3607,7 @@ export const getModel: API.OperationMethod<
   input: __S(992, __c124, 0) as any as S.Schema<GetModelRequest>,
   output: __S(360, __c45, 0) as any as S.Schema<Model>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetModel",
@@ -3514,7 +3625,7 @@ export type GetModelsError =
  * Describes existing Models defined for a RestApi resource.
  */
 export const getModels: API.PaginatedOperationMethod<
-  GetModelsRequest,
+  GetModelsRequest & RegionInput,
   Models,
   GetModelsError,
   Credentials | HttpClient.HttpClient,
@@ -3523,6 +3634,7 @@ export const getModels: API.PaginatedOperationMethod<
   input: __S(1000, __c125, 0) as any as S.Schema<GetModelsRequest>,
   output: __S(1002, __c125, 2) as any as S.Schema<Models>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetModels",
@@ -3546,7 +3658,7 @@ export type GetModelTemplateError =
  * Generates a sample mapping template that can be used to transform a payload into the structure of a model.
  */
 export const getModelTemplate: API.OperationMethod<
-  GetModelTemplateRequest,
+  GetModelTemplateRequest & RegionInput,
   Template,
   GetModelTemplateError,
   Credentials | HttpClient.HttpClient
@@ -3554,6 +3666,7 @@ export const getModelTemplate: API.OperationMethod<
   input: __S(1008, __c126, 0) as any as S.Schema<GetModelTemplateRequest>,
   output: __S(1009, __c126, 1) as any as S.Schema<Template>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetModelTemplate",
@@ -3571,7 +3684,7 @@ export type GetRequestValidatorError =
  * Gets a RequestValidator of a given RestApi.
  */
 export const getRequestValidator: API.OperationMethod<
-  GetRequestValidatorRequest,
+  GetRequestValidatorRequest & RegionInput,
   RequestValidator,
   GetRequestValidatorError,
   Credentials | HttpClient.HttpClient
@@ -3579,6 +3692,7 @@ export const getRequestValidator: API.OperationMethod<
   input: __S(1016, __c127, 0) as any as S.Schema<GetRequestValidatorRequest>,
   output: __S(376, __c47, 0) as any as S.Schema<RequestValidator>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRequestValidator",
@@ -3596,7 +3710,7 @@ export type GetRequestValidatorsError =
  * Gets the RequestValidators collection of a given RestApi.
  */
 export const getRequestValidators: API.OperationMethod<
-  GetRequestValidatorsRequest,
+  GetRequestValidatorsRequest & RegionInput,
   RequestValidators,
   GetRequestValidatorsError,
   Credentials | HttpClient.HttpClient
@@ -3604,6 +3718,7 @@ export const getRequestValidators: API.OperationMethod<
   input: __S(1024, __c128, 0) as any as S.Schema<GetRequestValidatorsRequest>,
   output: __S(1026, __c128, 2) as any as S.Schema<RequestValidators>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRequestValidators",
@@ -3620,7 +3735,7 @@ export type GetResourceError =
  * Lists information about a resource.
  */
 export const getResource: API.OperationMethod<
-  GetResourceRequest,
+  GetResourceRequest & RegionInput,
   Resource,
   GetResourceError,
   Credentials | HttpClient.HttpClient
@@ -3628,6 +3743,7 @@ export const getResource: API.OperationMethod<
   input: __S(1032, __c129, 0) as any as S.Schema<GetResourceRequest>,
   output: __S(425, __c53, 1) as any as S.Schema<Resource>,
   errors: [NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResource",
@@ -3645,7 +3761,7 @@ export type GetResourcesError =
  * Lists information about a collection of Resource resources.
  */
 export const getResources: API.PaginatedOperationMethod<
-  GetResourcesRequest,
+  GetResourcesRequest & RegionInput,
   Resources,
   GetResourcesError,
   Credentials | HttpClient.HttpClient,
@@ -3654,6 +3770,7 @@ export const getResources: API.PaginatedOperationMethod<
   input: __S(1040, __c130, 0) as any as S.Schema<GetResourcesRequest>,
   output: __S(1042, __c130, 2) as any as S.Schema<Resources>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResources",
@@ -3677,14 +3794,15 @@ export type GetRestApiError =
  * Lists the RestApi resource in the collection.
  */
 export const getRestApi: API.OperationMethod<
-  GetRestApiRequest,
+  GetRestApiRequest & RegionInput,
   RestApi,
   GetRestApiError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1064, __c133, 0) as any as S.Schema<GetRestApiRequest>,
+  input: __S(1072, __c134, 0) as any as S.Schema<GetRestApiRequest>,
   output: __S(440, __c55, 0) as any as S.Schema<RestApi>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRestApi",
@@ -3702,15 +3820,16 @@ export type GetRestApisError =
  * Lists the RestApis resources for your collection.
  */
 export const getRestApis: API.PaginatedOperationMethod<
-  GetRestApisRequest,
+  GetRestApisRequest & RegionInput,
   RestApis,
   GetRestApisError,
   Credentials | HttpClient.HttpClient,
   RestApi
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1072, __c134, 0) as any as S.Schema<GetRestApisRequest>,
-  output: __S(1074, __c134, 2) as any as S.Schema<RestApis>,
+  input: __S(1080, __c135, 0) as any as S.Schema<GetRestApisRequest>,
+  output: __S(1082, __c135, 2) as any as S.Schema<RestApis>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRestApis",
@@ -3736,12 +3855,12 @@ export type GetSdkError =
  * Generates a client SDK for a RestApi and Stage.
  */
 export const getSdk: API.OperationMethod<
-  GetSdkRequest,
+  GetSdkRequest & RegionInput,
   SdkResponse,
   GetSdkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1080, __c135, 0) as any as S.Schema<GetSdkRequest>,
+  input: __S(1088, __c136, 0) as any as S.Schema<GetSdkRequest>,
   output: __S(896, __c112, 0) as any as S.Schema<SdkResponse>,
   errors: [
     BadRequestException,
@@ -3751,6 +3870,7 @@ export const getSdk: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSdk",
@@ -3768,14 +3888,15 @@ export type GetSdkTypeError =
  * Gets an SDK type.
  */
 export const getSdkType: API.OperationMethod<
-  GetSdkTypeRequest,
+  GetSdkTypeRequest & RegionInput,
   SdkType,
   GetSdkTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c136, 0) as any as S.Schema<GetSdkTypeRequest>,
-  output: __S(1098, __c137, 2) as any as S.Schema<SdkType>,
+  input: __S(1096, __c137, 0) as any as S.Schema<GetSdkTypeRequest>,
+  output: __S(1106, __c138, 2) as any as S.Schema<SdkType>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSdkType",
@@ -3793,14 +3914,15 @@ export type GetSdkTypesError =
  * Gets SDK types
  */
 export const getSdkTypes: API.OperationMethod<
-  GetSdkTypesRequest,
+  GetSdkTypesRequest & RegionInput,
   SdkTypes,
   GetSdkTypesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1104, __c138, 0) as any as S.Schema<GetSdkTypesRequest>,
-  output: __S(1106, __c138, 2) as any as S.Schema<SdkTypes>,
+  input: __S(1112, __c139, 0) as any as S.Schema<GetSdkTypesRequest>,
+  output: __S(1114, __c139, 2) as any as S.Schema<SdkTypes>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSdkTypes",
@@ -3820,12 +3942,12 @@ export type GetStageError =
  * Gets information about a Stage resource.
  */
 export const getStage: API.OperationMethod<
-  GetStageRequest,
+  GetStageRequest & RegionInput,
   Stage,
   GetStageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1112, __c139, 0) as any as S.Schema<GetStageRequest>,
+  input: __S(1120, __c140, 0) as any as S.Schema<GetStageRequest>,
   output: __S(460, __c57, 4) as any as S.Schema<Stage>,
   errors: [
     BadRequestException,
@@ -3835,6 +3957,7 @@ export const getStage: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStage",
@@ -3854,13 +3977,13 @@ export type GetStagesError =
  * Gets information about one or more Stage resources.
  */
 export const getStages: API.OperationMethod<
-  GetStagesRequest,
+  GetStagesRequest & RegionInput,
   Stages,
   GetStagesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c140, 0) as any as S.Schema<GetStagesRequest>,
-  output: __S(1122, __c140, 2) as any as S.Schema<Stages>,
+  input: __S(1128, __c141, 0) as any as S.Schema<GetStagesRequest>,
+  output: __S(1130, __c141, 2) as any as S.Schema<Stages>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -3869,6 +3992,7 @@ export const getStages: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStages",
@@ -3886,14 +4010,15 @@ export type GetTagsError =
  * Gets the Tags collection for a given resource.
  */
 export const getTags: API.OperationMethod<
-  GetTagsRequest,
+  GetTagsRequest & RegionInput,
   Tags,
   GetTagsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1128, __c141, 0) as any as S.Schema<GetTagsRequest>,
-  output: __S(1129, __c141, 1) as any as S.Schema<Tags>,
+  input: __S(1136, __c142, 0) as any as S.Schema<GetTagsRequest>,
+  output: __S(1137, __c142, 1) as any as S.Schema<Tags>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTags",
@@ -3911,15 +4036,16 @@ export type GetUsageError =
  * Gets the usage data of a usage plan in a specified time interval.
  */
 export const getUsage: API.PaginatedOperationMethod<
-  GetUsageRequest,
+  GetUsageRequest & RegionInput,
   Usage,
   GetUsageError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1136, __c142, 0) as any as S.Schema<GetUsageRequest>,
-  output: __S(1147, __c143, 3) as any as S.Schema<Usage>,
+  input: __S(1144, __c143, 0) as any as S.Schema<GetUsageRequest>,
+  output: __S(1155, __c144, 3) as any as S.Schema<Usage>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsage",
@@ -3943,14 +4069,15 @@ export type GetUsagePlanError =
  * Gets a usage plan of a given plan identifier.
  */
 export const getUsagePlan: API.OperationMethod<
-  GetUsagePlanRequest,
+  GetUsagePlanRequest & RegionInput,
   UsagePlan,
   GetUsagePlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c144, 0) as any as S.Schema<GetUsagePlanRequest>,
+  input: __S(1160, __c145, 0) as any as S.Schema<GetUsagePlanRequest>,
   output: __S(484, __c60, 4) as any as S.Schema<UsagePlan>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsagePlan",
@@ -3968,14 +4095,15 @@ export type GetUsagePlanKeyError =
  * Gets a usage plan key of a given key identifier.
  */
 export const getUsagePlanKey: API.OperationMethod<
-  GetUsagePlanKeyRequest,
+  GetUsagePlanKeyRequest & RegionInput,
   UsagePlanKey,
   GetUsagePlanKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1176, __c147, 0) as any as S.Schema<GetUsagePlanKeyRequest>,
+  input: __S(1184, __c148, 0) as any as S.Schema<GetUsagePlanKeyRequest>,
   output: __S(496, __c62, 0) as any as S.Schema<UsagePlanKey>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsagePlanKey",
@@ -3993,15 +4121,16 @@ export type GetUsagePlanKeysError =
  * Gets all the usage plan keys representing the API keys added to a specified usage plan.
  */
 export const getUsagePlanKeys: API.PaginatedOperationMethod<
-  GetUsagePlanKeysRequest,
+  GetUsagePlanKeysRequest & RegionInput,
   UsagePlanKeys,
   GetUsagePlanKeysError,
   Credentials | HttpClient.HttpClient,
   UsagePlanKey
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1184, __c148, 0) as any as S.Schema<GetUsagePlanKeysRequest>,
-  output: __S(1186, __c148, 2) as any as S.Schema<UsagePlanKeys>,
+  input: __S(1192, __c149, 0) as any as S.Schema<GetUsagePlanKeysRequest>,
+  output: __S(1194, __c149, 2) as any as S.Schema<UsagePlanKeys>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsagePlanKeys",
@@ -4025,15 +4154,16 @@ export type GetUsagePlansError =
  * Gets all the usage plans of the caller's account.
  */
 export const getUsagePlans: API.PaginatedOperationMethod<
-  GetUsagePlansRequest,
+  GetUsagePlansRequest & RegionInput,
   UsagePlans,
   GetUsagePlansError,
   Credentials | HttpClient.HttpClient,
   UsagePlan
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1192, __c149, 0) as any as S.Schema<GetUsagePlansRequest>,
-  output: __S(1194, __c149, 2) as any as S.Schema<UsagePlans>,
+  input: __S(1200, __c150, 0) as any as S.Schema<GetUsagePlansRequest>,
+  output: __S(1202, __c150, 2) as any as S.Schema<UsagePlans>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsagePlans",
@@ -4057,14 +4187,15 @@ export type GetVpcLinkError =
  * Gets a specified VPC link under the caller's account in a region.
  */
 export const getVpcLink: API.OperationMethod<
-  GetVpcLinkRequest,
+  GetVpcLinkRequest & RegionInput,
   VpcLink,
   GetVpcLinkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1200, __c150, 0) as any as S.Schema<GetVpcLinkRequest>,
+  input: __S(1208, __c151, 0) as any as S.Schema<GetVpcLinkRequest>,
   output: __S(512, __c64, 0) as any as S.Schema<VpcLink>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVpcLink",
@@ -4082,15 +4213,16 @@ export type GetVpcLinksError =
  * Gets the VpcLinks collection under the caller's account in a selected region.
  */
 export const getVpcLinks: API.PaginatedOperationMethod<
-  GetVpcLinksRequest,
+  GetVpcLinksRequest & RegionInput,
   VpcLinks,
   GetVpcLinksError,
   Credentials | HttpClient.HttpClient,
   VpcLink
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1208, __c151, 0) as any as S.Schema<GetVpcLinksRequest>,
-  output: __S(1210, __c151, 2) as any as S.Schema<VpcLinks>,
+  input: __S(1216, __c152, 0) as any as S.Schema<GetVpcLinksRequest>,
+  output: __S(1218, __c152, 2) as any as S.Schema<VpcLinks>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVpcLinks",
@@ -4116,13 +4248,13 @@ export type ImportApiKeysError =
  * Import API keys from an external source, such as a CSV-formatted file.
  */
 export const importApiKeys: API.OperationMethod<
-  ImportApiKeysRequest,
+  ImportApiKeysRequest & RegionInput,
   ApiKeyIds,
   ImportApiKeysError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c152, 0) as any as S.Schema<ImportApiKeysRequest>,
-  output: __S(1224, __c153, 0) as any as S.Schema<ApiKeyIds>,
+  input: __S(1224, __c153, 0) as any as S.Schema<ImportApiKeysRequest>,
+  output: __S(1232, __c154, 0) as any as S.Schema<ApiKeyIds>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -4131,6 +4263,7 @@ export const importApiKeys: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ImportApiKeys",
@@ -4150,13 +4283,13 @@ export type ImportDocumentationPartsError =
  * Imports documentation parts
  */
 export const importDocumentationParts: API.OperationMethod<
-  ImportDocumentationPartsRequest,
+  ImportDocumentationPartsRequest & RegionInput,
   DocumentationPartIds,
   ImportDocumentationPartsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1232, __c154, 0) as any as S.Schema<ImportDocumentationPartsRequest>,
-  output: __S(1224, __c153, 0) as any as S.Schema<DocumentationPartIds>,
+  input: __S(1240, __c155, 0) as any as S.Schema<ImportDocumentationPartsRequest>,
+  output: __S(1232, __c154, 0) as any as S.Schema<DocumentationPartIds>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -4165,6 +4298,7 @@ export const importDocumentationParts: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ImportDocumentationParts",
@@ -4184,12 +4318,12 @@ export type ImportRestApiError =
  * A feature of the API Gateway control service for creating a new API from an external API definition file.
  */
 export const importRestApi: API.OperationMethod<
-  ImportRestApiRequest,
+  ImportRestApiRequest & RegionInput,
   RestApi,
   ImportRestApiError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1240, __c155, 0) as any as S.Schema<ImportRestApiRequest>,
+  input: __S(1248, __c156, 0) as any as S.Schema<ImportRestApiRequest>,
   output: __S(440, __c55, 0) as any as S.Schema<RestApi>,
   errors: [
     BadRequestException,
@@ -4199,6 +4333,7 @@ export const importRestApi: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ImportRestApi",
@@ -4218,12 +4353,12 @@ export type PutGatewayResponseError =
  * Creates a customization of a GatewayResponse of a specified response type and status code on the given RestApi.
  */
 export const putGatewayResponse: API.OperationMethod<
-  PutGatewayResponseRequest,
+  PutGatewayResponseRequest & RegionInput,
   GatewayResponse,
   PutGatewayResponseError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c156, 0) as any as S.Schema<PutGatewayResponseRequest>,
+  input: __S(1256, __c157, 0) as any as S.Schema<PutGatewayResponseRequest>,
   output: __S(912, __c114, 0) as any as S.Schema<GatewayResponse>,
   errors: [
     BadRequestException,
@@ -4233,6 +4368,7 @@ export const putGatewayResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutGatewayResponse",
@@ -4252,12 +4388,12 @@ export type PutIntegrationError =
  * Sets up a method's integration.
  */
 export const putIntegration: API.OperationMethod<
-  PutIntegrationRequest,
+  PutIntegrationRequest & RegionInput,
   Integration,
   PutIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1256, __c157, 0) as any as S.Schema<PutIntegrationRequest>,
+  input: __S(1264, __c158, 0) as any as S.Schema<PutIntegrationRequest>,
   output: __S(402, __c50, 2) as any as S.Schema<Integration>,
   errors: [
     BadRequestException,
@@ -4267,6 +4403,7 @@ export const putIntegration: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutIntegration",
@@ -4286,7 +4423,7 @@ export type PutIntegrationResponseError =
  * Represents a put integration.
  */
 export const putIntegrationResponse: API.OperationMethod<
-  PutIntegrationResponseRequest,
+  PutIntegrationResponseRequest & RegionInput,
   IntegrationResponse,
   PutIntegrationResponseError,
   Credentials | HttpClient.HttpClient
@@ -4301,6 +4438,7 @@ export const putIntegrationResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutIntegrationResponse",
@@ -4320,7 +4458,7 @@ export type PutMethodError =
  * Add a method to an existing Resource resource.
  */
 export const putMethod: API.OperationMethod<
-  PutMethodRequest,
+  PutMethodRequest & RegionInput,
   Method,
   PutMethodError,
   Credentials | HttpClient.HttpClient
@@ -4335,6 +4473,7 @@ export const putMethod: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutMethod",
@@ -4354,7 +4493,7 @@ export type PutMethodResponseError =
  * Adds a MethodResponse to an existing Method resource.
  */
 export const putMethodResponse: API.OperationMethod<
-  PutMethodResponseRequest,
+  PutMethodResponseRequest & RegionInput,
   MethodResponse,
   PutMethodResponseError,
   Credentials | HttpClient.HttpClient
@@ -4369,6 +4508,7 @@ export const putMethodResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutMethodResponse",
@@ -4389,7 +4529,7 @@ export type PutRestApiError =
  * The update can take the form of merging the supplied definition into the existing API or overwriting the existing API.
  */
 export const putRestApi: API.OperationMethod<
-  PutRestApiRequest,
+  PutRestApiRequest & RegionInput,
   RestApi,
   PutRestApiError,
   Credentials | HttpClient.HttpClient
@@ -4404,6 +4544,7 @@ export const putRestApi: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRestApi",
@@ -4421,10 +4562,10 @@ export type RejectDomainNameAccessAssociationError =
 /**
  * Rejects a domain name access association with a private custom domain name.
  *
- * To reject a domain name access association with an access association source in another AWS account, use this operation. To remove a domain name access association with an access association source in your own account, use the DeleteDomainNameAccessAssociation operation.
+ * To reject a domain name access association with an access association source in another Amazon Web Services account, use this operation. To remove a domain name access association with an access association source in your own account, use the DeleteDomainNameAccessAssociation operation.
  */
 export const rejectDomainNameAccessAssociation: API.OperationMethod<
-  RejectDomainNameAccessAssociationRequest,
+  RejectDomainNameAccessAssociationRequest & RegionInput,
   RejectDomainNameAccessAssociationResponse,
   RejectDomainNameAccessAssociationError,
   Credentials | HttpClient.HttpClient
@@ -4438,6 +4579,7 @@ export const rejectDomainNameAccessAssociation: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RejectDomainNameAccessAssociation",
@@ -4457,7 +4599,7 @@ export type TagResourceError =
  * Adds or updates a tag on a given resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -4472,6 +4614,7 @@ export const tagResource: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -4489,7 +4632,7 @@ export type TestInvokeAuthorizerError =
  * Simulate the execution of an Authorizer in your RestApi with headers, parameters, and an incoming request body.
  */
 export const testInvokeAuthorizer: API.OperationMethod<
-  TestInvokeAuthorizerRequest,
+  TestInvokeAuthorizerRequest & RegionInput,
   TestInvokeAuthorizerResponse,
   TestInvokeAuthorizerError,
   Credentials | HttpClient.HttpClient
@@ -4497,6 +4640,7 @@ export const testInvokeAuthorizer: API.OperationMethod<
   input: __S(64, __c8, 0) as any as S.Schema<TestInvokeAuthorizerRequest>,
   output: __S(65, __c8, 1) as any as S.Schema<TestInvokeAuthorizerResponse>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestInvokeAuthorizer",
@@ -4514,7 +4658,7 @@ export type TestInvokeMethodError =
  * Simulate the invocation of a Method in your RestApi with headers, parameters, and an incoming request body.
  */
 export const testInvokeMethod: API.OperationMethod<
-  TestInvokeMethodRequest,
+  TestInvokeMethodRequest & RegionInput,
   TestInvokeMethodResponse,
   TestInvokeMethodError,
   Credentials | HttpClient.HttpClient
@@ -4522,6 +4666,7 @@ export const testInvokeMethod: API.OperationMethod<
   input: __S(80, __c10, 0) as any as S.Schema<TestInvokeMethodRequest>,
   output: __S(81, __c10, 1) as any as S.Schema<TestInvokeMethodResponse>,
   errors: [BadRequestException, NotFoundException, TooManyRequestsException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestInvokeMethod",
@@ -4541,7 +4686,7 @@ export type UntagResourceError =
  * Removes a tag from a given resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -4556,6 +4701,7 @@ export const untagResource: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -4575,7 +4721,7 @@ export type UpdateAccountError =
  * Changes information about the current Account resource.
  */
 export const updateAccount: API.OperationMethod<
-  UpdateAccountRequest,
+  UpdateAccountRequest & RegionInput,
   Account,
   UpdateAccountError,
   Credentials | HttpClient.HttpClient
@@ -4590,6 +4736,7 @@ export const updateAccount: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAccount",
@@ -4609,7 +4756,7 @@ export type UpdateApiKeyError =
  * Changes information about an ApiKey resource.
  */
 export const updateApiKey: API.OperationMethod<
-  UpdateApiKeyRequest,
+  UpdateApiKeyRequest & RegionInput,
   ApiKey,
   UpdateApiKeyError,
   Credentials | HttpClient.HttpClient
@@ -4624,6 +4771,7 @@ export const updateApiKey: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApiKey",
@@ -4640,16 +4788,16 @@ export type UpdateAuthorizerError =
   | UnauthorizedException
   | CommonErrors;
 /**
- * Updates an existing Authorizer resource.
+ * Updates an existing Authorizer resource. For a `JWT` authorizer, the only JWT patch operation is `replace` on the path `/jwtConfiguration`. Its value is the complete configuration as a JSON string in the `JwtConfigurationInput` shape. This replaces the entire configuration; nothing from the previous configuration is retained. A `replace` operation on the path `/type` is supported in both directions.
  */
 export const updateAuthorizer: API.OperationMethod<
-  UpdateAuthorizerRequest,
+  UpdateAuthorizerRequest & RegionInput,
   Authorizer,
   UpdateAuthorizerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c17, 0) as any as S.Schema<UpdateAuthorizerRequest>,
-  output: __S(1056, __c132, 0) as any as S.Schema<Authorizer>,
+  output: __S(1069, __c133, 5) as any as S.Schema<Authorizer>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -4658,6 +4806,7 @@ export const updateAuthorizer: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAuthorizer",
@@ -4677,13 +4826,13 @@ export type UpdateBasePathMappingError =
  * Changes information about the BasePathMapping resource.
  */
 export const updateBasePathMapping: API.OperationMethod<
-  UpdateBasePathMappingRequest,
+  UpdateBasePathMappingRequest & RegionInput,
   BasePathMapping,
   UpdateBasePathMappingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c18, 0) as any as S.Schema<UpdateBasePathMappingRequest>,
-  output: __S(1168, __c146, 0) as any as S.Schema<BasePathMapping>,
+  output: __S(1176, __c147, 0) as any as S.Schema<BasePathMapping>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -4692,6 +4841,7 @@ export const updateBasePathMapping: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBasePathMapping",
@@ -4711,7 +4861,7 @@ export type UpdateClientCertificateError =
  * Changes information about an ClientCertificate resource.
  */
 export const updateClientCertificate: API.OperationMethod<
-  UpdateClientCertificateRequest,
+  UpdateClientCertificateRequest & RegionInput,
   ClientCertificate,
   UpdateClientCertificateError,
   Credentials | HttpClient.HttpClient
@@ -4726,6 +4876,7 @@ export const updateClientCertificate: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateClientCertificate",
@@ -4746,7 +4897,7 @@ export type UpdateDeploymentError =
  * Changes information about a Deployment resource.
  */
 export const updateDeployment: API.OperationMethod<
-  UpdateDeploymentRequest,
+  UpdateDeploymentRequest & RegionInput,
   Deployment,
   UpdateDeploymentError,
   Credentials | HttpClient.HttpClient
@@ -4762,6 +4913,7 @@ export const updateDeployment: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDeployment",
@@ -4781,7 +4933,7 @@ export type UpdateDocumentationPartError =
  * Updates a documentation part.
  */
 export const updateDocumentationPart: API.OperationMethod<
-  UpdateDocumentationPartRequest,
+  UpdateDocumentationPartRequest & RegionInput,
   DocumentationPart,
   UpdateDocumentationPartError,
   Credentials | HttpClient.HttpClient
@@ -4796,6 +4948,7 @@ export const updateDocumentationPart: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDocumentationPart",
@@ -4815,7 +4968,7 @@ export type UpdateDocumentationVersionError =
  * Updates a documentation version.
  */
 export const updateDocumentationVersion: API.OperationMethod<
-  UpdateDocumentationVersionRequest,
+  UpdateDocumentationVersionRequest & RegionInput,
   DocumentationVersion,
   UpdateDocumentationVersionError,
   Credentials | HttpClient.HttpClient
@@ -4830,6 +4983,7 @@ export const updateDocumentationVersion: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDocumentationVersion",
@@ -4849,7 +5003,7 @@ export type UpdateDomainNameError =
  * Changes information about the DomainName resource.
  */
 export const updateDomainName: API.OperationMethod<
-  UpdateDomainNameRequest,
+  UpdateDomainNameRequest & RegionInput,
   DomainName,
   UpdateDomainNameError,
   Credentials | HttpClient.HttpClient
@@ -4864,6 +5018,7 @@ export const updateDomainName: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDomainName",
@@ -4883,7 +5038,7 @@ export type UpdateGatewayResponseError =
  * Updates a GatewayResponse of a specified response type on the given RestApi.
  */
 export const updateGatewayResponse: API.OperationMethod<
-  UpdateGatewayResponseRequest,
+  UpdateGatewayResponseRequest & RegionInput,
   GatewayResponse,
   UpdateGatewayResponseError,
   Credentials | HttpClient.HttpClient
@@ -4898,6 +5053,7 @@ export const updateGatewayResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGatewayResponse",
@@ -4917,7 +5073,7 @@ export type UpdateIntegrationError =
  * Represents an update integration.
  */
 export const updateIntegration: API.OperationMethod<
-  UpdateIntegrationRequest,
+  UpdateIntegrationRequest & RegionInput,
   Integration,
   UpdateIntegrationError,
   Credentials | HttpClient.HttpClient
@@ -4932,6 +5088,7 @@ export const updateIntegration: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIntegration",
@@ -4951,7 +5108,7 @@ export type UpdateIntegrationResponseError =
  * Represents an update integration response.
  */
 export const updateIntegrationResponse: API.OperationMethod<
-  UpdateIntegrationResponseRequest,
+  UpdateIntegrationResponseRequest & RegionInput,
   IntegrationResponse,
   UpdateIntegrationResponseError,
   Credentials | HttpClient.HttpClient
@@ -4966,6 +5123,7 @@ export const updateIntegrationResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIntegrationResponse",
@@ -4984,7 +5142,7 @@ export type UpdateMethodError =
  * Updates an existing Method resource.
  */
 export const updateMethod: API.OperationMethod<
-  UpdateMethodRequest,
+  UpdateMethodRequest & RegionInput,
   Method,
   UpdateMethodError,
   Credentials | HttpClient.HttpClient
@@ -4998,6 +5156,7 @@ export const updateMethod: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMethod",
@@ -5017,7 +5176,7 @@ export type UpdateMethodResponseError =
  * Updates an existing MethodResponse resource.
  */
 export const updateMethodResponse: API.OperationMethod<
-  UpdateMethodResponseRequest,
+  UpdateMethodResponseRequest & RegionInput,
   MethodResponse,
   UpdateMethodResponseError,
   Credentials | HttpClient.HttpClient
@@ -5032,6 +5191,7 @@ export const updateMethodResponse: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMethodResponse",
@@ -5051,7 +5211,7 @@ export type UpdateModelError =
  * Changes information about a model. The maximum size of the model is 400 KB.
  */
 export const updateModel: API.OperationMethod<
-  UpdateModelRequest,
+  UpdateModelRequest & RegionInput,
   Model,
   UpdateModelError,
   Credentials | HttpClient.HttpClient
@@ -5066,6 +5226,7 @@ export const updateModel: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateModel",
@@ -5085,7 +5246,7 @@ export type UpdateRequestValidatorError =
  * Updates a RequestValidator of a given RestApi.
  */
 export const updateRequestValidator: API.OperationMethod<
-  UpdateRequestValidatorRequest,
+  UpdateRequestValidatorRequest & RegionInput,
   RequestValidator,
   UpdateRequestValidatorError,
   Credentials | HttpClient.HttpClient
@@ -5100,6 +5261,7 @@ export const updateRequestValidator: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRequestValidator",
@@ -5118,7 +5280,7 @@ export type UpdateResourceError =
  * Changes information about a Resource resource.
  */
 export const updateResource: API.OperationMethod<
-  UpdateResourceRequest,
+  UpdateResourceRequest & RegionInput,
   Resource,
   UpdateResourceError,
   Credentials | HttpClient.HttpClient
@@ -5132,6 +5294,7 @@ export const updateResource: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateResource",
@@ -5151,7 +5314,7 @@ export type UpdateRestApiError =
  * Changes information about the specified API.
  */
 export const updateRestApi: API.OperationMethod<
-  UpdateRestApiRequest,
+  UpdateRestApiRequest & RegionInput,
   RestApi,
   UpdateRestApiError,
   Credentials | HttpClient.HttpClient
@@ -5166,6 +5329,7 @@ export const updateRestApi: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRestApi",
@@ -5185,7 +5349,7 @@ export type UpdateStageError =
  * Changes information about a Stage resource.
  */
 export const updateStage: API.OperationMethod<
-  UpdateStageRequest,
+  UpdateStageRequest & RegionInput,
   Stage,
   UpdateStageError,
   Credentials | HttpClient.HttpClient
@@ -5200,6 +5364,7 @@ export const updateStage: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateStage",
@@ -5219,13 +5384,13 @@ export type UpdateUsageError =
  * Grants a temporary extension to the remaining quota of a usage plan associated with a specified API key.
  */
 export const updateUsage: API.OperationMethod<
-  UpdateUsageRequest,
+  UpdateUsageRequest & RegionInput,
   Usage,
   UpdateUsageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c36, 0) as any as S.Schema<UpdateUsageRequest>,
-  output: __S(1147, __c143, 3) as any as S.Schema<Usage>,
+  output: __S(1155, __c144, 3) as any as S.Schema<Usage>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -5234,6 +5399,7 @@ export const updateUsage: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUsage",
@@ -5253,7 +5419,7 @@ export type UpdateUsagePlanError =
  * Updates a usage plan of a given plan Id.
  */
 export const updateUsagePlan: API.OperationMethod<
-  UpdateUsagePlanRequest,
+  UpdateUsagePlanRequest & RegionInput,
   UsagePlan,
   UpdateUsagePlanError,
   Credentials | HttpClient.HttpClient
@@ -5268,6 +5434,7 @@ export const updateUsagePlan: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUsagePlan",
@@ -5287,7 +5454,7 @@ export type UpdateVpcLinkError =
  * Updates an existing VpcLink of a specified identifier.
  */
 export const updateVpcLink: API.OperationMethod<
-  UpdateVpcLinkRequest,
+  UpdateVpcLinkRequest & RegionInput,
   VpcLink,
   UpdateVpcLinkError,
   Credentials | HttpClient.HttpClient
@@ -5302,6 +5469,7 @@ export const updateVpcLink: API.OperationMethod<
     TooManyRequestsException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVpcLink",
@@ -6196,7 +6364,7 @@ function __c38(j: number): any {
           certificateArn: S.optional(S.String),
           regionalCertificateName: S.optional(S.String),
           regionalCertificateArn: S.optional(S.String),
-          endpointConfiguration: S.optional(__S(313, __c39, 1)),
+          endpointConfiguration: S.optional(__S(312, __c39, 0)),
           tags: S.optional(__S(944, __c118, 0)),
           securityPolicy: S.optional(S.String),
           endpointAccessMode: S.optional(S.String),
@@ -6213,11 +6381,9 @@ function __c38(j: number): any {
 function __c39(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
-    case 1:
       return S.suspend(() =>
         S.Struct({
-          types: S.optional(__S(312, __c39, 0)),
+          types: S.optional(__S(1056, __c132, 0)),
           ipAddressType: S.optional(S.String),
           vpcEndpointIds: S.optional(__S(960, __c120, 0)),
         }),
@@ -6249,7 +6415,7 @@ function __c40(j: number): any {
           regionalCertificateArn: S.optional(S.String),
           distributionDomainName: S.optional(S.String),
           distributionHostedZoneId: S.optional(S.String),
-          endpointConfiguration: S.optional(__S(313, __c39, 1)),
+          endpointConfiguration: S.optional(__S(312, __c39, 0)),
           domainNameStatus: S.optional(S.String),
           domainNameStatusMessage: S.optional(S.String),
           securityPolicy: S.optional(S.String),
@@ -6523,7 +6689,7 @@ function __c54(j: number): any {
           binaryMediaTypes: S.optional(__S(960, __c120, 0)),
           minimumCompressionSize: S.optional(S.Number),
           apiKeySource: S.optional(S.String),
-          endpointConfiguration: S.optional(__S(313, __c39, 1)),
+          endpointConfiguration: S.optional(__S(312, __c39, 0)),
           policy: S.optional(S.String),
           tags: S.optional(__S(944, __c118, 0)),
           disableExecuteApiEndpoint: S.optional(S.Boolean),
@@ -6547,7 +6713,7 @@ function __c55(j: number): any {
           binaryMediaTypes: S.optional(__S(960, __c120, 0)),
           minimumCompressionSize: S.optional(S.Number),
           apiKeySource: S.optional(S.String),
-          endpointConfiguration: S.optional(__S(313, __c39, 1)),
+          endpointConfiguration: S.optional(__S(312, __c39, 0)),
           policy: S.optional(S.String),
           tags: S.optional(__S(944, __c118, 0)),
           disableExecuteApiEndpoint: S.optional(S.Boolean),
@@ -7417,7 +7583,7 @@ function __c97(j: number): any {
         ),
       ).annotate({ identifier: "GetAuthorizersRequest" });
     case 1:
-      return S.Array(__S(1056, __c132, 0));
+      return S.Array(__S(1069, __c133, 5));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -7469,7 +7635,7 @@ function __c99(j: number): any {
         ),
       ).annotate({ identifier: "GetBasePathMappingsRequest" });
     case 1:
-      return S.Array(__S(1168, __c146, 0));
+      return S.Array(__S(1176, __c147, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -8201,6 +8367,20 @@ function __c131(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          issuer: S.String,
+          audiences: __S(960, __c120, 0),
+          additionalClaims: S.optional(__S(1065, __c133, 1)),
+        }),
+      ).annotate({ identifier: "JwtIssuerInput" });
+    case 1:
+      return S.Array(__S(1048, __c131, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ issuers: __S(1049, __c131, 1), defaultAlgorithms: __S(1056, __c132, 0) }),
+      ).annotate({ identifier: "JwtConfigurationInput" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
           restApiId: S.String.pipe(T.HttpLabel("restApiId")),
           name: S.String,
           type: S.String,
@@ -8211,6 +8391,7 @@ function __c131(j: number): any {
           identitySource: S.optional(S.String),
           identityValidationExpression: S.optional(S.String),
           authorizerResultTtlInSeconds: S.optional(S.Number),
+          jwtConfiguration: S.optional(__S(1050, __c131, 2)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/restapis/{restApiId}/authorizers" }),
@@ -8227,6 +8408,41 @@ function __c131(j: number): any {
 function __c132(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(S.String);
+  }
+}
+function __c133(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          claimName: S.String,
+          format: S.String,
+          required: S.optional(S.Boolean),
+          expectedValues: S.optional(__S(960, __c120, 0)),
+        }),
+      ).annotate({ identifier: "JwtAdditionalClaim" });
+    case 1:
+      return S.Array(__S(1064, __c133, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          issuer: S.optional(S.String),
+          audiences: S.optional(__S(960, __c120, 0)),
+          additionalClaims: S.optional(__S(1065, __c133, 1)),
+          jwksUri: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "JwtIssuer" });
+    case 3:
+      return S.Array(__S(1066, __c133, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          issuers: S.optional(__S(1067, __c133, 3)),
+          defaultAlgorithms: S.optional(__S(1056, __c132, 0)),
+        }),
+      ).annotate({ identifier: "JwtConfiguration" });
+    case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
@@ -8239,11 +8455,12 @@ function __c132(j: number): any {
           identitySource: S.optional(S.String),
           identityValidationExpression: S.optional(S.String),
           authorizerResultTtlInSeconds: S.optional(S.Number),
+          jwtConfiguration: S.optional(__S(1068, __c133, 4)),
         }),
       ).annotate({ identifier: "Authorizer" });
   }
 }
-function __c133(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8260,7 +8477,7 @@ function __c133(j: number): any {
       ).annotate({ identifier: "GetRestApiRequest" });
   }
 }
-function __c134(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8274,13 +8491,13 @@ function __c134(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: S.optional(__S(1073, __c134, 1)),
+          items: S.optional(__S(1081, __c135, 1)),
           position: S.optional(S.String).pipe(T.HttpQuery("position")),
         }).pipe(S.encodeKeys({ items: "item" })),
       ).annotate({ identifier: "RestApis" });
   }
 }
-function __c135(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8305,7 +8522,7 @@ function __c135(j: number): any {
       ).annotate({ identifier: "GetSdkRequest" });
   }
 }
-function __c136(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8315,7 +8532,7 @@ function __c136(j: number): any {
       ).annotate({ identifier: "GetSdkTypeRequest" });
   }
 }
-function __c137(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8328,19 +8545,19 @@ function __c137(j: number): any {
         }),
       ).annotate({ identifier: "SdkConfigurationProperty" });
     case 1:
-      return S.Array(__S(1096, __c137, 0));
+      return S.Array(__S(1104, __c138, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           friendlyName: S.optional(S.String),
           description: S.optional(S.String),
-          configurationProperties: S.optional(__S(1097, __c137, 1)),
+          configurationProperties: S.optional(__S(1105, __c138, 1)),
         }),
       ).annotate({ identifier: "SdkType" });
   }
 }
-function __c138(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8350,14 +8567,14 @@ function __c138(j: number): any {
         }).pipe(T.all(T.Http({ method: "GET", uri: "/sdktypes" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetSdkTypesRequest" });
     case 1:
-      return S.Array(__S(1098, __c137, 2));
+      return S.Array(__S(1106, __c138, 2));
     case 2:
       return S.suspend(() =>
-        S.Struct({ items: S.optional(__S(1105, __c138, 1)) }).pipe(S.encodeKeys({ items: "item" })),
+        S.Struct({ items: S.optional(__S(1113, __c139, 1)) }).pipe(S.encodeKeys({ items: "item" })),
       ).annotate({ identifier: "SdkTypes" });
   }
 }
-function __c139(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8377,7 +8594,7 @@ function __c139(j: number): any {
       ).annotate({ identifier: "GetStageRequest" });
   }
 }
-function __c140(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8398,12 +8615,12 @@ function __c140(j: number): any {
     case 1:
       return S.Array(__S(460, __c57, 4));
     case 2:
-      return S.suspend(() => S.Struct({ item: S.optional(__S(1121, __c140, 1)) })).annotate({
+      return S.suspend(() => S.Struct({ item: S.optional(__S(1129, __c141, 1)) })).annotate({
         identifier: "Stages",
       });
   }
 }
-function __c141(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8428,7 +8645,7 @@ function __c141(j: number): any {
       });
   }
 }
-function __c142(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8452,27 +8669,27 @@ function __c142(j: number): any {
       ).annotate({ identifier: "GetUsageRequest" });
   }
 }
-function __c143(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Number);
     case 1:
-      return S.Array(__S(1144, __c143, 0));
+      return S.Array(__S(1152, __c144, 0));
     case 2:
-      return S.Record(S.String, /*@__PURE__*/ __S(1145, __c143, 1).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(1153, __c144, 1).pipe(S.optional));
     case 3:
       return S.suspend(() =>
         S.Struct({
           usagePlanId: S.optional(S.String),
           startDate: S.optional(S.String),
           endDate: S.optional(S.String),
-          items: S.optional(__S(1146, __c143, 2)),
+          items: S.optional(__S(1154, __c144, 2)),
           position: S.optional(S.String).pipe(T.HttpQuery("position")),
         }).pipe(S.encodeKeys({ items: "values" })),
       ).annotate({ identifier: "Usage" });
   }
 }
-function __c144(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8489,7 +8706,7 @@ function __c144(j: number): any {
       ).annotate({ identifier: "GetUsagePlanRequest" });
   }
 }
-function __c145(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8512,7 +8729,7 @@ function __c145(j: number): any {
       ).annotate({ identifier: "CreateBasePathMappingRequest" });
   }
 }
-function __c146(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8524,7 +8741,7 @@ function __c146(j: number): any {
       ).annotate({ identifier: "BasePathMapping" });
   }
 }
-function __c147(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8544,7 +8761,7 @@ function __c147(j: number): any {
       ).annotate({ identifier: "GetUsagePlanKeyRequest" });
   }
 }
-function __c148(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8569,13 +8786,13 @@ function __c148(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: S.optional(__S(1185, __c148, 1)),
+          items: S.optional(__S(1193, __c149, 1)),
           position: S.optional(S.String).pipe(T.HttpQuery("position")),
         }).pipe(S.encodeKeys({ items: "item" })),
       ).annotate({ identifier: "UsagePlanKeys" });
   }
 }
-function __c149(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8590,13 +8807,13 @@ function __c149(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: S.optional(__S(1193, __c149, 1)),
+          items: S.optional(__S(1201, __c150, 1)),
           position: S.optional(S.String).pipe(T.HttpQuery("position")),
         }).pipe(S.encodeKeys({ items: "item" })),
       ).annotate({ identifier: "UsagePlans" });
   }
 }
-function __c150(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8613,7 +8830,7 @@ function __c150(j: number): any {
       ).annotate({ identifier: "GetVpcLinkRequest" });
   }
 }
-function __c151(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8627,13 +8844,13 @@ function __c151(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: S.optional(__S(1209, __c151, 1)),
+          items: S.optional(__S(1217, __c152, 1)),
           position: S.optional(S.String).pipe(T.HttpQuery("position")),
         }).pipe(S.encodeKeys({ items: "item" })),
       ).annotate({ identifier: "VpcLinks" });
   }
 }
-function __c152(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8654,7 +8871,7 @@ function __c152(j: number): any {
       ).annotate({ identifier: "ImportApiKeysRequest" });
   }
 }
-function __c153(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8665,7 +8882,7 @@ function __c153(j: number): any {
       ).annotate({ identifier: "ApiKeyIds" });
   }
 }
-function __c154(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8687,7 +8904,7 @@ function __c154(j: number): any {
       ).annotate({ identifier: "ImportDocumentationPartsRequest" });
   }
 }
-function __c155(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8708,7 +8925,7 @@ function __c155(j: number): any {
       ).annotate({ identifier: "ImportRestApiRequest" });
   }
 }
-function __c156(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8731,7 +8948,7 @@ function __c156(j: number): any {
       ).annotate({ identifier: "PutGatewayResponseRequest" });
   }
 }
-function __c157(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -58,7 +58,7 @@ export interface AlertRuleResourcesCreateOrUpdateRequest {
   /** The alert rule proxy resource name. */
   alertRuleResourceName: string;
   /** The resource-specific properties for this resource. */
-  properties?: AlertRuleResourcePropertiesInput;
+  properties?: AlertRuleResourcePropertiesInput | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -67,17 +67,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** The provisioning state of a resource type. */
 export type AzureResourceManagerResourceProvisioningState = "Succeeded" | "Failed" | "Canceled";
@@ -90,7 +90,7 @@ export interface AlertRuleResourceProperties {
   /** The creation time of the alert rule resource. */
   creationTime: string;
   /** The provisioning state of the alert rule resource. */
-  provisioningState?: AzureResourceManagerResourceProvisioningState;
+  provisioningState?: AzureResourceManagerResourceProvisioningState | undefined;
   /** The template ID associated with alert rule resource. */
   alertRuleTemplateId: string;
   /** The alert rule template version. */
@@ -98,15 +98,15 @@ export interface AlertRuleResourceProperties {
 }
 export interface AlertRuleResourcesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: AlertRuleResourceProperties;
+  properties?: AlertRuleResourceProperties | undefined;
 }
 /** The generic properties of a Shared Private Link resource. */
 export interface SharedPrivateLinkResourcePropertiesInput {
@@ -117,7 +117,7 @@ export interface SharedPrivateLinkResourcePropertiesInput {
   /** The request message for requesting approval of the shared private link resource. */
   requestMessage: string;
   /** The DNS zone segment to be included in the DNS name of the shared private link. Value is required for Azure Data Explorer clusters and SQL managed instances, and must be omitted for SQL logical servers and key vaults. The value is the second segment of the host FQDN name of the resource that the shared private link resource is for. For example: if the host name is 'adx-cluster-21187695.eastus.kusto.windows.net', then the value is 'eastus'; if the host name is 'sql-mi-23961134.767d5869f605.database.windows.net', then the value is '767d5869f605'. */
-  dnsZone?: string;
+  dnsZone?: string | undefined;
 }
 export interface CreateSharedPrivateLinkResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -129,7 +129,7 @@ export interface CreateSharedPrivateLinkResourceRequest {
   /** The Shared Private Link resource name. */
   sharedPrivateLinkResourceName: string;
   /** The resource-specific properties for this resource. */
-  properties?: SharedPrivateLinkResourcePropertiesInput;
+  properties?: SharedPrivateLinkResourcePropertiesInput | undefined;
 }
 /** Status of the shared private link resource. Can be Pending, Approved, Rejected or Disconnected. */
 export type SharedPrivateLinkResourceStatus = "Pending" | "Approved" | "Rejected" | "Disconnected";
@@ -142,25 +142,25 @@ export interface SharedPrivateLinkResourceProperties {
   /** The request message for requesting approval of the shared private link resource. */
   requestMessage: string;
   /** The DNS zone segment to be included in the DNS name of the shared private link. Value is required for Azure Data Explorer clusters and SQL managed instances, and must be omitted for SQL logical servers and key vaults. The value is the second segment of the host FQDN name of the resource that the shared private link resource is for. For example: if the host name is 'adx-cluster-21187695.eastus.kusto.windows.net', then the value is 'eastus'; if the host name is 'sql-mi-23961134.767d5869f605.database.windows.net', then the value is '767d5869f605'. */
-  dnsZone?: string;
+  dnsZone?: string | undefined;
   /** Status of the shared private link resource. Can be Pending, Approved, Rejected or Disconnected. */
-  status?: SharedPrivateLinkResourceStatus;
+  status?: SharedPrivateLinkResourceStatus | undefined;
   /** The provisioning state of the resource. */
-  provisioningState?: AzureResourceManagerResourceProvisioningState;
+  provisioningState?: AzureResourceManagerResourceProvisioningState | undefined;
 }
 export interface CreateSharedPrivateLinkResourceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: SharedPrivateLinkResourceProperties;
+  properties?: SharedPrivateLinkResourceProperties | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteAlertRuleResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -185,9 +185,9 @@ export interface DeleteSharedPrivateLinkResourceRequest {
 }
 export interface DeleteSharedPrivateLinkResourceResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteTargetRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -210,9 +210,9 @@ export interface DeleteWatcherRequest {
 }
 export interface DeleteWatcherResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface GetAlertRuleResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -226,15 +226,15 @@ export interface GetAlertRuleResourceRequest {
 }
 export interface GetAlertRuleResourceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: AlertRuleResourceProperties;
+  properties?: AlertRuleResourceProperties | undefined;
 }
 export interface GetHealthValidationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -261,15 +261,15 @@ export interface ValidationIssue {
   /** The error message of the issue. */
   errorMessage: string;
   /** The additional details for the issue. */
-  additionalDetails?: string;
+  additionalDetails?: string | undefined;
   /** The recommendation for resolving the issue. */
   recommendationMessage: string;
   /** The URL related to resolving the issue. */
-  recommendationUrl?: string;
+  recommendationUrl?: string | undefined;
   /** The resource ID of the Azure resource related to the issue. */
-  relatedResourceId?: string;
+  relatedResourceId?: string | undefined;
   /** The type of the Azure resource related to the issue. */
-  relatedResourceType?: string;
+  relatedResourceType?: string | undefined;
 }
 /** The list of issues found by health validation. */
 export type HealthValidationPropertiesIssuesList = Array<ValidationIssue>;
@@ -284,19 +284,19 @@ export interface HealthValidationProperties {
   /** The list of issues found by health validation. */
   issues: HealthValidationPropertiesIssuesList;
   /** The provisioning state of the health validation resource. */
-  provisioningState?: AzureResourceManagerResourceProvisioningState;
+  provisioningState?: AzureResourceManagerResourceProvisioningState | undefined;
 }
 export interface GetHealthValidationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: HealthValidationProperties;
+  properties?: HealthValidationProperties | undefined;
 }
 export interface GetSharedPrivateLinkResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -310,15 +310,15 @@ export interface GetSharedPrivateLinkResourceRequest {
 }
 export interface GetSharedPrivateLinkResourceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: SharedPrivateLinkResourceProperties;
+  properties?: SharedPrivateLinkResourceProperties | undefined;
 }
 export interface GetTargetRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -330,53 +330,94 @@ export interface GetTargetRequest {
   /** The target resource name. */
   targetName: string;
 }
+/** Discriminator property for TargetProperties. */
+export type SqlDbElasticPoolTargetPropertiesTargetType = "SqlEp";
 /** The type of authentication to use when connecting to a target. */
 export type TargetAuthenticationType = "Aad" | "Sql";
 /** The vault specific details required if using SQL authentication to connect to a target. */
 export interface VaultSecret {
   /** The Azure resource ID of the Key Vault instance storing database authentication secrets. */
-  akvResourceId?: string;
+  akvResourceId?: string | undefined;
   /** The path to the Key Vault secret storing the login name (aka user name, aka account name) for authentication to a target. */
-  akvTargetUser?: string;
+  akvTargetUser?: string | undefined;
   /** The path to the Key Vault secret storing the password for authentication to a target. */
-  akvTargetPassword?: string | Redacted.Redacted<string>;
+  akvTargetPassword?: string | Redacted.Redacted<string> | undefined;
 }
-/** The generic properties of a target. */
-export interface TargetProperties {
+/** The properties specific to an elastic pool in Azure SQL Database. */
+export interface SqlDbElasticPoolTargetProperties {
   /** Discriminator property for TargetProperties. */
-  targetType: string;
+  targetType: SqlDbElasticPoolTargetPropertiesTargetType;
   /** The type of authentication to use when connecting to a target. */
   targetAuthenticationType: TargetAuthenticationType;
   /** To use SQL authentication when connecting to targets, specify the vault where the login name and password secrets are stored. */
-  targetVault?: VaultSecret;
+  targetVault?: VaultSecret | undefined;
   /** The FQDN host name of the server to use in the connection string when connecting to a target. For example, for an Azure SQL logical server in the Azure commercial cloud, the value might be 'sql-logical-server-22092780.database.windows.net'; for an Azure SQL managed instance in the Azure commercial cloud, the value might be 'sql-mi-39441134.767d5869f605.database.windows.net'. Port number and instance name must be specified separately. */
   connectionServerName: string;
   /** The provisioning state of the resource. */
-  provisioningState?: AzureResourceManagerResourceProvisioningState;
-  /** The Azure resource ID of an Azure SQL DB database target (targetType SqlDb). */
-  sqlDbResourceId?: string;
-  /** The Azure resource ID of an Azure SQL DB elastic pool target (targetType SqlEp). */
-  sqlEpResourceId?: string;
-  /** The Azure resource ID of the anchor database used to connect to an elastic pool (targetType SqlEp). */
-  anchorDatabaseResourceId?: string;
-  /** The Azure resource ID of an Azure SQL Managed Instance target (targetType SqlMi). */
-  sqlMiResourceId?: string;
-  /** The TCP port number to optionally use in the connection string when connecting to an Azure SQL Managed Instance target (targetType SqlMi). */
-  connectionTcpPort?: number;
-  /** Set to true to monitor a high availability replica of the specified target, if any (targetType SqlDb / SqlMi). */
-  readIntent?: boolean;
+  provisioningState?: AzureResourceManagerResourceProvisioningState | undefined;
+  /** The Azure resource ID of an Azure SQL DB elastic pool target. */
+  sqlEpResourceId: string;
+  /** The Azure resource ID of the anchor database used to connect to an elastic pool. */
+  anchorDatabaseResourceId: string;
+  /** Set to true to monitor a high availability replica of specified target, if any. */
+  readIntent?: boolean | undefined;
 }
+/** Discriminator property for TargetProperties. */
+export type SqlDbSingleDatabaseTargetPropertiesTargetType = "SqlDb";
+/** The properties specific to a database in Azure SQL Database. */
+export interface SqlDbSingleDatabaseTargetProperties {
+  /** Discriminator property for TargetProperties. */
+  targetType: SqlDbSingleDatabaseTargetPropertiesTargetType;
+  /** The type of authentication to use when connecting to a target. */
+  targetAuthenticationType: TargetAuthenticationType;
+  /** To use SQL authentication when connecting to targets, specify the vault where the login name and password secrets are stored. */
+  targetVault?: VaultSecret | undefined;
+  /** The FQDN host name of the server to use in the connection string when connecting to a target. For example, for an Azure SQL logical server in the Azure commercial cloud, the value might be 'sql-logical-server-22092780.database.windows.net'; for an Azure SQL managed instance in the Azure commercial cloud, the value might be 'sql-mi-39441134.767d5869f605.database.windows.net'. Port number and instance name must be specified separately. */
+  connectionServerName: string;
+  /** The provisioning state of the resource. */
+  provisioningState?: AzureResourceManagerResourceProvisioningState | undefined;
+  /** The Azure resource ID of an Azure SQL DB database target. */
+  sqlDbResourceId: string;
+  /** Set to true to monitor a high availability replica of specified target, if any. */
+  readIntent?: boolean | undefined;
+}
+/** Discriminator property for TargetProperties. */
+export type SqlMiTargetPropertiesTargetType = "SqlMi";
+/** The properties specific to Azure SQL Managed Instance targets. */
+export interface SqlMiTargetProperties {
+  /** Discriminator property for TargetProperties. */
+  targetType: SqlMiTargetPropertiesTargetType;
+  /** The type of authentication to use when connecting to a target. */
+  targetAuthenticationType: TargetAuthenticationType;
+  /** To use SQL authentication when connecting to targets, specify the vault where the login name and password secrets are stored. */
+  targetVault?: VaultSecret | undefined;
+  /** The FQDN host name of the server to use in the connection string when connecting to a target. For example, for an Azure SQL logical server in the Azure commercial cloud, the value might be 'sql-logical-server-22092780.database.windows.net'; for an Azure SQL managed instance in the Azure commercial cloud, the value might be 'sql-mi-39441134.767d5869f605.database.windows.net'. Port number and instance name must be specified separately. */
+  connectionServerName: string;
+  /** The provisioning state of the resource. */
+  provisioningState?: AzureResourceManagerResourceProvisioningState | undefined;
+  /** The Azure resource ID of an Azure SQL Managed Instance target. */
+  sqlMiResourceId: string;
+  /** The TCP port number to optionally use in the connection string when connecting to an Azure SQL Managed Instance target. */
+  connectionTcpPort?: number | undefined;
+  /** Set to true to monitor a high availability replica of specified target, if any. */
+  readIntent?: boolean | undefined;
+}
+/** The generic properties of a target. */
+export type TargetProperties =
+  | SqlDbElasticPoolTargetProperties
+  | SqlDbSingleDatabaseTargetProperties
+  | SqlMiTargetProperties;
 export interface GetTargetResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: TargetProperties;
+  properties?: TargetProperties | undefined;
 }
 export interface GetWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -393,9 +434,9 @@ export type KustoOfferingType = "adx" | "free" | "fabric";
 /** The properties of a data store. */
 export interface Datastore {
   /** The Azure resource ID of an Azure Data Explorer cluster. */
-  adxClusterResourceId?: string;
+  adxClusterResourceId?: string | undefined;
   /** The Kusto cluster display name. */
-  kustoClusterDisplayName?: string;
+  kustoClusterDisplayName?: string | undefined;
   /** The Kusto cluster URI. */
   kustoClusterUri: string;
   /** The Kusto data ingestion URI. */
@@ -414,13 +455,13 @@ export type DatabaseWatcherProvisioningState = "Succeeded" | "Failed" | "Cancele
 /** The RP specific properties of the resource. */
 export interface WatcherProperties {
   /** The data store for collected monitoring data. */
-  datastore?: Datastore;
+  datastore?: Datastore | undefined;
   /** The monitoring collection status of the watcher. */
-  status?: WatcherStatus;
+  status?: WatcherStatus | undefined;
   /** The provisioning state of the resource watcher. */
-  provisioningState?: DatabaseWatcherProvisioningState;
+  provisioningState?: DatabaseWatcherProvisioningState | undefined;
   /** The resource ID of a user-assigned managed identity that will be assigned to a new alert rule. */
-  defaultAlertRuleIdentityResourceId?: string;
+  defaultAlertRuleIdentityResourceId?: string | undefined;
 }
 /** Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed). */
 export type ManagedServiceIdentityType =
@@ -431,38 +472,38 @@ export type ManagedServiceIdentityType =
 /** User assigned identity properties */
 export interface UserAssignedIdentity {
   /** The principal ID of the assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client ID of the assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
 export type UserAssignedIdentities = { [key: string]: UserAssignedIdentity | undefined };
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface GetWatcherResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
-  userAssignedIdentities?: UserAssignedIdentities;
+  userAssignedIdentities?: UserAssignedIdentities | undefined;
 }
 export interface GetWatcherResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetWatcherResponseTagsMap;
+  tags?: GetWatcherResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetWatcherResponseIdentity;
+  identity?: GetWatcherResponseIdentity | undefined;
 }
 export interface ListAlertRuleResourceByParentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -471,19 +512,21 @@ export interface ListAlertRuleResourceByParentRequest {
   resourceGroupName: string;
   /** The database watcher name. */
   watcherName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface AlertRuleResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: AlertRuleResourceProperties;
+  properties?: AlertRuleResourceProperties | undefined;
 }
 /** The AlertRuleResource items on this page */
 export type AlertRuleResourceListResultValueList = Array<AlertRuleResource>;
@@ -492,7 +535,7 @@ export interface AlertRuleResourceListResult {
   /** The AlertRuleResource items on this page */
   value: AlertRuleResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListHealthValidationByParentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -501,19 +544,21 @@ export interface ListHealthValidationByParentRequest {
   resourceGroupName: string;
   /** The database watcher name. */
   watcherName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface HealthValidation {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: HealthValidationProperties;
+  properties?: HealthValidationProperties | undefined;
 }
 /** The HealthValidation items on this page */
 export type HealthValidationListResultValueList = Array<HealthValidation>;
@@ -522,19 +567,22 @@ export interface HealthValidationListResult {
   /** The HealthValidation items on this page */
   value: HealthValidationListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Localized display information for this particular operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
-  provider?: string;
+  provider?: string | undefined;
   /** The localized friendly name of the resource type related to this operation. E.g. "Virtual Machines" or "Job Schedule Collections". */
-  resource?: string;
+  resource?: string | undefined;
   /** The concise, localized friendly name for the operation; suitable for dropdowns. E.g. "Create or Update Virtual Machine", "Restart Virtual Machine". */
-  operation?: string;
+  operation?: string | undefined;
   /** The short, localized friendly description of the operation; suitable for tool tips and detailed views. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
 export type OperationOrigin = "user" | "system" | "user,system";
@@ -543,23 +591,23 @@ export type OperationActionType = "Internal";
 /** Details of a REST API operation, returned from the Resource Provider Operations API */
 export interface Operation {
   /** The name of the operation, as per Resource-Based Access Control (RBAC). Examples: "Microsoft.Compute/virtualMachines/write", "Microsoft.Compute/virtualMachines/capture/action" */
-  name?: string;
+  name?: string | undefined;
   /** Whether the operation applies to data-plane. This is "true" for data-plane operations and "false" for ARM/control-plane operations. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** Localized display information for this particular operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Enum. Indicates the action type. "Internal" refers to actions that are for internal only APIs. */
-  actionType?: OperationActionType;
+  actionType?: OperationActionType | undefined;
 }
 /** List of operations supported by the resource provider */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** List of operations supported by the resource provider */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** URL to get the next set of operation list results (if there are any). */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSharedPrivateLinkResourceByWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -568,19 +616,21 @@ export interface ListSharedPrivateLinkResourceByWatcherRequest {
   resourceGroupName: string;
   /** The database watcher name. */
   watcherName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface SharedPrivateLinkResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: SharedPrivateLinkResourceProperties;
+  properties?: SharedPrivateLinkResourceProperties | undefined;
 }
 /** The SharedPrivateLinkResource items on this page */
 export type SharedPrivateLinkResourceListResultValueList = Array<SharedPrivateLinkResource>;
@@ -589,7 +639,7 @@ export interface SharedPrivateLinkResourceListResult {
   /** The SharedPrivateLinkResource items on this page */
   value: SharedPrivateLinkResourceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListTargetByWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -598,19 +648,21 @@ export interface ListTargetByWatcherRequest {
   resourceGroupName: string;
   /** The database watcher name. */
   watcherName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Concrete proxy resource types can be created by aliasing this type using a specific property type. */
 export interface Target {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: TargetProperties;
+  properties?: TargetProperties | undefined;
 }
 /** The Target items on this page */
 export type TargetListResultValueList = Array<Target>;
@@ -619,13 +671,15 @@ export interface TargetListResult {
   /** The Target items on this page */
   value: TargetListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListWatcherByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type WatcherTagsMap = { [key: string]: string | undefined };
@@ -634,21 +688,21 @@ export type WatcherIdentity = GetWatcherResponseIdentity;
 /** The DatabaseWatcherProviderHub resource. */
 export interface Watcher {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: WatcherTagsMap;
+  tags?: WatcherTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetWatcherResponseIdentity;
+  identity?: GetWatcherResponseIdentity | undefined;
 }
 /** The Watcher items on this page */
 export type WatcherListResultValueList = Array<Watcher>;
@@ -657,11 +711,13 @@ export interface WatcherListResult {
   /** The Watcher items on this page */
   value: WatcherListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListWatcherBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface StartHealthValidationValidationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -675,19 +731,19 @@ export interface StartHealthValidationValidationRequest {
 }
 export interface StartHealthValidationValidationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: HealthValidationProperties;
+  properties?: HealthValidationProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface StartWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -703,27 +759,27 @@ export type StartWatcherResponseTagsMap = { [key: string]: string | undefined };
 export type StartWatcherResponseIdentity = GetWatcherResponseIdentity;
 export interface StartWatcherResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: StartWatcherResponseTagsMap;
+  tags?: StartWatcherResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetWatcherResponseIdentity;
+  identity?: GetWatcherResponseIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface StopWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -739,51 +795,88 @@ export type StopWatcherResponseTagsMap = { [key: string]: string | undefined };
 export type StopWatcherResponseIdentity = GetWatcherResponseIdentity;
 export interface StopWatcherResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: StopWatcherResponseTagsMap;
+  tags?: StopWatcherResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetWatcherResponseIdentity;
+  identity?: GetWatcherResponseIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
-/** The generic properties of a target. */
-export interface TargetPropertiesInput {
+/** Discriminator property for TargetProperties. */
+export type SqlDbElasticPoolTargetPropertiesInputTargetType = "SqlEp";
+/** The properties specific to an elastic pool in Azure SQL Database. */
+export interface SqlDbElasticPoolTargetPropertiesInput {
   /** Discriminator property for TargetProperties. */
-  targetType: string;
+  targetType: SqlDbElasticPoolTargetPropertiesInputTargetType;
   /** The type of authentication to use when connecting to a target. */
   targetAuthenticationType: TargetAuthenticationType | (string & {});
   /** To use SQL authentication when connecting to targets, specify the vault where the login name and password secrets are stored. */
-  targetVault?: VaultSecret;
+  targetVault?: VaultSecret | undefined;
   /** The FQDN host name of the server to use in the connection string when connecting to a target. For example, for an Azure SQL logical server in the Azure commercial cloud, the value might be 'sql-logical-server-22092780.database.windows.net'; for an Azure SQL managed instance in the Azure commercial cloud, the value might be 'sql-mi-39441134.767d5869f605.database.windows.net'. Port number and instance name must be specified separately. */
   connectionServerName: string;
-  /** The Azure resource ID of an Azure SQL DB database target (targetType SqlDb). */
-  sqlDbResourceId?: string;
-  /** The Azure resource ID of an Azure SQL DB elastic pool target (targetType SqlEp). */
-  sqlEpResourceId?: string;
-  /** The Azure resource ID of the anchor database used to connect to an elastic pool (targetType SqlEp). */
-  anchorDatabaseResourceId?: string;
-  /** The Azure resource ID of an Azure SQL Managed Instance target (targetType SqlMi). */
-  sqlMiResourceId?: string;
-  /** The TCP port number to optionally use in the connection string when connecting to an Azure SQL Managed Instance target (targetType SqlMi). */
-  connectionTcpPort?: number;
-  /** Set to true to monitor a high availability replica of the specified target, if any (targetType SqlDb / SqlMi). */
-  readIntent?: boolean;
+  /** The Azure resource ID of an Azure SQL DB elastic pool target. */
+  sqlEpResourceId: string;
+  /** The Azure resource ID of the anchor database used to connect to an elastic pool. */
+  anchorDatabaseResourceId: string;
+  /** Set to true to monitor a high availability replica of specified target, if any. */
+  readIntent?: boolean | undefined;
 }
+/** Discriminator property for TargetProperties. */
+export type SqlDbSingleDatabaseTargetPropertiesInputTargetType = "SqlDb";
+/** The properties specific to a database in Azure SQL Database. */
+export interface SqlDbSingleDatabaseTargetPropertiesInput {
+  /** Discriminator property for TargetProperties. */
+  targetType: SqlDbSingleDatabaseTargetPropertiesInputTargetType;
+  /** The type of authentication to use when connecting to a target. */
+  targetAuthenticationType: TargetAuthenticationType | (string & {});
+  /** To use SQL authentication when connecting to targets, specify the vault where the login name and password secrets are stored. */
+  targetVault?: VaultSecret | undefined;
+  /** The FQDN host name of the server to use in the connection string when connecting to a target. For example, for an Azure SQL logical server in the Azure commercial cloud, the value might be 'sql-logical-server-22092780.database.windows.net'; for an Azure SQL managed instance in the Azure commercial cloud, the value might be 'sql-mi-39441134.767d5869f605.database.windows.net'. Port number and instance name must be specified separately. */
+  connectionServerName: string;
+  /** The Azure resource ID of an Azure SQL DB database target. */
+  sqlDbResourceId: string;
+  /** Set to true to monitor a high availability replica of specified target, if any. */
+  readIntent?: boolean | undefined;
+}
+/** Discriminator property for TargetProperties. */
+export type SqlMiTargetPropertiesInputTargetType = "SqlMi";
+/** The properties specific to Azure SQL Managed Instance targets. */
+export interface SqlMiTargetPropertiesInput {
+  /** Discriminator property for TargetProperties. */
+  targetType: SqlMiTargetPropertiesInputTargetType;
+  /** The type of authentication to use when connecting to a target. */
+  targetAuthenticationType: TargetAuthenticationType | (string & {});
+  /** To use SQL authentication when connecting to targets, specify the vault where the login name and password secrets are stored. */
+  targetVault?: VaultSecret | undefined;
+  /** The FQDN host name of the server to use in the connection string when connecting to a target. For example, for an Azure SQL logical server in the Azure commercial cloud, the value might be 'sql-logical-server-22092780.database.windows.net'; for an Azure SQL managed instance in the Azure commercial cloud, the value might be 'sql-mi-39441134.767d5869f605.database.windows.net'. Port number and instance name must be specified separately. */
+  connectionServerName: string;
+  /** The Azure resource ID of an Azure SQL Managed Instance target. */
+  sqlMiResourceId: string;
+  /** The TCP port number to optionally use in the connection string when connecting to an Azure SQL Managed Instance target. */
+  connectionTcpPort?: number | undefined;
+  /** Set to true to monitor a high availability replica of specified target, if any. */
+  readIntent?: boolean | undefined;
+}
+/** The generic properties of a target. */
+export type TargetPropertiesInput =
+  | SqlDbElasticPoolTargetPropertiesInput
+  | SqlDbSingleDatabaseTargetPropertiesInput
+  | SqlMiTargetPropertiesInput;
 export interface TargetsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -794,19 +887,19 @@ export interface TargetsCreateOrUpdateRequest {
   /** The target resource name. */
   targetName: string;
   /** The resource-specific properties for this resource. */
-  properties?: TargetPropertiesInput;
+  properties?: TargetPropertiesInput | undefined;
 }
 export interface TargetsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: TargetProperties;
+  properties?: TargetProperties | undefined;
 }
 /** User assigned identity properties */
 export interface UserAssignedIdentityInput {}
@@ -815,33 +908,33 @@ export type UserAssignedIdentitiesInput = { [key: string]: UserAssignedIdentityI
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface UpdateWatcherRequestIdentity {
   type: ManagedServiceIdentityType | (string & {});
-  userAssignedIdentities?: UserAssignedIdentitiesInput;
+  userAssignedIdentities?: UserAssignedIdentitiesInput | undefined;
 }
 /** Resource tags. */
 export type UpdateWatcherRequestTagsMap = { [key: string]: string | undefined };
 /** The properties of a data store. */
 export interface DatastoreUpdate {
   /** The Azure resource ID of an Azure Data Explorer cluster. */
-  adxClusterResourceId?: string;
+  adxClusterResourceId?: string | undefined;
   /** The Kusto cluster display name. */
-  kustoClusterDisplayName?: string;
+  kustoClusterDisplayName?: string | undefined;
   /** The Kusto cluster URI. */
-  kustoClusterUri?: string;
+  kustoClusterUri?: string | undefined;
   /** The Kusto data ingestion URI. */
-  kustoDataIngestionUri?: string;
+  kustoDataIngestionUri?: string | undefined;
   /** The name of a Kusto database. */
-  kustoDatabaseName?: string;
+  kustoDatabaseName?: string | undefined;
   /** The Kusto management URL. */
-  kustoManagementUrl?: string;
+  kustoManagementUrl?: string | undefined;
   /** The type of a Kusto offering. */
-  kustoOfferingType?: KustoOfferingType | (string & {});
+  kustoOfferingType?: KustoOfferingType | (string & {}) | undefined;
 }
 /** The updatable properties of the Watcher. */
 export interface WatcherUpdateProperties {
   /** The data store for collected monitoring data. */
-  datastore?: DatastoreUpdate;
+  datastore?: DatastoreUpdate | undefined;
   /** The resource ID of a user-assigned managed identity that will be assigned to a new alert rule. */
-  defaultAlertRuleIdentityResourceId?: string;
+  defaultAlertRuleIdentityResourceId?: string | undefined;
 }
 export interface UpdateWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -851,11 +944,11 @@ export interface UpdateWatcherRequest {
   /** The database watcher name. */
   watcherName: string;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: UpdateWatcherRequestIdentity;
+  identity?: UpdateWatcherRequestIdentity | undefined;
   /** Resource tags. */
-  tags?: UpdateWatcherRequestTagsMap;
+  tags?: UpdateWatcherRequestTagsMap | undefined;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherUpdateProperties;
+  properties?: WatcherUpdateProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateWatcherResponseTagsMap = { [key: string]: string | undefined };
@@ -863,34 +956,34 @@ export type UpdateWatcherResponseTagsMap = { [key: string]: string | undefined }
 export type UpdateWatcherResponseIdentity = GetWatcherResponseIdentity;
 export interface UpdateWatcherResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateWatcherResponseTagsMap;
+  tags?: UpdateWatcherResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetWatcherResponseIdentity;
+  identity?: GetWatcherResponseIdentity | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Resource tags. */
 export type WatchersCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
 /** The RP specific properties of the resource. */
 export interface WatcherPropertiesInput {
   /** The data store for collected monitoring data. */
-  datastore?: Datastore;
+  datastore?: Datastore | undefined;
   /** The resource ID of a user-assigned managed identity that will be assigned to a new alert rule. */
-  defaultAlertRuleIdentityResourceId?: string;
+  defaultAlertRuleIdentityResourceId?: string | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type WatchersCreateOrUpdateRequestIdentity = UpdateWatcherRequestIdentity;
@@ -902,13 +995,13 @@ export interface WatchersCreateOrUpdateRequest {
   /** The database watcher name. */
   watcherName: string;
   /** Resource tags. */
-  tags?: WatchersCreateOrUpdateRequestTagsMap;
+  tags?: WatchersCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherPropertiesInput;
+  properties?: WatcherPropertiesInput | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: UpdateWatcherRequestIdentity;
+  identity?: UpdateWatcherRequestIdentity | undefined;
 }
 /** Resource tags. */
 export type WatchersCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -916,23 +1009,23 @@ export type WatchersCreateOrUpdateResponseTagsMap = { [key: string]: string | un
 export type WatchersCreateOrUpdateResponseIdentity = GetWatcherResponseIdentity;
 export interface WatchersCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: WatchersCreateOrUpdateResponseTagsMap;
+  tags?: WatchersCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The resource-specific properties for this resource. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: GetWatcherResponseIdentity;
+  identity?: GetWatcherResponseIdentity | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type AlertRuleResourcesCreateOrUpdateError = AzureOpError;
 /** Create a AlertRuleResource */
@@ -944,7 +1037,8 @@ export const AlertRuleResourcesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1, __c0, 1) as any as S.Schema<AlertRuleResourcesCreateOrUpdateRequest>,
   output: __S(17, __c2, 1) as any as S.Schema<AlertRuleResourcesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -961,7 +1055,8 @@ export const CreateSharedPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(25, __c3, 1) as any as S.Schema<CreateSharedPrivateLinkResourceRequest>,
   output: __S(26, __c3, 2) as any as S.Schema<CreateSharedPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -978,7 +1073,8 @@ export const DeleteAlertRuleResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c19, 0) as any as S.Schema<DeleteAlertRuleResourceRequest>,
   output: __S(160, __c20, 0) as any as S.Schema<DeleteAlertRuleResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -995,7 +1091,8 @@ export const DeleteSharedPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c26, 0) as any as S.Schema<DeleteSharedPrivateLinkResourceRequest>,
   output: __S(216, __c27, 0) as any as S.Schema<DeleteSharedPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1012,7 +1109,8 @@ export const DeleteTarget: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c28, 0) as any as S.Schema<DeleteTargetRequest>,
   output: __S(160, __c20, 0) as any as S.Schema<DeleteTargetResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1029,7 +1127,8 @@ export const DeleteWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(232, __c29, 0) as any as S.Schema<DeleteWatcherRequest>,
   output: __S(216, __c27, 0) as any as S.Schema<DeleteWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1046,7 +1145,8 @@ export const GetAlertRuleResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c30, 0) as any as S.Schema<GetAlertRuleResourceRequest>,
   output: __S(17, __c2, 1) as any as S.Schema<GetAlertRuleResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1063,7 +1163,8 @@ export const GetHealthValidation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c31, 0) as any as S.Schema<GetHealthValidationRequest>,
   output: __S(256, __c32, 0) as any as S.Schema<GetHealthValidationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1080,7 +1181,8 @@ export const GetSharedPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c34, 0) as any as S.Schema<GetSharedPrivateLinkResourceRequest>,
   output: __S(280, __c35, 0) as any as S.Schema<GetSharedPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1096,8 +1198,9 @@ export const GetTarget: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c36, 0) as any as S.Schema<GetTargetRequest>,
-  output: __S(298, __c37, 2) as any as S.Schema<GetTargetResponse>,
-  errors: [UnknownAzureError],
+  output: __S(301, __c37, 5) as any as S.Schema<GetTargetResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1114,7 +1217,8 @@ export const GetWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c5, 0) as any as S.Schema<GetWatcherRequest>,
   output: __S(48, __c6, 0) as any as S.Schema<GetWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1123,122 +1227,178 @@ export const GetWatcher: API.OperationMethod<
 
 export type ListAlertRuleResourceByParentError = AzureOpError;
 /** List AlertRuleResource resources by Watcher */
-export const ListAlertRuleResourceByParent: API.OperationMethod<
+export const ListAlertRuleResourceByParent: API.PaginatedOperationMethod<
   ListAlertRuleResourceByParentRequest,
   AlertRuleResourceListResult,
   ListAlertRuleResourceByParentError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  AlertRuleResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<ListAlertRuleResourceByParentRequest>,
   output: __S(66, __c8, 2) as any as S.Schema<AlertRuleResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAlertRuleResourceByParent",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListHealthValidationByParentError = AzureOpError;
 /** List HealthValidation resources by Watcher */
-export const ListHealthValidationByParent: API.OperationMethod<
+export const ListHealthValidationByParent: API.PaginatedOperationMethod<
   ListHealthValidationByParentRequest,
   HealthValidationListResult,
   ListHealthValidationByParentError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  HealthValidation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(72, __c9, 0) as any as S.Schema<ListHealthValidationByParentRequest>,
   output: __S(74, __c9, 2) as any as S.Schema<HealthValidationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListHealthValidationByParent",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** List the operations for the provider */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(80, __c10, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(84, __c10, 4) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSharedPrivateLinkResourceByWatcherError = AzureOpError;
 /** List SharedPrivateLinkResource resources by Watcher */
-export const ListSharedPrivateLinkResourceByWatcher: API.OperationMethod<
+export const ListSharedPrivateLinkResourceByWatcher: API.PaginatedOperationMethod<
   ListSharedPrivateLinkResourceByWatcherRequest,
   SharedPrivateLinkResourceListResult,
   ListSharedPrivateLinkResourceByWatcherError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SharedPrivateLinkResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(88, __c11, 0) as any as S.Schema<ListSharedPrivateLinkResourceByWatcherRequest>,
   output: __S(90, __c11, 2) as any as S.Schema<SharedPrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSharedPrivateLinkResourceByWatcher",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListTargetByWatcherError = AzureOpError;
 /** List Target resources by Watcher */
-export const ListTargetByWatcher: API.OperationMethod<
+export const ListTargetByWatcher: API.PaginatedOperationMethod<
   ListTargetByWatcherRequest,
   TargetListResult,
   ListTargetByWatcherError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Target
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(96, __c12, 0) as any as S.Schema<ListTargetByWatcherRequest>,
   output: __S(98, __c12, 2) as any as S.Schema<TargetListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTargetByWatcher",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWatcherByResourceGroupError = AzureOpError;
 /** List Watcher resources by resource group */
-export const ListWatcherByResourceGroup: API.OperationMethod<
+export const ListWatcherByResourceGroup: API.PaginatedOperationMethod<
   ListWatcherByResourceGroupRequest,
   WatcherListResult,
   ListWatcherByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Watcher
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(104, __c13, 0) as any as S.Schema<ListWatcherByResourceGroupRequest>,
   output: __S(113, __c14, 1) as any as S.Schema<WatcherListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWatcherByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWatcherBySubscriptionError = AzureOpError;
 /** List Watcher resources by subscription ID */
-export const ListWatcherBySubscription: API.OperationMethod<
+export const ListWatcherBySubscription: API.PaginatedOperationMethod<
   ListWatcherBySubscriptionRequest,
   WatcherListResult,
   ListWatcherBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Watcher
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(120, __c15, 0) as any as S.Schema<ListWatcherBySubscriptionRequest>,
   output: __S(113, __c14, 1) as any as S.Schema<WatcherListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWatcherBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type StartHealthValidationValidationError = AzureOpError;
 /** Starts health validation for a watcher. */
@@ -1250,7 +1410,8 @@ export const StartHealthValidationValidation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c16, 0) as any as S.Schema<StartHealthValidationValidationRequest>,
   output: __S(129, __c16, 1) as any as S.Schema<StartHealthValidationValidationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1267,7 +1428,8 @@ export const StartWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c17, 0) as any as S.Schema<StartWatcherRequest>,
   output: __S(144, __c18, 0) as any as S.Schema<StartWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1284,7 +1446,8 @@ export const StopWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<StopWatcherRequest>,
   output: __S(144, __c18, 0) as any as S.Schema<StopWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1299,9 +1462,10 @@ export const TargetsCreateOrUpdate: API.OperationMethod<
   TargetsCreateOrUpdateError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(177, __c22, 1) as any as S.Schema<TargetsCreateOrUpdateRequest>,
-  output: __S(298, __c37, 2) as any as S.Schema<TargetsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  input: __S(180, __c22, 4) as any as S.Schema<TargetsCreateOrUpdateRequest>,
+  output: __S(301, __c37, 5) as any as S.Schema<TargetsCreateOrUpdateResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1318,7 +1482,8 @@ export const UpdateWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(186, __c23, 2) as any as S.Schema<UpdateWatcherRequest>,
   output: __S(187, __c23, 3) as any as S.Schema<UpdateWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1335,7 +1500,8 @@ export const WatchersCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(201, __c25, 1) as any as S.Schema<WatchersCreateOrUpdateRequest>,
   output: __S(202, __c25, 2) as any as S.Schema<WatchersCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1559,12 +1725,14 @@ function __c8(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           watcherName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DatabaseWatcher/watchers/{watcherName}/alertRuleResources",
             code: 200,
             apiVersion: "2024-10-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAlertRuleResourceByParentRequest" });
@@ -1587,12 +1755,14 @@ function __c9(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           watcherName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DatabaseWatcher/watchers/{watcherName}/healthValidations",
             code: 200,
             apiVersion: "2024-10-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListHealthValidationByParentRequest" });
@@ -1611,12 +1781,15 @@ function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.DatabaseWatcher/operations",
             code: 200,
             apiVersion: "2025-01-02",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -1644,7 +1817,7 @@ function __c10(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(83, __c10, 3)),
+          value: __S(83, __c10, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
@@ -1658,12 +1831,14 @@ function __c11(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           watcherName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DatabaseWatcher/watchers/{watcherName}/sharedPrivateLinkResources",
             code: 200,
             apiVersion: "2024-10-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSharedPrivateLinkResourceByWatcherRequest" });
@@ -1686,17 +1861,19 @@ function __c12(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           watcherName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DatabaseWatcher/watchers/{watcherName}/targets",
             code: 200,
             apiVersion: "2024-10-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListTargetByWatcherRequest" });
     case 1:
-      return S.Array(__S(298, __c37, 2));
+      return S.Array(__S(301, __c37, 5));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -1713,12 +1890,14 @@ function __c13(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DatabaseWatcher/watchers",
             code: 200,
             apiVersion: "2024-10-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWatcherByResourceGroupRequest" });
@@ -1743,12 +1922,14 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DatabaseWatcher/watchers",
             code: 200,
             apiVersion: "2024-10-01-preview",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWatcherBySubscriptionRequest" });
@@ -1881,22 +2062,44 @@ function __c22(j: number): any {
           targetAuthenticationType: S.String,
           targetVault: S.optional(__S(296, __c37, 0)),
           connectionServerName: S.String,
-          sqlDbResourceId: S.optional(S.String),
-          sqlEpResourceId: S.optional(S.String),
-          anchorDatabaseResourceId: S.optional(S.String),
-          sqlMiResourceId: S.optional(S.String),
+          sqlEpResourceId: S.String,
+          anchorDatabaseResourceId: S.String,
+          readIntent: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "SqlDbElasticPoolTargetPropertiesInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          targetType: S.String,
+          targetAuthenticationType: S.String,
+          targetVault: S.optional(__S(296, __c37, 0)),
+          connectionServerName: S.String,
+          sqlDbResourceId: S.String,
+          readIntent: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "SqlDbSingleDatabaseTargetPropertiesInput" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          targetType: S.String,
+          targetAuthenticationType: S.String,
+          targetVault: S.optional(__S(296, __c37, 0)),
+          connectionServerName: S.String,
+          sqlMiResourceId: S.String,
           connectionTcpPort: S.optional(S.Number),
           readIntent: S.optional(S.Boolean),
         }),
-      ).annotate({ identifier: "TargetPropertiesInput" });
-    case 1:
+      ).annotate({ identifier: "SqlMiTargetPropertiesInput" });
+    case 3:
+      return S.Union([__S(176, __c22, 0), __S(177, __c22, 1), __S(178, __c22, 2)]);
+    case 4:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           watcherName: S.String.pipe(T.Label()),
           targetName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(176, __c22, 0)),
+          properties: S.optional(__S(179, __c22, 3)),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -2245,22 +2448,46 @@ function __c37(j: number): any {
           targetVault: S.optional(__S(296, __c37, 0)),
           connectionServerName: S.String,
           provisioningState: S.optional(S.String),
-          sqlDbResourceId: S.optional(S.String),
-          sqlEpResourceId: S.optional(S.String),
-          anchorDatabaseResourceId: S.optional(S.String),
-          sqlMiResourceId: S.optional(S.String),
+          sqlEpResourceId: S.String,
+          anchorDatabaseResourceId: S.String,
+          readIntent: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "SqlDbElasticPoolTargetProperties" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          targetType: S.String,
+          targetAuthenticationType: S.String,
+          targetVault: S.optional(__S(296, __c37, 0)),
+          connectionServerName: S.String,
+          provisioningState: S.optional(S.String),
+          sqlDbResourceId: S.String,
+          readIntent: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "SqlDbSingleDatabaseTargetProperties" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          targetType: S.String,
+          targetAuthenticationType: S.String,
+          targetVault: S.optional(__S(296, __c37, 0)),
+          connectionServerName: S.String,
+          provisioningState: S.optional(S.String),
+          sqlMiResourceId: S.String,
           connectionTcpPort: S.optional(S.Number),
           readIntent: S.optional(S.Boolean),
         }),
-      ).annotate({ identifier: "TargetProperties" });
-    case 2:
+      ).annotate({ identifier: "SqlMiTargetProperties" });
+    case 4:
+      return S.Union([__S(297, __c37, 1), __S(298, __c37, 2), __S(299, __c37, 3)]);
+    case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(8, __c1, 0)),
-          properties: S.optional(__S(297, __c37, 1)),
+          properties: S.optional(__S(300, __c37, 4)),
         }),
       ).annotate({ identifier: "GetTargetResponse" });
   }

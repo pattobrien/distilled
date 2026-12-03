@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownOvhError } from "../errors.ts";
+import { OvhServiceErrors } from "../errors.ts";
 import { OvhProtocol, type OvhOpError, type OvhOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -35,9 +35,9 @@ export interface CancelSmsBatchRequest {
 /** Batch error details */
 export interface SmsBatchError {
   /** Error message */
-  message?: string;
+  message?: string | undefined;
   /** Receiver that triggered the error */
-  receiver?: string;
+  receiver?: string | undefined;
 }
 /** Details on error(s) on the batch, if any */
 export type SmsBatchErrorsList = Array<SmsBatchError>;
@@ -56,39 +56,39 @@ export type SmsBatchStatusEnum =
 /** Batch of SMS to send */
 export interface SmsBatch {
   /** SMS account ID */
-  accountID?: number;
+  accountID?: number | undefined;
   /** Creation datetime */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** Details on error(s) on the batch, if any */
-  errors?: SmsBatchErrorsList;
+  errors?: SmsBatchErrorsList | undefined;
   /** The estimated cost of the batch in credits */
-  estimatedCredits?: number;
+  estimatedCredits?: number | undefined;
   /** Datetime when the batch finished processing SMSs */
-  finishedAt?: string | null;
+  finishedAt?: string | null | undefined;
   /** SMS sender */
-  from?: string | null;
+  from?: string | null | undefined;
   /** Batch ID */
-  id?: string;
+  id?: string | undefined;
   /** SMS message */
-  message?: string;
+  message?: string | undefined;
   /** Batch name */
-  name?: string;
+  name?: string | undefined;
   /** Number of processed records in this batch */
-  processedRecords?: number;
+  processedRecords?: number | undefined;
   /** SMS receivers list */
-  receivers?: SmsBatchReceiversList | null;
+  receivers?: SmsBatchReceiversList | null | undefined;
   /** Datetime when the SMSs of the batch are sent (based on deferred time if exists) */
-  sentAt?: string | null;
+  sentAt?: string | null | undefined;
   /** Slot ID */
-  slotID?: string | null;
+  slotID?: string | null | undefined;
   /** Datetime when the batch started processing SMSs */
-  startedAt?: string | null;
+  startedAt?: string | null | undefined;
   /** Batch status */
-  status?: SmsBatchStatusEnum;
+  status?: SmsBatchStatusEnum | undefined;
   /** Total number of records in this batch */
-  totalRecords?: number;
+  totalRecords?: number | undefined;
   /** Last update datetime */
-  updatedAt?: string;
+  updatedAt?: string | undefined;
 }
 /** SMS classes */
 export type SmsBatchClassEnum = "FLASH" | "PHONE" | "SIM";
@@ -98,25 +98,25 @@ export interface CreateSmsBatchRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Deprecated: SMS class */
-  class?: SmsBatchClassEnum | (string & {});
+  class?: SmsBatchClassEnum | (string & {}) | undefined;
   /** SMS deferred sending date */
-  deferred?: string;
+  deferred?: string | undefined;
   /** SMS sender. Either "from" or "senderForResponse" must be passed */
-  from?: string;
+  from?: string | undefined;
   /** SMS message */
   message: string;
   /** Batch name */
-  name?: string;
+  name?: string | undefined;
   /** STOP clause not needed */
-  noStop?: boolean;
+  noStop?: boolean | undefined;
   /** Ask to compute a sender that allows response. Either "from" or "senderForResponse" must be passed */
-  senderForResponse?: boolean;
+  senderForResponse?: boolean | undefined;
   /** SMS receivers slot ID. Either "to" or "slotID" must be passed */
-  slotID?: string;
+  slotID?: string | undefined;
   /** SMS tag */
-  tag?: string;
+  tag?: string | undefined;
   /** SMS receivers list. Either "to" or "slotID" must be passed */
-  to?: CreateSmsBatchRequestToList;
+  to?: CreateSmsBatchRequestToList | undefined;
 }
 /** All existing types for a given sender */
 export type SmsTypeSenderEnum = "alpha" | "numeric" | "shortcode" | "virtual";
@@ -133,13 +133,13 @@ export type SmsEncodingEnum = "7bits" | "unicode";
 /** A structure describing the encoding, length and number of SMS parts of a text message */
 export interface SmsJobEstimate {
   /** The number of characters the message contains, including invisible escaped characters */
-  characters?: number;
+  characters?: number | undefined;
   /** The characters class that will be used to send the SMS, depending on characters in message */
-  charactersClass?: SmsEncodingEnum;
+  charactersClass?: SmsEncodingEnum | undefined;
   /** The number of characters every SMS part can contain, depending on characters class and quantity of parts */
-  maxCharactersPerPart?: number;
+  maxCharactersPerPart?: number | undefined;
   /** The quantity of SMS parts the message will be split in */
-  parts?: number;
+  parts?: number | undefined;
 }
 /** The receivers */
 export type CreateSmsHlrRequestReceiversList = Array<string>;
@@ -147,20 +147,20 @@ export interface CreateSmsHlrRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** The receivers */
-  receivers?: CreateSmsHlrRequestReceiversList;
+  receivers?: CreateSmsHlrRequestReceiversList | undefined;
   /** The receivers document url link in csv format */
-  receiversDocumentUrl?: string;
+  receiversDocumentUrl?: string | undefined;
 }
 export type SmsSmsSendingReportIdsList = Array<number>;
 export type SmsSmsSendingReportInvalidReceiversList = Array<string>;
 export type SmsSmsSendingReportValidReceiversList = Array<string>;
 /** A structure describing all information about quota informations */
 export interface SmsSmsSendingReport {
-  ids?: SmsSmsSendingReportIdsList;
-  invalidReceivers?: SmsSmsSendingReportInvalidReceiversList;
-  tag?: string;
-  totalCreditsRemoved?: number;
-  validReceivers?: SmsSmsSendingReportValidReceiversList;
+  ids?: SmsSmsSendingReportIdsList | undefined;
+  invalidReceivers?: SmsSmsSendingReportInvalidReceiversList | undefined;
+  tag?: string | undefined;
+  totalCreditsRemoved?: number | undefined;
+  validReceivers?: SmsSmsSendingReportValidReceiversList | undefined;
 }
 /** The charset format */
 export type SmsCharsetEnum = "UTF-8";
@@ -176,33 +176,33 @@ export interface CreateSmsJobRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** The sms coding */
-  charset?: SmsCharsetEnum | (string & {});
+  charset?: SmsCharsetEnum | (string & {}) | undefined;
   /** Deprecated: The sms class */
-  class?: SmsClassEnum | (string & {});
+  class?: SmsClassEnum | (string & {}) | undefined;
   /** Deprecated: the coding is deduced from the message and its charset */
-  coding?: SmsCodingEnum | (string & {});
+  coding?: SmsCodingEnum | (string & {}) | undefined;
   /** The time -in minute(s)- to wait before sending the message */
-  differedPeriod?: number;
+  differedPeriod?: number | undefined;
   /** The sms message */
   message: string;
   /** Do not display STOP clause in the message, this requires that this is not an advertising message */
-  noStopClause?: boolean;
+  noStopClause?: boolean | undefined;
   /** The priority of the message */
-  priority?: SmsPriorityEnum | (string & {});
+  priority?: SmsPriorityEnum | (string & {}) | undefined;
   /** The receivers list */
-  receivers?: CreateSmsJobRequestReceiversList;
+  receivers?: CreateSmsJobRequestReceiversList | undefined;
   /** The receivers document url link in csv format */
-  receiversDocumentUrl?: string;
+  receiversDocumentUrl?: string | undefined;
   /** The receivers document slot id */
-  receiversSlotId?: string;
+  receiversSlotId?: string | undefined;
   /** The sender */
-  sender?: string;
+  sender?: string | undefined;
   /** Set the flag to send a special sms which can be reply by the receiver (smsResponse). */
-  senderForResponse?: boolean;
+  senderForResponse?: boolean | undefined;
   /** The identifier group tag */
-  tag?: string;
+  tag?: string | undefined;
   /** The maximum time -in minute(s)- before the message is dropped */
-  validityPeriod?: number;
+  validityPeriod?: number | undefined;
 }
 export interface CreateSmsPhonebookRequest {
   /** The internal name of your SMS offer */
@@ -219,17 +219,17 @@ export interface CreateSmsPhonebookPhonebookContactRequest {
   /** Group name of the phonebook */
   group: string;
   /** Home mobile phone number of the contact */
-  homeMobile?: string;
+  homeMobile?: string | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string;
+  homePhone?: string | undefined;
   /** Name of the contact */
   name: string;
   /** Contact surname */
   surname: string;
   /** Mobile phone office number of the contact */
-  workMobile?: string;
+  workMobile?: string | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string;
+  workPhone?: string | undefined;
 }
 export type CreateSmsPhonebookPhonebookContactResponse = number;
 export interface CreateSmsReceiverRequest {
@@ -238,28 +238,28 @@ export interface CreateSmsReceiverRequest {
   /** Download file from URL before sending to contacts (works only with csvUrl and not document ID) */
   autoUpdate: boolean;
   /** URL of the file you want to import */
-  csvUrl?: string;
+  csvUrl?: string | undefined;
   /** Description name of the document */
   description: string;
   /** ID of the /me/document file you want to import */
-  documentId?: string;
+  documentId?: string | undefined;
   /** Slot number id used to handle the document */
   slotId: number;
 }
 /** Sms receivers preloaded */
 export interface SmsReceiver {
   /** Download file from URL before sending to contacts (works only with csvUrl and not document ID) */
-  autoUpdate?: boolean;
+  autoUpdate?: boolean | undefined;
   /** Is the object compatible with autoUpdate */
-  canAutoUpdate?: boolean;
+  canAutoUpdate?: boolean | undefined;
   /** Creation date of the document */
-  datetime?: string;
+  datetime?: string | undefined;
   /** Description name of the document */
-  description?: string;
+  description?: string | undefined;
   /** Number of receiver records in the document */
-  records?: number;
+  records?: number | undefined;
   /** Slot number id */
-  slotId?: number;
+  slotId?: number | undefined;
 }
 export interface CreateSmsReceiverCleanRequest {
   /** The internal name of your SMS offer */
@@ -273,16 +273,16 @@ export interface CreateSmsReceiverCleanRequest {
 }
 /** A structure giving operation price and asynchronous task ID */
 export interface SmsReceiversAsynchronousCleanReport {
-  taskId?: number;
-  totalCreditsRemoved?: number;
+  taskId?: number | undefined;
+  totalCreditsRemoved?: number | undefined;
 }
 export interface CreateSmsSenderRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Sender description */
-  description?: string;
+  description?: string | undefined;
   /** Message seen by the moderator */
-  reason?: string;
+  reason?: string | undefined;
   /** The sender (alpha or phone number) */
   sender: string;
 }
@@ -293,26 +293,26 @@ export interface CreateSmsSenderDocumentRequest {
   /** The sms sender */
   sender: string;
   /** Document description */
-  description?: string;
+  description?: string | undefined;
   /** Document name */
   name: string;
 }
 /** SMS senders' document */
 export interface SmsSenderDocument {
   /** Creation datetime */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** Document description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Document ID */
-  documentID?: string;
+  documentID?: string | undefined;
   /** URL to get document */
-  getUrl?: string;
+  getUrl?: string | undefined;
   /** Document name */
-  name?: string;
+  name?: string | undefined;
   /** URL to upload document */
-  putUrl?: string | null;
+  putUrl?: string | null | undefined;
   /** Document size (in bytes) */
-  size?: number;
+  size?: number | undefined;
 }
 export interface CreateSmsSmppPasswordRequest {
   /** The internal name of your SMS offer */
@@ -327,13 +327,13 @@ export interface CreateSmsTemplatesControlRequest {
   /** Specify the kind of template */
   activity: SmsTypeTemplateEnum | (string & {});
   /** Template description */
-  description?: string;
+  description?: string | undefined;
   /** Message pattern to be moderated. Use "#VALUE#" format for dynamic text area. */
   message: string;
   /** Name of the template */
   name: string;
   /** Message seen by the moderator */
-  reason?: string;
+  reason?: string | undefined;
 }
 export interface CreateSmsTemplatesControlResponse {}
 export interface CreateSmsTemplatesControlRelaunchValidationRequest {
@@ -364,33 +364,33 @@ export interface CreateSmsUserJobRequest {
   /** The sms user login */
   login: string;
   /** The sms coding */
-  charset?: SmsCharsetEnum | (string & {});
+  charset?: SmsCharsetEnum | (string & {}) | undefined;
   /** Deprecated: The sms class */
-  class?: SmsClassEnum | (string & {});
+  class?: SmsClassEnum | (string & {}) | undefined;
   /** Deprecated: the coding is deduced from the message and its charset */
-  coding?: SmsCodingEnum | (string & {});
+  coding?: SmsCodingEnum | (string & {}) | undefined;
   /** The time -in minute(s)- to wait before sending the message */
-  differedPeriod?: number;
+  differedPeriod?: number | undefined;
   /** The sms message */
   message: string;
   /** Do not display STOP clause in the message, this requires that this is not an advertising message */
-  noStopClause?: boolean;
+  noStopClause?: boolean | undefined;
   /** The priority of the message */
-  priority?: SmsPriorityEnum | (string & {});
+  priority?: SmsPriorityEnum | (string & {}) | undefined;
   /** The receivers list */
-  receivers?: CreateSmsUserJobRequestReceiversList;
+  receivers?: CreateSmsUserJobRequestReceiversList | undefined;
   /** The receivers document url link in csv format */
-  receiversDocumentUrl?: string;
+  receiversDocumentUrl?: string | undefined;
   /** The receivers document slot id */
-  receiversSlotId?: string;
+  receiversSlotId?: string | undefined;
   /** The sender */
-  sender?: string;
+  sender?: string | undefined;
   /** Set the flag to send a special sms which can be reply by the receiver (smsResponse). */
-  senderForResponse?: boolean;
+  senderForResponse?: boolean | undefined;
   /** The identifier group tag */
-  tag?: string;
+  tag?: string | undefined;
   /** The maximum time -in minute(s)- before the message is dropped */
-  validityPeriod?: number;
+  validityPeriod?: number | undefined;
 }
 export interface CreateSmsUserReceiverRequest {
   /** The internal name of your SMS offer */
@@ -400,11 +400,11 @@ export interface CreateSmsUserReceiverRequest {
   /** Download file from URL before sending to contacts (works only with csvUrl and not document ID) */
   autoUpdate: boolean;
   /** URL of the file you want to import */
-  csvUrl?: string;
+  csvUrl?: string | undefined;
   /** Description name of the document */
   description: string;
   /** ID of the /me/document file you want to import */
-  documentId?: string;
+  documentId?: string | undefined;
   /** Slot number id used to handle the document */
   slotId: number;
 }
@@ -429,10 +429,10 @@ export interface CreateSmsVirtualNumberChatAccessRequest {
 /** The web access for your virtual number chat application */
 export interface SmsChatAccess {
   /** The creation date of this access */
-  creationDate?: string;
-  id?: number;
+  creationDate?: string | undefined;
+  id?: number | undefined;
   /** The url of the web access */
-  url?: string;
+  url?: string | undefined;
 }
 /** The receivers list */
 export type CreateSmsVirtualNumberJobRequestReceiversList = Array<string>;
@@ -442,27 +442,27 @@ export interface CreateSmsVirtualNumberJobRequest {
   /** The virtual number */
   number: string;
   /** The sms coding */
-  charset?: SmsCharsetEnum | (string & {});
+  charset?: SmsCharsetEnum | (string & {}) | undefined;
   /** Deprecated: The sms class */
-  class?: SmsClassEnum | (string & {});
+  class?: SmsClassEnum | (string & {}) | undefined;
   /** Deprecated: the coding is deduced from the message and its charset */
-  coding?: SmsCodingEnum | (string & {});
+  coding?: SmsCodingEnum | (string & {}) | undefined;
   /** The time -in minute(s)- to wait before sending the message */
-  differedPeriod?: number;
+  differedPeriod?: number | undefined;
   /** The sms message */
   message: string;
   /** The priority of the message */
-  priority?: SmsPriorityEnum | (string & {});
+  priority?: SmsPriorityEnum | (string & {}) | undefined;
   /** The receivers list */
-  receivers?: CreateSmsVirtualNumberJobRequestReceiversList;
+  receivers?: CreateSmsVirtualNumberJobRequestReceiversList | undefined;
   /** The receivers document url link in csv format */
-  receiversDocumentUrl?: string;
+  receiversDocumentUrl?: string | undefined;
   /** The receivers document slot id */
-  receiversSlotId?: string;
+  receiversSlotId?: string | undefined;
   /** The identifier group tag */
-  tag?: string;
+  tag?: string | undefined;
   /** The maximum time -in minute(s)- before the message is dropped */
-  validityPeriod?: number;
+  validityPeriod?: number | undefined;
 }
 export interface DeleteSmsBatchRequest {
   /** The internal name of your SMS offer */
@@ -626,13 +626,13 @@ export type IamResourceMetadataTagsMap = { [key: string]: string | undefined };
 /** IAM resource metadata embedded in services models */
 export interface IamResourceMetadata {
   /** Resource display name */
-  displayName?: string | null;
+  displayName?: string | null | undefined;
   /** Unique identifier of the resource */
-  id?: string;
+  id?: string | undefined;
   /** Resource tags. Tags that were internally computed are prefixed with ovh: */
-  tags?: IamResourceMetadataTagsMap | null;
+  tags?: IamResourceMetadataTagsMap | null | undefined;
   /** Unique resource name used in policies */
-  urn?: string;
+  urn?: string | undefined;
 }
 /** Response type */
 export type SmsResponseTypeEnum = "cgi" | "none" | "text";
@@ -640,56 +640,56 @@ export type SmsResponseTypeEnum = "cgi" | "none" | "text";
 export type SmsResponseTrackingMediaEnum = "email" | "sms" | "voice";
 /** The tracking media response */
 export interface SmsResponseTrackingOptions {
-  media?: SmsResponseTrackingMediaEnum | (string & {});
-  sender?: string;
-  target?: string;
+  media?: SmsResponseTrackingMediaEnum | (string & {}) | undefined;
+  sender?: string | undefined;
+  target?: string | undefined;
 }
 export type SmsResponseTrackingOptionsList = Array<SmsResponseTrackingOptions>;
 /** A structure describing how to manage an sms Response */
 export interface SmsResponse {
   /** Default url callback used for a given response. */
-  cgiUrl?: string | null;
-  responseType?: SmsResponseTypeEnum | (string & {});
+  cgiUrl?: string | null | undefined;
+  responseType?: SmsResponseTypeEnum | (string & {}) | undefined;
   /** Automatic notification sent by text in case of customer reply. */
-  text?: string | null;
-  trackingDefaultSmsSender?: string | null;
-  trackingOptions?: SmsResponseTrackingOptionsList | null;
+  text?: string | null | undefined;
+  trackingDefaultSmsSender?: string | null | undefined;
+  trackingOptions?: SmsResponseTrackingOptionsList | null | undefined;
 }
 /** Account status */
 export type SmsStatusAccountEnum = "disable" | "enable";
 /** A structure describing all information about templates informations */
 export interface SmsTemplates {
-  customizedEmailMode?: boolean;
-  customizedSmsMode?: boolean;
-  emailBody?: string | null;
-  emailFrom?: string | null;
-  emailSubject?: string | null;
-  smsBody?: string | null;
-  time2chatAutomaticResponse?: string | null;
+  customizedEmailMode?: boolean | undefined;
+  customizedSmsMode?: boolean | undefined;
+  emailBody?: string | null | undefined;
+  emailFrom?: string | null | undefined;
+  emailSubject?: string | null | undefined;
+  smsBody?: string | null | undefined;
+  time2chatAutomaticResponse?: string | null | undefined;
 }
 /** SMS details */
 export interface SmsAccountWithIAM {
-  automaticRecreditAmount?: SmsPackQuantityAutomaticRecreditEnum | null;
+  automaticRecreditAmount?: SmsPackQuantityAutomaticRecreditEnum | null | undefined;
   /** URL called when state of a sent SMS changes */
-  callBack?: string | null;
+  callBack?: string | null | undefined;
   /** For what purpose this account can be used for */
-  channel?: SmsChannelEnum;
+  channel?: SmsChannelEnum | undefined;
   /** Credit threshold after which an automatic recredit is launched */
-  creditThresholdForAutomaticRecredit?: number;
-  creditsHoldByQuota?: number;
-  creditsLeft?: number;
-  description?: string;
+  creditThresholdForAutomaticRecredit?: number | undefined;
+  creditsHoldByQuota?: number | undefined;
+  creditsLeft?: number | undefined;
+  description?: string | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
-  name?: string;
+  iam?: IamResourceMetadata | null | undefined;
+  name?: string | undefined;
   /** Whether the account can be used for smpp or not */
-  smpp?: boolean;
-  smsResponse?: SmsResponse;
-  status?: SmsStatusAccountEnum;
+  smpp?: boolean | undefined;
+  smsResponse?: SmsResponse | undefined;
+  status?: SmsStatusAccountEnum | undefined;
   /** URL called when a STOP is received after a receiver replied stop to a SMS */
-  stopCallBack?: string | null;
-  templates?: SmsTemplates;
-  userQuantityWithQuota?: number;
+  stopCallBack?: string | null | undefined;
+  templates?: SmsTemplates | undefined;
+  userQuantityWithQuota?: number | undefined;
 }
 export interface GetSmsBatchRequest {
   /** The internal name of your SMS offer */
@@ -706,21 +706,21 @@ export interface GetSmsBatchStatisticsRequest {
 /** Batch's statistics */
 export interface SmsBatchStatistics {
   /** The cost of the batch in credits, computed during batch processing */
-  credits?: number;
+  credits?: number | undefined;
   /** Number of SMS that are delivered */
-  delivered?: number;
+  delivered?: number | undefined;
   /** The estimated cost of the batch in credits, computed before batch processing */
-  estimatedCredits?: number;
+  estimatedCredits?: number | undefined;
   /** Number of SMS in error */
-  failed?: number;
+  failed?: number | undefined;
   /** Batch ID */
-  id?: string;
+  id?: string | undefined;
   /** Number of SMS that are in pending status */
-  pending?: number;
+  pending?: number | undefined;
   /** Number of SMS that are sent to the broker */
-  sent?: number;
+  sent?: number | undefined;
   /** Number of SMS that received a STOP by the receiver */
-  stoplisted?: number;
+  stoplisted?: number | undefined;
 }
 export interface GetSmsBlacklistRequest {
   /** The internal name of your SMS offer */
@@ -731,12 +731,12 @@ export interface GetSmsBlacklistRequest {
 /** SMS blacklist */
 export interface SmsBlacklist {
   /** ID of the batch responsible of the blacklist */
-  batchID?: string | null;
-  dateCreation?: string;
+  batchID?: string | null | undefined;
+  dateCreation?: string | undefined;
   /** The sms number blacklisted */
-  number?: string;
+  number?: string | undefined;
   /** ID of the outgoing SMS responsible of the blacklist */
-  smsOutgoingID?: number | null;
+  smsOutgoingID?: number | null | undefined;
 }
 /** Way type */
 export type SmsDocumentWayTypeEnum = "incoming" | "outgoing";
@@ -744,13 +744,13 @@ export interface GetSmsDocumentRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Filter SMSs with their batch ID (outgoing SMSs only) */
-  batchID?: string;
+  batchID?: string | undefined;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Select sms with a specific identifier group tag */
-  tag?: string;
+  tag?: string | undefined;
   /** specify outgoing or incoming sms */
   wayType: SmsDocumentWayTypeEnum | (string & {});
 }
@@ -766,23 +766,23 @@ export type SmsHlrStatuses = "doing" | "done" | "error" | "todo";
 /** Home Location Register informations. Give informations about a given cellular phone. */
 export interface SmsHlrLookupNumber {
   /** HLR creation datetime */
-  datetime?: string;
+  datetime?: string | undefined;
   /** HLR id */
-  id?: number;
+  id?: number | undefined;
   /** MSISDN */
-  msisdn?: string;
+  msisdn?: string | undefined;
   /** The {Mobile Country Code, Mobile Network Code} unique identifier */
-  operatorCode?: string;
+  operatorCode?: string | undefined;
   /** Has the MSISDN been ported from its original network */
-  ported?: boolean;
+  ported?: boolean | undefined;
   /** Is the MSISDN currently reachable */
-  reachable?: boolean;
+  reachable?: boolean | undefined;
   /** Is the MSISDN currently roaming outside its natinal network */
-  roaming?: boolean;
+  roaming?: boolean | undefined;
   /** Status of the HLR request */
-  status?: SmsHlrStatuses;
+  status?: SmsHlrStatuses | undefined;
   /** Is the MSISDN valid */
-  valid?: boolean;
+  valid?: boolean | undefined;
 }
 export interface GetSmsHlrOperatorRequest {
   /** The internal name of your SMS offer */
@@ -793,15 +793,15 @@ export interface GetSmsHlrOperatorRequest {
 /** Sms operator informations */
 export interface SmsHlr {
   /** The country */
-  country?: string;
+  country?: string | undefined;
   /** The countryCode prefix number */
-  countryCode?: string;
+  countryCode?: string | undefined;
   /** The network name */
-  network?: string;
+  network?: string | undefined;
   /** The operator name */
-  operator?: string;
+  operator?: string | undefined;
   /** The region */
-  region?: string;
+  region?: string | undefined;
 }
 export interface GetSmsIncomingRequest {
   /** The internal name of your SMS offer */
@@ -811,12 +811,12 @@ export interface GetSmsIncomingRequest {
 }
 /** Sms history of sms incoming received */
 export interface SmsIncoming {
-  creationDatetime?: string;
-  credits?: number;
-  id?: number;
-  message?: string;
-  sender?: string;
-  tag?: string;
+  creationDatetime?: string | undefined;
+  credits?: number | undefined;
+  id?: number | undefined;
+  message?: string | undefined;
+  sender?: string | undefined;
+  tag?: string | undefined;
 }
 export interface GetSmsJobRequest {
   /** The internal name of your SMS offer */
@@ -826,19 +826,19 @@ export interface GetSmsJobRequest {
 }
 /** Sms job */
 export interface SmsJob {
-  creationDatetime?: string;
-  credits?: number;
-  deliveredAt?: string | null;
-  deliveryReceipt?: number;
-  differedDelivery?: number;
-  id?: number;
-  message?: string;
-  messageLength?: number;
-  numberOfSms?: number;
-  ptt?: number;
-  receiver?: string;
-  sender?: string;
-  sentAt?: string | null;
+  creationDatetime?: string | undefined;
+  credits?: number | undefined;
+  deliveredAt?: string | null | undefined;
+  deliveryReceipt?: number | undefined;
+  differedDelivery?: number | undefined;
+  id?: number | undefined;
+  message?: string | undefined;
+  messageLength?: number | undefined;
+  numberOfSms?: number | undefined;
+  ptt?: number | undefined;
+  receiver?: string | undefined;
+  sender?: string | undefined;
+  sentAt?: string | null | undefined;
 }
 export interface GetSmsOutgoingRequest {
   /** The internal name of your SMS offer */
@@ -849,39 +849,39 @@ export interface GetSmsOutgoingRequest {
 /** Sent SMS */
 export interface SmsOutgoing {
   /** ID of batch linked to the SMS */
-  batchID?: string | null;
+  batchID?: string | null | undefined;
   /** Creation datetime */
-  creationDatetime?: string;
+  creationDatetime?: string | undefined;
   /** Spent credits */
-  credits?: number;
+  credits?: number | undefined;
   /** Delivering datetime */
-  deliveredAt?: string | null;
+  deliveredAt?: string | null | undefined;
   /** Delivery receipt from operator */
-  deliveryReceipt?: number;
+  deliveryReceipt?: number | undefined;
   /** Delay before SMS sending */
-  differedDelivery?: number;
+  differedDelivery?: number | undefined;
   /** Identifier */
-  id?: number;
+  id?: number | undefined;
   /** SMS message */
-  message?: string;
+  message?: string | undefined;
   /** SMPP messageID */
-  messageID?: string | null;
+  messageID?: string | null | undefined;
   /** SMS message length */
-  messageLength?: number;
+  messageLength?: number | undefined;
   /** SMS message's number of parts */
-  numberOfSms?: number;
+  numberOfSms?: number | undefined;
   /** Code representing SMS state */
-  ptt?: number;
+  ptt?: number | undefined;
   /** SMS receiver */
-  receiver?: string;
+  receiver?: string | undefined;
   /** SMS sender */
-  sender?: string;
+  sender?: string | undefined;
   /** Sending datetime */
-  sentAt?: string | null;
+  sentAt?: string | null | undefined;
   /** Customer label to categorize SMSs */
-  tag?: string;
+  tag?: string | undefined;
   /** Tariff code applied on the sms */
-  tariffCode?: string;
+  tariffCode?: string | undefined;
 }
 export interface GetSmsOutgoingHlrRequest {
   /** The internal name of your SMS offer */
@@ -898,11 +898,11 @@ export interface GetSmsPhonebookRequest {
 /** Phone book */
 export interface SmsPhonebook {
   /** Identifier of the phonebook */
-  bookKey?: string;
+  bookKey?: string | undefined;
   /** Phonebook name */
-  name?: string;
+  name?: string | undefined;
   /** Phone key identifier between the phone and phonebooks */
-  phoneKey?: string;
+  phoneKey?: string | undefined;
 }
 /** Export file format */
 export type TelephonyContactsExportFormatsEnum = "csv";
@@ -918,10 +918,10 @@ export interface GetSmsPhonebookExportRequest {
 export type TelephonyPcsFileStatusEnum = "doing" | "done" | "error" | "todo";
 /** Telephony API related file hosted */
 export interface TelephonyPcsFile {
-  filename?: string;
-  status?: TelephonyPcsFileStatusEnum;
-  url?: string;
-  urlExpirationDatetime?: string;
+  filename?: string | undefined;
+  status?: TelephonyPcsFileStatusEnum | undefined;
+  url?: string | undefined;
+  urlExpirationDatetime?: string | undefined;
 }
 export interface GetSmsPhonebookPhonebookContactRequest {
   /** The internal name of your SMS offer */
@@ -934,21 +934,21 @@ export interface GetSmsPhonebookPhonebookContactRequest {
 /** Phone book contact */
 export interface SmsPhonebookContact {
   /** Group name of the phonebook */
-  group?: string;
+  group?: string | undefined;
   /** Home mobile phone number of the contact */
-  homeMobile?: string | null;
+  homeMobile?: string | null | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string | null;
+  homePhone?: string | null | undefined;
   /** Contact identifier */
-  id?: number;
+  id?: number | undefined;
   /** Contact name */
-  name?: string;
+  name?: string | undefined;
   /** Contact surname */
-  surname?: string;
+  surname?: string | undefined;
   /** Mobile phone office number of the contact */
-  workMobile?: string | null;
+  workMobile?: string | null | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string | null;
+  workPhone?: string | null | undefined;
 }
 export interface GetSmsPttsRequest {
   /** The premium transaction tracking code */
@@ -959,11 +959,11 @@ export type SmsPttDurationTypeEnum = "indeterminated" | "permanent" | "temporary
 /** A structure describing ptt details */
 export interface SmsPttDetails {
   /** Ptt informations */
-  comment?: string;
+  comment?: string | undefined;
   /** Ptt short description */
-  description?: string;
+  description?: string | undefined;
   /** Ptt volatility type */
-  duration?: SmsPttDurationTypeEnum;
+  duration?: SmsPttDurationTypeEnum | undefined;
 }
 /** Countries where we sell SMS credits */
 export type SmsBillingCountryEnum = "es" | "fr" | "gb" | "ie" | "it" | "pl";
@@ -1179,7 +1179,7 @@ export type SmsCountryEnum =
   | "zw";
 export interface GetSmsRateDestinationsRequest {
   /** Country where you buy credits */
-  billingCountry?: SmsBillingCountryEnum | (string & {});
+  billingCountry?: SmsBillingCountryEnum | (string & {}) | undefined;
   /** Country where you send SMS */
   country: SmsCountryEnum | (string & {});
 }
@@ -1201,20 +1201,20 @@ export type OrderCurrencyCodeEnum =
   | "points";
 /** Price with it's currency and textual representation */
 export interface OrderPrice {
-  currencyCode?: OrderCurrencyCodeEnum;
-  text?: string;
-  value?: number;
+  currencyCode?: OrderCurrencyCodeEnum | undefined;
+  text?: string | undefined;
+  value?: number | undefined;
 }
 /** Rates of a given destination */
 export interface SmsDestinationRates {
   /** The country full name */
-  country?: string;
+  country?: string | undefined;
   /** The country 2-letters code */
-  countryCode?: SmsCountryEnum;
+  countryCode?: SmsCountryEnum | undefined;
   /** Credits consumed by sending one SMS towards the given destination */
-  credit?: number;
+  credit?: number | undefined;
   /** Price of one SMS sent towards the given destination */
-  price?: OrderPrice;
+  price?: OrderPrice | undefined;
 }
 export interface GetSmsReceiverRequest {
   /** The internal name of your SMS offer */
@@ -1242,19 +1242,19 @@ export type SmsStatusSenderEnum = "disable" | "enable" | "refused" | "waitingVal
 /** SMS senders */
 export interface SmsSender {
   /** Message sent by the moderator */
-  comment?: string | null;
+  comment?: string | null | undefined;
   /** Sender description */
-  description?: string;
+  description?: string | undefined;
   /** Specify if the sender is custom or not */
-  referer?: SmsRefererSenderEnum;
+  referer?: SmsRefererSenderEnum | undefined;
   /** The sms sender */
-  sender?: string;
+  sender?: string | undefined;
   /** Sender status */
-  status?: SmsStatusSenderEnum;
+  status?: SmsStatusSenderEnum | undefined;
   /** Specify the kind of sender */
-  type?: SmsTypeSenderEnum | null;
+  type?: SmsTypeSenderEnum | null | undefined;
   /** Validation media identifier */
-  validationMedia?: string | null;
+  validationMedia?: string | null | undefined;
 }
 export interface GetSmsSenderDocumentRequest {
   /** The internal name of your SMS offer */
@@ -1273,15 +1273,15 @@ export type ServicesServicePossibleRenewPeriodList = Array<number>;
 /** Map a possible renew for a specific service */
 export interface ServiceRenewType {
   /** The service is automatically renewed */
-  automatic?: boolean;
+  automatic?: boolean | undefined;
   /** The service will be deleted at expiration */
-  deleteAtExpiration?: boolean;
+  deleteAtExpiration?: boolean | undefined;
   /** The service forced to be renewed */
-  forced?: boolean;
+  forced?: boolean | undefined;
   /** The service needs to be manually renewed and paid */
-  manualPayment?: boolean | null;
+  manualPayment?: boolean | null | undefined;
   /** period of renew in month */
-  period?: number | null;
+  period?: number | null | undefined;
 }
 /** Detailed renewal type of a service */
 export type ServiceRenewalTypeEnum =
@@ -1303,21 +1303,21 @@ export type ServiceStateEnum =
 /** Details about a Service */
 export interface ServicesService {
   /** Indicates that the service can be set up to be deleted at expiration */
-  canDeleteAtExpiration?: boolean;
-  contactAdmin?: string;
-  contactBilling?: string;
-  contactTech?: string;
-  creation?: string;
-  domain?: string;
-  engagedUpTo?: string | null;
-  expiration?: string;
+  canDeleteAtExpiration?: boolean | undefined;
+  contactAdmin?: string | undefined;
+  contactBilling?: string | undefined;
+  contactTech?: string | undefined;
+  creation?: string | undefined;
+  domain?: string | undefined;
+  engagedUpTo?: string | null | undefined;
+  expiration?: string | undefined;
   /** All the possible renew period of your service in month */
-  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null;
+  possibleRenewPeriod?: ServicesServicePossibleRenewPeriodList | null | undefined;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
-  renewalType?: ServiceRenewalTypeEnum;
-  serviceId?: number;
-  status?: ServiceStateEnum;
+  renew?: ServiceRenewType | null | undefined;
+  renewalType?: ServiceRenewalTypeEnum | undefined;
+  serviceId?: number | undefined;
+  status?: ServiceStateEnum | undefined;
 }
 export interface GetSmsSmppSettingsRequest {
   /** The internal name of your SMS offer */
@@ -1326,9 +1326,9 @@ export interface GetSmsSmppSettingsRequest {
 /** SMPP Settings Endpoints */
 export interface SmsSettingsEndpoints {
   /** address of the TLS endpoint: domain:port */
-  secured?: string;
+  secured?: string | undefined;
   /** address of the non-TLS endpoint: domain:port */
-  unsecured?: string;
+  unsecured?: string | undefined;
 }
 /** Addresses of the TLS and non-TLS endpoints */
 export type SmsSettingsEndpointsList = Array<SmsSettingsEndpoints>;
@@ -1343,15 +1343,15 @@ export type SmsSettingsStatusEnum =
 /** SMPP settings */
 export interface SmsSettings {
   /** Addresses of the TLS and non-TLS endpoints */
-  endpoints?: SmsSettingsEndpointsList;
+  endpoints?: SmsSettingsEndpointsList | undefined;
   /** Status of the SMPP account */
-  status?: SmsSettingsStatusEnum;
+  status?: SmsSettingsStatusEnum | undefined;
   /** Username used to connect to OVHcloud SMSC */
-  systemID?: string;
+  systemID?: string | undefined;
   /** Number of messages allowed per seconds */
-  throughput?: number;
+  throughput?: number | undefined;
   /** Number of messages treated simultaneously */
-  windowing?: number;
+  windowing?: number | undefined;
 }
 export interface GetSmsTaskRequest {
   /** The internal name of your SMS offer */
@@ -1372,10 +1372,10 @@ export type SmsTodoGeneralPublicStepsEnum =
   | "waitForHlrs";
 /** Operation on a SMS service */
 export interface SmsTask {
-  function?: SmsTodoGeneralPublicFunctionsEnum;
-  status?: TelephonyTaskStatusEnum;
-  step?: SmsTodoGeneralPublicStepsEnum;
-  taskId?: number;
+  function?: SmsTodoGeneralPublicFunctionsEnum | undefined;
+  status?: TelephonyTaskStatusEnum | undefined;
+  step?: SmsTodoGeneralPublicStepsEnum | undefined;
+  taskId?: number | undefined;
 }
 export interface GetSmsTemplatesControlRequest {
   /** The internal name of your SMS offer */
@@ -1386,19 +1386,19 @@ export interface GetSmsTemplatesControlRequest {
 /** Sms template for moderation (Needed to send in US country) */
 export interface SmsTemplateControl {
   /** Specify the kind of template */
-  activity?: SmsTypeTemplateEnum;
+  activity?: SmsTypeTemplateEnum | undefined;
   /** Message sent by the moderator */
-  comment?: string;
+  comment?: string | undefined;
   /** Template creation datetime */
-  datetime?: string;
+  datetime?: string | undefined;
   /** Template description */
-  description?: string;
+  description?: string | undefined;
   /** Message pattern to be moderated. Use "#VALUE#" format for dynamic text area. */
-  message?: string;
+  message?: string | undefined;
   /** Name of the template */
-  name?: string;
+  name?: string | undefined;
   /** Template status */
-  status?: SmsStatusSenderEnum;
+  status?: SmsStatusSenderEnum | undefined;
 }
 export interface GetSmsUserRequest {
   /** The internal name of your SMS offer */
@@ -1410,31 +1410,31 @@ export interface GetSmsUserRequest {
 export type SmsSupportEnum = "both" | "mail" | "sms";
 /** A structure describing all information about alert threshold informations */
 export interface SmsAlertThreshold {
-  alertEmail?: string;
-  alertNumber?: string;
-  alertThreshold?: number;
-  support?: SmsSupportEnum | (string & {});
+  alertEmail?: string | undefined;
+  alertNumber?: string | undefined;
+  alertThreshold?: number | undefined;
+  support?: SmsSupportEnum | (string & {}) | undefined;
 }
 export type SmsUserIpRestrictionsList = Array<string>;
 /** Current quota status */
 export type SmsQuotaStatusUserEnum = "active" | "inactive";
 /** A structure describing all information about quota informations */
 export interface SmsQuota {
-  quotaLeft?: number;
-  quotaStatus?: SmsQuotaStatusUserEnum | (string & {});
+  quotaLeft?: number | undefined;
+  quotaStatus?: SmsQuotaStatusUserEnum | (string & {}) | undefined;
 }
 /** SMS users */
 export interface SmsUser {
-  alertThresholdInformations?: SmsAlertThreshold;
+  alertThresholdInformations?: SmsAlertThreshold | undefined;
   /** URL called when state of a sent SMS changes */
-  callBack?: string | null;
-  ipRestrictions?: SmsUserIpRestrictionsList;
+  callBack?: string | null | undefined;
+  ipRestrictions?: SmsUserIpRestrictionsList | undefined;
   /** The sms user login */
-  login?: string;
-  password?: string | Redacted.Redacted<string>;
-  quotaInformations?: SmsQuota;
+  login?: string | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  quotaInformations?: SmsQuota | undefined;
   /** URL called when a STOP is received after a receiver replied stop to a SMS */
-  stopCallBack?: string | null;
+  stopCallBack?: string | null | undefined;
 }
 export interface GetSmsUserDocumentRequest {
   /** The internal name of your SMS offer */
@@ -1442,11 +1442,11 @@ export interface GetSmsUserDocumentRequest {
   /** The sms user login */
   login: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Select sms with a specific identifier group tag */
-  tag?: string;
+  tag?: string | undefined;
   /** specify outgoing or incoming sms */
   wayType: SmsDocumentWayTypeEnum | (string & {});
 }
@@ -1509,11 +1509,11 @@ export type SmsVirtualNumberIsoCountryCodeEnum = "be" | "ch" | "de" | "es" | "fr
 /** Virtual numbers */
 export interface SmsVirtualNumberGenericServiceWithIAM {
   /** The ISO formated country code of the number */
-  countryCode?: SmsVirtualNumberIsoCountryCodeEnum;
+  countryCode?: SmsVirtualNumberIsoCountryCodeEnum | undefined;
   /** IAM resource metadata */
-  iam?: IamResourceMetadata | null;
+  iam?: IamResourceMetadata | null | undefined;
   /** The virtual number */
-  number?: string;
+  number?: string | undefined;
 }
 export interface GetSmsVirtualNumberByNumberRequest {
   /** The internal name of your SMS offer */
@@ -1524,9 +1524,9 @@ export interface GetSmsVirtualNumberByNumberRequest {
 /** Virtual numbers */
 export interface SmsVirtualNumber {
   /** The ISO formated country code of the number */
-  countryCode?: SmsVirtualNumberIsoCountryCodeEnum;
+  countryCode?: SmsVirtualNumberIsoCountryCodeEnum | undefined;
   /** The virtual number */
-  number?: string;
+  number?: string | undefined;
 }
 export interface GetSmsVirtualNumberChatAccessRequest {
   /** The internal name of your SMS offer */
@@ -1552,16 +1552,16 @@ export interface GetSmsVirtualNumberJobRequest {
 }
 /** Sms job */
 export interface SmsVirtualNumberJob {
-  creationDatetime?: string;
-  credits?: number;
-  deliveryReceipt?: number;
-  differedDelivery?: number;
-  id?: number;
-  message?: string;
-  messageLength?: number;
-  numberOfSms?: number;
-  ptt?: number;
-  receiver?: string;
+  creationDatetime?: string | undefined;
+  credits?: number | undefined;
+  deliveryReceipt?: number | undefined;
+  differedDelivery?: number | undefined;
+  id?: number | undefined;
+  message?: string | undefined;
+  messageLength?: number | undefined;
+  numberOfSms?: number | undefined;
+  ptt?: number | undefined;
+  receiver?: string | undefined;
 }
 export interface GetSmsVirtualNumberOutgoingRequest {
   /** The internal name of your SMS offer */
@@ -1594,15 +1594,15 @@ export interface ImportSmsPhonebookRequest {
 /** Operation on a telephony service */
 export interface TelephonyTask {
   /** Action associated with the task */
-  action?: string;
+  action?: string | undefined;
   /** Potential failure reason of the task */
-  message?: string | null;
+  message?: string | null | undefined;
   /** Object potentially created at the end of the task */
-  objectCreated?: string | null;
-  serviceType?: string;
+  objectCreated?: string | null | undefined;
+  serviceType?: string | undefined;
   /** Status of the task */
-  status?: TelephonyTaskStatusEnum;
-  taskId?: number;
+  status?: TelephonyTaskStatusEnum | undefined;
+  taskId?: number | undefined;
 }
 /** Resource tag filter */
 export interface IamResourceTagFilterInput {}
@@ -1612,7 +1612,7 @@ export type ListSmsRequestIamTagsMap = {
 };
 export interface ListSmsRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListSmsRequestIamTagsMap;
+  iamTags?: ListSmsRequestIamTagsMap | undefined;
 }
 export type ListSmsResponseBodyList = Array<string>;
 export type ListSmsResponse = ListSmsResponseBodyList;
@@ -1626,9 +1626,9 @@ export interface ListSmsBlacklistsRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Filter the value of batchID property (=) */
-  batchID?: string;
+  batchID?: string | undefined;
   /** Filter the value of smsOutgoingID property (=) */
-  smsOutgoingID?: number;
+  smsOutgoingID?: number | undefined;
 }
 export type ListSmsBlacklistsResponseBodyList = Array<string>;
 export type ListSmsBlacklistsResponse = ListSmsBlacklistsResponseBodyList;
@@ -1652,15 +1652,15 @@ export type SmsRestrictionCodeEnum =
 /** Sms reach list */
 export interface SmsException {
   /** The abreviated country code. */
-  countrySuffixe?: string;
+  countrySuffixe?: string | undefined;
   /** The exception message */
-  messages?: SmsExceptionMessagesList;
+  messages?: SmsExceptionMessagesList | undefined;
   /** The list of operators impacted. */
-  operators?: string;
+  operators?: string | undefined;
   /** The type of routing restriction imposed by the operator */
-  restrictionCode?: SmsRestrictionCodeEnum;
+  restrictionCode?: SmsRestrictionCodeEnum | undefined;
   /** The substitution sender used to bypass operator filter */
-  substitution?: string | null;
+  substitution?: string | null | undefined;
 }
 export type ListSmsExceptionsResponseBodyList = Array<SmsException>;
 export type ListSmsExceptionsResponse = ListSmsExceptionsResponseBodyList;
@@ -1674,13 +1674,13 @@ export interface ListSmsIncomingRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter the value of sender property (=) */
-  sender?: string;
+  sender?: string | undefined;
   /** Filter the value of tag property (=) */
-  tag?: string;
+  tag?: string | undefined;
 }
 export type ListSmsIncomingResponseBodyList = Array<number>;
 export type ListSmsIncomingResponse = ListSmsIncomingResponseBodyList;
@@ -1694,25 +1694,25 @@ export interface ListSmsOutgoingRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Filter on batch id property (=) */
-  batchID?: string;
+  batchID?: string | undefined;
   /** Filter on creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter on creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter on deliveryReceipt property (=) */
-  deliveryReceipt?: number;
+  deliveryReceipt?: number | undefined;
   /** Filter on differedDelivery property (=) */
-  differedDelivery?: number;
+  differedDelivery?: number | undefined;
   /** Filter on message id property (=) */
-  messageID?: string;
+  messageID?: string | undefined;
   /** Filter on ptt property (=) */
-  ptt?: number;
+  ptt?: number | undefined;
   /** Filter on receiver property (=) */
-  receiver?: string;
+  receiver?: string | undefined;
   /** Filter on sender property (=) */
-  sender?: string;
+  sender?: string | undefined;
   /** Filter on tag property (=) */
-  tag?: string;
+  tag?: string | undefined;
 }
 export type ListSmsOutgoingResponseBodyList = Array<number>;
 export type ListSmsOutgoingResponse = ListSmsOutgoingResponseBodyList;
@@ -1733,34 +1733,34 @@ export type ListSmsPhonebooksResponseBodyList = Array<string>;
 export type ListSmsPhonebooksResponse = ListSmsPhonebooksResponseBodyList;
 export interface ListSmsRatePacksRequest {
   /** Country where you buy credits */
-  billingCountry?: SmsBillingCountryEnum | (string & {});
+  billingCountry?: SmsBillingCountryEnum | (string & {}) | undefined;
   /** Country where you send SMS */
   country: SmsCountryEnum | (string & {});
 }
 /** Details about a SMS pack */
 export interface SmsPackDetails {
   /** Destination country code */
-  countryCode?: SmsCountryEnum;
+  countryCode?: SmsCountryEnum | undefined;
   /** Credits consumed by sending one SMS towards the given destination */
-  credit?: number;
+  credit?: number | undefined;
   /** Price of one credit, including pack's promotion */
-  creditPrice?: OrderPrice;
+  creditPrice?: OrderPrice | undefined;
   /** Maximum quantity (excluded) of credit to order to have this price */
-  creditQuantityMax?: number | null;
+  creditQuantityMax?: number | null | undefined;
   /** Minimum quantity (included) of credit to order to have this price */
-  creditQuantityMin?: number;
+  creditQuantityMin?: number | undefined;
   /** Price of one credit, during a promotional event */
-  discountCreditPrice?: OrderPrice | null;
+  discountCreditPrice?: OrderPrice | null | undefined;
   /** Percentage applied as part of a promotional event */
-  discountPercentage?: number | null;
+  discountPercentage?: number | null | undefined;
   /** Price of one SMS, during a promotional event */
-  discountSmsPrice?: OrderPrice | null;
+  discountSmsPrice?: OrderPrice | null | undefined;
   /** Price of one SMS sent towards the given destination, including pack's promotion */
-  smsPrice?: OrderPrice;
+  smsPrice?: OrderPrice | undefined;
   /** Maximum quantity (excluded) of SMS you can obtain with this pack */
-  smsQuantityMax?: number | null;
+  smsQuantityMax?: number | null | undefined;
   /** Minimum quantity (included) of SMS you can obtain with this pack */
-  smsQuantityMin?: number;
+  smsQuantityMin?: number | undefined;
 }
 export type ListSmsRatePacksResponseBodyList = Array<SmsPackDetails>;
 export type ListSmsRatePacksResponse = ListSmsRatePacksResponseBodyList;
@@ -1821,14 +1821,14 @@ export interface ListSmsSeeOffersRequest {
 }
 /** A structure describing all information about an sms pack offer */
 export interface SmsPackOffer {
-  countryDestination?: string;
-  giftPrice?: number | null;
-  giftQuantity?: number | null;
-  language?: string;
-  price?: number;
-  quantity?: number;
-  smsQuantity?: number;
-  totalPrice?: number | null;
+  countryDestination?: string | undefined;
+  giftPrice?: number | null | undefined;
+  giftQuantity?: number | null | undefined;
+  language?: string | undefined;
+  price?: number | undefined;
+  quantity?: number | undefined;
+  smsQuantity?: number | undefined;
+  totalPrice?: number | null | undefined;
 }
 export type ListSmsSeeOffersResponseBodyList = Array<SmsPackOffer>;
 export type ListSmsSeeOffersResponse = ListSmsSeeOffersResponseBodyList;
@@ -1852,12 +1852,12 @@ export interface ListSmsSendersAvailableForValidationRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Information type */
-  referer?: SmsSenderRefererEnum | (string & {});
+  referer?: SmsSenderRefererEnum | (string & {}) | undefined;
 }
 /** A structure describing all information about senders available */
 export interface SmsSenderAvailable {
-  referer?: SmsSenderRefererEnum;
-  sender?: string;
+  referer?: SmsSenderRefererEnum | undefined;
+  sender?: string | undefined;
 }
 export type ListSmsSendersAvailableForValidationResponseBodyList = Array<SmsSenderAvailable>;
 export type ListSmsSendersAvailableForValidationResponse =
@@ -1872,7 +1872,7 @@ export interface ListSmsTaskRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Filter the value of status property (=) */
-  status?: TelephonyTaskStatusEnum | (string & {});
+  status?: TelephonyTaskStatusEnum | (string & {}) | undefined;
 }
 export type ListSmsTaskResponseBodyList = Array<number>;
 export type ListSmsTaskResponse = ListSmsTaskResponseBodyList;
@@ -1888,9 +1888,9 @@ export interface ListSmsUserIncomingRequest {
   /** The sms user login */
   login: string;
   /** Filter the value of sender property (=) */
-  sender?: string;
+  sender?: string | undefined;
   /** Filter the value of tag property (=) */
-  tag?: string;
+  tag?: string | undefined;
 }
 export type ListSmsUserIncomingResponseBodyList = Array<number>;
 export type ListSmsUserIncomingResponse = ListSmsUserIncomingResponseBodyList;
@@ -1908,17 +1908,17 @@ export interface ListSmsUserOutgoingRequest {
   /** The sms user login */
   login: string;
   /** Filter the value of deliveryReceipt property (=) */
-  deliveryReceipt?: number;
+  deliveryReceipt?: number | undefined;
   /** Filter the value of differedDelivery property (=) */
-  differedDelivery?: number;
+  differedDelivery?: number | undefined;
   /** Filter the value of ptt property (=) */
-  ptt?: number;
+  ptt?: number | undefined;
   /** Filter the value of receiver property (=) */
-  receiver?: string;
+  receiver?: string | undefined;
   /** Filter the value of sender property (=) */
-  sender?: string;
+  sender?: string | undefined;
   /** Filter the value of tag property (=) */
-  tag?: string;
+  tag?: string | undefined;
 }
 export type ListSmsUserOutgoingResponseBodyList = Array<number>;
 export type ListSmsUserOutgoingResponse = ListSmsUserOutgoingResponseBodyList;
@@ -1942,13 +1942,13 @@ export interface ListSmsVirtualNumberIncomingRequest {
   /** The virtual number */
   number: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter the value of sender property (=) */
-  sender?: string;
+  sender?: string | undefined;
   /** Filter the value of tag property (=) */
-  tag?: string;
+  tag?: string | undefined;
 }
 export type ListSmsVirtualNumberIncomingResponseBodyList = Array<number>;
 export type ListSmsVirtualNumberIncomingResponse = ListSmsVirtualNumberIncomingResponseBodyList;
@@ -1966,21 +1966,21 @@ export interface ListSmsVirtualNumberOutgoingRequest {
   /** The virtual number */
   number: string;
   /** Filter the value of creationDatetime property (>=) */
-  creationDatetime_from?: string;
+  creationDatetime_from?: string | undefined;
   /** Filter the value of creationDatetime property (<=) */
-  creationDatetime_to?: string;
+  creationDatetime_to?: string | undefined;
   /** Filter the value of deliveryReceipt property (=) */
-  deliveryReceipt?: number;
+  deliveryReceipt?: number | undefined;
   /** Filter the value of differedDelivery property (=) */
-  differedDelivery?: number;
+  differedDelivery?: number | undefined;
   /** Filter the value of ptt property (=) */
-  ptt?: number;
+  ptt?: number | undefined;
   /** Filter the value of receiver property (=) */
-  receiver?: string;
+  receiver?: string | undefined;
   /** Filter the value of sender property (=) */
-  sender?: string;
+  sender?: string | undefined;
   /** Filter the value of tag property (=) */
-  tag?: string;
+  tag?: string | undefined;
 }
 export type ListSmsVirtualNumberOutgoingResponseBodyList = Array<number>;
 export type ListSmsVirtualNumberOutgoingResponse = ListSmsVirtualNumberOutgoingResponseBodyList;
@@ -1990,7 +1990,7 @@ export type ListSmsVirtualNumbersRequestIamTagsMap = {
 };
 export interface ListSmsVirtualNumbersRequest {
   /** Filter resources on IAM tags */
-  iamTags?: ListSmsVirtualNumbersRequestIamTagsMap;
+  iamTags?: ListSmsVirtualNumbersRequestIamTagsMap | undefined;
 }
 export type ListSmsVirtualNumbersResponseBodyList = Array<string>;
 export type ListSmsVirtualNumbersResponse = ListSmsVirtualNumbersResponseBodyList;
@@ -2003,16 +2003,16 @@ export type ListSmsVirtualNumbersResponse2 = ListSmsVirtualNumbersResponseBodyLi
 export interface PutSmsRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
-  automaticRecreditAmount?: SmsPackQuantityAutomaticRecreditEnum | (number & {}) | null;
+  automaticRecreditAmount?: SmsPackQuantityAutomaticRecreditEnum | (number & {}) | null | undefined;
   /** URL called when state of a sent SMS changes */
-  callBack?: string | null;
+  callBack?: string | null | undefined;
   /** Credit threshold after which an automatic recredit is launched */
-  creditThresholdForAutomaticRecredit?: number;
-  description?: string;
-  smsResponse?: SmsResponse;
+  creditThresholdForAutomaticRecredit?: number | undefined;
+  description?: string | undefined;
+  smsResponse?: SmsResponse | undefined;
   /** URL called when a STOP is received after a receiver replied stop to a SMS */
-  stopCallBack?: string | null;
-  templates?: SmsTemplates;
+  stopCallBack?: string | null | undefined;
+  templates?: SmsTemplates | undefined;
 }
 export interface PutSmsResponse {}
 export interface PutSmsBatchRequest {
@@ -2029,7 +2029,7 @@ export interface PutSmsPhonebookRequest {
   /** Identifier of the phonebook */
   bookKey: string;
   /** Phonebook name */
-  name?: string;
+  name?: string | undefined;
 }
 export interface PutSmsPhonebookResponse {}
 export interface PutSmsPhonebookPhonebookContactRequest {
@@ -2040,19 +2040,19 @@ export interface PutSmsPhonebookPhonebookContactRequest {
   /** Contact identifier */
   id: number;
   /** Group name of the phonebook */
-  group?: string;
+  group?: string | undefined;
   /** Home mobile phone number of the contact */
-  homeMobile?: string | null;
+  homeMobile?: string | null | undefined;
   /** Home landline phone number of the contact */
-  homePhone?: string | null;
+  homePhone?: string | null | undefined;
   /** Contact name */
-  name?: string;
+  name?: string | undefined;
   /** Contact surname */
-  surname?: string;
+  surname?: string | undefined;
   /** Mobile phone office number of the contact */
-  workMobile?: string | null;
+  workMobile?: string | null | undefined;
   /** Landline phone office number of the contact */
-  workPhone?: string | null;
+  workPhone?: string | null | undefined;
 }
 export interface PutSmsPhonebookPhonebookContactResponse {}
 export interface PutSmsReceiverRequest {
@@ -2061,9 +2061,9 @@ export interface PutSmsReceiverRequest {
   /** Slot number id */
   slotId: number;
   /** Download file from URL before sending to contacts (works only with csvUrl and not document ID) */
-  autoUpdate?: boolean;
+  autoUpdate?: boolean | undefined;
   /** Description name of the document */
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutSmsReceiverResponse {}
 export interface PutSmsSenderRequest {
@@ -2072,9 +2072,9 @@ export interface PutSmsSenderRequest {
   /** The sms sender */
   sender: string;
   /** Sender description */
-  description?: string;
+  description?: string | undefined;
   /** Sender status */
-  status?: SmsStatusSenderEnum | (string & {});
+  status?: SmsStatusSenderEnum | (string & {}) | undefined;
 }
 export interface PutSmsSenderResponse {}
 export interface PutSmsSenderDocumentRequest {
@@ -2085,16 +2085,16 @@ export interface PutSmsSenderDocumentRequest {
   /** Document ID */
   documentID: string;
   /** Document description */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Document name */
-  name?: string;
+  name?: string | undefined;
 }
 export interface PutSmsSenderDocumentResponse {}
 export interface PutSmsServiceInfosRequest {
   /** The internal name of your SMS offer */
   serviceName: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutSmsServiceInfosResponse {}
 /** Smpp allowed IPs action */
@@ -2117,13 +2117,13 @@ export interface PutSmsTemplatesControlRequest {
   /** Name of the template */
   name: string;
   /** Specify the kind of template */
-  activity?: SmsTypeTemplateEnum | (string & {});
+  activity?: SmsTypeTemplateEnum | (string & {}) | undefined;
   /** Template description */
-  description?: string;
+  description?: string | undefined;
   /** Message pattern to be moderated. Use "#VALUE#" format for dynamic text area. */
-  message?: string;
+  message?: string | undefined;
   /** Template status */
-  status?: SmsStatusSenderEnum | (string & {});
+  status?: SmsStatusSenderEnum | (string & {}) | undefined;
 }
 export interface PutSmsTemplatesControlResponse {}
 export type PutSmsUserRequestIpRestrictionsList = Array<string>;
@@ -2132,14 +2132,14 @@ export interface PutSmsUserRequest {
   serviceName: string;
   /** The sms user login */
   login: string;
-  alertThresholdInformations?: SmsAlertThreshold;
+  alertThresholdInformations?: SmsAlertThreshold | undefined;
   /** URL called when state of a sent SMS changes */
-  callBack?: string | null;
-  ipRestrictions?: PutSmsUserRequestIpRestrictionsList;
-  password?: string | Redacted.Redacted<string>;
-  quotaInformations?: SmsQuota;
+  callBack?: string | null | undefined;
+  ipRestrictions?: PutSmsUserRequestIpRestrictionsList | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  quotaInformations?: SmsQuota | undefined;
   /** URL called when a STOP is received after a receiver replied stop to a SMS */
-  stopCallBack?: string | null;
+  stopCallBack?: string | null | undefined;
 }
 export interface PutSmsUserResponse {}
 export interface PutSmsUserReceiverRequest {
@@ -2150,16 +2150,16 @@ export interface PutSmsUserReceiverRequest {
   /** Slot number id */
   slotId: number;
   /** Download file from URL before sending to contacts (works only with csvUrl and not document ID) */
-  autoUpdate?: boolean;
+  autoUpdate?: boolean | undefined;
   /** Description name of the document */
-  description?: string;
+  description?: string | undefined;
 }
 export interface PutSmsUserReceiverResponse {}
 export interface PutSmsVirtualNumberServiceInfosRequest {
   /** Your virtual number */
   number: string;
   /** Way of handling the renew */
-  renew?: ServiceRenewType | null;
+  renew?: ServiceRenewType | null | undefined;
 }
 export interface PutSmsVirtualNumberServiceInfosResponse {}
 export interface TransferSmsCreditsRequest {
@@ -2190,7 +2190,8 @@ export const cancelSmsBatch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CancelSmsBatchRequest>,
   output: __S(10, __c2, 2) as any as S.Schema<SmsBatch>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2207,7 +2208,8 @@ export const createSmsBatch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(12, __c3, 0) as any as S.Schema<CreateSmsBatchRequest>,
   output: __S(10, __c2, 2) as any as S.Schema<SmsBatch>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2224,7 +2226,8 @@ export const createSmsEstimate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(164, __c41, 0) as any as S.Schema<CreateSmsEstimateRequest>,
   output: __S(165, __c41, 1) as any as S.Schema<SmsJobEstimate>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2241,7 +2244,8 @@ export const createSmsHlr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c52, 0) as any as S.Schema<CreateSmsHlrRequest>,
   output: __S(212, __c53, 0) as any as S.Schema<SmsSmsSendingReport>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2258,7 +2262,8 @@ export const createSmsJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(268, __c67, 0) as any as S.Schema<CreateSmsJobRequest>,
   output: __S(212, __c53, 0) as any as S.Schema<SmsSmsSendingReport>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2275,7 +2280,8 @@ export const createSmsPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(328, __c82, 0) as any as S.Schema<CreateSmsPhonebookRequest>,
   output: __S(332, __c83, 0) as any as S.Schema<CreateSmsPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2292,7 +2298,8 @@ export const createSmsPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(388, __c97, 0) as any as S.Schema<CreateSmsPhonebookPhonebookContactRequest>,
   output: __S(389, __c97, 1) as any as S.Schema<CreateSmsPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2309,7 +2316,8 @@ export const createSmsReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(436, __c109, 0) as any as S.Schema<CreateSmsReceiverRequest>,
   output: __S(440, __c110, 0) as any as S.Schema<SmsReceiver>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2326,7 +2334,8 @@ export const createSmsReceiverClean: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(484, __c121, 0) as any as S.Schema<CreateSmsReceiverCleanRequest>,
   output: __S(488, __c122, 0) as any as S.Schema<SmsReceiversAsynchronousCleanReport>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2343,7 +2352,8 @@ export const createSmsSender: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(544, __c136, 0) as any as S.Schema<CreateSmsSenderRequest>,
   output: __S(332, __c83, 0) as any as S.Schema<CreateSmsSenderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2360,7 +2370,8 @@ export const createSmsSenderDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c4, 0) as any as S.Schema<CreateSmsSenderDocumentRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<SmsSenderDocument>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2377,7 +2388,8 @@ export const createSmsSmppPassword: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c16, 0) as any as S.Schema<CreateSmsSmppPasswordRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<CreateSmsSmppPasswordResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2394,7 +2406,8 @@ export const createSmsTemplatesControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c28, 0) as any as S.Schema<CreateSmsTemplatesControlRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<CreateSmsTemplatesControlResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2411,7 +2424,8 @@ export const createSmsTemplatesControlRelaunchValidation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(132, __c33, 0) as any as S.Schema<CreateSmsTemplatesControlRelaunchValidationRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<CreateSmsTemplatesControlRelaunchValidationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2428,7 +2442,8 @@ export const createSmsUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(136, __c34, 0) as any as S.Schema<CreateSmsUserRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<CreateSmsUserResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2445,7 +2460,8 @@ export const createSmsUserJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(140, __c35, 0) as any as S.Schema<CreateSmsUserJobRequest>,
   output: __S(212, __c53, 0) as any as S.Schema<SmsSmsSendingReport>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2462,7 +2478,8 @@ export const createSmsUserReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c36, 0) as any as S.Schema<CreateSmsUserReceiverRequest>,
   output: __S(440, __c110, 0) as any as S.Schema<SmsReceiver>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2479,7 +2496,8 @@ export const createSmsUserReceiverClean: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(148, __c37, 0) as any as S.Schema<CreateSmsUserReceiverCleanRequest>,
   output: __S(488, __c122, 0) as any as S.Schema<SmsReceiversAsynchronousCleanReport>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2496,7 +2514,8 @@ export const createSmsVirtualNumberChatAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c38, 0) as any as S.Schema<CreateSmsVirtualNumberChatAccessRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<SmsChatAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2513,7 +2532,8 @@ export const createSmsVirtualNumberJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c40, 0) as any as S.Schema<CreateSmsVirtualNumberJobRequest>,
   output: __S(212, __c53, 0) as any as S.Schema<SmsSmsSendingReport>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2530,7 +2550,8 @@ export const deleteSmsBatch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c42, 0) as any as S.Schema<DeleteSmsBatchRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsBatchResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2547,7 +2568,8 @@ export const deleteSmsBlacklist: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(172, __c43, 0) as any as S.Schema<DeleteSmsBlacklistRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsBlacklistResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2564,7 +2586,8 @@ export const deleteSmsIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c44, 0) as any as S.Schema<DeleteSmsIncomingRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsIncomingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2581,7 +2604,8 @@ export const deleteSmsJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(180, __c45, 0) as any as S.Schema<DeleteSmsJobRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsJobResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2598,7 +2622,8 @@ export const deleteSmsOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c46, 0) as any as S.Schema<DeleteSmsOutgoingRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsOutgoingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2615,7 +2640,8 @@ export const deleteSmsPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(188, __c47, 0) as any as S.Schema<DeleteSmsPhonebookRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2632,7 +2658,8 @@ export const deleteSmsPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c48, 0) as any as S.Schema<DeleteSmsPhonebookPhonebookContactRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2649,7 +2676,8 @@ export const deleteSmsReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(196, __c49, 0) as any as S.Schema<DeleteSmsReceiverRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsReceiverResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2666,7 +2694,8 @@ export const deleteSmsSender: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(200, __c50, 0) as any as S.Schema<DeleteSmsSenderRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsSenderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2683,7 +2712,8 @@ export const deleteSmsTemplatesControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(204, __c51, 0) as any as S.Schema<DeleteSmsTemplatesControlRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsTemplatesControlResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2700,7 +2730,8 @@ export const deleteSmsUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(220, __c55, 0) as any as S.Schema<DeleteSmsUserRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsUserResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2717,7 +2748,8 @@ export const deleteSmsUserIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c56, 0) as any as S.Schema<DeleteSmsUserIncomingRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsUserIncomingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2734,7 +2766,8 @@ export const deleteSmsUserJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(228, __c57, 0) as any as S.Schema<DeleteSmsUserJobRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsUserJobResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2751,7 +2784,8 @@ export const deleteSmsUserOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(232, __c58, 0) as any as S.Schema<DeleteSmsUserOutgoingRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsUserOutgoingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2768,7 +2802,8 @@ export const deleteSmsUserReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(236, __c59, 0) as any as S.Schema<DeleteSmsUserReceiverRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsUserReceiverResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2785,7 +2820,8 @@ export const deleteSmsVirtualNumberChatAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(240, __c60, 0) as any as S.Schema<DeleteSmsVirtualNumberChatAccessRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsVirtualNumberChatAccessResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2802,7 +2838,8 @@ export const deleteSmsVirtualNumberIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(244, __c61, 0) as any as S.Schema<DeleteSmsVirtualNumberIncomingRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsVirtualNumberIncomingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2819,7 +2856,8 @@ export const deleteSmsVirtualNumberJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(248, __c62, 0) as any as S.Schema<DeleteSmsVirtualNumberJobRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsVirtualNumberJobResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2836,7 +2874,8 @@ export const deleteSmsVirtualNumberOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(252, __c63, 0) as any as S.Schema<DeleteSmsVirtualNumberOutgoingRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<DeleteSmsVirtualNumberOutgoingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2853,7 +2892,8 @@ export const getSms: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c64, 0) as any as S.Schema<GetSmsRequest>,
   output: __S(257, __c64, 1) as any as S.Schema<SmsAccountWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2870,7 +2910,8 @@ export const getSmsBatch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c68, 0) as any as S.Schema<GetSmsBatchRequest>,
   output: __S(10, __c2, 2) as any as S.Schema<SmsBatch>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2887,7 +2928,8 @@ export const getSmsBatchStatistics: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(276, __c69, 0) as any as S.Schema<GetSmsBatchStatisticsRequest>,
   output: __S(277, __c69, 1) as any as S.Schema<SmsBatchStatistics>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2904,7 +2946,8 @@ export const getSmsBlacklist: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(280, __c70, 0) as any as S.Schema<GetSmsBlacklistRequest>,
   output: __S(281, __c70, 1) as any as S.Schema<SmsBlacklist>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2921,7 +2964,8 @@ export const getSmsDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(284, __c71, 0) as any as S.Schema<GetSmsDocumentRequest>,
   output: __S(332, __c83, 0) as any as S.Schema<GetSmsDocumentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2938,7 +2982,8 @@ export const getSmsHlr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c72, 0) as any as S.Schema<GetSmsHlrRequest>,
   output: __S(289, __c72, 1) as any as S.Schema<SmsHlrLookupNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2955,7 +3000,8 @@ export const getSmsHlrOperator: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(292, __c73, 0) as any as S.Schema<GetSmsHlrOperatorRequest>,
   output: __S(296, __c74, 0) as any as S.Schema<SmsHlr>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2972,7 +3018,8 @@ export const getSmsIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(300, __c75, 0) as any as S.Schema<GetSmsIncomingRequest>,
   output: __S(304, __c76, 0) as any as S.Schema<SmsIncoming>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2989,7 +3036,8 @@ export const getSmsJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(308, __c77, 0) as any as S.Schema<GetSmsJobRequest>,
   output: __S(312, __c78, 0) as any as S.Schema<SmsJob>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3006,7 +3054,8 @@ export const getSmsOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(316, __c79, 0) as any as S.Schema<GetSmsOutgoingRequest>,
   output: __S(320, __c80, 0) as any as S.Schema<SmsOutgoing>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3023,7 +3072,8 @@ export const getSmsOutgoingHlr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(324, __c81, 0) as any as S.Schema<GetSmsOutgoingHlrRequest>,
   output: __S(296, __c74, 0) as any as S.Schema<SmsHlr>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3040,7 +3090,8 @@ export const getSmsPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(336, __c84, 0) as any as S.Schema<GetSmsPhonebookRequest>,
   output: __S(337, __c84, 1) as any as S.Schema<SmsPhonebook>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3057,7 +3108,8 @@ export const getSmsPhonebookExport: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(340, __c85, 0) as any as S.Schema<GetSmsPhonebookExportRequest>,
   output: __S(341, __c85, 1) as any as S.Schema<TelephonyPcsFile>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3074,7 +3126,8 @@ export const getSmsPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(344, __c86, 0) as any as S.Schema<GetSmsPhonebookPhonebookContactRequest>,
   output: __S(345, __c86, 1) as any as S.Schema<SmsPhonebookContact>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3091,7 +3144,8 @@ export const getSmsPtts: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(348, __c87, 0) as any as S.Schema<GetSmsPttsRequest>,
   output: __S(349, __c87, 1) as any as S.Schema<SmsPttDetails>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3108,7 +3162,8 @@ export const getSmsRateDestinations: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c88, 0) as any as S.Schema<GetSmsRateDestinationsRequest>,
   output: __S(353, __c88, 1) as any as S.Schema<SmsDestinationRates>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3125,7 +3180,8 @@ export const getSmsReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(360, __c90, 0) as any as S.Schema<GetSmsReceiverRequest>,
   output: __S(440, __c110, 0) as any as S.Schema<SmsReceiver>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3142,7 +3198,8 @@ export const getSmsReceiverCsv: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(364, __c91, 0) as any as S.Schema<GetSmsReceiverCsvRequest>,
   output: __S(332, __c83, 0) as any as S.Schema<GetSmsReceiverCsvResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3159,7 +3216,8 @@ export const getSmsSender: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c92, 0) as any as S.Schema<GetSmsSenderRequest>,
   output: __S(369, __c92, 1) as any as S.Schema<SmsSender>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3176,7 +3234,8 @@ export const getSmsSenderDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(372, __c93, 0) as any as S.Schema<GetSmsSenderDocumentRequest>,
   output: __S(20, __c5, 0) as any as S.Schema<SmsSenderDocument>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3193,7 +3252,8 @@ export const getSmsServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(376, __c94, 0) as any as S.Schema<GetSmsServiceInfosRequest>,
   output: __S(380, __c95, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3210,7 +3270,8 @@ export const getSmsSmppSettings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(392, __c98, 0) as any as S.Schema<GetSmsSmppSettingsRequest>,
   output: __S(395, __c98, 3) as any as S.Schema<SmsSettings>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3227,7 +3288,8 @@ export const getSmsTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(396, __c99, 0) as any as S.Schema<GetSmsTaskRequest>,
   output: __S(397, __c99, 1) as any as S.Schema<SmsTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3244,7 +3306,8 @@ export const getSmsTemplatesControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(400, __c100, 0) as any as S.Schema<GetSmsTemplatesControlRequest>,
   output: __S(401, __c100, 1) as any as S.Schema<SmsTemplateControl>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3261,7 +3324,8 @@ export const getSmsUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(404, __c101, 0) as any as S.Schema<GetSmsUserRequest>,
   output: __S(405, __c101, 1) as any as S.Schema<SmsUser>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3278,7 +3342,8 @@ export const getSmsUserDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(412, __c103, 0) as any as S.Schema<GetSmsUserDocumentRequest>,
   output: __S(332, __c83, 0) as any as S.Schema<GetSmsUserDocumentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3295,7 +3360,8 @@ export const getSmsUserIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c104, 0) as any as S.Schema<GetSmsUserIncomingRequest>,
   output: __S(304, __c76, 0) as any as S.Schema<SmsIncoming>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3312,7 +3378,8 @@ export const getSmsUserJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(420, __c105, 0) as any as S.Schema<GetSmsUserJobRequest>,
   output: __S(312, __c78, 0) as any as S.Schema<SmsJob>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3329,7 +3396,8 @@ export const getSmsUserOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(424, __c106, 0) as any as S.Schema<GetSmsUserOutgoingRequest>,
   output: __S(320, __c80, 0) as any as S.Schema<SmsOutgoing>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3346,7 +3414,8 @@ export const getSmsUserOutgoingHlr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(428, __c107, 0) as any as S.Schema<GetSmsUserOutgoingHlrRequest>,
   output: __S(296, __c74, 0) as any as S.Schema<SmsHlr>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3363,7 +3432,8 @@ export const getSmsUserReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(432, __c108, 0) as any as S.Schema<GetSmsUserReceiverRequest>,
   output: __S(440, __c110, 0) as any as S.Schema<SmsReceiver>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3380,7 +3450,8 @@ export const getSmsUserReceiverCsv: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(444, __c111, 0) as any as S.Schema<GetSmsUserReceiverCsvRequest>,
   output: __S(332, __c83, 0) as any as S.Schema<GetSmsUserReceiverCsvResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3397,7 +3468,8 @@ export const getSmsVirtualNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(448, __c112, 0) as any as S.Schema<GetSmsVirtualNumberRequest>,
   output: __S(449, __c112, 1) as any as S.Schema<SmsVirtualNumberGenericServiceWithIAM>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3414,7 +3486,8 @@ export const getSmsVirtualNumberByNumber: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(452, __c113, 0) as any as S.Schema<GetSmsVirtualNumberByNumberRequest>,
   output: __S(453, __c113, 1) as any as S.Schema<SmsVirtualNumber>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3431,7 +3504,8 @@ export const getSmsVirtualNumberChatAccess: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(456, __c114, 0) as any as S.Schema<GetSmsVirtualNumberChatAccessRequest>,
   output: __S(156, __c39, 0) as any as S.Schema<SmsChatAccess>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3448,7 +3522,8 @@ export const getSmsVirtualNumberIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(460, __c115, 0) as any as S.Schema<GetSmsVirtualNumberIncomingRequest>,
   output: __S(304, __c76, 0) as any as S.Schema<SmsIncoming>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3465,7 +3540,8 @@ export const getSmsVirtualNumberJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(464, __c116, 0) as any as S.Schema<GetSmsVirtualNumberJobRequest>,
   output: __S(465, __c116, 1) as any as S.Schema<SmsVirtualNumberJob>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3482,7 +3558,8 @@ export const getSmsVirtualNumberOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(468, __c117, 0) as any as S.Schema<GetSmsVirtualNumberOutgoingRequest>,
   output: __S(320, __c80, 0) as any as S.Schema<SmsOutgoing>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3499,7 +3576,8 @@ export const getSmsVirtualNumberOutgoingHlr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(472, __c118, 0) as any as S.Schema<GetSmsVirtualNumberOutgoingHlrRequest>,
   output: __S(296, __c74, 0) as any as S.Schema<SmsHlr>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3516,7 +3594,8 @@ export const getSmsVirtualNumberServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(476, __c119, 0) as any as S.Schema<GetSmsVirtualNumberServiceInfosRequest>,
   output: __S(380, __c95, 0) as any as S.Schema<ServicesService>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3533,7 +3612,8 @@ export const importSmsPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c120, 0) as any as S.Schema<ImportSmsPhonebookRequest>,
   output: __S(481, __c120, 1) as any as S.Schema<TelephonyTask>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3550,7 +3630,8 @@ export const listSms: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(492, __c123, 0) as any as S.Schema<ListSmsRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3567,7 +3648,8 @@ export const listSmsBatches: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(504, __c126, 0) as any as S.Schema<ListSmsBatchesRequest>,
   output: __S(506, __c126, 2) as any as S.Schema<ListSmsBatchesResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3584,7 +3666,8 @@ export const listSmsBlacklists: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(508, __c127, 0) as any as S.Schema<ListSmsBlacklistsRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsBlacklistsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3601,7 +3684,8 @@ export const listSmsExceptions: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(512, __c128, 0) as any as S.Schema<ListSmsExceptionsRequest>,
   output: __S(515, __c128, 3) as any as S.Schema<ListSmsExceptionsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3618,7 +3702,8 @@ export const listSmsHlr: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(516, __c129, 0) as any as S.Schema<ListSmsHlrRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsHlrResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3635,7 +3720,8 @@ export const listSmsIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(524, __c131, 0) as any as S.Schema<ListSmsIncomingRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsIncomingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3652,7 +3738,8 @@ export const listSmsJobs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(528, __c132, 0) as any as S.Schema<ListSmsJobsRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsJobsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3669,7 +3756,8 @@ export const listSmsOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(532, __c133, 0) as any as S.Schema<ListSmsOutgoingRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsOutgoingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3686,7 +3774,8 @@ export const listSmsPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(536, __c134, 0) as any as S.Schema<ListSmsPhonebookPhonebookContactRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3703,7 +3792,8 @@ export const listSmsPhonebooks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(540, __c135, 0) as any as S.Schema<ListSmsPhonebooksRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsPhonebooksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3720,7 +3810,8 @@ export const listSmsRatePacks: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(548, __c137, 0) as any as S.Schema<ListSmsRatePacksRequest>,
   output: __S(551, __c137, 3) as any as S.Schema<ListSmsRatePacksResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3737,7 +3828,8 @@ export const listSmsReceivers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(552, __c138, 0) as any as S.Schema<ListSmsReceiversRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsReceiversResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3754,7 +3846,8 @@ export const listSmsSeeOffers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(556, __c139, 0) as any as S.Schema<ListSmsSeeOffersRequest>,
   output: __S(559, __c139, 3) as any as S.Schema<ListSmsSeeOffersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3771,7 +3864,8 @@ export const listSmsSenderDocuments: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(560, __c140, 0) as any as S.Schema<ListSmsSenderDocumentsRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsSenderDocumentsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3788,7 +3882,8 @@ export const listSmsSenders: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(564, __c141, 0) as any as S.Schema<ListSmsSendersRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsSendersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3805,7 +3900,8 @@ export const listSmsSendersAvailableForValidation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(568, __c142, 0) as any as S.Schema<ListSmsSendersAvailableForValidationRequest>,
   output: __S(571, __c142, 3) as any as S.Schema<ListSmsSendersAvailableForValidationResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3822,7 +3918,8 @@ export const listSmsSmppAllowedIPs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(572, __c143, 0) as any as S.Schema<ListSmsSmppAllowedIPsRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsSmppAllowedIPsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3839,7 +3936,8 @@ export const listSmsTask: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(576, __c144, 0) as any as S.Schema<ListSmsTaskRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsTaskResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3856,7 +3954,8 @@ export const listSmsTemplatesControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(580, __c145, 0) as any as S.Schema<ListSmsTemplatesControlRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsTemplatesControlResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3873,7 +3972,8 @@ export const listSmsUserIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(584, __c146, 0) as any as S.Schema<ListSmsUserIncomingRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsUserIncomingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3890,7 +3990,8 @@ export const listSmsUserJobs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(24, __c6, 0) as any as S.Schema<ListSmsUserJobsRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsUserJobsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3907,7 +4008,8 @@ export const listSmsUserOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(28, __c7, 0) as any as S.Schema<ListSmsUserOutgoingRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsUserOutgoingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3924,7 +4026,8 @@ export const listSmsUserReceivers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c8, 0) as any as S.Schema<ListSmsUserReceiversRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsUserReceiversResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3941,7 +4044,8 @@ export const listSmsUsers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(36, __c9, 0) as any as S.Schema<ListSmsUsersRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsUsersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3958,7 +4062,8 @@ export const listSmsVirtualNumberIncoming: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c10, 0) as any as S.Schema<ListSmsVirtualNumberIncomingRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsVirtualNumberIncomingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3975,7 +4080,8 @@ export const listSmsVirtualNumberJobs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(44, __c11, 0) as any as S.Schema<ListSmsVirtualNumberJobsRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsVirtualNumberJobsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3992,7 +4098,8 @@ export const listSmsVirtualNumberOutgoing: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c12, 0) as any as S.Schema<ListSmsVirtualNumberOutgoingRequest>,
   output: __S(520, __c130, 0) as any as S.Schema<ListSmsVirtualNumberOutgoingResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4009,7 +4116,8 @@ export const listSmsVirtualNumbers: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(52, __c13, 0) as any as S.Schema<ListSmsVirtualNumbersRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsVirtualNumbersResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4026,7 +4134,8 @@ export const listSmsVirtualNumbers2: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c14, 0) as any as S.Schema<ListSmsVirtualNumbersRequest2>,
   output: __S(500, __c125, 0) as any as S.Schema<ListSmsVirtualNumbersResponse2>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4039,7 +4148,8 @@ export const putSms: API.OperationMethod<PutSmsRequest, PutSmsResponse, PutSmsEr
   /*@__PURE__*/ API.make(() => ({
     input: __S(60, __c15, 0) as any as S.Schema<PutSmsRequest>,
     output: __S(68, __c17, 0) as any as S.Schema<PutSmsResponse>,
-    errors: [UnknownOvhError],
+    errors: [],
+    serviceErrors: OvhServiceErrors,
     protocol: OvhProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -4056,7 +4166,8 @@ export const putSmsBatch: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(72, __c18, 0) as any as S.Schema<PutSmsBatchRequest>,
   output: __S(10, __c2, 2) as any as S.Schema<SmsBatch>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4073,7 +4184,8 @@ export const putSmsPhonebook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(76, __c19, 0) as any as S.Schema<PutSmsPhonebookRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsPhonebookResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4090,7 +4202,8 @@ export const putSmsPhonebookPhonebookContact: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c20, 0) as any as S.Schema<PutSmsPhonebookPhonebookContactRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsPhonebookPhonebookContactResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4107,7 +4220,8 @@ export const putSmsReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(84, __c21, 0) as any as S.Schema<PutSmsReceiverRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsReceiverResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4124,7 +4238,8 @@ export const putSmsSender: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(88, __c22, 0) as any as S.Schema<PutSmsSenderRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsSenderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4141,7 +4256,8 @@ export const putSmsSenderDocument: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(92, __c23, 0) as any as S.Schema<PutSmsSenderDocumentRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsSenderDocumentResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4158,7 +4274,8 @@ export const putSmsServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(96, __c24, 0) as any as S.Schema<PutSmsServiceInfosRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4175,7 +4292,8 @@ export const putSmsSmppAllowedIPs: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(100, __c25, 0) as any as S.Schema<PutSmsSmppAllowedIPsRequest>,
   output: __S(500, __c125, 0) as any as S.Schema<PutSmsSmppAllowedIPsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4192,7 +4310,8 @@ export const putSmsTemplatesControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(104, __c26, 0) as any as S.Schema<PutSmsTemplatesControlRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsTemplatesControlResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4209,7 +4328,8 @@ export const putSmsUser: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(108, __c27, 0) as any as S.Schema<PutSmsUserRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsUserResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4226,7 +4346,8 @@ export const putSmsUserReceiver: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(116, __c29, 0) as any as S.Schema<PutSmsUserReceiverRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsUserReceiverResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4243,7 +4364,8 @@ export const putSmsVirtualNumberServiceInfos: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(120, __c30, 0) as any as S.Schema<PutSmsVirtualNumberServiceInfosRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<PutSmsVirtualNumberServiceInfosResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4260,7 +4382,8 @@ export const transferSmsCredits: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(124, __c31, 0) as any as S.Schema<TransferSmsCreditsRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<TransferSmsCreditsResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4277,7 +4400,8 @@ export const validateSmsSender: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c32, 0) as any as S.Schema<ValidateSmsSenderRequest>,
   output: __S(68, __c17, 0) as any as S.Schema<ValidateSmsSenderResponse>,
-  errors: [UnknownOvhError],
+  errors: [],
+  serviceErrors: OvhServiceErrors,
   protocol: OvhProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,

@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -1624,53 +1626,53 @@ export class UsageLimitNotFoundFault
     ),
   ).pipe(C.withBadRequestError) {}
 export interface AcceptReservedNodeExchangeInputMessage {
-  ReservedNodeId?: string;
-  TargetReservedNodeOfferingId?: string;
+  ReservedNodeId?: string | undefined;
+  TargetReservedNodeOfferingId?: string | undefined;
 }
 export interface RecurringCharge {
-  RecurringChargeAmount?: number;
-  RecurringChargeFrequency?: string;
+  RecurringChargeAmount?: number | undefined;
+  RecurringChargeFrequency?: string | undefined;
 }
 export type RecurringChargeList = RecurringCharge[];
 export type ReservedNodeOfferingType = "Regular" | "Upgradable" | (string & {});
 export interface ReservedNode {
-  ReservedNodeId?: string;
-  ReservedNodeOfferingId?: string;
-  NodeType?: string;
-  StartTime?: Date;
-  Duration?: number;
-  FixedPrice?: number;
-  UsagePrice?: number;
-  CurrencyCode?: string;
-  NodeCount?: number;
-  State?: string;
-  OfferingType?: string;
-  RecurringCharges?: RecurringCharge[];
-  ReservedNodeOfferingType?: ReservedNodeOfferingType;
+  ReservedNodeId?: string | undefined;
+  ReservedNodeOfferingId?: string | undefined;
+  NodeType?: string | undefined;
+  StartTime?: Date | undefined;
+  Duration?: number | undefined;
+  FixedPrice?: number | undefined;
+  UsagePrice?: number | undefined;
+  CurrencyCode?: string | undefined;
+  NodeCount?: number | undefined;
+  State?: string | undefined;
+  OfferingType?: string | undefined;
+  RecurringCharges?: RecurringCharge[] | undefined;
+  ReservedNodeOfferingType?: ReservedNodeOfferingType | undefined;
 }
 export interface AcceptReservedNodeExchangeOutputMessage {
-  ExchangedReservedNode?: ReservedNode;
+  ExchangedReservedNode?: ReservedNode | undefined;
 }
 export type PartnerIntegrationAccountId = string;
 export type PartnerIntegrationClusterIdentifier = string;
 export type PartnerIntegrationDatabaseName = string;
 export type PartnerIntegrationPartnerName = string;
 export interface PartnerIntegrationInputMessage {
-  AccountId?: string;
-  ClusterIdentifier?: string;
-  DatabaseName?: string;
-  PartnerName?: string;
+  AccountId?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  DatabaseName?: string | undefined;
+  PartnerName?: string | undefined;
 }
 export interface PartnerIntegrationOutputMessage {
-  DatabaseName?: string;
-  PartnerName?: string;
+  DatabaseName?: string | undefined;
+  PartnerName?: string | undefined;
 }
 export interface AssociateDataShareConsumerMessage {
-  DataShareArn?: string;
-  AssociateEntireAccount?: boolean;
-  ConsumerArn?: string;
-  ConsumerRegion?: string;
-  AllowWrites?: boolean;
+  DataShareArn?: string | undefined;
+  AssociateEntireAccount?: boolean | undefined;
+  ConsumerArn?: string | undefined;
+  ConsumerRegion?: string | undefined;
+  AllowWrites?: boolean | undefined;
 }
 export type DataShareStatus =
   | "ACTIVE"
@@ -1681,206 +1683,206 @@ export type DataShareStatus =
   | "AVAILABLE"
   | (string & {});
 export interface DataShareAssociation {
-  ConsumerIdentifier?: string;
-  Status?: DataShareStatus;
-  ConsumerRegion?: string;
-  CreatedDate?: Date;
-  StatusChangeDate?: Date;
-  ProducerAllowedWrites?: boolean;
-  ConsumerAcceptedWrites?: boolean;
+  ConsumerIdentifier?: string | undefined;
+  Status?: DataShareStatus | undefined;
+  ConsumerRegion?: string | undefined;
+  CreatedDate?: Date | undefined;
+  StatusChangeDate?: Date | undefined;
+  ProducerAllowedWrites?: boolean | undefined;
+  ConsumerAcceptedWrites?: boolean | undefined;
 }
 export type DataShareAssociationList = DataShareAssociation[];
 export type DataShareType = "INTERNAL" | (string & {});
 export interface DataShare {
-  DataShareArn?: string;
-  ProducerArn?: string;
-  AllowPubliclyAccessibleConsumers?: boolean;
-  DataShareAssociations?: DataShareAssociation[];
-  ManagedBy?: string;
-  DataShareType?: DataShareType;
+  DataShareArn?: string | undefined;
+  ProducerArn?: string | undefined;
+  AllowPubliclyAccessibleConsumers?: boolean | undefined;
+  DataShareAssociations?: DataShareAssociation[] | undefined;
+  ManagedBy?: string | undefined;
+  DataShareType?: DataShareType | undefined;
 }
 export interface AuthorizeClusterSecurityGroupIngressMessage {
-  ClusterSecurityGroupName?: string;
-  CIDRIP?: string;
-  EC2SecurityGroupName?: string;
-  EC2SecurityGroupOwnerId?: string;
+  ClusterSecurityGroupName?: string | undefined;
+  CIDRIP?: string | undefined;
+  EC2SecurityGroupName?: string | undefined;
+  EC2SecurityGroupOwnerId?: string | undefined;
 }
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface EC2SecurityGroup {
-  Status?: string;
-  EC2SecurityGroupName?: string;
-  EC2SecurityGroupOwnerId?: string;
-  Tags?: Tag[];
+  Status?: string | undefined;
+  EC2SecurityGroupName?: string | undefined;
+  EC2SecurityGroupOwnerId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type EC2SecurityGroupList = EC2SecurityGroup[];
 export interface IPRange {
-  Status?: string;
-  CIDRIP?: string;
-  Tags?: Tag[];
+  Status?: string | undefined;
+  CIDRIP?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type IPRangeList = IPRange[];
 export interface ClusterSecurityGroup {
-  ClusterSecurityGroupName?: string;
-  Description?: string;
-  EC2SecurityGroups?: EC2SecurityGroup[];
-  IPRanges?: IPRange[];
-  Tags?: Tag[];
+  ClusterSecurityGroupName?: string | undefined;
+  Description?: string | undefined;
+  EC2SecurityGroups?: EC2SecurityGroup[] | undefined;
+  IPRanges?: IPRange[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface AuthorizeClusterSecurityGroupIngressResult {
-  ClusterSecurityGroup?: ClusterSecurityGroup;
+  ClusterSecurityGroup?: ClusterSecurityGroup | undefined;
 }
 export interface AuthorizeDataShareMessage {
-  DataShareArn?: string;
-  ConsumerIdentifier?: string;
-  AllowWrites?: boolean;
+  DataShareArn?: string | undefined;
+  ConsumerIdentifier?: string | undefined;
+  AllowWrites?: boolean | undefined;
 }
 export type VpcIdentifierList = string[];
 export interface AuthorizeEndpointAccessMessage {
-  ClusterIdentifier?: string;
-  Account?: string;
-  VpcIds?: string[];
+  ClusterIdentifier?: string | undefined;
+  Account?: string | undefined;
+  VpcIds?: string[] | undefined;
 }
 export type AuthorizationStatus = "Authorized" | "Revoking" | (string & {});
 export interface EndpointAuthorization {
-  Grantor?: string;
-  Grantee?: string;
-  ClusterIdentifier?: string;
-  AuthorizeTime?: Date;
-  ClusterStatus?: string;
-  Status?: AuthorizationStatus;
-  AllowedAllVPCs?: boolean;
-  AllowedVPCs?: string[];
-  EndpointCount?: number;
+  Grantor?: string | undefined;
+  Grantee?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  AuthorizeTime?: Date | undefined;
+  ClusterStatus?: string | undefined;
+  Status?: AuthorizationStatus | undefined;
+  AllowedAllVPCs?: boolean | undefined;
+  AllowedVPCs?: string[] | undefined;
+  EndpointCount?: number | undefined;
 }
 export interface AuthorizeSnapshotAccessMessage {
-  SnapshotIdentifier?: string;
-  SnapshotArn?: string;
-  SnapshotClusterIdentifier?: string;
-  AccountWithRestoreAccess?: string;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotArn?: string | undefined;
+  SnapshotClusterIdentifier?: string | undefined;
+  AccountWithRestoreAccess?: string | undefined;
 }
 export interface AccountWithRestoreAccess {
-  AccountId?: string;
-  AccountAlias?: string;
+  AccountId?: string | undefined;
+  AccountAlias?: string | undefined;
 }
 export type AccountsWithRestoreAccessList = AccountWithRestoreAccess[];
 export type RestorableNodeTypeList = string[];
 export interface Snapshot {
-  SnapshotIdentifier?: string;
-  ClusterIdentifier?: string;
-  SnapshotCreateTime?: Date;
-  Status?: string;
-  Port?: number;
-  AvailabilityZone?: string;
-  ClusterCreateTime?: Date;
-  MasterUsername?: string;
-  ClusterVersion?: string;
-  EngineFullVersion?: string;
-  SnapshotType?: string;
-  NodeType?: string;
-  NumberOfNodes?: number;
-  DBName?: string;
-  VpcId?: string;
-  Encrypted?: boolean;
-  KmsKeyId?: string;
-  EncryptedWithHSM?: boolean;
-  AccountsWithRestoreAccess?: AccountWithRestoreAccess[];
-  OwnerAccount?: string;
-  TotalBackupSizeInMegaBytes?: number;
-  ActualIncrementalBackupSizeInMegaBytes?: number;
-  BackupProgressInMegaBytes?: number;
-  CurrentBackupRateInMegaBytesPerSecond?: number;
-  EstimatedSecondsToCompletion?: number;
-  ElapsedTimeInSeconds?: number;
-  SourceRegion?: string;
-  Tags?: Tag[];
-  RestorableNodeTypes?: string[];
-  EnhancedVpcRouting?: boolean;
-  MaintenanceTrackName?: string;
-  ManualSnapshotRetentionPeriod?: number;
-  ManualSnapshotRemainingDays?: number;
-  SnapshotRetentionStartTime?: Date;
-  MasterPasswordSecretArn?: string;
-  MasterPasswordSecretKmsKeyId?: string;
-  SnapshotArn?: string;
+  SnapshotIdentifier?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  SnapshotCreateTime?: Date | undefined;
+  Status?: string | undefined;
+  Port?: number | undefined;
+  AvailabilityZone?: string | undefined;
+  ClusterCreateTime?: Date | undefined;
+  MasterUsername?: string | undefined;
+  ClusterVersion?: string | undefined;
+  EngineFullVersion?: string | undefined;
+  SnapshotType?: string | undefined;
+  NodeType?: string | undefined;
+  NumberOfNodes?: number | undefined;
+  DBName?: string | undefined;
+  VpcId?: string | undefined;
+  Encrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  EncryptedWithHSM?: boolean | undefined;
+  AccountsWithRestoreAccess?: AccountWithRestoreAccess[] | undefined;
+  OwnerAccount?: string | undefined;
+  TotalBackupSizeInMegaBytes?: number | undefined;
+  ActualIncrementalBackupSizeInMegaBytes?: number | undefined;
+  BackupProgressInMegaBytes?: number | undefined;
+  CurrentBackupRateInMegaBytesPerSecond?: number | undefined;
+  EstimatedSecondsToCompletion?: number | undefined;
+  ElapsedTimeInSeconds?: number | undefined;
+  SourceRegion?: string | undefined;
+  Tags?: Tag[] | undefined;
+  RestorableNodeTypes?: string[] | undefined;
+  EnhancedVpcRouting?: boolean | undefined;
+  MaintenanceTrackName?: string | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  ManualSnapshotRemainingDays?: number | undefined;
+  SnapshotRetentionStartTime?: Date | undefined;
+  MasterPasswordSecretArn?: string | undefined;
+  MasterPasswordSecretKmsKeyId?: string | undefined;
+  SnapshotArn?: string | undefined;
 }
 export interface AuthorizeSnapshotAccessResult {
-  Snapshot?: Snapshot;
+  Snapshot?: Snapshot | undefined;
 }
 export interface DeleteClusterSnapshotMessage {
-  SnapshotIdentifier?: string;
-  SnapshotClusterIdentifier?: string;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotClusterIdentifier?: string | undefined;
 }
 export type DeleteClusterSnapshotMessageList = DeleteClusterSnapshotMessage[];
 export interface BatchDeleteClusterSnapshotsRequest {
-  Identifiers?: DeleteClusterSnapshotMessage[];
+  Identifiers?: DeleteClusterSnapshotMessage[] | undefined;
 }
 export type SnapshotIdentifierList = string[];
 export interface SnapshotErrorMessage {
-  SnapshotIdentifier?: string;
-  SnapshotClusterIdentifier?: string;
-  FailureCode?: string;
-  FailureReason?: string;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotClusterIdentifier?: string | undefined;
+  FailureCode?: string | undefined;
+  FailureReason?: string | undefined;
 }
 export type BatchSnapshotOperationErrorList = SnapshotErrorMessage[];
 export interface BatchDeleteClusterSnapshotsResult {
-  Resources?: string[];
-  Errors?: SnapshotErrorMessage[];
+  Resources?: string[] | undefined;
+  Errors?: SnapshotErrorMessage[] | undefined;
 }
 export interface BatchModifyClusterSnapshotsMessage {
-  SnapshotIdentifierList?: string[];
-  ManualSnapshotRetentionPeriod?: number;
-  Force?: boolean;
+  SnapshotIdentifierList?: string[] | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  Force?: boolean | undefined;
 }
 export type BatchSnapshotOperationErrors = SnapshotErrorMessage[];
 export interface BatchModifyClusterSnapshotsOutputMessage {
-  Resources?: string[];
-  Errors?: SnapshotErrorMessage[];
+  Resources?: string[] | undefined;
+  Errors?: SnapshotErrorMessage[] | undefined;
 }
 export interface CancelResizeMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export type ImportTablesCompleted = string[];
 export type ImportTablesInProgress = string[];
 export type ImportTablesNotStarted = string[];
 export interface ResizeProgressMessage {
-  TargetNodeType?: string;
-  TargetNumberOfNodes?: number;
-  TargetClusterType?: string;
-  Status?: string;
-  ImportTablesCompleted?: string[];
-  ImportTablesInProgress?: string[];
-  ImportTablesNotStarted?: string[];
-  AvgResizeRateInMegaBytesPerSecond?: number;
-  TotalResizeDataInMegaBytes?: number;
-  ProgressInMegaBytes?: number;
-  ElapsedTimeInSeconds?: number;
-  EstimatedTimeToCompletionInSeconds?: number;
-  ResizeType?: string;
-  Message?: string;
-  TargetEncryptionType?: string;
-  DataTransferProgressPercent?: number;
+  TargetNodeType?: string | undefined;
+  TargetNumberOfNodes?: number | undefined;
+  TargetClusterType?: string | undefined;
+  Status?: string | undefined;
+  ImportTablesCompleted?: string[] | undefined;
+  ImportTablesInProgress?: string[] | undefined;
+  ImportTablesNotStarted?: string[] | undefined;
+  AvgResizeRateInMegaBytesPerSecond?: number | undefined;
+  TotalResizeDataInMegaBytes?: number | undefined;
+  ProgressInMegaBytes?: number | undefined;
+  ElapsedTimeInSeconds?: number | undefined;
+  EstimatedTimeToCompletionInSeconds?: number | undefined;
+  ResizeType?: string | undefined;
+  Message?: string | undefined;
+  TargetEncryptionType?: string | undefined;
+  DataTransferProgressPercent?: number | undefined;
 }
 export interface CopyClusterSnapshotMessage {
-  SourceSnapshotIdentifier?: string;
-  SourceSnapshotClusterIdentifier?: string;
-  TargetSnapshotIdentifier?: string;
-  ManualSnapshotRetentionPeriod?: number;
+  SourceSnapshotIdentifier?: string | undefined;
+  SourceSnapshotClusterIdentifier?: string | undefined;
+  TargetSnapshotIdentifier?: string | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
 }
 export interface CopyClusterSnapshotResult {
-  Snapshot?: Snapshot;
+  Snapshot?: Snapshot | undefined;
 }
 export type AuthenticationProfileNameString = string;
 export interface CreateAuthenticationProfileMessage {
-  AuthenticationProfileName?: string;
-  AuthenticationProfileContent?: string;
+  AuthenticationProfileName?: string | undefined;
+  AuthenticationProfileContent?: string | undefined;
 }
 export interface CreateAuthenticationProfileResult {
-  AuthenticationProfileName?: string;
-  AuthenticationProfileContent?: string;
+  AuthenticationProfileName?: string | undefined;
+  AuthenticationProfileContent?: string | undefined;
 }
 export type SensitiveString = string | redacted.Redacted<string>;
 export type ClusterSecurityGroupNameList = string[];
@@ -1888,162 +1890,182 @@ export type VpcSecurityGroupIdList = string[];
 export type IamRoleArnList = string[];
 export type AquaConfigurationStatus = "enabled" | "disabled" | "auto" | (string & {});
 export type CatalogNameString = string;
+export type IdentityFederationValue =
+  | "DEFAULT"
+  | "FEDERATED"
+  | "FEDERATED_WITH_GROUPS"
+  | (string & {});
+export interface IdentityFederationSetting {
+  Mode?: IdentityFederationValue | undefined;
+  Inherited?: boolean | undefined;
+}
+export type SystemRoleName = string;
+export type SystemRoleNameList = string[];
+export interface SystemRolesFederationSetting {
+  Roles?: string[] | undefined;
+  Inherited?: boolean | undefined;
+}
+export interface IdentityConfiguration {
+  IdentityFederation?: IdentityFederationSetting | undefined;
+  SystemRolesFederation?: SystemRolesFederationSetting | undefined;
+}
 export interface CreateClusterMessage {
-  DBName?: string;
-  ClusterIdentifier?: string;
-  ClusterType?: string;
-  NodeType?: string;
-  MasterUsername?: string;
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  ClusterSecurityGroups?: string[];
-  VpcSecurityGroupIds?: string[];
-  ClusterSubnetGroupName?: string;
-  AvailabilityZone?: string;
-  PreferredMaintenanceWindow?: string;
-  ClusterParameterGroupName?: string;
-  AutomatedSnapshotRetentionPeriod?: number;
-  ManualSnapshotRetentionPeriod?: number;
-  Port?: number;
-  ClusterVersion?: string;
-  AllowVersionUpgrade?: boolean;
-  NumberOfNodes?: number;
-  PubliclyAccessible?: boolean;
-  Encrypted?: boolean;
-  HsmClientCertificateIdentifier?: string;
-  HsmConfigurationIdentifier?: string;
-  ElasticIp?: string;
-  Tags?: Tag[];
-  KmsKeyId?: string;
-  EnhancedVpcRouting?: boolean;
-  AdditionalInfo?: string;
-  IamRoles?: string[];
-  MaintenanceTrackName?: string;
-  SnapshotScheduleIdentifier?: string;
-  AvailabilityZoneRelocation?: boolean;
-  AquaConfigurationStatus?: AquaConfigurationStatus;
-  DefaultIamRoleArn?: string;
-  LoadSampleData?: string;
-  ManageMasterPassword?: boolean;
-  MasterPasswordSecretKmsKeyId?: string;
-  IpAddressType?: string;
-  MultiAZ?: boolean;
-  RedshiftIdcApplicationArn?: string;
-  CatalogName?: string;
-  ExtraComputeForAutomaticOptimization?: boolean;
+  DBName?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  ClusterType?: string | undefined;
+  NodeType?: string | undefined;
+  MasterUsername?: string | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  ClusterSecurityGroups?: string[] | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  ClusterSubnetGroupName?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  ClusterParameterGroupName?: string | undefined;
+  AutomatedSnapshotRetentionPeriod?: number | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  Port?: number | undefined;
+  ClusterVersion?: string | undefined;
+  AllowVersionUpgrade?: boolean | undefined;
+  NumberOfNodes?: number | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  Encrypted?: boolean | undefined;
+  HsmClientCertificateIdentifier?: string | undefined;
+  HsmConfigurationIdentifier?: string | undefined;
+  ElasticIp?: string | undefined;
+  Tags?: Tag[] | undefined;
+  KmsKeyId?: string | undefined;
+  EnhancedVpcRouting?: boolean | undefined;
+  AdditionalInfo?: string | undefined;
+  IamRoles?: string[] | undefined;
+  MaintenanceTrackName?: string | undefined;
+  SnapshotScheduleIdentifier?: string | undefined;
+  AvailabilityZoneRelocation?: boolean | undefined;
+  AquaConfigurationStatus?: AquaConfigurationStatus | undefined;
+  DefaultIamRoleArn?: string | undefined;
+  LoadSampleData?: string | undefined;
+  ManageMasterPassword?: boolean | undefined;
+  MasterPasswordSecretKmsKeyId?: string | undefined;
+  IpAddressType?: string | undefined;
+  MultiAZ?: boolean | undefined;
+  RedshiftIdcApplicationArn?: string | undefined;
+  CatalogName?: string | undefined;
+  ExtraComputeForAutomaticOptimization?: boolean | undefined;
+  IdentityConfiguration?: IdentityConfiguration | undefined;
 }
 export interface NetworkInterface {
-  NetworkInterfaceId?: string;
-  SubnetId?: string;
-  PrivateIpAddress?: string;
-  AvailabilityZone?: string;
-  Ipv6Address?: string;
+  NetworkInterfaceId?: string | undefined;
+  SubnetId?: string | undefined;
+  PrivateIpAddress?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  Ipv6Address?: string | undefined;
 }
 export type NetworkInterfaceList = NetworkInterface[];
 export interface VpcEndpoint {
-  VpcEndpointId?: string;
-  VpcId?: string;
-  NetworkInterfaces?: NetworkInterface[];
+  VpcEndpointId?: string | undefined;
+  VpcId?: string | undefined;
+  NetworkInterfaces?: NetworkInterface[] | undefined;
 }
 export type VpcEndpointsList = VpcEndpoint[];
 export interface Endpoint {
-  Address?: string;
-  Port?: number;
-  VpcEndpoints?: VpcEndpoint[];
+  Address?: string | undefined;
+  Port?: number | undefined;
+  VpcEndpoints?: VpcEndpoint[] | undefined;
 }
 const Endpoint = /*@__PURE__*/ __L.at(__c1, 4) as any as S.Schema<Endpoint>;
 export interface ClusterSecurityGroupMembership {
-  ClusterSecurityGroupName?: string;
-  Status?: string;
+  ClusterSecurityGroupName?: string | undefined;
+  Status?: string | undefined;
 }
 export type ClusterSecurityGroupMembershipList = ClusterSecurityGroupMembership[];
 export interface VpcSecurityGroupMembership {
-  VpcSecurityGroupId?: string;
-  Status?: string;
+  VpcSecurityGroupId?: string | undefined;
+  Status?: string | undefined;
 }
 export type VpcSecurityGroupMembershipList = VpcSecurityGroupMembership[];
 export interface ClusterParameterStatus {
-  ParameterName?: string;
-  ParameterApplyStatus?: string;
-  ParameterApplyErrorDescription?: string;
+  ParameterName?: string | undefined;
+  ParameterApplyStatus?: string | undefined;
+  ParameterApplyErrorDescription?: string | undefined;
 }
 export type ClusterParameterStatusList = ClusterParameterStatus[];
 export interface ClusterParameterGroupStatus {
-  ParameterGroupName?: string;
-  ParameterApplyStatus?: string;
-  ClusterParameterStatusList?: ClusterParameterStatus[];
+  ParameterGroupName?: string | undefined;
+  ParameterApplyStatus?: string | undefined;
+  ClusterParameterStatusList?: ClusterParameterStatus[] | undefined;
 }
 export type ClusterParameterGroupStatusList = ClusterParameterGroupStatus[];
 export interface PendingModifiedValues {
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  NodeType?: string;
-  NumberOfNodes?: number;
-  ClusterType?: string;
-  ClusterVersion?: string;
-  AutomatedSnapshotRetentionPeriod?: number;
-  ClusterIdentifier?: string;
-  PubliclyAccessible?: boolean;
-  EnhancedVpcRouting?: boolean;
-  MaintenanceTrackName?: string;
-  EncryptionType?: string;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  NodeType?: string | undefined;
+  NumberOfNodes?: number | undefined;
+  ClusterType?: string | undefined;
+  ClusterVersion?: string | undefined;
+  AutomatedSnapshotRetentionPeriod?: number | undefined;
+  ClusterIdentifier?: string | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  EnhancedVpcRouting?: boolean | undefined;
+  MaintenanceTrackName?: string | undefined;
+  EncryptionType?: string | undefined;
 }
 export interface RestoreStatus {
-  Status?: string;
-  CurrentRestoreRateInMegaBytesPerSecond?: number;
-  SnapshotSizeInMegaBytes?: number;
-  ProgressInMegaBytes?: number;
-  ElapsedTimeInSeconds?: number;
-  EstimatedTimeToCompletionInSeconds?: number;
+  Status?: string | undefined;
+  CurrentRestoreRateInMegaBytesPerSecond?: number | undefined;
+  SnapshotSizeInMegaBytes?: number | undefined;
+  ProgressInMegaBytes?: number | undefined;
+  ElapsedTimeInSeconds?: number | undefined;
+  EstimatedTimeToCompletionInSeconds?: number | undefined;
 }
 export interface DataTransferProgress {
-  Status?: string;
-  CurrentRateInMegaBytesPerSecond?: number;
-  TotalDataInMegaBytes?: number;
-  DataTransferredInMegaBytes?: number;
-  EstimatedTimeToCompletionInSeconds?: number;
-  ElapsedTimeInSeconds?: number;
+  Status?: string | undefined;
+  CurrentRateInMegaBytesPerSecond?: number | undefined;
+  TotalDataInMegaBytes?: number | undefined;
+  DataTransferredInMegaBytes?: number | undefined;
+  EstimatedTimeToCompletionInSeconds?: number | undefined;
+  ElapsedTimeInSeconds?: number | undefined;
 }
 export interface HsmStatus {
-  HsmClientCertificateIdentifier?: string;
-  HsmConfigurationIdentifier?: string;
-  Status?: string;
+  HsmClientCertificateIdentifier?: string | undefined;
+  HsmConfigurationIdentifier?: string | undefined;
+  Status?: string | undefined;
 }
 export interface ClusterSnapshotCopyStatus {
-  DestinationRegion?: string;
-  RetentionPeriod?: number;
-  ManualSnapshotRetentionPeriod?: number;
-  SnapshotCopyGrantName?: string;
+  DestinationRegion?: string | undefined;
+  RetentionPeriod?: number | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  SnapshotCopyGrantName?: string | undefined;
 }
 export interface ClusterNode {
-  NodeRole?: string;
-  PrivateIPAddress?: string;
-  PublicIPAddress?: string;
+  NodeRole?: string | undefined;
+  PrivateIPAddress?: string | undefined;
+  PublicIPAddress?: string | undefined;
 }
 export type ClusterNodesList = ClusterNode[];
 export interface ElasticIpStatus {
-  ElasticIp?: string;
-  Status?: string;
+  ElasticIp?: string | undefined;
+  Status?: string | undefined;
 }
 export interface ClusterIamRole {
-  IamRoleArn?: string;
-  ApplyStatus?: string;
+  IamRoleArn?: string | undefined;
+  ApplyStatus?: string | undefined;
 }
 export type ClusterIamRoleList = ClusterIamRole[];
 export type PendingActionsList = string[];
 export interface DeferredMaintenanceWindow {
-  DeferMaintenanceIdentifier?: string;
-  DeferMaintenanceStartTime?: Date;
-  DeferMaintenanceEndTime?: Date;
+  DeferMaintenanceIdentifier?: string | undefined;
+  DeferMaintenanceStartTime?: Date | undefined;
+  DeferMaintenanceEndTime?: Date | undefined;
 }
 export type DeferredMaintenanceWindowsList = DeferredMaintenanceWindow[];
 export type ScheduleState = "MODIFYING" | "ACTIVE" | "FAILED" | (string & {});
 export interface ResizeInfo {
-  ResizeType?: string;
-  AllowCancelResize?: boolean;
+  ResizeType?: string | undefined;
+  AllowCancelResize?: boolean | undefined;
 }
 export type AquaStatus = "enabled" | "disabled" | "applying" | (string & {});
 export interface AquaConfiguration {
-  AquaStatus?: AquaStatus;
-  AquaConfigurationStatus?: AquaConfigurationStatus;
+  AquaStatus?: AquaStatus | undefined;
+  AquaConfigurationStatus?: AquaConfigurationStatus | undefined;
 }
 export type ReservedNodeExchangeStatusType =
   | "REQUESTED"
@@ -2054,257 +2076,258 @@ export type ReservedNodeExchangeStatusType =
   | "FAILED"
   | (string & {});
 export interface ReservedNodeExchangeStatus {
-  ReservedNodeExchangeRequestId?: string;
-  Status?: ReservedNodeExchangeStatusType;
-  RequestTime?: Date;
-  SourceReservedNodeId?: string;
-  SourceReservedNodeType?: string;
-  SourceReservedNodeCount?: number;
-  TargetReservedNodeOfferingId?: string;
-  TargetReservedNodeType?: string;
-  TargetReservedNodeCount?: number;
+  ReservedNodeExchangeRequestId?: string | undefined;
+  Status?: ReservedNodeExchangeStatusType | undefined;
+  RequestTime?: Date | undefined;
+  SourceReservedNodeId?: string | undefined;
+  SourceReservedNodeType?: string | undefined;
+  SourceReservedNodeCount?: number | undefined;
+  TargetReservedNodeOfferingId?: string | undefined;
+  TargetReservedNodeType?: string | undefined;
+  TargetReservedNodeCount?: number | undefined;
 }
 export interface SecondaryClusterInfo {
-  AvailabilityZone?: string;
-  ClusterNodes?: ClusterNode[];
+  AvailabilityZone?: string | undefined;
+  ClusterNodes?: ClusterNode[] | undefined;
 }
 export type LogTypeList = string[];
 export type S3TableLastIngestionTimeMap = { [key: string]: string | undefined };
 export interface S3TablePublishStatus {
-  S3Tables?: string[];
-  S3TableNamespace?: string;
-  S3TableGranularity?: string;
-  EnabledAll?: boolean;
-  LastIngestionTimes?: { [key: string]: string | undefined };
+  S3Tables?: string[] | undefined;
+  S3TableNamespace?: string | undefined;
+  S3TableGranularity?: string | undefined;
+  EnabledAll?: boolean | undefined;
+  LastIngestionTimes?: { [key: string]: string | undefined } | undefined;
 }
 export interface LoggingPublishStatus {
-  S3Tables?: S3TablePublishStatus;
+  S3Tables?: S3TablePublishStatus | undefined;
 }
 export interface Cluster {
-  ClusterIdentifier?: string;
-  NodeType?: string;
-  ClusterStatus?: string;
-  ClusterAvailabilityStatus?: string;
-  ModifyStatus?: string;
-  MasterUsername?: string;
-  DBName?: string;
-  Endpoint?: Endpoint;
-  ClusterCreateTime?: Date;
-  AutomatedSnapshotRetentionPeriod?: number;
-  ManualSnapshotRetentionPeriod?: number;
-  ClusterSecurityGroups?: ClusterSecurityGroupMembership[];
-  VpcSecurityGroups?: VpcSecurityGroupMembership[];
-  ClusterParameterGroups?: ClusterParameterGroupStatus[];
-  ClusterSubnetGroupName?: string;
-  VpcId?: string;
-  AvailabilityZone?: string;
-  PreferredMaintenanceWindow?: string;
-  PendingModifiedValues?: PendingModifiedValues;
-  ClusterVersion?: string;
-  AllowVersionUpgrade?: boolean;
-  NumberOfNodes?: number;
-  PubliclyAccessible?: boolean;
-  Encrypted?: boolean;
-  RestoreStatus?: RestoreStatus;
-  DataTransferProgress?: DataTransferProgress;
-  HsmStatus?: HsmStatus;
-  ClusterSnapshotCopyStatus?: ClusterSnapshotCopyStatus;
-  ClusterPublicKey?: string;
-  ClusterNodes?: ClusterNode[];
-  ElasticIpStatus?: ElasticIpStatus;
-  ClusterRevisionNumber?: string;
-  Tags?: Tag[];
-  KmsKeyId?: string;
-  EnhancedVpcRouting?: boolean;
-  IamRoles?: ClusterIamRole[];
-  PendingActions?: string[];
-  MaintenanceTrackName?: string;
-  ElasticResizeNumberOfNodeOptions?: string;
-  DeferredMaintenanceWindows?: DeferredMaintenanceWindow[];
-  SnapshotScheduleIdentifier?: string;
-  SnapshotScheduleState?: ScheduleState;
-  ExpectedNextSnapshotScheduleTime?: Date;
-  ExpectedNextSnapshotScheduleTimeStatus?: string;
-  NextMaintenanceWindowStartTime?: Date;
-  ResizeInfo?: ResizeInfo;
-  AvailabilityZoneRelocationStatus?: string;
-  ClusterNamespaceArn?: string;
-  TotalStorageCapacityInMegaBytes?: number;
-  AquaConfiguration?: AquaConfiguration;
-  DefaultIamRoleArn?: string;
-  ReservedNodeExchangeStatus?: ReservedNodeExchangeStatus;
-  CustomDomainName?: string;
-  CustomDomainCertificateArn?: string;
-  CustomDomainCertificateExpiryDate?: Date;
-  MasterPasswordSecretArn?: string;
-  MasterPasswordSecretKmsKeyId?: string;
-  IpAddressType?: string;
-  MultiAZ?: string;
-  MultiAZSecondary?: SecondaryClusterInfo;
-  LakehouseRegistrationStatus?: string;
-  CatalogArn?: string;
-  ExtraComputeForAutomaticOptimization?: string;
-  LoggingPublishStatus?: LoggingPublishStatus;
+  ClusterIdentifier?: string | undefined;
+  IdentityConfiguration?: IdentityConfiguration | undefined;
+  NodeType?: string | undefined;
+  ClusterStatus?: string | undefined;
+  ClusterAvailabilityStatus?: string | undefined;
+  ModifyStatus?: string | undefined;
+  MasterUsername?: string | undefined;
+  DBName?: string | undefined;
+  Endpoint?: Endpoint | undefined;
+  ClusterCreateTime?: Date | undefined;
+  AutomatedSnapshotRetentionPeriod?: number | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  ClusterSecurityGroups?: ClusterSecurityGroupMembership[] | undefined;
+  VpcSecurityGroups?: VpcSecurityGroupMembership[] | undefined;
+  ClusterParameterGroups?: ClusterParameterGroupStatus[] | undefined;
+  ClusterSubnetGroupName?: string | undefined;
+  VpcId?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  PendingModifiedValues?: PendingModifiedValues | undefined;
+  ClusterVersion?: string | undefined;
+  AllowVersionUpgrade?: boolean | undefined;
+  NumberOfNodes?: number | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  Encrypted?: boolean | undefined;
+  RestoreStatus?: RestoreStatus | undefined;
+  DataTransferProgress?: DataTransferProgress | undefined;
+  HsmStatus?: HsmStatus | undefined;
+  ClusterSnapshotCopyStatus?: ClusterSnapshotCopyStatus | undefined;
+  ClusterPublicKey?: string | undefined;
+  ClusterNodes?: ClusterNode[] | undefined;
+  ElasticIpStatus?: ElasticIpStatus | undefined;
+  ClusterRevisionNumber?: string | undefined;
+  Tags?: Tag[] | undefined;
+  KmsKeyId?: string | undefined;
+  EnhancedVpcRouting?: boolean | undefined;
+  IamRoles?: ClusterIamRole[] | undefined;
+  PendingActions?: string[] | undefined;
+  MaintenanceTrackName?: string | undefined;
+  ElasticResizeNumberOfNodeOptions?: string | undefined;
+  DeferredMaintenanceWindows?: DeferredMaintenanceWindow[] | undefined;
+  SnapshotScheduleIdentifier?: string | undefined;
+  SnapshotScheduleState?: ScheduleState | undefined;
+  ExpectedNextSnapshotScheduleTime?: Date | undefined;
+  ExpectedNextSnapshotScheduleTimeStatus?: string | undefined;
+  NextMaintenanceWindowStartTime?: Date | undefined;
+  ResizeInfo?: ResizeInfo | undefined;
+  AvailabilityZoneRelocationStatus?: string | undefined;
+  ClusterNamespaceArn?: string | undefined;
+  TotalStorageCapacityInMegaBytes?: number | undefined;
+  AquaConfiguration?: AquaConfiguration | undefined;
+  DefaultIamRoleArn?: string | undefined;
+  ReservedNodeExchangeStatus?: ReservedNodeExchangeStatus | undefined;
+  CustomDomainName?: string | undefined;
+  CustomDomainCertificateArn?: string | undefined;
+  CustomDomainCertificateExpiryDate?: Date | undefined;
+  MasterPasswordSecretArn?: string | undefined;
+  MasterPasswordSecretKmsKeyId?: string | undefined;
+  IpAddressType?: string | undefined;
+  MultiAZ?: string | undefined;
+  MultiAZSecondary?: SecondaryClusterInfo | undefined;
+  LakehouseRegistrationStatus?: string | undefined;
+  CatalogArn?: string | undefined;
+  ExtraComputeForAutomaticOptimization?: string | undefined;
+  LoggingPublishStatus?: LoggingPublishStatus | undefined;
 }
 export interface CreateClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface CreateClusterParameterGroupMessage {
-  ParameterGroupName?: string;
-  ParameterGroupFamily?: string;
-  Description?: string;
-  Tags?: Tag[];
+  ParameterGroupName?: string | undefined;
+  ParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface ClusterParameterGroup {
-  ParameterGroupName?: string;
-  ParameterGroupFamily?: string;
-  Description?: string;
-  Tags?: Tag[];
+  ParameterGroupName?: string | undefined;
+  ParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateClusterParameterGroupResult {
-  ClusterParameterGroup?: ClusterParameterGroup;
+  ClusterParameterGroup?: ClusterParameterGroup | undefined;
 }
 export interface CreateClusterSecurityGroupMessage {
-  ClusterSecurityGroupName?: string;
-  Description?: string;
-  Tags?: Tag[];
+  ClusterSecurityGroupName?: string | undefined;
+  Description?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateClusterSecurityGroupResult {
-  ClusterSecurityGroup?: ClusterSecurityGroup;
+  ClusterSecurityGroup?: ClusterSecurityGroup | undefined;
 }
 export interface CreateClusterSnapshotMessage {
-  SnapshotIdentifier?: string;
-  ClusterIdentifier?: string;
-  ManualSnapshotRetentionPeriod?: number;
-  Tags?: Tag[];
+  SnapshotIdentifier?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateClusterSnapshotResult {
-  Snapshot?: Snapshot;
+  Snapshot?: Snapshot | undefined;
 }
 export type SubnetIdentifierList = string[];
 export interface CreateClusterSubnetGroupMessage {
-  ClusterSubnetGroupName?: string;
-  Description?: string;
-  SubnetIds?: string[];
-  Tags?: Tag[];
+  ClusterSubnetGroupName?: string | undefined;
+  Description?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface SupportedPlatform {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type SupportedPlatformsList = SupportedPlatform[];
 export interface AvailabilityZone {
-  Name?: string;
-  SupportedPlatforms?: SupportedPlatform[];
+  Name?: string | undefined;
+  SupportedPlatforms?: SupportedPlatform[] | undefined;
 }
 export interface Subnet {
-  SubnetIdentifier?: string;
-  SubnetAvailabilityZone?: AvailabilityZone;
-  SubnetStatus?: string;
+  SubnetIdentifier?: string | undefined;
+  SubnetAvailabilityZone?: AvailabilityZone | undefined;
+  SubnetStatus?: string | undefined;
 }
 export type SubnetList = Subnet[];
 export type ValueStringList = string[];
 export interface ClusterSubnetGroup {
-  ClusterSubnetGroupName?: string;
-  Description?: string;
-  VpcId?: string;
-  SubnetGroupStatus?: string;
-  Subnets?: Subnet[];
-  Tags?: Tag[];
-  SupportedClusterIpAddressTypes?: string[];
+  ClusterSubnetGroupName?: string | undefined;
+  Description?: string | undefined;
+  VpcId?: string | undefined;
+  SubnetGroupStatus?: string | undefined;
+  Subnets?: Subnet[] | undefined;
+  Tags?: Tag[] | undefined;
+  SupportedClusterIpAddressTypes?: string[] | undefined;
 }
 export interface CreateClusterSubnetGroupResult {
-  ClusterSubnetGroup?: ClusterSubnetGroup;
+  ClusterSubnetGroup?: ClusterSubnetGroup | undefined;
 }
 export type CustomDomainNameString = string;
 export type CustomDomainCertificateArnString = string;
 export interface CreateCustomDomainAssociationMessage {
-  CustomDomainName?: string;
-  CustomDomainCertificateArn?: string;
-  ClusterIdentifier?: string;
+  CustomDomainName?: string | undefined;
+  CustomDomainCertificateArn?: string | undefined;
+  ClusterIdentifier?: string | undefined;
 }
 export interface CreateCustomDomainAssociationResult {
-  CustomDomainName?: string;
-  CustomDomainCertificateArn?: string;
-  ClusterIdentifier?: string;
-  CustomDomainCertExpiryTime?: string;
+  CustomDomainName?: string | undefined;
+  CustomDomainCertificateArn?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  CustomDomainCertExpiryTime?: string | undefined;
 }
 export interface CreateEndpointAccessMessage {
-  ClusterIdentifier?: string;
-  ResourceOwner?: string;
-  EndpointName?: string;
-  SubnetGroupName?: string;
-  VpcSecurityGroupIds?: string[];
+  ClusterIdentifier?: string | undefined;
+  ResourceOwner?: string | undefined;
+  EndpointName?: string | undefined;
+  SubnetGroupName?: string | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
 }
 export interface EndpointAccess {
-  ClusterIdentifier?: string;
-  ResourceOwner?: string;
-  SubnetGroupName?: string;
-  EndpointStatus?: string;
-  EndpointName?: string;
-  EndpointCreateTime?: Date;
-  Port?: number;
-  Address?: string;
-  VpcSecurityGroups?: VpcSecurityGroupMembership[];
-  VpcEndpoint?: VpcEndpoint;
+  ClusterIdentifier?: string | undefined;
+  ResourceOwner?: string | undefined;
+  SubnetGroupName?: string | undefined;
+  EndpointStatus?: string | undefined;
+  EndpointName?: string | undefined;
+  EndpointCreateTime?: Date | undefined;
+  Port?: number | undefined;
+  Address?: string | undefined;
+  VpcSecurityGroups?: VpcSecurityGroupMembership[] | undefined;
+  VpcEndpoint?: VpcEndpoint | undefined;
 }
 export type SourceIdsList = string[];
 export type EventCategoriesList = string[];
 export interface CreateEventSubscriptionMessage {
-  SubscriptionName?: string;
-  SnsTopicArn?: string;
-  SourceType?: string;
-  SourceIds?: string[];
-  EventCategories?: string[];
-  Severity?: string;
-  Enabled?: boolean;
-  Tags?: Tag[];
+  SubscriptionName?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  SourceType?: string | undefined;
+  SourceIds?: string[] | undefined;
+  EventCategories?: string[] | undefined;
+  Severity?: string | undefined;
+  Enabled?: boolean | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface EventSubscription {
-  CustomerAwsId?: string;
-  CustSubscriptionId?: string;
-  SnsTopicArn?: string;
-  Status?: string;
-  SubscriptionCreationTime?: Date;
-  SourceType?: string;
-  SourceIdsList?: string[];
-  EventCategoriesList?: string[];
-  Severity?: string;
-  Enabled?: boolean;
-  Tags?: Tag[];
+  CustomerAwsId?: string | undefined;
+  CustSubscriptionId?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  Status?: string | undefined;
+  SubscriptionCreationTime?: Date | undefined;
+  SourceType?: string | undefined;
+  SourceIdsList?: string[] | undefined;
+  EventCategoriesList?: string[] | undefined;
+  Severity?: string | undefined;
+  Enabled?: boolean | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateEventSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export interface CreateHsmClientCertificateMessage {
-  HsmClientCertificateIdentifier?: string;
-  Tags?: Tag[];
+  HsmClientCertificateIdentifier?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface HsmClientCertificate {
-  HsmClientCertificateIdentifier?: string;
-  HsmClientCertificatePublicKey?: string;
-  Tags?: Tag[];
+  HsmClientCertificateIdentifier?: string | undefined;
+  HsmClientCertificatePublicKey?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateHsmClientCertificateResult {
-  HsmClientCertificate?: HsmClientCertificate;
+  HsmClientCertificate?: HsmClientCertificate | undefined;
 }
 export interface CreateHsmConfigurationMessage {
-  HsmConfigurationIdentifier?: string;
-  Description?: string;
-  HsmIpAddress?: string;
-  HsmPartitionName?: string;
-  HsmPartitionPassword?: string;
-  HsmServerPublicCertificate?: string;
-  Tags?: Tag[];
+  HsmConfigurationIdentifier?: string | undefined;
+  Description?: string | undefined;
+  HsmIpAddress?: string | undefined;
+  HsmPartitionName?: string | undefined;
+  HsmPartitionPassword?: string | undefined;
+  HsmServerPublicCertificate?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface HsmConfiguration {
-  HsmConfigurationIdentifier?: string;
-  Description?: string;
-  HsmIpAddress?: string;
-  HsmPartitionName?: string;
-  Tags?: Tag[];
+  HsmConfigurationIdentifier?: string | undefined;
+  Description?: string | undefined;
+  HsmIpAddress?: string | undefined;
+  HsmPartitionName?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateHsmConfigurationResult {
-  HsmConfiguration?: HsmConfiguration;
+  HsmConfiguration?: HsmConfiguration | undefined;
 }
 export type SourceArn = string;
 export type TargetArn = string;
@@ -2312,13 +2335,13 @@ export type IntegrationName = string;
 export type EncryptionContextMap = { [key: string]: string | undefined };
 export type IntegrationDescription = string;
 export interface CreateIntegrationMessage {
-  SourceArn?: string;
-  TargetArn?: string;
-  IntegrationName?: string;
-  KMSKeyId?: string;
-  TagList?: Tag[];
-  AdditionalEncryptionContext?: { [key: string]: string | undefined };
-  Description?: string;
+  SourceArn?: string | undefined;
+  TargetArn?: string | undefined;
+  IntegrationName?: string | undefined;
+  KMSKeyId?: string | undefined;
+  TagList?: Tag[] | undefined;
+  AdditionalEncryptionContext?: { [key: string]: string | undefined } | undefined;
+  Description?: string | undefined;
 }
 export type IntegrationArn = string;
 export type ZeroETLIntegrationStatus =
@@ -2331,192 +2354,194 @@ export type ZeroETLIntegrationStatus =
   | "needs_attention"
   | (string & {});
 export interface IntegrationError {
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type IntegrationErrorList = IntegrationError[];
 export type Description = string;
 export interface Integration {
-  IntegrationArn?: string;
-  IntegrationName?: string;
-  SourceArn?: string;
-  TargetArn?: string;
-  Status?: ZeroETLIntegrationStatus;
-  Errors?: (IntegrationError & { ErrorCode: string })[];
-  CreateTime?: Date;
-  Description?: string;
-  KMSKeyId?: string;
-  AdditionalEncryptionContext?: { [key: string]: string | undefined };
-  Tags?: Tag[];
+  IntegrationArn?: string | undefined;
+  IntegrationName?: string | undefined;
+  SourceArn?: string | undefined;
+  TargetArn?: string | undefined;
+  Status?: ZeroETLIntegrationStatus | undefined;
+  Errors?: (IntegrationError & { ErrorCode: string })[] | undefined;
+  CreateTime?: Date | undefined;
+  Description?: string | undefined;
+  KMSKeyId?: string | undefined;
+  AdditionalEncryptionContext?: { [key: string]: string | undefined } | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type Qev2IdcApplicationName = string;
 export type IdcDisplayNameString = string;
 export interface CreateQev2IdcApplicationMessage {
-  IdcInstanceArn?: string;
-  Qev2IdcApplicationName?: string;
-  IdcDisplayName?: string;
-  Tags?: Tag[];
+  IdcInstanceArn?: string | undefined;
+  Qev2IdcApplicationName?: string | undefined;
+  IdcDisplayName?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface Qev2IdcApplication {
-  IdcInstanceArn?: string;
-  Qev2IdcApplicationName?: string;
-  Qev2IdcApplicationArn?: string;
-  IdcManagedApplicationArn?: string;
-  IdcOnboardStatus?: string;
-  IdcDisplayName?: string;
-  Tags?: Tag[];
+  IdcInstanceArn?: string | undefined;
+  Qev2IdcApplicationName?: string | undefined;
+  Qev2IdcApplicationArn?: string | undefined;
+  IdcManagedApplicationArn?: string | undefined;
+  IdcOnboardStatus?: string | undefined;
+  IdcDisplayName?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateQev2IdcApplicationResult {
-  Qev2IdcApplication?: Qev2IdcApplication;
+  Qev2IdcApplication?: Qev2IdcApplication | undefined;
 }
 export type RedshiftIdcApplicationName = string;
 export type IdentityNamespaceString = string;
 export type AuthorizedAudienceList = string[];
 export interface AuthorizedTokenIssuer {
-  TrustedTokenIssuerArn?: string;
-  AuthorizedAudiencesList?: string[];
+  TrustedTokenIssuerArn?: string | undefined;
+  AuthorizedAudiencesList?: string[] | undefined;
 }
 export type AuthorizedTokenIssuerList = AuthorizedTokenIssuer[];
 export type ServiceAuthorization = "Enabled" | "Disabled" | (string & {});
 export interface LakeFormationQuery {
-  Authorization?: ServiceAuthorization;
+  Authorization?: ServiceAuthorization | undefined;
 }
 export type LakeFormationScopeUnion = { LakeFormationQuery: LakeFormationQuery };
 export type LakeFormationServiceIntegrations = LakeFormationScopeUnion[];
 export interface ReadWriteAccess {
-  Authorization?: ServiceAuthorization;
+  Authorization?: ServiceAuthorization | undefined;
 }
 export type S3AccessGrantsScopeUnion = { ReadWriteAccess: ReadWriteAccess };
 export type S3AccessGrantsServiceIntegrations = S3AccessGrantsScopeUnion[];
 export interface Connect {
-  Authorization?: ServiceAuthorization;
+  Authorization?: ServiceAuthorization | undefined;
 }
 export type RedshiftScopeUnion = { Connect: Connect };
 export type RedshiftServiceIntegrations = RedshiftScopeUnion[];
 export type ServiceIntegrationsUnion =
-  | { LakeFormation: LakeFormationScopeUnion[]; S3AccessGrants?: never; Redshift?: never }
-  | { LakeFormation?: never; S3AccessGrants: S3AccessGrantsScopeUnion[]; Redshift?: never }
-  | { LakeFormation?: never; S3AccessGrants?: never; Redshift: RedshiftScopeUnion[] };
+  | { LakeFormation: LakeFormationScopeUnion[]; S3AccessGrants?: undefined; Redshift?: undefined }
+  | { LakeFormation?: undefined; S3AccessGrants: S3AccessGrantsScopeUnion[]; Redshift?: undefined }
+  | { LakeFormation?: undefined; S3AccessGrants?: undefined; Redshift: RedshiftScopeUnion[] };
 export type ServiceIntegrationList = ServiceIntegrationsUnion[];
 export type ApplicationType = "None" | "Lakehouse" | (string & {});
 export type TagKeyList = string[];
 export interface CreateRedshiftIdcApplicationMessage {
-  IdcInstanceArn?: string;
-  RedshiftIdcApplicationName?: string;
-  IdentityNamespace?: string;
-  IdcDisplayName?: string;
-  IamRoleArn?: string;
-  AuthorizedTokenIssuerList?: AuthorizedTokenIssuer[];
-  ServiceIntegrations?: ServiceIntegrationsUnion[];
-  ApplicationType?: ApplicationType;
-  Tags?: Tag[];
-  SsoTagKeys?: string[];
+  IdcInstanceArn?: string | undefined;
+  RedshiftIdcApplicationName?: string | undefined;
+  IdentityNamespace?: string | undefined;
+  IdcDisplayName?: string | undefined;
+  IamRoleArn?: string | undefined;
+  AuthorizedTokenIssuerList?: AuthorizedTokenIssuer[] | undefined;
+  ServiceIntegrations?: ServiceIntegrationsUnion[] | undefined;
+  ApplicationType?: ApplicationType | undefined;
+  Tags?: Tag[] | undefined;
+  SsoTagKeys?: string[] | undefined;
 }
 export interface RedshiftIdcApplication {
-  IdcInstanceArn?: string;
-  RedshiftIdcApplicationName?: string;
-  RedshiftIdcApplicationArn?: string;
-  IdentityNamespace?: string;
-  IdcDisplayName?: string;
-  IamRoleArn?: string;
-  IdcManagedApplicationArn?: string;
-  IdcOnboardStatus?: string;
-  AuthorizedTokenIssuerList?: AuthorizedTokenIssuer[];
-  ServiceIntegrations?: ServiceIntegrationsUnion[];
-  ApplicationType?: ApplicationType;
-  Tags?: Tag[];
-  SsoTagKeys?: string[];
+  IdcInstanceArn?: string | undefined;
+  RedshiftIdcApplicationName?: string | undefined;
+  RedshiftIdcApplicationArn?: string | undefined;
+  IdentityNamespace?: string | undefined;
+  IdcDisplayName?: string | undefined;
+  IamRoleArn?: string | undefined;
+  IdcManagedApplicationArn?: string | undefined;
+  IdcOnboardStatus?: string | undefined;
+  AuthorizedTokenIssuerList?: AuthorizedTokenIssuer[] | undefined;
+  ServiceIntegrations?: ServiceIntegrationsUnion[] | undefined;
+  ApplicationType?: ApplicationType | undefined;
+  Tags?: Tag[] | undefined;
+  SsoTagKeys?: string[] | undefined;
 }
 export interface CreateRedshiftIdcApplicationResult {
-  RedshiftIdcApplication?: RedshiftIdcApplication;
+  RedshiftIdcApplication?: RedshiftIdcApplication | undefined;
 }
 export interface ResizeClusterMessage {
-  ClusterIdentifier?: string;
-  ClusterType?: string;
-  NodeType?: string;
-  NumberOfNodes?: number;
-  Classic?: boolean;
-  ReservedNodeId?: string;
-  TargetReservedNodeOfferingId?: string;
+  ClusterIdentifier?: string | undefined;
+  ClusterType?: string | undefined;
+  NodeType?: string | undefined;
+  NumberOfNodes?: number | undefined;
+  Classic?: boolean | undefined;
+  ReservedNodeId?: string | undefined;
+  TargetReservedNodeOfferingId?: string | undefined;
 }
 export interface PauseClusterMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export interface ResumeClusterMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export interface ScheduledActionType {
-  ResizeCluster?: ResizeClusterMessage;
-  PauseCluster?: PauseClusterMessage;
-  ResumeCluster?: ResumeClusterMessage;
+  ResizeCluster?: ResizeClusterMessage | undefined;
+  PauseCluster?: PauseClusterMessage | undefined;
+  ResumeCluster?: ResumeClusterMessage | undefined;
 }
 export interface CreateScheduledActionMessage {
-  ScheduledActionName?: string;
-  TargetAction?: ScheduledActionType;
-  Schedule?: string;
-  IamRole?: string;
-  ScheduledActionDescription?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  Enable?: boolean;
+  ScheduledActionName?: string | undefined;
+  TargetAction?: ScheduledActionType | undefined;
+  Schedule?: string | undefined;
+  IamRole?: string | undefined;
+  ScheduledActionDescription?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Enable?: boolean | undefined;
 }
 export type ScheduledActionState = "ACTIVE" | "DISABLED" | (string & {});
 export type ScheduledActionTimeList = Date[];
 export interface ScheduledAction {
-  ScheduledActionName?: string;
-  TargetAction?: ScheduledActionType & {
-    ResizeCluster: ResizeClusterMessage & { ClusterIdentifier: string };
-    PauseCluster: PauseClusterMessage & { ClusterIdentifier: string };
-    ResumeCluster: ResumeClusterMessage & { ClusterIdentifier: string };
-  };
-  Schedule?: string;
-  IamRole?: string;
-  ScheduledActionDescription?: string;
-  State?: ScheduledActionState;
-  NextInvocations?: Date[];
-  StartTime?: Date;
-  EndTime?: Date;
+  ScheduledActionName?: string | undefined;
+  TargetAction?:
+    | (ScheduledActionType & {
+        ResizeCluster: ResizeClusterMessage & { ClusterIdentifier: string };
+        PauseCluster: PauseClusterMessage & { ClusterIdentifier: string };
+        ResumeCluster: ResumeClusterMessage & { ClusterIdentifier: string };
+      })
+    | undefined;
+  Schedule?: string | undefined;
+  IamRole?: string | undefined;
+  ScheduledActionDescription?: string | undefined;
+  State?: ScheduledActionState | undefined;
+  NextInvocations?: Date[] | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
 }
 export interface CreateSnapshotCopyGrantMessage {
-  SnapshotCopyGrantName?: string;
-  KmsKeyId?: string;
-  Tags?: Tag[];
+  SnapshotCopyGrantName?: string | undefined;
+  KmsKeyId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface SnapshotCopyGrant {
-  SnapshotCopyGrantName?: string;
-  KmsKeyId?: string;
-  Tags?: Tag[];
+  SnapshotCopyGrantName?: string | undefined;
+  KmsKeyId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateSnapshotCopyGrantResult {
-  SnapshotCopyGrant?: SnapshotCopyGrant;
+  SnapshotCopyGrant?: SnapshotCopyGrant | undefined;
 }
 export type ScheduleDefinitionList = string[];
 export interface CreateSnapshotScheduleMessage {
-  ScheduleDefinitions?: string[];
-  ScheduleIdentifier?: string;
-  ScheduleDescription?: string;
-  Tags?: Tag[];
-  DryRun?: boolean;
-  NextInvocations?: number;
+  ScheduleDefinitions?: string[] | undefined;
+  ScheduleIdentifier?: string | undefined;
+  ScheduleDescription?: string | undefined;
+  Tags?: Tag[] | undefined;
+  DryRun?: boolean | undefined;
+  NextInvocations?: number | undefined;
 }
 export type ScheduledSnapshotTimeList = Date[];
 export interface ClusterAssociatedToSchedule {
-  ClusterIdentifier?: string;
-  ScheduleAssociationState?: ScheduleState;
+  ClusterIdentifier?: string | undefined;
+  ScheduleAssociationState?: ScheduleState | undefined;
 }
 export type AssociatedClusterList = ClusterAssociatedToSchedule[];
 export interface SnapshotSchedule {
-  ScheduleDefinitions?: string[];
-  ScheduleIdentifier?: string;
-  ScheduleDescription?: string;
-  Tags?: Tag[];
-  NextInvocations?: Date[];
-  AssociatedClusterCount?: number;
-  AssociatedClusters?: ClusterAssociatedToSchedule[];
+  ScheduleDefinitions?: string[] | undefined;
+  ScheduleIdentifier?: string | undefined;
+  ScheduleDescription?: string | undefined;
+  Tags?: Tag[] | undefined;
+  NextInvocations?: Date[] | undefined;
+  AssociatedClusterCount?: number | undefined;
+  AssociatedClusters?: ClusterAssociatedToSchedule[] | undefined;
 }
 export interface CreateTagsMessage {
-  ResourceName?: string;
-  Tags?: Tag[];
+  ResourceName?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateTagsResponse {}
 export type UsageLimitFeatureType =
@@ -2529,241 +2554,256 @@ export type UsageLimitLimitType = "time" | "data-scanned" | (string & {});
 export type UsageLimitPeriod = "daily" | "weekly" | "monthly" | (string & {});
 export type UsageLimitBreachAction = "log" | "emit-metric" | "disable" | (string & {});
 export interface CreateUsageLimitMessage {
-  ClusterIdentifier?: string;
-  FeatureType?: UsageLimitFeatureType;
-  LimitType?: UsageLimitLimitType;
-  Amount?: number;
-  Period?: UsageLimitPeriod;
-  BreachAction?: UsageLimitBreachAction;
-  Tags?: Tag[];
+  ClusterIdentifier?: string | undefined;
+  FeatureType?: UsageLimitFeatureType | undefined;
+  LimitType?: UsageLimitLimitType | undefined;
+  Amount?: number | undefined;
+  Period?: UsageLimitPeriod | undefined;
+  BreachAction?: UsageLimitBreachAction | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface UsageLimit {
-  UsageLimitId?: string;
-  ClusterIdentifier?: string;
-  FeatureType?: UsageLimitFeatureType;
-  LimitType?: UsageLimitLimitType;
-  Amount?: number;
-  Period?: UsageLimitPeriod;
-  BreachAction?: UsageLimitBreachAction;
-  Tags?: Tag[];
+  UsageLimitId?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  FeatureType?: UsageLimitFeatureType | undefined;
+  LimitType?: UsageLimitLimitType | undefined;
+  Amount?: number | undefined;
+  Period?: UsageLimitPeriod | undefined;
+  BreachAction?: UsageLimitBreachAction | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface DeauthorizeDataShareMessage {
-  DataShareArn?: string;
-  ConsumerIdentifier?: string;
+  DataShareArn?: string | undefined;
+  ConsumerIdentifier?: string | undefined;
 }
 export interface DeleteAuthenticationProfileMessage {
-  AuthenticationProfileName?: string;
+  AuthenticationProfileName?: string | undefined;
 }
 export interface DeleteAuthenticationProfileResult {
-  AuthenticationProfileName?: string;
+  AuthenticationProfileName?: string | undefined;
 }
 export interface DeleteClusterMessage {
-  ClusterIdentifier?: string;
-  SkipFinalClusterSnapshot?: boolean;
-  FinalClusterSnapshotIdentifier?: string;
-  FinalClusterSnapshotRetentionPeriod?: number;
+  ClusterIdentifier?: string | undefined;
+  SkipFinalClusterSnapshot?: boolean | undefined;
+  FinalClusterSnapshotIdentifier?: string | undefined;
+  FinalClusterSnapshotRetentionPeriod?: number | undefined;
 }
 export interface DeleteClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface DeleteClusterParameterGroupMessage {
-  ParameterGroupName?: string;
+  ParameterGroupName?: string | undefined;
 }
 export interface DeleteClusterParameterGroupResponse {}
 export interface DeleteClusterSecurityGroupMessage {
-  ClusterSecurityGroupName?: string;
+  ClusterSecurityGroupName?: string | undefined;
 }
 export interface DeleteClusterSecurityGroupResponse {}
 export interface DeleteClusterSnapshotResult {
-  Snapshot?: Snapshot;
+  Snapshot?: Snapshot | undefined;
 }
 export interface DeleteClusterSubnetGroupMessage {
-  ClusterSubnetGroupName?: string;
+  ClusterSubnetGroupName?: string | undefined;
 }
 export interface DeleteClusterSubnetGroupResponse {}
 export interface DeleteCustomDomainAssociationMessage {
-  ClusterIdentifier?: string;
-  CustomDomainName?: string;
+  ClusterIdentifier?: string | undefined;
+  CustomDomainName?: string | undefined;
 }
 export interface DeleteCustomDomainAssociationResponse {}
 export interface DeleteEndpointAccessMessage {
-  EndpointName?: string;
+  EndpointName?: string | undefined;
 }
 export interface DeleteEventSubscriptionMessage {
-  SubscriptionName?: string;
+  SubscriptionName?: string | undefined;
 }
 export interface DeleteEventSubscriptionResponse {}
 export interface DeleteHsmClientCertificateMessage {
-  HsmClientCertificateIdentifier?: string;
+  HsmClientCertificateIdentifier?: string | undefined;
 }
 export interface DeleteHsmClientCertificateResponse {}
 export interface DeleteHsmConfigurationMessage {
-  HsmConfigurationIdentifier?: string;
+  HsmConfigurationIdentifier?: string | undefined;
 }
 export interface DeleteHsmConfigurationResponse {}
 export interface DeleteIntegrationMessage {
-  IntegrationArn?: string;
+  IntegrationArn?: string | undefined;
 }
 export interface DeleteQev2IdcApplicationMessage {
-  Qev2IdcApplicationArn?: string;
+  Qev2IdcApplicationArn?: string | undefined;
 }
 export interface DeleteQev2IdcApplicationResponse {}
 export interface DeleteRedshiftIdcApplicationMessage {
-  RedshiftIdcApplicationArn?: string;
+  RedshiftIdcApplicationArn?: string | undefined;
 }
 export interface DeleteRedshiftIdcApplicationResponse {}
 export interface DeleteResourcePolicyMessage {
-  ResourceArn?: string;
+  ResourceArn?: string | undefined;
 }
 export interface DeleteResourcePolicyResponse {}
 export interface DeleteScheduledActionMessage {
-  ScheduledActionName?: string;
+  ScheduledActionName?: string | undefined;
 }
 export interface DeleteScheduledActionResponse {}
 export interface DeleteSnapshotCopyGrantMessage {
-  SnapshotCopyGrantName?: string;
+  SnapshotCopyGrantName?: string | undefined;
 }
 export interface DeleteSnapshotCopyGrantResponse {}
 export interface DeleteSnapshotScheduleMessage {
-  ScheduleIdentifier?: string;
+  ScheduleIdentifier?: string | undefined;
 }
 export interface DeleteSnapshotScheduleResponse {}
 export interface DeleteTagsMessage {
-  ResourceName?: string;
-  TagKeys?: string[];
+  ResourceName?: string | undefined;
+  TagKeys?: string[] | undefined;
 }
 export interface DeleteTagsResponse {}
 export interface DeleteUsageLimitMessage {
-  UsageLimitId?: string;
+  UsageLimitId?: string | undefined;
 }
 export interface DeleteUsageLimitResponse {}
 export interface ServerlessIdentifier {
-  NamespaceIdentifier?: string;
-  WorkgroupIdentifier?: string;
+  NamespaceIdentifier?: string | undefined;
+  WorkgroupIdentifier?: string | undefined;
 }
 export interface ProvisionedIdentifier {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export type NamespaceIdentifierUnion =
-  | { ServerlessIdentifier: ServerlessIdentifier; ProvisionedIdentifier?: never }
-  | { ServerlessIdentifier?: never; ProvisionedIdentifier: ProvisionedIdentifier };
+  | { ServerlessIdentifier: ServerlessIdentifier; ProvisionedIdentifier?: undefined }
+  | { ServerlessIdentifier?: undefined; ProvisionedIdentifier: ProvisionedIdentifier };
 export type ConsumerIdentifierList = string[];
 export interface DeregisterNamespaceInputMessage {
-  NamespaceIdentifier?: NamespaceIdentifierUnion;
-  ConsumerIdentifiers?: string[];
+  NamespaceIdentifier?: NamespaceIdentifierUnion | undefined;
+  ConsumerIdentifiers?: string[] | undefined;
 }
 export type NamespaceRegistrationStatus = "Registering" | "Deregistering" | (string & {});
 export interface DeregisterNamespaceOutputMessage {
-  Status?: NamespaceRegistrationStatus;
+  Status?: NamespaceRegistrationStatus | undefined;
 }
 export type AttributeNameList = string[];
 export interface DescribeAccountAttributesMessage {
-  AttributeNames?: string[];
+  AttributeNames?: string[] | undefined;
 }
 export interface AttributeValueTarget {
-  AttributeValue?: string;
+  AttributeValue?: string | undefined;
 }
 export type AttributeValueList = AttributeValueTarget[];
 export interface AccountAttribute {
-  AttributeName?: string;
-  AttributeValues?: AttributeValueTarget[];
+  AttributeName?: string | undefined;
+  AttributeValues?: AttributeValueTarget[] | undefined;
 }
 export type AttributeList = AccountAttribute[];
+export interface AccountIdentityFederation {
+  Mode?: IdentityFederationValue | undefined;
+}
+export interface AccountSystemRolesFederation {
+  Roles?: string[] | undefined;
+}
+export interface AccountIdentityConfiguration {
+  IdentityFederation?: AccountIdentityFederation | undefined;
+  SystemRolesFederation?: AccountSystemRolesFederation | undefined;
+}
 export interface AccountAttributeList {
-  AccountAttributes?: AccountAttribute[];
+  AccountAttributes?: AccountAttribute[] | undefined;
+  IdentityConfiguration?:
+    | (AccountIdentityConfiguration & {
+        IdentityFederation: AccountIdentityFederation & { Mode: IdentityFederationValue };
+      })
+    | undefined;
 }
 export interface DescribeAuthenticationProfilesMessage {
-  AuthenticationProfileName?: string;
+  AuthenticationProfileName?: string | undefined;
 }
 export interface AuthenticationProfile {
-  AuthenticationProfileName?: string;
-  AuthenticationProfileContent?: string;
+  AuthenticationProfileName?: string | undefined;
+  AuthenticationProfileContent?: string | undefined;
 }
 export type AuthenticationProfileList = AuthenticationProfile[];
 export interface DescribeAuthenticationProfilesResult {
-  AuthenticationProfiles?: AuthenticationProfile[];
+  AuthenticationProfiles?: AuthenticationProfile[] | undefined;
 }
 export interface DescribeClusterDbRevisionsMessage {
-  ClusterIdentifier?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterIdentifier?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface RevisionTarget {
-  DatabaseRevision?: string;
-  Description?: string;
-  DatabaseRevisionReleaseDate?: Date;
+  DatabaseRevision?: string | undefined;
+  Description?: string | undefined;
+  DatabaseRevisionReleaseDate?: Date | undefined;
 }
 export type RevisionTargetsList = RevisionTarget[];
 export interface ClusterDbRevision {
-  ClusterIdentifier?: string;
-  CurrentDatabaseRevision?: string;
-  DatabaseRevisionReleaseDate?: Date;
-  RevisionTargets?: RevisionTarget[];
+  ClusterIdentifier?: string | undefined;
+  CurrentDatabaseRevision?: string | undefined;
+  DatabaseRevisionReleaseDate?: Date | undefined;
+  RevisionTargets?: RevisionTarget[] | undefined;
 }
 export type ClusterDbRevisionsList = ClusterDbRevision[];
 export interface ClusterDbRevisionsMessage {
-  Marker?: string;
-  ClusterDbRevisions?: ClusterDbRevision[];
+  Marker?: string | undefined;
+  ClusterDbRevisions?: ClusterDbRevision[] | undefined;
 }
 export type TagValueList = string[];
 export interface DescribeClusterParameterGroupsMessage {
-  ParameterGroupName?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  ParameterGroupName?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type ParameterGroupList = ClusterParameterGroup[];
 export interface ClusterParameterGroupsMessage {
-  Marker?: string;
-  ParameterGroups?: ClusterParameterGroup[];
+  Marker?: string | undefined;
+  ParameterGroups?: ClusterParameterGroup[] | undefined;
 }
 export interface DescribeClusterParametersMessage {
-  ParameterGroupName?: string;
-  Source?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ParameterGroupName?: string | undefined;
+  Source?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type ParameterApplyType = "static" | "dynamic" | (string & {});
 export interface Parameter {
-  ParameterName?: string;
-  ParameterValue?: string;
-  Description?: string;
-  Source?: string;
-  DataType?: string;
-  AllowedValues?: string;
-  ApplyType?: ParameterApplyType;
-  IsModifiable?: boolean;
-  MinimumEngineVersion?: string;
+  ParameterName?: string | undefined;
+  ParameterValue?: string | undefined;
+  Description?: string | undefined;
+  Source?: string | undefined;
+  DataType?: string | undefined;
+  AllowedValues?: string | undefined;
+  ApplyType?: ParameterApplyType | undefined;
+  IsModifiable?: boolean | undefined;
+  MinimumEngineVersion?: string | undefined;
 }
 export type ParametersList = Parameter[];
 export interface ClusterParameterGroupDetails {
-  Parameters?: Parameter[];
-  Marker?: string;
+  Parameters?: Parameter[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeClustersMessage {
-  ClusterIdentifier?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  ClusterIdentifier?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type ClusterList = Cluster[];
 export interface ClustersMessage {
-  Marker?: string;
-  Clusters?: Cluster[];
+  Marker?: string | undefined;
+  Clusters?: Cluster[] | undefined;
 }
 export interface DescribeClusterSecurityGroupsMessage {
-  ClusterSecurityGroupName?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  ClusterSecurityGroupName?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type ClusterSecurityGroups = ClusterSecurityGroup[];
 export interface ClusterSecurityGroupMessage {
-  Marker?: string;
-  ClusterSecurityGroups?: ClusterSecurityGroup[];
+  Marker?: string | undefined;
+  ClusterSecurityGroups?: ClusterSecurityGroup[] | undefined;
 }
 export type SnapshotAttributeToSortBy =
   | "SOURCE_TYPE"
@@ -2772,124 +2812,124 @@ export type SnapshotAttributeToSortBy =
   | (string & {});
 export type SortByOrder = "ASC" | "DESC" | (string & {});
 export interface SnapshotSortingEntity {
-  Attribute?: SnapshotAttributeToSortBy;
-  SortOrder?: SortByOrder;
+  Attribute?: SnapshotAttributeToSortBy | undefined;
+  SortOrder?: SortByOrder | undefined;
 }
 export type SnapshotSortingEntityList = SnapshotSortingEntity[];
 export interface DescribeClusterSnapshotsMessage {
-  ClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  SnapshotArn?: string;
-  SnapshotType?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  MaxRecords?: number;
-  Marker?: string;
-  OwnerAccount?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
-  ClusterExists?: boolean;
-  SortingEntities?: SnapshotSortingEntity[];
+  ClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotArn?: string | undefined;
+  SnapshotType?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  OwnerAccount?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
+  ClusterExists?: boolean | undefined;
+  SortingEntities?: SnapshotSortingEntity[] | undefined;
 }
 export type SnapshotList = Snapshot[];
 export interface SnapshotMessage {
-  Marker?: string;
-  Snapshots?: Snapshot[];
+  Marker?: string | undefined;
+  Snapshots?: Snapshot[] | undefined;
 }
 export interface DescribeClusterSubnetGroupsMessage {
-  ClusterSubnetGroupName?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  ClusterSubnetGroupName?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type ClusterSubnetGroups = ClusterSubnetGroup[];
 export interface ClusterSubnetGroupMessage {
-  Marker?: string;
-  ClusterSubnetGroups?: ClusterSubnetGroup[];
+  Marker?: string | undefined;
+  ClusterSubnetGroups?: ClusterSubnetGroup[] | undefined;
 }
 export interface DescribeClusterTracksMessage {
-  MaintenanceTrackName?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  MaintenanceTrackName?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface SupportedOperation {
-  OperationName?: string;
+  OperationName?: string | undefined;
 }
 export type SupportedOperationList = SupportedOperation[];
 export interface UpdateTarget {
-  MaintenanceTrackName?: string;
-  DatabaseVersion?: string;
-  SupportedOperations?: SupportedOperation[];
+  MaintenanceTrackName?: string | undefined;
+  DatabaseVersion?: string | undefined;
+  SupportedOperations?: SupportedOperation[] | undefined;
 }
 export type EligibleTracksToUpdateList = UpdateTarget[];
 export interface MaintenanceTrack {
-  MaintenanceTrackName?: string;
-  DatabaseVersion?: string;
-  UpdateTargets?: UpdateTarget[];
+  MaintenanceTrackName?: string | undefined;
+  DatabaseVersion?: string | undefined;
+  UpdateTargets?: UpdateTarget[] | undefined;
 }
 export type TrackList = MaintenanceTrack[];
 export interface TrackListMessage {
-  MaintenanceTracks?: MaintenanceTrack[];
-  Marker?: string;
+  MaintenanceTracks?: MaintenanceTrack[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeClusterVersionsMessage {
-  ClusterVersion?: string;
-  ClusterParameterGroupFamily?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterVersion?: string | undefined;
+  ClusterParameterGroupFamily?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface ClusterVersion {
-  ClusterVersion?: string;
-  ClusterParameterGroupFamily?: string;
-  Description?: string;
+  ClusterVersion?: string | undefined;
+  ClusterParameterGroupFamily?: string | undefined;
+  Description?: string | undefined;
 }
 export type ClusterVersionList = ClusterVersion[];
 export interface ClusterVersionsMessage {
-  Marker?: string;
-  ClusterVersions?: ClusterVersion[];
+  Marker?: string | undefined;
+  ClusterVersions?: ClusterVersion[] | undefined;
 }
 export interface DescribeCustomDomainAssociationsMessage {
-  CustomDomainName?: string;
-  CustomDomainCertificateArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  CustomDomainName?: string | undefined;
+  CustomDomainCertificateArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface CertificateAssociation {
-  CustomDomainName?: string;
-  ClusterIdentifier?: string;
+  CustomDomainName?: string | undefined;
+  ClusterIdentifier?: string | undefined;
 }
 export type CertificateAssociationList = CertificateAssociation[];
 export interface Association {
-  CustomDomainCertificateArn?: string;
-  CustomDomainCertificateExpiryDate?: Date;
-  CertificateAssociations?: CertificateAssociation[];
+  CustomDomainCertificateArn?: string | undefined;
+  CustomDomainCertificateExpiryDate?: Date | undefined;
+  CertificateAssociations?: CertificateAssociation[] | undefined;
 }
 export type AssociationList = Association[];
 export interface CustomDomainAssociationsMessage {
-  Marker?: string;
-  Associations?: Association[];
+  Marker?: string | undefined;
+  Associations?: Association[] | undefined;
 }
 export interface DescribeDataSharesMessage {
-  DataShareArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  DataShareArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type DataShareList = DataShare[];
 export interface DescribeDataSharesResult {
-  DataShares?: DataShare[];
-  Marker?: string;
+  DataShares?: DataShare[] | undefined;
+  Marker?: string | undefined;
 }
 export type DataShareStatusForConsumer = "ACTIVE" | "AVAILABLE" | (string & {});
 export interface DescribeDataSharesForConsumerMessage {
-  ConsumerArn?: string;
-  Status?: DataShareStatusForConsumer;
-  MaxRecords?: number;
-  Marker?: string;
+  ConsumerArn?: string | undefined;
+  Status?: DataShareStatusForConsumer | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeDataSharesForConsumerResult {
-  DataShares?: DataShare[];
-  Marker?: string;
+  DataShares?: DataShare[] | undefined;
+  Marker?: string | undefined;
 }
 export type DataShareStatusForProducer =
   | "ACTIVE"
@@ -2899,70 +2939,70 @@ export type DataShareStatusForProducer =
   | "REJECTED"
   | (string & {});
 export interface DescribeDataSharesForProducerMessage {
-  ProducerArn?: string;
-  Status?: DataShareStatusForProducer;
-  MaxRecords?: number;
-  Marker?: string;
+  ProducerArn?: string | undefined;
+  Status?: DataShareStatusForProducer | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeDataSharesForProducerResult {
-  DataShares?: DataShare[];
-  Marker?: string;
+  DataShares?: DataShare[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeDefaultClusterParametersMessage {
-  ParameterGroupFamily?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ParameterGroupFamily?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface DefaultClusterParameters {
-  ParameterGroupFamily?: string;
-  Marker?: string;
-  Parameters?: Parameter[];
+  ParameterGroupFamily?: string | undefined;
+  Marker?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface DescribeDefaultClusterParametersResult {
-  DefaultClusterParameters?: DefaultClusterParameters;
+  DefaultClusterParameters?: DefaultClusterParameters | undefined;
 }
 export interface DescribeEndpointAccessMessage {
-  ClusterIdentifier?: string;
-  ResourceOwner?: string;
-  EndpointName?: string;
-  VpcId?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterIdentifier?: string | undefined;
+  ResourceOwner?: string | undefined;
+  EndpointName?: string | undefined;
+  VpcId?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type EndpointAccesses = EndpointAccess[];
 export interface EndpointAccessList {
-  EndpointAccessList?: EndpointAccess[];
-  Marker?: string;
+  EndpointAccessList?: EndpointAccess[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeEndpointAuthorizationMessage {
-  ClusterIdentifier?: string;
-  Account?: string;
-  Grantee?: boolean;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterIdentifier?: string | undefined;
+  Account?: string | undefined;
+  Grantee?: boolean | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type EndpointAuthorizations = EndpointAuthorization[];
 export interface EndpointAuthorizationList {
-  EndpointAuthorizationList?: EndpointAuthorization[];
-  Marker?: string;
+  EndpointAuthorizationList?: EndpointAuthorization[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeEventCategoriesMessage {
-  SourceType?: string;
+  SourceType?: string | undefined;
 }
 export interface EventInfoMap {
-  EventId?: string;
-  EventCategories?: string[];
-  EventDescription?: string;
-  Severity?: string;
+  EventId?: string | undefined;
+  EventCategories?: string[] | undefined;
+  EventDescription?: string | undefined;
+  Severity?: string | undefined;
 }
 export type EventInfoMapList = EventInfoMap[];
 export interface EventCategoriesMap {
-  SourceType?: string;
-  Events?: EventInfoMap[];
+  SourceType?: string | undefined;
+  Events?: EventInfoMap[] | undefined;
 }
 export type EventCategoriesMapList = EventCategoriesMap[];
 export interface EventCategoriesMessage {
-  EventCategoriesMapList?: EventCategoriesMap[];
+  EventCategoriesMapList?: EventCategoriesMap[] | undefined;
 }
 export type SourceType =
   | "cluster"
@@ -2972,85 +3012,85 @@ export type SourceType =
   | "scheduled-action"
   | (string & {});
 export interface DescribeEventsMessage {
-  SourceIdentifier?: string;
-  SourceType?: SourceType;
-  StartTime?: Date;
-  EndTime?: Date;
-  Duration?: number;
-  MaxRecords?: number;
-  Marker?: string;
+  SourceIdentifier?: string | undefined;
+  SourceType?: SourceType | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Duration?: number | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface Event {
-  SourceIdentifier?: string;
-  SourceType?: SourceType;
-  Message?: string;
-  EventCategories?: string[];
-  Severity?: string;
-  Date?: Date;
-  EventId?: string;
+  SourceIdentifier?: string | undefined;
+  SourceType?: SourceType | undefined;
+  Message?: string | undefined;
+  EventCategories?: string[] | undefined;
+  Severity?: string | undefined;
+  Date?: Date | undefined;
+  EventId?: string | undefined;
 }
 export type EventList = Event[];
 export interface EventsMessage {
-  Marker?: string;
-  Events?: Event[];
+  Marker?: string | undefined;
+  Events?: Event[] | undefined;
 }
 export interface DescribeEventSubscriptionsMessage {
-  SubscriptionName?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  SubscriptionName?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type EventSubscriptionsList = EventSubscription[];
 export interface EventSubscriptionsMessage {
-  Marker?: string;
-  EventSubscriptionsList?: EventSubscription[];
+  Marker?: string | undefined;
+  EventSubscriptionsList?: EventSubscription[] | undefined;
 }
 export interface DescribeHsmClientCertificatesMessage {
-  HsmClientCertificateIdentifier?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  HsmClientCertificateIdentifier?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type HsmClientCertificateList = HsmClientCertificate[];
 export interface HsmClientCertificateMessage {
-  Marker?: string;
-  HsmClientCertificates?: HsmClientCertificate[];
+  Marker?: string | undefined;
+  HsmClientCertificates?: HsmClientCertificate[] | undefined;
 }
 export interface DescribeHsmConfigurationsMessage {
-  HsmConfigurationIdentifier?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  HsmConfigurationIdentifier?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type HsmConfigurationList = HsmConfiguration[];
 export interface HsmConfigurationMessage {
-  Marker?: string;
-  HsmConfigurations?: HsmConfiguration[];
+  Marker?: string | undefined;
+  HsmConfigurations?: HsmConfiguration[] | undefined;
 }
 export type InboundIntegrationArn = string;
 export interface DescribeInboundIntegrationsMessage {
-  IntegrationArn?: string;
-  TargetArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  IntegrationArn?: string | undefined;
+  TargetArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface InboundIntegration {
-  IntegrationArn?: string;
-  SourceArn?: string;
-  TargetArn?: string;
-  Status?: ZeroETLIntegrationStatus;
-  Errors?: IntegrationError[];
-  CreateTime?: Date;
+  IntegrationArn?: string | undefined;
+  SourceArn?: string | undefined;
+  TargetArn?: string | undefined;
+  Status?: ZeroETLIntegrationStatus | undefined;
+  Errors?: IntegrationError[] | undefined;
+  CreateTime?: Date | undefined;
 }
 export type InboundIntegrationList = InboundIntegration[];
 export interface InboundIntegrationsMessage {
-  Marker?: string;
-  InboundIntegrations?: (InboundIntegration & {
-    Errors: (IntegrationError & { ErrorCode: string })[];
-  })[];
+  Marker?: string | undefined;
+  InboundIntegrations?:
+    | (InboundIntegration & { Errors: (IntegrationError & { ErrorCode: string })[] })[]
+    | undefined;
 }
 export type DescribeIntegrationsFilterName =
   | "integration-arn"
@@ -3060,36 +3100,38 @@ export type DescribeIntegrationsFilterName =
   | (string & {});
 export type DescribeIntegrationsFilterValueList = string[];
 export interface DescribeIntegrationsFilter {
-  Name?: DescribeIntegrationsFilterName;
-  Values?: string[];
+  Name?: DescribeIntegrationsFilterName | undefined;
+  Values?: string[] | undefined;
 }
 export type DescribeIntegrationsFilterList = DescribeIntegrationsFilter[];
 export interface DescribeIntegrationsMessage {
-  IntegrationArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  Filters?: DescribeIntegrationsFilter[];
+  IntegrationArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  Filters?: DescribeIntegrationsFilter[] | undefined;
 }
 export type IntegrationList = Integration[];
 export interface IntegrationsMessage {
-  Marker?: string;
-  Integrations?: (Integration & { Errors: (IntegrationError & { ErrorCode: string })[] })[];
+  Marker?: string | undefined;
+  Integrations?:
+    | (Integration & { Errors: (IntegrationError & { ErrorCode: string })[] })[]
+    | undefined;
 }
 export interface DescribeLoggingStatusMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export type S3KeyPrefixValue = string;
 export type LogDestinationType = "s3" | "cloudwatch" | "s3table" | (string & {});
 export interface LoggingStatus {
-  LoggingEnabled?: boolean;
-  BucketName?: string;
-  S3KeyPrefix?: string;
-  LastSuccessfulDeliveryTime?: Date;
-  LastFailureTime?: Date;
-  LastFailureMessage?: string;
-  LogDestinationType?: LogDestinationType;
-  LogExports?: string[];
-  S3Tables?: S3TablePublishStatus;
+  LoggingEnabled?: boolean | undefined;
+  BucketName?: string | undefined;
+  S3KeyPrefix?: string | undefined;
+  LastSuccessfulDeliveryTime?: Date | undefined;
+  LastFailureTime?: Date | undefined;
+  LastFailureMessage?: string | undefined;
+  LogDestinationType?: LogDestinationType | undefined;
+  LogExports?: string[] | undefined;
+  S3Tables?: S3TablePublishStatus | undefined;
 }
 export type ActionType =
   | "restore-cluster"
@@ -3104,56 +3146,56 @@ export type NodeConfigurationOptionsFilterName =
   | (string & {});
 export type OperatorType = "eq" | "lt" | "gt" | "le" | "ge" | "in" | "between" | (string & {});
 export interface NodeConfigurationOptionsFilter {
-  Name?: NodeConfigurationOptionsFilterName;
-  Operator?: OperatorType;
-  Values?: string[];
+  Name?: NodeConfigurationOptionsFilterName | undefined;
+  Operator?: OperatorType | undefined;
+  Values?: string[] | undefined;
 }
 export type NodeConfigurationOptionsFilterList = NodeConfigurationOptionsFilter[];
 export interface DescribeNodeConfigurationOptionsMessage {
-  ActionType?: ActionType;
-  ClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  SnapshotArn?: string;
-  OwnerAccount?: string;
-  Filters?: NodeConfigurationOptionsFilter[];
-  Marker?: string;
-  MaxRecords?: number;
+  ActionType?: ActionType | undefined;
+  ClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotArn?: string | undefined;
+  OwnerAccount?: string | undefined;
+  Filters?: NodeConfigurationOptionsFilter[] | undefined;
+  Marker?: string | undefined;
+  MaxRecords?: number | undefined;
 }
 export type Mode = "standard" | "high-performance" | (string & {});
 export interface NodeConfigurationOption {
-  NodeType?: string;
-  NumberOfNodes?: number;
-  EstimatedDiskUtilizationPercent?: number;
-  Mode?: Mode;
+  NodeType?: string | undefined;
+  NumberOfNodes?: number | undefined;
+  EstimatedDiskUtilizationPercent?: number | undefined;
+  Mode?: Mode | undefined;
 }
 export type NodeConfigurationOptionList = NodeConfigurationOption[];
 export interface NodeConfigurationOptionsMessage {
-  NodeConfigurationOptionList?: NodeConfigurationOption[];
-  Marker?: string;
+  NodeConfigurationOptionList?: NodeConfigurationOption[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeOrderableClusterOptionsMessage {
-  ClusterVersion?: string;
-  NodeType?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterVersion?: string | undefined;
+  NodeType?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type AvailabilityZoneList = AvailabilityZone[];
 export interface OrderableClusterOption {
-  ClusterVersion?: string;
-  ClusterType?: string;
-  NodeType?: string;
-  AvailabilityZones?: AvailabilityZone[];
+  ClusterVersion?: string | undefined;
+  ClusterType?: string | undefined;
+  NodeType?: string | undefined;
+  AvailabilityZones?: AvailabilityZone[] | undefined;
 }
 export type OrderableClusterOptionsList = OrderableClusterOption[];
 export interface OrderableClusterOptionsMessage {
-  OrderableClusterOptions?: OrderableClusterOption[];
-  Marker?: string;
+  OrderableClusterOptions?: OrderableClusterOption[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribePartnersInputMessage {
-  AccountId?: string;
-  ClusterIdentifier?: string;
-  DatabaseName?: string;
-  PartnerName?: string;
+  AccountId?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  DatabaseName?: string | undefined;
+  PartnerName?: string | undefined;
 }
 export type PartnerIntegrationStatus =
   | "Active"
@@ -3163,81 +3205,81 @@ export type PartnerIntegrationStatus =
   | (string & {});
 export type PartnerIntegrationStatusMessage = string;
 export interface PartnerIntegrationInfo {
-  DatabaseName?: string;
-  PartnerName?: string;
-  Status?: PartnerIntegrationStatus;
-  StatusMessage?: string;
-  CreatedAt?: Date;
-  UpdatedAt?: Date;
+  DatabaseName?: string | undefined;
+  PartnerName?: string | undefined;
+  Status?: PartnerIntegrationStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
 }
 export type PartnerIntegrationInfoList = PartnerIntegrationInfo[];
 export interface DescribePartnersOutputMessage {
-  PartnerIntegrationInfoList?: PartnerIntegrationInfo[];
+  PartnerIntegrationInfoList?: PartnerIntegrationInfo[] | undefined;
 }
 export interface DescribeQev2IdcApplicationsMessage {
-  Qev2IdcApplicationArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  Qev2IdcApplicationArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type Qev2IdcApplicationList = Qev2IdcApplication[];
 export interface DescribeQev2IdcApplicationsResult {
-  Qev2IdcApplications?: Qev2IdcApplication[];
-  Marker?: string;
+  Qev2IdcApplications?: Qev2IdcApplication[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeRedshiftIdcApplicationsMessage {
-  RedshiftIdcApplicationArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  RedshiftIdcApplicationArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type RedshiftIdcApplicationList = RedshiftIdcApplication[];
 export interface DescribeRedshiftIdcApplicationsResult {
-  RedshiftIdcApplications?: RedshiftIdcApplication[];
-  Marker?: string;
+  RedshiftIdcApplications?: RedshiftIdcApplication[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeReservedNodeExchangeStatusInputMessage {
-  ReservedNodeId?: string;
-  ReservedNodeExchangeRequestId?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ReservedNodeId?: string | undefined;
+  ReservedNodeExchangeRequestId?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type ReservedNodeExchangeStatusList = ReservedNodeExchangeStatus[];
 export interface DescribeReservedNodeExchangeStatusOutputMessage {
-  ReservedNodeExchangeStatusDetails?: ReservedNodeExchangeStatus[];
-  Marker?: string;
+  ReservedNodeExchangeStatusDetails?: ReservedNodeExchangeStatus[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeReservedNodeOfferingsMessage {
-  ReservedNodeOfferingId?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ReservedNodeOfferingId?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface ReservedNodeOffering {
-  ReservedNodeOfferingId?: string;
-  NodeType?: string;
-  Duration?: number;
-  FixedPrice?: number;
-  UsagePrice?: number;
-  CurrencyCode?: string;
-  OfferingType?: string;
-  RecurringCharges?: RecurringCharge[];
-  ReservedNodeOfferingType?: ReservedNodeOfferingType;
+  ReservedNodeOfferingId?: string | undefined;
+  NodeType?: string | undefined;
+  Duration?: number | undefined;
+  FixedPrice?: number | undefined;
+  UsagePrice?: number | undefined;
+  CurrencyCode?: string | undefined;
+  OfferingType?: string | undefined;
+  RecurringCharges?: RecurringCharge[] | undefined;
+  ReservedNodeOfferingType?: ReservedNodeOfferingType | undefined;
 }
 export type ReservedNodeOfferingList = ReservedNodeOffering[];
 export interface ReservedNodeOfferingsMessage {
-  Marker?: string;
-  ReservedNodeOfferings?: ReservedNodeOffering[];
+  Marker?: string | undefined;
+  ReservedNodeOfferings?: ReservedNodeOffering[] | undefined;
 }
 export interface DescribeReservedNodesMessage {
-  ReservedNodeId?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ReservedNodeId?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type ReservedNodeList = ReservedNode[];
 export interface ReservedNodesMessage {
-  Marker?: string;
-  ReservedNodes?: ReservedNode[];
+  Marker?: string | undefined;
+  ReservedNodes?: ReservedNode[] | undefined;
 }
 export interface DescribeResizeMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export type ScheduledActionTypeValues =
   | "ResizeCluster"
@@ -3246,66 +3288,68 @@ export type ScheduledActionTypeValues =
   | (string & {});
 export type ScheduledActionFilterName = "cluster-identifier" | "iam-role" | (string & {});
 export interface ScheduledActionFilter {
-  Name?: ScheduledActionFilterName;
-  Values?: string[];
+  Name?: ScheduledActionFilterName | undefined;
+  Values?: string[] | undefined;
 }
 export type ScheduledActionFilterList = ScheduledActionFilter[];
 export interface DescribeScheduledActionsMessage {
-  ScheduledActionName?: string;
-  TargetActionType?: ScheduledActionTypeValues;
-  StartTime?: Date;
-  EndTime?: Date;
-  Active?: boolean;
-  Filters?: ScheduledActionFilter[];
-  Marker?: string;
-  MaxRecords?: number;
+  ScheduledActionName?: string | undefined;
+  TargetActionType?: ScheduledActionTypeValues | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Active?: boolean | undefined;
+  Filters?: ScheduledActionFilter[] | undefined;
+  Marker?: string | undefined;
+  MaxRecords?: number | undefined;
 }
 export type ScheduledActionList = ScheduledAction[];
 export interface ScheduledActionsMessage {
-  Marker?: string;
-  ScheduledActions?: (ScheduledAction & {
-    TargetAction: ScheduledActionType & {
-      ResizeCluster: ResizeClusterMessage & { ClusterIdentifier: string };
-      PauseCluster: PauseClusterMessage & { ClusterIdentifier: string };
-      ResumeCluster: ResumeClusterMessage & { ClusterIdentifier: string };
-    };
-  })[];
+  Marker?: string | undefined;
+  ScheduledActions?:
+    | (ScheduledAction & {
+        TargetAction: ScheduledActionType & {
+          ResizeCluster: ResizeClusterMessage & { ClusterIdentifier: string };
+          PauseCluster: PauseClusterMessage & { ClusterIdentifier: string };
+          ResumeCluster: ResumeClusterMessage & { ClusterIdentifier: string };
+        };
+      })[]
+    | undefined;
 }
 export interface DescribeSnapshotCopyGrantsMessage {
-  SnapshotCopyGrantName?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  SnapshotCopyGrantName?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type SnapshotCopyGrantList = SnapshotCopyGrant[];
 export interface SnapshotCopyGrantMessage {
-  Marker?: string;
-  SnapshotCopyGrants?: SnapshotCopyGrant[];
+  Marker?: string | undefined;
+  SnapshotCopyGrants?: SnapshotCopyGrant[] | undefined;
 }
 export interface DescribeSnapshotSchedulesMessage {
-  ClusterIdentifier?: string;
-  ScheduleIdentifier?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
-  Marker?: string;
-  MaxRecords?: number;
+  ClusterIdentifier?: string | undefined;
+  ScheduleIdentifier?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
+  Marker?: string | undefined;
+  MaxRecords?: number | undefined;
 }
 export type SnapshotScheduleList = SnapshotSchedule[];
 export interface DescribeSnapshotSchedulesOutputMessage {
-  SnapshotSchedules?: SnapshotSchedule[];
-  Marker?: string;
+  SnapshotSchedules?: SnapshotSchedule[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeStorageRequest {}
 export interface CustomerStorageMessage {
-  TotalBackupSizeInMegaBytes?: number;
-  TotalProvisionedStorageInMegaBytes?: number;
+  TotalBackupSizeInMegaBytes?: number | undefined;
+  TotalProvisionedStorageInMegaBytes?: number | undefined;
 }
 export interface DescribeTableRestoreStatusMessage {
-  ClusterIdentifier?: string;
-  TableRestoreRequestId?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterIdentifier?: string | undefined;
+  TableRestoreRequestId?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type TableRestoreStatusType =
   | "PENDING"
@@ -3315,550 +3359,562 @@ export type TableRestoreStatusType =
   | "CANCELED"
   | (string & {});
 export interface TableRestoreStatus {
-  TableRestoreRequestId?: string;
-  Status?: TableRestoreStatusType;
-  Message?: string;
-  RequestTime?: Date;
-  ProgressInMegaBytes?: number;
-  TotalDataInMegaBytes?: number;
-  ClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  SourceDatabaseName?: string;
-  SourceSchemaName?: string;
-  SourceTableName?: string;
-  TargetDatabaseName?: string;
-  TargetSchemaName?: string;
-  NewTableName?: string;
+  TableRestoreRequestId?: string | undefined;
+  Status?: TableRestoreStatusType | undefined;
+  Message?: string | undefined;
+  RequestTime?: Date | undefined;
+  ProgressInMegaBytes?: number | undefined;
+  TotalDataInMegaBytes?: number | undefined;
+  ClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  SourceDatabaseName?: string | undefined;
+  SourceSchemaName?: string | undefined;
+  SourceTableName?: string | undefined;
+  TargetDatabaseName?: string | undefined;
+  TargetSchemaName?: string | undefined;
+  NewTableName?: string | undefined;
 }
 export type TableRestoreStatusList = TableRestoreStatus[];
 export interface TableRestoreStatusMessage {
-  TableRestoreStatusDetails?: TableRestoreStatus[];
-  Marker?: string;
+  TableRestoreStatusDetails?: TableRestoreStatus[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeTagsMessage {
-  ResourceName?: string;
-  ResourceType?: string;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  ResourceName?: string | undefined;
+  ResourceType?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export interface TaggedResource {
-  Tag?: Tag;
-  ResourceName?: string;
-  ResourceType?: string;
+  Tag?: Tag | undefined;
+  ResourceName?: string | undefined;
+  ResourceType?: string | undefined;
 }
 export type TaggedResourceList = TaggedResource[];
 export interface TaggedResourceListMessage {
-  TaggedResources?: TaggedResource[];
-  Marker?: string;
+  TaggedResources?: TaggedResource[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DescribeUsageLimitsMessage {
-  UsageLimitId?: string;
-  ClusterIdentifier?: string;
-  FeatureType?: UsageLimitFeatureType;
-  MaxRecords?: number;
-  Marker?: string;
-  TagKeys?: string[];
-  TagValues?: string[];
+  UsageLimitId?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  FeatureType?: UsageLimitFeatureType | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
+  TagKeys?: string[] | undefined;
+  TagValues?: string[] | undefined;
 }
 export type UsageLimits = UsageLimit[];
 export interface UsageLimitList {
-  UsageLimits?: UsageLimit[];
-  Marker?: string;
+  UsageLimits?: UsageLimit[] | undefined;
+  Marker?: string | undefined;
 }
 export interface DisableLoggingMessage {
-  ClusterIdentifier?: string;
-  LogDestinationType?: LogDestinationType;
-  LogExports?: string[];
+  ClusterIdentifier?: string | undefined;
+  LogDestinationType?: LogDestinationType | undefined;
+  LogExports?: string[] | undefined;
 }
 export interface DisableSnapshotCopyMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export interface DisableSnapshotCopyResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface DisassociateDataShareConsumerMessage {
-  DataShareArn?: string;
-  DisassociateEntireAccount?: boolean;
-  ConsumerArn?: string;
-  ConsumerRegion?: string;
+  DataShareArn?: string | undefined;
+  DisassociateEntireAccount?: boolean | undefined;
+  ConsumerArn?: string | undefined;
+  ConsumerRegion?: string | undefined;
 }
 export interface EnableLoggingMessage {
-  ClusterIdentifier?: string;
-  BucketName?: string;
-  S3KeyPrefix?: string;
-  LogDestinationType?: LogDestinationType;
-  LogExports?: string[];
-  S3TableKmsKeyId?: string;
-  S3TableGranularity?: string;
+  ClusterIdentifier?: string | undefined;
+  BucketName?: string | undefined;
+  S3KeyPrefix?: string | undefined;
+  LogDestinationType?: LogDestinationType | undefined;
+  LogExports?: string[] | undefined;
+  S3TableKmsKeyId?: string | undefined;
+  S3TableGranularity?: string | undefined;
 }
 export interface EnableSnapshotCopyMessage {
-  ClusterIdentifier?: string;
-  DestinationRegion?: string;
-  RetentionPeriod?: number;
-  SnapshotCopyGrantName?: string;
-  ManualSnapshotRetentionPeriod?: number;
+  ClusterIdentifier?: string | undefined;
+  DestinationRegion?: string | undefined;
+  RetentionPeriod?: number | undefined;
+  SnapshotCopyGrantName?: string | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
 }
 export interface EnableSnapshotCopyResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface FailoverPrimaryComputeInputMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export interface FailoverPrimaryComputeResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export type DbGroupList = string[];
 export interface GetClusterCredentialsMessage {
-  DbUser?: string;
-  DbName?: string;
-  ClusterIdentifier?: string;
-  DurationSeconds?: number;
-  AutoCreate?: boolean;
-  DbGroups?: string[];
-  CustomDomainName?: string;
+  DbUser?: string | undefined;
+  DbName?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  DurationSeconds?: number | undefined;
+  AutoCreate?: boolean | undefined;
+  DbGroups?: string[] | undefined;
+  CustomDomainName?: string | undefined;
 }
 export interface ClusterCredentials {
-  DbUser?: string;
-  DbPassword?: string | redacted.Redacted<string>;
-  Expiration?: Date;
+  DbUser?: string | undefined;
+  DbPassword?: string | redacted.Redacted<string> | undefined;
+  Expiration?: Date | undefined;
 }
 export interface GetClusterCredentialsWithIAMMessage {
-  DbName?: string;
-  ClusterIdentifier?: string;
-  DurationSeconds?: number;
-  CustomDomainName?: string;
+  DbName?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  DurationSeconds?: number | undefined;
+  CustomDomainName?: string | undefined;
 }
 export interface ClusterExtendedCredentials {
-  DbUser?: string;
-  DbPassword?: string | redacted.Redacted<string>;
-  Expiration?: Date;
-  NextRefreshTime?: Date;
+  DbUser?: string | undefined;
+  DbPassword?: string | redacted.Redacted<string> | undefined;
+  Expiration?: Date | undefined;
+  NextRefreshTime?: Date | undefined;
 }
 export type ClusterIdentifierList = string[];
 export interface GetIdentityCenterAuthTokenRequest {
-  ClusterIds?: string[];
+  ClusterIds?: string[] | undefined;
 }
 export interface GetIdentityCenterAuthTokenResponse {
-  Token?: string | redacted.Redacted<string>;
-  ExpirationTime?: Date;
+  Token?: string | redacted.Redacted<string> | undefined;
+  ExpirationTime?: Date | undefined;
 }
 export type ReservedNodeExchangeActionType = "restore-cluster" | "resize-cluster" | (string & {});
 export interface GetReservedNodeExchangeConfigurationOptionsInputMessage {
-  ActionType?: ReservedNodeExchangeActionType;
-  ClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ActionType?: ReservedNodeExchangeActionType | undefined;
+  ClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface ReservedNodeConfigurationOption {
-  SourceReservedNode?: ReservedNode;
-  TargetReservedNodeCount?: number;
-  TargetReservedNodeOffering?: ReservedNodeOffering;
+  SourceReservedNode?: ReservedNode | undefined;
+  TargetReservedNodeCount?: number | undefined;
+  TargetReservedNodeOffering?: ReservedNodeOffering | undefined;
 }
 export type ReservedNodeConfigurationOptionList = ReservedNodeConfigurationOption[];
 export interface GetReservedNodeExchangeConfigurationOptionsOutputMessage {
-  Marker?: string;
-  ReservedNodeConfigurationOptionList?: ReservedNodeConfigurationOption[];
+  Marker?: string | undefined;
+  ReservedNodeConfigurationOptionList?: ReservedNodeConfigurationOption[] | undefined;
 }
 export interface GetReservedNodeExchangeOfferingsInputMessage {
-  ReservedNodeId?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ReservedNodeId?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export interface GetReservedNodeExchangeOfferingsOutputMessage {
-  Marker?: string;
-  ReservedNodeOfferings?: ReservedNodeOffering[];
+  Marker?: string | undefined;
+  ReservedNodeOfferings?: ReservedNodeOffering[] | undefined;
 }
 export interface GetResourcePolicyMessage {
-  ResourceArn?: string;
+  ResourceArn?: string | undefined;
 }
 export interface ResourcePolicy {
-  ResourceArn?: string;
-  Policy?: string;
+  ResourceArn?: string | undefined;
+  Policy?: string | undefined;
 }
 export interface GetResourcePolicyResult {
-  ResourcePolicy?: ResourcePolicy;
+  ResourcePolicy?: ResourcePolicy | undefined;
 }
 export interface ListRecommendationsMessage {
-  ClusterIdentifier?: string;
-  NamespaceArn?: string;
-  MaxRecords?: number;
-  Marker?: string;
+  ClusterIdentifier?: string | undefined;
+  NamespaceArn?: string | undefined;
+  MaxRecords?: number | undefined;
+  Marker?: string | undefined;
 }
 export type ImpactRankingType = "HIGH" | "MEDIUM" | "LOW" | (string & {});
 export type RecommendedActionType = "SQL" | "CLI" | (string & {});
 export interface RecommendedAction {
-  Text?: string;
-  Database?: string;
-  Command?: string;
-  Type?: RecommendedActionType;
+  Text?: string | undefined;
+  Database?: string | undefined;
+  Command?: string | undefined;
+  Type?: RecommendedActionType | undefined;
 }
 export type RecommendedActionList = RecommendedAction[];
 export interface ReferenceLink {
-  Text?: string;
-  Link?: string;
+  Text?: string | undefined;
+  Link?: string | undefined;
 }
 export type ReferenceLinkList = ReferenceLink[];
 export interface Recommendation {
-  Id?: string;
-  ClusterIdentifier?: string;
-  NamespaceArn?: string;
-  CreatedAt?: Date;
-  RecommendationType?: string;
-  Title?: string;
-  Description?: string;
-  Observation?: string;
-  ImpactRanking?: ImpactRankingType;
-  RecommendationText?: string;
-  RecommendedActions?: RecommendedAction[];
-  ReferenceLinks?: ReferenceLink[];
+  Id?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  NamespaceArn?: string | undefined;
+  CreatedAt?: Date | undefined;
+  RecommendationType?: string | undefined;
+  Title?: string | undefined;
+  Description?: string | undefined;
+  Observation?: string | undefined;
+  ImpactRanking?: ImpactRankingType | undefined;
+  RecommendationText?: string | undefined;
+  RecommendedActions?: RecommendedAction[] | undefined;
+  ReferenceLinks?: ReferenceLink[] | undefined;
 }
 export type RecommendationList = Recommendation[];
 export interface ListRecommendationsResult {
-  Recommendations?: Recommendation[];
-  Marker?: string;
+  Recommendations?: Recommendation[] | undefined;
+  Marker?: string | undefined;
+}
+export interface ModifyAccountAttributesMessage {
+  IdentityConfiguration?: AccountIdentityConfiguration | undefined;
+}
+export interface ModifyAccountAttributesResult {
+  IdentityConfiguration?:
+    | (AccountIdentityConfiguration & {
+        IdentityFederation: AccountIdentityFederation & { Mode: IdentityFederationValue };
+      })
+    | undefined;
 }
 export interface ModifyAquaInputMessage {
-  ClusterIdentifier?: string;
-  AquaConfigurationStatus?: AquaConfigurationStatus;
+  ClusterIdentifier?: string | undefined;
+  AquaConfigurationStatus?: AquaConfigurationStatus | undefined;
 }
 export interface ModifyAquaOutputMessage {
-  AquaConfiguration?: AquaConfiguration;
+  AquaConfiguration?: AquaConfiguration | undefined;
 }
 export interface ModifyAuthenticationProfileMessage {
-  AuthenticationProfileName?: string;
-  AuthenticationProfileContent?: string;
+  AuthenticationProfileName?: string | undefined;
+  AuthenticationProfileContent?: string | undefined;
 }
 export interface ModifyAuthenticationProfileResult {
-  AuthenticationProfileName?: string;
-  AuthenticationProfileContent?: string;
+  AuthenticationProfileName?: string | undefined;
+  AuthenticationProfileContent?: string | undefined;
 }
 export interface ModifyClusterMessage {
-  ClusterIdentifier?: string;
-  ClusterType?: string;
-  NodeType?: string;
-  NumberOfNodes?: number;
-  ClusterSecurityGroups?: string[];
-  VpcSecurityGroupIds?: string[];
-  MasterUserPassword?: string | redacted.Redacted<string>;
-  ClusterParameterGroupName?: string;
-  AutomatedSnapshotRetentionPeriod?: number;
-  ManualSnapshotRetentionPeriod?: number;
-  PreferredMaintenanceWindow?: string;
-  ClusterVersion?: string;
-  AllowVersionUpgrade?: boolean;
-  HsmClientCertificateIdentifier?: string;
-  HsmConfigurationIdentifier?: string;
-  NewClusterIdentifier?: string;
-  PubliclyAccessible?: boolean;
-  ElasticIp?: string;
-  EnhancedVpcRouting?: boolean;
-  MaintenanceTrackName?: string;
-  Encrypted?: boolean;
-  KmsKeyId?: string;
-  AvailabilityZoneRelocation?: boolean;
-  AvailabilityZone?: string;
-  Port?: number;
-  ManageMasterPassword?: boolean;
-  MasterPasswordSecretKmsKeyId?: string;
-  IpAddressType?: string;
-  MultiAZ?: boolean;
-  ExtraComputeForAutomaticOptimization?: boolean;
+  ClusterIdentifier?: string | undefined;
+  ClusterType?: string | undefined;
+  NodeType?: string | undefined;
+  NumberOfNodes?: number | undefined;
+  ClusterSecurityGroups?: string[] | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  MasterUserPassword?: string | redacted.Redacted<string> | undefined;
+  ClusterParameterGroupName?: string | undefined;
+  AutomatedSnapshotRetentionPeriod?: number | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  ClusterVersion?: string | undefined;
+  AllowVersionUpgrade?: boolean | undefined;
+  HsmClientCertificateIdentifier?: string | undefined;
+  HsmConfigurationIdentifier?: string | undefined;
+  NewClusterIdentifier?: string | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  ElasticIp?: string | undefined;
+  EnhancedVpcRouting?: boolean | undefined;
+  MaintenanceTrackName?: string | undefined;
+  Encrypted?: boolean | undefined;
+  KmsKeyId?: string | undefined;
+  AvailabilityZoneRelocation?: boolean | undefined;
+  AvailabilityZone?: string | undefined;
+  Port?: number | undefined;
+  ManageMasterPassword?: boolean | undefined;
+  MasterPasswordSecretKmsKeyId?: string | undefined;
+  IpAddressType?: string | undefined;
+  MultiAZ?: boolean | undefined;
+  ExtraComputeForAutomaticOptimization?: boolean | undefined;
+  IdentityConfiguration?: IdentityConfiguration | undefined;
 }
 export interface ModifyClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ModifyClusterDbRevisionMessage {
-  ClusterIdentifier?: string;
-  RevisionTarget?: string;
+  ClusterIdentifier?: string | undefined;
+  RevisionTarget?: string | undefined;
 }
 export interface ModifyClusterDbRevisionResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ModifyClusterIamRolesMessage {
-  ClusterIdentifier?: string;
-  AddIamRoles?: string[];
-  RemoveIamRoles?: string[];
-  DefaultIamRoleArn?: string;
+  ClusterIdentifier?: string | undefined;
+  AddIamRoles?: string[] | undefined;
+  RemoveIamRoles?: string[] | undefined;
+  DefaultIamRoleArn?: string | undefined;
 }
 export interface ModifyClusterIamRolesResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ModifyClusterMaintenanceMessage {
-  ClusterIdentifier?: string;
-  DeferMaintenance?: boolean;
-  DeferMaintenanceIdentifier?: string;
-  DeferMaintenanceStartTime?: Date;
-  DeferMaintenanceEndTime?: Date;
-  DeferMaintenanceDuration?: number;
+  ClusterIdentifier?: string | undefined;
+  DeferMaintenance?: boolean | undefined;
+  DeferMaintenanceIdentifier?: string | undefined;
+  DeferMaintenanceStartTime?: Date | undefined;
+  DeferMaintenanceEndTime?: Date | undefined;
+  DeferMaintenanceDuration?: number | undefined;
 }
 export interface ModifyClusterMaintenanceResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ModifyClusterParameterGroupMessage {
-  ParameterGroupName?: string;
-  Parameters?: Parameter[];
+  ParameterGroupName?: string | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface ClusterParameterGroupNameMessage {
-  ParameterGroupName?: string;
-  ParameterGroupStatus?: string;
+  ParameterGroupName?: string | undefined;
+  ParameterGroupStatus?: string | undefined;
 }
 export interface ModifyClusterSnapshotMessage {
-  SnapshotIdentifier?: string;
-  ManualSnapshotRetentionPeriod?: number;
-  Force?: boolean;
+  SnapshotIdentifier?: string | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  Force?: boolean | undefined;
 }
 export interface ModifyClusterSnapshotResult {
-  Snapshot?: Snapshot;
+  Snapshot?: Snapshot | undefined;
 }
 export interface ModifyClusterSnapshotScheduleMessage {
-  ClusterIdentifier?: string;
-  ScheduleIdentifier?: string;
-  DisassociateSchedule?: boolean;
+  ClusterIdentifier?: string | undefined;
+  ScheduleIdentifier?: string | undefined;
+  DisassociateSchedule?: boolean | undefined;
 }
 export interface ModifyClusterSnapshotScheduleResponse {}
 export interface ModifyClusterSubnetGroupMessage {
-  ClusterSubnetGroupName?: string;
-  Description?: string;
-  SubnetIds?: string[];
+  ClusterSubnetGroupName?: string | undefined;
+  Description?: string | undefined;
+  SubnetIds?: string[] | undefined;
 }
 export interface ModifyClusterSubnetGroupResult {
-  ClusterSubnetGroup?: ClusterSubnetGroup;
+  ClusterSubnetGroup?: ClusterSubnetGroup | undefined;
 }
 export interface ModifyCustomDomainAssociationMessage {
-  CustomDomainName?: string;
-  CustomDomainCertificateArn?: string;
-  ClusterIdentifier?: string;
+  CustomDomainName?: string | undefined;
+  CustomDomainCertificateArn?: string | undefined;
+  ClusterIdentifier?: string | undefined;
 }
 export interface ModifyCustomDomainAssociationResult {
-  CustomDomainName?: string;
-  CustomDomainCertificateArn?: string;
-  ClusterIdentifier?: string;
-  CustomDomainCertExpiryTime?: string;
+  CustomDomainName?: string | undefined;
+  CustomDomainCertificateArn?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  CustomDomainCertExpiryTime?: string | undefined;
 }
 export interface ModifyEndpointAccessMessage {
-  EndpointName?: string;
-  VpcSecurityGroupIds?: string[];
+  EndpointName?: string | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
 }
 export interface ModifyEventSubscriptionMessage {
-  SubscriptionName?: string;
-  SnsTopicArn?: string;
-  SourceType?: string;
-  SourceIds?: string[];
-  EventCategories?: string[];
-  Severity?: string;
-  Enabled?: boolean;
+  SubscriptionName?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  SourceType?: string | undefined;
+  SourceIds?: string[] | undefined;
+  EventCategories?: string[] | undefined;
+  Severity?: string | undefined;
+  Enabled?: boolean | undefined;
 }
 export interface ModifyEventSubscriptionResult {
-  EventSubscription?: EventSubscription;
+  EventSubscription?: EventSubscription | undefined;
 }
 export interface ModifyIntegrationMessage {
-  IntegrationArn?: string;
-  Description?: string;
-  IntegrationName?: string;
+  IntegrationArn?: string | undefined;
+  Description?: string | undefined;
+  IntegrationName?: string | undefined;
 }
 export type LakehouseRegistration = "Register" | "Deregister" | (string & {});
 export type LakehouseIdcRegistration = "Associate" | "Disassociate" | (string & {});
 export interface ModifyLakehouseConfigurationMessage {
-  ClusterIdentifier?: string;
-  LakehouseRegistration?: LakehouseRegistration;
-  CatalogName?: string;
-  LakehouseIdcRegistration?: LakehouseIdcRegistration;
-  LakehouseIdcApplicationArn?: string;
-  DryRun?: boolean;
+  ClusterIdentifier?: string | undefined;
+  LakehouseRegistration?: LakehouseRegistration | undefined;
+  CatalogName?: string | undefined;
+  LakehouseIdcRegistration?: LakehouseIdcRegistration | undefined;
+  LakehouseIdcApplicationArn?: string | undefined;
+  DryRun?: boolean | undefined;
 }
 export interface LakehouseConfiguration {
-  ClusterIdentifier?: string;
-  LakehouseIdcApplicationArn?: string;
-  LakehouseRegistrationStatus?: string;
-  CatalogArn?: string;
+  ClusterIdentifier?: string | undefined;
+  LakehouseIdcApplicationArn?: string | undefined;
+  LakehouseRegistrationStatus?: string | undefined;
+  CatalogArn?: string | undefined;
 }
 export interface ModifyQev2IdcApplicationMessage {
-  Qev2IdcApplicationArn?: string;
-  IdcDisplayName?: string;
+  Qev2IdcApplicationArn?: string | undefined;
+  IdcDisplayName?: string | undefined;
 }
 export interface ModifyQev2IdcApplicationResult {
-  Qev2IdcApplication?: Qev2IdcApplication;
+  Qev2IdcApplication?: Qev2IdcApplication | undefined;
 }
 export interface ModifyRedshiftIdcApplicationMessage {
-  RedshiftIdcApplicationArn?: string;
-  IdentityNamespace?: string;
-  IamRoleArn?: string;
-  IdcDisplayName?: string;
-  AuthorizedTokenIssuerList?: AuthorizedTokenIssuer[];
-  ServiceIntegrations?: ServiceIntegrationsUnion[];
+  RedshiftIdcApplicationArn?: string | undefined;
+  IdentityNamespace?: string | undefined;
+  IamRoleArn?: string | undefined;
+  IdcDisplayName?: string | undefined;
+  AuthorizedTokenIssuerList?: AuthorizedTokenIssuer[] | undefined;
+  ServiceIntegrations?: ServiceIntegrationsUnion[] | undefined;
 }
 export interface ModifyRedshiftIdcApplicationResult {
-  RedshiftIdcApplication?: RedshiftIdcApplication;
+  RedshiftIdcApplication?: RedshiftIdcApplication | undefined;
 }
 export interface ModifyScheduledActionMessage {
-  ScheduledActionName?: string;
-  TargetAction?: ScheduledActionType;
-  Schedule?: string;
-  IamRole?: string;
-  ScheduledActionDescription?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  Enable?: boolean;
+  ScheduledActionName?: string | undefined;
+  TargetAction?: ScheduledActionType | undefined;
+  Schedule?: string | undefined;
+  IamRole?: string | undefined;
+  ScheduledActionDescription?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Enable?: boolean | undefined;
 }
 export interface ModifySnapshotCopyRetentionPeriodMessage {
-  ClusterIdentifier?: string;
-  RetentionPeriod?: number;
-  Manual?: boolean;
+  ClusterIdentifier?: string | undefined;
+  RetentionPeriod?: number | undefined;
+  Manual?: boolean | undefined;
 }
 export interface ModifySnapshotCopyRetentionPeriodResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface ModifySnapshotScheduleMessage {
-  ScheduleIdentifier?: string;
-  ScheduleDefinitions?: string[];
+  ScheduleIdentifier?: string | undefined;
+  ScheduleDefinitions?: string[] | undefined;
 }
 export interface ModifyUsageLimitMessage {
-  UsageLimitId?: string;
-  Amount?: number;
-  BreachAction?: UsageLimitBreachAction;
+  UsageLimitId?: string | undefined;
+  Amount?: number | undefined;
+  BreachAction?: UsageLimitBreachAction | undefined;
 }
 export interface PauseClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface PurchaseReservedNodeOfferingMessage {
-  ReservedNodeOfferingId?: string;
-  NodeCount?: number;
+  ReservedNodeOfferingId?: string | undefined;
+  NodeCount?: number | undefined;
 }
 export interface PurchaseReservedNodeOfferingResult {
-  ReservedNode?: ReservedNode;
+  ReservedNode?: ReservedNode | undefined;
 }
 export interface PutResourcePolicyMessage {
-  ResourceArn?: string;
-  Policy?: string;
+  ResourceArn?: string | undefined;
+  Policy?: string | undefined;
 }
 export interface PutResourcePolicyResult {
-  ResourcePolicy?: ResourcePolicy;
+  ResourcePolicy?: ResourcePolicy | undefined;
 }
 export interface RebootClusterMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export interface RebootClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface RegisterNamespaceInputMessage {
-  NamespaceIdentifier?: NamespaceIdentifierUnion;
-  ConsumerIdentifiers?: string[];
+  NamespaceIdentifier?: NamespaceIdentifierUnion | undefined;
+  ConsumerIdentifiers?: string[] | undefined;
 }
 export interface RegisterNamespaceOutputMessage {
-  Status?: NamespaceRegistrationStatus;
+  Status?: NamespaceRegistrationStatus | undefined;
 }
 export interface RejectDataShareMessage {
-  DataShareArn?: string;
+  DataShareArn?: string | undefined;
 }
 export interface ResetClusterParameterGroupMessage {
-  ParameterGroupName?: string;
-  ResetAllParameters?: boolean;
-  Parameters?: Parameter[];
+  ParameterGroupName?: string | undefined;
+  ResetAllParameters?: boolean | undefined;
+  Parameters?: Parameter[] | undefined;
 }
 export interface ResizeClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface RestoreFromClusterSnapshotMessage {
-  ClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  SnapshotArn?: string;
-  SnapshotClusterIdentifier?: string;
-  Port?: number;
-  AvailabilityZone?: string;
-  AllowVersionUpgrade?: boolean;
-  ClusterSubnetGroupName?: string;
-  PubliclyAccessible?: boolean;
-  OwnerAccount?: string;
-  HsmClientCertificateIdentifier?: string;
-  HsmConfigurationIdentifier?: string;
-  ElasticIp?: string;
-  ClusterParameterGroupName?: string;
-  ClusterSecurityGroups?: string[];
-  VpcSecurityGroupIds?: string[];
-  PreferredMaintenanceWindow?: string;
-  AutomatedSnapshotRetentionPeriod?: number;
-  ManualSnapshotRetentionPeriod?: number;
-  KmsKeyId?: string;
-  NodeType?: string;
-  EnhancedVpcRouting?: boolean;
-  AdditionalInfo?: string;
-  IamRoles?: string[];
-  MaintenanceTrackName?: string;
-  SnapshotScheduleIdentifier?: string;
-  NumberOfNodes?: number;
-  AvailabilityZoneRelocation?: boolean;
-  AquaConfigurationStatus?: AquaConfigurationStatus;
-  DefaultIamRoleArn?: string;
-  ReservedNodeId?: string;
-  TargetReservedNodeOfferingId?: string;
-  Encrypted?: boolean;
-  ManageMasterPassword?: boolean;
-  MasterPasswordSecretKmsKeyId?: string;
-  IpAddressType?: string;
-  MultiAZ?: boolean;
-  CatalogName?: string;
-  RedshiftIdcApplicationArn?: string;
+  ClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotArn?: string | undefined;
+  SnapshotClusterIdentifier?: string | undefined;
+  Port?: number | undefined;
+  AvailabilityZone?: string | undefined;
+  AllowVersionUpgrade?: boolean | undefined;
+  ClusterSubnetGroupName?: string | undefined;
+  PubliclyAccessible?: boolean | undefined;
+  OwnerAccount?: string | undefined;
+  HsmClientCertificateIdentifier?: string | undefined;
+  HsmConfigurationIdentifier?: string | undefined;
+  ElasticIp?: string | undefined;
+  ClusterParameterGroupName?: string | undefined;
+  ClusterSecurityGroups?: string[] | undefined;
+  VpcSecurityGroupIds?: string[] | undefined;
+  PreferredMaintenanceWindow?: string | undefined;
+  AutomatedSnapshotRetentionPeriod?: number | undefined;
+  ManualSnapshotRetentionPeriod?: number | undefined;
+  KmsKeyId?: string | undefined;
+  NodeType?: string | undefined;
+  EnhancedVpcRouting?: boolean | undefined;
+  AdditionalInfo?: string | undefined;
+  IamRoles?: string[] | undefined;
+  MaintenanceTrackName?: string | undefined;
+  SnapshotScheduleIdentifier?: string | undefined;
+  NumberOfNodes?: number | undefined;
+  AvailabilityZoneRelocation?: boolean | undefined;
+  AquaConfigurationStatus?: AquaConfigurationStatus | undefined;
+  DefaultIamRoleArn?: string | undefined;
+  ReservedNodeId?: string | undefined;
+  TargetReservedNodeOfferingId?: string | undefined;
+  Encrypted?: boolean | undefined;
+  ManageMasterPassword?: boolean | undefined;
+  MasterPasswordSecretKmsKeyId?: string | undefined;
+  IpAddressType?: string | undefined;
+  MultiAZ?: boolean | undefined;
+  CatalogName?: string | undefined;
+  RedshiftIdcApplicationArn?: string | undefined;
+  IdentityConfiguration?: IdentityConfiguration | undefined;
 }
 export interface RestoreFromClusterSnapshotResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface RestoreTableFromClusterSnapshotMessage {
-  ClusterIdentifier?: string;
-  SnapshotIdentifier?: string;
-  SourceDatabaseName?: string;
-  SourceSchemaName?: string;
-  SourceTableName?: string;
-  TargetDatabaseName?: string;
-  TargetSchemaName?: string;
-  NewTableName?: string;
-  EnableCaseSensitiveIdentifier?: boolean;
+  ClusterIdentifier?: string | undefined;
+  SnapshotIdentifier?: string | undefined;
+  SourceDatabaseName?: string | undefined;
+  SourceSchemaName?: string | undefined;
+  SourceTableName?: string | undefined;
+  TargetDatabaseName?: string | undefined;
+  TargetSchemaName?: string | undefined;
+  NewTableName?: string | undefined;
+  EnableCaseSensitiveIdentifier?: boolean | undefined;
 }
 export interface RestoreTableFromClusterSnapshotResult {
-  TableRestoreStatus?: TableRestoreStatus;
+  TableRestoreStatus?: TableRestoreStatus | undefined;
 }
 export interface ResumeClusterResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface RevokeClusterSecurityGroupIngressMessage {
-  ClusterSecurityGroupName?: string;
-  CIDRIP?: string;
-  EC2SecurityGroupName?: string;
-  EC2SecurityGroupOwnerId?: string;
+  ClusterSecurityGroupName?: string | undefined;
+  CIDRIP?: string | undefined;
+  EC2SecurityGroupName?: string | undefined;
+  EC2SecurityGroupOwnerId?: string | undefined;
 }
 export interface RevokeClusterSecurityGroupIngressResult {
-  ClusterSecurityGroup?: ClusterSecurityGroup;
+  ClusterSecurityGroup?: ClusterSecurityGroup | undefined;
 }
 export interface RevokeEndpointAccessMessage {
-  ClusterIdentifier?: string;
-  Account?: string;
-  VpcIds?: string[];
-  Force?: boolean;
+  ClusterIdentifier?: string | undefined;
+  Account?: string | undefined;
+  VpcIds?: string[] | undefined;
+  Force?: boolean | undefined;
 }
 export interface RevokeSnapshotAccessMessage {
-  SnapshotIdentifier?: string;
-  SnapshotArn?: string;
-  SnapshotClusterIdentifier?: string;
-  AccountWithRestoreAccess?: string;
+  SnapshotIdentifier?: string | undefined;
+  SnapshotArn?: string | undefined;
+  SnapshotClusterIdentifier?: string | undefined;
+  AccountWithRestoreAccess?: string | undefined;
 }
 export interface RevokeSnapshotAccessResult {
-  Snapshot?: Snapshot;
+  Snapshot?: Snapshot | undefined;
 }
 export interface RotateEncryptionKeyMessage {
-  ClusterIdentifier?: string;
+  ClusterIdentifier?: string | undefined;
 }
 export interface RotateEncryptionKeyResult {
-  Cluster?: Cluster;
+  Cluster?: Cluster | undefined;
 }
 export interface UpdatePartnerStatusInputMessage {
-  AccountId?: string;
-  ClusterIdentifier?: string;
-  DatabaseName?: string;
-  PartnerName?: string;
-  Status?: PartnerIntegrationStatus;
-  StatusMessage?: string;
+  AccountId?: string | undefined;
+  ClusterIdentifier?: string | undefined;
+  DatabaseName?: string | undefined;
+  PartnerName?: string | undefined;
+  Status?: PartnerIntegrationStatus | undefined;
+  StatusMessage?: string | undefined;
 }
 export type ExceptionMessage = string;
 export type AcceptReservedNodeExchangeError =
@@ -3875,7 +3931,7 @@ export type AcceptReservedNodeExchangeError =
  * configuration (term, payment type, or number of nodes) and no additional costs.
  */
 export const acceptReservedNodeExchange: API.OperationMethod<
-  AcceptReservedNodeExchangeInputMessage,
+  AcceptReservedNodeExchangeInputMessage & RegionInput,
   AcceptReservedNodeExchangeOutputMessage,
   AcceptReservedNodeExchangeError,
   Credentials | HttpClient.HttpClient
@@ -3891,6 +3947,7 @@ export const acceptReservedNodeExchange: API.OperationMethod<
     ReservedNodeOfferingNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AcceptReservedNodeExchange",
@@ -3910,7 +3967,7 @@ export type AddPartnerError =
  * To complete the integration, you also set up the integration on the partner website.
  */
 export const addPartner: API.OperationMethod<
-  PartnerIntegrationInputMessage,
+  PartnerIntegrationInputMessage & RegionInput,
   PartnerIntegrationOutputMessage,
   AddPartnerError,
   Credentials | HttpClient.HttpClient
@@ -3923,6 +3980,7 @@ export const addPartner: API.OperationMethod<
     UnauthorizedPartnerIntegrationFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddPartner",
@@ -3940,7 +3998,7 @@ export type AssociateDataShareConsumerError =
  * can consume the datashare.
  */
 export const associateDataShareConsumer: API.OperationMethod<
-  AssociateDataShareConsumerMessage,
+  AssociateDataShareConsumerMessage & RegionInput,
   DataShare,
   AssociateDataShareConsumerError,
   Credentials | HttpClient.HttpClient
@@ -3948,6 +4006,7 @@ export const associateDataShareConsumer: API.OperationMethod<
   input: __S(192, __c6, 0) as any as S.Schema<AssociateDataShareConsumerMessage>,
   output: __S(226, __c7, 2) as any as S.Schema<DataShare>,
   errors: [InvalidDataShareFault, InvalidNamespaceFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateDataShareConsumer",
@@ -3983,7 +4042,7 @@ export type AuthorizeClusterSecurityGroupIngressError =
  * Groups in the *Amazon Redshift Cluster Management Guide*.
  */
 export const authorizeClusterSecurityGroupIngress: API.OperationMethod<
-  AuthorizeClusterSecurityGroupIngressMessage,
+  AuthorizeClusterSecurityGroupIngressMessage & RegionInput,
   AuthorizeClusterSecurityGroupIngressResult,
   AuthorizeClusterSecurityGroupIngressError,
   Credentials | HttpClient.HttpClient
@@ -3996,6 +4055,7 @@ export const authorizeClusterSecurityGroupIngress: API.OperationMethod<
     ClusterSecurityGroupNotFoundFault,
     InvalidClusterSecurityGroupStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AuthorizeClusterSecurityGroupIngress",
@@ -4010,7 +4070,7 @@ export type AuthorizeDataShareError = InvalidDataShareFault | CommonErrors;
  * the producer account must have the correct access permissions.
  */
 export const authorizeDataShare: API.OperationMethod<
-  AuthorizeDataShareMessage,
+  AuthorizeDataShareMessage & RegionInput,
   DataShare,
   AuthorizeDataShareError,
   Credentials | HttpClient.HttpClient
@@ -4018,6 +4078,7 @@ export const authorizeDataShare: API.OperationMethod<
   input: __S(384, __c12, 0) as any as S.Schema<AuthorizeDataShareMessage>,
   output: __S(226, __c7, 2) as any as S.Schema<DataShare>,
   errors: [InvalidDataShareFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AuthorizeDataShare",
@@ -4037,7 +4098,7 @@ export type AuthorizeEndpointAccessError =
  * Grants access to a cluster.
  */
 export const authorizeEndpointAccess: API.OperationMethod<
-  AuthorizeEndpointAccessMessage,
+  AuthorizeEndpointAccessMessage & RegionInput,
   EndpointAuthorization,
   AuthorizeEndpointAccessError,
   Credentials | HttpClient.HttpClient
@@ -4052,6 +4113,7 @@ export const authorizeEndpointAccess: API.OperationMethod<
     InvalidClusterStateFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AuthorizeEndpointAccess",
@@ -4077,7 +4139,7 @@ export type AuthorizeSnapshotAccessError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const authorizeSnapshotAccess: API.OperationMethod<
-  AuthorizeSnapshotAccessMessage,
+  AuthorizeSnapshotAccessMessage & RegionInput,
   AuthorizeSnapshotAccessResult,
   AuthorizeSnapshotAccessError,
   Credentials | HttpClient.HttpClient
@@ -4093,6 +4155,7 @@ export const authorizeSnapshotAccess: API.OperationMethod<
     LimitExceededFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AuthorizeSnapshotAccess",
@@ -4105,7 +4168,7 @@ export type BatchDeleteClusterSnapshotsError = BatchDeleteRequestSizeExceededFau
  * Deletes a set of cluster snapshots.
  */
 export const batchDeleteClusterSnapshots: API.OperationMethod<
-  BatchDeleteClusterSnapshotsRequest,
+  BatchDeleteClusterSnapshotsRequest & RegionInput,
   BatchDeleteClusterSnapshotsResult,
   BatchDeleteClusterSnapshotsError,
   Credentials | HttpClient.HttpClient
@@ -4113,6 +4176,7 @@ export const batchDeleteClusterSnapshots: API.OperationMethod<
   input: __S(545, __c17, 1) as any as S.Schema<BatchDeleteClusterSnapshotsRequest>,
   output: __S(547, __c17, 3) as any as S.Schema<BatchDeleteClusterSnapshotsResult>,
   errors: [BatchDeleteRequestSizeExceededFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchDeleteClusterSnapshots",
@@ -4128,7 +4192,7 @@ export type BatchModifyClusterSnapshotsError =
  * Modifies the settings for a set of cluster snapshots.
  */
 export const batchModifyClusterSnapshots: API.OperationMethod<
-  BatchModifyClusterSnapshotsMessage,
+  BatchModifyClusterSnapshotsMessage & RegionInput,
   BatchModifyClusterSnapshotsOutputMessage,
   BatchModifyClusterSnapshotsError,
   Credentials | HttpClient.HttpClient
@@ -4136,6 +4200,7 @@ export const batchModifyClusterSnapshots: API.OperationMethod<
   input: __S(640, __c20, 0) as any as S.Schema<BatchModifyClusterSnapshotsMessage>,
   output: __S(642, __c20, 2) as any as S.Schema<BatchModifyClusterSnapshotsOutputMessage>,
   errors: [BatchModifyClusterSnapshotsLimitExceededFault, InvalidRetentionPeriodFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchModifyClusterSnapshots",
@@ -4153,7 +4218,7 @@ export type CancelResizeError =
  * Cancels a resize operation for a cluster.
  */
 export const cancelResize: API.OperationMethod<
-  CancelResizeMessage,
+  CancelResizeMessage & RegionInput,
   ResizeProgressMessage,
   CancelResizeError,
   Credentials | HttpClient.HttpClient
@@ -4166,6 +4231,7 @@ export const cancelResize: API.OperationMethod<
     ResizeNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelResize",
@@ -4197,7 +4263,7 @@ export type CopyClusterSnapshotError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const copyClusterSnapshot: API.OperationMethod<
-  CopyClusterSnapshotMessage,
+  CopyClusterSnapshotMessage & RegionInput,
   CopyClusterSnapshotResult,
   CopyClusterSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -4212,6 +4278,7 @@ export const copyClusterSnapshot: API.OperationMethod<
     InvalidClusterSnapshotStateFault,
     InvalidRetentionPeriodFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CopyClusterSnapshot",
@@ -4228,7 +4295,7 @@ export type CreateAuthenticationProfileError =
  * Creates an authentication profile with the specified parameters.
  */
 export const createAuthenticationProfile: API.OperationMethod<
-  CreateAuthenticationProfileMessage,
+  CreateAuthenticationProfileMessage & RegionInput,
   CreateAuthenticationProfileResult,
   CreateAuthenticationProfileError,
   Credentials | HttpClient.HttpClient
@@ -4240,6 +4307,7 @@ export const createAuthenticationProfile: API.OperationMethod<
     AuthenticationProfileQuotaExceededFault,
     InvalidAuthenticationProfileRequestFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAuthenticationProfile",
@@ -4305,7 +4373,7 @@ export type CreateClusterError =
  * subnets in the *Amazon VPC User Guide*.
  */
 export const createCluster: API.OperationMethod<
-  CreateClusterMessage,
+  CreateClusterMessage & RegionInput,
   CreateClusterResult,
   CreateClusterError,
   Credentials | HttpClient.HttpClient
@@ -4341,6 +4409,7 @@ export const createCluster: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCluster",
@@ -4368,19 +4437,20 @@ export type CreateClusterParameterGroupError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const createClusterParameterGroup: API.OperationMethod<
-  CreateClusterParameterGroupMessage,
+  CreateClusterParameterGroupMessage & RegionInput,
   CreateClusterParameterGroupResult,
   CreateClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<CreateClusterParameterGroupMessage>,
-  output: __S(1089, __c34, 1) as any as S.Schema<CreateClusterParameterGroupResult>,
+  input: __S(1120, __c35, 0) as any as S.Schema<CreateClusterParameterGroupMessage>,
+  output: __S(1121, __c35, 1) as any as S.Schema<CreateClusterParameterGroupResult>,
   errors: [
     ClusterParameterGroupAlreadyExistsFault,
     ClusterParameterGroupQuotaExceededFault,
     InvalidTagFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateClusterParameterGroup",
@@ -4403,19 +4473,20 @@ export type CreateClusterSecurityGroupError =
  * *Amazon Redshift Cluster Management Guide*.
  */
 export const createClusterSecurityGroup: API.OperationMethod<
-  CreateClusterSecurityGroupMessage,
+  CreateClusterSecurityGroupMessage & RegionInput,
   CreateClusterSecurityGroupResult,
   CreateClusterSecurityGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<CreateClusterSecurityGroupMessage>,
-  output: __S(1153, __c36, 1) as any as S.Schema<CreateClusterSecurityGroupResult>,
+  input: __S(1184, __c37, 0) as any as S.Schema<CreateClusterSecurityGroupMessage>,
+  output: __S(1185, __c37, 1) as any as S.Schema<CreateClusterSecurityGroupResult>,
   errors: [
     ClusterSecurityGroupAlreadyExistsFault,
     ClusterSecurityGroupQuotaExceededFault,
     InvalidTagFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateClusterSecurityGroup",
@@ -4441,13 +4512,13 @@ export type CreateClusterSnapshotError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const createClusterSnapshot: API.OperationMethod<
-  CreateClusterSnapshotMessage,
+  CreateClusterSnapshotMessage & RegionInput,
   CreateClusterSnapshotResult,
   CreateClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<CreateClusterSnapshotMessage>,
-  output: __S(1185, __c37, 1) as any as S.Schema<CreateClusterSnapshotResult>,
+  input: __S(1216, __c38, 0) as any as S.Schema<CreateClusterSnapshotMessage>,
+  output: __S(1217, __c38, 1) as any as S.Schema<CreateClusterSnapshotResult>,
   errors: [
     ClusterNotFoundFault,
     ClusterSnapshotAlreadyExistsFault,
@@ -4457,6 +4528,7 @@ export const createClusterSnapshot: API.OperationMethod<
     InvalidTagFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateClusterSnapshot",
@@ -4484,13 +4556,13 @@ export type CreateClusterSubnetGroupError =
  * *Amazon Redshift Cluster Management Guide*.
  */
 export const createClusterSubnetGroup: API.OperationMethod<
-  CreateClusterSubnetGroupMessage,
+  CreateClusterSubnetGroupMessage & RegionInput,
   CreateClusterSubnetGroupResult,
   CreateClusterSubnetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<CreateClusterSubnetGroupMessage>,
-  output: __S(1217, __c38, 1) as any as S.Schema<CreateClusterSubnetGroupResult>,
+  input: __S(1248, __c39, 0) as any as S.Schema<CreateClusterSubnetGroupMessage>,
+  output: __S(1249, __c39, 1) as any as S.Schema<CreateClusterSubnetGroupResult>,
   errors: [
     ClusterSubnetGroupAlreadyExistsFault,
     ClusterSubnetGroupQuotaExceededFault,
@@ -4501,6 +4573,7 @@ export const createClusterSubnetGroup: API.OperationMethod<
     TagLimitExceededFault,
     UnauthorizedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateClusterSubnetGroup",
@@ -4518,14 +4591,15 @@ export type CreateCustomDomainAssociationError =
  * cluster the custom domain is associated with, and the certificate Amazon Resource Name (ARN).
  */
 export const createCustomDomainAssociation: API.OperationMethod<
-  CreateCustomDomainAssociationMessage,
+  CreateCustomDomainAssociationMessage & RegionInput,
   CreateCustomDomainAssociationResult,
   CreateCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<CreateCustomDomainAssociationMessage>,
-  output: __S(1377, __c43, 1) as any as S.Schema<CreateCustomDomainAssociationResult>,
+  input: __S(1408, __c44, 0) as any as S.Schema<CreateCustomDomainAssociationMessage>,
+  output: __S(1409, __c44, 1) as any as S.Schema<CreateCustomDomainAssociationResult>,
   errors: [ClusterNotFoundFault, CustomCnameAssociationFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCustomDomainAssociation",
@@ -4549,13 +4623,13 @@ export type CreateEndpointAccessError =
  * Creates a Redshift-managed VPC endpoint.
  */
 export const createEndpointAccess: API.OperationMethod<
-  CreateEndpointAccessMessage,
+  CreateEndpointAccessMessage & RegionInput,
   EndpointAccess,
   CreateEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<CreateEndpointAccessMessage>,
-  output: __S(1440, __c45, 0) as any as S.Schema<EndpointAccess>,
+  input: __S(1440, __c45, 0) as any as S.Schema<CreateEndpointAccessMessage>,
+  output: __S(1472, __c46, 0) as any as S.Schema<EndpointAccess>,
   errors: [
     AccessToClusterDeniedFault,
     ClusterNotFoundFault,
@@ -4568,6 +4642,7 @@ export const createEndpointAccess: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEndpointAccess",
@@ -4610,13 +4685,13 @@ export type CreateEventSubscriptionError =
  * will be notified of events generated from all Amazon Redshift sources belonging to your Amazon Web Services account. You must specify a source type if you specify a source ID.
  */
 export const createEventSubscription: API.OperationMethod<
-  CreateEventSubscriptionMessage,
+  CreateEventSubscriptionMessage & RegionInput,
   CreateEventSubscriptionResult,
   CreateEventSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<CreateEventSubscriptionMessage>,
-  output: __S(1473, __c46, 1) as any as S.Schema<CreateEventSubscriptionResult>,
+  input: __S(1504, __c47, 0) as any as S.Schema<CreateEventSubscriptionMessage>,
+  output: __S(1505, __c47, 1) as any as S.Schema<CreateEventSubscriptionResult>,
   errors: [
     EventSubscriptionQuotaExceededFault,
     InvalidTagFault,
@@ -4630,6 +4705,7 @@ export const createEventSubscription: API.OperationMethod<
     SubscriptionSeverityNotFoundFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEventSubscription",
@@ -4655,19 +4731,20 @@ export type CreateHsmClientCertificateError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const createHsmClientCertificate: API.OperationMethod<
-  CreateHsmClientCertificateMessage,
+  CreateHsmClientCertificateMessage & RegionInput,
   CreateHsmClientCertificateResult,
   CreateHsmClientCertificateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1568, __c49, 0) as any as S.Schema<CreateHsmClientCertificateMessage>,
-  output: __S(1569, __c49, 1) as any as S.Schema<CreateHsmClientCertificateResult>,
+  input: __S(1600, __c50, 0) as any as S.Schema<CreateHsmClientCertificateMessage>,
+  output: __S(1601, __c50, 1) as any as S.Schema<CreateHsmClientCertificateResult>,
   errors: [
     HsmClientCertificateAlreadyExistsFault,
     HsmClientCertificateQuotaExceededFault,
     InvalidTagFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHsmClientCertificate",
@@ -4692,19 +4769,20 @@ export type CreateHsmConfigurationError =
  * in the Amazon Redshift Cluster Management Guide.
  */
 export const createHsmConfiguration: API.OperationMethod<
-  CreateHsmConfigurationMessage,
+  CreateHsmConfigurationMessage & RegionInput,
   CreateHsmConfigurationResult,
   CreateHsmConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<CreateHsmConfigurationMessage>,
-  output: __S(1633, __c51, 1) as any as S.Schema<CreateHsmConfigurationResult>,
+  input: __S(1664, __c52, 0) as any as S.Schema<CreateHsmConfigurationMessage>,
+  output: __S(1665, __c52, 1) as any as S.Schema<CreateHsmConfigurationResult>,
   errors: [
     HsmConfigurationAlreadyExistsFault,
     HsmConfigurationQuotaExceededFault,
     InvalidTagFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHsmConfiguration",
@@ -4727,13 +4805,13 @@ export type CreateIntegrationError =
  * Creates a zero-ETL integration or S3 event integration with Amazon Redshift.
  */
 export const createIntegration: API.OperationMethod<
-  CreateIntegrationMessage,
+  CreateIntegrationMessage & RegionInput,
   Integration,
   CreateIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<CreateIntegrationMessage>,
-  output: __S(1761, __c55, 1) as any as S.Schema<Integration>,
+  input: __S(1728, __c54, 0) as any as S.Schema<CreateIntegrationMessage>,
+  output: __S(1793, __c56, 1) as any as S.Schema<Integration>,
   errors: [
     IntegrationAlreadyExistsFault,
     IntegrationConflictOperationFault,
@@ -4745,6 +4823,7 @@ export const createIntegration: API.OperationMethod<
     TagLimitExceededFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateIntegration",
@@ -4762,19 +4841,20 @@ export type CreateQev2IdcApplicationError =
  * Creates an Amazon Redshift Query Editor (QEV2) IAM Identity Center application.
  */
 export const createQev2IdcApplication: API.OperationMethod<
-  CreateQev2IdcApplicationMessage,
+  CreateQev2IdcApplicationMessage & RegionInput,
   CreateQev2IdcApplicationResult,
   CreateQev2IdcApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<CreateQev2IdcApplicationMessage>,
-  output: __S(1793, __c56, 1) as any as S.Schema<CreateQev2IdcApplicationResult>,
+  input: __S(1824, __c57, 0) as any as S.Schema<CreateQev2IdcApplicationMessage>,
+  output: __S(1825, __c57, 1) as any as S.Schema<CreateQev2IdcApplicationResult>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     Qev2IdcApplicationAlreadyExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateQev2IdcApplication",
@@ -4795,13 +4875,13 @@ export type CreateRedshiftIdcApplicationError =
  * Creates an Amazon Redshift application for use with IAM Identity Center.
  */
 export const createRedshiftIdcApplication: API.OperationMethod<
-  CreateRedshiftIdcApplicationMessage,
+  CreateRedshiftIdcApplicationMessage & RegionInput,
   CreateRedshiftIdcApplicationResult,
   CreateRedshiftIdcApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<CreateRedshiftIdcApplicationMessage>,
-  output: __S(1857, __c58, 1) as any as S.Schema<CreateRedshiftIdcApplicationResult>,
+  input: __S(1888, __c59, 0) as any as S.Schema<CreateRedshiftIdcApplicationMessage>,
+  output: __S(1889, __c59, 1) as any as S.Schema<CreateRedshiftIdcApplicationResult>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
@@ -4811,6 +4891,7 @@ export const createRedshiftIdcApplication: API.OperationMethod<
     TagLimitExceededFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRedshiftIdcApplication",
@@ -4833,13 +4914,13 @@ export type CreateScheduledActionError =
  * For example, you can create a schedule of when to run the `ResizeCluster` API operation.
  */
 export const createScheduledAction: API.OperationMethod<
-  CreateScheduledActionMessage,
+  CreateScheduledActionMessage & RegionInput,
   ScheduledAction,
   CreateScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1952, __c61, 0) as any as S.Schema<CreateScheduledActionMessage>,
-  output: __S(1986, __c62, 2) as any as S.Schema<ScheduledAction>,
+  input: __S(1984, __c62, 0) as any as S.Schema<CreateScheduledActionMessage>,
+  output: __S(2018, __c63, 2) as any as S.Schema<ScheduledAction>,
   errors: [
     ClusterNotFoundFault,
     InvalidScheduledActionFault,
@@ -4850,6 +4931,7 @@ export const createScheduledAction: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateScheduledAction",
@@ -4875,13 +4957,13 @@ export type CreateSnapshotCopyGrantError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const createSnapshotCopyGrant: API.OperationMethod<
-  CreateSnapshotCopyGrantMessage,
+  CreateSnapshotCopyGrantMessage & RegionInput,
   CreateSnapshotCopyGrantResult,
   CreateSnapshotCopyGrantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<CreateSnapshotCopyGrantMessage>,
-  output: __S(2113, __c66, 1) as any as S.Schema<CreateSnapshotCopyGrantResult>,
+  input: __S(2144, __c67, 0) as any as S.Schema<CreateSnapshotCopyGrantMessage>,
+  output: __S(2145, __c67, 1) as any as S.Schema<CreateSnapshotCopyGrantResult>,
   errors: [
     DependentServiceRequestThrottlingFault,
     InvalidTagFault,
@@ -4890,6 +4972,7 @@ export const createSnapshotCopyGrant: API.OperationMethod<
     SnapshotCopyGrantQuotaExceededFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSnapshotCopyGrant",
@@ -4909,13 +4992,13 @@ export type CreateSnapshotScheduleError =
  * Create a snapshot schedule that can be associated to a cluster and which overrides the default system backup schedule.
  */
 export const createSnapshotSchedule: API.OperationMethod<
-  CreateSnapshotScheduleMessage,
+  CreateSnapshotScheduleMessage & RegionInput,
   SnapshotSchedule,
   CreateSnapshotScheduleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<CreateSnapshotScheduleMessage>,
-  output: __S(2212, __c69, 4) as any as S.Schema<SnapshotSchedule>,
+  input: __S(2208, __c69, 0) as any as S.Schema<CreateSnapshotScheduleMessage>,
+  output: __S(2244, __c70, 4) as any as S.Schema<SnapshotSchedule>,
   errors: [
     InvalidScheduleFault,
     InvalidTagFault,
@@ -4924,6 +5007,7 @@ export const createSnapshotSchedule: API.OperationMethod<
     SnapshotScheduleQuotaExceededFault,
     TagLimitExceededFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSnapshotSchedule",
@@ -4947,14 +5031,15 @@ export type CreateTagsError =
  * will be updated with the new value.
  */
 export const createTags: API.OperationMethod<
-  CreateTagsMessage,
+  CreateTagsMessage & RegionInput,
   CreateTagsResponse,
   CreateTagsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<CreateTagsMessage>,
-  output: __S(2241, __c70, 1) as any as S.Schema<CreateTagsResponse>,
+  input: __S(2272, __c71, 0) as any as S.Schema<CreateTagsMessage>,
+  output: __S(2273, __c71, 1) as any as S.Schema<CreateTagsResponse>,
   errors: [InvalidClusterStateFault, InvalidTagFault, ResourceNotFoundFault, TagLimitExceededFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTags",
@@ -4976,13 +5061,13 @@ export type CreateUsageLimitError =
  * The usage limit is identified by the returned usage limit identifier.
  */
 export const createUsageLimit: API.OperationMethod<
-  CreateUsageLimitMessage,
+  CreateUsageLimitMessage & RegionInput,
   UsageLimit,
   CreateUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<CreateUsageLimitMessage>,
-  output: __S(2304, __c72, 0) as any as S.Schema<UsageLimit>,
+  input: __S(2304, __c72, 0) as any as S.Schema<CreateUsageLimitMessage>,
+  output: __S(2336, __c73, 0) as any as S.Schema<UsageLimit>,
   errors: [
     ClusterNotFoundFault,
     InvalidClusterStateFault,
@@ -4992,6 +5077,7 @@ export const createUsageLimit: API.OperationMethod<
     UnsupportedOperationFault,
     UsageLimitAlreadyExistsFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUsageLimit",
@@ -5004,14 +5090,15 @@ export type DeauthorizeDataShareError = InvalidDataShareFault | CommonErrors;
  * From a datashare producer account, removes authorization from the specified datashare.
  */
 export const deauthorizeDataShare: API.OperationMethod<
-  DeauthorizeDataShareMessage,
+  DeauthorizeDataShareMessage & RegionInput,
   DataShare,
   DeauthorizeDataShareError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c73, 0) as any as S.Schema<DeauthorizeDataShareMessage>,
+  input: __S(2368, __c74, 0) as any as S.Schema<DeauthorizeDataShareMessage>,
   output: __S(226, __c7, 2) as any as S.Schema<DataShare>,
   errors: [InvalidDataShareFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeauthorizeDataShare",
@@ -5027,14 +5114,15 @@ export type DeleteAuthenticationProfileError =
  * Deletes an authentication profile.
  */
 export const deleteAuthenticationProfile: API.OperationMethod<
-  DeleteAuthenticationProfileMessage,
+  DeleteAuthenticationProfileMessage & RegionInput,
   DeleteAuthenticationProfileResult,
   DeleteAuthenticationProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2368, __c74, 0) as any as S.Schema<DeleteAuthenticationProfileMessage>,
-  output: __S(2369, __c74, 1) as any as S.Schema<DeleteAuthenticationProfileResult>,
+  input: __S(2400, __c75, 0) as any as S.Schema<DeleteAuthenticationProfileMessage>,
+  output: __S(2401, __c75, 1) as any as S.Schema<DeleteAuthenticationProfileResult>,
   errors: [AuthenticationProfileNotFoundFault, InvalidAuthenticationProfileRequestFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAuthenticationProfile",
@@ -5069,13 +5157,13 @@ export type DeleteClusterError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const deleteCluster: API.OperationMethod<
-  DeleteClusterMessage,
+  DeleteClusterMessage & RegionInput,
   DeleteClusterResult,
   DeleteClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2400, __c75, 0) as any as S.Schema<DeleteClusterMessage>,
-  output: __S(2401, __c75, 1) as any as S.Schema<DeleteClusterResult>,
+  input: __S(2432, __c76, 0) as any as S.Schema<DeleteClusterMessage>,
+  output: __S(2433, __c76, 1) as any as S.Schema<DeleteClusterResult>,
   errors: [
     ClusterNotFoundFault,
     ClusterSnapshotAlreadyExistsFault,
@@ -5083,6 +5171,7 @@ export const deleteCluster: API.OperationMethod<
     InvalidClusterStateFault,
     InvalidRetentionPeriodFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCluster",
@@ -5101,14 +5190,15 @@ export type DeleteClusterParameterGroupError =
  * cluster.
  */
 export const deleteClusterParameterGroup: API.OperationMethod<
-  DeleteClusterParameterGroupMessage,
+  DeleteClusterParameterGroupMessage & RegionInput,
   DeleteClusterParameterGroupResponse,
   DeleteClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<DeleteClusterParameterGroupMessage>,
-  output: __S(2433, __c76, 1) as any as S.Schema<DeleteClusterParameterGroupResponse>,
+  input: __S(2464, __c77, 0) as any as S.Schema<DeleteClusterParameterGroupMessage>,
+  output: __S(2465, __c77, 1) as any as S.Schema<DeleteClusterParameterGroupResponse>,
   errors: [ClusterParameterGroupNotFoundFault, InvalidClusterParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteClusterParameterGroup",
@@ -5131,14 +5221,15 @@ export type DeleteClusterSecurityGroupError =
  * *Amazon Redshift Cluster Management Guide*.
  */
 export const deleteClusterSecurityGroup: API.OperationMethod<
-  DeleteClusterSecurityGroupMessage,
+  DeleteClusterSecurityGroupMessage & RegionInput,
   DeleteClusterSecurityGroupResponse,
   DeleteClusterSecurityGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2464, __c77, 0) as any as S.Schema<DeleteClusterSecurityGroupMessage>,
-  output: __S(2465, __c77, 1) as any as S.Schema<DeleteClusterSecurityGroupResponse>,
+  input: __S(2496, __c78, 0) as any as S.Schema<DeleteClusterSecurityGroupMessage>,
+  output: __S(2497, __c78, 1) as any as S.Schema<DeleteClusterSecurityGroupResponse>,
   errors: [ClusterSecurityGroupNotFoundFault, InvalidClusterSecurityGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteClusterSecurityGroup",
@@ -5161,14 +5252,15 @@ export type DeleteClusterSnapshotError =
  * snapshot.
  */
 export const deleteClusterSnapshot: API.OperationMethod<
-  DeleteClusterSnapshotMessage,
+  DeleteClusterSnapshotMessage & RegionInput,
   DeleteClusterSnapshotResult,
   DeleteClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(608, __c19, 0) as any as S.Schema<DeleteClusterSnapshotMessage>,
-  output: __S(2496, __c78, 0) as any as S.Schema<DeleteClusterSnapshotResult>,
+  output: __S(2528, __c79, 0) as any as S.Schema<DeleteClusterSnapshotResult>,
   errors: [ClusterSnapshotNotFoundFault, InvalidClusterSnapshotStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteClusterSnapshot",
@@ -5185,18 +5277,19 @@ export type DeleteClusterSubnetGroupError =
  * Deletes the specified cluster subnet group.
  */
 export const deleteClusterSubnetGroup: API.OperationMethod<
-  DeleteClusterSubnetGroupMessage,
+  DeleteClusterSubnetGroupMessage & RegionInput,
   DeleteClusterSubnetGroupResponse,
   DeleteClusterSubnetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2528, __c79, 0) as any as S.Schema<DeleteClusterSubnetGroupMessage>,
-  output: __S(2529, __c79, 1) as any as S.Schema<DeleteClusterSubnetGroupResponse>,
+  input: __S(2560, __c80, 0) as any as S.Schema<DeleteClusterSubnetGroupMessage>,
+  output: __S(2561, __c80, 1) as any as S.Schema<DeleteClusterSubnetGroupResponse>,
   errors: [
     ClusterSubnetGroupNotFoundFault,
     InvalidClusterSubnetGroupStateFault,
     InvalidClusterSubnetStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteClusterSubnetGroup",
@@ -5214,19 +5307,20 @@ export type DeleteCustomDomainAssociationError =
  * Contains information about deleting a custom domain association for a cluster.
  */
 export const deleteCustomDomainAssociation: API.OperationMethod<
-  DeleteCustomDomainAssociationMessage,
+  DeleteCustomDomainAssociationMessage & RegionInput,
   DeleteCustomDomainAssociationResponse,
   DeleteCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2560, __c80, 0) as any as S.Schema<DeleteCustomDomainAssociationMessage>,
-  output: __S(2561, __c80, 1) as any as S.Schema<DeleteCustomDomainAssociationResponse>,
+  input: __S(2592, __c81, 0) as any as S.Schema<DeleteCustomDomainAssociationMessage>,
+  output: __S(2593, __c81, 1) as any as S.Schema<DeleteCustomDomainAssociationResponse>,
   errors: [
     ClusterNotFoundFault,
     CustomCnameAssociationFault,
     CustomDomainAssociationNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCustomDomainAssociation",
@@ -5245,13 +5339,13 @@ export type DeleteEndpointAccessError =
  * Deletes a Redshift-managed VPC endpoint.
  */
 export const deleteEndpointAccess: API.OperationMethod<
-  DeleteEndpointAccessMessage,
+  DeleteEndpointAccessMessage & RegionInput,
   EndpointAccess,
   DeleteEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<DeleteEndpointAccessMessage>,
-  output: __S(1440, __c45, 0) as any as S.Schema<EndpointAccess>,
+  input: __S(2624, __c82, 0) as any as S.Schema<DeleteEndpointAccessMessage>,
+  output: __S(1472, __c46, 0) as any as S.Schema<EndpointAccess>,
   errors: [
     ClusterNotFoundFault,
     EndpointNotFoundFault,
@@ -5259,6 +5353,7 @@ export const deleteEndpointAccess: API.OperationMethod<
     InvalidClusterStateFault,
     InvalidEndpointStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEndpointAccess",
@@ -5274,14 +5369,15 @@ export type DeleteEventSubscriptionError =
  * Deletes an Amazon Redshift event notification subscription.
  */
 export const deleteEventSubscription: API.OperationMethod<
-  DeleteEventSubscriptionMessage,
+  DeleteEventSubscriptionMessage & RegionInput,
   DeleteEventSubscriptionResponse,
   DeleteEventSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<DeleteEventSubscriptionMessage>,
-  output: __S(2625, __c82, 1) as any as S.Schema<DeleteEventSubscriptionResponse>,
+  input: __S(2656, __c83, 0) as any as S.Schema<DeleteEventSubscriptionMessage>,
+  output: __S(2657, __c83, 1) as any as S.Schema<DeleteEventSubscriptionResponse>,
   errors: [InvalidSubscriptionStateFault, SubscriptionNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEventSubscription",
@@ -5297,14 +5393,15 @@ export type DeleteHsmClientCertificateError =
  * Deletes the specified HSM client certificate.
  */
 export const deleteHsmClientCertificate: API.OperationMethod<
-  DeleteHsmClientCertificateMessage,
+  DeleteHsmClientCertificateMessage & RegionInput,
   DeleteHsmClientCertificateResponse,
   DeleteHsmClientCertificateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<DeleteHsmClientCertificateMessage>,
-  output: __S(2657, __c83, 1) as any as S.Schema<DeleteHsmClientCertificateResponse>,
+  input: __S(2688, __c84, 0) as any as S.Schema<DeleteHsmClientCertificateMessage>,
+  output: __S(2689, __c84, 1) as any as S.Schema<DeleteHsmClientCertificateResponse>,
   errors: [HsmClientCertificateNotFoundFault, InvalidHsmClientCertificateStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteHsmClientCertificate",
@@ -5320,14 +5417,15 @@ export type DeleteHsmConfigurationError =
  * Deletes the specified Amazon Redshift HSM configuration.
  */
 export const deleteHsmConfiguration: API.OperationMethod<
-  DeleteHsmConfigurationMessage,
+  DeleteHsmConfigurationMessage & RegionInput,
   DeleteHsmConfigurationResponse,
   DeleteHsmConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<DeleteHsmConfigurationMessage>,
-  output: __S(2689, __c84, 1) as any as S.Schema<DeleteHsmConfigurationResponse>,
+  input: __S(2720, __c85, 0) as any as S.Schema<DeleteHsmConfigurationMessage>,
+  output: __S(2721, __c85, 1) as any as S.Schema<DeleteHsmConfigurationResponse>,
   errors: [HsmConfigurationNotFoundFault, InvalidHsmConfigurationStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteHsmConfiguration",
@@ -5345,19 +5443,20 @@ export type DeleteIntegrationError =
  * Deletes a zero-ETL integration or S3 event integration with Amazon Redshift.
  */
 export const deleteIntegration: API.OperationMethod<
-  DeleteIntegrationMessage,
+  DeleteIntegrationMessage & RegionInput,
   Integration,
   DeleteIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<DeleteIntegrationMessage>,
-  output: __S(1761, __c55, 1) as any as S.Schema<Integration>,
+  input: __S(2752, __c86, 0) as any as S.Schema<DeleteIntegrationMessage>,
+  output: __S(1793, __c56, 1) as any as S.Schema<Integration>,
   errors: [
     IntegrationConflictOperationFault,
     IntegrationConflictStateFault,
     IntegrationNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIntegration",
@@ -5375,7 +5474,7 @@ export type DeletePartnerError =
  * Deletes a partner integration from a cluster. Data can still flow to the cluster until the integration is deleted at the partner's website.
  */
 export const deletePartner: API.OperationMethod<
-  PartnerIntegrationInputMessage,
+  PartnerIntegrationInputMessage & RegionInput,
   PartnerIntegrationOutputMessage,
   DeletePartnerError,
   Credentials | HttpClient.HttpClient
@@ -5388,6 +5487,7 @@ export const deletePartner: API.OperationMethod<
     UnauthorizedPartnerIntegrationFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePartner",
@@ -5405,19 +5505,20 @@ export type DeleteQev2IdcApplicationError =
  * Deletes an Amazon Redshift Query Editor (QEV2) IAM Identity Center application.
  */
 export const deleteQev2IdcApplication: API.OperationMethod<
-  DeleteQev2IdcApplicationMessage,
+  DeleteQev2IdcApplicationMessage & RegionInput,
   DeleteQev2IdcApplicationResponse,
   DeleteQev2IdcApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<DeleteQev2IdcApplicationMessage>,
-  output: __S(2753, __c86, 1) as any as S.Schema<DeleteQev2IdcApplicationResponse>,
+  input: __S(2784, __c87, 0) as any as S.Schema<DeleteQev2IdcApplicationMessage>,
+  output: __S(2785, __c87, 1) as any as S.Schema<DeleteQev2IdcApplicationResponse>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     Qev2IdcApplicationNotExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteQev2IdcApplication",
@@ -5435,19 +5536,20 @@ export type DeleteRedshiftIdcApplicationError =
  * Deletes an Amazon Redshift IAM Identity Center application.
  */
 export const deleteRedshiftIdcApplication: API.OperationMethod<
-  DeleteRedshiftIdcApplicationMessage,
+  DeleteRedshiftIdcApplicationMessage & RegionInput,
   DeleteRedshiftIdcApplicationResponse,
   DeleteRedshiftIdcApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2784, __c87, 0) as any as S.Schema<DeleteRedshiftIdcApplicationMessage>,
-  output: __S(2785, __c87, 1) as any as S.Schema<DeleteRedshiftIdcApplicationResponse>,
+  input: __S(2816, __c88, 0) as any as S.Schema<DeleteRedshiftIdcApplicationMessage>,
+  output: __S(2817, __c88, 1) as any as S.Schema<DeleteRedshiftIdcApplicationResponse>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     RedshiftIdcApplicationNotExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRedshiftIdcApplication",
@@ -5463,14 +5565,15 @@ export type DeleteResourcePolicyError =
  * Deletes the resource policy for a specified resource.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyMessage,
+  DeleteResourcePolicyMessage & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2816, __c88, 0) as any as S.Schema<DeleteResourcePolicyMessage>,
-  output: __S(2817, __c88, 1) as any as S.Schema<DeleteResourcePolicyResponse>,
+  input: __S(2848, __c89, 0) as any as S.Schema<DeleteResourcePolicyMessage>,
+  output: __S(2849, __c89, 1) as any as S.Schema<DeleteResourcePolicyResponse>,
   errors: [ResourceNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -5486,14 +5589,15 @@ export type DeleteScheduledActionError =
  * Deletes a scheduled action.
  */
 export const deleteScheduledAction: API.OperationMethod<
-  DeleteScheduledActionMessage,
+  DeleteScheduledActionMessage & RegionInput,
   DeleteScheduledActionResponse,
   DeleteScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<DeleteScheduledActionMessage>,
-  output: __S(2849, __c89, 1) as any as S.Schema<DeleteScheduledActionResponse>,
+  input: __S(2880, __c90, 0) as any as S.Schema<DeleteScheduledActionMessage>,
+  output: __S(2881, __c90, 1) as any as S.Schema<DeleteScheduledActionResponse>,
   errors: [ScheduledActionNotFoundFault, UnauthorizedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteScheduledAction",
@@ -5509,14 +5613,15 @@ export type DeleteSnapshotCopyGrantError =
  * Deletes the specified snapshot copy grant.
  */
 export const deleteSnapshotCopyGrant: API.OperationMethod<
-  DeleteSnapshotCopyGrantMessage,
+  DeleteSnapshotCopyGrantMessage & RegionInput,
   DeleteSnapshotCopyGrantResponse,
   DeleteSnapshotCopyGrantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<DeleteSnapshotCopyGrantMessage>,
-  output: __S(2881, __c90, 1) as any as S.Schema<DeleteSnapshotCopyGrantResponse>,
+  input: __S(2912, __c91, 0) as any as S.Schema<DeleteSnapshotCopyGrantMessage>,
+  output: __S(2913, __c91, 1) as any as S.Schema<DeleteSnapshotCopyGrantResponse>,
   errors: [InvalidSnapshotCopyGrantStateFault, SnapshotCopyGrantNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSnapshotCopyGrant",
@@ -5532,14 +5637,15 @@ export type DeleteSnapshotScheduleError =
  * Deletes a snapshot schedule.
  */
 export const deleteSnapshotSchedule: API.OperationMethod<
-  DeleteSnapshotScheduleMessage,
+  DeleteSnapshotScheduleMessage & RegionInput,
   DeleteSnapshotScheduleResponse,
   DeleteSnapshotScheduleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<DeleteSnapshotScheduleMessage>,
-  output: __S(2913, __c91, 1) as any as S.Schema<DeleteSnapshotScheduleResponse>,
+  input: __S(2944, __c92, 0) as any as S.Schema<DeleteSnapshotScheduleMessage>,
+  output: __S(2945, __c92, 1) as any as S.Schema<DeleteSnapshotScheduleResponse>,
   errors: [InvalidClusterSnapshotScheduleStateFault, SnapshotScheduleNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSnapshotSchedule",
@@ -5553,14 +5659,15 @@ export type DeleteTagsError = InvalidTagFault | ResourceNotFoundFault | CommonEr
  * from which you want to delete the tag or tags.
  */
 export const deleteTags: API.OperationMethod<
-  DeleteTagsMessage,
+  DeleteTagsMessage & RegionInput,
   DeleteTagsResponse,
   DeleteTagsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<DeleteTagsMessage>,
-  output: __S(2945, __c92, 1) as any as S.Schema<DeleteTagsResponse>,
+  input: __S(2976, __c93, 0) as any as S.Schema<DeleteTagsMessage>,
+  output: __S(2977, __c93, 1) as any as S.Schema<DeleteTagsResponse>,
   errors: [InvalidTagFault, ResourceNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTags",
@@ -5576,14 +5683,15 @@ export type DeleteUsageLimitError =
  * Deletes a usage limit from a cluster.
  */
 export const deleteUsageLimit: API.OperationMethod<
-  DeleteUsageLimitMessage,
+  DeleteUsageLimitMessage & RegionInput,
   DeleteUsageLimitResponse,
   DeleteUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<DeleteUsageLimitMessage>,
-  output: __S(2977, __c93, 1) as any as S.Schema<DeleteUsageLimitResponse>,
+  input: __S(3008, __c94, 0) as any as S.Schema<DeleteUsageLimitMessage>,
+  output: __S(3009, __c94, 1) as any as S.Schema<DeleteUsageLimitResponse>,
   errors: [UnsupportedOperationFault, UsageLimitNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUsageLimit",
@@ -5600,14 +5708,15 @@ export type DeregisterNamespaceError =
  * Deregisters a cluster or serverless namespace from the Amazon Web Services Glue Data Catalog.
  */
 export const deregisterNamespace: API.OperationMethod<
-  DeregisterNamespaceInputMessage,
+  DeregisterNamespaceInputMessage & RegionInput,
   DeregisterNamespaceOutputMessage,
   DeregisterNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3008, __c94, 0) as any as S.Schema<DeregisterNamespaceInputMessage>,
-  output: __S(3009, __c94, 1) as any as S.Schema<DeregisterNamespaceOutputMessage>,
+  input: __S(3040, __c95, 0) as any as S.Schema<DeregisterNamespaceInputMessage>,
+  output: __S(3041, __c95, 1) as any as S.Schema<DeregisterNamespaceOutputMessage>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault, InvalidNamespaceFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterNamespace",
@@ -5617,17 +5726,18 @@ export const deregisterNamespace: API.OperationMethod<
 
 export type DescribeAccountAttributesError = CommonErrors;
 /**
- * Returns a list of attributes attached to an account
+ * Returns the attributes and account-level settings of your Amazon Redshift account, grouped by functional area.
  */
 export const describeAccountAttributes: API.OperationMethod<
-  DescribeAccountAttributesMessage,
+  DescribeAccountAttributesMessage & RegionInput,
   AccountAttributeList,
   DescribeAccountAttributesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3073, __c96, 1) as any as S.Schema<DescribeAccountAttributesMessage>,
-  output: __S(3078, __c96, 6) as any as S.Schema<AccountAttributeList>,
+  input: __S(3105, __c97, 1) as any as S.Schema<DescribeAccountAttributesMessage>,
+  output: __S(3110, __c97, 6) as any as S.Schema<AccountAttributeList>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAccountAttributes",
@@ -5643,14 +5753,15 @@ export type DescribeAuthenticationProfilesError =
  * Describes an authentication profile.
  */
 export const describeAuthenticationProfiles: API.OperationMethod<
-  DescribeAuthenticationProfilesMessage,
+  DescribeAuthenticationProfilesMessage & RegionInput,
   DescribeAuthenticationProfilesResult,
   DescribeAuthenticationProfilesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3104, __c97, 0) as any as S.Schema<DescribeAuthenticationProfilesMessage>,
-  output: __S(3107, __c97, 3) as any as S.Schema<DescribeAuthenticationProfilesResult>,
+  input: __S(3168, __c99, 0) as any as S.Schema<DescribeAuthenticationProfilesMessage>,
+  output: __S(3171, __c99, 3) as any as S.Schema<DescribeAuthenticationProfilesResult>,
   errors: [AuthenticationProfileNotFoundFault, InvalidAuthenticationProfileRequestFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAuthenticationProfiles",
@@ -5666,15 +5777,16 @@ export type DescribeClusterDbRevisionsError =
  * Returns an array of `ClusterDbRevision` objects.
  */
 export const describeClusterDbRevisions: API.PaginatedOperationMethod<
-  DescribeClusterDbRevisionsMessage,
+  DescribeClusterDbRevisionsMessage & RegionInput,
   ClusterDbRevisionsMessage,
   DescribeClusterDbRevisionsError,
   Credentials | HttpClient.HttpClient,
   ClusterDbRevision
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3136, __c98, 0) as any as S.Schema<DescribeClusterDbRevisionsMessage>,
-  output: __S(3141, __c98, 5) as any as S.Schema<ClusterDbRevisionsMessage>,
+  input: __S(3200, __c100, 0) as any as S.Schema<DescribeClusterDbRevisionsMessage>,
+  output: __S(3205, __c100, 5) as any as S.Schema<ClusterDbRevisionsMessage>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterDbRevisions",
@@ -5714,15 +5826,16 @@ export type DescribeClusterParameterGroupsError =
  * them.
  */
 export const describeClusterParameterGroups: API.PaginatedOperationMethod<
-  DescribeClusterParameterGroupsMessage,
+  DescribeClusterParameterGroupsMessage & RegionInput,
   ClusterParameterGroupsMessage,
   DescribeClusterParameterGroupsError,
   Credentials | HttpClient.HttpClient,
   ClusterParameterGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3168, __c99, 0) as any as S.Schema<DescribeClusterParameterGroupsMessage>,
-  output: __S(3170, __c99, 2) as any as S.Schema<ClusterParameterGroupsMessage>,
+  input: __S(3232, __c101, 0) as any as S.Schema<DescribeClusterParameterGroupsMessage>,
+  output: __S(3234, __c101, 2) as any as S.Schema<ClusterParameterGroupsMessage>,
   errors: [ClusterParameterGroupNotFoundFault, InvalidTagFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterParameterGroups",
@@ -5753,15 +5866,16 @@ export type DescribeClusterParametersError = ClusterParameterGroupNotFoundFault 
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const describeClusterParameters: API.PaginatedOperationMethod<
-  DescribeClusterParametersMessage,
+  DescribeClusterParametersMessage & RegionInput,
   ClusterParameterGroupDetails,
   DescribeClusterParametersError,
   Credentials | HttpClient.HttpClient,
   Parameter
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<DescribeClusterParametersMessage>,
-  output: __S(3233, __c101, 1) as any as S.Schema<ClusterParameterGroupDetails>,
+  input: __S(3296, __c103, 0) as any as S.Schema<DescribeClusterParametersMessage>,
+  output: __S(3297, __c103, 1) as any as S.Schema<ClusterParameterGroupDetails>,
   errors: [ClusterParameterGroupNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterParameters",
@@ -5794,15 +5908,16 @@ export type DescribeClustersError = ClusterNotFoundFault | InvalidTagFault | Com
  * regardless of whether they have tag keys or values associated with them.
  */
 export const describeClusters: API.PaginatedOperationMethod<
-  DescribeClustersMessage,
+  DescribeClustersMessage & RegionInput,
   ClustersMessage,
   DescribeClustersError,
   Credentials | HttpClient.HttpClient,
   Cluster
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3296, __c103, 0) as any as S.Schema<DescribeClustersMessage>,
-  output: __S(3298, __c103, 2) as any as S.Schema<ClustersMessage>,
+  input: __S(3360, __c105, 0) as any as S.Schema<DescribeClustersMessage>,
+  output: __S(3362, __c105, 2) as any as S.Schema<ClustersMessage>,
   errors: [ClusterNotFoundFault, InvalidTagFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusters",
@@ -5840,15 +5955,16 @@ export type DescribeClusterSecurityGroupsError =
  * them.
  */
 export const describeClusterSecurityGroups: API.PaginatedOperationMethod<
-  DescribeClusterSecurityGroupsMessage,
+  DescribeClusterSecurityGroupsMessage & RegionInput,
   ClusterSecurityGroupMessage,
   DescribeClusterSecurityGroupsError,
   Credentials | HttpClient.HttpClient,
   ClusterSecurityGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3328, __c104, 0) as any as S.Schema<DescribeClusterSecurityGroupsMessage>,
-  output: __S(3330, __c104, 2) as any as S.Schema<ClusterSecurityGroupMessage>,
+  input: __S(3392, __c106, 0) as any as S.Schema<DescribeClusterSecurityGroupsMessage>,
+  output: __S(3394, __c106, 2) as any as S.Schema<ClusterSecurityGroupMessage>,
   errors: [ClusterSecurityGroupNotFoundFault, InvalidTagFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterSecurityGroups",
@@ -5886,20 +6002,21 @@ export type DescribeClusterSnapshotsError =
  * regardless of whether they have tag keys or values associated with them.
  */
 export const describeClusterSnapshots: API.PaginatedOperationMethod<
-  DescribeClusterSnapshotsMessage,
+  DescribeClusterSnapshotsMessage & RegionInput,
   SnapshotMessage,
   DescribeClusterSnapshotsError,
   Credentials | HttpClient.HttpClient,
   Snapshot
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3362, __c105, 2) as any as S.Schema<DescribeClusterSnapshotsMessage>,
-  output: __S(3364, __c105, 4) as any as S.Schema<SnapshotMessage>,
+  input: __S(3426, __c107, 2) as any as S.Schema<DescribeClusterSnapshotsMessage>,
+  output: __S(3428, __c107, 4) as any as S.Schema<SnapshotMessage>,
   errors: [
     ClusterNotFoundFault,
     ClusterSnapshotNotFoundFault,
     InvalidTagFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterSnapshots",
@@ -5933,15 +6050,16 @@ export type DescribeClusterSubnetGroupsError =
  * them.
  */
 export const describeClusterSubnetGroups: API.PaginatedOperationMethod<
-  DescribeClusterSubnetGroupsMessage,
+  DescribeClusterSubnetGroupsMessage & RegionInput,
   ClusterSubnetGroupMessage,
   DescribeClusterSubnetGroupsError,
   Credentials | HttpClient.HttpClient,
   ClusterSubnetGroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3392, __c106, 0) as any as S.Schema<DescribeClusterSubnetGroupsMessage>,
-  output: __S(3394, __c106, 2) as any as S.Schema<ClusterSubnetGroupMessage>,
+  input: __S(3456, __c108, 0) as any as S.Schema<DescribeClusterSubnetGroupsMessage>,
+  output: __S(3458, __c108, 2) as any as S.Schema<ClusterSubnetGroupMessage>,
   errors: [ClusterSubnetGroupNotFoundFault, InvalidTagFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterSubnetGroups",
@@ -5963,15 +6081,16 @@ export type DescribeClusterTracksError =
  * Returns a list of all the available maintenance tracks.
  */
 export const describeClusterTracks: API.PaginatedOperationMethod<
-  DescribeClusterTracksMessage,
+  DescribeClusterTracksMessage & RegionInput,
   TrackListMessage,
   DescribeClusterTracksError,
   Credentials | HttpClient.HttpClient,
   MaintenanceTrack
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3424, __c107, 0) as any as S.Schema<DescribeClusterTracksMessage>,
-  output: __S(3431, __c107, 7) as any as S.Schema<TrackListMessage>,
+  input: __S(3488, __c109, 0) as any as S.Schema<DescribeClusterTracksMessage>,
+  output: __S(3495, __c109, 7) as any as S.Schema<TrackListMessage>,
   errors: [InvalidClusterTrackFault, UnauthorizedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterTracks",
@@ -5995,15 +6114,16 @@ export type DescribeClusterVersionsError = CommonErrors;
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const describeClusterVersions: API.PaginatedOperationMethod<
-  DescribeClusterVersionsMessage,
+  DescribeClusterVersionsMessage & RegionInput,
   ClusterVersionsMessage,
   DescribeClusterVersionsError,
   Credentials | HttpClient.HttpClient,
   ClusterVersion
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<DescribeClusterVersionsMessage>,
-  output: __S(3459, __c108, 3) as any as S.Schema<ClusterVersionsMessage>,
+  input: __S(3520, __c110, 0) as any as S.Schema<DescribeClusterVersionsMessage>,
+  output: __S(3523, __c110, 3) as any as S.Schema<ClusterVersionsMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClusterVersions",
@@ -6025,15 +6145,16 @@ export type DescribeCustomDomainAssociationsError =
  * Contains information about custom domain associations for a cluster.
  */
 export const describeCustomDomainAssociations: API.PaginatedOperationMethod<
-  DescribeCustomDomainAssociationsMessage,
+  DescribeCustomDomainAssociationsMessage & RegionInput,
   CustomDomainAssociationsMessage,
   DescribeCustomDomainAssociationsError,
   Credentials | HttpClient.HttpClient,
   Association
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<DescribeCustomDomainAssociationsMessage>,
-  output: __S(3493, __c109, 5) as any as S.Schema<CustomDomainAssociationsMessage>,
+  input: __S(3552, __c111, 0) as any as S.Schema<DescribeCustomDomainAssociationsMessage>,
+  output: __S(3557, __c111, 5) as any as S.Schema<CustomDomainAssociationsMessage>,
   errors: [CustomDomainAssociationNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomDomainAssociations",
@@ -6053,15 +6174,16 @@ export type DescribeDataSharesError = InvalidDataShareFault | CommonErrors;
  * account.
  */
 export const describeDataShares: API.PaginatedOperationMethod<
-  DescribeDataSharesMessage,
+  DescribeDataSharesMessage & RegionInput,
   DescribeDataSharesResult,
   DescribeDataSharesError,
   Credentials | HttpClient.HttpClient,
   DataShare
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3520, __c110, 0) as any as S.Schema<DescribeDataSharesMessage>,
-  output: __S(3521, __c110, 1) as any as S.Schema<DescribeDataSharesResult>,
+  input: __S(3584, __c112, 0) as any as S.Schema<DescribeDataSharesMessage>,
+  output: __S(3585, __c112, 1) as any as S.Schema<DescribeDataSharesResult>,
   errors: [InvalidDataShareFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDataShares",
@@ -6080,15 +6202,16 @@ export type DescribeDataSharesForConsumerError = InvalidNamespaceFault | CommonE
  * Returns a list of datashares where the account identifier being called is a consumer account identifier.
  */
 export const describeDataSharesForConsumer: API.PaginatedOperationMethod<
-  DescribeDataSharesForConsumerMessage,
+  DescribeDataSharesForConsumerMessage & RegionInput,
   DescribeDataSharesForConsumerResult,
   DescribeDataSharesForConsumerError,
   Credentials | HttpClient.HttpClient,
   DataShare
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3584, __c112, 0) as any as S.Schema<DescribeDataSharesForConsumerMessage>,
-  output: __S(3585, __c112, 1) as any as S.Schema<DescribeDataSharesForConsumerResult>,
+  input: __S(3648, __c114, 0) as any as S.Schema<DescribeDataSharesForConsumerMessage>,
+  output: __S(3649, __c114, 1) as any as S.Schema<DescribeDataSharesForConsumerResult>,
   errors: [InvalidNamespaceFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDataSharesForConsumer",
@@ -6107,15 +6230,16 @@ export type DescribeDataSharesForProducerError = InvalidNamespaceFault | CommonE
  * Returns a list of datashares when the account identifier being called is a producer account identifier.
  */
 export const describeDataSharesForProducer: API.PaginatedOperationMethod<
-  DescribeDataSharesForProducerMessage,
+  DescribeDataSharesForProducerMessage & RegionInput,
   DescribeDataSharesForProducerResult,
   DescribeDataSharesForProducerError,
   Credentials | HttpClient.HttpClient,
   DataShare
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3616, __c113, 0) as any as S.Schema<DescribeDataSharesForProducerMessage>,
-  output: __S(3617, __c113, 1) as any as S.Schema<DescribeDataSharesForProducerResult>,
+  input: __S(3680, __c115, 0) as any as S.Schema<DescribeDataSharesForProducerMessage>,
+  output: __S(3681, __c115, 1) as any as S.Schema<DescribeDataSharesForProducerResult>,
   errors: [InvalidNamespaceFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDataSharesForProducer",
@@ -6139,15 +6263,16 @@ export type DescribeDefaultClusterParametersError = CommonErrors;
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const describeDefaultClusterParameters: API.PaginatedOperationMethod<
-  DescribeDefaultClusterParametersMessage,
+  DescribeDefaultClusterParametersMessage & RegionInput,
   DescribeDefaultClusterParametersResult,
   DescribeDefaultClusterParametersError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3648, __c114, 0) as any as S.Schema<DescribeDefaultClusterParametersMessage>,
-  output: __S(3650, __c114, 2) as any as S.Schema<DescribeDefaultClusterParametersResult>,
+  input: __S(3712, __c116, 0) as any as S.Schema<DescribeDefaultClusterParametersMessage>,
+  output: __S(3714, __c116, 2) as any as S.Schema<DescribeDefaultClusterParametersResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDefaultClusterParameters",
@@ -6170,15 +6295,16 @@ export type DescribeEndpointAccessError =
  * Describes a Redshift-managed VPC endpoint.
  */
 export const describeEndpointAccess: API.PaginatedOperationMethod<
-  DescribeEndpointAccessMessage,
+  DescribeEndpointAccessMessage & RegionInput,
   EndpointAccessList,
   DescribeEndpointAccessError,
   Credentials | HttpClient.HttpClient,
   EndpointAccess
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3680, __c115, 0) as any as S.Schema<DescribeEndpointAccessMessage>,
-  output: __S(3682, __c115, 2) as any as S.Schema<EndpointAccessList>,
+  input: __S(3744, __c117, 0) as any as S.Schema<DescribeEndpointAccessMessage>,
+  output: __S(3746, __c117, 2) as any as S.Schema<EndpointAccessList>,
   errors: [ClusterNotFoundFault, EndpointNotFoundFault, InvalidClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEndpointAccess",
@@ -6200,15 +6326,16 @@ export type DescribeEndpointAuthorizationError =
  * Describes an endpoint authorization.
  */
 export const describeEndpointAuthorization: API.PaginatedOperationMethod<
-  DescribeEndpointAuthorizationMessage,
+  DescribeEndpointAuthorizationMessage & RegionInput,
   EndpointAuthorizationList,
   DescribeEndpointAuthorizationError,
   Credentials | HttpClient.HttpClient,
   EndpointAuthorization
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3712, __c116, 0) as any as S.Schema<DescribeEndpointAuthorizationMessage>,
-  output: __S(3714, __c116, 2) as any as S.Schema<EndpointAuthorizationList>,
+  input: __S(3776, __c118, 0) as any as S.Schema<DescribeEndpointAuthorizationMessage>,
+  output: __S(3778, __c118, 2) as any as S.Schema<EndpointAuthorizationList>,
   errors: [ClusterNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEndpointAuthorization",
@@ -6229,14 +6356,15 @@ export type DescribeEventCategoriesError = CommonErrors;
  * Notifications.
  */
 export const describeEventCategories: API.OperationMethod<
-  DescribeEventCategoriesMessage,
+  DescribeEventCategoriesMessage & RegionInput,
   EventCategoriesMessage,
   DescribeEventCategoriesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3744, __c117, 0) as any as S.Schema<DescribeEventCategoriesMessage>,
-  output: __S(3749, __c117, 5) as any as S.Schema<EventCategoriesMessage>,
+  input: __S(3808, __c119, 0) as any as S.Schema<DescribeEventCategoriesMessage>,
+  output: __S(3813, __c119, 5) as any as S.Schema<EventCategoriesMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventCategories",
@@ -6252,15 +6380,16 @@ export type DescribeEventsError = CommonErrors;
  * default, the past hour of events are returned.
  */
 export const describeEvents: API.PaginatedOperationMethod<
-  DescribeEventsMessage,
+  DescribeEventsMessage & RegionInput,
   EventsMessage,
   DescribeEventsError,
   Credentials | HttpClient.HttpClient,
   Event
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<DescribeEventsMessage>,
-  output: __S(3779, __c118, 3) as any as S.Schema<EventsMessage>,
+  input: __S(3840, __c120, 0) as any as S.Schema<DescribeEventsMessage>,
+  output: __S(3843, __c120, 3) as any as S.Schema<EventsMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEvents",
@@ -6294,15 +6423,16 @@ export type DescribeEventSubscriptionsError =
  * them.
  */
 export const describeEventSubscriptions: API.PaginatedOperationMethod<
-  DescribeEventSubscriptionsMessage,
+  DescribeEventSubscriptionsMessage & RegionInput,
   EventSubscriptionsMessage,
   DescribeEventSubscriptionsError,
   Credentials | HttpClient.HttpClient,
   EventSubscription
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3808, __c119, 0) as any as S.Schema<DescribeEventSubscriptionsMessage>,
-  output: __S(3810, __c119, 2) as any as S.Schema<EventSubscriptionsMessage>,
+  input: __S(3872, __c121, 0) as any as S.Schema<DescribeEventSubscriptionsMessage>,
+  output: __S(3874, __c121, 2) as any as S.Schema<EventSubscriptionsMessage>,
   errors: [InvalidTagFault, SubscriptionNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventSubscriptions",
@@ -6335,15 +6465,16 @@ export type DescribeHsmClientCertificatesError =
  * them.
  */
 export const describeHsmClientCertificates: API.PaginatedOperationMethod<
-  DescribeHsmClientCertificatesMessage,
+  DescribeHsmClientCertificatesMessage & RegionInput,
   HsmClientCertificateMessage,
   DescribeHsmClientCertificatesError,
   Credentials | HttpClient.HttpClient,
   HsmClientCertificate
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3840, __c120, 0) as any as S.Schema<DescribeHsmClientCertificatesMessage>,
-  output: __S(3842, __c120, 2) as any as S.Schema<HsmClientCertificateMessage>,
+  input: __S(3904, __c122, 0) as any as S.Schema<DescribeHsmClientCertificatesMessage>,
+  output: __S(3906, __c122, 2) as any as S.Schema<HsmClientCertificateMessage>,
   errors: [HsmClientCertificateNotFoundFault, InvalidTagFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeHsmClientCertificates",
@@ -6377,15 +6508,16 @@ export type DescribeHsmConfigurationsError =
  * them.
  */
 export const describeHsmConfigurations: API.PaginatedOperationMethod<
-  DescribeHsmConfigurationsMessage,
+  DescribeHsmConfigurationsMessage & RegionInput,
   HsmConfigurationMessage,
   DescribeHsmConfigurationsError,
   Credentials | HttpClient.HttpClient,
   HsmConfiguration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3872, __c121, 0) as any as S.Schema<DescribeHsmConfigurationsMessage>,
-  output: __S(3874, __c121, 2) as any as S.Schema<HsmConfigurationMessage>,
+  input: __S(3936, __c123, 0) as any as S.Schema<DescribeHsmConfigurationsMessage>,
+  output: __S(3938, __c123, 2) as any as S.Schema<HsmConfigurationMessage>,
   errors: [HsmConfigurationNotFoundFault, InvalidTagFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeHsmConfigurations",
@@ -6408,15 +6540,16 @@ export type DescribeInboundIntegrationsError =
  * Returns a list of inbound integrations.
  */
 export const describeInboundIntegrations: API.PaginatedOperationMethod<
-  DescribeInboundIntegrationsMessage,
+  DescribeInboundIntegrationsMessage & RegionInput,
   InboundIntegrationsMessage,
   DescribeInboundIntegrationsError,
   Credentials | HttpClient.HttpClient,
   InboundIntegration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3904, __c122, 0) as any as S.Schema<DescribeInboundIntegrationsMessage>,
-  output: __S(3907, __c122, 3) as any as S.Schema<InboundIntegrationsMessage>,
+  input: __S(3968, __c124, 0) as any as S.Schema<DescribeInboundIntegrationsMessage>,
+  output: __S(3971, __c124, 3) as any as S.Schema<InboundIntegrationsMessage>,
   errors: [IntegrationNotFoundFault, InvalidNamespaceFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeInboundIntegrations",
@@ -6438,15 +6571,16 @@ export type DescribeIntegrationsError =
  * Describes one or more zero-ETL or S3 event integrations with Amazon Redshift.
  */
 export const describeIntegrations: API.PaginatedOperationMethod<
-  DescribeIntegrationsMessage,
+  DescribeIntegrationsMessage & RegionInput,
   IntegrationsMessage,
   DescribeIntegrationsError,
   Credentials | HttpClient.HttpClient,
   Integration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(3939, __c123, 3) as any as S.Schema<DescribeIntegrationsMessage>,
-  output: __S(3941, __c123, 5) as any as S.Schema<IntegrationsMessage>,
+  input: __S(4003, __c125, 3) as any as S.Schema<DescribeIntegrationsMessage>,
+  output: __S(4005, __c125, 5) as any as S.Schema<IntegrationsMessage>,
   errors: [IntegrationNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeIntegrations",
@@ -6469,14 +6603,15 @@ export type DescribeLoggingStatusError =
  * logged for the specified Amazon Redshift cluster.
  */
 export const describeLoggingStatus: API.OperationMethod<
-  DescribeLoggingStatusMessage,
+  DescribeLoggingStatusMessage & RegionInput,
   LoggingStatus,
   DescribeLoggingStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3968, __c124, 0) as any as S.Schema<DescribeLoggingStatusMessage>,
-  output: __S(4000, __c125, 0) as any as S.Schema<LoggingStatus>,
+  input: __S(4032, __c126, 0) as any as S.Schema<DescribeLoggingStatusMessage>,
+  output: __S(4064, __c127, 0) as any as S.Schema<LoggingStatus>,
   errors: [ClusterNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLoggingStatus",
@@ -6496,14 +6631,14 @@ export type DescribeNodeConfigurationOptionsError =
  * disk usage for the specified action type.
  */
 export const describeNodeConfigurationOptions: API.PaginatedOperationMethod<
-  DescribeNodeConfigurationOptionsMessage,
+  DescribeNodeConfigurationOptionsMessage & RegionInput,
   NodeConfigurationOptionsMessage,
   DescribeNodeConfigurationOptionsError,
   Credentials | HttpClient.HttpClient,
   NodeConfigurationOption
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4034, __c126, 2) as any as S.Schema<DescribeNodeConfigurationOptionsMessage>,
-  output: __S(4037, __c126, 5) as any as S.Schema<NodeConfigurationOptionsMessage>,
+  input: __S(4098, __c128, 2) as any as S.Schema<DescribeNodeConfigurationOptionsMessage>,
+  output: __S(4101, __c128, 5) as any as S.Schema<NodeConfigurationOptionsMessage>,
   errors: [
     AccessToSnapshotDeniedFault,
     ClusterNotFoundFault,
@@ -6511,6 +6646,7 @@ export const describeNodeConfigurationOptions: API.PaginatedOperationMethod<
     InvalidClusterSnapshotStateFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeNodeConfigurationOptions",
@@ -6537,15 +6673,16 @@ export type DescribeOrderableClusterOptionsError = CommonErrors;
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const describeOrderableClusterOptions: API.PaginatedOperationMethod<
-  DescribeOrderableClusterOptionsMessage,
+  DescribeOrderableClusterOptionsMessage & RegionInput,
   OrderableClusterOptionsMessage,
   DescribeOrderableClusterOptionsError,
   Credentials | HttpClient.HttpClient,
   OrderableClusterOption
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4064, __c127, 0) as any as S.Schema<DescribeOrderableClusterOptionsMessage>,
-  output: __S(4068, __c127, 4) as any as S.Schema<OrderableClusterOptionsMessage>,
+  input: __S(4128, __c129, 0) as any as S.Schema<DescribeOrderableClusterOptionsMessage>,
+  output: __S(4132, __c129, 4) as any as S.Schema<OrderableClusterOptionsMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeOrderableClusterOptions",
@@ -6568,14 +6705,15 @@ export type DescribePartnersError =
  * Returns information about the partner integrations defined for a cluster.
  */
 export const describePartners: API.OperationMethod<
-  DescribePartnersInputMessage,
+  DescribePartnersInputMessage & RegionInput,
   DescribePartnersOutputMessage,
   DescribePartnersError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4096, __c128, 0) as any as S.Schema<DescribePartnersInputMessage>,
-  output: __S(4099, __c128, 3) as any as S.Schema<DescribePartnersOutputMessage>,
+  input: __S(4160, __c130, 0) as any as S.Schema<DescribePartnersInputMessage>,
+  output: __S(4163, __c130, 3) as any as S.Schema<DescribePartnersOutputMessage>,
   errors: [ClusterNotFoundFault, UnauthorizedPartnerIntegrationFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePartners",
@@ -6593,20 +6731,21 @@ export type DescribeQev2IdcApplicationsError =
  * Lists the Amazon Redshift Query Editor (QEV2) IAM Identity Center applications. To retrieve additional results, use the MaxRecords and Marker parameters.
  */
 export const describeQev2IdcApplications: API.PaginatedOperationMethod<
-  DescribeQev2IdcApplicationsMessage,
+  DescribeQev2IdcApplicationsMessage & RegionInput,
   DescribeQev2IdcApplicationsResult,
   DescribeQev2IdcApplicationsError,
   Credentials | HttpClient.HttpClient,
   Qev2IdcApplication
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4128, __c129, 0) as any as S.Schema<DescribeQev2IdcApplicationsMessage>,
-  output: __S(4130, __c129, 2) as any as S.Schema<DescribeQev2IdcApplicationsResult>,
+  input: __S(4192, __c131, 0) as any as S.Schema<DescribeQev2IdcApplicationsMessage>,
+  output: __S(4194, __c131, 2) as any as S.Schema<DescribeQev2IdcApplicationsResult>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     Qev2IdcApplicationNotExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeQev2IdcApplications",
@@ -6630,20 +6769,21 @@ export type DescribeRedshiftIdcApplicationsError =
  * Lists the Amazon Redshift IAM Identity Center applications.
  */
 export const describeRedshiftIdcApplications: API.PaginatedOperationMethod<
-  DescribeRedshiftIdcApplicationsMessage,
+  DescribeRedshiftIdcApplicationsMessage & RegionInput,
   DescribeRedshiftIdcApplicationsResult,
   DescribeRedshiftIdcApplicationsError,
   Credentials | HttpClient.HttpClient,
   RedshiftIdcApplication
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4160, __c130, 0) as any as S.Schema<DescribeRedshiftIdcApplicationsMessage>,
-  output: __S(4162, __c130, 2) as any as S.Schema<DescribeRedshiftIdcApplicationsResult>,
+  input: __S(4224, __c132, 0) as any as S.Schema<DescribeRedshiftIdcApplicationsMessage>,
+  output: __S(4226, __c132, 2) as any as S.Schema<DescribeRedshiftIdcApplicationsResult>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     RedshiftIdcApplicationNotExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRedshiftIdcApplications",
@@ -6667,15 +6807,16 @@ export type DescribeReservedNodeExchangeStatusError =
  * exchange. Statuses include such values as in progress and requested.
  */
 export const describeReservedNodeExchangeStatus: API.PaginatedOperationMethod<
-  DescribeReservedNodeExchangeStatusInputMessage,
+  DescribeReservedNodeExchangeStatusInputMessage & RegionInput,
   DescribeReservedNodeExchangeStatusOutputMessage,
   DescribeReservedNodeExchangeStatusError,
   Credentials | HttpClient.HttpClient,
   ReservedNodeExchangeStatus
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4192, __c131, 0) as any as S.Schema<DescribeReservedNodeExchangeStatusInputMessage>,
-  output: __S(4194, __c131, 2) as any as S.Schema<DescribeReservedNodeExchangeStatusOutputMessage>,
+  input: __S(4256, __c133, 0) as any as S.Schema<DescribeReservedNodeExchangeStatusInputMessage>,
+  output: __S(4258, __c133, 2) as any as S.Schema<DescribeReservedNodeExchangeStatusOutputMessage>,
   errors: [ReservedNodeExchangeNotFoundFault, ReservedNodeNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReservedNodeExchangeStatus",
@@ -6707,19 +6848,20 @@ export type DescribeReservedNodeOfferingsError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const describeReservedNodeOfferings: API.PaginatedOperationMethod<
-  DescribeReservedNodeOfferingsMessage,
+  DescribeReservedNodeOfferingsMessage & RegionInput,
   ReservedNodeOfferingsMessage,
   DescribeReservedNodeOfferingsError,
   Credentials | HttpClient.HttpClient,
   ReservedNodeOffering
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4224, __c132, 0) as any as S.Schema<DescribeReservedNodeOfferingsMessage>,
-  output: __S(4225, __c132, 1) as any as S.Schema<ReservedNodeOfferingsMessage>,
+  input: __S(4288, __c134, 0) as any as S.Schema<DescribeReservedNodeOfferingsMessage>,
+  output: __S(4289, __c134, 1) as any as S.Schema<ReservedNodeOfferingsMessage>,
   errors: [
     DependentServiceUnavailableFault,
     ReservedNodeOfferingNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReservedNodeOfferings",
@@ -6741,15 +6883,16 @@ export type DescribeReservedNodesError =
  * Returns the descriptions of the reserved nodes.
  */
 export const describeReservedNodes: API.PaginatedOperationMethod<
-  DescribeReservedNodesMessage,
+  DescribeReservedNodesMessage & RegionInput,
   ReservedNodesMessage,
   DescribeReservedNodesError,
   Credentials | HttpClient.HttpClient,
   ReservedNode
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4320, __c135, 0) as any as S.Schema<DescribeReservedNodesMessage>,
-  output: __S(4322, __c135, 2) as any as S.Schema<ReservedNodesMessage>,
+  input: __S(4384, __c137, 0) as any as S.Schema<DescribeReservedNodesMessage>,
+  output: __S(4386, __c137, 2) as any as S.Schema<ReservedNodesMessage>,
   errors: [DependentServiceUnavailableFault, ReservedNodeNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReservedNodes",
@@ -6778,14 +6921,15 @@ export type DescribeResizeError =
  * specifying a different number or type of nodes for the cluster.
  */
 export const describeResize: API.OperationMethod<
-  DescribeResizeMessage,
+  DescribeResizeMessage & RegionInput,
   ResizeProgressMessage,
   DescribeResizeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<DescribeResizeMessage>,
+  input: __S(4416, __c138, 0) as any as S.Schema<DescribeResizeMessage>,
   output: __S(707, __c22, 3) as any as S.Schema<ResizeProgressMessage>,
   errors: [ClusterNotFoundFault, ResizeNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeResize",
@@ -6801,15 +6945,16 @@ export type DescribeScheduledActionsError =
  * Describes properties of scheduled actions.
  */
 export const describeScheduledActions: API.PaginatedOperationMethod<
-  DescribeScheduledActionsMessage,
+  DescribeScheduledActionsMessage & RegionInput,
   ScheduledActionsMessage,
   DescribeScheduledActionsError,
   Credentials | HttpClient.HttpClient,
   ScheduledAction
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4386, __c137, 2) as any as S.Schema<DescribeScheduledActionsMessage>,
-  output: __S(4388, __c137, 4) as any as S.Schema<ScheduledActionsMessage>,
+  input: __S(4450, __c139, 2) as any as S.Schema<DescribeScheduledActionsMessage>,
+  output: __S(4452, __c139, 4) as any as S.Schema<ScheduledActionsMessage>,
   errors: [ScheduledActionNotFoundFault, UnauthorizedOperation],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeScheduledActions",
@@ -6836,15 +6981,16 @@ export type DescribeSnapshotCopyGrantsError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const describeSnapshotCopyGrants: API.PaginatedOperationMethod<
-  DescribeSnapshotCopyGrantsMessage,
+  DescribeSnapshotCopyGrantsMessage & RegionInput,
   SnapshotCopyGrantMessage,
   DescribeSnapshotCopyGrantsError,
   Credentials | HttpClient.HttpClient,
   SnapshotCopyGrant
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4416, __c138, 0) as any as S.Schema<DescribeSnapshotCopyGrantsMessage>,
-  output: __S(4418, __c138, 2) as any as S.Schema<SnapshotCopyGrantMessage>,
+  input: __S(4480, __c140, 0) as any as S.Schema<DescribeSnapshotCopyGrantsMessage>,
+  output: __S(4482, __c140, 2) as any as S.Schema<SnapshotCopyGrantMessage>,
   errors: [InvalidTagFault, SnapshotCopyGrantNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSnapshotCopyGrants",
@@ -6863,15 +7009,16 @@ export type DescribeSnapshotSchedulesError = CommonErrors;
  * Returns a list of snapshot schedules.
  */
 export const describeSnapshotSchedules: API.PaginatedOperationMethod<
-  DescribeSnapshotSchedulesMessage,
+  DescribeSnapshotSchedulesMessage & RegionInput,
   DescribeSnapshotSchedulesOutputMessage,
   DescribeSnapshotSchedulesError,
   Credentials | HttpClient.HttpClient,
   SnapshotSchedule
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4448, __c139, 0) as any as S.Schema<DescribeSnapshotSchedulesMessage>,
-  output: __S(4450, __c139, 2) as any as S.Schema<DescribeSnapshotSchedulesOutputMessage>,
+  input: __S(4512, __c141, 0) as any as S.Schema<DescribeSnapshotSchedulesMessage>,
+  output: __S(4514, __c141, 2) as any as S.Schema<DescribeSnapshotSchedulesOutputMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSnapshotSchedules",
@@ -6890,14 +7037,15 @@ export type DescribeStorageError = CommonErrors;
  * Returns account level backups storage size and provisional storage.
  */
 export const describeStorage: API.OperationMethod<
-  DescribeStorageRequest,
+  DescribeStorageRequest & RegionInput,
   CustomerStorageMessage,
   DescribeStorageError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4480, __c140, 0) as any as S.Schema<DescribeStorageRequest>,
-  output: __S(4481, __c140, 1) as any as S.Schema<CustomerStorageMessage>,
+  input: __S(4544, __c142, 0) as any as S.Schema<DescribeStorageRequest>,
+  output: __S(4545, __c142, 1) as any as S.Schema<CustomerStorageMessage>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeStorage",
@@ -6918,15 +7066,16 @@ export type DescribeTableRestoreStatusError =
  * `TableRestoreRequestId`.
  */
 export const describeTableRestoreStatus: API.PaginatedOperationMethod<
-  DescribeTableRestoreStatusMessage,
+  DescribeTableRestoreStatusMessage & RegionInput,
   TableRestoreStatusMessage,
   DescribeTableRestoreStatusError,
   Credentials | HttpClient.HttpClient,
   TableRestoreStatus
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4512, __c141, 0) as any as S.Schema<DescribeTableRestoreStatusMessage>,
-  output: __S(4514, __c141, 2) as any as S.Schema<TableRestoreStatusMessage>,
+  input: __S(4576, __c143, 0) as any as S.Schema<DescribeTableRestoreStatusMessage>,
+  output: __S(4578, __c143, 2) as any as S.Schema<TableRestoreStatusMessage>,
   errors: [ClusterNotFoundFault, TableRestoreNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTableRestoreStatus",
@@ -6967,15 +7116,16 @@ export type DescribeTagsError = InvalidTagFault | ResourceNotFoundFault | Common
  * regardless of whether they have tag keys or values associated with them.
  */
 export const describeTags: API.PaginatedOperationMethod<
-  DescribeTagsMessage,
+  DescribeTagsMessage & RegionInput,
   TaggedResourceListMessage,
   DescribeTagsError,
   Credentials | HttpClient.HttpClient,
   TaggedResource
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4576, __c143, 0) as any as S.Schema<DescribeTagsMessage>,
-  output: __S(4579, __c143, 3) as any as S.Schema<TaggedResourceListMessage>,
+  input: __S(4640, __c145, 0) as any as S.Schema<DescribeTagsMessage>,
+  output: __S(4643, __c145, 3) as any as S.Schema<TaggedResourceListMessage>,
   errors: [InvalidTagFault, ResourceNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTags",
@@ -7010,15 +7160,16 @@ export type DescribeUsageLimitsError =
  * then all usage limit objects for the combination of cluster and feature are returned.
  */
 export const describeUsageLimits: API.PaginatedOperationMethod<
-  DescribeUsageLimitsMessage,
+  DescribeUsageLimitsMessage & RegionInput,
   UsageLimitList,
   DescribeUsageLimitsError,
   Credentials | HttpClient.HttpClient,
   UsageLimit
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4608, __c144, 0) as any as S.Schema<DescribeUsageLimitsMessage>,
-  output: __S(4610, __c144, 2) as any as S.Schema<UsageLimitList>,
+  input: __S(4672, __c146, 0) as any as S.Schema<DescribeUsageLimitsMessage>,
+  output: __S(4674, __c146, 2) as any as S.Schema<UsageLimitList>,
   errors: [ClusterNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUsageLimits",
@@ -7042,14 +7193,15 @@ export type DisableLoggingError =
  * specified Amazon Redshift cluster.
  */
 export const disableLogging: API.OperationMethod<
-  DisableLoggingMessage,
+  DisableLoggingMessage & RegionInput,
   LoggingStatus,
   DisableLoggingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4640, __c145, 0) as any as S.Schema<DisableLoggingMessage>,
-  output: __S(4000, __c125, 0) as any as S.Schema<LoggingStatus>,
+  input: __S(4704, __c147, 0) as any as S.Schema<DisableLoggingMessage>,
+  output: __S(4064, __c127, 0) as any as S.Schema<LoggingStatus>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableLogging",
@@ -7073,13 +7225,13 @@ export type DisableSnapshotCopyError =
  * grants Amazon Redshift permission to the key in the destination region.
  */
 export const disableSnapshotCopy: API.OperationMethod<
-  DisableSnapshotCopyMessage,
+  DisableSnapshotCopyMessage & RegionInput,
   DisableSnapshotCopyResult,
   DisableSnapshotCopyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4672, __c146, 0) as any as S.Schema<DisableSnapshotCopyMessage>,
-  output: __S(4673, __c146, 1) as any as S.Schema<DisableSnapshotCopyResult>,
+  input: __S(4736, __c148, 0) as any as S.Schema<DisableSnapshotCopyMessage>,
+  output: __S(4737, __c148, 1) as any as S.Schema<DisableSnapshotCopyResult>,
   errors: [
     ClusterNotFoundFault,
     InvalidClusterStateFault,
@@ -7087,6 +7239,7 @@ export const disableSnapshotCopy: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableSnapshotCopy",
@@ -7102,14 +7255,15 @@ export type DisassociateDataShareConsumerError =
  * From a datashare consumer account, remove association for the specified datashare.
  */
 export const disassociateDataShareConsumer: API.OperationMethod<
-  DisassociateDataShareConsumerMessage,
+  DisassociateDataShareConsumerMessage & RegionInput,
   DataShare,
   DisassociateDataShareConsumerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4704, __c147, 0) as any as S.Schema<DisassociateDataShareConsumerMessage>,
+  input: __S(4768, __c149, 0) as any as S.Schema<DisassociateDataShareConsumerMessage>,
   output: __S(226, __c7, 2) as any as S.Schema<DataShare>,
   errors: [InvalidDataShareFault, InvalidNamespaceFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateDataShareConsumer",
@@ -7131,13 +7285,13 @@ export type EnableLoggingError =
  * specified Amazon Redshift cluster.
  */
 export const enableLogging: API.OperationMethod<
-  EnableLoggingMessage,
+  EnableLoggingMessage & RegionInput,
   LoggingStatus,
   EnableLoggingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4736, __c148, 0) as any as S.Schema<EnableLoggingMessage>,
-  output: __S(4000, __c125, 0) as any as S.Schema<LoggingStatus>,
+  input: __S(4800, __c150, 0) as any as S.Schema<EnableLoggingMessage>,
+  output: __S(4064, __c127, 0) as any as S.Schema<LoggingStatus>,
   errors: [
     BucketNotFoundFault,
     ClusterNotFoundFault,
@@ -7147,6 +7301,7 @@ export const enableLogging: API.OperationMethod<
     InvalidS3KeyPrefixFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableLogging",
@@ -7172,13 +7327,13 @@ export type EnableSnapshotCopyError =
  * specified cluster.
  */
 export const enableSnapshotCopy: API.OperationMethod<
-  EnableSnapshotCopyMessage,
+  EnableSnapshotCopyMessage & RegionInput,
   EnableSnapshotCopyResult,
   EnableSnapshotCopyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4768, __c149, 0) as any as S.Schema<EnableSnapshotCopyMessage>,
-  output: __S(4769, __c149, 1) as any as S.Schema<EnableSnapshotCopyResult>,
+  input: __S(4832, __c151, 0) as any as S.Schema<EnableSnapshotCopyMessage>,
+  output: __S(4833, __c151, 1) as any as S.Schema<EnableSnapshotCopyResult>,
   errors: [
     ClusterNotFoundFault,
     CopyToRegionDisabledFault,
@@ -7192,6 +7347,7 @@ export const enableSnapshotCopy: API.OperationMethod<
     UnauthorizedOperation,
     UnknownSnapshotCopyRegionFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableSnapshotCopy",
@@ -7209,19 +7365,20 @@ export type FailoverPrimaryComputeError =
  * Fails over the primary compute unit of the specified Multi-AZ cluster to another Availability Zone.
  */
 export const failoverPrimaryCompute: API.OperationMethod<
-  FailoverPrimaryComputeInputMessage,
+  FailoverPrimaryComputeInputMessage & RegionInput,
   FailoverPrimaryComputeResult,
   FailoverPrimaryComputeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4800, __c150, 0) as any as S.Schema<FailoverPrimaryComputeInputMessage>,
-  output: __S(4801, __c150, 1) as any as S.Schema<FailoverPrimaryComputeResult>,
+  input: __S(4864, __c152, 0) as any as S.Schema<FailoverPrimaryComputeInputMessage>,
+  output: __S(4865, __c152, 1) as any as S.Schema<FailoverPrimaryComputeResult>,
   errors: [
     ClusterNotFoundFault,
     InvalidClusterStateFault,
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "FailoverPrimaryCompute",
@@ -7261,14 +7418,15 @@ export type GetClusterCredentialsError =
  * to the resource `dbname` for the specified database name.
  */
 export const getClusterCredentials: API.OperationMethod<
-  GetClusterCredentialsMessage,
+  GetClusterCredentialsMessage & RegionInput,
   ClusterCredentials,
   GetClusterCredentialsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4833, __c151, 1) as any as S.Schema<GetClusterCredentialsMessage>,
-  output: __S(4834, __c151, 2) as any as S.Schema<ClusterCredentials>,
+  input: __S(4897, __c153, 1) as any as S.Schema<GetClusterCredentialsMessage>,
+  output: __S(4898, __c153, 2) as any as S.Schema<ClusterCredentials>,
   errors: [ClusterNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClusterCredentials",
@@ -7294,14 +7452,15 @@ export type GetClusterCredentialsWithIAMError =
  * Amazon Redshift Cluster Management Guide.
  */
 export const getClusterCredentialsWithIAM: API.OperationMethod<
-  GetClusterCredentialsWithIAMMessage,
+  GetClusterCredentialsWithIAMMessage & RegionInput,
   ClusterExtendedCredentials,
   GetClusterCredentialsWithIAMError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4864, __c152, 0) as any as S.Schema<GetClusterCredentialsWithIAMMessage>,
-  output: __S(4865, __c152, 1) as any as S.Schema<ClusterExtendedCredentials>,
+  input: __S(4928, __c154, 0) as any as S.Schema<GetClusterCredentialsWithIAMMessage>,
+  output: __S(4929, __c154, 1) as any as S.Schema<ClusterExtendedCredentials>,
   errors: [ClusterNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetClusterCredentialsWithIAM",
@@ -7330,19 +7489,20 @@ export type GetIdentityCenterAuthTokenError =
  * return an error.
  */
 export const getIdentityCenterAuthToken: API.OperationMethod<
-  GetIdentityCenterAuthTokenRequest,
+  GetIdentityCenterAuthTokenRequest & RegionInput,
   GetIdentityCenterAuthTokenResponse,
   GetIdentityCenterAuthTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4897, __c153, 1) as any as S.Schema<GetIdentityCenterAuthTokenRequest>,
-  output: __S(4898, __c153, 2) as any as S.Schema<GetIdentityCenterAuthTokenResponse>,
+  input: __S(4961, __c155, 1) as any as S.Schema<GetIdentityCenterAuthTokenRequest>,
+  output: __S(4962, __c155, 2) as any as S.Schema<GetIdentityCenterAuthTokenResponse>,
   errors: [
     ClusterNotFoundFault,
     InvalidClusterStateFault,
     RedshiftInvalidParameterFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityCenterAuthToken",
@@ -7366,20 +7526,20 @@ export type GetReservedNodeExchangeConfigurationOptionsError =
  * Details include the node type, the price, the node count, and the offering type.
  */
 export const getReservedNodeExchangeConfigurationOptions: API.PaginatedOperationMethod<
-  GetReservedNodeExchangeConfigurationOptionsInputMessage,
+  GetReservedNodeExchangeConfigurationOptionsInputMessage & RegionInput,
   GetReservedNodeExchangeConfigurationOptionsOutputMessage,
   GetReservedNodeExchangeConfigurationOptionsError,
   Credentials | HttpClient.HttpClient,
   ReservedNodeConfigurationOption
 > = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
-    4928,
-    __c154,
+    4992,
+    __c156,
     0,
   ) as any as S.Schema<GetReservedNodeExchangeConfigurationOptionsInputMessage>,
   output: __S(
-    4931,
-    __c154,
+    4995,
+    __c156,
     3,
   ) as any as S.Schema<GetReservedNodeExchangeConfigurationOptionsOutputMessage>,
   errors: [
@@ -7392,6 +7552,7 @@ export const getReservedNodeExchangeConfigurationOptions: API.PaginatedOperation
     ReservedNodeOfferingNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservedNodeExchangeConfigurationOptions",
@@ -7418,14 +7579,14 @@ export type GetReservedNodeExchangeOfferingsError =
  * and usage price of the given DC1 reserved node.
  */
 export const getReservedNodeExchangeOfferings: API.PaginatedOperationMethod<
-  GetReservedNodeExchangeOfferingsInputMessage,
+  GetReservedNodeExchangeOfferingsInputMessage & RegionInput,
   GetReservedNodeExchangeOfferingsOutputMessage,
   GetReservedNodeExchangeOfferingsError,
   Credentials | HttpClient.HttpClient,
   ReservedNodeOffering
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(4960, __c155, 0) as any as S.Schema<GetReservedNodeExchangeOfferingsInputMessage>,
-  output: __S(4961, __c155, 1) as any as S.Schema<GetReservedNodeExchangeOfferingsOutputMessage>,
+  input: __S(5024, __c157, 0) as any as S.Schema<GetReservedNodeExchangeOfferingsInputMessage>,
+  output: __S(5025, __c157, 1) as any as S.Schema<GetReservedNodeExchangeOfferingsOutputMessage>,
   errors: [
     DependentServiceUnavailableFault,
     InvalidReservedNodeStateFault,
@@ -7434,6 +7595,7 @@ export const getReservedNodeExchangeOfferings: API.PaginatedOperationMethod<
     ReservedNodeOfferingNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservedNodeExchangeOfferings",
@@ -7456,14 +7618,15 @@ export type GetResourcePolicyError =
  * Get the resource policy for a specified resource.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyMessage,
+  GetResourcePolicyMessage & RegionInput,
   GetResourcePolicyResult,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4992, __c156, 0) as any as S.Schema<GetResourcePolicyMessage>,
-  output: __S(4993, __c156, 1) as any as S.Schema<GetResourcePolicyResult>,
+  input: __S(5056, __c158, 0) as any as S.Schema<GetResourcePolicyMessage>,
+  output: __S(5057, __c158, 1) as any as S.Schema<GetResourcePolicyResult>,
   errors: [InvalidPolicyFault, ResourceNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -7479,15 +7642,16 @@ export type ListRecommendationsError =
  * List the Amazon Redshift Advisor recommendations for one or multiple Amazon Redshift clusters in an Amazon Web Services account.
  */
 export const listRecommendations: API.PaginatedOperationMethod<
-  ListRecommendationsMessage,
+  ListRecommendationsMessage & RegionInput,
   ListRecommendationsResult,
   ListRecommendationsError,
   Credentials | HttpClient.HttpClient,
   Recommendation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(5056, __c158, 0) as any as S.Schema<ListRecommendationsMessage>,
-  output: __S(5063, __c158, 7) as any as S.Schema<ListRecommendationsResult>,
+  input: __S(5120, __c160, 0) as any as S.Schema<ListRecommendationsMessage>,
+  output: __S(5127, __c160, 7) as any as S.Schema<ListRecommendationsResult>,
   errors: [ClusterNotFoundFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommendations",
@@ -7501,6 +7665,30 @@ export const listRecommendations: API.PaginatedOperationMethod<
   span: "ListRecommendations",
 })) as any;
 
+export type ModifyAccountAttributesError =
+  | UnauthorizedOperation
+  | UnsupportedOperationFault
+  | CommonErrors;
+/**
+ * Modifies the account-level settings for Amazon Redshift in the current Amazon Web Services Region. Account-level settings are the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override them.
+ */
+export const modifyAccountAttributes: API.OperationMethod<
+  ModifyAccountAttributesMessage & RegionInput,
+  ModifyAccountAttributesResult,
+  ModifyAccountAttributesError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(5152, __c161, 0) as any as S.Schema<ModifyAccountAttributesMessage>,
+  output: __S(5153, __c161, 1) as any as S.Schema<ModifyAccountAttributesResult>,
+  errors: [UnauthorizedOperation, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ModifyAccountAttributes",
+  telemetry: TELEMETRY,
+  span: "ModifyAccountAttributes",
+}));
+
 export type ModifyAquaConfigurationError =
   | ClusterNotFoundFault
   | InvalidClusterStateFault
@@ -7510,14 +7698,15 @@ export type ModifyAquaConfigurationError =
  * This operation is retired. Calling this operation does not change AQUA configuration. Amazon Redshift automatically determines whether to use AQUA (Advanced Query Accelerator).
  */
 export const modifyAquaConfiguration: API.OperationMethod<
-  ModifyAquaInputMessage,
+  ModifyAquaInputMessage & RegionInput,
   ModifyAquaOutputMessage,
   ModifyAquaConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5088, __c159, 0) as any as S.Schema<ModifyAquaInputMessage>,
-  output: __S(5089, __c159, 1) as any as S.Schema<ModifyAquaOutputMessage>,
+  input: __S(5184, __c162, 0) as any as S.Schema<ModifyAquaInputMessage>,
+  output: __S(5185, __c162, 1) as any as S.Schema<ModifyAquaOutputMessage>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyAquaConfiguration",
@@ -7534,18 +7723,19 @@ export type ModifyAuthenticationProfileError =
  * Modifies an authentication profile.
  */
 export const modifyAuthenticationProfile: API.OperationMethod<
-  ModifyAuthenticationProfileMessage,
+  ModifyAuthenticationProfileMessage & RegionInput,
   ModifyAuthenticationProfileResult,
   ModifyAuthenticationProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5120, __c160, 0) as any as S.Schema<ModifyAuthenticationProfileMessage>,
-  output: __S(5121, __c160, 1) as any as S.Schema<ModifyAuthenticationProfileResult>,
+  input: __S(5216, __c163, 0) as any as S.Schema<ModifyAuthenticationProfileMessage>,
+  output: __S(5217, __c163, 1) as any as S.Schema<ModifyAuthenticationProfileResult>,
   errors: [
     AuthenticationProfileNotFoundFault,
     AuthenticationProfileQuotaExceededFault,
     InvalidAuthenticationProfileRequestFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyAuthenticationProfile",
@@ -7609,13 +7799,13 @@ export type ModifyClusterError =
  * subnets in the *Amazon VPC User Guide*.
  */
 export const modifyCluster: API.OperationMethod<
-  ModifyClusterMessage,
+  ModifyClusterMessage & RegionInput,
   ModifyClusterResult,
   ModifyClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5152, __c161, 0) as any as S.Schema<ModifyClusterMessage>,
-  output: __S(5153, __c161, 1) as any as S.Schema<ModifyClusterResult>,
+  input: __S(5248, __c164, 0) as any as S.Schema<ModifyClusterMessage>,
+  output: __S(5249, __c164, 1) as any as S.Schema<ModifyClusterResult>,
   errors: [
     ClusterAlreadyExistsFault,
     ClusterNotFoundFault,
@@ -7640,6 +7830,7 @@ export const modifyCluster: API.OperationMethod<
     UnsupportedOperationFault,
     UnsupportedOptionFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyCluster",
@@ -7658,19 +7849,20 @@ export type ModifyClusterDbRevisionError =
  * revision of the database running in a cluster.
  */
 export const modifyClusterDbRevision: API.OperationMethod<
-  ModifyClusterDbRevisionMessage,
+  ModifyClusterDbRevisionMessage & RegionInput,
   ModifyClusterDbRevisionResult,
   ModifyClusterDbRevisionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5184, __c162, 0) as any as S.Schema<ModifyClusterDbRevisionMessage>,
-  output: __S(5185, __c162, 1) as any as S.Schema<ModifyClusterDbRevisionResult>,
+  input: __S(5280, __c165, 0) as any as S.Schema<ModifyClusterDbRevisionMessage>,
+  output: __S(5281, __c165, 1) as any as S.Schema<ModifyClusterDbRevisionResult>,
   errors: [
     ClusterNotFoundFault,
     ClusterOnLatestRevisionFault,
     InvalidClusterStateFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterDbRevision",
@@ -7691,14 +7883,15 @@ export type ModifyClusterIamRolesError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const modifyClusterIamRoles: API.OperationMethod<
-  ModifyClusterIamRolesMessage,
+  ModifyClusterIamRolesMessage & RegionInput,
   ModifyClusterIamRolesResult,
   ModifyClusterIamRolesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5216, __c163, 0) as any as S.Schema<ModifyClusterIamRolesMessage>,
-  output: __S(5217, __c163, 1) as any as S.Schema<ModifyClusterIamRolesResult>,
+  input: __S(5312, __c166, 0) as any as S.Schema<ModifyClusterIamRolesMessage>,
+  output: __S(5313, __c166, 1) as any as S.Schema<ModifyClusterIamRolesResult>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterIamRoles",
@@ -7714,14 +7907,15 @@ export type ModifyClusterMaintenanceError =
  * Modifies the maintenance settings of a cluster.
  */
 export const modifyClusterMaintenance: API.OperationMethod<
-  ModifyClusterMaintenanceMessage,
+  ModifyClusterMaintenanceMessage & RegionInput,
   ModifyClusterMaintenanceResult,
   ModifyClusterMaintenanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5248, __c164, 0) as any as S.Schema<ModifyClusterMaintenanceMessage>,
-  output: __S(5249, __c164, 1) as any as S.Schema<ModifyClusterMaintenanceResult>,
+  input: __S(5344, __c167, 0) as any as S.Schema<ModifyClusterMaintenanceMessage>,
+  output: __S(5345, __c167, 1) as any as S.Schema<ModifyClusterMaintenanceResult>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterMaintenance",
@@ -7741,14 +7935,15 @@ export type ModifyClusterParameterGroupError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const modifyClusterParameterGroup: API.OperationMethod<
-  ModifyClusterParameterGroupMessage,
+  ModifyClusterParameterGroupMessage & RegionInput,
   ClusterParameterGroupNameMessage,
   ModifyClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5280, __c165, 0) as any as S.Schema<ModifyClusterParameterGroupMessage>,
-  output: __S(5312, __c166, 0) as any as S.Schema<ClusterParameterGroupNameMessage>,
+  input: __S(5376, __c168, 0) as any as S.Schema<ModifyClusterParameterGroupMessage>,
+  output: __S(5408, __c169, 0) as any as S.Schema<ClusterParameterGroupNameMessage>,
   errors: [ClusterParameterGroupNotFoundFault, InvalidClusterParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterParameterGroup",
@@ -7767,18 +7962,19 @@ export type ModifyClusterSnapshotError =
  * This exanmple modifies the manual retention period setting for a cluster snapshot.
  */
 export const modifyClusterSnapshot: API.OperationMethod<
-  ModifyClusterSnapshotMessage,
+  ModifyClusterSnapshotMessage & RegionInput,
   ModifyClusterSnapshotResult,
   ModifyClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5344, __c167, 0) as any as S.Schema<ModifyClusterSnapshotMessage>,
-  output: __S(5345, __c167, 1) as any as S.Schema<ModifyClusterSnapshotResult>,
+  input: __S(5440, __c170, 0) as any as S.Schema<ModifyClusterSnapshotMessage>,
+  output: __S(5441, __c170, 1) as any as S.Schema<ModifyClusterSnapshotResult>,
   errors: [
     ClusterSnapshotNotFoundFault,
     InvalidClusterSnapshotStateFault,
     InvalidRetentionPeriodFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterSnapshot",
@@ -7795,18 +7991,19 @@ export type ModifyClusterSnapshotScheduleError =
  * Modifies a snapshot schedule for a cluster.
  */
 export const modifyClusterSnapshotSchedule: API.OperationMethod<
-  ModifyClusterSnapshotScheduleMessage,
+  ModifyClusterSnapshotScheduleMessage & RegionInput,
   ModifyClusterSnapshotScheduleResponse,
   ModifyClusterSnapshotScheduleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5376, __c168, 0) as any as S.Schema<ModifyClusterSnapshotScheduleMessage>,
-  output: __S(5377, __c168, 1) as any as S.Schema<ModifyClusterSnapshotScheduleResponse>,
+  input: __S(5472, __c171, 0) as any as S.Schema<ModifyClusterSnapshotScheduleMessage>,
+  output: __S(5473, __c171, 1) as any as S.Schema<ModifyClusterSnapshotScheduleResponse>,
   errors: [
     ClusterNotFoundFault,
     InvalidClusterSnapshotScheduleStateFault,
     SnapshotScheduleNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterSnapshotSchedule",
@@ -7845,13 +8042,13 @@ export type ModifyClusterSubnetGroupError =
  * subnets in the *Amazon VPC User Guide*.
  */
 export const modifyClusterSubnetGroup: API.OperationMethod<
-  ModifyClusterSubnetGroupMessage,
+  ModifyClusterSubnetGroupMessage & RegionInput,
   ModifyClusterSubnetGroupResult,
   ModifyClusterSubnetGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5408, __c169, 0) as any as S.Schema<ModifyClusterSubnetGroupMessage>,
-  output: __S(5409, __c169, 1) as any as S.Schema<ModifyClusterSubnetGroupResult>,
+  input: __S(5504, __c172, 0) as any as S.Schema<ModifyClusterSubnetGroupMessage>,
+  output: __S(5505, __c172, 1) as any as S.Schema<ModifyClusterSubnetGroupResult>,
   errors: [
     ClusterSubnetGroupNotFoundFault,
     ClusterSubnetQuotaExceededFault,
@@ -7860,6 +8057,7 @@ export const modifyClusterSubnetGroup: API.OperationMethod<
     SubnetAlreadyInUse,
     UnauthorizedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyClusterSubnetGroup",
@@ -7877,19 +8075,20 @@ export type ModifyCustomDomainAssociationError =
  * Contains information for changing a custom domain association.
  */
 export const modifyCustomDomainAssociation: API.OperationMethod<
-  ModifyCustomDomainAssociationMessage,
+  ModifyCustomDomainAssociationMessage & RegionInput,
   ModifyCustomDomainAssociationResult,
   ModifyCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5440, __c170, 0) as any as S.Schema<ModifyCustomDomainAssociationMessage>,
-  output: __S(5441, __c170, 1) as any as S.Schema<ModifyCustomDomainAssociationResult>,
+  input: __S(5536, __c173, 0) as any as S.Schema<ModifyCustomDomainAssociationMessage>,
+  output: __S(5537, __c173, 1) as any as S.Schema<ModifyCustomDomainAssociationResult>,
   errors: [
     ClusterNotFoundFault,
     CustomCnameAssociationFault,
     CustomDomainAssociationNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyCustomDomainAssociation",
@@ -7909,13 +8108,13 @@ export type ModifyEndpointAccessError =
  * Modifies a Redshift-managed VPC endpoint.
  */
 export const modifyEndpointAccess: API.OperationMethod<
-  ModifyEndpointAccessMessage,
+  ModifyEndpointAccessMessage & RegionInput,
   EndpointAccess,
   ModifyEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5472, __c171, 0) as any as S.Schema<ModifyEndpointAccessMessage>,
-  output: __S(1440, __c45, 0) as any as S.Schema<EndpointAccess>,
+  input: __S(5568, __c174, 0) as any as S.Schema<ModifyEndpointAccessMessage>,
+  output: __S(1472, __c46, 0) as any as S.Schema<EndpointAccess>,
   errors: [
     ClusterNotFoundFault,
     EndpointNotFoundFault,
@@ -7924,6 +8123,7 @@ export const modifyEndpointAccess: API.OperationMethod<
     InvalidEndpointStateFault,
     UnauthorizedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyEndpointAccess",
@@ -7946,13 +8146,13 @@ export type ModifyEventSubscriptionError =
  * Modifies an existing Amazon Redshift event notification subscription.
  */
 export const modifyEventSubscription: API.OperationMethod<
-  ModifyEventSubscriptionMessage,
+  ModifyEventSubscriptionMessage & RegionInput,
   ModifyEventSubscriptionResult,
   ModifyEventSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5504, __c172, 0) as any as S.Schema<ModifyEventSubscriptionMessage>,
-  output: __S(5505, __c172, 1) as any as S.Schema<ModifyEventSubscriptionResult>,
+  input: __S(5600, __c175, 0) as any as S.Schema<ModifyEventSubscriptionMessage>,
+  output: __S(5601, __c175, 1) as any as S.Schema<ModifyEventSubscriptionResult>,
   errors: [
     InvalidSubscriptionStateFault,
     SNSInvalidTopicFault,
@@ -7964,6 +8164,7 @@ export const modifyEventSubscription: API.OperationMethod<
     SubscriptionNotFoundFault,
     SubscriptionSeverityNotFoundFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyEventSubscription",
@@ -7982,13 +8183,13 @@ export type ModifyIntegrationError =
  * Modifies a zero-ETL integration or S3 event integration with Amazon Redshift.
  */
 export const modifyIntegration: API.OperationMethod<
-  ModifyIntegrationMessage,
+  ModifyIntegrationMessage & RegionInput,
   Integration,
   ModifyIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5536, __c173, 0) as any as S.Schema<ModifyIntegrationMessage>,
-  output: __S(1761, __c55, 1) as any as S.Schema<Integration>,
+  input: __S(5632, __c176, 0) as any as S.Schema<ModifyIntegrationMessage>,
+  output: __S(1793, __c56, 1) as any as S.Schema<Integration>,
   errors: [
     IntegrationAlreadyExistsFault,
     IntegrationConflictOperationFault,
@@ -7996,6 +8197,7 @@ export const modifyIntegration: API.OperationMethod<
     IntegrationNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyIntegration",
@@ -8016,13 +8218,13 @@ export type ModifyLakehouseConfigurationError =
  * Modifies the lakehouse configuration for a cluster. This operation allows you to manage Amazon Redshift federated permissions and Amazon Web Services IAM Identity Center trusted identity propagation.
  */
 export const modifyLakehouseConfiguration: API.OperationMethod<
-  ModifyLakehouseConfigurationMessage,
+  ModifyLakehouseConfigurationMessage & RegionInput,
   LakehouseConfiguration,
   ModifyLakehouseConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5568, __c174, 0) as any as S.Schema<ModifyLakehouseConfigurationMessage>,
-  output: __S(5569, __c174, 1) as any as S.Schema<LakehouseConfiguration>,
+  input: __S(5664, __c177, 0) as any as S.Schema<ModifyLakehouseConfigurationMessage>,
+  output: __S(5665, __c177, 1) as any as S.Schema<LakehouseConfiguration>,
   errors: [
     ClusterNotFoundFault,
     DependentServiceAccessDeniedFault,
@@ -8032,6 +8234,7 @@ export const modifyLakehouseConfiguration: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyLakehouseConfiguration",
@@ -8049,19 +8252,20 @@ export type ModifyQev2IdcApplicationError =
  * Modifies an Amazon Redshift Query Editor (QEV2) IAM Identity Center application.
  */
 export const modifyQev2IdcApplication: API.OperationMethod<
-  ModifyQev2IdcApplicationMessage,
+  ModifyQev2IdcApplicationMessage & RegionInput,
   ModifyQev2IdcApplicationResult,
   ModifyQev2IdcApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5600, __c175, 0) as any as S.Schema<ModifyQev2IdcApplicationMessage>,
-  output: __S(5601, __c175, 1) as any as S.Schema<ModifyQev2IdcApplicationResult>,
+  input: __S(5696, __c178, 0) as any as S.Schema<ModifyQev2IdcApplicationMessage>,
+  output: __S(5697, __c178, 1) as any as S.Schema<ModifyQev2IdcApplicationResult>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     Qev2IdcApplicationNotExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyQev2IdcApplication",
@@ -8079,19 +8283,20 @@ export type ModifyRedshiftIdcApplicationError =
  * Changes an existing Amazon Redshift IAM Identity Center application.
  */
 export const modifyRedshiftIdcApplication: API.OperationMethod<
-  ModifyRedshiftIdcApplicationMessage,
+  ModifyRedshiftIdcApplicationMessage & RegionInput,
   ModifyRedshiftIdcApplicationResult,
   ModifyRedshiftIdcApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5632, __c176, 0) as any as S.Schema<ModifyRedshiftIdcApplicationMessage>,
-  output: __S(5633, __c176, 1) as any as S.Schema<ModifyRedshiftIdcApplicationResult>,
+  input: __S(5728, __c179, 0) as any as S.Schema<ModifyRedshiftIdcApplicationMessage>,
+  output: __S(5729, __c179, 1) as any as S.Schema<ModifyRedshiftIdcApplicationResult>,
   errors: [
     DependentServiceAccessDeniedFault,
     DependentServiceUnavailableFault,
     RedshiftIdcApplicationNotExistsFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyRedshiftIdcApplication",
@@ -8112,13 +8317,13 @@ export type ModifyScheduledActionError =
  * Modifies a scheduled action.
  */
 export const modifyScheduledAction: API.OperationMethod<
-  ModifyScheduledActionMessage,
+  ModifyScheduledActionMessage & RegionInput,
   ScheduledAction,
   ModifyScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5664, __c177, 0) as any as S.Schema<ModifyScheduledActionMessage>,
-  output: __S(1986, __c62, 2) as any as S.Schema<ScheduledAction>,
+  input: __S(5760, __c180, 0) as any as S.Schema<ModifyScheduledActionMessage>,
+  output: __S(2018, __c63, 2) as any as S.Schema<ScheduledAction>,
   errors: [
     ClusterNotFoundFault,
     InvalidScheduledActionFault,
@@ -8128,6 +8333,7 @@ export const modifyScheduledAction: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyScheduledAction",
@@ -8152,13 +8358,13 @@ export type ModifySnapshotCopyRetentionPeriodError =
  * period.
  */
 export const modifySnapshotCopyRetentionPeriod: API.OperationMethod<
-  ModifySnapshotCopyRetentionPeriodMessage,
+  ModifySnapshotCopyRetentionPeriodMessage & RegionInput,
   ModifySnapshotCopyRetentionPeriodResult,
   ModifySnapshotCopyRetentionPeriodError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5696, __c178, 0) as any as S.Schema<ModifySnapshotCopyRetentionPeriodMessage>,
-  output: __S(5697, __c178, 1) as any as S.Schema<ModifySnapshotCopyRetentionPeriodResult>,
+  input: __S(5792, __c181, 0) as any as S.Schema<ModifySnapshotCopyRetentionPeriodMessage>,
+  output: __S(5793, __c181, 1) as any as S.Schema<ModifySnapshotCopyRetentionPeriodResult>,
   errors: [
     ClusterNotFoundFault,
     InvalidClusterStateFault,
@@ -8166,6 +8372,7 @@ export const modifySnapshotCopyRetentionPeriod: API.OperationMethod<
     SnapshotCopyDisabledFault,
     UnauthorizedOperation,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifySnapshotCopyRetentionPeriod",
@@ -8183,18 +8390,19 @@ export type ModifySnapshotScheduleError =
  * asynchronously.
  */
 export const modifySnapshotSchedule: API.OperationMethod<
-  ModifySnapshotScheduleMessage,
+  ModifySnapshotScheduleMessage & RegionInput,
   SnapshotSchedule,
   ModifySnapshotScheduleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5728, __c179, 0) as any as S.Schema<ModifySnapshotScheduleMessage>,
-  output: __S(2212, __c69, 4) as any as S.Schema<SnapshotSchedule>,
+  input: __S(5824, __c182, 0) as any as S.Schema<ModifySnapshotScheduleMessage>,
+  output: __S(2244, __c70, 4) as any as S.Schema<SnapshotSchedule>,
   errors: [
     InvalidScheduleFault,
     SnapshotScheduleNotFoundFault,
     SnapshotScheduleUpdateInProgressFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifySnapshotSchedule",
@@ -8212,14 +8420,15 @@ export type ModifyUsageLimitError =
  * You can't modify the feature type or period of a usage limit.
  */
 export const modifyUsageLimit: API.OperationMethod<
-  ModifyUsageLimitMessage,
+  ModifyUsageLimitMessage & RegionInput,
   UsageLimit,
   ModifyUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5760, __c180, 0) as any as S.Schema<ModifyUsageLimitMessage>,
-  output: __S(2304, __c72, 0) as any as S.Schema<UsageLimit>,
+  input: __S(5856, __c183, 0) as any as S.Schema<ModifyUsageLimitMessage>,
+  output: __S(2336, __c73, 0) as any as S.Schema<UsageLimit>,
   errors: [InvalidUsageLimitFault, UnsupportedOperationFault, UsageLimitNotFoundFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyUsageLimit",
@@ -8236,14 +8445,15 @@ export type PauseClusterError =
  * Pauses a cluster.
  */
 export const pauseCluster: API.OperationMethod<
-  PauseClusterMessage,
+  PauseClusterMessage & RegionInput,
   PauseClusterResult,
   PauseClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<PauseClusterMessage>,
-  output: __S(5792, __c181, 0) as any as S.Schema<PauseClusterResult>,
+  input: __S(2048, __c64, 0) as any as S.Schema<PauseClusterMessage>,
+  output: __S(5888, __c184, 0) as any as S.Schema<PauseClusterResult>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault, UnsupportedOperationFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PauseCluster",
@@ -8269,19 +8479,20 @@ export type PurchaseReservedNodeOfferingError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const purchaseReservedNodeOffering: API.OperationMethod<
-  PurchaseReservedNodeOfferingMessage,
+  PurchaseReservedNodeOfferingMessage & RegionInput,
   PurchaseReservedNodeOfferingResult,
   PurchaseReservedNodeOfferingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5824, __c182, 0) as any as S.Schema<PurchaseReservedNodeOfferingMessage>,
-  output: __S(5825, __c182, 1) as any as S.Schema<PurchaseReservedNodeOfferingResult>,
+  input: __S(5920, __c185, 0) as any as S.Schema<PurchaseReservedNodeOfferingMessage>,
+  output: __S(5921, __c185, 1) as any as S.Schema<PurchaseReservedNodeOfferingResult>,
   errors: [
     ReservedNodeAlreadyExistsFault,
     ReservedNodeOfferingNotFoundFault,
     ReservedNodeQuotaExceededFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PurchaseReservedNodeOffering",
@@ -8299,19 +8510,20 @@ export type PutResourcePolicyError =
  * Updates the resource policy for a specified resource.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyMessage,
+  PutResourcePolicyMessage & RegionInput,
   PutResourcePolicyResult,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5856, __c183, 0) as any as S.Schema<PutResourcePolicyMessage>,
-  output: __S(5857, __c183, 1) as any as S.Schema<PutResourcePolicyResult>,
+  input: __S(5952, __c186, 0) as any as S.Schema<PutResourcePolicyMessage>,
+  output: __S(5953, __c186, 1) as any as S.Schema<PutResourcePolicyResult>,
   errors: [
     ConflictPolicyUpdateFault,
     InvalidPolicyFault,
     ResourceNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
@@ -8331,14 +8543,15 @@ export type RebootClusterError = ClusterNotFoundFault | InvalidClusterStateFault
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const rebootCluster: API.OperationMethod<
-  RebootClusterMessage,
+  RebootClusterMessage & RegionInput,
   RebootClusterResult,
   RebootClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5888, __c184, 0) as any as S.Schema<RebootClusterMessage>,
-  output: __S(5889, __c184, 1) as any as S.Schema<RebootClusterResult>,
+  input: __S(5984, __c187, 0) as any as S.Schema<RebootClusterMessage>,
+  output: __S(5985, __c187, 1) as any as S.Schema<RebootClusterResult>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RebootCluster",
@@ -8355,14 +8568,15 @@ export type RegisterNamespaceError =
  * Registers a cluster or serverless namespace to the Amazon Web Services Glue Data Catalog.
  */
 export const registerNamespace: API.OperationMethod<
-  RegisterNamespaceInputMessage,
+  RegisterNamespaceInputMessage & RegionInput,
   RegisterNamespaceOutputMessage,
   RegisterNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5920, __c185, 0) as any as S.Schema<RegisterNamespaceInputMessage>,
-  output: __S(5921, __c185, 1) as any as S.Schema<RegisterNamespaceOutputMessage>,
+  input: __S(6016, __c188, 0) as any as S.Schema<RegisterNamespaceInputMessage>,
+  output: __S(6017, __c188, 1) as any as S.Schema<RegisterNamespaceOutputMessage>,
   errors: [ClusterNotFoundFault, InvalidClusterStateFault, InvalidNamespaceFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterNamespace",
@@ -8375,14 +8589,15 @@ export type RejectDataShareError = InvalidDataShareFault | CommonErrors;
  * From a datashare consumer account, rejects the specified datashare.
  */
 export const rejectDataShare: API.OperationMethod<
-  RejectDataShareMessage,
+  RejectDataShareMessage & RegionInput,
   DataShare,
   RejectDataShareError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5952, __c186, 0) as any as S.Schema<RejectDataShareMessage>,
+  input: __S(6048, __c189, 0) as any as S.Schema<RejectDataShareMessage>,
   output: __S(226, __c7, 2) as any as S.Schema<DataShare>,
   errors: [InvalidDataShareFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RejectDataShare",
@@ -8401,14 +8616,15 @@ export type ResetClusterParameterGroupError =
  * For parameter changes to take effect you must reboot any associated clusters.
  */
 export const resetClusterParameterGroup: API.OperationMethod<
-  ResetClusterParameterGroupMessage,
+  ResetClusterParameterGroupMessage & RegionInput,
   ClusterParameterGroupNameMessage,
   ResetClusterParameterGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5984, __c187, 0) as any as S.Schema<ResetClusterParameterGroupMessage>,
-  output: __S(5312, __c166, 0) as any as S.Schema<ClusterParameterGroupNameMessage>,
+  input: __S(6080, __c190, 0) as any as S.Schema<ResetClusterParameterGroupMessage>,
+  output: __S(5408, __c169, 0) as any as S.Schema<ClusterParameterGroupNameMessage>,
   errors: [ClusterParameterGroupNotFoundFault, InvalidClusterParameterGroupStateFault],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResetClusterParameterGroup",
@@ -8467,13 +8683,13 @@ export type ResizeClusterError =
  * cluster.
  */
 export const resizeCluster: API.OperationMethod<
-  ResizeClusterMessage,
+  ResizeClusterMessage & RegionInput,
   ResizeClusterResult,
   ResizeClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<ResizeClusterMessage>,
-  output: __S(6016, __c188, 0) as any as S.Schema<ResizeClusterResult>,
+  input: __S(2080, __c65, 0) as any as S.Schema<ResizeClusterMessage>,
+  output: __S(6112, __c191, 0) as any as S.Schema<ResizeClusterResult>,
   errors: [
     ClusterNotFoundFault,
     DependentServiceUnavailableFault,
@@ -8491,6 +8707,7 @@ export const resizeCluster: API.OperationMethod<
     UnsupportedOperationFault,
     UnsupportedOptionFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResizeCluster",
@@ -8569,13 +8786,13 @@ export type RestoreFromClusterSnapshotError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const restoreFromClusterSnapshot: API.OperationMethod<
-  RestoreFromClusterSnapshotMessage,
+  RestoreFromClusterSnapshotMessage & RegionInput,
   RestoreFromClusterSnapshotResult,
   RestoreFromClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6048, __c189, 0) as any as S.Schema<RestoreFromClusterSnapshotMessage>,
-  output: __S(6049, __c189, 1) as any as S.Schema<RestoreFromClusterSnapshotResult>,
+  input: __S(6144, __c192, 0) as any as S.Schema<RestoreFromClusterSnapshotMessage>,
+  output: __S(6145, __c192, 1) as any as S.Schema<RestoreFromClusterSnapshotResult>,
   errors: [
     AccessToSnapshotDeniedFault,
     ClusterAlreadyExistsFault,
@@ -8613,6 +8830,7 @@ export const restoreFromClusterSnapshot: API.OperationMethod<
     UnauthorizedOperation,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreFromClusterSnapshot",
@@ -8648,13 +8866,13 @@ export type RestoreTableFromClusterSnapshotError =
  * interleaved sort keys.
  */
 export const restoreTableFromClusterSnapshot: API.OperationMethod<
-  RestoreTableFromClusterSnapshotMessage,
+  RestoreTableFromClusterSnapshotMessage & RegionInput,
   RestoreTableFromClusterSnapshotResult,
   RestoreTableFromClusterSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6080, __c190, 0) as any as S.Schema<RestoreTableFromClusterSnapshotMessage>,
-  output: __S(6081, __c190, 1) as any as S.Schema<RestoreTableFromClusterSnapshotResult>,
+  input: __S(6176, __c193, 0) as any as S.Schema<RestoreTableFromClusterSnapshotMessage>,
+  output: __S(6177, __c193, 1) as any as S.Schema<RestoreTableFromClusterSnapshotResult>,
   errors: [
     ClusterNotFoundFault,
     ClusterSnapshotNotFoundFault,
@@ -8664,6 +8882,7 @@ export const restoreTableFromClusterSnapshot: API.OperationMethod<
     InvalidTableRestoreArgumentFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreTableFromClusterSnapshot",
@@ -8681,19 +8900,20 @@ export type ResumeClusterError =
  * Resumes a paused cluster.
  */
 export const resumeCluster: API.OperationMethod<
-  ResumeClusterMessage,
+  ResumeClusterMessage & RegionInput,
   ResumeClusterResult,
   ResumeClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<ResumeClusterMessage>,
-  output: __S(6112, __c191, 0) as any as S.Schema<ResumeClusterResult>,
+  input: __S(2112, __c66, 0) as any as S.Schema<ResumeClusterMessage>,
+  output: __S(6208, __c194, 0) as any as S.Schema<ResumeClusterResult>,
   errors: [
     ClusterNotFoundFault,
     InsufficientClusterCapacityFault,
     InvalidClusterStateFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResumeCluster",
@@ -8714,18 +8934,19 @@ export type RevokeClusterSecurityGroupIngressError =
  * *Amazon Redshift Cluster Management Guide*.
  */
 export const revokeClusterSecurityGroupIngress: API.OperationMethod<
-  RevokeClusterSecurityGroupIngressMessage,
+  RevokeClusterSecurityGroupIngressMessage & RegionInput,
   RevokeClusterSecurityGroupIngressResult,
   RevokeClusterSecurityGroupIngressError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6144, __c192, 0) as any as S.Schema<RevokeClusterSecurityGroupIngressMessage>,
-  output: __S(6145, __c192, 1) as any as S.Schema<RevokeClusterSecurityGroupIngressResult>,
+  input: __S(6240, __c195, 0) as any as S.Schema<RevokeClusterSecurityGroupIngressMessage>,
+  output: __S(6241, __c195, 1) as any as S.Schema<RevokeClusterSecurityGroupIngressResult>,
   errors: [
     AuthorizationNotFoundFault,
     ClusterSecurityGroupNotFoundFault,
     InvalidClusterSecurityGroupStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RevokeClusterSecurityGroupIngress",
@@ -8746,12 +8967,12 @@ export type RevokeEndpointAccessError =
  * Revokes access to a cluster.
  */
 export const revokeEndpointAccess: API.OperationMethod<
-  RevokeEndpointAccessMessage,
+  RevokeEndpointAccessMessage & RegionInput,
   EndpointAuthorization,
   RevokeEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6176, __c193, 0) as any as S.Schema<RevokeEndpointAccessMessage>,
+  input: __S(6272, __c196, 0) as any as S.Schema<RevokeEndpointAccessMessage>,
   output: __S(449, __c14, 1) as any as S.Schema<EndpointAuthorization>,
   errors: [
     ClusterNotFoundFault,
@@ -8762,6 +8983,7 @@ export const revokeEndpointAccess: API.OperationMethod<
     InvalidClusterStateFault,
     InvalidEndpointStateFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RevokeEndpointAccess",
@@ -8785,19 +9007,20 @@ export type RevokeSnapshotAccessError =
  * in the *Amazon Redshift Cluster Management Guide*.
  */
 export const revokeSnapshotAccess: API.OperationMethod<
-  RevokeSnapshotAccessMessage,
+  RevokeSnapshotAccessMessage & RegionInput,
   RevokeSnapshotAccessResult,
   RevokeSnapshotAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6208, __c194, 0) as any as S.Schema<RevokeSnapshotAccessMessage>,
-  output: __S(6209, __c194, 1) as any as S.Schema<RevokeSnapshotAccessResult>,
+  input: __S(6304, __c197, 0) as any as S.Schema<RevokeSnapshotAccessMessage>,
+  output: __S(6305, __c197, 1) as any as S.Schema<RevokeSnapshotAccessResult>,
   errors: [
     AccessToSnapshotDeniedFault,
     AuthorizationNotFoundFault,
     ClusterSnapshotNotFoundFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RevokeSnapshotAccess",
@@ -8815,19 +9038,20 @@ export type RotateEncryptionKeyError =
  * Rotates the encryption keys for a cluster.
  */
 export const rotateEncryptionKey: API.OperationMethod<
-  RotateEncryptionKeyMessage,
+  RotateEncryptionKeyMessage & RegionInput,
   RotateEncryptionKeyResult,
   RotateEncryptionKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6240, __c195, 0) as any as S.Schema<RotateEncryptionKeyMessage>,
-  output: __S(6241, __c195, 1) as any as S.Schema<RotateEncryptionKeyResult>,
+  input: __S(6336, __c198, 0) as any as S.Schema<RotateEncryptionKeyMessage>,
+  output: __S(6337, __c198, 1) as any as S.Schema<RotateEncryptionKeyResult>,
   errors: [
     ClusterNotFoundFault,
     DependentServiceRequestThrottlingFault,
     InvalidClusterStateFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RotateEncryptionKey",
@@ -8845,12 +9069,12 @@ export type UpdatePartnerStatusError =
  * Updates the status of a partner integration.
  */
 export const updatePartnerStatus: API.OperationMethod<
-  UpdatePartnerStatusInputMessage,
+  UpdatePartnerStatusInputMessage & RegionInput,
   PartnerIntegrationOutputMessage,
   UpdatePartnerStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6272, __c196, 0) as any as S.Schema<UpdatePartnerStatusInputMessage>,
+  input: __S(6368, __c199, 0) as any as S.Schema<UpdatePartnerStatusInputMessage>,
   output: __S(160, __c5, 0) as any as S.Schema<PartnerIntegrationOutputMessage>,
   errors: [
     ClusterNotFoundFault,
@@ -8858,6 +9082,7 @@ export const updatePartnerStatus: API.OperationMethod<
     UnauthorizedPartnerIntegrationFault,
     UnsupportedOperationFault,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePartnerStatus",
@@ -9394,7 +9619,7 @@ function __c25(j: number): any {
           NodeType: S.optional(S.String),
           MasterUsername: S.optional(S.String),
           MasterUserPassword: S.optional(SensitiveString),
-          ClusterSecurityGroups: S.optional(__S(1024, __c32, 0)),
+          ClusterSecurityGroups: S.optional(__S(1056, __c33, 0)),
           VpcSecurityGroupIds: S.optional(__S(864, __c27, 0)),
           ClusterSubnetGroupName: S.optional(S.String),
           AvailabilityZone: S.optional(S.String),
@@ -9415,7 +9640,7 @@ function __c25(j: number): any {
           KmsKeyId: S.optional(S.String),
           EnhancedVpcRouting: S.optional(S.Boolean),
           AdditionalInfo: S.optional(S.String),
-          IamRoles: S.optional(__S(1056, __c33, 0)),
+          IamRoles: S.optional(__S(1088, __c34, 0)),
           MaintenanceTrackName: S.optional(S.String),
           SnapshotScheduleIdentifier: S.optional(S.String),
           AvailabilityZoneRelocation: S.optional(S.Boolean),
@@ -9429,11 +9654,12 @@ function __c25(j: number): any {
           RedshiftIdcApplicationArn: S.optional(S.String),
           CatalogName: S.optional(S.String),
           ExtraComputeForAutomaticOptimization: S.optional(S.Boolean),
+          IdentityConfiguration: S.optional(__S(1026, __c32, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "CreateClusterResult" });
   }
 }
@@ -9460,22 +9686,28 @@ function __c27(j: number): any {
 function __c28(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SystemRoleName")));
+  }
+}
+function __c29(j: number): any {
+  switch (j) {
+    case 0:
       return S.Array(S.String);
     case 1:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          S3Tables: S.optional(__S(896, __c28, 0)),
+          S3Tables: S.optional(__S(928, __c29, 0)),
           S3TableNamespace: S.optional(S.String),
           S3TableGranularity: S.optional(S.String),
           EnabledAll: S.optional(S.Boolean),
-          LastIngestionTimes: S.optional(__S(897, __c28, 1)),
+          LastIngestionTimes: S.optional(__S(929, __c29, 1)),
         }),
       ).annotate({ identifier: "S3TablePublishStatus" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9493,7 +9725,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "ReservedNodeExchangeStatus" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9504,19 +9736,34 @@ function __c30(j: number): any {
       ).annotate({ identifier: "AquaConfiguration" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.Struct({ Mode: S.optional(S.String), Inherited: S.optional(S.Boolean) }),
+      ).annotate({ identifier: "IdentityFederationSetting" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Roles: S.optional(__S(896, __c28, 0)), Inherited: S.optional(S.Boolean) }),
+      ).annotate({ identifier: "SystemRolesFederationSetting" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          IdentityFederation: S.optional(__S(1024, __c32, 0)),
+          SystemRolesFederation: S.optional(__S(1025, __c32, 1)),
+        }),
+      ).annotate({ identifier: "IdentityConfiguration" });
+    case 3:
+      return S.suspend(() =>
         S.Struct({ ClusterSecurityGroupName: S.optional(S.String), Status: S.optional(S.String) }),
       ).annotate({ identifier: "ClusterSecurityGroupMembership" });
-    case 1:
+    case 4:
       return S.Array(
-        /*@__PURE__*/ __S(992, __c31, 0)
+        /*@__PURE__*/ __S(1027, __c32, 3)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterSecurityGroup"))
           .annotate({ identifier: "ClusterSecurityGroupMembership" }),
       );
-    case 2:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           ParameterName: S.optional(S.String),
@@ -9524,23 +9771,23 @@ function __c31(j: number): any {
           ParameterApplyErrorDescription: S.optional(S.String),
         }),
       ).annotate({ identifier: "ClusterParameterStatus" });
-    case 3:
-      return S.Array(__S(994, __c31, 2));
-    case 4:
+    case 6:
+      return S.Array(__S(1029, __c32, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           ParameterGroupName: S.optional(S.String),
           ParameterApplyStatus: S.optional(S.String),
-          ClusterParameterStatusList: S.optional(__S(995, __c31, 3)),
+          ClusterParameterStatusList: S.optional(__S(1030, __c32, 6)),
         }),
       ).annotate({ identifier: "ClusterParameterGroupStatus" });
-    case 5:
+    case 8:
       return S.Array(
-        /*@__PURE__*/ __S(996, __c31, 4)
+        /*@__PURE__*/ __S(1031, __c32, 7)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterParameterGroup"))
           .annotate({ identifier: "ClusterParameterGroupStatus" }),
       );
-    case 6:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           MasterUserPassword: S.optional(SensitiveString),
@@ -9556,7 +9803,7 @@ function __c31(j: number): any {
           EncryptionType: S.optional(S.String),
         }),
       ).annotate({ identifier: "PendingModifiedValues" });
-    case 7:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
@@ -9567,7 +9814,7 @@ function __c31(j: number): any {
           EstimatedTimeToCompletionInSeconds: S.optional(S.Number),
         }),
       ).annotate({ identifier: "RestoreStatus" });
-    case 8:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
@@ -9578,7 +9825,7 @@ function __c31(j: number): any {
           ElapsedTimeInSeconds: S.optional(S.Number),
         }),
       ).annotate({ identifier: "DataTransferProgress" });
-    case 9:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           HsmClientCertificateIdentifier: S.optional(S.String),
@@ -9586,7 +9833,7 @@ function __c31(j: number): any {
           Status: S.optional(S.String),
         }),
       ).annotate({ identifier: "HsmStatus" });
-    case 10:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           DestinationRegion: S.optional(S.String),
@@ -9595,7 +9842,7 @@ function __c31(j: number): any {
           SnapshotCopyGrantName: S.optional(S.String),
         }),
       ).annotate({ identifier: "ClusterSnapshotCopyStatus" });
-    case 11:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           NodeRole: S.optional(S.String),
@@ -9603,25 +9850,25 @@ function __c31(j: number): any {
           PublicIPAddress: S.optional(S.String),
         }),
       ).annotate({ identifier: "ClusterNode" });
-    case 12:
-      return S.Array(__S(1003, __c31, 11));
-    case 13:
+    case 15:
+      return S.Array(__S(1038, __c32, 14));
+    case 16:
       return S.suspend(() =>
         S.Struct({ ElasticIp: S.optional(S.String), Status: S.optional(S.String) }),
       ).annotate({ identifier: "ElasticIpStatus" });
-    case 14:
+    case 17:
       return S.suspend(() =>
         S.Struct({ IamRoleArn: S.optional(S.String), ApplyStatus: S.optional(S.String) }),
       ).annotate({ identifier: "ClusterIamRole" });
-    case 15:
+    case 18:
       return S.Array(
-        /*@__PURE__*/ __S(1006, __c31, 14)
+        /*@__PURE__*/ __S(1041, __c32, 17)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterIamRole"))
           .annotate({ identifier: "ClusterIamRole" }),
       );
-    case 16:
+    case 19:
       return S.Array(S.String);
-    case 17:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           DeferMaintenanceIdentifier: S.optional(S.String),
@@ -9633,31 +9880,32 @@ function __c31(j: number): any {
           ),
         }),
       ).annotate({ identifier: "DeferredMaintenanceWindow" });
-    case 18:
+    case 21:
       return S.Array(
-        /*@__PURE__*/ __S(1009, __c31, 17)
+        /*@__PURE__*/ __S(1044, __c32, 20)
           .pipe(/*@__PURE__*/ T.XmlName("DeferredMaintenanceWindow"))
           .annotate({ identifier: "DeferredMaintenanceWindow" }),
       );
-    case 19:
+    case 22:
       return S.suspend(() =>
         S.Struct({ ResizeType: S.optional(S.String), AllowCancelResize: S.optional(S.Boolean) }),
       ).annotate({ identifier: "ResizeInfo" });
-    case 20:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           AvailabilityZone: S.optional(S.String),
-          ClusterNodes: S.optional(__S(1004, __c31, 12)),
+          ClusterNodes: S.optional(__S(1039, __c32, 15)),
         }),
       ).annotate({ identifier: "SecondaryClusterInfo" });
-    case 21:
-      return S.suspend(() => S.Struct({ S3Tables: S.optional(__S(898, __c28, 2)) })).annotate({
+    case 24:
+      return S.suspend(() => S.Struct({ S3Tables: S.optional(__S(930, __c29, 2)) })).annotate({
         identifier: "LoggingPublishStatus",
       });
-    case 22:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           ClusterIdentifier: S.optional(S.String),
+          IdentityConfiguration: S.optional(__S(1026, __c32, 2)),
           NodeType: S.optional(S.String),
           ClusterStatus: S.optional(S.String),
           ClusterAvailabilityStatus: S.optional(S.String),
@@ -9668,35 +9916,35 @@ function __c31(j: number): any {
           ClusterCreateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           AutomatedSnapshotRetentionPeriod: S.optional(S.Number),
           ManualSnapshotRetentionPeriod: S.optional(S.Number),
-          ClusterSecurityGroups: S.optional(__S(993, __c31, 1)),
+          ClusterSecurityGroups: S.optional(__S(1028, __c32, 4)),
           VpcSecurityGroups: S.optional(__S(833, __c26, 1)),
-          ClusterParameterGroups: S.optional(__S(997, __c31, 5)),
+          ClusterParameterGroups: S.optional(__S(1032, __c32, 8)),
           ClusterSubnetGroupName: S.optional(S.String),
           VpcId: S.optional(S.String),
           AvailabilityZone: S.optional(S.String),
           PreferredMaintenanceWindow: S.optional(S.String),
-          PendingModifiedValues: S.optional(__S(998, __c31, 6)),
+          PendingModifiedValues: S.optional(__S(1033, __c32, 9)),
           ClusterVersion: S.optional(S.String),
           AllowVersionUpgrade: S.optional(S.Boolean),
           NumberOfNodes: S.optional(S.Number),
           PubliclyAccessible: S.optional(S.Boolean),
           Encrypted: S.optional(S.Boolean),
-          RestoreStatus: S.optional(__S(999, __c31, 7)),
-          DataTransferProgress: S.optional(__S(1000, __c31, 8)),
-          HsmStatus: S.optional(__S(1001, __c31, 9)),
-          ClusterSnapshotCopyStatus: S.optional(__S(1002, __c31, 10)),
+          RestoreStatus: S.optional(__S(1034, __c32, 10)),
+          DataTransferProgress: S.optional(__S(1035, __c32, 11)),
+          HsmStatus: S.optional(__S(1036, __c32, 12)),
+          ClusterSnapshotCopyStatus: S.optional(__S(1037, __c32, 13)),
           ClusterPublicKey: S.optional(S.String),
-          ClusterNodes: S.optional(__S(1004, __c31, 12)),
-          ElasticIpStatus: S.optional(__S(1005, __c31, 13)),
+          ClusterNodes: S.optional(__S(1039, __c32, 15)),
+          ElasticIpStatus: S.optional(__S(1040, __c32, 16)),
           ClusterRevisionNumber: S.optional(S.String),
           Tags: S.optional(__S(320, __c10, 0)),
           KmsKeyId: S.optional(S.String),
           EnhancedVpcRouting: S.optional(S.Boolean),
-          IamRoles: S.optional(__S(1007, __c31, 15)),
-          PendingActions: S.optional(__S(1008, __c31, 16)),
+          IamRoles: S.optional(__S(1042, __c32, 18)),
+          PendingActions: S.optional(__S(1043, __c32, 19)),
           MaintenanceTrackName: S.optional(S.String),
           ElasticResizeNumberOfNodeOptions: S.optional(S.String),
-          DeferredMaintenanceWindows: S.optional(__S(1010, __c31, 18)),
+          DeferredMaintenanceWindows: S.optional(__S(1045, __c32, 21)),
           SnapshotScheduleIdentifier: S.optional(S.String),
           SnapshotScheduleState: S.optional(S.String),
           ExpectedNextSnapshotScheduleTime: S.optional(
@@ -9706,13 +9954,13 @@ function __c31(j: number): any {
           NextMaintenanceWindowStartTime: S.optional(
             T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ),
-          ResizeInfo: S.optional(__S(1011, __c31, 19)),
+          ResizeInfo: S.optional(__S(1046, __c32, 22)),
           AvailabilityZoneRelocationStatus: S.optional(S.String),
           ClusterNamespaceArn: S.optional(S.String),
           TotalStorageCapacityInMegaBytes: S.optional(S.Number),
-          AquaConfiguration: S.optional(__S(960, __c30, 0)),
+          AquaConfiguration: S.optional(__S(992, __c31, 0)),
           DefaultIamRoleArn: S.optional(S.String),
-          ReservedNodeExchangeStatus: S.optional(__S(928, __c29, 0)),
+          ReservedNodeExchangeStatus: S.optional(__S(960, __c30, 0)),
           CustomDomainName: S.optional(S.String),
           CustomDomainCertificateArn: S.optional(S.String),
           CustomDomainCertificateExpiryDate: S.optional(
@@ -9722,16 +9970,16 @@ function __c31(j: number): any {
           MasterPasswordSecretKmsKeyId: S.optional(S.String),
           IpAddressType: S.optional(S.String),
           MultiAZ: S.optional(S.String),
-          MultiAZSecondary: S.optional(__S(1012, __c31, 20)),
+          MultiAZSecondary: S.optional(__S(1047, __c32, 23)),
           LakehouseRegistrationStatus: S.optional(S.String),
           CatalogArn: S.optional(S.String),
           ExtraComputeForAutomaticOptimization: S.optional(S.String),
-          LoggingPublishStatus: S.optional(__S(1013, __c31, 21)),
+          LoggingPublishStatus: S.optional(__S(1048, __c32, 24)),
         }),
       ).annotate({ identifier: "Cluster" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
@@ -9739,13 +9987,13 @@ function __c32(j: number): any {
       );
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("IamRoleArn")));
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9758,11 +10006,11 @@ function __c34(j: number): any {
       ).annotate({ identifier: "CreateClusterParameterGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterParameterGroup: S.optional(__S(1120, __c35, 0)) }).pipe(ns),
+        S.Struct({ ClusterParameterGroup: S.optional(__S(1152, __c36, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateClusterParameterGroupResult" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9775,7 +10023,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "ClusterParameterGroup" });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9791,7 +10039,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "CreateClusterSecurityGroupResult" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9808,30 +10056,30 @@ function __c37(j: number): any {
       ).annotate({ identifier: "CreateClusterSnapshotResult" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterSubnetGroupName: S.optional(S.String),
           Description: S.optional(S.String),
-          SubnetIds: S.optional(__S(1344, __c42, 0)),
+          SubnetIds: S.optional(__S(1376, __c43, 0)),
           Tags: S.optional(__S(320, __c10, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateClusterSubnetGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterSubnetGroup: S.optional(__S(1314, __c41, 2)) }).pipe(ns),
+        S.Struct({ ClusterSubnetGroup: S.optional(__S(1346, __c42, 2)) }).pipe(ns),
       ).annotate({ identifier: "CreateClusterSubnetGroupResult" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("item")));
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Name: S.optional(S.String) })).annotate({
@@ -9839,7 +10087,7 @@ function __c40(j: number): any {
       });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1280, __c40, 0)
+        /*@__PURE__*/ __S(1312, __c41, 0)
           .pipe(/*@__PURE__*/ T.XmlName("SupportedPlatform"))
           .annotate({ identifier: "SupportedPlatform" }),
       );
@@ -9847,24 +10095,24 @@ function __c40(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
-          SupportedPlatforms: S.optional(__S(1281, __c40, 1)),
+          SupportedPlatforms: S.optional(__S(1313, __c41, 1)),
         }),
       ).annotate({ identifier: "AvailabilityZone" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           SubnetIdentifier: S.optional(S.String),
-          SubnetAvailabilityZone: S.optional(__S(1282, __c40, 2)),
+          SubnetAvailabilityZone: S.optional(__S(1314, __c41, 2)),
           SubnetStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "Subnet" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1312, __c41, 0)
+        /*@__PURE__*/ __S(1344, __c42, 0)
           .pipe(/*@__PURE__*/ T.XmlName("Subnet"))
           .annotate({ identifier: "Subnet" }),
       );
@@ -9875,20 +10123,20 @@ function __c41(j: number): any {
           Description: S.optional(S.String),
           VpcId: S.optional(S.String),
           SubnetGroupStatus: S.optional(S.String),
-          Subnets: S.optional(__S(1313, __c41, 1)),
+          Subnets: S.optional(__S(1345, __c42, 1)),
           Tags: S.optional(__S(320, __c10, 0)),
-          SupportedClusterIpAddressTypes: S.optional(__S(1248, __c39, 0)),
+          SupportedClusterIpAddressTypes: S.optional(__S(1280, __c40, 0)),
         }),
       ).annotate({ identifier: "ClusterSubnetGroup" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SubnetIdentifier")));
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9909,7 +10157,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "CreateCustomDomainAssociationResult" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9923,7 +10171,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "CreateEndpointAccessMessage" });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9942,7 +10190,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "EndpointAccess" });
   }
 }
-function __c46(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9950,8 +10198,8 @@ function __c46(j: number): any {
           SubscriptionName: S.optional(S.String),
           SnsTopicArn: S.optional(S.String),
           SourceType: S.optional(S.String),
-          SourceIds: S.optional(__S(1536, __c48, 0)),
-          EventCategories: S.optional(__S(1504, __c47, 0)),
+          SourceIds: S.optional(__S(1568, __c49, 0)),
+          EventCategories: S.optional(__S(1536, __c48, 0)),
           Severity: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
           Tags: S.optional(__S(320, __c10, 0)),
@@ -9959,17 +10207,17 @@ function __c46(j: number): any {
       ).annotate({ identifier: "CreateEventSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(1537, __c48, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(1569, __c49, 1)) }).pipe(ns),
       ).annotate({ identifier: "CreateEventSubscriptionResult" });
   }
 }
-function __c47(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("EventCategory")));
   }
 }
-function __c48(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("SourceId")));
@@ -9984,8 +10232,8 @@ function __c48(j: number): any {
             T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ),
           SourceType: S.optional(S.String),
-          SourceIdsList: S.optional(__S(1536, __c48, 0)),
-          EventCategoriesList: S.optional(__S(1504, __c47, 0)),
+          SourceIdsList: S.optional(__S(1568, __c49, 0)),
+          EventCategoriesList: S.optional(__S(1536, __c48, 0)),
           Severity: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
           Tags: S.optional(__S(320, __c10, 0)),
@@ -9993,7 +10241,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "EventSubscription" });
   }
 }
-function __c49(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10004,11 +10252,11 @@ function __c49(j: number): any {
       ).annotate({ identifier: "CreateHsmClientCertificateMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ HsmClientCertificate: S.optional(__S(1600, __c50, 0)) }).pipe(ns),
+        S.Struct({ HsmClientCertificate: S.optional(__S(1632, __c51, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateHsmClientCertificateResult" });
   }
 }
-function __c50(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10020,7 +10268,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "HsmClientCertificate" });
   }
 }
-function __c51(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10036,11 +10284,11 @@ function __c51(j: number): any {
       ).annotate({ identifier: "CreateHsmConfigurationMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ HsmConfiguration: S.optional(__S(1664, __c52, 0)) }).pipe(ns),
+        S.Struct({ HsmConfiguration: S.optional(__S(1696, __c53, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateHsmConfigurationResult" });
   }
 }
-function __c52(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10054,7 +10302,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "HsmConfiguration" });
   }
 }
-function __c53(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10064,13 +10312,13 @@ function __c53(j: number): any {
           IntegrationName: S.optional(S.String),
           KMSKeyId: S.optional(S.String),
           TagList: S.optional(__S(320, __c10, 0)),
-          AdditionalEncryptionContext: S.optional(__S(1760, __c55, 0)),
+          AdditionalEncryptionContext: S.optional(__S(1792, __c56, 0)),
           Description: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateIntegrationMessage" });
   }
 }
-function __c54(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10078,13 +10326,13 @@ function __c54(j: number): any {
       ).annotate({ identifier: "IntegrationError" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1728, __c54, 0)
+        /*@__PURE__*/ __S(1760, __c55, 0)
           .pipe(/*@__PURE__*/ T.XmlName("IntegrationError"))
           .annotate({ identifier: "IntegrationError" }),
       );
   }
 }
-function __c55(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
@@ -10096,17 +10344,17 @@ function __c55(j: number): any {
           SourceArn: S.optional(S.String),
           TargetArn: S.optional(S.String),
           Status: S.optional(S.String),
-          Errors: S.optional(__S(1729, __c54, 1)),
+          Errors: S.optional(__S(1761, __c55, 1)),
           CreateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           Description: S.optional(S.String),
           KMSKeyId: S.optional(S.String),
-          AdditionalEncryptionContext: S.optional(__S(1760, __c55, 0)),
+          AdditionalEncryptionContext: S.optional(__S(1792, __c56, 0)),
           Tags: S.optional(__S(320, __c10, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "Integration" });
   }
 }
-function __c56(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10119,11 +10367,11 @@ function __c56(j: number): any {
       ).annotate({ identifier: "CreateQev2IdcApplicationMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Qev2IdcApplication: S.optional(__S(1824, __c57, 0)) }).pipe(ns),
+        S.Struct({ Qev2IdcApplication: S.optional(__S(1856, __c58, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateQev2IdcApplicationResult" });
   }
 }
-function __c57(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10139,7 +10387,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "Qev2IdcApplication" });
   }
 }
-function __c58(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10149,26 +10397,26 @@ function __c58(j: number): any {
           IdentityNamespace: S.optional(S.String),
           IdcDisplayName: S.optional(S.String),
           IamRoleArn: S.optional(S.String),
-          AuthorizedTokenIssuerList: S.optional(__S(1922, __c60, 2)),
-          ServiceIntegrations: S.optional(__S(1933, __c60, 13)),
+          AuthorizedTokenIssuerList: S.optional(__S(1954, __c61, 2)),
+          ServiceIntegrations: S.optional(__S(1965, __c61, 13)),
           ApplicationType: S.optional(S.String),
           Tags: S.optional(__S(320, __c10, 0)),
-          SsoTagKeys: S.optional(__S(1888, __c59, 0)),
+          SsoTagKeys: S.optional(__S(1920, __c60, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateRedshiftIdcApplicationMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RedshiftIdcApplication: S.optional(__S(1934, __c60, 14)) }).pipe(ns),
+        S.Struct({ RedshiftIdcApplication: S.optional(__S(1966, __c61, 14)) }).pipe(ns),
       ).annotate({ identifier: "CreateRedshiftIdcApplicationResult" });
   }
 }
-function __c59(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("TagKey")));
   }
 }
-function __c60(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
@@ -10176,43 +10424,43 @@ function __c60(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TrustedTokenIssuerArn: S.optional(S.String),
-          AuthorizedAudiencesList: S.optional(__S(1920, __c60, 0)),
+          AuthorizedAudiencesList: S.optional(__S(1952, __c61, 0)),
         }),
       ).annotate({ identifier: "AuthorizedTokenIssuer" });
     case 2:
-      return S.Array(__S(1921, __c60, 1));
+      return S.Array(__S(1953, __c61, 1));
     case 3:
       return S.suspend(() => S.Struct({ Authorization: S.optional(S.String) })).annotate({
         identifier: "LakeFormationQuery",
       });
     case 4:
-      return S.Union([/*@__PURE__*/ S.Struct({ LakeFormationQuery: __S(1923, __c60, 3) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ LakeFormationQuery: __S(1955, __c61, 3) })]);
     case 5:
-      return S.Array(__S(1924, __c60, 4));
+      return S.Array(__S(1956, __c61, 4));
     case 6:
       return S.suspend(() => S.Struct({ Authorization: S.optional(S.String) })).annotate({
         identifier: "ReadWriteAccess",
       });
     case 7:
-      return S.Union([/*@__PURE__*/ S.Struct({ ReadWriteAccess: __S(1926, __c60, 6) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ ReadWriteAccess: __S(1958, __c61, 6) })]);
     case 8:
-      return S.Array(__S(1927, __c60, 7));
+      return S.Array(__S(1959, __c61, 7));
     case 9:
       return S.suspend(() => S.Struct({ Authorization: S.optional(S.String) })).annotate({
         identifier: "Connect",
       });
     case 10:
-      return S.Union([/*@__PURE__*/ S.Struct({ Connect: __S(1929, __c60, 9) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ Connect: __S(1961, __c61, 9) })]);
     case 11:
-      return S.Array(__S(1930, __c60, 10));
+      return S.Array(__S(1962, __c61, 10));
     case 12:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ LakeFormation: __S(1925, __c60, 5) }),
-        /*@__PURE__*/ S.Struct({ S3AccessGrants: __S(1928, __c60, 8) }),
-        /*@__PURE__*/ S.Struct({ Redshift: __S(1931, __c60, 11) }),
+        /*@__PURE__*/ S.Struct({ LakeFormation: __S(1957, __c61, 5) }),
+        /*@__PURE__*/ S.Struct({ S3AccessGrants: __S(1960, __c61, 8) }),
+        /*@__PURE__*/ S.Struct({ Redshift: __S(1963, __c61, 11) }),
       ]);
     case 13:
-      return S.Array(__S(1932, __c60, 12));
+      return S.Array(__S(1964, __c61, 12));
     case 14:
       return S.suspend(() =>
         S.Struct({
@@ -10224,22 +10472,22 @@ function __c60(j: number): any {
           IamRoleArn: S.optional(S.String),
           IdcManagedApplicationArn: S.optional(S.String),
           IdcOnboardStatus: S.optional(S.String),
-          AuthorizedTokenIssuerList: S.optional(__S(1922, __c60, 2)),
-          ServiceIntegrations: S.optional(__S(1933, __c60, 13)),
+          AuthorizedTokenIssuerList: S.optional(__S(1954, __c61, 2)),
+          ServiceIntegrations: S.optional(__S(1965, __c61, 13)),
           ApplicationType: S.optional(S.String),
           Tags: S.optional(__S(320, __c10, 0)),
-          SsoTagKeys: S.optional(__S(1888, __c59, 0)),
+          SsoTagKeys: S.optional(__S(1920, __c60, 0)),
         }),
       ).annotate({ identifier: "RedshiftIdcApplication" });
   }
 }
-function __c61(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ScheduledActionName: S.optional(S.String),
-          TargetAction: S.optional(__S(1984, __c62, 0)),
+          TargetAction: S.optional(__S(2016, __c63, 0)),
           Schedule: S.optional(S.String),
           IamRole: S.optional(S.String),
           ScheduledActionDescription: S.optional(S.String),
@@ -10250,14 +10498,14 @@ function __c61(j: number): any {
       ).annotate({ identifier: "CreateScheduledActionMessage" });
   }
 }
-function __c62(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ResizeCluster: S.optional(__S(2048, __c64, 0)),
-          PauseCluster: S.optional(__S(2016, __c63, 0)),
-          ResumeCluster: S.optional(__S(2080, __c65, 0)),
+          ResizeCluster: S.optional(__S(2080, __c65, 0)),
+          PauseCluster: S.optional(__S(2048, __c64, 0)),
+          ResumeCluster: S.optional(__S(2112, __c66, 0)),
         }),
       ).annotate({ identifier: "ScheduledActionType" });
     case 1:
@@ -10270,19 +10518,19 @@ function __c62(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ScheduledActionName: S.optional(S.String),
-          TargetAction: S.optional(__S(1984, __c62, 0)),
+          TargetAction: S.optional(__S(2016, __c63, 0)),
           Schedule: S.optional(S.String),
           IamRole: S.optional(S.String),
           ScheduledActionDescription: S.optional(S.String),
           State: S.optional(S.String),
-          NextInvocations: S.optional(__S(1985, __c62, 1)),
+          NextInvocations: S.optional(__S(2017, __c63, 1)),
           StartTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           EndTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
         }).pipe(ns),
       ).annotate({ identifier: "ScheduledAction" });
   }
 }
-function __c63(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10292,7 +10540,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "PauseClusterMessage" });
   }
 }
-function __c64(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10308,7 +10556,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "ResizeClusterMessage" });
   }
 }
-function __c65(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10318,7 +10566,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "ResumeClusterMessage" });
   }
 }
-function __c66(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10330,11 +10578,11 @@ function __c66(j: number): any {
       ).annotate({ identifier: "CreateSnapshotCopyGrantMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ SnapshotCopyGrant: S.optional(__S(2144, __c67, 0)) }).pipe(ns),
+        S.Struct({ SnapshotCopyGrant: S.optional(__S(2176, __c68, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateSnapshotCopyGrantResult" });
   }
 }
-function __c67(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10346,12 +10594,12 @@ function __c67(j: number): any {
       ).annotate({ identifier: "SnapshotCopyGrant" });
   }
 }
-function __c68(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ScheduleDefinitions: S.optional(__S(2208, __c69, 0)),
+          ScheduleDefinitions: S.optional(__S(2240, __c70, 0)),
           ScheduleIdentifier: S.optional(S.String),
           ScheduleDescription: S.optional(S.String),
           Tags: S.optional(__S(320, __c10, 0)),
@@ -10361,7 +10609,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "CreateSnapshotScheduleMessage" });
   }
 }
-function __c69(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("ScheduleDefinition")));
@@ -10380,25 +10628,25 @@ function __c69(j: number): any {
       ).annotate({ identifier: "ClusterAssociatedToSchedule" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(2210, __c69, 2)
+        /*@__PURE__*/ __S(2242, __c70, 2)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterAssociatedToSchedule"))
           .annotate({ identifier: "ClusterAssociatedToSchedule" }),
       );
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ScheduleDefinitions: S.optional(__S(2208, __c69, 0)),
+          ScheduleDefinitions: S.optional(__S(2240, __c70, 0)),
           ScheduleIdentifier: S.optional(S.String),
           ScheduleDescription: S.optional(S.String),
           Tags: S.optional(__S(320, __c10, 0)),
-          NextInvocations: S.optional(__S(2209, __c69, 1)),
+          NextInvocations: S.optional(__S(2241, __c70, 1)),
           AssociatedClusterCount: S.optional(S.Number),
-          AssociatedClusters: S.optional(__S(2211, __c69, 3)),
+          AssociatedClusters: S.optional(__S(2243, __c70, 3)),
         }).pipe(ns),
       ).annotate({ identifier: "SnapshotSchedule" });
   }
 }
-function __c70(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10410,7 +10658,7 @@ function __c70(j: number): any {
       return S.suspend(() => S.Struct({}).pipe(ns)).annotate({ identifier: "CreateTagsResponse" });
   }
 }
-function __c71(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10426,7 +10674,7 @@ function __c71(j: number): any {
       ).annotate({ identifier: "CreateUsageLimitMessage" });
   }
 }
-function __c72(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10443,7 +10691,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "UsageLimit" });
   }
 }
-function __c73(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10454,7 +10702,7 @@ function __c73(j: number): any {
       ).annotate({ identifier: "DeauthorizeDataShareMessage" });
   }
 }
-function __c74(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10468,7 +10716,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "DeleteAuthenticationProfileResult" });
   }
 }
-function __c75(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10481,11 +10729,11 @@ function __c75(j: number): any {
       ).annotate({ identifier: "DeleteClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "DeleteClusterResult" });
   }
 }
-function __c76(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10499,7 +10747,7 @@ function __c76(j: number): any {
       });
   }
 }
-function __c77(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10513,7 +10761,7 @@ function __c77(j: number): any {
       });
   }
 }
-function __c78(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10521,7 +10769,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "DeleteClusterSnapshotResult" });
   }
 }
-function __c79(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10535,7 +10783,7 @@ function __c79(j: number): any {
       });
   }
 }
-function __c80(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10550,7 +10798,7 @@ function __c80(j: number): any {
       });
   }
 }
-function __c81(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10560,7 +10808,7 @@ function __c81(j: number): any {
       ).annotate({ identifier: "DeleteEndpointAccessMessage" });
   }
 }
-function __c82(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10574,7 +10822,7 @@ function __c82(j: number): any {
       });
   }
 }
-function __c83(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10588,7 +10836,7 @@ function __c83(j: number): any {
       });
   }
 }
-function __c84(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10602,7 +10850,7 @@ function __c84(j: number): any {
       });
   }
 }
-function __c85(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10612,7 +10860,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "DeleteIntegrationMessage" });
   }
 }
-function __c86(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10626,7 +10874,7 @@ function __c86(j: number): any {
       });
   }
 }
-function __c87(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10640,7 +10888,7 @@ function __c87(j: number): any {
       });
   }
 }
-function __c88(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10654,7 +10902,7 @@ function __c88(j: number): any {
       });
   }
 }
-function __c89(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10668,7 +10916,7 @@ function __c89(j: number): any {
       });
   }
 }
-function __c90(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10682,7 +10930,7 @@ function __c90(j: number): any {
       });
   }
 }
-function __c91(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10696,20 +10944,20 @@ function __c91(j: number): any {
       });
   }
 }
-function __c92(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceName: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DeleteTagsMessage" });
     case 1:
       return S.suspend(() => S.Struct({}).pipe(ns)).annotate({ identifier: "DeleteTagsResponse" });
   }
 }
-function __c93(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10723,13 +10971,13 @@ function __c93(j: number): any {
       });
   }
 }
-function __c94(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          NamespaceIdentifier: S.optional(__S(3042, __c95, 2)),
-          ConsumerIdentifiers: S.optional(__S(3043, __c95, 3)),
+          NamespaceIdentifier: S.optional(__S(3074, __c96, 2)),
+          ConsumerIdentifiers: S.optional(__S(3075, __c96, 3)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DeregisterNamespaceInputMessage" });
     case 1:
@@ -10738,7 +10986,7 @@ function __c94(j: number): any {
       });
   }
 }
-function __c95(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10753,20 +11001,20 @@ function __c95(j: number): any {
       });
     case 2:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ ServerlessIdentifier: __S(3040, __c95, 0) }),
-        /*@__PURE__*/ S.Struct({ ProvisionedIdentifier: __S(3041, __c95, 1) }),
+        /*@__PURE__*/ S.Struct({ ServerlessIdentifier: __S(3072, __c96, 0) }),
+        /*@__PURE__*/ S.Struct({ ProvisionedIdentifier: __S(3073, __c96, 1) }),
       ]);
     case 3:
       return S.Array(S.String);
   }
 }
-function __c96(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("AttributeName")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ AttributeNames: S.optional(__S(3072, __c96, 0)) }).pipe(
+        S.Struct({ AttributeNames: S.optional(__S(3104, __c97, 0)) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "DescribeAccountAttributesMessage" });
@@ -10776,7 +11024,7 @@ function __c96(j: number): any {
       });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(3074, __c96, 2)
+        /*@__PURE__*/ __S(3106, __c97, 2)
           .pipe(/*@__PURE__*/ T.XmlName("AttributeValueTarget"))
           .annotate({ identifier: "AttributeValueTarget" }),
       );
@@ -10784,22 +11032,44 @@ function __c96(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AttributeName: S.optional(S.String),
-          AttributeValues: S.optional(__S(3075, __c96, 3)),
+          AttributeValues: S.optional(__S(3107, __c97, 3)),
         }),
       ).annotate({ identifier: "AccountAttribute" });
     case 5:
       return S.Array(
-        /*@__PURE__*/ __S(3076, __c96, 4)
+        /*@__PURE__*/ __S(3108, __c97, 4)
           .pipe(/*@__PURE__*/ T.XmlName("AccountAttribute"))
           .annotate({ identifier: "AccountAttribute" }),
       );
     case 6:
       return S.suspend(() =>
-        S.Struct({ AccountAttributes: S.optional(__S(3077, __c96, 5)) }).pipe(ns),
+        S.Struct({
+          AccountAttributes: S.optional(__S(3109, __c97, 5)),
+          IdentityConfiguration: S.optional(__S(3138, __c98, 2)),
+        }).pipe(ns),
       ).annotate({ identifier: "AccountAttributeList" });
   }
 }
-function __c97(j: number): any {
+function __c98(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Mode: S.optional(S.String) })).annotate({
+        identifier: "AccountIdentityFederation",
+      });
+    case 1:
+      return S.suspend(() => S.Struct({ Roles: S.optional(__S(896, __c28, 0)) })).annotate({
+        identifier: "AccountSystemRolesFederation",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          IdentityFederation: S.optional(__S(3136, __c98, 0)),
+          SystemRolesFederation: S.optional(__S(3137, __c98, 1)),
+        }),
+      ).annotate({ identifier: "AccountIdentityConfiguration" });
+  }
+}
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10815,14 +11085,14 @@ function __c97(j: number): any {
         }),
       ).annotate({ identifier: "AuthenticationProfile" });
     case 2:
-      return S.Array(__S(3105, __c97, 1));
+      return S.Array(__S(3169, __c99, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ AuthenticationProfiles: S.optional(__S(3106, __c97, 2)) }).pipe(ns),
+        S.Struct({ AuthenticationProfiles: S.optional(__S(3170, __c99, 2)) }).pipe(ns),
       ).annotate({ identifier: "DescribeAuthenticationProfilesResult" });
   }
 }
-function __c98(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10844,7 +11114,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "RevisionTarget" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3137, __c98, 1)
+        /*@__PURE__*/ __S(3201, __c100, 1)
           .pipe(/*@__PURE__*/ T.XmlName("RevisionTarget"))
           .annotate({ identifier: "RevisionTarget" }),
       );
@@ -10856,12 +11126,12 @@ function __c98(j: number): any {
           DatabaseRevisionReleaseDate: S.optional(
             T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ),
-          RevisionTargets: S.optional(__S(3138, __c98, 2)),
+          RevisionTargets: S.optional(__S(3202, __c100, 2)),
         }),
       ).annotate({ identifier: "ClusterDbRevision" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(3139, __c98, 3)
+        /*@__PURE__*/ __S(3203, __c100, 3)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterDbRevision"))
           .annotate({ identifier: "ClusterDbRevision" }),
       );
@@ -10869,12 +11139,12 @@ function __c98(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ClusterDbRevisions: S.optional(__S(3140, __c98, 4)),
+          ClusterDbRevisions: S.optional(__S(3204, __c100, 4)),
         }).pipe(ns),
       ).annotate({ identifier: "ClusterDbRevisionsMessage" });
   }
 }
-function __c99(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10882,13 +11152,13 @@ function __c99(j: number): any {
           ParameterGroupName: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeClusterParameterGroupsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1120, __c35, 0)
+        /*@__PURE__*/ __S(1152, __c36, 0)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterParameterGroup"))
           .annotate({ identifier: "ClusterParameterGroup" }),
       );
@@ -10896,18 +11166,18 @@ function __c99(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ParameterGroups: S.optional(__S(3169, __c99, 1)),
+          ParameterGroups: S.optional(__S(3233, __c101, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ClusterParameterGroupsMessage" });
   }
 }
-function __c100(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("TagValue")));
   }
 }
-function __c101(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10921,13 +11191,13 @@ function __c101(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Parameters: S.optional(__S(3265, __c102, 1)),
+          Parameters: S.optional(__S(3329, __c104, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ClusterParameterGroupDetails" });
   }
 }
-function __c102(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10945,13 +11215,13 @@ function __c102(j: number): any {
       ).annotate({ identifier: "Parameter" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(3264, __c102, 0)
+        /*@__PURE__*/ __S(3328, __c104, 0)
           .pipe(/*@__PURE__*/ T.XmlName("Parameter"))
           .annotate({ identifier: "Parameter" }),
       );
   }
 }
-function __c103(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10959,25 +11229,25 @@ function __c103(j: number): any {
           ClusterIdentifier: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeClustersMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1014, __c31, 22)
+        /*@__PURE__*/ __S(1049, __c32, 25)
           .pipe(/*@__PURE__*/ T.XmlName("Cluster"))
           .annotate({ identifier: "Cluster" }),
       );
     case 2:
       return S.suspend(() =>
-        S.Struct({ Marker: S.optional(S.String), Clusters: S.optional(__S(3297, __c103, 1)) }).pipe(
+        S.Struct({ Marker: S.optional(S.String), Clusters: S.optional(__S(3361, __c105, 1)) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "ClustersMessage" });
   }
 }
-function __c104(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10985,8 +11255,8 @@ function __c104(j: number): any {
           ClusterSecurityGroupName: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeClusterSecurityGroupsMessage" });
     case 1:
@@ -10999,12 +11269,12 @@ function __c104(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ClusterSecurityGroups: S.optional(__S(3329, __c104, 1)),
+          ClusterSecurityGroups: S.optional(__S(3393, __c106, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ClusterSecurityGroupMessage" });
   }
 }
-function __c105(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11012,7 +11282,7 @@ function __c105(j: number): any {
       ).annotate({ identifier: "SnapshotSortingEntity" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(3360, __c105, 0)
+        /*@__PURE__*/ __S(3424, __c107, 0)
           .pipe(/*@__PURE__*/ T.XmlName("SnapshotSortingEntity"))
           .annotate({ identifier: "SnapshotSortingEntity" }),
       );
@@ -11028,10 +11298,10 @@ function __c105(j: number): any {
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
           OwnerAccount: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
           ClusterExists: S.optional(S.Boolean),
-          SortingEntities: S.optional(__S(3361, __c105, 1)),
+          SortingEntities: S.optional(__S(3425, __c107, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeClusterSnapshotsMessage" });
     case 3:
@@ -11044,12 +11314,12 @@ function __c105(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          Snapshots: S.optional(__S(3363, __c105, 3)),
+          Snapshots: S.optional(__S(3427, __c107, 3)),
         }).pipe(ns),
       ).annotate({ identifier: "SnapshotMessage" });
   }
 }
-function __c106(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11057,13 +11327,13 @@ function __c106(j: number): any {
           ClusterSubnetGroupName: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeClusterSubnetGroupsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1314, __c41, 2)
+        /*@__PURE__*/ __S(1346, __c42, 2)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterSubnetGroup"))
           .annotate({ identifier: "ClusterSubnetGroup" }),
       );
@@ -11071,12 +11341,12 @@ function __c106(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ClusterSubnetGroups: S.optional(__S(3393, __c106, 1)),
+          ClusterSubnetGroups: S.optional(__S(3457, __c108, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ClusterSubnetGroupMessage" });
   }
 }
-function __c107(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11092,7 +11362,7 @@ function __c107(j: number): any {
       });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3425, __c107, 1)
+        /*@__PURE__*/ __S(3489, __c109, 1)
           .pipe(/*@__PURE__*/ T.XmlName("SupportedOperation"))
           .annotate({ identifier: "SupportedOperation" }),
       );
@@ -11101,12 +11371,12 @@ function __c107(j: number): any {
         S.Struct({
           MaintenanceTrackName: S.optional(S.String),
           DatabaseVersion: S.optional(S.String),
-          SupportedOperations: S.optional(__S(3426, __c107, 2)),
+          SupportedOperations: S.optional(__S(3490, __c109, 2)),
         }),
       ).annotate({ identifier: "UpdateTarget" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(3427, __c107, 3)
+        /*@__PURE__*/ __S(3491, __c109, 3)
           .pipe(/*@__PURE__*/ T.XmlName("UpdateTarget"))
           .annotate({ identifier: "UpdateTarget" }),
       );
@@ -11115,25 +11385,25 @@ function __c107(j: number): any {
         S.Struct({
           MaintenanceTrackName: S.optional(S.String),
           DatabaseVersion: S.optional(S.String),
-          UpdateTargets: S.optional(__S(3428, __c107, 4)),
+          UpdateTargets: S.optional(__S(3492, __c109, 4)),
         }),
       ).annotate({ identifier: "MaintenanceTrack" });
     case 6:
       return S.Array(
-        /*@__PURE__*/ __S(3429, __c107, 5)
+        /*@__PURE__*/ __S(3493, __c109, 5)
           .pipe(/*@__PURE__*/ T.XmlName("MaintenanceTrack"))
           .annotate({ identifier: "MaintenanceTrack" }),
       );
     case 7:
       return S.suspend(() =>
         S.Struct({
-          MaintenanceTracks: S.optional(__S(3430, __c107, 6)),
+          MaintenanceTracks: S.optional(__S(3494, __c109, 6)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "TrackListMessage" });
   }
 }
-function __c108(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11154,7 +11424,7 @@ function __c108(j: number): any {
       ).annotate({ identifier: "ClusterVersion" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3457, __c108, 1)
+        /*@__PURE__*/ __S(3521, __c110, 1)
           .pipe(/*@__PURE__*/ T.XmlName("ClusterVersion"))
           .annotate({ identifier: "ClusterVersion" }),
       );
@@ -11162,12 +11432,12 @@ function __c108(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ClusterVersions: S.optional(__S(3458, __c108, 2)),
+          ClusterVersions: S.optional(__S(3522, __c110, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ClusterVersionsMessage" });
   }
 }
-function __c109(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11187,7 +11457,7 @@ function __c109(j: number): any {
       ).annotate({ identifier: "CertificateAssociation" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3489, __c109, 1)
+        /*@__PURE__*/ __S(3553, __c111, 1)
           .pipe(/*@__PURE__*/ T.XmlName("CertificateAssociation"))
           .annotate({ identifier: "CertificateAssociation" }),
       );
@@ -11198,12 +11468,12 @@ function __c109(j: number): any {
           CustomDomainCertificateExpiryDate: S.optional(
             T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ),
-          CertificateAssociations: S.optional(__S(3490, __c109, 2)),
+          CertificateAssociations: S.optional(__S(3554, __c111, 2)),
         }),
       ).annotate({ identifier: "Association" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(3491, __c109, 3)
+        /*@__PURE__*/ __S(3555, __c111, 3)
           .pipe(/*@__PURE__*/ T.XmlName("Association"))
           .annotate({ identifier: "Association" }),
       );
@@ -11211,12 +11481,12 @@ function __c109(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          Associations: S.optional(__S(3492, __c109, 4)),
+          Associations: S.optional(__S(3556, __c111, 4)),
         }).pipe(ns),
       ).annotate({ identifier: "CustomDomainAssociationsMessage" });
   }
 }
-function __c110(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11229,19 +11499,19 @@ function __c110(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DataShares: S.optional(__S(3552, __c111, 0)),
+          DataShares: S.optional(__S(3616, __c113, 0)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeDataSharesResult" });
   }
 }
-function __c111(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(226, __c7, 2));
   }
 }
-function __c112(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11255,13 +11525,13 @@ function __c112(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DataShares: S.optional(__S(3552, __c111, 0)),
+          DataShares: S.optional(__S(3616, __c113, 0)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeDataSharesForConsumerResult" });
   }
 }
-function __c113(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11275,13 +11545,13 @@ function __c113(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DataShares: S.optional(__S(3552, __c111, 0)),
+          DataShares: S.optional(__S(3616, __c113, 0)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeDataSharesForProducerResult" });
   }
 }
-function __c114(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11296,16 +11566,16 @@ function __c114(j: number): any {
         S.Struct({
           ParameterGroupFamily: S.optional(S.String),
           Marker: S.optional(S.String),
-          Parameters: S.optional(__S(3265, __c102, 1)),
+          Parameters: S.optional(__S(3329, __c104, 1)),
         }),
       ).annotate({ identifier: "DefaultClusterParameters" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ DefaultClusterParameters: S.optional(__S(3649, __c114, 1)) }).pipe(ns),
+        S.Struct({ DefaultClusterParameters: S.optional(__S(3713, __c116, 1)) }).pipe(ns),
       ).annotate({ identifier: "DescribeDefaultClusterParametersResult" });
   }
 }
-function __c115(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11319,17 +11589,17 @@ function __c115(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeEndpointAccessMessage" });
     case 1:
-      return S.Array(__S(1440, __c45, 0));
+      return S.Array(__S(1472, __c46, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          EndpointAccessList: S.optional(__S(3681, __c115, 1)),
+          EndpointAccessList: S.optional(__S(3745, __c117, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "EndpointAccessList" });
   }
 }
-function __c116(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11346,13 +11616,13 @@ function __c116(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          EndpointAuthorizationList: S.optional(__S(3713, __c116, 1)),
+          EndpointAuthorizationList: S.optional(__S(3777, __c118, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "EndpointAuthorizationList" });
   }
 }
-function __c117(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11364,34 +11634,34 @@ function __c117(j: number): any {
       return S.suspend(() =>
         S.Struct({
           EventId: S.optional(S.String),
-          EventCategories: S.optional(__S(1504, __c47, 0)),
+          EventCategories: S.optional(__S(1536, __c48, 0)),
           EventDescription: S.optional(S.String),
           Severity: S.optional(S.String),
         }),
       ).annotate({ identifier: "EventInfoMap" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3745, __c117, 1)
+        /*@__PURE__*/ __S(3809, __c119, 1)
           .pipe(/*@__PURE__*/ T.XmlName("EventInfoMap"))
           .annotate({ identifier: "EventInfoMap" }),
       );
     case 3:
       return S.suspend(() =>
-        S.Struct({ SourceType: S.optional(S.String), Events: S.optional(__S(3746, __c117, 2)) }),
+        S.Struct({ SourceType: S.optional(S.String), Events: S.optional(__S(3810, __c119, 2)) }),
       ).annotate({ identifier: "EventCategoriesMap" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(3747, __c117, 3)
+        /*@__PURE__*/ __S(3811, __c119, 3)
           .pipe(/*@__PURE__*/ T.XmlName("EventCategoriesMap"))
           .annotate({ identifier: "EventCategoriesMap" }),
       );
     case 5:
       return S.suspend(() =>
-        S.Struct({ EventCategoriesMapList: S.optional(__S(3748, __c117, 4)) }).pipe(ns),
+        S.Struct({ EventCategoriesMapList: S.optional(__S(3812, __c119, 4)) }).pipe(ns),
       ).annotate({ identifier: "EventCategoriesMessage" });
   }
 }
-function __c118(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11411,7 +11681,7 @@ function __c118(j: number): any {
           SourceIdentifier: S.optional(S.String),
           SourceType: S.optional(S.String),
           Message: S.optional(S.String),
-          EventCategories: S.optional(__S(1504, __c47, 0)),
+          EventCategories: S.optional(__S(1536, __c48, 0)),
           Severity: S.optional(S.String),
           Date: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           EventId: S.optional(S.String),
@@ -11419,70 +11689,16 @@ function __c118(j: number): any {
       ).annotate({ identifier: "Event" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3777, __c118, 1)
+        /*@__PURE__*/ __S(3841, __c120, 1)
           .pipe(/*@__PURE__*/ T.XmlName("Event"))
           .annotate({ identifier: "Event" }),
       );
     case 3:
       return S.suspend(() =>
-        S.Struct({ Marker: S.optional(S.String), Events: S.optional(__S(3778, __c118, 2)) }).pipe(
+        S.Struct({ Marker: S.optional(S.String), Events: S.optional(__S(3842, __c120, 2)) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "EventsMessage" });
-  }
-}
-function __c119(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          SubscriptionName: S.optional(S.String),
-          MaxRecords: S.optional(S.Number),
-          Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeEventSubscriptionsMessage" });
-    case 1:
-      return S.Array(
-        /*@__PURE__*/ __S(1537, __c48, 1)
-          .pipe(/*@__PURE__*/ T.XmlName("EventSubscription"))
-          .annotate({ identifier: "EventSubscription" }),
-      );
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          Marker: S.optional(S.String),
-          EventSubscriptionsList: S.optional(__S(3809, __c119, 1)),
-        }).pipe(ns),
-      ).annotate({ identifier: "EventSubscriptionsMessage" });
-  }
-}
-function __c120(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          HsmClientCertificateIdentifier: S.optional(S.String),
-          MaxRecords: S.optional(S.Number),
-          Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
-        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "DescribeHsmClientCertificatesMessage" });
-    case 1:
-      return S.Array(
-        /*@__PURE__*/ __S(1600, __c50, 0)
-          .pipe(/*@__PURE__*/ T.XmlName("HsmClientCertificate"))
-          .annotate({ identifier: "HsmClientCertificate" }),
-      );
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          Marker: S.optional(S.String),
-          HsmClientCertificates: S.optional(__S(3841, __c120, 1)),
-        }).pipe(ns),
-      ).annotate({ identifier: "HsmClientCertificateMessage" });
   }
 }
 function __c121(j: number): any {
@@ -11490,16 +11706,70 @@ function __c121(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          SubscriptionName: S.optional(S.String),
+          MaxRecords: S.optional(S.Number),
+          Marker: S.optional(S.String),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "DescribeEventSubscriptionsMessage" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1569, __c49, 1)
+          .pipe(/*@__PURE__*/ T.XmlName("EventSubscription"))
+          .annotate({ identifier: "EventSubscription" }),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Marker: S.optional(S.String),
+          EventSubscriptionsList: S.optional(__S(3873, __c121, 1)),
+        }).pipe(ns),
+      ).annotate({ identifier: "EventSubscriptionsMessage" });
+  }
+}
+function __c122(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          HsmClientCertificateIdentifier: S.optional(S.String),
+          MaxRecords: S.optional(S.Number),
+          Marker: S.optional(S.String),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "DescribeHsmClientCertificatesMessage" });
+    case 1:
+      return S.Array(
+        /*@__PURE__*/ __S(1632, __c51, 0)
+          .pipe(/*@__PURE__*/ T.XmlName("HsmClientCertificate"))
+          .annotate({ identifier: "HsmClientCertificate" }),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Marker: S.optional(S.String),
+          HsmClientCertificates: S.optional(__S(3905, __c122, 1)),
+        }).pipe(ns),
+      ).annotate({ identifier: "HsmClientCertificateMessage" });
+  }
+}
+function __c123(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           HsmConfigurationIdentifier: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeHsmConfigurationsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1664, __c52, 0)
+        /*@__PURE__*/ __S(1696, __c53, 0)
           .pipe(/*@__PURE__*/ T.XmlName("HsmConfiguration"))
           .annotate({ identifier: "HsmConfiguration" }),
       );
@@ -11507,12 +11777,12 @@ function __c121(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          HsmConfigurations: S.optional(__S(3873, __c121, 1)),
+          HsmConfigurations: S.optional(__S(3937, __c123, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "HsmConfigurationMessage" });
   }
 }
-function __c122(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11530,13 +11800,13 @@ function __c122(j: number): any {
           SourceArn: S.optional(S.String),
           TargetArn: S.optional(S.String),
           Status: S.optional(S.String),
-          Errors: S.optional(__S(1729, __c54, 1)),
+          Errors: S.optional(__S(1761, __c55, 1)),
           CreateTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
         }),
       ).annotate({ identifier: "InboundIntegration" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3905, __c122, 1)
+        /*@__PURE__*/ __S(3969, __c124, 1)
           .pipe(/*@__PURE__*/ T.XmlName("InboundIntegration"))
           .annotate({ identifier: "InboundIntegration" }),
       );
@@ -11544,22 +11814,22 @@ function __c122(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          InboundIntegrations: S.optional(__S(3906, __c122, 2)),
+          InboundIntegrations: S.optional(__S(3970, __c124, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "InboundIntegrationsMessage" });
   }
 }
-function __c123(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("Value")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(3936, __c123, 0)) }),
+        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(4000, __c125, 0)) }),
       ).annotate({ identifier: "DescribeIntegrationsFilter" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(3937, __c123, 1)
+        /*@__PURE__*/ __S(4001, __c125, 1)
           .pipe(/*@__PURE__*/ T.XmlName("DescribeIntegrationsFilter"))
           .annotate({ identifier: "DescribeIntegrationsFilter" }),
       );
@@ -11569,12 +11839,12 @@ function __c123(j: number): any {
           IntegrationArn: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          Filters: S.optional(__S(3938, __c123, 2)),
+          Filters: S.optional(__S(4002, __c125, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeIntegrationsMessage" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(1761, __c55, 1)
+        /*@__PURE__*/ __S(1793, __c56, 1)
           .pipe(/*@__PURE__*/ T.XmlName("Integration"))
           .annotate({ identifier: "Integration" }),
       );
@@ -11582,12 +11852,12 @@ function __c123(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          Integrations: S.optional(__S(3940, __c123, 4)),
+          Integrations: S.optional(__S(4004, __c125, 4)),
         }).pipe(ns),
       ).annotate({ identifier: "IntegrationsMessage" });
   }
 }
-function __c124(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11597,7 +11867,7 @@ function __c124(j: number): any {
       ).annotate({ identifier: "DescribeLoggingStatusMessage" });
   }
 }
-function __c125(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11611,25 +11881,25 @@ function __c125(j: number): any {
           LastFailureTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           LastFailureMessage: S.optional(S.String),
           LogDestinationType: S.optional(S.String),
-          LogExports: S.optional(__S(896, __c28, 0)),
-          S3Tables: S.optional(__S(898, __c28, 2)),
+          LogExports: S.optional(__S(928, __c29, 0)),
+          S3Tables: S.optional(__S(930, __c29, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "LoggingStatus" });
   }
 }
-function __c126(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
           Operator: S.optional(S.String),
-          Values: S.optional(__S(1248, __c39, 0)).pipe(T.XmlName("Value")),
+          Values: S.optional(__S(1280, __c40, 0)).pipe(T.XmlName("Value")),
         }),
       ).annotate({ identifier: "NodeConfigurationOptionsFilter" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(4032, __c126, 0)
+        /*@__PURE__*/ __S(4096, __c128, 0)
           .pipe(/*@__PURE__*/ T.XmlName("NodeConfigurationOptionsFilter"))
           .annotate({ identifier: "NodeConfigurationOptionsFilter" }),
       );
@@ -11641,7 +11911,7 @@ function __c126(j: number): any {
           SnapshotIdentifier: S.optional(S.String),
           SnapshotArn: S.optional(S.String),
           OwnerAccount: S.optional(S.String),
-          Filters: S.optional(__S(4033, __c126, 1)).pipe(T.XmlName("Filter")),
+          Filters: S.optional(__S(4097, __c128, 1)).pipe(T.XmlName("Filter")),
           Marker: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -11657,20 +11927,20 @@ function __c126(j: number): any {
       ).annotate({ identifier: "NodeConfigurationOption" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(4035, __c126, 3)
+        /*@__PURE__*/ __S(4099, __c128, 3)
           .pipe(/*@__PURE__*/ T.XmlName("NodeConfigurationOption"))
           .annotate({ identifier: "NodeConfigurationOption" }),
       );
     case 5:
       return S.suspend(() =>
         S.Struct({
-          NodeConfigurationOptionList: S.optional(__S(4036, __c126, 4)),
+          NodeConfigurationOptionList: S.optional(__S(4100, __c128, 4)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "NodeConfigurationOptionsMessage" });
   }
 }
-function __c127(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11683,7 +11953,7 @@ function __c127(j: number): any {
       ).annotate({ identifier: "DescribeOrderableClusterOptionsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(1282, __c40, 2)
+        /*@__PURE__*/ __S(1314, __c41, 2)
           .pipe(/*@__PURE__*/ T.XmlName("AvailabilityZone"))
           .annotate({ identifier: "AvailabilityZone" }),
       );
@@ -11693,25 +11963,25 @@ function __c127(j: number): any {
           ClusterVersion: S.optional(S.String),
           ClusterType: S.optional(S.String),
           NodeType: S.optional(S.String),
-          AvailabilityZones: S.optional(__S(4065, __c127, 1)),
+          AvailabilityZones: S.optional(__S(4129, __c129, 1)),
         }),
       ).annotate({ identifier: "OrderableClusterOption" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(4066, __c127, 2)
+        /*@__PURE__*/ __S(4130, __c129, 2)
           .pipe(/*@__PURE__*/ T.XmlName("OrderableClusterOption"))
           .annotate({ identifier: "OrderableClusterOption" }),
       );
     case 4:
       return S.suspend(() =>
         S.Struct({
-          OrderableClusterOptions: S.optional(__S(4067, __c127, 3)),
+          OrderableClusterOptions: S.optional(__S(4131, __c129, 3)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "OrderableClusterOptionsMessage" });
   }
 }
-function __c128(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11735,17 +12005,17 @@ function __c128(j: number): any {
       ).annotate({ identifier: "PartnerIntegrationInfo" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4097, __c128, 1)
+        /*@__PURE__*/ __S(4161, __c130, 1)
           .pipe(/*@__PURE__*/ T.XmlName("PartnerIntegrationInfo"))
           .annotate({ identifier: "PartnerIntegrationInfo" }),
       );
     case 3:
       return S.suspend(() =>
-        S.Struct({ PartnerIntegrationInfoList: S.optional(__S(4098, __c128, 2)) }).pipe(ns),
+        S.Struct({ PartnerIntegrationInfoList: S.optional(__S(4162, __c130, 2)) }).pipe(ns),
       ).annotate({ identifier: "DescribePartnersOutputMessage" });
   }
 }
-function __c129(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11756,17 +12026,17 @@ function __c129(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeQev2IdcApplicationsMessage" });
     case 1:
-      return S.Array(__S(1824, __c57, 0));
+      return S.Array(__S(1856, __c58, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Qev2IdcApplications: S.optional(__S(4129, __c129, 1)),
+          Qev2IdcApplications: S.optional(__S(4193, __c131, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeQev2IdcApplicationsResult" });
   }
 }
-function __c130(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11777,17 +12047,17 @@ function __c130(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeRedshiftIdcApplicationsMessage" });
     case 1:
-      return S.Array(__S(1934, __c60, 14));
+      return S.Array(__S(1966, __c61, 14));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          RedshiftIdcApplications: S.optional(__S(4161, __c130, 1)),
+          RedshiftIdcApplications: S.optional(__S(4225, __c132, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeRedshiftIdcApplicationsResult" });
   }
 }
-function __c131(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11800,20 +12070,20 @@ function __c131(j: number): any {
       ).annotate({ identifier: "DescribeReservedNodeExchangeStatusInputMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(928, __c29, 0)
+        /*@__PURE__*/ __S(960, __c30, 0)
           .pipe(/*@__PURE__*/ T.XmlName("ReservedNodeExchangeStatus"))
           .annotate({ identifier: "ReservedNodeExchangeStatus" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ReservedNodeExchangeStatusDetails: S.optional(__S(4193, __c131, 1)),
+          ReservedNodeExchangeStatusDetails: S.optional(__S(4257, __c133, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeReservedNodeExchangeStatusOutputMessage" });
   }
 }
-function __c132(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11827,12 +12097,12 @@ function __c132(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ReservedNodeOfferings: S.optional(__S(4288, __c134, 0)),
+          ReservedNodeOfferings: S.optional(__S(4352, __c136, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "ReservedNodeOfferingsMessage" });
   }
 }
-function __c133(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11850,17 +12120,17 @@ function __c133(j: number): any {
       ).annotate({ identifier: "ReservedNodeOffering" });
   }
 }
-function __c134(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
-        /*@__PURE__*/ __S(4256, __c133, 0)
+        /*@__PURE__*/ __S(4320, __c135, 0)
           .pipe(/*@__PURE__*/ T.XmlName("ReservedNodeOffering"))
           .annotate({ identifier: "ReservedNodeOffering" }),
       );
   }
 }
-function __c135(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11880,12 +12150,12 @@ function __c135(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ReservedNodes: S.optional(__S(4321, __c135, 1)),
+          ReservedNodes: S.optional(__S(4385, __c137, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ReservedNodesMessage" });
   }
 }
-function __c136(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11895,15 +12165,15 @@ function __c136(j: number): any {
       ).annotate({ identifier: "DescribeResizeMessage" });
   }
 }
-function __c137(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(1248, __c39, 0)) }),
+        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(1280, __c40, 0)) }),
       ).annotate({ identifier: "ScheduledActionFilter" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(4384, __c137, 0)
+        /*@__PURE__*/ __S(4448, __c139, 0)
           .pipe(/*@__PURE__*/ T.XmlName("ScheduledActionFilter"))
           .annotate({ identifier: "ScheduledActionFilter" }),
       );
@@ -11915,14 +12185,14 @@ function __c137(j: number): any {
           StartTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           EndTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           Active: S.optional(S.Boolean),
-          Filters: S.optional(__S(4385, __c137, 1)),
+          Filters: S.optional(__S(4449, __c139, 1)),
           Marker: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeScheduledActionsMessage" });
     case 3:
       return S.Array(
-        /*@__PURE__*/ __S(1986, __c62, 2)
+        /*@__PURE__*/ __S(2018, __c63, 2)
           .pipe(/*@__PURE__*/ T.XmlName("ScheduledAction"))
           .annotate({ identifier: "ScheduledAction" }),
       );
@@ -11930,12 +12200,12 @@ function __c137(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ScheduledActions: S.optional(__S(4387, __c137, 3)),
+          ScheduledActions: S.optional(__S(4451, __c139, 3)),
         }).pipe(ns),
       ).annotate({ identifier: "ScheduledActionsMessage" });
   }
 }
-function __c138(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11943,13 +12213,13 @@ function __c138(j: number): any {
           SnapshotCopyGrantName: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeSnapshotCopyGrantsMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(2144, __c67, 0)
+        /*@__PURE__*/ __S(2176, __c68, 0)
           .pipe(/*@__PURE__*/ T.XmlName("SnapshotCopyGrant"))
           .annotate({ identifier: "SnapshotCopyGrant" }),
       );
@@ -11957,40 +12227,40 @@ function __c138(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          SnapshotCopyGrants: S.optional(__S(4417, __c138, 1)),
+          SnapshotCopyGrants: S.optional(__S(4481, __c140, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "SnapshotCopyGrantMessage" });
   }
 }
-function __c139(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterIdentifier: S.optional(S.String),
           ScheduleIdentifier: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
           Marker: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeSnapshotSchedulesMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(2212, __c69, 4)
+        /*@__PURE__*/ __S(2244, __c70, 4)
           .pipe(/*@__PURE__*/ T.XmlName("SnapshotSchedule"))
           .annotate({ identifier: "SnapshotSchedule" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          SnapshotSchedules: S.optional(__S(4449, __c139, 1)),
+          SnapshotSchedules: S.optional(__S(4513, __c141, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeSnapshotSchedulesOutputMessage" });
   }
 }
-function __c140(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12007,7 +12277,7 @@ function __c140(j: number): any {
       ).annotate({ identifier: "CustomerStorageMessage" });
   }
 }
-function __c141(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12020,20 +12290,20 @@ function __c141(j: number): any {
       ).annotate({ identifier: "DescribeTableRestoreStatusMessage" });
     case 1:
       return S.Array(
-        /*@__PURE__*/ __S(4544, __c142, 0)
+        /*@__PURE__*/ __S(4608, __c144, 0)
           .pipe(/*@__PURE__*/ T.XmlName("TableRestoreStatus"))
           .annotate({ identifier: "TableRestoreStatus" }),
       );
     case 2:
       return S.suspend(() =>
         S.Struct({
-          TableRestoreStatusDetails: S.optional(__S(4513, __c141, 1)),
+          TableRestoreStatusDetails: S.optional(__S(4577, __c143, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "TableRestoreStatusMessage" });
   }
 }
-function __c142(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12056,7 +12326,7 @@ function __c142(j: number): any {
       ).annotate({ identifier: "TableRestoreStatus" });
   }
 }
-function __c143(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12065,8 +12335,8 @@ function __c143(j: number): any {
           ResourceType: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeTagsMessage" });
     case 1:
@@ -12079,20 +12349,20 @@ function __c143(j: number): any {
       ).annotate({ identifier: "TaggedResource" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4577, __c143, 1)
+        /*@__PURE__*/ __S(4641, __c145, 1)
           .pipe(/*@__PURE__*/ T.XmlName("TaggedResource"))
           .annotate({ identifier: "TaggedResource" }),
       );
     case 3:
       return S.suspend(() =>
         S.Struct({
-          TaggedResources: S.optional(__S(4578, __c143, 2)),
+          TaggedResources: S.optional(__S(4642, __c145, 2)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "TaggedResourceListMessage" });
   }
 }
-function __c144(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12102,34 +12372,34 @@ function __c144(j: number): any {
           FeatureType: S.optional(S.String),
           MaxRecords: S.optional(S.Number),
           Marker: S.optional(S.String),
-          TagKeys: S.optional(__S(1888, __c59, 0)),
-          TagValues: S.optional(__S(3200, __c100, 0)),
+          TagKeys: S.optional(__S(1920, __c60, 0)),
+          TagValues: S.optional(__S(3264, __c102, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DescribeUsageLimitsMessage" });
     case 1:
-      return S.Array(__S(2304, __c72, 0));
+      return S.Array(__S(2336, __c73, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          UsageLimits: S.optional(__S(4609, __c144, 1)),
+          UsageLimits: S.optional(__S(4673, __c146, 1)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "UsageLimitList" });
   }
 }
-function __c145(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterIdentifier: S.optional(S.String),
           LogDestinationType: S.optional(S.String),
-          LogExports: S.optional(__S(896, __c28, 0)),
+          LogExports: S.optional(__S(928, __c29, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DisableLoggingMessage" });
   }
 }
-function __c146(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12139,11 +12409,11 @@ function __c146(j: number): any {
       ).annotate({ identifier: "DisableSnapshotCopyMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "DisableSnapshotCopyResult" });
   }
 }
-function __c147(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12156,7 +12426,7 @@ function __c147(j: number): any {
       ).annotate({ identifier: "DisassociateDataShareConsumerMessage" });
   }
 }
-function __c148(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12165,14 +12435,14 @@ function __c148(j: number): any {
           BucketName: S.optional(S.String),
           S3KeyPrefix: S.optional(S.String),
           LogDestinationType: S.optional(S.String),
-          LogExports: S.optional(__S(896, __c28, 0)),
+          LogExports: S.optional(__S(928, __c29, 0)),
           S3TableKmsKeyId: S.optional(S.String),
           S3TableGranularity: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "EnableLoggingMessage" });
   }
 }
-function __c149(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12186,11 +12456,11 @@ function __c149(j: number): any {
       ).annotate({ identifier: "EnableSnapshotCopyMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "EnableSnapshotCopyResult" });
   }
 }
-function __c150(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12200,11 +12470,11 @@ function __c150(j: number): any {
       ).annotate({ identifier: "FailoverPrimaryComputeInputMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "FailoverPrimaryComputeResult" });
   }
 }
-function __c151(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("DbGroup")));
@@ -12216,7 +12486,7 @@ function __c151(j: number): any {
           ClusterIdentifier: S.optional(S.String),
           DurationSeconds: S.optional(S.Number),
           AutoCreate: S.optional(S.Boolean),
-          DbGroups: S.optional(__S(4832, __c151, 0)),
+          DbGroups: S.optional(__S(4896, __c153, 0)),
           CustomDomainName: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetClusterCredentialsMessage" });
@@ -12230,7 +12500,7 @@ function __c151(j: number): any {
       ).annotate({ identifier: "ClusterCredentials" });
   }
 }
-function __c152(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12252,13 +12522,13 @@ function __c152(j: number): any {
       ).annotate({ identifier: "ClusterExtendedCredentials" });
   }
 }
-function __c153(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.XmlName("ClusterIdentifier")));
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterIds: S.optional(__S(4896, __c153, 0)) }).pipe(
+        S.Struct({ ClusterIds: S.optional(__S(4960, __c155, 0)) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "GetIdentityCenterAuthTokenRequest" });
@@ -12271,7 +12541,7 @@ function __c153(j: number): any {
       ).annotate({ identifier: "GetIdentityCenterAuthTokenResponse" });
   }
 }
-function __c154(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12288,12 +12558,12 @@ function __c154(j: number): any {
         S.Struct({
           SourceReservedNode: S.optional(__S(96, __c3, 0)),
           TargetReservedNodeCount: S.optional(S.Number),
-          TargetReservedNodeOffering: S.optional(__S(4256, __c133, 0)),
+          TargetReservedNodeOffering: S.optional(__S(4320, __c135, 0)),
         }),
       ).annotate({ identifier: "ReservedNodeConfigurationOption" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(4929, __c154, 1)
+        /*@__PURE__*/ __S(4993, __c156, 1)
           .pipe(/*@__PURE__*/ T.XmlName("ReservedNodeConfigurationOption"))
           .annotate({ identifier: "ReservedNodeConfigurationOption" }),
       );
@@ -12301,12 +12571,12 @@ function __c154(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ReservedNodeConfigurationOptionList: S.optional(__S(4930, __c154, 2)),
+          ReservedNodeConfigurationOptionList: S.optional(__S(4994, __c156, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "GetReservedNodeExchangeConfigurationOptionsOutputMessage" });
   }
 }
-function __c155(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12320,12 +12590,12 @@ function __c155(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Marker: S.optional(S.String),
-          ReservedNodeOfferings: S.optional(__S(4288, __c134, 0)),
+          ReservedNodeOfferings: S.optional(__S(4352, __c136, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "GetReservedNodeExchangeOfferingsOutputMessage" });
   }
 }
-function __c156(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12335,11 +12605,11 @@ function __c156(j: number): any {
       ).annotate({ identifier: "GetResourcePolicyMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourcePolicy: S.optional(__S(5024, __c157, 0)) }).pipe(ns),
+        S.Struct({ ResourcePolicy: S.optional(__S(5088, __c159, 0)) }).pipe(ns),
       ).annotate({ identifier: "GetResourcePolicyResult" });
   }
 }
-function __c157(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12347,7 +12617,7 @@ function __c157(j: number): any {
       ).annotate({ identifier: "ResourcePolicy" });
   }
 }
-function __c158(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12369,7 +12639,7 @@ function __c158(j: number): any {
       ).annotate({ identifier: "RecommendedAction" });
     case 2:
       return S.Array(
-        /*@__PURE__*/ __S(5057, __c158, 1)
+        /*@__PURE__*/ __S(5121, __c160, 1)
           .pipe(/*@__PURE__*/ T.XmlName("RecommendedAction"))
           .annotate({ identifier: "RecommendedAction" }),
       );
@@ -12379,7 +12649,7 @@ function __c158(j: number): any {
       ).annotate({ identifier: "ReferenceLink" });
     case 4:
       return S.Array(
-        /*@__PURE__*/ __S(5059, __c158, 3)
+        /*@__PURE__*/ __S(5123, __c160, 3)
           .pipe(/*@__PURE__*/ T.XmlName("ReferenceLink"))
           .annotate({ identifier: "ReferenceLink" }),
       );
@@ -12396,26 +12666,40 @@ function __c158(j: number): any {
           Observation: S.optional(S.String),
           ImpactRanking: S.optional(S.String),
           RecommendationText: S.optional(S.String),
-          RecommendedActions: S.optional(__S(5058, __c158, 2)),
-          ReferenceLinks: S.optional(__S(5060, __c158, 4)),
+          RecommendedActions: S.optional(__S(5122, __c160, 2)),
+          ReferenceLinks: S.optional(__S(5124, __c160, 4)),
         }),
       ).annotate({ identifier: "Recommendation" });
     case 6:
       return S.Array(
-        /*@__PURE__*/ __S(5061, __c158, 5)
+        /*@__PURE__*/ __S(5125, __c160, 5)
           .pipe(/*@__PURE__*/ T.XmlName("Recommendation"))
           .annotate({ identifier: "Recommendation" }),
       );
     case 7:
       return S.suspend(() =>
         S.Struct({
-          Recommendations: S.optional(__S(5062, __c158, 6)),
+          Recommendations: S.optional(__S(5126, __c160, 6)),
           Marker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListRecommendationsResult" });
   }
 }
-function __c159(j: number): any {
+function __c161(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ IdentityConfiguration: S.optional(__S(3138, __c98, 2)) }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ModifyAccountAttributesMessage" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ IdentityConfiguration: S.optional(__S(3138, __c98, 2)) }).pipe(ns),
+      ).annotate({ identifier: "ModifyAccountAttributesResult" });
+  }
+}
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12426,11 +12710,11 @@ function __c159(j: number): any {
       ).annotate({ identifier: "ModifyAquaInputMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ AquaConfiguration: S.optional(__S(960, __c30, 0)) }).pipe(ns),
+        S.Struct({ AquaConfiguration: S.optional(__S(992, __c31, 0)) }).pipe(ns),
       ).annotate({ identifier: "ModifyAquaOutputMessage" });
   }
 }
-function __c160(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12448,7 +12732,7 @@ function __c160(j: number): any {
       ).annotate({ identifier: "ModifyAuthenticationProfileResult" });
   }
 }
-function __c161(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12457,7 +12741,7 @@ function __c161(j: number): any {
           ClusterType: S.optional(S.String),
           NodeType: S.optional(S.String),
           NumberOfNodes: S.optional(S.Number),
-          ClusterSecurityGroups: S.optional(__S(1024, __c32, 0)),
+          ClusterSecurityGroups: S.optional(__S(1056, __c33, 0)),
           VpcSecurityGroupIds: S.optional(__S(864, __c27, 0)),
           MasterUserPassword: S.optional(SensitiveString),
           ClusterParameterGroupName: S.optional(S.String),
@@ -12483,15 +12767,16 @@ function __c161(j: number): any {
           IpAddressType: S.optional(S.String),
           MultiAZ: S.optional(S.Boolean),
           ExtraComputeForAutomaticOptimization: S.optional(S.Boolean),
+          IdentityConfiguration: S.optional(__S(1026, __c32, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ModifyClusterResult" });
   }
 }
-function __c162(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12502,28 +12787,28 @@ function __c162(j: number): any {
       ).annotate({ identifier: "ModifyClusterDbRevisionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ModifyClusterDbRevisionResult" });
   }
 }
-function __c163(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterIdentifier: S.optional(S.String),
-          AddIamRoles: S.optional(__S(1056, __c33, 0)),
-          RemoveIamRoles: S.optional(__S(1056, __c33, 0)),
+          AddIamRoles: S.optional(__S(1088, __c34, 0)),
+          RemoveIamRoles: S.optional(__S(1088, __c34, 0)),
           DefaultIamRoleArn: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyClusterIamRolesMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ModifyClusterIamRolesResult" });
   }
 }
-function __c164(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12542,22 +12827,22 @@ function __c164(j: number): any {
       ).annotate({ identifier: "ModifyClusterMaintenanceMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ModifyClusterMaintenanceResult" });
   }
 }
-function __c165(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ParameterGroupName: S.optional(S.String),
-          Parameters: S.optional(__S(3265, __c102, 1)),
+          Parameters: S.optional(__S(3329, __c104, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyClusterParameterGroupMessage" });
   }
 }
-function __c166(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12568,7 +12853,7 @@ function __c166(j: number): any {
       ).annotate({ identifier: "ClusterParameterGroupNameMessage" });
   }
 }
-function __c167(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12584,7 +12869,7 @@ function __c167(j: number): any {
       ).annotate({ identifier: "ModifyClusterSnapshotResult" });
   }
 }
-function __c168(j: number): any {
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12600,23 +12885,23 @@ function __c168(j: number): any {
       });
   }
 }
-function __c169(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ClusterSubnetGroupName: S.optional(S.String),
           Description: S.optional(S.String),
-          SubnetIds: S.optional(__S(1344, __c42, 0)),
+          SubnetIds: S.optional(__S(1376, __c43, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyClusterSubnetGroupMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ClusterSubnetGroup: S.optional(__S(1314, __c41, 2)) }).pipe(ns),
+        S.Struct({ ClusterSubnetGroup: S.optional(__S(1346, __c42, 2)) }).pipe(ns),
       ).annotate({ identifier: "ModifyClusterSubnetGroupResult" });
   }
 }
-function __c170(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12637,7 +12922,7 @@ function __c170(j: number): any {
       ).annotate({ identifier: "ModifyCustomDomainAssociationResult" });
   }
 }
-function __c171(j: number): any {
+function __c174(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12648,7 +12933,7 @@ function __c171(j: number): any {
       ).annotate({ identifier: "ModifyEndpointAccessMessage" });
   }
 }
-function __c172(j: number): any {
+function __c175(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12656,19 +12941,19 @@ function __c172(j: number): any {
           SubscriptionName: S.optional(S.String),
           SnsTopicArn: S.optional(S.String),
           SourceType: S.optional(S.String),
-          SourceIds: S.optional(__S(1536, __c48, 0)),
-          EventCategories: S.optional(__S(1504, __c47, 0)),
+          SourceIds: S.optional(__S(1568, __c49, 0)),
+          EventCategories: S.optional(__S(1536, __c48, 0)),
           Severity: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyEventSubscriptionMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventSubscription: S.optional(__S(1537, __c48, 1)) }).pipe(ns),
+        S.Struct({ EventSubscription: S.optional(__S(1569, __c49, 1)) }).pipe(ns),
       ).annotate({ identifier: "ModifyEventSubscriptionResult" });
   }
 }
-function __c173(j: number): any {
+function __c176(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12680,7 +12965,7 @@ function __c173(j: number): any {
       ).annotate({ identifier: "ModifyIntegrationMessage" });
   }
 }
-function __c174(j: number): any {
+function __c177(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12704,7 +12989,7 @@ function __c174(j: number): any {
       ).annotate({ identifier: "LakehouseConfiguration" });
   }
 }
-function __c175(j: number): any {
+function __c178(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12715,11 +13000,11 @@ function __c175(j: number): any {
       ).annotate({ identifier: "ModifyQev2IdcApplicationMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Qev2IdcApplication: S.optional(__S(1824, __c57, 0)) }).pipe(ns),
+        S.Struct({ Qev2IdcApplication: S.optional(__S(1856, __c58, 0)) }).pipe(ns),
       ).annotate({ identifier: "ModifyQev2IdcApplicationResult" });
   }
 }
-function __c176(j: number): any {
+function __c179(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12728,23 +13013,23 @@ function __c176(j: number): any {
           IdentityNamespace: S.optional(S.String),
           IamRoleArn: S.optional(S.String),
           IdcDisplayName: S.optional(S.String),
-          AuthorizedTokenIssuerList: S.optional(__S(1922, __c60, 2)),
-          ServiceIntegrations: S.optional(__S(1933, __c60, 13)),
+          AuthorizedTokenIssuerList: S.optional(__S(1954, __c61, 2)),
+          ServiceIntegrations: S.optional(__S(1965, __c61, 13)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyRedshiftIdcApplicationMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RedshiftIdcApplication: S.optional(__S(1934, __c60, 14)) }).pipe(ns),
+        S.Struct({ RedshiftIdcApplication: S.optional(__S(1966, __c61, 14)) }).pipe(ns),
       ).annotate({ identifier: "ModifyRedshiftIdcApplicationResult" });
   }
 }
-function __c177(j: number): any {
+function __c180(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ScheduledActionName: S.optional(S.String),
-          TargetAction: S.optional(__S(1984, __c62, 0)),
+          TargetAction: S.optional(__S(2016, __c63, 0)),
           Schedule: S.optional(S.String),
           IamRole: S.optional(S.String),
           ScheduledActionDescription: S.optional(S.String),
@@ -12755,7 +13040,7 @@ function __c177(j: number): any {
       ).annotate({ identifier: "ModifyScheduledActionMessage" });
   }
 }
-function __c178(j: number): any {
+function __c181(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12767,22 +13052,22 @@ function __c178(j: number): any {
       ).annotate({ identifier: "ModifySnapshotCopyRetentionPeriodMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ModifySnapshotCopyRetentionPeriodResult" });
   }
 }
-function __c179(j: number): any {
+function __c182(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ScheduleIdentifier: S.optional(S.String),
-          ScheduleDefinitions: S.optional(__S(2208, __c69, 0)),
+          ScheduleDefinitions: S.optional(__S(2240, __c70, 0)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifySnapshotScheduleMessage" });
   }
 }
-function __c180(j: number): any {
+function __c183(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12794,15 +13079,15 @@ function __c180(j: number): any {
       ).annotate({ identifier: "ModifyUsageLimitMessage" });
   }
 }
-function __c181(j: number): any {
+function __c184(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "PauseClusterResult" });
   }
 }
-function __c182(j: number): any {
+function __c185(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12817,7 +13102,7 @@ function __c182(j: number): any {
       ).annotate({ identifier: "PurchaseReservedNodeOfferingResult" });
   }
 }
-function __c183(j: number): any {
+function __c186(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12827,11 +13112,11 @@ function __c183(j: number): any {
       ).annotate({ identifier: "PutResourcePolicyMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourcePolicy: S.optional(__S(5024, __c157, 0)) }).pipe(ns),
+        S.Struct({ ResourcePolicy: S.optional(__S(5088, __c159, 0)) }).pipe(ns),
       ).annotate({ identifier: "PutResourcePolicyResult" });
   }
 }
-function __c184(j: number): any {
+function __c187(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12841,17 +13126,17 @@ function __c184(j: number): any {
       ).annotate({ identifier: "RebootClusterMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "RebootClusterResult" });
   }
 }
-function __c185(j: number): any {
+function __c188(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          NamespaceIdentifier: S.optional(__S(3042, __c95, 2)),
-          ConsumerIdentifiers: S.optional(__S(3043, __c95, 3)),
+          NamespaceIdentifier: S.optional(__S(3074, __c96, 2)),
+          ConsumerIdentifiers: S.optional(__S(3075, __c96, 3)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RegisterNamespaceInputMessage" });
     case 1:
@@ -12860,7 +13145,7 @@ function __c185(j: number): any {
       });
   }
 }
-function __c186(j: number): any {
+function __c189(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12870,27 +13155,27 @@ function __c186(j: number): any {
       ).annotate({ identifier: "RejectDataShareMessage" });
   }
 }
-function __c187(j: number): any {
+function __c190(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ParameterGroupName: S.optional(S.String),
           ResetAllParameters: S.optional(S.Boolean),
-          Parameters: S.optional(__S(3265, __c102, 1)),
+          Parameters: S.optional(__S(3329, __c104, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ResetClusterParameterGroupMessage" });
   }
 }
-function __c188(j: number): any {
+function __c191(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ResizeClusterResult" });
   }
 }
-function __c189(j: number): any {
+function __c192(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12909,7 +13194,7 @@ function __c189(j: number): any {
           HsmConfigurationIdentifier: S.optional(S.String),
           ElasticIp: S.optional(S.String),
           ClusterParameterGroupName: S.optional(S.String),
-          ClusterSecurityGroups: S.optional(__S(1024, __c32, 0)),
+          ClusterSecurityGroups: S.optional(__S(1056, __c33, 0)),
           VpcSecurityGroupIds: S.optional(__S(864, __c27, 0)),
           PreferredMaintenanceWindow: S.optional(S.String),
           AutomatedSnapshotRetentionPeriod: S.optional(S.Number),
@@ -12918,7 +13203,7 @@ function __c189(j: number): any {
           NodeType: S.optional(S.String),
           EnhancedVpcRouting: S.optional(S.Boolean),
           AdditionalInfo: S.optional(S.String),
-          IamRoles: S.optional(__S(1056, __c33, 0)),
+          IamRoles: S.optional(__S(1088, __c34, 0)),
           MaintenanceTrackName: S.optional(S.String),
           SnapshotScheduleIdentifier: S.optional(S.String),
           NumberOfNodes: S.optional(S.Number),
@@ -12934,15 +13219,16 @@ function __c189(j: number): any {
           MultiAZ: S.optional(S.Boolean),
           CatalogName: S.optional(S.String),
           RedshiftIdcApplicationArn: S.optional(S.String),
+          IdentityConfiguration: S.optional(__S(1026, __c32, 2)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "RestoreFromClusterSnapshotMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "RestoreFromClusterSnapshotResult" });
   }
 }
-function __c190(j: number): any {
+function __c193(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12960,19 +13246,19 @@ function __c190(j: number): any {
       ).annotate({ identifier: "RestoreTableFromClusterSnapshotMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ TableRestoreStatus: S.optional(__S(4544, __c142, 0)) }).pipe(ns),
+        S.Struct({ TableRestoreStatus: S.optional(__S(4608, __c144, 0)) }).pipe(ns),
       ).annotate({ identifier: "RestoreTableFromClusterSnapshotResult" });
   }
 }
-function __c191(j: number): any {
+function __c194(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "ResumeClusterResult" });
   }
 }
-function __c192(j: number): any {
+function __c195(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12989,7 +13275,7 @@ function __c192(j: number): any {
       ).annotate({ identifier: "RevokeClusterSecurityGroupIngressResult" });
   }
 }
-function __c193(j: number): any {
+function __c196(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13002,7 +13288,7 @@ function __c193(j: number): any {
       ).annotate({ identifier: "RevokeEndpointAccessMessage" });
   }
 }
-function __c194(j: number): any {
+function __c197(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13019,7 +13305,7 @@ function __c194(j: number): any {
       ).annotate({ identifier: "RevokeSnapshotAccessResult" });
   }
 }
-function __c195(j: number): any {
+function __c198(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13029,11 +13315,11 @@ function __c195(j: number): any {
       ).annotate({ identifier: "RotateEncryptionKeyMessage" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Cluster: S.optional(__S(1014, __c31, 22)) }).pipe(ns),
+        S.Struct({ Cluster: S.optional(__S(1049, __c32, 25)) }).pipe(ns),
       ).annotate({ identifier: "RotateEncryptionKeyResult" });
   }
 }
-function __c196(j: number): any {
+function __c199(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

@@ -28,6 +28,7 @@ const patches = await applyRfc6902Files(
   await listRfc6902PatchFiles(path.join(root, "patches/graphql")),
 );
 if (patches.errors.length) throw new Error(patches.errors.join("\n"));
+// Telemetry last, so a patch's `telemetry` fields win.
 applyGraphQLTelemetry(model, providerDefaults(root));
 validateGraphQLModel(model);
 const output = path.join(root, ".generated-graphql/linear.json");

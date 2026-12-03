@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -133,7 +135,7 @@ export type ChannelUri = string;
 export type EventPublisher = string;
 export type EventPublishers = string[];
 export interface Channel {
-  id?: string;
+  id?: string | undefined;
   uri: string;
   eventPublishers: string[];
 }
@@ -143,10 +145,10 @@ export interface AddNotificationChannelsRequest {
   channels: Channel[];
 }
 export interface NotificationConfiguration {
-  channels?: Channel[];
+  channels?: Channel[] | undefined;
 }
 export interface AddNotificationChannelsResponse {
-  notificationConfiguration?: NotificationConfiguration;
+  notificationConfiguration?: NotificationConfiguration | undefined;
 }
 export type Period = string;
 export type AggregationPeriod = string;
@@ -160,11 +162,11 @@ export interface FrameMetric {
 export type FrameMetrics = FrameMetric[];
 export interface BatchGetFrameMetricDataRequest {
   profilingGroupName: string;
-  startTime?: Date;
-  endTime?: Date;
-  period?: string;
-  targetResolution?: string;
-  frameMetrics?: FrameMetric[];
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
+  period?: string | undefined;
+  targetResolution?: string | undefined;
+  frameMetrics?: FrameMetric[] | undefined;
 }
 export interface TimestampStructure {
   value: Date;
@@ -191,15 +193,15 @@ export type MetadataField = string;
 export type Metadata = { [key: string]: string | undefined };
 export interface ConfigureAgentRequest {
   profilingGroupName: string;
-  fleetInstanceId?: string;
-  metadata?: { [key: string]: string | undefined };
+  fleetInstanceId?: string | undefined;
+  metadata?: { [key: string]: string | undefined } | undefined;
 }
 export type AgentParameterField = string;
 export type AgentParameters = { [key: string]: string | undefined };
 export interface AgentConfiguration {
   shouldProfile: boolean;
   periodInSeconds: number;
-  agentParameters?: { [key: string]: string | undefined };
+  agentParameters?: { [key: string]: string | undefined } | undefined;
 }
 export interface ConfigureAgentResponse {
   configuration: AgentConfiguration;
@@ -212,30 +214,30 @@ export interface AgentOrchestrationConfig {
 export type TagsMap = { [key: string]: string | undefined };
 export interface CreateProfilingGroupRequest {
   profilingGroupName: string;
-  computePlatform?: string;
-  clientToken: string;
-  agentOrchestrationConfig?: AgentOrchestrationConfig;
-  tags?: { [key: string]: string | undefined };
+  computePlatform?: string | undefined;
+  clientToken?: string | undefined;
+  agentOrchestrationConfig?: AgentOrchestrationConfig | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ProfilingGroupArn = string;
 export interface AggregatedProfileTime {
-  start?: Date;
-  period?: string;
+  start?: Date | undefined;
+  period?: string | undefined;
 }
 export interface ProfilingStatus {
-  latestAgentProfileReportedAt?: Date;
-  latestAggregatedProfile?: AggregatedProfileTime;
-  latestAgentOrchestratedAt?: Date;
+  latestAgentProfileReportedAt?: Date | undefined;
+  latestAggregatedProfile?: AggregatedProfileTime | undefined;
+  latestAgentOrchestratedAt?: Date | undefined;
 }
 export interface ProfilingGroupDescription {
-  name?: string;
-  agentOrchestrationConfig?: AgentOrchestrationConfig;
-  arn?: string;
-  createdAt?: Date;
-  updatedAt?: Date;
-  profilingStatus?: ProfilingStatus;
-  computePlatform?: string;
-  tags?: { [key: string]: string | undefined };
+  name?: string | undefined;
+  agentOrchestrationConfig?: AgentOrchestrationConfig | undefined;
+  arn?: string | undefined;
+  createdAt?: Date | undefined;
+  updatedAt?: Date | undefined;
+  profilingStatus?: ProfilingStatus | undefined;
+  computePlatform?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateProfilingGroupResponse {
   profilingGroup: ProfilingGroupDescription;
@@ -253,22 +255,22 @@ export interface DescribeProfilingGroupResponse {
 export type PaginationToken = string;
 export type MaxResults = number;
 export interface GetFindingsReportAccountSummaryRequest {
-  nextToken?: string;
-  maxResults?: number;
-  dailyReportsOnly?: boolean;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  dailyReportsOnly?: boolean | undefined;
 }
 export type FindingsReportId = string;
 export interface FindingsReportSummary {
-  id?: string;
-  profilingGroupName?: string;
-  profileStartTime?: Date;
-  profileEndTime?: Date;
-  totalNumberOfFindings?: number;
+  id?: string | undefined;
+  profilingGroupName?: string | undefined;
+  profileStartTime?: Date | undefined;
+  profileEndTime?: Date | undefined;
+  totalNumberOfFindings?: number | undefined;
 }
 export type FindingsReportSummaries = FindingsReportSummary[];
 export interface GetFindingsReportAccountSummaryResponse {
   reportSummaries: FindingsReportSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface GetNotificationConfigurationRequest {
   profilingGroupName: string;
@@ -287,41 +289,41 @@ export interface GetPolicyResponse {
 export type MaxDepth = number;
 export interface GetProfileRequest {
   profilingGroupName: string;
-  startTime?: Date;
-  period?: string;
-  endTime?: Date;
-  maxDepth?: number;
-  accept?: string;
+  startTime?: Date | undefined;
+  period?: string | undefined;
+  endTime?: Date | undefined;
+  maxDepth?: number | undefined;
+  accept?: string | undefined;
 }
 export interface GetProfileResponse {
   profile: T.StreamingOutputBody;
   contentType: string;
-  contentEncoding?: string;
+  contentEncoding?: string | undefined;
 }
 export type Locale = string;
 export interface GetRecommendationsRequest {
   profilingGroupName: string;
   startTime: Date;
   endTime: Date;
-  locale?: string;
+  locale?: string | undefined;
 }
 export type TargetFrame = string[];
 export type TargetFrames = string[][];
 export type Percentage = number;
 export type Strings = string[];
 export interface Pattern {
-  id?: string;
-  name?: string;
-  description?: string;
-  resolutionSteps?: string;
-  targetFrames?: string[][];
-  thresholdPercent?: number;
-  countersToAggregate?: string[];
+  id?: string | undefined;
+  name?: string | undefined;
+  description?: string | undefined;
+  resolutionSteps?: string | undefined;
+  targetFrames?: string[][] | undefined;
+  thresholdPercent?: number | undefined;
+  countersToAggregate?: string[] | undefined;
 }
 export interface Match {
-  targetFramesIndex?: number;
-  frameAddress?: string;
-  thresholdBreachValue?: number;
+  targetFramesIndex?: number | undefined;
+  frameAddress?: string | undefined;
+  thresholdBreachValue?: number | undefined;
 }
 export type Matches = Match[];
 export interface Recommendation {
@@ -345,8 +347,8 @@ export interface UserFeedback {
 export interface AnomalyInstance {
   id: string;
   startTime: Date;
-  endTime?: Date;
-  userFeedback?: UserFeedback;
+  endTime?: Date | undefined;
+  userFeedback?: UserFeedback | undefined;
 }
 export type AnomalyInstances = AnomalyInstance[];
 export interface Anomaly {
@@ -366,13 +368,13 @@ export interface ListFindingsReportsRequest {
   profilingGroupName: string;
   startTime: Date;
   endTime: Date;
-  nextToken?: string;
-  maxResults?: number;
-  dailyReportsOnly?: boolean;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  dailyReportsOnly?: boolean | undefined;
 }
 export interface ListFindingsReportsResponse {
   findingsReportSummaries: FindingsReportSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type OrderBy = string;
 export interface ListProfileTimesRequest {
@@ -380,40 +382,40 @@ export interface ListProfileTimesRequest {
   startTime: Date;
   endTime: Date;
   period: string;
-  orderBy?: string;
-  maxResults?: number;
-  nextToken?: string;
+  orderBy?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ProfileTime {
-  start?: Date;
+  start?: Date | undefined;
 }
 export type ProfileTimes = ProfileTime[];
 export interface ListProfileTimesResponse {
   profileTimes: ProfileTime[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListProfilingGroupsRequest {
-  nextToken?: string;
-  maxResults?: number;
-  includeDescription?: boolean;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  includeDescription?: boolean | undefined;
 }
 export type ProfilingGroupNames = string[];
 export type ProfilingGroupDescriptions = ProfilingGroupDescription[];
 export interface ListProfilingGroupsResponse {
   profilingGroupNames: string[];
-  profilingGroups?: ProfilingGroupDescription[];
-  nextToken?: string;
+  profilingGroups?: ProfilingGroupDescription[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PostAgentProfileRequest {
   profilingGroupName: string;
   agentProfile: T.StreamingInputBody;
-  profileToken?: string;
+  profileToken?: string | undefined;
   contentType: string;
 }
 export interface PostAgentProfileResponse {}
@@ -424,7 +426,7 @@ export interface PutPermissionRequest {
   profilingGroupName: string;
   actionGroup: string;
   principals: string[];
-  revisionId?: string;
+  revisionId?: string | undefined;
 }
 export interface PutPermissionResponse {
   policy: string;
@@ -435,7 +437,7 @@ export interface RemoveNotificationChannelRequest {
   channelId: string;
 }
 export interface RemoveNotificationChannelResponse {
-  notificationConfiguration?: NotificationConfiguration;
+  notificationConfiguration?: NotificationConfiguration | undefined;
 }
 export interface RemovePermissionRequest {
   profilingGroupName: string;
@@ -451,7 +453,7 @@ export interface SubmitFeedbackRequest {
   profilingGroupName: string;
   anomalyInstanceId: string;
   type: string;
-  comment?: string;
+  comment?: string | undefined;
 }
 export interface SubmitFeedbackResponse {}
 export interface TagResourceRequest {
@@ -484,7 +486,7 @@ export type AddNotificationChannelsError =
  * Add up to 2 anomaly notifications channels for a profiling group.
  */
 export const addNotificationChannels: API.OperationMethod<
-  AddNotificationChannelsRequest,
+  AddNotificationChannelsRequest & RegionInput,
   AddNotificationChannelsResponse,
   AddNotificationChannelsError,
   Credentials | HttpClient.HttpClient
@@ -499,6 +501,7 @@ export const addNotificationChannels: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddNotificationChannels",
@@ -517,7 +520,7 @@ export type BatchGetFrameMetricDataError =
  * of frame metrics from a time period.
  */
 export const batchGetFrameMetricData: API.OperationMethod<
-  BatchGetFrameMetricDataRequest,
+  BatchGetFrameMetricDataRequest & RegionInput,
   BatchGetFrameMetricDataResponse,
   BatchGetFrameMetricDataError,
   Credentials | HttpClient.HttpClient
@@ -530,6 +533,7 @@ export const batchGetFrameMetricData: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetFrameMetricData",
@@ -549,7 +553,7 @@ export type ConfigureAgentError =
  * to tell an agent whether to profile or not and for how long to return profiling data.
  */
 export const configureAgent: API.OperationMethod<
-  ConfigureAgentRequest,
+  ConfigureAgentRequest & RegionInput,
   ConfigureAgentResponse,
   ConfigureAgentError,
   Credentials | HttpClient.HttpClient
@@ -562,6 +566,7 @@ export const configureAgent: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConfigureAgent",
@@ -580,7 +585,7 @@ export type CreateProfilingGroupError =
  * Creates a profiling group.
  */
 export const createProfilingGroup: API.OperationMethod<
-  CreateProfilingGroupRequest,
+  CreateProfilingGroupRequest & RegionInput,
   CreateProfilingGroupResponse,
   CreateProfilingGroupError,
   Credentials | HttpClient.HttpClient
@@ -594,6 +599,7 @@ export const createProfilingGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateProfilingGroup",
@@ -612,7 +618,7 @@ export type DeleteProfilingGroupError =
  * Deletes a profiling group.
  */
 export const deleteProfilingGroup: API.OperationMethod<
-  DeleteProfilingGroupRequest,
+  DeleteProfilingGroupRequest & RegionInput,
   DeleteProfilingGroupResponse,
   DeleteProfilingGroupError,
   Credentials | HttpClient.HttpClient
@@ -626,6 +632,7 @@ export const deleteProfilingGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProfilingGroup",
@@ -646,7 +653,7 @@ export type DescribeProfilingGroupError =
  * object that contains information about the requested profiling group.
  */
 export const describeProfilingGroup: API.OperationMethod<
-  DescribeProfilingGroupRequest,
+  DescribeProfilingGroupRequest & RegionInput,
   DescribeProfilingGroupResponse,
   DescribeProfilingGroupError,
   Credentials | HttpClient.HttpClient
@@ -659,6 +666,7 @@ export const describeProfilingGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeProfilingGroup",
@@ -679,7 +687,7 @@ export type GetFindingsReportAccountSummaryError =
  * objects that contain analysis results for all profiling groups in your AWS account.
  */
 export const getFindingsReportAccountSummary: API.PaginatedOperationMethod<
-  GetFindingsReportAccountSummaryRequest,
+  GetFindingsReportAccountSummaryRequest & RegionInput,
   GetFindingsReportAccountSummaryResponse,
   GetFindingsReportAccountSummaryError,
   Credentials | HttpClient.HttpClient,
@@ -688,6 +696,7 @@ export const getFindingsReportAccountSummary: API.PaginatedOperationMethod<
   input: __S(48, __c3, 0) as any as S.Schema<GetFindingsReportAccountSummaryRequest>,
   output: __S(49, __c3, 1) as any as S.Schema<GetFindingsReportAccountSummaryResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetFindingsReportAccountSummary",
@@ -710,7 +719,7 @@ export type GetNotificationConfigurationError =
  * Get the current configuration for anomaly notifications for a profiling group.
  */
 export const getNotificationConfiguration: API.OperationMethod<
-  GetNotificationConfigurationRequest,
+  GetNotificationConfigurationRequest & RegionInput,
   GetNotificationConfigurationResponse,
   GetNotificationConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -723,6 +732,7 @@ export const getNotificationConfiguration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNotificationConfiguration",
@@ -739,7 +749,7 @@ export type GetPolicyError =
  * Returns the JSON-formatted resource-based policy on a profiling group.
  */
 export const getPolicy: API.OperationMethod<
-  GetPolicyRequest,
+  GetPolicyRequest & RegionInput,
   GetPolicyResponse,
   GetPolicyError,
   Credentials | HttpClient.HttpClient
@@ -747,6 +757,7 @@ export const getPolicy: API.OperationMethod<
   input: __S(96, __c6, 0) as any as S.Schema<GetPolicyRequest>,
   output: __S(112, __c7, 0) as any as S.Schema<GetPolicyResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPolicy",
@@ -803,7 +814,7 @@ export type GetProfileError =
  * from 00:15 and 00:25, then the aggregated profiles from 00:15 to 00:20 are returned.
  */
 export const getProfile: API.OperationMethod<
-  GetProfileRequest,
+  GetProfileRequest & RegionInput,
   GetProfileResponse,
   GetProfileError,
   Credentials | HttpClient.HttpClient
@@ -816,6 +827,7 @@ export const getProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfile",
@@ -842,7 +854,7 @@ export type GetRecommendationsError =
  * returned.
  */
 export const getRecommendations: API.OperationMethod<
-  GetRecommendationsRequest,
+  GetRecommendationsRequest & RegionInput,
   GetRecommendationsResponse,
   GetRecommendationsError,
   Credentials | HttpClient.HttpClient
@@ -855,6 +867,7 @@ export const getRecommendations: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecommendations",
@@ -872,7 +885,7 @@ export type ListFindingsReportsError =
  * List the available reports for a given profiling group and time range.
  */
 export const listFindingsReports: API.PaginatedOperationMethod<
-  ListFindingsReportsRequest,
+  ListFindingsReportsRequest & RegionInput,
   ListFindingsReportsResponse,
   ListFindingsReportsError,
   Credentials | HttpClient.HttpClient,
@@ -886,6 +899,7 @@ export const listFindingsReports: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFindingsReports",
@@ -909,7 +923,7 @@ export type ListProfileTimesError =
  * for an aggregation period within the specified time range.
  */
 export const listProfileTimes: API.PaginatedOperationMethod<
-  ListProfileTimesRequest,
+  ListProfileTimesRequest & RegionInput,
   ListProfileTimesResponse,
   ListProfileTimesError,
   Credentials | HttpClient.HttpClient,
@@ -923,6 +937,7 @@ export const listProfileTimes: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileTimes",
@@ -945,7 +960,7 @@ export type ListProfilingGroupsError = InternalServerException | ThrottlingExcep
  * objects.
  */
 export const listProfilingGroups: API.PaginatedOperationMethod<
-  ListProfilingGroupsRequest,
+  ListProfilingGroupsRequest & RegionInput,
   ListProfilingGroupsResponse,
   ListProfilingGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -954,6 +969,7 @@ export const listProfilingGroups: API.PaginatedOperationMethod<
   input: __S(192, __c12, 0) as any as S.Schema<ListProfilingGroupsRequest>,
   output: __S(194, __c12, 2) as any as S.Schema<ListProfilingGroupsResponse>,
   errors: [InternalServerException, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfilingGroups",
@@ -975,7 +991,7 @@ export type ListTagsForResourceError =
  * Returns a list of the tags that are assigned to a specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -983,6 +999,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(208, __c13, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(209, __c13, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1004,7 +1021,7 @@ export type PostAgentProfileError =
  * .
  */
 export const postAgentProfile: API.OperationMethod<
-  PostAgentProfileRequest,
+  PostAgentProfileRequest & RegionInput,
   PostAgentProfileResponse,
   PostAgentProfileError,
   Credentials | HttpClient.HttpClient
@@ -1017,6 +1034,7 @@ export const postAgentProfile: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PostAgentProfile",
@@ -1054,7 +1072,7 @@ export type PutPermissionError =
  * The response contains the profiling group's JSON-formatted resource policy.
  */
 export const putPermission: API.OperationMethod<
-  PutPermissionRequest,
+  PutPermissionRequest & RegionInput,
   PutPermissionResponse,
   PutPermissionError,
   Credentials | HttpClient.HttpClient
@@ -1068,6 +1086,7 @@ export const putPermission: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPermission",
@@ -1085,7 +1104,7 @@ export type RemoveNotificationChannelError =
  * Remove one anomaly notifications channel for a profiling group.
  */
 export const removeNotificationChannel: API.OperationMethod<
-  RemoveNotificationChannelRequest,
+  RemoveNotificationChannelRequest & RegionInput,
   RemoveNotificationChannelResponse,
   RemoveNotificationChannelError,
   Credentials | HttpClient.HttpClient
@@ -1098,6 +1117,7 @@ export const removeNotificationChannel: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveNotificationChannel",
@@ -1124,7 +1144,7 @@ export type RemovePermissionError =
  * .
  */
 export const removePermission: API.OperationMethod<
-  RemovePermissionRequest,
+  RemovePermissionRequest & RegionInput,
   RemovePermissionResponse,
   RemovePermissionError,
   Credentials | HttpClient.HttpClient
@@ -1138,6 +1158,7 @@ export const removePermission: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemovePermission",
@@ -1156,7 +1177,7 @@ export type SubmitFeedbackError =
  * useful or not.
  */
 export const submitFeedback: API.OperationMethod<
-  SubmitFeedbackRequest,
+  SubmitFeedbackRequest & RegionInput,
   SubmitFeedbackResponse,
   SubmitFeedbackError,
   Credentials | HttpClient.HttpClient
@@ -1169,6 +1190,7 @@ export const submitFeedback: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SubmitFeedback",
@@ -1185,7 +1207,7 @@ export type TagResourceError =
  * Use to assign one or more tags to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1193,6 +1215,7 @@ export const tagResource: API.OperationMethod<
   input: __S(304, __c19, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1209,7 +1232,7 @@ export type UntagResourceError =
  * Use to remove one or more tags from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1217,6 +1240,7 @@ export const untagResource: API.OperationMethod<
   input: __S(320, __c20, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1235,7 +1259,7 @@ export type UpdateProfilingGroupError =
  * Updates a profiling group.
  */
 export const updateProfilingGroup: API.OperationMethod<
-  UpdateProfilingGroupRequest,
+  UpdateProfilingGroupRequest & RegionInput,
   UpdateProfilingGroupResponse,
   UpdateProfilingGroupError,
   Credentials | HttpClient.HttpClient
@@ -1249,6 +1273,7 @@ export const updateProfilingGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateProfilingGroup",
@@ -1988,7 +2013,7 @@ function __c30(j: number): any {
         S.Struct({
           profilingGroupName: S.String,
           computePlatform: S.optional(S.String),
-          clientToken: S.String.pipe(T.HttpQuery("clientToken"), T.IdempotencyToken()),
+          clientToken: S.optional(S.String).pipe(T.HttpQuery("clientToken"), T.IdempotencyToken()),
           agentOrchestrationConfig: S.optional(__S(496, __c31, 0)),
           tags: S.optional(__S(464, __c29, 0)),
         }).pipe(

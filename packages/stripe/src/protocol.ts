@@ -1,32 +1,29 @@
 import * as API from "@distilled.cloud/core/api";
-import { debugHttp } from "@distilled.cloud/core/debug";
-import {
-  ConfigError,
-  HTTP_STATUS_MAP,
-  InternalServerError,
-  type DefaultErrors as CoreDefaultErrors,
-  BadRequest,
-  Conflict,
-  Forbidden,
-  Locked,
-  NotFound,
-  UnprocessableEntity,
-  type InvalidInput,
-} from "@distilled.cloud/core/errors";
+import { InternalServerError, type InvalidInput } from "@distilled.cloud/core/errors";
+import type {
+  DeclaredError,
+  DeclaredErrorClass,
+  DecodeArgs,
+  EncodeArgs,
+  ErrorOf,
+  Operation,
+  Protocol,
+  ProtocolOf,
+} from "@distilled.cloud/core/protocol";
 import {
   buildRequest,
-  getAnn,
-  getProps,
-  hasPropAnn,
-  invalidLabel,
-  makeRequest,
   mapKeys,
   mapsVerbatim,
   matchTypedError,
-  nameOf,
 } from "@distilled.cloud/core/protocol-http";
-import { checkSuccess, unwrapRedactedDeep } from "@distilled.cloud/core/protocol-rest";
+import {
+  checkSuccess,
+  declaredStatusClass,
+  unwrapRedactedDeep,
+} from "@distilled.cloud/core/protocol-rest";
 import { parseRetryAfterForStatus } from "@distilled.cloud/core/retry-after";
+import { SdkError } from "@distilled.cloud/core/sdk-error";
+import * as Send from "@distilled.cloud/core/send";
 import * as Telemetry from "@distilled.cloud/core/telemetry";
 /**
  * StripeProtocol -- hand-written.
@@ -35,18 +32,18 @@ import * as Telemetry from "@distilled.cloud/core/telemetry";
  * `@distilled.cloud/core/protocol-http`; this module supplies what is
  * Stripe's own (ported from the distilled v0 stripe client):
  *
- *   request:  credentials -> `Authorization: Bearer <apiKey>` + API base URL;
- *             per-call {@link StripeRequestOptions} (resolved from the
- *             calling fiber via {@link RequestOptions}) -> Idempotency-Key /
- *             Stripe-Account / Stripe-Context / Stripe-Version headers;
- *             GET inputs flatten body-bound members into the query string
- *             with Stripe bracket notation (`created[gte]`, `expand[]`);
- *             non-GET bodies encode as `application/x-www-form-urlencoded`
- *             with Stripe deepObject bracket expansion (`shipping[address]
- *             [city]=SF`, `expand[0]=data`) when the operation's `T.Http`
- *             trait says `contentType: "form-urlencoded"` (every /v1 op),
- *             as JSON otherwise (the /v2 ops), and as multipart form-data
- *             for `contentType: "multipart"` (POST /v1/files)
+ *   request:  credentials -> `Authorization: Bearer <apiKey>` + API base URL
+ *             + `Stripe-Context` (when `context` is set); `Stripe-Version`
+ *             from the calling fiber's {@link ApiVersion}, else the spec's
+ *             {@link API_VERSION}; an operation's `idempotencyKey` member is
+ *             its `Idempotency-Key` header;
+ *             core's `buildRequest` with `queryStyle: "brackets"` builds
+ *             the rest: query members as `created[gte]=1` / `expand[0]=a`,
+ *             bodies as `application/x-www-form-urlencoded` with the same
+ *             brackets (`shipping[address][city]=SF`) when the operation's
+ *             `T.Http` trait says `contentType: "form-urlencoded"` (every
+ *             /v1 op), as JSON otherwise (the /v2 ops), and as multipart
+ *             form-data for `contentType: "multipart"` (POST /v1/files)
  *
  *   response: 2xx JSON is the payload (no envelope) -> wire->TS key mapping ->
  *             Redacted wrapping of sensitive members; failures parse the
@@ -61,93 +58,32 @@ import * as Telemetry from "@distilled.cloud/core/telemetry";
  */
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
-import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
-import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import type * as AST from "effect/SchemaAST";
-import { Credentials, type Config } from "./credentials.ts";
+import { API_VERSION, ApiVersion } from "./api-version.ts";
+import { Credentials, type Config, type CredentialsError } from "./credentials.ts";
 import {
   ApiError,
   CardError,
-  ExternalDependencyFailed,
   IdempotencyError,
   InvalidRequestError,
-  PaymentError,
   STRIPE_HTTP_STATUS_MAP,
   StripeParseError,
+  type StripeServiceError,
   UnknownStripeError,
 } from "./errors.ts";
-import {
-  bodySymbol,
-  headerSymbol,
-  httpSymbol,
-  labelSymbol,
-  querySymbol,
-  type HttpTrait,
-} from "./traits.ts";
 
-// =============================================================================
-// Per-call request options (v0's StripeRequestOptions, fiber-context style)
-// =============================================================================
-
-export type StripeConnectRequestOptions =
-  | {
-      readonly stripeAccount?: string | undefined;
-      readonly stripeContext?: never;
-    }
-  | {
-      readonly stripeAccount?: never;
-      readonly stripeContext?: string | undefined;
-    };
-
-export type StripeRequestOptions = {
-  readonly idempotencyKey?: string | undefined;
-  readonly apiVersion?: string | undefined;
-} & StripeConnectRequestOptions;
-
-/**
- * Per-call request options service. distilled v0 passed these as a second
- * call argument; v1 operations take only their input, so options travel on
- * the calling fiber's context instead -- see {@link withRequestOptions}.
- */
-export class RequestOptions
-  extends /*@__PURE__*/ Context.Service<RequestOptions, StripeRequestOptions>()(
-    "StripeRequestOptions",
-  ) {}
-
-/**
- * Provide {@link StripeRequestOptions} to every Stripe API call below it.
- *
- * @example
- * ```ts
- * yield* PostCharges({ amount: 2000, currency: "usd" }).pipe(
- *   Stripe.withRequestOptions({ idempotencyKey: "ch-create-1" }),
- * );
- * ```
- */
-export const withRequestOptions = (options: StripeRequestOptions) =>
-  Effect.provide(Layer.succeed(RequestOptions, options));
-
-const stripeRequestHeaders = (
-  options: StripeRequestOptions | undefined,
-): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (options?.idempotencyKey !== undefined) {
-    headers["Idempotency-Key"] = options.idempotencyKey;
-  }
-  if (options?.stripeAccount !== undefined) {
-    headers["Stripe-Account"] = options.stripeAccount;
-  }
-  if (options?.stripeContext !== undefined) {
-    headers["Stripe-Context"] = options.stripeContext;
-  }
-  if (options?.apiVersion !== undefined) {
-    headers["Stripe-Version"] = options.apiVersion;
-  }
+const stripeHeaders = (creds: Config, apiVersion: string): Record<string, string> => {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
+    "Stripe-Version": apiVersion,
+    Accept: "application/json",
+  };
+  if (creds.context !== undefined) headers["Stripe-Context"] = creds.context;
   return headers;
 };
 
@@ -156,310 +92,76 @@ const stripeRequestHeaders = (
 // =============================================================================
 
 /**
- * Error channel shared by every generated Stripe operation. Generated
- * service files annotate operations with `API.OperationMethod<I, O,
- * StripeOpError, StripeOpContext>` explicitly so the compiler never infers
- * these back out of the schema generics.
+ * What every generated Stripe operation fails with besides its own errors:
+ * the service's errors, the protocol's, and what resolving the credentials
+ * fails with. Generated service files annotate operations with
+ * `API.OperationMethod<I, O, StripeOpError, StripeOpContext>` explicitly so
+ * the compiler never infers these back out of the schema generics.
  */
-export type StripeOpError =
-  | CardError
-  | IdempotencyError
-  | InvalidRequestError
-  | ApiError
-  | PaymentError
-  | ExternalDependencyFailed
-  | UnknownStripeError
-  | StripeParseError
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | Locked
-  | CoreDefaultErrors
-  | ConfigError
-  | HttpClientError.HttpClientError
-  | InvalidInput;
+export type StripeOpError = StripeServiceError | ErrorOf<typeof StripeProtocol>;
 
 /** Context (requirements) shared by every generated Stripe operation. */
 export type StripeOpContext = Credentials | HttpClient.HttpClient;
 
-// Bridge: Protocol.decode is typed as Effect<unknown> (no error channel), but
-// Stripe failures are real typed errors that an operation re-surfaces via its
-// `errors: [...]` list / StripeOpError annotation. Fail with the instance and
-// erase the error type here; the generated annotations reintroduce it.
-const fail = (e: unknown): Effect.Effect<never> => Effect.fail(e) as Effect.Effect<never>;
-
-// =============================================================================
-// Stripe query / form encoding (ported from distilled v0)
-// =============================================================================
-
-const BODYLESS = /*@__PURE__*/ new Set(["GET", "HEAD"]);
-
-const appendQueryValue = (query: URLSearchParams, key: string, value: unknown): void => {
-  if (value === undefined || value === null) return;
-  query.append(key, typeof value === "boolean" ? (value ? "true" : "false") : String(value));
-};
-
 /**
- * Stripe GET-query bracket expansion (v0's `appendStripeQuery`): arrays as
- * repeated `key[]` entries, nested objects as `key[nested]`, recursively.
+ * An instance of `cls`, a class of the service's errors, built from the
+ * operation's own list: `undefined` when `cls` is `undefined` or the
+ * operation does not list it (every generated operation lists
+ * `StripeServiceErrors`).
  */
-const appendStripeQuery = (query: URLSearchParams, key: string, value: unknown): void => {
-  if (value === undefined || value === null) return;
-  if (Array.isArray(value)) {
-    for (const item of value) appendQueryValue(query, `${key}[]`, item);
-    return;
-  }
-  if (typeof value === "object" && !(value instanceof Date)) {
-    for (const [nestedKey, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-      appendStripeQuery(query, `${key}[${nestedKey}]`, nestedValue);
-    }
-    return;
-  }
-  appendQueryValue(query, key, value);
-};
-
-/**
- * Recursively flatten a nested object into Stripe-style bracket notation
- * for application/x-www-form-urlencoded encoding (v0's `flattenToFormPairs`).
- *
- * Examples:
- *   { amount: 2000 } -> "amount=2000"
- *   { shipping: { address: { city: "SF" } } } -> "shipping[address][city]=SF"
- *   { expand: ["data"] } -> "expand[0]=data"
- *   { metadata: { key: "val" } } -> "metadata[key]=val"
- */
-const flattenToFormPairs = (
-  obj: Record<string, unknown>,
-  prefix: string = "",
-): Array<[string, string]> => {
-  const pairs: Array<[string, string]> = [];
-
-  for (const [key, value] of Object.entries(obj)) {
-    if (value === undefined || value === null) continue;
-
-    const fullKey = prefix ? `${prefix}[${key}]` : key;
-
-    if (Array.isArray(value)) {
-      for (let i = 0; i < value.length; i++) {
-        const item = value[i];
-        if (
-          item !== null &&
-          item !== undefined &&
-          typeof item === "object" &&
-          !Array.isArray(item)
-        ) {
-          pairs.push(...flattenToFormPairs(item as Record<string, unknown>, `${fullKey}[${i}]`));
-        } else if (item !== undefined && item !== null) {
-          pairs.push([`${fullKey}[${i}]`, String(item)]);
-        }
-      }
-    } else if (typeof value === "object") {
-      pairs.push(...flattenToFormPairs(value as Record<string, unknown>, fullKey));
-    } else if (typeof value === "boolean") {
-      pairs.push([fullKey, value ? "true" : "false"]);
-    } else {
-      pairs.push([fullKey, String(value)]);
-    }
-  }
-
-  return pairs;
-};
-
-/** Build the urlencoded body from a nested object (Stripe deepObject style). */
-const buildFormUrlEncoded = (body: Record<string, unknown>): string => {
-  const params = new URLSearchParams();
-  for (const [key, value] of flattenToFormPairs(body)) {
-    params.append(key, value);
-  }
-  return params.toString();
+const declaredError = <Props>(
+  errors: ReadonlyArray<DeclaredErrorClass>,
+  cls: (new (props: Props) => unknown) | undefined,
+  props: Props,
+): DeclaredError | undefined => {
+  const known: unknown = cls;
+  const Declared = errors.find((declared) => declared === known);
+  return Declared === undefined ? undefined : new Declared(props);
 };
 
 // =============================================================================
 // Request building
 // =============================================================================
 
-/** One input member, with its binding read from the schema once. */
-interface MemberPlan {
-  readonly key: string;
-  readonly bind: "label" | "header" | "query" | "body";
-  /** Label token, lower-cased header name, query name or body wire name. */
-  readonly name: string;
-  readonly type: AST.AST;
-  /** `mapKeys(type, value, "encode")` returns the value unchanged. */
-  readonly verbatim: boolean;
-}
-
-interface RequestPlan {
-  readonly http: HttpTrait;
-  readonly members: ReadonlyArray<MemberPlan>;
-  readonly known: ReadonlySet<string>;
-}
-
-const requestPlans = /*@__PURE__*/ new WeakMap<AST.AST, RequestPlan>();
-const requestPlanFor = (inputAst: AST.AST): RequestPlan => {
-  let plan = requestPlans.get(inputAst);
-  if (plan !== undefined) return plan;
-  const http = getAnn(inputAst, httpSymbol) as HttpTrait | undefined;
-  if (!http) {
-    throw new Error("operation input is missing the Http() trait");
-  }
-  const members = getProps(inputAst).map((prop): MemberPlan => {
-    const key = String(prop.name);
-    if (hasPropAnn(prop, labelSymbol)) {
-      return {
-        key,
-        bind: "label",
-        name: nameOf(prop, labelSymbol),
-        type: prop.type,
-        verbatim: true,
-      };
-    }
-    if (hasPropAnn(prop, headerSymbol)) {
-      const name = nameOf(prop, headerSymbol).toLowerCase();
-      return { key, bind: "header", name, type: prop.type, verbatim: true };
-    }
-    if (hasPropAnn(prop, querySymbol)) {
-      return {
-        key,
-        bind: "query",
-        name: nameOf(prop, querySymbol),
-        type: prop.type,
-        verbatim: true,
-      };
-    }
-    return {
-      key,
-      bind: "body",
-      name: nameOf(prop, bodySymbol),
-      type: prop.type,
-      verbatim: mapsVerbatim(prop.type, "encode"),
-    };
-  });
-  plan = { http, members, known: new Set(members.map((m) => m.key)) };
-  requestPlans.set(inputAst, plan);
-  return plan;
-};
-
+/**
+ * Core's `buildRequest` with Stripe's wire rules: the API key as a Bearer
+ * token, the context and version headers, and bracket query style
+ * (`created[gte]=1`, `expand[0]=a`) -- Stripe's v2 API refuses `key[]` and
+ * repeated keys. Bodies follow the operation's `T.Http` content type:
+ * form-urlencoded with the same brackets (every /v1 op), multipart for
+ * POST /v1/files, JSON for the /v2 ops.
+ */
 const requestFor = (
   creds: Config,
-  options: StripeRequestOptions | undefined,
+  context: Context.Context<any>,
   input: unknown,
   inputAst: AST.AST,
-): Effect.Effect<HttpClientRequest.HttpClientRequest, InvalidInput> => {
-  const { http, members, known } = requestPlanFor(inputAst);
-
-  const baseHeaders: Record<string, string> = {
-    Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
-    ...stripeRequestHeaders(options),
-    Accept: "application/json",
-  };
-
-  // Multipart (POST /v1/files): core's buildRequest speaks multipart
-  // form-data (file parts + JSON-encoded object parts) -- same behavior as
-  // v0's buildFormData.
-  if (http.contentType === "multipart") {
-    return buildRequest({
-      input: unwrapRedactedDeep(input),
-      inputAst,
-      baseUrl: creds.apiBaseUrl,
-      headers: baseHeaders,
-    });
-  }
-
-  const inputObj = (unwrapRedactedDeep(input) ?? {}) as Record<string, unknown>;
-  const headers = baseHeaders;
-  const body: Record<string, unknown> = {};
-  let bodyKeys = 0;
-  let query: URLSearchParams | undefined;
-  let uri = http.uri;
-
-  for (let i = 0; i < members.length; i++) {
-    const m = members[i]!;
-    const value = inputObj[m.key];
-    if (value === undefined) continue;
-    switch (m.bind) {
-      case "label": {
-        const invalid = invalidLabel(m.key, value);
-        if (invalid) return Effect.fail(invalid);
-        uri = uri.replace(`{${m.name}}`, encodeURIComponent(String(value)));
-        break;
-      }
-      case "header":
-        headers[m.name] = String(value);
-        break;
-      case "query":
-        // Stripe bracket expansion, not dotted params (`created[gte]=1`).
-        appendStripeQuery((query ??= new URLSearchParams()), m.name, value);
-        break;
-      default:
-        body[m.name] = m.verbatim ? value : mapKeys(m.type, value, "encode");
-        bodyKeys++;
-    }
-  }
-
-  // Input keys the schema doesn't know pass through as body fields -- the
-  // generated schemas can lag the real API, and silently dropping them
-  // would break working callers.
-  for (const key in inputObj) {
-    if (known.has(key) || !Object.hasOwn(inputObj, key)) continue;
-    const value = inputObj[key];
-    if (value === undefined) continue;
-    body[key] = value;
-    bodyKeys++;
-  }
-
-  // v0's normalizeStripeGetQuery: GET inputs carry no body -- flatten the
-  // body-bound members into the query string with bracket notation.
-  const bodyless = BODYLESS.has(http.method);
-  if (bodyless && bodyKeys > 0) {
-    for (const [key, value] of Object.entries(body)) {
-      appendStripeQuery((query ??= new URLSearchParams()), key, value);
-    }
-  }
-
-  const qs = query === undefined ? "" : query.toString();
-  const url = qs ? `${creds.apiBaseUrl}${uri}?${qs}` : `${creds.apiBaseUrl}${uri}`;
-  if (debugHttp()) {
-    console.error(
-      `[distilled] ${http.method} ${url}` +
-        (bodyKeys && !bodyless ? ` body=${JSON.stringify(body).slice(0, 400)}` : ""),
-    );
-  }
-
-  const request = makeRequest(http.method, url, headers);
-  if (bodyless || bodyKeys === 0) return Effect.succeed(request);
-  return Effect.succeed(
-    HttpClientRequest.setBody(
-      request,
-      http.contentType === "form-urlencoded"
-        ? HttpBody.text(buildFormUrlEncoded(body), "application/x-www-form-urlencoded")
-        : // The /v2/* operations are plain JSON.
-          HttpBody.jsonUnsafe(body),
-    ),
-  );
-};
+): Effect.Effect<HttpClientRequest.HttpClientRequest, InvalidInput | SdkError> =>
+  buildRequest({
+    input: unwrapRedactedDeep(input),
+    inputAst,
+    baseUrl: creds.apiBaseUrl,
+    headers: stripeHeaders(creds, Context.getOrUndefined(context, ApiVersion) ?? API_VERSION),
+    queryStyle: "brackets",
+  });
 
 /**
- * The calling fiber's credentials, then `f` on them. The protocol layer is
- * memoized per process by `API.make`, so credentials (and the per-call
- * RequestOptions) are resolved from the calling fiber's context on every
- * request. The requirement is erased at this boundary and reintroduced for
- * callers by the generated `StripeOpContext` annotations.
+ * The calling fiber's credentials, then `f` on them. The protocol is one
+ * module-level value shared by every operation, so credentials (and the
+ * {@link ApiVersion} override) are resolved from the calling fiber's context on every
+ * request. What resolving them fails with ({@link CredentialsError}) reaches
+ * every operation through the protocol.
  */
-const withCredentials = <B>(
+const withCredentials = <B, E>(
   context: Context.Context<any>,
-  f: (creds: Config) => Effect.Effect<B, any, any>,
-): Effect.Effect<B, any, any> =>
-  API.withValue(Context.get(context, Credentials) as Effect.Effect<Config, any, any>, f);
+  f: (creds: Config) => Effect.Effect<B, E>,
+): Effect.Effect<B, CredentialsError | E, Credentials> =>
+  API.withValue(Context.get(context, Credentials), f);
 
-const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAst: AST.AST }) =>
+const encode = ({ input, inputAst }: EncodeArgs) =>
   Effect.withFiber((fiber) => {
     const context = fiber.context as Context.Context<any>;
-    return withCredentials(context, (creds) =>
-      requestFor(creds, Context.getOrUndefined(context, RequestOptions), input, inputAst),
-    );
+    return withCredentials(context, (creds) => requestFor(creds, context, input, inputAst));
   });
 
 // =============================================================================
@@ -468,12 +170,11 @@ const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAs
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 
-// Structural views of the status maps for numeric lookup (the const objects'
-// per-status class types don't unify without widening the constructor).
+// A structural view of Stripe's own status map for numeric lookup (the const
+// object's per-status class types don't unify without widening the
+// constructor).
 const stripeStatusMap: Readonly<Record<number, (new (args: any) => unknown) | undefined>> =
   STRIPE_HTTP_STATUS_MAP;
-const coreStatusMap: Readonly<Record<number, (new (args: any) => unknown) | undefined>> =
-  HTTP_STATUS_MAP;
 
 /** Stripe's `{ error: { type, message, ... } }` object, when present. */
 const stripeErrorEnvelope = (errorBody: unknown): Record<string, unknown> | undefined => {
@@ -498,18 +199,31 @@ const stripeErrorMessage = (errorBody: unknown): string | undefined => {
  * 1. Per-operation matcher classes (`matchTypedError`) -- see decode
  * 2. The `error.type` field (card_error, idempotency_error,
  *    invalid_request_error, api_error)
- * 3. HTTP status code (402/424 Stripe-specific, then the core status map)
+ * 3. HTTP status code (402/424 Stripe-specific, then core's class for the
+ *    status)
+ *
+ * Steps 2 and 3 build a class of the service's errors, taken from `errors`
+ * (the classes the operation lists).
  */
 const matchStripeError = (
+  errors: ReadonlyArray<DeclaredErrorClass>,
   status: number,
   errorBody: unknown,
   headers: Record<string, string | undefined>,
-): unknown => {
+): DeclaredError | InternalServerError | UnknownStripeError => {
   const err = stripeErrorEnvelope(errorBody);
   // v0 parity: an unparseable envelope (no `error.type` string) is an
   // UnknownStripeError carrying the raw body.
   if (!err || typeof err.type !== "string") {
-    return new UnknownStripeError({ body: errorBody });
+    // A 5xx without an envelope (a proxy page) is a server fault worth a
+    // retry, as below.
+    if (status >= 500) {
+      return new InternalServerError({
+        message: `HTTP ${status}`,
+        retryAfter: parseRetryAfterForStatus(status, headers),
+      });
+    }
+    return new UnknownStripeError({ status, body: errorBody });
   }
 
   const common = {
@@ -520,47 +234,55 @@ const matchStripeError = (
   };
 
   // Match by Stripe error type first for richer error info.
-  switch (err.type) {
-    case "card_error":
-      return new CardError({
-        ...common,
-        decline_code: str(err.decline_code),
-        charge: str(err.charge),
-        param: str(err.param),
-        advice_code: str(err.advice_code),
-        network_advice_code: str(err.network_advice_code),
-        network_decline_code: str(err.network_decline_code),
-        payment_method_type: str(err.payment_method_type),
-      });
-    case "idempotency_error":
-      return new IdempotencyError(common);
-    case "invalid_request_error":
-      return new InvalidRequestError({ ...common, param: str(err.param) });
-    case "api_error":
-      return new ApiError({ ...common, param: str(err.param) });
-  }
+  const byType = ((): DeclaredError | undefined => {
+    switch (err.type) {
+      case "card_error":
+        return declaredError(errors, CardError, {
+          ...common,
+          decline_code: str(err.decline_code),
+          charge: str(err.charge),
+          param: str(err.param),
+          advice_code: str(err.advice_code),
+          network_advice_code: str(err.network_advice_code),
+          network_decline_code: str(err.network_decline_code),
+          payment_method_type: str(err.payment_method_type),
+        });
+      case "idempotency_error":
+        return declaredError(errors, IdempotencyError, common);
+      case "invalid_request_error":
+        return declaredError(errors, InvalidRequestError, {
+          ...common,
+          param: str(err.param),
+          status,
+        });
+      case "api_error":
+        return declaredError(errors, ApiError, { ...common, param: str(err.param) });
+      default:
+        return undefined;
+    }
+  })();
+  if (byType !== undefined) return byType;
 
   // Fall back to Stripe-specific HTTP status codes (402, 424).
-  const StripeErrorClass = stripeStatusMap[status];
-  if (StripeErrorClass) {
-    return new StripeErrorClass({
-      message: common.message,
-      code: common.code,
-      ...(str(err.decline_code) !== undefined ? { decline_code: str(err.decline_code) } : {}),
-      ...(str(err.charge) !== undefined ? { charge: str(err.charge) } : {}),
-      ...(str(err.param) !== undefined ? { param: str(err.param) } : {}),
-      ...(common.doc_url !== undefined ? { doc_url: common.doc_url } : {}),
-      ...(common.request_log_url !== undefined ? { request_log_url: common.request_log_url } : {}),
-    });
-  }
+  const byStripeStatus = declaredError(errors, stripeStatusMap[status], {
+    message: common.message,
+    code: common.code,
+    ...(str(err.decline_code) !== undefined ? { decline_code: str(err.decline_code) } : {}),
+    ...(str(err.charge) !== undefined ? { charge: str(err.charge) } : {}),
+    ...(str(err.param) !== undefined ? { param: str(err.param) } : {}),
+    ...(common.doc_url !== undefined ? { doc_url: common.doc_url } : {}),
+    ...(common.request_log_url !== undefined ? { request_log_url: common.request_log_url } : {}),
+  });
+  if (byStripeStatus !== undefined) return byStripeStatus;
 
-  // Fall back to standard HTTP status errors (400, 401, 403, 404, ...).
-  const CoreErrorClass = coreStatusMap[status];
+  // Fall back to standard HTTP status errors (400, 401, 403, 404, ...):
+  // core's class for the status, which the service declares.
+  const CoreErrorClass = declaredStatusClass(status, errors);
   if (CoreErrorClass) {
     return new CoreErrorClass({
       message: common.message ?? "",
       retryAfter: parseRetryAfterForStatus(status, headers),
-    } as any);
+    });
   }
 
   // Unmapped 5xx (e.g. proxy statuses) -> retryable server error (v1
@@ -573,6 +295,7 @@ const matchStripeError = (
   }
 
   return new UnknownStripeError({
+    status,
     type: str(err.type),
     code: common.code,
     message: common.message,
@@ -581,20 +304,27 @@ const matchStripeError = (
   });
 };
 
+/** What reading a response fails with: a declared error, or one of the protocol's. */
+type DecodeError =
+  | DeclaredError
+  | InternalServerError
+  | UnknownStripeError
+  | StripeParseError
+  | HttpClientError.HttpClientError;
+
 const decodeResponse = (
   context: Context.Context<any>,
   response: HttpClientResponse.HttpClientResponse,
   outputAst: AST.AST,
-  errorClasses: ReadonlyArray<unknown>,
-): Effect.Effect<unknown> =>
+  errorClasses: ReadonlyArray<DeclaredErrorClass>,
+): Effect.Effect<unknown, DecodeError> =>
   Effect.matchEffect(response.text, {
-    onFailure: fail,
-    onSuccess: (read): Effect.Effect<unknown> => {
+    // A body read that fails (reset or abort mid-body) fails the call with
+    // its `HttpClientError`.
+    onFailure: (error) => Effect.fail(error),
+    onSuccess: (read): Effect.Effect<unknown, DecodeError> => {
       // Read as text and parse tolerantly -- error pages can be non-JSON.
       const text = read ?? "";
-      if (debugHttp()) {
-        console.error(`[distilled] <- ${response.status} ${text.slice(0, 400)}`);
-      }
       let json: unknown;
       let nonJson = false;
       if (text.trim().length > 0) {
@@ -616,12 +346,12 @@ const decodeResponse = (
           body: nonJson ? text : json,
           headers,
         });
-        if (typed !== undefined) return fail(typed);
+        if (typed !== undefined) return Effect.fail(typed);
         // Its own frames would point into this decoder; the failure frame
         // names the operation at the caller's line instead.
         const saved = Telemetry.suppressStack();
         try {
-          return fail(matchStripeError(status, errorBody, headers));
+          return Effect.fail(matchStripeError(errorClasses, status, errorBody, headers));
         } finally {
           Telemetry.restoreStack(saved);
         }
@@ -632,40 +362,38 @@ const decodeResponse = (
       // Strict mode checks the mapped body against the output schema first,
       // and parse errors withhold a body that can hold a secret (core
       // `checkSuccess`).
-      const body: unknown = nonJson ? text : (json ?? {});
+      const body: unknown = nonJson ? text : json === undefined ? {} : json;
       const checked = checkSuccess(context, outputAst, {
         value: mapsVerbatim(outputAst, "decode") ? body : mapKeys(outputAst, body, "decode"),
         body: nonJson ? text : json,
         nonJson,
       });
-      return checked.ok ? Effect.succeed(checked.value) : fail(new StripeParseError(checked.error));
+      return checked.ok
+        ? Effect.succeed(checked.value)
+        : Effect.fail(new StripeParseError(checked.error));
     },
   });
 
-const call = (op: API.PreparedOperation, input: unknown): Effect.Effect<unknown> =>
+const call = (op: Operation, input: unknown) =>
   Effect.withFiber((fiber) => {
     const context = fiber.context as Context.Context<any>;
     return withCredentials(context, (creds) => {
       const client = Context.get(context, HttpClient.HttpClient);
-      return Effect.flatMap(
-        requestFor(creds, Context.getOrUndefined(context, RequestOptions), input, op.inputAst),
-        (request) =>
-          Effect.flatMap(Telemetry.execute(context, client, request), (response) =>
-            decodeResponse(context, response, op.outputAst, op.errors),
-          ),
+      return Effect.flatMap(requestFor(creds, context, input, op.inputAst), (request) =>
+        Effect.flatMap(Send.send(context, client, request), (response) =>
+          decodeResponse(context, response, op.outputAst, op.errors),
+        ),
       );
     });
-  }) as Effect.Effect<unknown>;
+  });
 
-export const StripeProtocol: Layer.Layer<API.Protocol> = /*@__PURE__*/ Layer.succeed(
-  API.Protocol,
-  /*@__PURE__*/ API.Protocol.of({
-    // Erase encode's Credentials requirement (see comment above).
-    encode: (args) => encode(args) as Effect.Effect<HttpClientRequest.HttpClientRequest>,
-    decode: ({ response, outputAst, errors }) =>
-      Effect.withFiber((fiber) =>
-        decodeResponse(fiber.context as Context.Context<any>, response, outputAst, errors),
-      ),
-    call,
-  }),
-);
+const stripeProtocolMethods = {
+  encode,
+  decode: ({ response, outputAst, errors }: DecodeArgs) =>
+    Effect.withFiber((fiber) =>
+      decodeResponse(fiber.context as Context.Context<any>, response, outputAst, errors),
+    ),
+  call,
+} satisfies Protocol<unknown, unknown>;
+
+export const StripeProtocol: ProtocolOf<typeof stripeProtocolMethods> = stripeProtocolMethods;

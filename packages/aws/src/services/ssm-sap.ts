@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -99,7 +101,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -121,12 +123,12 @@ export class ValidationException
 export type PermissionActionType = "RESTORE" | (string & {});
 export type Arn = string;
 export interface DeleteResourcePermissionInput {
-  ActionType?: PermissionActionType;
-  SourceResourceArn?: string;
+  ActionType?: PermissionActionType | undefined;
+  SourceResourceArn?: string | undefined;
   ResourceArn: string;
 }
 export interface DeleteResourcePermissionOutput {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export type ApplicationId = string;
 export interface DeregisterApplicationInput {
@@ -136,9 +138,9 @@ export interface DeregisterApplicationOutput {}
 export type SsmSapArn = string;
 export type AppRegistryArn = string;
 export interface GetApplicationInput {
-  ApplicationId?: string;
-  ApplicationArn?: string;
-  AppRegistryArn?: string;
+  ApplicationId?: string | undefined;
+  ApplicationArn?: string | undefined;
+  AppRegistryArn?: string | undefined;
 }
 export type ApplicationType = "HANA" | "SAP_ABAP" | (string & {});
 export type ApplicationStatus =
@@ -162,23 +164,23 @@ export type ComponentId = string;
 export type ComponentIdList = string[];
 export type ApplicationArnList = string[];
 export interface Application {
-  Id?: string;
-  Type?: ApplicationType;
-  Arn?: string;
-  AppRegistryArn?: string;
-  Status?: ApplicationStatus;
-  DiscoveryStatus?: ApplicationDiscoveryStatus;
-  Components?: string[];
-  LastUpdated?: Date;
-  StatusMessage?: string;
-  AssociatedApplicationArns?: string[];
+  Id?: string | undefined;
+  Type?: ApplicationType | undefined;
+  Arn?: string | undefined;
+  AppRegistryArn?: string | undefined;
+  Status?: ApplicationStatus | undefined;
+  DiscoveryStatus?: ApplicationDiscoveryStatus | undefined;
+  Components?: string[] | undefined;
+  LastUpdated?: Date | undefined;
+  StatusMessage?: string | undefined;
+  AssociatedApplicationArns?: string[] | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
 export type TagMap = { [key: string]: string | undefined };
 export interface GetApplicationOutput {
-  Application?: Application;
-  Tags?: { [key: string]: string | undefined };
+  Application?: Application | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetComponentInput {
   ApplicationId: string;
@@ -221,68 +223,68 @@ export type ClusterStatus =
   | "NONE"
   | (string & {});
 export interface Resilience {
-  HsrTier?: string;
-  HsrReplicationMode?: ReplicationMode;
-  HsrOperationMode?: OperationMode;
-  ClusterStatus?: ClusterStatus;
-  EnqueueReplication?: boolean;
+  HsrTier?: string | undefined;
+  HsrReplicationMode?: ReplicationMode | undefined;
+  HsrOperationMode?: OperationMode | undefined;
+  ClusterStatus?: ClusterStatus | undefined;
+  EnqueueReplication?: boolean | undefined;
 }
 export type AllocationType = "VPC_SUBNET" | "ELASTIC_IP" | "OVERLAY" | "UNKNOWN" | (string & {});
 export interface IpAddressMember {
-  IpAddress?: string;
-  Primary?: boolean;
-  AllocationType?: AllocationType;
+  IpAddress?: string | undefined;
+  Primary?: boolean | undefined;
+  AllocationType?: AllocationType | undefined;
 }
 export type IpAddressList = IpAddressMember[];
 export interface AssociatedHost {
-  Hostname?: string;
-  Ec2InstanceId?: string;
-  IpAddresses?: IpAddressMember[];
-  OsVersion?: string;
+  Hostname?: string | undefined;
+  Ec2InstanceId?: string | undefined;
+  IpAddresses?: IpAddressMember[] | undefined;
+  OsVersion?: string | undefined;
 }
 export type DatabaseId = string;
 export type DatabaseIdList = string[];
 export type HostRole = "LEADER" | "WORKER" | "STANDBY" | "UNKNOWN" | (string & {});
 export interface Host {
-  HostName?: string;
-  HostIp?: string;
-  EC2InstanceId?: string;
-  InstanceId?: string;
-  HostRole?: HostRole;
-  OsVersion?: string;
+  HostName?: string | undefined;
+  HostIp?: string | undefined;
+  EC2InstanceId?: string | undefined;
+  InstanceId?: string | undefined;
+  HostRole?: HostRole | undefined;
+  OsVersion?: string | undefined;
 }
 export type HostList = Host[];
 export type DatabaseConnectionMethod = "DIRECT" | "OVERLAY" | (string & {});
 export interface DatabaseConnection {
-  DatabaseConnectionMethod?: DatabaseConnectionMethod;
-  DatabaseArn?: string;
-  ConnectionIp?: string;
+  DatabaseConnectionMethod?: DatabaseConnectionMethod | undefined;
+  DatabaseArn?: string | undefined;
+  ConnectionIp?: string | undefined;
 }
 export interface Component {
-  ComponentId?: string;
-  Sid?: string;
-  SystemNumber?: string;
-  ParentComponent?: string;
-  ChildComponents?: string[];
-  ApplicationId?: string;
-  ComponentType?: ComponentType;
-  Status?: ComponentStatus;
-  SapHostname?: string;
-  SapFeature?: string;
-  SapKernelVersion?: string;
-  HdbVersion?: string;
-  Resilience?: Resilience;
-  AssociatedHost?: AssociatedHost;
-  Databases?: string[];
-  Hosts?: Host[];
-  PrimaryHost?: string;
-  DatabaseConnection?: DatabaseConnection;
-  LastUpdated?: Date;
-  Arn?: string;
+  ComponentId?: string | undefined;
+  Sid?: string | undefined;
+  SystemNumber?: string | undefined;
+  ParentComponent?: string | undefined;
+  ChildComponents?: string[] | undefined;
+  ApplicationId?: string | undefined;
+  ComponentType?: ComponentType | undefined;
+  Status?: ComponentStatus | undefined;
+  SapHostname?: string | undefined;
+  SapFeature?: string | undefined;
+  SapKernelVersion?: string | undefined;
+  HdbVersion?: string | undefined;
+  Resilience?: Resilience | undefined;
+  AssociatedHost?: AssociatedHost | undefined;
+  Databases?: string[] | undefined;
+  Hosts?: Host[] | undefined;
+  PrimaryHost?: string | undefined;
+  DatabaseConnection?: DatabaseConnection | undefined;
+  LastUpdated?: Date | undefined;
+  Arn?: string | undefined;
 }
 export interface GetComponentOutput {
-  Component?: Component;
-  Tags?: { [key: string]: string | undefined };
+  Component?: Component | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type OperationId = string;
 export interface GetConfigurationCheckOperationInput {
@@ -295,32 +297,32 @@ export type ConfigurationCheckType =
   | "SAP_CHECK_03"
   | (string & {});
 export interface RuleStatusCounts {
-  Failed?: number;
-  Warning?: number;
-  Info?: number;
-  Passed?: number;
-  Unknown?: number;
+  Failed?: number | undefined;
+  Warning?: number | undefined;
+  Info?: number | undefined;
+  Passed?: number | undefined;
+  Unknown?: number | undefined;
 }
 export interface ConfigurationCheckOperation {
-  Id?: string;
-  ApplicationId?: string;
-  Status?: OperationStatus;
-  StatusMessage?: string;
-  ConfigurationCheckId?: ConfigurationCheckType;
-  ConfigurationCheckName?: string;
-  ConfigurationCheckDescription?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  RuleStatusCounts?: RuleStatusCounts;
+  Id?: string | undefined;
+  ApplicationId?: string | undefined;
+  Status?: OperationStatus | undefined;
+  StatusMessage?: string | undefined;
+  ConfigurationCheckId?: ConfigurationCheckType | undefined;
+  ConfigurationCheckName?: string | undefined;
+  ConfigurationCheckDescription?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  RuleStatusCounts?: RuleStatusCounts | undefined;
 }
 export interface GetConfigurationCheckOperationOutput {
-  ConfigurationCheckOperation?: ConfigurationCheckOperation;
+  ConfigurationCheckOperation?: ConfigurationCheckOperation | undefined;
 }
 export interface GetDatabaseInput {
-  ApplicationId?: string;
-  ComponentId?: string;
-  DatabaseId?: string;
-  DatabaseArn?: string;
+  ApplicationId?: string | undefined;
+  ComponentId?: string | undefined;
+  DatabaseId?: string | undefined;
+  DatabaseArn?: string | undefined;
 }
 export type DatabaseName = string;
 export type CredentialType = "ADMIN" | (string & {});
@@ -343,52 +345,52 @@ export type DatabaseStatus =
   | (string & {});
 export type ComponentArnList = string[];
 export interface Database {
-  ApplicationId?: string;
-  ComponentId?: string;
-  Credentials?: ApplicationCredential[];
-  DatabaseId?: string;
-  DatabaseName?: string;
-  DatabaseType?: DatabaseType;
-  Arn?: string;
-  Status?: DatabaseStatus;
-  PrimaryHost?: string;
-  SQLPort?: number;
-  LastUpdated?: Date;
-  ConnectedComponentArns?: string[];
+  ApplicationId?: string | undefined;
+  ComponentId?: string | undefined;
+  Credentials?: ApplicationCredential[] | undefined;
+  DatabaseId?: string | undefined;
+  DatabaseName?: string | undefined;
+  DatabaseType?: DatabaseType | undefined;
+  Arn?: string | undefined;
+  Status?: DatabaseStatus | undefined;
+  PrimaryHost?: string | undefined;
+  SQLPort?: number | undefined;
+  LastUpdated?: Date | undefined;
+  ConnectedComponentArns?: string[] | undefined;
 }
 export interface GetDatabaseOutput {
-  Database?: Database;
-  Tags?: { [key: string]: string | undefined };
+  Database?: Database | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetOperationInput {
   OperationId: string;
 }
 export type OperationType = string;
-export type OperationProperties = { [key: string]: string | undefined };
+export type OperationProperties = { [key: string]: string | null | undefined };
 export type ResourceType = string;
 export type ResourceId = string;
 export interface Operation {
-  Id?: string;
-  Type?: string;
-  Status?: OperationStatus;
-  StatusMessage?: string;
-  Properties?: { [key: string]: string | undefined };
-  ResourceType?: string;
-  ResourceId?: string;
-  ResourceArn?: string;
-  StartTime?: Date;
-  EndTime?: Date;
-  LastUpdatedTime?: Date;
+  Id?: string | undefined;
+  Type?: string | undefined;
+  Status?: OperationStatus | undefined;
+  StatusMessage?: string | undefined;
+  Properties?: { [key: string]: string | null | undefined } | undefined;
+  ResourceType?: string | undefined;
+  ResourceId?: string | undefined;
+  ResourceArn?: string | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export interface GetOperationOutput {
-  Operation?: Operation;
+  Operation?: Operation | undefined;
 }
 export interface GetResourcePermissionInput {
-  ActionType?: PermissionActionType;
+  ActionType?: PermissionActionType | undefined;
   ResourceArn: string;
 }
 export interface GetResourcePermissionOutput {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export type NextToken = string;
 export type MaxResults = number;
@@ -402,54 +404,54 @@ export interface Filter {
 }
 export type FilterList = Filter[];
 export interface ListApplicationsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  Filters?: Filter[];
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
 }
 export interface ApplicationSummary {
-  Id?: string;
-  DiscoveryStatus?: ApplicationDiscoveryStatus;
-  Type?: ApplicationType;
-  Arn?: string;
-  Tags?: { [key: string]: string | undefined };
+  Id?: string | undefined;
+  DiscoveryStatus?: ApplicationDiscoveryStatus | undefined;
+  Type?: ApplicationType | undefined;
+  Arn?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ApplicationSummaryList = ApplicationSummary[];
 export interface ListApplicationsOutput {
-  Applications?: ApplicationSummary[];
-  NextToken?: string;
+  Applications?: ApplicationSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListComponentsInput {
-  ApplicationId?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  ApplicationId?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ComponentSummary {
-  ApplicationId?: string;
-  ComponentId?: string;
-  ComponentType?: ComponentType;
-  Tags?: { [key: string]: string | undefined };
-  Arn?: string;
+  ApplicationId?: string | undefined;
+  ComponentId?: string | undefined;
+  ComponentType?: ComponentType | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  Arn?: string | undefined;
 }
 export type ComponentSummaryList = ComponentSummary[];
 export interface ListComponentsOutput {
-  Components?: ComponentSummary[];
-  NextToken?: string;
+  Components?: ComponentSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListConfigurationCheckDefinitionsInput {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ApplicationTypeList = ApplicationType[];
 export interface ConfigurationCheckDefinition {
-  Id?: ConfigurationCheckType;
-  Name?: string;
-  Description?: string;
-  ApplicableApplicationTypes?: ApplicationType[];
+  Id?: ConfigurationCheckType | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  ApplicableApplicationTypes?: ApplicationType[] | undefined;
 }
 export type ConfigurationCheckDefinitionList = ConfigurationCheckDefinition[];
 export interface ListConfigurationCheckDefinitionsOutput {
-  ConfigurationChecks?: ConfigurationCheckDefinition[];
-  NextToken?: string;
+  ConfigurationChecks?: ConfigurationCheckDefinition[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ConfigurationCheckOperationListingMode =
   | "ALL_OPERATIONS"
@@ -457,92 +459,92 @@ export type ConfigurationCheckOperationListingMode =
   | (string & {});
 export interface ListConfigurationCheckOperationsInput {
   ApplicationId: string;
-  ListMode?: ConfigurationCheckOperationListingMode;
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  ListMode?: ConfigurationCheckOperationListingMode | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type ConfigurationCheckOperationList = ConfigurationCheckOperation[];
 export interface ListConfigurationCheckOperationsOutput {
-  ConfigurationCheckOperations?: ConfigurationCheckOperation[];
-  NextToken?: string;
+  ConfigurationCheckOperations?: ConfigurationCheckOperation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDatabasesInput {
-  ApplicationId?: string;
-  ComponentId?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  ApplicationId?: string | undefined;
+  ComponentId?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface DatabaseSummary {
-  ApplicationId?: string;
-  ComponentId?: string;
-  DatabaseId?: string;
-  DatabaseType?: DatabaseType;
-  Arn?: string;
-  Tags?: { [key: string]: string | undefined };
+  ApplicationId?: string | undefined;
+  ComponentId?: string | undefined;
+  DatabaseId?: string | undefined;
+  DatabaseType?: DatabaseType | undefined;
+  Arn?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type DatabaseSummaryList = DatabaseSummary[];
 export interface ListDatabasesOutput {
-  Databases?: DatabaseSummary[];
-  NextToken?: string;
+  Databases?: DatabaseSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOperationEventsInput {
   OperationId: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type OperationEventResourceType = string;
 export interface Resource {
-  ResourceArn?: string;
-  ResourceType?: string;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
 }
 export type OperationEventStatus = "IN_PROGRESS" | "COMPLETED" | "FAILED" | (string & {});
 export interface OperationEvent {
-  Description?: string;
-  Resource?: Resource;
-  Status?: OperationEventStatus;
-  StatusMessage?: string;
-  Timestamp?: Date;
+  Description?: string | undefined;
+  Resource?: Resource | undefined;
+  Status?: OperationEventStatus | undefined;
+  StatusMessage?: string | undefined;
+  Timestamp?: Date | undefined;
 }
 export type OperationEventList = OperationEvent[];
 export interface ListOperationEventsOutput {
-  OperationEvents?: OperationEvent[];
-  NextToken?: string;
+  OperationEvents?: OperationEvent[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListOperationsInput {
   ApplicationId: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type OperationList = Operation[];
 export interface ListOperationsOutput {
-  Operations?: Operation[];
-  NextToken?: string;
+  Operations?: Operation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListSubCheckResultsInput {
   OperationId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SubCheckResultId = string;
 export type SubCheckReferencesList = string[];
 export interface SubCheckResult {
-  Id?: string;
-  Name?: string;
-  Description?: string;
-  References?: string[];
+  Id?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  References?: string[] | undefined;
 }
 export type SubCheckResultList = SubCheckResult[];
 export interface ListSubCheckResultsOutput {
-  SubCheckResults?: SubCheckResult[];
-  NextToken?: string;
+  SubCheckResults?: SubCheckResult[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListSubCheckRuleResultsInput {
   SubCheckResultId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type RuleResultId = string;
 export type RuleResultStatus = "PASSED" | "FAILED" | "WARNING" | "INFO" | "UNKNOWN" | (string & {});
@@ -550,22 +552,22 @@ export type RuleResultMetadataKey = string;
 export type RuleResultMetadataValue = string;
 export type RuleResultMetadata = { [key: string]: string | undefined };
 export interface RuleResult {
-  Id?: string;
-  Description?: string;
-  Status?: RuleResultStatus;
-  Message?: string;
-  Metadata?: { [key: string]: string | undefined };
+  Id?: string | undefined;
+  Description?: string | undefined;
+  Status?: RuleResultStatus | undefined;
+  Message?: string | undefined;
+  Metadata?: { [key: string]: string | undefined } | undefined;
 }
 export type RuleResultList = RuleResult[];
 export interface ListSubCheckRuleResultsOutput {
-  RuleResults?: RuleResult[];
-  NextToken?: string;
+  RuleResults?: RuleResult[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutResourcePermissionInput {
   ActionType: PermissionActionType;
@@ -573,7 +575,7 @@ export interface PutResourcePermissionInput {
   ResourceArn: string;
 }
 export interface PutResourcePermissionOutput {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export type InstanceId = string;
 export type InstanceList = string[];
@@ -587,45 +589,45 @@ export interface RegisterApplicationInput {
   ApplicationId: string;
   ApplicationType: ApplicationType;
   Instances: string[];
-  SapInstanceNumber?: string;
-  Sid?: string;
-  Tags?: { [key: string]: string | undefined };
-  Credentials?: ApplicationCredential[];
-  DatabaseArn?: string;
-  ComponentsInfo?: ComponentInfo[];
+  SapInstanceNumber?: string | undefined;
+  Sid?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  Credentials?: ApplicationCredential[] | undefined;
+  DatabaseArn?: string | undefined;
+  ComponentsInfo?: ComponentInfo[] | undefined;
 }
 export interface RegisterApplicationOutput {
-  Application?: Application;
-  OperationId?: string;
+  Application?: Application | undefined;
+  OperationId?: string | undefined;
 }
 export interface StartApplicationInput {
   ApplicationId: string;
 }
 export interface StartApplicationOutput {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface StartApplicationRefreshInput {
   ApplicationId: string;
 }
 export interface StartApplicationRefreshOutput {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export type ConfigurationCheckTypeList = ConfigurationCheckType[];
 export interface StartConfigurationChecksInput {
   ApplicationId: string;
-  ConfigurationCheckIds?: ConfigurationCheckType[];
+  ConfigurationCheckIds?: ConfigurationCheckType[] | undefined;
 }
 export interface StartConfigurationChecksOutput {
-  ConfigurationCheckOperations?: ConfigurationCheckOperation[];
+  ConfigurationCheckOperations?: ConfigurationCheckOperation[] | undefined;
 }
 export type ConnectedEntityType = "DBMS" | (string & {});
 export interface StopApplicationInput {
   ApplicationId: string;
-  StopConnectedEntity?: ConnectedEntityType;
-  IncludeEc2InstanceShutdown?: boolean;
+  StopConnectedEntity?: ConnectedEntityType | undefined;
+  IncludeEc2InstanceShutdown?: boolean | undefined;
 }
 export interface StopApplicationOutput {
-  OperationId?: string;
+  OperationId?: string | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -645,15 +647,15 @@ export interface BackintConfig {
 }
 export interface UpdateApplicationSettingsInput {
   ApplicationId: string;
-  CredentialsToAddOrUpdate?: ApplicationCredential[];
-  CredentialsToRemove?: ApplicationCredential[];
-  Backint?: BackintConfig;
-  DatabaseArn?: string;
+  CredentialsToAddOrUpdate?: ApplicationCredential[] | undefined;
+  CredentialsToRemove?: ApplicationCredential[] | undefined;
+  Backint?: BackintConfig | undefined;
+  DatabaseArn?: string | undefined;
 }
 export type OperationIdList = string[];
 export interface UpdateApplicationSettingsOutput {
-  Message?: string;
-  OperationIds?: string[];
+  Message?: string | undefined;
+  OperationIds?: string[] | undefined;
 }
 export type DeleteResourcePermissionError =
   | InternalServerException
@@ -664,7 +666,7 @@ export type DeleteResourcePermissionError =
  * Removes permissions associated with the target database.
  */
 export const deleteResourcePermission: API.OperationMethod<
-  DeleteResourcePermissionInput,
+  DeleteResourcePermissionInput & RegionInput,
   DeleteResourcePermissionOutput,
   DeleteResourcePermissionError,
   Credentials | HttpClient.HttpClient
@@ -672,6 +674,7 @@ export const deleteResourcePermission: API.OperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<DeleteResourcePermissionInput>,
   output: __S(464, __c29, 0) as any as S.Schema<DeleteResourcePermissionOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePermission",
@@ -688,7 +691,7 @@ export type DeregisterApplicationError =
  * Deregister an SAP application with AWS Systems Manager for SAP. This action does not aU+FB00ect the existing setup of your SAP workloads on Amazon EC2.
  */
 export const deregisterApplication: API.OperationMethod<
-  DeregisterApplicationInput,
+  DeregisterApplicationInput & RegionInput,
   DeregisterApplicationOutput,
   DeregisterApplicationError,
   Credentials | HttpClient.HttpClient
@@ -696,6 +699,7 @@ export const deregisterApplication: API.OperationMethod<
   input: __S(480, __c30, 0) as any as S.Schema<DeregisterApplicationInput>,
   output: __S(496, __c31, 0) as any as S.Schema<DeregisterApplicationOutput>,
   errors: [InternalServerException, UnauthorizedException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterApplication",
@@ -708,7 +712,7 @@ export type GetApplicationError = InternalServerException | ValidationException 
  * Gets an application registered with AWS Systems Manager for SAP. It also returns the components of the application.
  */
 export const getApplication: API.OperationMethod<
-  GetApplicationInput,
+  GetApplicationInput & RegionInput,
   GetApplicationOutput,
   GetApplicationError,
   Credentials | HttpClient.HttpClient
@@ -716,6 +720,7 @@ export const getApplication: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<GetApplicationInput>,
   output: __S(513, __c32, 1) as any as S.Schema<GetApplicationOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApplication",
@@ -732,7 +737,7 @@ export type GetComponentError =
  * Gets the component of an application registered with AWS Systems Manager for SAP.
  */
 export const getComponent: API.OperationMethod<
-  GetComponentInput,
+  GetComponentInput & RegionInput,
   GetComponentOutput,
   GetComponentError,
   Credentials | HttpClient.HttpClient
@@ -740,6 +745,7 @@ export const getComponent: API.OperationMethod<
   input: __S(576, __c36, 0) as any as S.Schema<GetComponentInput>,
   output: __S(585, __c36, 9) as any as S.Schema<GetComponentOutput>,
   errors: [InternalServerException, UnauthorizedException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComponent",
@@ -755,7 +761,7 @@ export type GetConfigurationCheckOperationError =
  * Gets the details of a configuration check operation by specifying the operation ID.
  */
 export const getConfigurationCheckOperation: API.OperationMethod<
-  GetConfigurationCheckOperationInput,
+  GetConfigurationCheckOperationInput & RegionInput,
   GetConfigurationCheckOperationOutput,
   GetConfigurationCheckOperationError,
   Credentials | HttpClient.HttpClient
@@ -763,6 +769,7 @@ export const getConfigurationCheckOperation: API.OperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<GetConfigurationCheckOperationInput>,
   output: __S(593, __c37, 1) as any as S.Schema<GetConfigurationCheckOperationOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConfigurationCheckOperation",
@@ -775,7 +782,7 @@ export type GetDatabaseError = InternalServerException | ValidationException | C
  * Gets the SAP HANA database of an application registered with AWS Systems Manager for SAP.
  */
 export const getDatabase: API.OperationMethod<
-  GetDatabaseInput,
+  GetDatabaseInput & RegionInput,
   GetDatabaseOutput,
   GetDatabaseError,
   Credentials | HttpClient.HttpClient
@@ -783,6 +790,7 @@ export const getDatabase: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<GetDatabaseInput>,
   output: __S(2, __c0, 2) as any as S.Schema<GetDatabaseOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDatabase",
@@ -795,7 +803,7 @@ export type GetOperationError = InternalServerException | ValidationException | 
  * Gets the details of an operation by specifying the operation ID.
  */
 export const getOperation: API.OperationMethod<
-  GetOperationInput,
+  GetOperationInput & RegionInput,
   GetOperationOutput,
   GetOperationError,
   Credentials | HttpClient.HttpClient
@@ -803,6 +811,7 @@ export const getOperation: API.OperationMethod<
   input: __S(32, __c2, 0) as any as S.Schema<GetOperationInput>,
   output: __S(33, __c2, 1) as any as S.Schema<GetOperationOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetOperation",
@@ -819,7 +828,7 @@ export type GetResourcePermissionError =
  * Gets permissions associated with the target database.
  */
 export const getResourcePermission: API.OperationMethod<
-  GetResourcePermissionInput,
+  GetResourcePermissionInput & RegionInput,
   GetResourcePermissionOutput,
   GetResourcePermissionError,
   Credentials | HttpClient.HttpClient
@@ -827,6 +836,7 @@ export const getResourcePermission: API.OperationMethod<
   input: __S(64, __c4, 0) as any as S.Schema<GetResourcePermissionInput>,
   output: __S(464, __c29, 0) as any as S.Schema<GetResourcePermissionOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePermission",
@@ -843,7 +853,7 @@ export type ListApplicationsError =
  * Lists all the applications registered with AWS Systems Manager for SAP.
  */
 export const listApplications: API.PaginatedOperationMethod<
-  ListApplicationsInput,
+  ListApplicationsInput & RegionInput,
   ListApplicationsOutput,
   ListApplicationsError,
   Credentials | HttpClient.HttpClient,
@@ -852,6 +862,7 @@ export const listApplications: API.PaginatedOperationMethod<
   input: __S(80, __c5, 0) as any as S.Schema<ListApplicationsInput>,
   output: __S(83, __c5, 3) as any as S.Schema<ListApplicationsOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplications",
@@ -875,7 +886,7 @@ export type ListComponentsError =
  * Lists all the components registered with AWS Systems Manager for SAP.
  */
 export const listComponents: API.PaginatedOperationMethod<
-  ListComponentsInput,
+  ListComponentsInput & RegionInput,
   ListComponentsOutput,
   ListComponentsError,
   Credentials | HttpClient.HttpClient,
@@ -889,6 +900,7 @@ export const listComponents: API.PaginatedOperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListComponents",
@@ -910,7 +922,7 @@ export type ListConfigurationCheckDefinitionsError =
  * Lists all configuration check types supported by AWS Systems Manager for SAP.
  */
 export const listConfigurationCheckDefinitions: API.PaginatedOperationMethod<
-  ListConfigurationCheckDefinitionsInput,
+  ListConfigurationCheckDefinitionsInput & RegionInput,
   ListConfigurationCheckDefinitionsOutput,
   ListConfigurationCheckDefinitionsError,
   Credentials | HttpClient.HttpClient,
@@ -919,6 +931,7 @@ export const listConfigurationCheckDefinitions: API.PaginatedOperationMethod<
   input: __S(128, __c8, 0) as any as S.Schema<ListConfigurationCheckDefinitionsInput>,
   output: __S(131, __c8, 3) as any as S.Schema<ListConfigurationCheckDefinitionsOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationCheckDefinitions",
@@ -941,7 +954,7 @@ export type ListConfigurationCheckOperationsError =
  * Lists the configuration check operations performed by AWS Systems Manager for SAP.
  */
 export const listConfigurationCheckOperations: API.PaginatedOperationMethod<
-  ListConfigurationCheckOperationsInput,
+  ListConfigurationCheckOperationsInput & RegionInput,
   ListConfigurationCheckOperationsOutput,
   ListConfigurationCheckOperationsError,
   Credentials | HttpClient.HttpClient,
@@ -950,6 +963,7 @@ export const listConfigurationCheckOperations: API.PaginatedOperationMethod<
   input: __S(160, __c10, 0) as any as S.Schema<ListConfigurationCheckOperationsInput>,
   output: __S(161, __c10, 1) as any as S.Schema<ListConfigurationCheckOperationsOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationCheckOperations",
@@ -972,7 +986,7 @@ export type ListDatabasesError =
  * Lists the SAP HANA databases of an application registered with AWS Systems Manager for SAP.
  */
 export const listDatabases: API.PaginatedOperationMethod<
-  ListDatabasesInput,
+  ListDatabasesInput & RegionInput,
   ListDatabasesOutput,
   ListDatabasesError,
   Credentials | HttpClient.HttpClient,
@@ -981,6 +995,7 @@ export const listDatabases: API.PaginatedOperationMethod<
   input: __S(192, __c12, 0) as any as S.Schema<ListDatabasesInput>,
   output: __S(195, __c12, 3) as any as S.Schema<ListDatabasesOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatabases",
@@ -1001,7 +1016,7 @@ export type ListOperationEventsError = InternalServerException | ValidationExcep
  * Available parameters include `OperationID`, as well as optional parameters `MaxResults`, `NextToken`, and `Filters`.
  */
 export const listOperationEvents: API.PaginatedOperationMethod<
-  ListOperationEventsInput,
+  ListOperationEventsInput & RegionInput,
   ListOperationEventsOutput,
   ListOperationEventsError,
   Credentials | HttpClient.HttpClient,
@@ -1010,6 +1025,7 @@ export const listOperationEvents: API.PaginatedOperationMethod<
   input: __S(208, __c13, 0) as any as S.Schema<ListOperationEventsInput>,
   output: __S(212, __c13, 4) as any as S.Schema<ListOperationEventsOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOperationEvents",
@@ -1028,7 +1044,7 @@ export type ListOperationsError = InternalServerException | ValidationException 
  * Lists the operations performed by AWS Systems Manager for SAP.
  */
 export const listOperations: API.PaginatedOperationMethod<
-  ListOperationsInput,
+  ListOperationsInput & RegionInput,
   ListOperationsOutput,
   ListOperationsError,
   Credentials | HttpClient.HttpClient,
@@ -1037,6 +1053,7 @@ export const listOperations: API.PaginatedOperationMethod<
   input: __S(224, __c14, 0) as any as S.Schema<ListOperationsInput>,
   output: __S(226, __c14, 2) as any as S.Schema<ListOperationsOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListOperations",
@@ -1055,7 +1072,7 @@ export type ListSubCheckResultsError = InternalServerException | ValidationExcep
  * Lists the sub-check results of a specified configuration check operation.
  */
 export const listSubCheckResults: API.PaginatedOperationMethod<
-  ListSubCheckResultsInput,
+  ListSubCheckResultsInput & RegionInput,
   ListSubCheckResultsOutput,
   ListSubCheckResultsError,
   Credentials | HttpClient.HttpClient,
@@ -1064,6 +1081,7 @@ export const listSubCheckResults: API.PaginatedOperationMethod<
   input: __S(240, __c15, 0) as any as S.Schema<ListSubCheckResultsInput>,
   output: __S(243, __c15, 3) as any as S.Schema<ListSubCheckResultsOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSubCheckResults",
@@ -1085,7 +1103,7 @@ export type ListSubCheckRuleResultsError =
  * Lists the rules of a specified sub-check belonging to a configuration check operation.
  */
 export const listSubCheckRuleResults: API.PaginatedOperationMethod<
-  ListSubCheckRuleResultsInput,
+  ListSubCheckRuleResultsInput & RegionInput,
   ListSubCheckRuleResultsOutput,
   ListSubCheckRuleResultsError,
   Credentials | HttpClient.HttpClient,
@@ -1094,6 +1112,7 @@ export const listSubCheckRuleResults: API.PaginatedOperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<ListSubCheckRuleResultsInput>,
   output: __S(259, __c16, 3) as any as S.Schema<ListSubCheckRuleResultsOutput>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSubCheckRuleResults",
@@ -1116,7 +1135,7 @@ export type ListTagsForResourceError =
  * Lists all tags on an SAP HANA application and/or database registered with AWS Systems Manager for SAP.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1124,6 +1143,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(272, __c17, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [ConflictException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1140,7 +1160,7 @@ export type PutResourcePermissionError =
  * Adds permissions to the target database.
  */
 export const putResourcePermission: API.OperationMethod<
-  PutResourcePermissionInput,
+  PutResourcePermissionInput & RegionInput,
   PutResourcePermissionOutput,
   PutResourcePermissionError,
   Credentials | HttpClient.HttpClient
@@ -1148,6 +1168,7 @@ export const putResourcePermission: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<PutResourcePermissionInput>,
   output: __S(464, __c29, 0) as any as S.Schema<PutResourcePermissionOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePermission",
@@ -1171,7 +1192,7 @@ export type RegisterApplicationError =
  * Amazon EC2 instance(s) must have access to the secrets created in AWS Secrets Manager to manage SAP applications and components.
  */
 export const registerApplication: API.OperationMethod<
-  RegisterApplicationInput,
+  RegisterApplicationInput & RegionInput,
   RegisterApplicationOutput,
   RegisterApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1184,6 +1205,7 @@ export const registerApplication: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterApplication",
@@ -1203,7 +1225,7 @@ export type StartApplicationError =
  * Parameter `ApplicationId` is required.
  */
 export const startApplication: API.OperationMethod<
-  StartApplicationInput,
+  StartApplicationInput & RegionInput,
   StartApplicationOutput,
   StartApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1216,6 +1238,7 @@ export const startApplication: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartApplication",
@@ -1234,7 +1257,7 @@ export type StartApplicationRefreshError =
  * Refreshes a registered application.
  */
 export const startApplicationRefresh: API.OperationMethod<
-  StartApplicationRefreshInput,
+  StartApplicationRefreshInput & RegionInput,
   StartApplicationRefreshOutput,
   StartApplicationRefreshError,
   Credentials | HttpClient.HttpClient
@@ -1248,6 +1271,7 @@ export const startApplicationRefresh: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartApplicationRefresh",
@@ -1265,7 +1289,7 @@ export type StartConfigurationChecksError =
  * Initiates configuration check operations against a specified application.
  */
 export const startConfigurationChecks: API.OperationMethod<
-  StartConfigurationChecksInput,
+  StartConfigurationChecksInput & RegionInput,
   StartConfigurationChecksOutput,
   StartConfigurationChecksError,
   Credentials | HttpClient.HttpClient
@@ -1278,6 +1302,7 @@ export const startConfigurationChecks: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartConfigurationChecks",
@@ -1297,7 +1322,7 @@ export type StopApplicationError =
  * Parameter `ApplicationId` is required. Parameters `StopConnectedEntity` and `IncludeEc2InstanceShutdown` are optional.
  */
 export const stopApplication: API.OperationMethod<
-  StopApplicationInput,
+  StopApplicationInput & RegionInput,
   StopApplicationOutput,
   StopApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1310,6 +1335,7 @@ export const stopApplication: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopApplication",
@@ -1326,7 +1352,7 @@ export type TagResourceError =
  * Creates tag for a resource by specifying the ARN.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1334,6 +1360,7 @@ export const tagResource: API.OperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(496, __c31, 0) as any as S.Schema<TagResourceResponse>,
   errors: [ConflictException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1350,7 +1377,7 @@ export type UntagResourceError =
  * Delete the tags for a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1358,6 +1385,7 @@ export const untagResource: API.OperationMethod<
   input: __S(416, __c26, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(496, __c31, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [ConflictException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1376,7 +1404,7 @@ export type UpdateApplicationSettingsError =
  * Updates the settings of an application registered with AWS Systems Manager for SAP.
  */
 export const updateApplicationSettings: API.OperationMethod<
-  UpdateApplicationSettingsInput,
+  UpdateApplicationSettingsInput & RegionInput,
   UpdateApplicationSettingsOutput,
   UpdateApplicationSettingsError,
   Credentials | HttpClient.HttpClient
@@ -1390,6 +1418,7 @@ export const updateApplicationSettings: API.OperationMethod<
     UnauthorizedException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApplicationSettings",
@@ -1461,7 +1490,7 @@ function __c2(j: number): any {
 function __c3(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional)).pipe(
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(S.String).pipe(S.optional)).pipe(
         /*@__PURE__*/ T.Sparse(),
       );
     case 1:

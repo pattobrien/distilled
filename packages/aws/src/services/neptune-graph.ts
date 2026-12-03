@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -215,8 +217,8 @@ export interface CancelExportTaskOutput {
   format: ExportFormat;
   destination: string;
   kmsKeyIdentifier: string;
-  parquetType?: ParquetType;
-  statusReason?: string;
+  parquetType?: ParquetType | undefined;
+  statusReason?: string | undefined;
 }
 export type TaskId = string;
 export interface CancelImportTaskInput {
@@ -237,11 +239,11 @@ export type ImportTaskStatus =
   | "DELETED"
   | (string & {});
 export interface CancelImportTaskOutput {
-  graphId?: string;
+  graphId?: string | undefined;
   taskId: string;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
   roleArn: string;
   status: ImportTaskStatus;
 }
@@ -261,15 +263,26 @@ export interface VectorSearchConfiguration {
 }
 export type ReplicaCount = number;
 export type ProvisionedMemory = number;
+export interface ProvisionedGraphConfiguration {
+  memory: number;
+}
+export type GraphSessionMemory = number;
+export interface GraphSessionConfiguration {
+  minMemory?: number | undefined;
+}
+export type ComputeConfiguration =
+  | { provisionedGraph: ProvisionedGraphConfiguration; graphSession?: undefined }
+  | { provisionedGraph?: undefined; graphSession: GraphSessionConfiguration };
 export interface CreateGraphInput {
   graphName: string;
-  tags?: { [key: string]: string | undefined };
-  publicConnectivity?: boolean;
-  kmsKeyIdentifier?: string;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  deletionProtection?: boolean;
-  provisionedMemory: number;
+  tags?: { [key: string]: string | undefined } | undefined;
+  publicConnectivity?: boolean | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  deletionProtection?: boolean | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
 }
 export type GraphStatus =
   | "CREATING"
@@ -289,70 +302,71 @@ export interface CreateGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export type SnapshotName = string;
 export interface CreateGraphSnapshotInput {
   graphIdentifier: string;
   snapshotName: string;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type SnapshotStatus = "CREATING" | "AVAILABLE" | "DELETING" | "FAILED" | (string & {});
 export interface CreateGraphSnapshotOutput {
   id: string;
   name: string;
   arn: string;
-  sourceGraphId?: string;
-  snapshotCreateTime?: Date;
-  status?: SnapshotStatus;
-  kmsKeyIdentifier?: string;
+  sourceGraphId?: string | undefined;
+  snapshotCreateTime?: Date | undefined;
+  status?: SnapshotStatus | undefined;
+  kmsKeyIdentifier?: string | undefined;
 }
 export interface NeptuneImportOptions {
   s3ExportPath: string;
   s3ExportKmsKeyId: string;
-  preserveDefaultVertexLabels?: boolean;
-  preserveEdgeIds?: boolean;
+  preserveDefaultVertexLabels?: boolean | undefined;
+  preserveEdgeIds?: boolean | undefined;
 }
 export type ImportOptions = { neptune: NeptuneImportOptions };
 export type BlankNodeHandling = "convertToIri" | (string & {});
 export interface CreateGraphUsingImportTaskInput {
   graphName: string;
-  tags?: { [key: string]: string | undefined };
-  publicConnectivity?: boolean;
-  kmsKeyIdentifier?: string;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  deletionProtection?: boolean;
-  importOptions?: ImportOptions;
-  maxProvisionedMemory?: number;
-  minProvisionedMemory?: number;
-  failOnError?: boolean;
+  tags?: { [key: string]: string | undefined } | undefined;
+  publicConnectivity?: boolean | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  deletionProtection?: boolean | undefined;
+  importOptions?: ImportOptions | undefined;
+  maxProvisionedMemory?: number | undefined;
+  minProvisionedMemory?: number | undefined;
+  failOnError?: boolean | undefined;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
-  blankNodeHandling?: BlankNodeHandling;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
+  blankNodeHandling?: BlankNodeHandling | undefined;
   roleArn: string;
 }
 export interface CreateGraphUsingImportTaskOutput {
-  graphId?: string;
+  graphId?: string | undefined;
   taskId: string;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
   roleArn: string;
   status: ImportTaskStatus;
-  importOptions?: ImportOptions;
+  importOptions?: ImportOptions | undefined;
 }
 export type VpcId = string;
 export type SubnetId = string;
@@ -361,9 +375,9 @@ export type SecurityGroupId = string;
 export type SecurityGroupIds = string[];
 export interface CreatePrivateGraphEndpointInput {
   graphIdentifier: string;
-  vpcId?: string;
-  subnetIds?: string[];
-  vpcSecurityGroupIds?: string[];
+  vpcId?: string | undefined;
+  subnetIds?: string[] | undefined;
+  vpcSecurityGroupIds?: string[] | undefined;
 }
 export type PrivateGraphEndpointStatus =
   | "CREATING"
@@ -376,7 +390,7 @@ export interface CreatePrivateGraphEndpointOutput {
   vpcId: string;
   subnetIds: string[];
   status: PrivateGraphEndpointStatus;
-  vpcEndpointId?: string;
+  vpcEndpointId?: string | undefined;
 }
 export interface DeleteGraphInput {
   graphIdentifier: string;
@@ -386,18 +400,19 @@ export interface DeleteGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export type SnapshotIdentifier = string;
 export interface DeleteGraphSnapshotInput {
@@ -407,10 +422,10 @@ export interface DeleteGraphSnapshotOutput {
   id: string;
   name: string;
   arn: string;
-  sourceGraphId?: string;
-  snapshotCreateTime?: Date;
-  status?: SnapshotStatus;
-  kmsKeyIdentifier?: string;
+  sourceGraphId?: string | undefined;
+  snapshotCreateTime?: Date | undefined;
+  status?: SnapshotStatus | undefined;
+  kmsKeyIdentifier?: string | undefined;
 }
 export interface DeletePrivateGraphEndpointInput {
   graphIdentifier: string;
@@ -420,7 +435,7 @@ export interface DeletePrivateGraphEndpointOutput {
   vpcId: string;
   subnetIds: string[];
   status: PrivateGraphEndpointStatus;
-  vpcEndpointId?: string;
+  vpcEndpointId?: string | undefined;
 }
 export type QueryLanguage = "OPEN_CYPHER" | (string & {});
 export type DocumentValuedMap = { [key: string]: any | undefined };
@@ -430,10 +445,10 @@ export interface ExecuteQueryInput {
   graphIdentifier: string;
   queryString: string;
   language: QueryLanguage;
-  parameters?: { [key: string]: any | undefined };
-  planCache?: PlanCacheType;
-  explainMode?: ExplainMode;
-  queryTimeoutMilliseconds?: number;
+  parameters?: { [key: string]: any | undefined } | undefined;
+  planCache?: PlanCacheType | undefined;
+  explainMode?: ExplainMode | undefined;
+  queryTimeoutMilliseconds?: number | undefined;
 }
 export interface ExecuteQueryOutput {
   payload: T.StreamingOutputBody;
@@ -445,8 +460,8 @@ export interface ExportTaskDetails {
   startTime: Date;
   timeElapsedSeconds: number;
   progressPercentage: number;
-  numVerticesWritten?: number;
-  numEdgesWritten?: number;
+  numVerticesWritten?: number | undefined;
+  numEdgesWritten?: number | undefined;
 }
 export type ExportFilterLabel = string;
 export type ExportFilterOutputPropertyName = string;
@@ -454,18 +469,18 @@ export type ExportFilterOutputDataType = string;
 export type ExportFilterSourcePropertyName = string;
 export type MultiValueHandlingType = "TO_LIST" | "PICK_FIRST" | (string & {});
 export interface ExportFilterPropertyAttributes {
-  outputType?: string;
-  sourcePropertyName?: string;
-  multiValueHandling?: MultiValueHandlingType;
+  outputType?: string | undefined;
+  sourcePropertyName?: string | undefined;
+  multiValueHandling?: MultiValueHandlingType | undefined;
 }
 export type ExportFilterPropertyMap = { [key: string]: ExportFilterPropertyAttributes | undefined };
 export interface ExportFilterElement {
-  properties?: { [key: string]: ExportFilterPropertyAttributes | undefined };
+  properties?: { [key: string]: ExportFilterPropertyAttributes | undefined } | undefined;
 }
 export type ExportFilterPerLabelMap = { [key: string]: ExportFilterElement | undefined };
 export interface ExportFilter {
-  vertexFilter?: { [key: string]: ExportFilterElement | undefined };
-  edgeFilter?: { [key: string]: ExportFilterElement | undefined };
+  vertexFilter?: { [key: string]: ExportFilterElement | undefined } | undefined;
+  edgeFilter?: { [key: string]: ExportFilterElement | undefined } | undefined;
 }
 export interface GetExportTaskOutput {
   graphId: string;
@@ -475,10 +490,10 @@ export interface GetExportTaskOutput {
   format: ExportFormat;
   destination: string;
   kmsKeyIdentifier: string;
-  parquetType?: ParquetType;
-  statusReason?: string;
-  exportTaskDetails?: ExportTaskDetails;
-  exportFilter?: ExportFilter;
+  parquetType?: ParquetType | undefined;
+  statusReason?: string | undefined;
+  exportTaskDetails?: ExportTaskDetails | undefined;
+  exportFilter?: ExportFilter | undefined;
 }
 export interface GetGraphInput {
   graphIdentifier: string;
@@ -487,18 +502,19 @@ export interface GetGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export interface GetGraphSnapshotInput {
   snapshotIdentifier: string;
@@ -507,15 +523,15 @@ export interface GetGraphSnapshotOutput {
   id: string;
   name: string;
   arn: string;
-  sourceGraphId?: string;
-  snapshotCreateTime?: Date;
-  status?: SnapshotStatus;
-  kmsKeyIdentifier?: string;
+  sourceGraphId?: string | undefined;
+  snapshotCreateTime?: Date | undefined;
+  status?: SnapshotStatus | undefined;
+  kmsKeyIdentifier?: string | undefined;
 }
 export type GraphSummaryMode = "BASIC" | "DETAILED" | (string & {});
 export interface GetGraphSummaryInput {
   graphIdentifier: string;
-  mode?: GraphSummaryMode;
+  mode?: GraphSummaryMode | undefined;
 }
 export type NodeLabels = string[];
 export type EdgeLabels = string[];
@@ -524,37 +540,37 @@ export type LongValuedMapList = { [key: string]: number | undefined }[];
 export type NodeProperties = string[];
 export type OutgoingEdgeLabels = string[];
 export interface NodeStructure {
-  count?: number;
-  nodeProperties?: string[];
-  distinctOutgoingEdgeLabels?: string[];
+  count?: number | undefined;
+  nodeProperties?: string[] | undefined;
+  distinctOutgoingEdgeLabels?: string[] | undefined;
 }
 export type NodeStructures = NodeStructure[];
 export type EdgeProperties = string[];
 export interface EdgeStructure {
-  count?: number;
-  edgeProperties?: string[];
+  count?: number | undefined;
+  edgeProperties?: string[] | undefined;
 }
 export type EdgeStructures = EdgeStructure[];
 export interface GraphDataSummary {
-  numNodes?: number;
-  numEdges?: number;
-  numNodeLabels?: number;
-  numEdgeLabels?: number;
-  nodeLabels?: string[];
-  edgeLabels?: string[];
-  numNodeProperties?: number;
-  numEdgeProperties?: number;
-  nodeProperties?: { [key: string]: number | undefined }[];
-  edgeProperties?: { [key: string]: number | undefined }[];
-  totalNodePropertyValues?: number;
-  totalEdgePropertyValues?: number;
-  nodeStructures?: NodeStructure[];
-  edgeStructures?: EdgeStructure[];
+  numNodes?: number | undefined;
+  numEdges?: number | undefined;
+  numNodeLabels?: number | undefined;
+  numEdgeLabels?: number | undefined;
+  nodeLabels?: string[] | undefined;
+  edgeLabels?: string[] | undefined;
+  numNodeProperties?: number | undefined;
+  numEdgeProperties?: number | undefined;
+  nodeProperties?: { [key: string]: number | undefined }[] | undefined;
+  edgeProperties?: { [key: string]: number | undefined }[] | undefined;
+  totalNodePropertyValues?: number | undefined;
+  totalEdgePropertyValues?: number | undefined;
+  nodeStructures?: NodeStructure[] | undefined;
+  edgeStructures?: EdgeStructure[] | undefined;
 }
 export interface GetGraphSummaryOutput {
-  version?: string;
-  lastStatisticsComputationTime?: Date;
-  graphSummary?: GraphDataSummary;
+  version?: string | undefined;
+  lastStatisticsComputationTime?: Date | undefined;
+  graphSummary?: GraphDataSummary | undefined;
 }
 export interface GetImportTaskInput {
   taskIdentifier: string;
@@ -565,22 +581,22 @@ export interface ImportTaskDetails {
   timeElapsedSeconds: number;
   progressPercentage: number;
   errorCount: number;
-  errorDetails?: string;
+  errorDetails?: string | undefined;
   statementCount: number;
   dictionaryEntryCount: number;
 }
 export interface GetImportTaskOutput {
-  graphId?: string;
+  graphId?: string | undefined;
   taskId: string;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
   roleArn: string;
   status: ImportTaskStatus;
-  importOptions?: ImportOptions;
-  importTaskDetails?: ImportTaskDetails;
-  attemptNumber?: number;
-  statusReason?: string;
+  importOptions?: ImportOptions | undefined;
+  importTaskDetails?: ImportTaskDetails | undefined;
+  attemptNumber?: number | undefined;
+  statusReason?: string | undefined;
 }
 export interface GetPrivateGraphEndpointInput {
   graphIdentifier: string;
@@ -590,7 +606,7 @@ export interface GetPrivateGraphEndpointOutput {
   vpcId: string;
   subnetIds: string[];
   status: PrivateGraphEndpointStatus;
-  vpcEndpointId?: string;
+  vpcEndpointId?: string | undefined;
 }
 export interface GetQueryInput {
   graphIdentifier: string;
@@ -598,18 +614,18 @@ export interface GetQueryInput {
 }
 export type QueryState = "RUNNING" | "WAITING" | "CANCELLING" | (string & {});
 export interface GetQueryOutput {
-  id?: string;
-  queryString?: string;
-  waited?: number;
-  elapsed?: number;
-  state?: QueryState;
+  id?: string | undefined;
+  queryString?: string | undefined;
+  waited?: number | undefined;
+  elapsed?: number | undefined;
+  state?: QueryState | undefined;
 }
 export type PaginationToken = string;
 export type MaxResults = number;
 export interface ListExportTasksInput {
-  graphIdentifier?: string;
-  nextToken?: string;
-  maxResults?: number;
+  graphIdentifier?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ExportTaskSummary {
   graphId: string;
@@ -619,101 +635,102 @@ export interface ExportTaskSummary {
   format: ExportFormat;
   destination: string;
   kmsKeyIdentifier: string;
-  parquetType?: ParquetType;
-  statusReason?: string;
+  parquetType?: ParquetType | undefined;
+  statusReason?: string | undefined;
 }
 export type ExportTaskSummaryList = ExportTaskSummary[];
 export interface ListExportTasksOutput {
   tasks: ExportTaskSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListGraphsInput {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface GraphSummary {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  provisionedMemory?: number;
-  publicConnectivity?: boolean;
-  endpoint?: string;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  deletionProtection?: boolean;
+  status?: GraphStatus | undefined;
+  provisionedMemory?: number | undefined;
+  publicConnectivity?: boolean | undefined;
+  endpoint?: string | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
 }
 export type GraphSummaryList = GraphSummary[];
 export interface ListGraphsOutput {
   graphs: GraphSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListGraphSnapshotsInput {
-  graphIdentifier?: string;
-  nextToken?: string;
-  maxResults?: number;
+  graphIdentifier?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface GraphSnapshotSummary {
   id: string;
   name: string;
   arn: string;
-  sourceGraphId?: string;
-  snapshotCreateTime?: Date;
-  status?: SnapshotStatus;
-  kmsKeyIdentifier?: string;
+  sourceGraphId?: string | undefined;
+  snapshotCreateTime?: Date | undefined;
+  status?: SnapshotStatus | undefined;
+  kmsKeyIdentifier?: string | undefined;
 }
 export type GraphSnapshotSummaryList = GraphSnapshotSummary[];
 export interface ListGraphSnapshotsOutput {
   graphSnapshots: GraphSnapshotSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListImportTasksInput {
-  graphIdentifier?: string;
-  nextToken?: string;
-  maxResults?: number;
+  graphIdentifier?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ImportTaskSummary {
-  graphId?: string;
+  graphId?: string | undefined;
   taskId: string;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
   roleArn: string;
   status: ImportTaskStatus;
 }
 export type ImportTaskSummaryList = ImportTaskSummary[];
 export interface ListImportTasksOutput {
   tasks: ImportTaskSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListPrivateGraphEndpointsInput {
   graphIdentifier: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface PrivateGraphEndpointSummary {
   vpcId: string;
   subnetIds: string[];
   status: PrivateGraphEndpointStatus;
-  vpcEndpointId?: string;
+  vpcEndpointId?: string | undefined;
 }
 export type PrivateGraphEndpointSummaryList = PrivateGraphEndpointSummary[];
 export interface ListPrivateGraphEndpointsOutput {
   privateGraphEndpoints: PrivateGraphEndpointSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type QueryStateInput = "ALL" | "RUNNING" | "WAITING" | "CANCELLING" | (string & {});
 export interface ListQueriesInput {
   graphIdentifier: string;
   maxResults: number;
-  state?: QueryStateInput;
+  state?: QueryStateInput | undefined;
 }
 export interface QuerySummary {
-  id?: string;
-  queryString?: string;
-  waited?: number;
-  elapsed?: number;
-  state?: QueryState;
+  id?: string | undefined;
+  queryString?: string | undefined;
+  waited?: number | undefined;
+  elapsed?: number | undefined;
+  state?: QueryState | undefined;
 }
 export type QuerySummaryList = QuerySummary[];
 export interface ListQueriesOutput {
@@ -724,7 +741,7 @@ export interface ListTagsForResourceInput {
   resourceArn: string;
 }
 export interface ListTagsForResourceOutput {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ResetGraphInput {
   graphIdentifier: string;
@@ -734,44 +751,47 @@ export interface ResetGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export interface RestoreGraphFromSnapshotInput {
   snapshotIdentifier: string;
   graphName: string;
-  provisionedMemory?: number;
-  deletionProtection?: boolean;
-  tags?: { [key: string]: string | undefined };
-  replicaCount?: number;
-  publicConnectivity?: boolean;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  deletionProtection?: boolean | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  replicaCount?: number | undefined;
+  publicConnectivity?: boolean | undefined;
 }
 export interface RestoreGraphFromSnapshotOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export interface StartExportTaskInput {
   graphIdentifier: string;
@@ -779,9 +799,9 @@ export interface StartExportTaskInput {
   format: ExportFormat;
   destination: string;
   kmsKeyIdentifier: string;
-  parquetType?: ParquetType;
-  exportFilter?: ExportFilter;
-  tags?: { [key: string]: string | undefined };
+  parquetType?: ParquetType | undefined;
+  exportFilter?: ExportFilter | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface StartExportTaskOutput {
   graphId: string;
@@ -791,9 +811,9 @@ export interface StartExportTaskOutput {
   format: ExportFormat;
   destination: string;
   kmsKeyIdentifier: string;
-  parquetType?: ParquetType;
-  statusReason?: string;
-  exportFilter?: ExportFilter;
+  parquetType?: ParquetType | undefined;
+  statusReason?: string | undefined;
+  exportFilter?: ExportFilter | undefined;
 }
 export interface StartGraphInput {
   graphIdentifier: string;
@@ -802,38 +822,39 @@ export interface StartGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export interface StartImportTaskInput {
-  importOptions?: ImportOptions;
-  failOnError?: boolean;
+  importOptions?: ImportOptions | undefined;
+  failOnError?: boolean | undefined;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
-  blankNodeHandling?: BlankNodeHandling;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
+  blankNodeHandling?: BlankNodeHandling | undefined;
   graphIdentifier: string;
   roleArn: string;
 }
 export interface StartImportTaskOutput {
-  graphId?: string;
+  graphId?: string | undefined;
   taskId: string;
   source: string;
-  format?: Format;
-  parquetType?: ParquetType;
+  format?: Format | undefined;
+  parquetType?: ParquetType | undefined;
   roleArn: string;
   status: ImportTaskStatus;
-  importOptions?: ImportOptions;
+  importOptions?: ImportOptions | undefined;
 }
 export interface StopGraphInput {
   graphIdentifier: string;
@@ -842,18 +863,19 @@ export interface StopGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export interface TagResourceInput {
   resourceArn: string;
@@ -868,26 +890,28 @@ export interface UntagResourceInput {
 export interface UntagResourceOutput {}
 export interface UpdateGraphInput {
   graphIdentifier: string;
-  publicConnectivity?: boolean;
-  provisionedMemory?: number;
-  deletionProtection?: boolean;
+  publicConnectivity?: boolean | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  deletionProtection?: boolean | undefined;
 }
 export interface UpdateGraphOutput {
   id: string;
   name: string;
   arn: string;
-  status?: GraphStatus;
-  statusReason?: string;
-  createTime?: Date;
-  provisionedMemory?: number;
-  endpoint?: string;
-  publicConnectivity?: boolean;
-  vectorSearchConfiguration?: VectorSearchConfiguration;
-  replicaCount?: number;
-  kmsKeyIdentifier?: string;
-  sourceSnapshotId?: string;
-  deletionProtection?: boolean;
-  buildNumber?: string;
+  status?: GraphStatus | undefined;
+  statusReason?: string | undefined;
+  createTime?: Date | undefined;
+  provisionedMemory?: number | undefined;
+  computeConfiguration?: ComputeConfiguration | undefined;
+  endpoint?: string | undefined;
+  publicConnectivity?: boolean | undefined;
+  vectorSearchConfiguration?: VectorSearchConfiguration | undefined;
+  replicaCount?: number | undefined;
+  kmsKeyIdentifier?: string | undefined;
+  sourceSnapshotId?: string | undefined;
+  deletionProtection?: boolean | undefined;
+  buildNumber?: string | undefined;
 }
 export type ConflictExceptionReason = "CONCURRENT_MODIFICATION" | (string & {});
 export type ValidationExceptionReason =
@@ -917,13 +941,13 @@ export type CancelExportTaskError =
  * Cancel the specified export task.
  */
 export const cancelExportTask: API.OperationMethod<
-  CancelExportTaskInput,
+  CancelExportTaskInput & RegionInput,
   CancelExportTaskOutput,
   CancelExportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<CancelExportTaskInput>,
-  output: __S(704, __c44, 0) as any as S.Schema<CancelExportTaskOutput>,
+  input: __S(704, __c44, 0) as any as S.Schema<CancelExportTaskInput>,
+  output: __S(720, __c45, 0) as any as S.Schema<CancelExportTaskOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -931,6 +955,7 @@ export const cancelExportTask: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelExportTask",
@@ -949,13 +974,13 @@ export type CancelImportTaskError =
  * Deletes the specified import task.
  */
 export const cancelImportTask: API.OperationMethod<
-  CancelImportTaskInput,
+  CancelImportTaskInput & RegionInput,
   CancelImportTaskOutput,
   CancelImportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<CancelImportTaskInput>,
-  output: __S(736, __c46, 0) as any as S.Schema<CancelImportTaskOutput>,
+  input: __S(736, __c46, 0) as any as S.Schema<CancelImportTaskInput>,
+  output: __S(752, __c47, 0) as any as S.Schema<CancelImportTaskOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -963,6 +988,7 @@ export const cancelImportTask: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelImportTask",
@@ -981,7 +1007,7 @@ export type CancelQueryError =
  * Cancels a specified query.
  */
 export const cancelQuery: API.OperationMethod<
-  CancelQueryInput,
+  CancelQueryInput & RegionInput,
   CancelQueryResponse,
   CancelQueryError,
   Credentials | HttpClient.HttpClient
@@ -995,6 +1021,7 @@ export const cancelQuery: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelQuery",
@@ -1012,15 +1039,21 @@ export type CreateGraphError =
   | CommonErrors;
 /**
  * Creates a new Neptune Analytics graph.
+ *
+ * Neptune Analytics supports two types of graphs, selected using `computeConfiguration`:
+ *
+ * - *Provisioned graphs* use dedicated compute that is always available. Use provisioned graphs for workloads that require higher memory or predictable latency.
+ *
+ * - *Graph sessions* use ephemeral compute that is bootstrapped when a query is sent to the graph. The compute is automatically stopped after a few minutes with no traffic. The next query sent to the graph bootstraps the compute again, so queries that bootstrap the compute are subject to cold start latency.
  */
 export const createGraph: API.OperationMethod<
-  CreateGraphInput,
+  CreateGraphInput & RegionInput,
   CreateGraphOutput,
   CreateGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c2, 0) as any as S.Schema<CreateGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<CreateGraphOutput>,
+  output: __S(96, __c6, 0) as any as S.Schema<CreateGraphOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1028,6 +1061,7 @@ export const createGraph: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGraph",
@@ -1047,13 +1081,13 @@ export type CreateGraphSnapshotError =
  * Creates a snapshot of the specific graph.
  */
 export const createGraphSnapshot: API.OperationMethod<
-  CreateGraphSnapshotInput,
+  CreateGraphSnapshotInput & RegionInput,
   CreateGraphSnapshotOutput,
   CreateGraphSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<CreateGraphSnapshotInput>,
-  output: __S(112, __c7, 0) as any as S.Schema<CreateGraphSnapshotOutput>,
+  input: __S(112, __c7, 0) as any as S.Schema<CreateGraphSnapshotInput>,
+  output: __S(128, __c8, 0) as any as S.Schema<CreateGraphSnapshotOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1062,6 +1096,7 @@ export const createGraphSnapshot: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGraphSnapshot",
@@ -1080,15 +1115,17 @@ export type CreateGraphUsingImportTaskError =
  * Creates a new Neptune Analytics graph and imports data into it, either from Amazon Simple Storage Service (S3) or from a Neptune database or a Neptune database snapshot.
  *
  * The data can be loaded from files in S3 that in either the Gremlin CSV format or the openCypher load format.
+ *
+ * Graph session cannot be created using this API. Create an empty Graph Session using CreateGraph or restore a snapshot as Graph Session using RestoreGraphFromSnapshot and use neptune.load CALL procedure to load data into the Graph Session instead.
  */
 export const createGraphUsingImportTask: API.OperationMethod<
-  CreateGraphUsingImportTaskInput,
+  CreateGraphUsingImportTaskInput & RegionInput,
   CreateGraphUsingImportTaskOutput,
   CreateGraphUsingImportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<CreateGraphUsingImportTaskInput>,
-  output: __S(160, __c10, 0) as any as S.Schema<CreateGraphUsingImportTaskOutput>,
+  input: __S(144, __c9, 0) as any as S.Schema<CreateGraphUsingImportTaskInput>,
+  output: __S(176, __c11, 0) as any as S.Schema<CreateGraphUsingImportTaskOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1096,6 +1133,7 @@ export const createGraphUsingImportTask: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateGraphUsingImportTask",
@@ -1117,13 +1155,13 @@ export type CreatePrivateGraphEndpointError =
  * VPC endpoint charges apply.
  */
 export const createPrivateGraphEndpoint: API.OperationMethod<
-  CreatePrivateGraphEndpointInput,
+  CreatePrivateGraphEndpointInput & RegionInput,
   CreatePrivateGraphEndpointOutput,
   CreatePrivateGraphEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c11, 0) as any as S.Schema<CreatePrivateGraphEndpointInput>,
-  output: __S(208, __c13, 0) as any as S.Schema<CreatePrivateGraphEndpointOutput>,
+  input: __S(192, __c12, 0) as any as S.Schema<CreatePrivateGraphEndpointInput>,
+  output: __S(224, __c14, 0) as any as S.Schema<CreatePrivateGraphEndpointOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1132,6 +1170,7 @@ export const createPrivateGraphEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePrivateGraphEndpoint",
@@ -1150,13 +1189,13 @@ export type DeleteGraphError =
  * Deletes the specified graph. Graphs cannot be deleted if delete-protection is enabled.
  */
 export const deleteGraph: API.OperationMethod<
-  DeleteGraphInput,
+  DeleteGraphInput & RegionInput,
   DeleteGraphOutput,
   DeleteGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<DeleteGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<DeleteGraphOutput>,
+  input: __S(240, __c15, 0) as any as S.Schema<DeleteGraphInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<DeleteGraphOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1164,6 +1203,7 @@ export const deleteGraph: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGraph",
@@ -1182,13 +1222,13 @@ export type DeleteGraphSnapshotError =
  * Deletes the specified graph snapshot.
  */
 export const deleteGraphSnapshot: API.OperationMethod<
-  DeleteGraphSnapshotInput,
+  DeleteGraphSnapshotInput & RegionInput,
   DeleteGraphSnapshotOutput,
   DeleteGraphSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<DeleteGraphSnapshotInput>,
-  output: __S(112, __c7, 0) as any as S.Schema<DeleteGraphSnapshotOutput>,
+  input: __S(256, __c16, 0) as any as S.Schema<DeleteGraphSnapshotInput>,
+  output: __S(128, __c8, 0) as any as S.Schema<DeleteGraphSnapshotOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1196,6 +1236,7 @@ export const deleteGraphSnapshot: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteGraphSnapshot",
@@ -1214,13 +1255,13 @@ export type DeletePrivateGraphEndpointError =
  * Deletes a private graph endpoint.
  */
 export const deletePrivateGraphEndpoint: API.OperationMethod<
-  DeletePrivateGraphEndpointInput,
+  DeletePrivateGraphEndpointInput & RegionInput,
   DeletePrivateGraphEndpointOutput,
   DeletePrivateGraphEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<DeletePrivateGraphEndpointInput>,
-  output: __S(208, __c13, 0) as any as S.Schema<DeletePrivateGraphEndpointOutput>,
+  input: __S(272, __c17, 0) as any as S.Schema<DeletePrivateGraphEndpointInput>,
+  output: __S(224, __c14, 0) as any as S.Schema<DeletePrivateGraphEndpointOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1228,6 +1269,7 @@ export const deletePrivateGraphEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePrivateGraphEndpoint",
@@ -1255,13 +1297,13 @@ export type ExecuteQueryError =
  * - neptune-graph:DeleteDataViaQuery
  */
 export const executeQuery: API.OperationMethod<
-  ExecuteQueryInput,
+  ExecuteQueryInput & RegionInput,
   ExecuteQueryOutput,
   ExecuteQueryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(273, __c17, 1) as any as S.Schema<ExecuteQueryInput>,
-  output: __S(274, __c17, 2) as any as S.Schema<ExecuteQueryOutput>,
+  input: __S(289, __c18, 1) as any as S.Schema<ExecuteQueryInput>,
+  output: __S(290, __c18, 2) as any as S.Schema<ExecuteQueryOutput>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1270,6 +1312,7 @@ export const executeQuery: API.OperationMethod<
     UnprocessableException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExecuteQuery",
@@ -1288,19 +1331,20 @@ export type GetExportTaskError =
  * Retrieves a specified export task.
  */
 export const getExportTask: API.OperationMethod<
-  GetExportTaskInput,
+  GetExportTaskInput & RegionInput,
   GetExportTaskOutput,
   GetExportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c18, 0) as any as S.Schema<GetExportTaskInput>,
-  output: __S(290, __c18, 2) as any as S.Schema<GetExportTaskOutput>,
+  input: __S(304, __c19, 0) as any as S.Schema<GetExportTaskInput>,
+  output: __S(306, __c19, 2) as any as S.Schema<GetExportTaskOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetExportTask",
@@ -1318,19 +1362,20 @@ export type GetGraphError =
  * Gets information about a specified graph.
  */
 export const getGraph: API.OperationMethod<
-  GetGraphInput,
+  GetGraphInput & RegionInput,
   GetGraphOutput,
   GetGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<GetGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<GetGraphOutput>,
+  input: __S(336, __c21, 0) as any as S.Schema<GetGraphInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<GetGraphOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGraph",
@@ -1348,19 +1393,20 @@ export type GetGraphSnapshotError =
  * Retrieves a specified graph snapshot.
  */
 export const getGraphSnapshot: API.OperationMethod<
-  GetGraphSnapshotInput,
+  GetGraphSnapshotInput & RegionInput,
   GetGraphSnapshotOutput,
   GetGraphSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<GetGraphSnapshotInput>,
-  output: __S(112, __c7, 0) as any as S.Schema<GetGraphSnapshotOutput>,
+  input: __S(352, __c22, 0) as any as S.Schema<GetGraphSnapshotInput>,
+  output: __S(128, __c8, 0) as any as S.Schema<GetGraphSnapshotOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGraphSnapshot",
@@ -1379,13 +1425,13 @@ export type GetGraphSummaryError =
  * Gets a graph summary for a property graph.
  */
 export const getGraphSummary: API.OperationMethod<
-  GetGraphSummaryInput,
+  GetGraphSummaryInput & RegionInput,
   GetGraphSummaryOutput,
   GetGraphSummaryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<GetGraphSummaryInput>,
-  output: __S(360, __c22, 8) as any as S.Schema<GetGraphSummaryOutput>,
+  input: __S(368, __c23, 0) as any as S.Schema<GetGraphSummaryInput>,
+  output: __S(376, __c23, 8) as any as S.Schema<GetGraphSummaryOutput>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -1393,6 +1439,7 @@ export const getGraphSummary: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGraphSummary",
@@ -1411,19 +1458,20 @@ export type GetImportTaskError =
  * Retrieves a specified import task.
  */
 export const getImportTask: API.OperationMethod<
-  GetImportTaskInput,
+  GetImportTaskInput & RegionInput,
   GetImportTaskOutput,
   GetImportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<GetImportTaskInput>,
-  output: __S(370, __c23, 2) as any as S.Schema<GetImportTaskOutput>,
+  input: __S(384, __c24, 0) as any as S.Schema<GetImportTaskInput>,
+  output: __S(386, __c24, 2) as any as S.Schema<GetImportTaskOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetImportTask",
@@ -1441,19 +1489,20 @@ export type GetPrivateGraphEndpointError =
  * Retrieves information about a specified private endpoint.
  */
 export const getPrivateGraphEndpoint: API.OperationMethod<
-  GetPrivateGraphEndpointInput,
+  GetPrivateGraphEndpointInput & RegionInput,
   GetPrivateGraphEndpointOutput,
   GetPrivateGraphEndpointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<GetPrivateGraphEndpointInput>,
-  output: __S(208, __c13, 0) as any as S.Schema<GetPrivateGraphEndpointOutput>,
+  input: __S(400, __c25, 0) as any as S.Schema<GetPrivateGraphEndpointInput>,
+  output: __S(224, __c14, 0) as any as S.Schema<GetPrivateGraphEndpointOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPrivateGraphEndpoint",
@@ -1474,13 +1523,13 @@ export type GetQueryError =
  * When invoking this operation in a Neptune Analytics cluster, the IAM user or role making the request must have the `neptune-graph:GetQueryStatus` IAM action attached.
  */
 export const getQuery: API.OperationMethod<
-  GetQueryInput,
+  GetQueryInput & RegionInput,
   GetQueryOutput,
   GetQueryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<GetQueryInput>,
-  output: __S(416, __c26, 0) as any as S.Schema<GetQueryOutput>,
+  input: __S(416, __c26, 0) as any as S.Schema<GetQueryInput>,
+  output: __S(432, __c27, 0) as any as S.Schema<GetQueryOutput>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -1488,6 +1537,7 @@ export const getQuery: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetQuery",
@@ -1506,20 +1556,21 @@ export type ListExportTasksError =
  * Retrieves a list of export tasks.
  */
 export const listExportTasks: API.PaginatedOperationMethod<
-  ListExportTasksInput,
+  ListExportTasksInput & RegionInput,
   ListExportTasksOutput,
   ListExportTasksError,
   Credentials | HttpClient.HttpClient,
   ExportTaskSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<ListExportTasksInput>,
-  output: __S(434, __c27, 2) as any as S.Schema<ListExportTasksOutput>,
+  input: __S(448, __c28, 0) as any as S.Schema<ListExportTasksInput>,
+  output: __S(450, __c28, 2) as any as S.Schema<ListExportTasksOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListExportTasks",
@@ -1542,15 +1593,16 @@ export type ListGraphsError =
  * Lists available Neptune Analytics graphs.
  */
 export const listGraphs: API.PaginatedOperationMethod<
-  ListGraphsInput,
+  ListGraphsInput & RegionInput,
   ListGraphsOutput,
   ListGraphsError,
   Credentials | HttpClient.HttpClient,
   GraphSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<ListGraphsInput>,
-  output: __S(451, __c28, 3) as any as S.Schema<ListGraphsOutput>,
+  input: __S(464, __c29, 0) as any as S.Schema<ListGraphsInput>,
+  output: __S(467, __c29, 3) as any as S.Schema<ListGraphsOutput>,
   errors: [InternalServerException, ResourceNotFoundException, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGraphs",
@@ -1574,20 +1626,21 @@ export type ListGraphSnapshotsError =
  * Lists available snapshots of a specified Neptune Analytics graph.
  */
 export const listGraphSnapshots: API.PaginatedOperationMethod<
-  ListGraphSnapshotsInput,
+  ListGraphSnapshotsInput & RegionInput,
   ListGraphSnapshotsOutput,
   ListGraphSnapshotsError,
   Credentials | HttpClient.HttpClient,
   GraphSnapshotSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<ListGraphSnapshotsInput>,
-  output: __S(466, __c29, 2) as any as S.Schema<ListGraphSnapshotsOutput>,
+  input: __S(480, __c30, 0) as any as S.Schema<ListGraphSnapshotsInput>,
+  output: __S(482, __c30, 2) as any as S.Schema<ListGraphSnapshotsOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGraphSnapshots",
@@ -1611,20 +1664,21 @@ export type ListImportTasksError =
  * Lists import tasks.
  */
 export const listImportTasks: API.PaginatedOperationMethod<
-  ListImportTasksInput,
+  ListImportTasksInput & RegionInput,
   ListImportTasksOutput,
   ListImportTasksError,
   Credentials | HttpClient.HttpClient,
   ImportTaskSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<ListImportTasksInput>,
-  output: __S(482, __c30, 2) as any as S.Schema<ListImportTasksOutput>,
+  input: __S(496, __c31, 0) as any as S.Schema<ListImportTasksInput>,
+  output: __S(498, __c31, 2) as any as S.Schema<ListImportTasksOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListImportTasks",
@@ -1648,20 +1702,21 @@ export type ListPrivateGraphEndpointsError =
  * Lists private endpoints for a specified Neptune Analytics graph.
  */
 export const listPrivateGraphEndpoints: API.PaginatedOperationMethod<
-  ListPrivateGraphEndpointsInput,
+  ListPrivateGraphEndpointsInput & RegionInput,
   ListPrivateGraphEndpointsOutput,
   ListPrivateGraphEndpointsError,
   Credentials | HttpClient.HttpClient,
   PrivateGraphEndpointSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<ListPrivateGraphEndpointsInput>,
-  output: __S(498, __c31, 2) as any as S.Schema<ListPrivateGraphEndpointsOutput>,
+  input: __S(512, __c32, 0) as any as S.Schema<ListPrivateGraphEndpointsInput>,
+  output: __S(514, __c32, 2) as any as S.Schema<ListPrivateGraphEndpointsOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPrivateGraphEndpoints",
@@ -1685,19 +1740,20 @@ export type ListQueriesError =
  * Lists active openCypher queries.
  */
 export const listQueries: API.OperationMethod<
-  ListQueriesInput,
+  ListQueriesInput & RegionInput,
   ListQueriesOutput,
   ListQueriesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<ListQueriesInput>,
-  output: __S(514, __c32, 2) as any as S.Schema<ListQueriesOutput>,
+  input: __S(528, __c33, 0) as any as S.Schema<ListQueriesInput>,
+  output: __S(530, __c33, 2) as any as S.Schema<ListQueriesOutput>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListQueries",
@@ -1716,19 +1772,20 @@ export type ListTagsForResourceError =
  * Lists tags associated with a specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceInput,
+  ListTagsForResourceInput & RegionInput,
   ListTagsForResourceOutput,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<ListTagsForResourceInput>,
-  output: __S(529, __c33, 1) as any as S.Schema<ListTagsForResourceOutput>,
+  input: __S(544, __c34, 0) as any as S.Schema<ListTagsForResourceInput>,
+  output: __S(545, __c34, 1) as any as S.Schema<ListTagsForResourceOutput>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1747,13 +1804,13 @@ export type ResetGraphError =
  * Empties the data from a specified Neptune Analytics graph.
  */
 export const resetGraph: API.OperationMethod<
-  ResetGraphInput,
+  ResetGraphInput & RegionInput,
   ResetGraphOutput,
   ResetGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<ResetGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<ResetGraphOutput>,
+  input: __S(560, __c35, 0) as any as S.Schema<ResetGraphInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<ResetGraphOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1761,6 +1818,7 @@ export const resetGraph: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResetGraph",
@@ -1780,13 +1838,13 @@ export type RestoreGraphFromSnapshotError =
  * Restores a graph from a snapshot.
  */
 export const restoreGraphFromSnapshot: API.OperationMethod<
-  RestoreGraphFromSnapshotInput,
+  RestoreGraphFromSnapshotInput & RegionInput,
   RestoreGraphFromSnapshotOutput,
   RestoreGraphFromSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<RestoreGraphFromSnapshotInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<RestoreGraphFromSnapshotOutput>,
+  input: __S(576, __c36, 0) as any as S.Schema<RestoreGraphFromSnapshotInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<RestoreGraphFromSnapshotOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1795,6 +1853,7 @@ export const restoreGraphFromSnapshot: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreGraphFromSnapshot",
@@ -1813,13 +1872,13 @@ export type StartExportTaskError =
  * Export data from an existing Neptune Analytics graph to Amazon S3. The graph state should be `AVAILABLE`.
  */
 export const startExportTask: API.OperationMethod<
-  StartExportTaskInput,
+  StartExportTaskInput & RegionInput,
   StartExportTaskOutput,
   StartExportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<StartExportTaskInput>,
-  output: __S(577, __c36, 1) as any as S.Schema<StartExportTaskOutput>,
+  input: __S(592, __c37, 0) as any as S.Schema<StartExportTaskInput>,
+  output: __S(593, __c37, 1) as any as S.Schema<StartExportTaskOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1827,6 +1886,7 @@ export const startExportTask: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartExportTask",
@@ -1843,15 +1903,17 @@ export type StartGraphError =
   | CommonErrors;
 /**
  * Starts the specific graph.
+ *
+ * Graph sessions are started automatically when a query is sent to the graph. While this API is supported for graph sessions, it isn't required.
  */
 export const startGraph: API.OperationMethod<
-  StartGraphInput,
+  StartGraphInput & RegionInput,
   StartGraphOutput,
   StartGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<StartGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<StartGraphOutput>,
+  input: __S(608, __c38, 0) as any as S.Schema<StartGraphInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<StartGraphOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1859,6 +1921,7 @@ export const startGraph: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartGraph",
@@ -1875,15 +1938,17 @@ export type StartImportTaskError =
   | CommonErrors;
 /**
  * Import data into existing Neptune Analytics graph from Amazon Simple Storage Service (S3). The graph needs to be empty and in the AVAILABLE state.
+ *
+ * Graph sessions don't support this API. Use neptune.load CALL procedure to load data into the Graph Session instead.
  */
 export const startImportTask: API.OperationMethod<
-  StartImportTaskInput,
+  StartImportTaskInput & RegionInput,
   StartImportTaskOutput,
   StartImportTaskError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<StartImportTaskInput>,
-  output: __S(160, __c10, 0) as any as S.Schema<StartImportTaskOutput>,
+  input: __S(624, __c39, 0) as any as S.Schema<StartImportTaskInput>,
+  output: __S(176, __c11, 0) as any as S.Schema<StartImportTaskOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1891,6 +1956,7 @@ export const startImportTask: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartImportTask",
@@ -1907,15 +1973,17 @@ export type StopGraphError =
   | CommonErrors;
 /**
  * Stops the specific graph.
+ *
+ * Graph sessions are stopped automatically after a few minutes with no traffic. While this API is supported for graph sessions, it isn't required.
  */
 export const stopGraph: API.OperationMethod<
-  StopGraphInput,
+  StopGraphInput & RegionInput,
   StopGraphOutput,
   StopGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<StopGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<StopGraphOutput>,
+  input: __S(640, __c40, 0) as any as S.Schema<StopGraphInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<StopGraphOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1923,6 +1991,7 @@ export const stopGraph: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopGraph",
@@ -1940,12 +2009,12 @@ export type TagResourceError =
  * Adds tags to the specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceInput,
+  TagResourceInput & RegionInput,
   TagResourceOutput,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<TagResourceInput>,
+  input: __S(656, __c41, 0) as any as S.Schema<TagResourceInput>,
   output: __S(16, __c1, 0) as any as S.Schema<TagResourceOutput>,
   errors: [
     InternalServerException,
@@ -1953,6 +2022,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1970,12 +2040,12 @@ export type UntagResourceError =
  * Removes the specified tags from the specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceInput,
+  UntagResourceInput & RegionInput,
   UntagResourceOutput,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<UntagResourceInput>,
+  input: __S(672, __c42, 0) as any as S.Schema<UntagResourceInput>,
   output: __S(16, __c1, 0) as any as S.Schema<UntagResourceOutput>,
   errors: [
     InternalServerException,
@@ -1983,6 +2053,7 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2001,13 +2072,13 @@ export type UpdateGraphError =
  * Updates the configuration of a specified Neptune Analytics graph
  */
 export const updateGraph: API.OperationMethod<
-  UpdateGraphInput,
+  UpdateGraphInput & RegionInput,
   UpdateGraphOutput,
   UpdateGraphError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<UpdateGraphInput>,
-  output: __S(80, __c5, 0) as any as S.Schema<UpdateGraphOutput>,
+  input: __S(688, __c43, 0) as any as S.Schema<UpdateGraphInput>,
+  output: __S(96, __c6, 0) as any as S.Schema<UpdateGraphOutput>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -2015,6 +2086,7 @@ export const updateGraph: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGraph",
@@ -2062,7 +2134,8 @@ function __c2(j: number): any {
           vectorSearchConfiguration: S.optional(__S(64, __c4, 0)),
           replicaCount: S.optional(S.Number),
           deletionProtection: S.optional(S.Boolean),
-          provisionedMemory: S.Number,
+          provisionedMemory: S.optional(S.Number),
+          computeConfiguration: S.optional(__S(82, __c5, 2)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/graphs" }),
@@ -2094,6 +2167,23 @@ function __c4(j: number): any {
 function __c5(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ memory: S.Number })).annotate({
+        identifier: "ProvisionedGraphConfiguration",
+      });
+    case 1:
+      return S.suspend(() => S.Struct({ minMemory: S.optional(S.Number) })).annotate({
+        identifier: "GraphSessionConfiguration",
+      });
+    case 2:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ provisionedGraph: __S(80, __c5, 0) }),
+        /*@__PURE__*/ S.Struct({ graphSession: __S(81, __c5, 1) }),
+      ]);
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -2103,6 +2193,7 @@ function __c5(j: number): any {
           statusReason: S.optional(S.String),
           createTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           provisionedMemory: S.optional(S.Number),
+          computeConfiguration: S.optional(__S(82, __c5, 2)),
           endpoint: S.optional(S.String),
           publicConnectivity: S.optional(S.Boolean),
           vectorSearchConfiguration: S.optional(__S(64, __c4, 0)),
@@ -2115,7 +2206,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "CreateGraphOutput" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2137,7 +2228,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CreateGraphSnapshotInput" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2153,7 +2244,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "CreateGraphSnapshotOutput" });
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2165,7 +2256,7 @@ function __c8(j: number): any {
           vectorSearchConfiguration: S.optional(__S(64, __c4, 0)),
           replicaCount: S.optional(S.Number),
           deletionProtection: S.optional(S.Boolean),
-          importOptions: S.optional(__S(145, __c9, 1)),
+          importOptions: S.optional(__S(161, __c10, 1)),
           maxProvisionedMemory: S.optional(S.Number),
           minProvisionedMemory: S.optional(S.Number),
           failOnError: S.optional(S.Boolean),
@@ -2188,7 +2279,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CreateGraphUsingImportTaskInput" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2200,10 +2291,10 @@ function __c9(j: number): any {
         }),
       ).annotate({ identifier: "NeptuneImportOptions" });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ neptune: __S(144, __c9, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ neptune: __S(160, __c10, 0) })]);
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2215,20 +2306,20 @@ function __c10(j: number): any {
           parquetType: S.optional(S.String),
           roleArn: S.String,
           status: S.String,
-          importOptions: S.optional(__S(145, __c9, 1)),
+          importOptions: S.optional(__S(161, __c10, 1)),
         }),
       ).annotate({ identifier: "CreateGraphUsingImportTaskOutput" });
   }
 }
-function __c11(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           graphIdentifier: S.String.pipe(T.HttpLabel("graphIdentifier")),
           vpcId: S.optional(S.String),
-          subnetIds: S.optional(__S(192, __c12, 0)),
-          vpcSecurityGroupIds: S.optional(__S(192, __c12, 0)),
+          subnetIds: S.optional(__S(208, __c13, 0)),
+          vpcSecurityGroupIds: S.optional(__S(208, __c13, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/graphs/{graphIdentifier}/endpoints/" }),
@@ -2243,26 +2334,26 @@ function __c11(j: number): any {
       ).annotate({ identifier: "CreatePrivateGraphEndpointInput" });
   }
 }
-function __c12(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           vpcId: S.String,
-          subnetIds: __S(192, __c12, 0),
+          subnetIds: __S(208, __c13, 0),
           status: S.String,
           vpcEndpointId: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreatePrivateGraphEndpointOutput" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2283,7 +2374,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "DeleteGraphInput" });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2301,7 +2392,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "DeleteGraphSnapshotInput" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2322,7 +2413,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "DeletePrivateGraphEndpointInput" });
   }
 }
-function __c17(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.Any.pipe(S.optional));
@@ -2332,7 +2423,7 @@ function __c17(j: number): any {
           graphIdentifier: S.String.pipe(T.HttpHeader("graphIdentifier"), T.HostLabel()),
           queryString: S.String,
           language: S.String,
-          parameters: S.optional(__S(272, __c17, 0)),
+          parameters: S.optional(__S(288, __c18, 0)),
           planCache: S.optional(S.String),
           explainMode: S.optional(S.String),
           queryTimeoutMilliseconds: S.optional(S.Number),
@@ -2356,7 +2447,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "ExecuteQueryOutput" });
   }
 }
-function __c18(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2394,13 +2485,13 @@ function __c18(j: number): any {
           kmsKeyIdentifier: S.String,
           parquetType: S.optional(S.String),
           statusReason: S.optional(S.String),
-          exportTaskDetails: S.optional(__S(289, __c18, 1)),
-          exportFilter: S.optional(__S(308, __c19, 4)),
+          exportTaskDetails: S.optional(__S(305, __c19, 1)),
+          exportFilter: S.optional(__S(324, __c20, 4)),
         }),
       ).annotate({ identifier: "GetExportTaskOutput" });
   }
 }
-function __c19(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2411,23 +2502,23 @@ function __c19(j: number): any {
         }),
       ).annotate({ identifier: "ExportFilterPropertyAttributes" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(304, __c19, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(320, __c20, 0).pipe(S.optional));
     case 2:
-      return S.suspend(() => S.Struct({ properties: S.optional(__S(305, __c19, 1)) })).annotate({
+      return S.suspend(() => S.Struct({ properties: S.optional(__S(321, __c20, 1)) })).annotate({
         identifier: "ExportFilterElement",
       });
     case 3:
-      return S.Record(S.String, /*@__PURE__*/ __S(306, __c19, 2).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(322, __c20, 2).pipe(S.optional));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          vertexFilter: S.optional(__S(307, __c19, 3)),
-          edgeFilter: S.optional(__S(307, __c19, 3)),
+          vertexFilter: S.optional(__S(323, __c20, 3)),
+          edgeFilter: S.optional(__S(323, __c20, 3)),
         }),
       ).annotate({ identifier: "ExportFilter" });
   }
 }
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2445,7 +2536,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "GetGraphInput" });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2463,7 +2554,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "GetGraphSnapshotInput" });
   }
 }
-function __c22(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2485,23 +2576,23 @@ function __c22(j: number): any {
     case 1:
       return S.Record(S.String, /*@__PURE__*/ S.Number.pipe(S.optional));
     case 2:
-      return S.Array(__S(353, __c22, 1));
+      return S.Array(__S(369, __c23, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
-          nodeProperties: S.optional(__S(192, __c12, 0)),
-          distinctOutgoingEdgeLabels: S.optional(__S(192, __c12, 0)),
+          nodeProperties: S.optional(__S(208, __c13, 0)),
+          distinctOutgoingEdgeLabels: S.optional(__S(208, __c13, 0)),
         }),
       ).annotate({ identifier: "NodeStructure" });
     case 4:
-      return S.Array(__S(355, __c22, 3));
+      return S.Array(__S(371, __c23, 3));
     case 5:
       return S.suspend(() =>
-        S.Struct({ count: S.optional(S.Number), edgeProperties: S.optional(__S(192, __c12, 0)) }),
+        S.Struct({ count: S.optional(S.Number), edgeProperties: S.optional(__S(208, __c13, 0)) }),
       ).annotate({ identifier: "EdgeStructure" });
     case 6:
-      return S.Array(__S(357, __c22, 5));
+      return S.Array(__S(373, __c23, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -2509,16 +2600,16 @@ function __c22(j: number): any {
           numEdges: S.optional(S.Number),
           numNodeLabels: S.optional(S.Number),
           numEdgeLabels: S.optional(S.Number),
-          nodeLabels: S.optional(__S(192, __c12, 0)),
-          edgeLabels: S.optional(__S(192, __c12, 0)),
+          nodeLabels: S.optional(__S(208, __c13, 0)),
+          edgeLabels: S.optional(__S(208, __c13, 0)),
           numNodeProperties: S.optional(S.Number),
           numEdgeProperties: S.optional(S.Number),
-          nodeProperties: S.optional(__S(354, __c22, 2)),
-          edgeProperties: S.optional(__S(354, __c22, 2)),
+          nodeProperties: S.optional(__S(370, __c23, 2)),
+          edgeProperties: S.optional(__S(370, __c23, 2)),
           totalNodePropertyValues: S.optional(S.Number),
           totalEdgePropertyValues: S.optional(S.Number),
-          nodeStructures: S.optional(__S(356, __c22, 4)),
-          edgeStructures: S.optional(__S(358, __c22, 6)),
+          nodeStructures: S.optional(__S(372, __c23, 4)),
+          edgeStructures: S.optional(__S(374, __c23, 6)),
         }),
       ).annotate({ identifier: "GraphDataSummary" });
     case 8:
@@ -2528,12 +2619,12 @@ function __c22(j: number): any {
           lastStatisticsComputationTime: S.optional(
             T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ),
-          graphSummary: S.optional(__S(359, __c22, 7)),
+          graphSummary: S.optional(__S(375, __c23, 7)),
         }),
       ).annotate({ identifier: "GetGraphSummaryOutput" });
   }
 }
-function __c23(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2572,15 +2663,15 @@ function __c23(j: number): any {
           parquetType: S.optional(S.String),
           roleArn: S.String,
           status: S.String,
-          importOptions: S.optional(__S(145, __c9, 1)),
-          importTaskDetails: S.optional(__S(369, __c23, 1)),
+          importOptions: S.optional(__S(161, __c10, 1)),
+          importTaskDetails: S.optional(__S(385, __c24, 1)),
           attemptNumber: S.optional(S.Number),
           statusReason: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetImportTaskOutput" });
   }
 }
-function __c24(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2601,7 +2692,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "GetPrivateGraphEndpointInput" });
   }
 }
-function __c25(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2622,7 +2713,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "GetQueryInput" });
   }
 }
-function __c26(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2636,7 +2727,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "GetQueryOutput" });
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2657,14 +2748,14 @@ function __c27(j: number): any {
         ),
       ).annotate({ identifier: "ListExportTasksInput" });
     case 1:
-      return S.Array(__S(704, __c44, 0));
+      return S.Array(__S(720, __c45, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ tasks: __S(433, __c27, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ tasks: __S(449, __c28, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListExportTasksOutput" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2696,17 +2787,18 @@ function __c28(j: number): any {
           replicaCount: S.optional(S.Number),
           kmsKeyIdentifier: S.optional(S.String),
           deletionProtection: S.optional(S.Boolean),
+          computeConfiguration: S.optional(__S(82, __c5, 2)),
         }),
       ).annotate({ identifier: "GraphSummary" });
     case 2:
-      return S.Array(__S(449, __c28, 1));
+      return S.Array(__S(465, __c29, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ graphs: __S(450, __c28, 2), nextToken: S.optional(S.String) }),
+        S.Struct({ graphs: __S(466, __c29, 2), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGraphsOutput" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2727,14 +2819,14 @@ function __c29(j: number): any {
         ),
       ).annotate({ identifier: "ListGraphSnapshotsInput" });
     case 1:
-      return S.Array(__S(112, __c7, 0));
+      return S.Array(__S(128, __c8, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ graphSnapshots: __S(465, __c29, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ graphSnapshots: __S(481, __c30, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListGraphSnapshotsOutput" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2755,14 +2847,14 @@ function __c30(j: number): any {
         ),
       ).annotate({ identifier: "ListImportTasksInput" });
     case 1:
-      return S.Array(__S(736, __c46, 0));
+      return S.Array(__S(752, __c47, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ tasks: __S(481, __c30, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ tasks: __S(497, __c31, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListImportTasksOutput" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2783,14 +2875,14 @@ function __c31(j: number): any {
         ),
       ).annotate({ identifier: "ListPrivateGraphEndpointsInput" });
     case 1:
-      return S.Array(__S(208, __c13, 0));
+      return S.Array(__S(224, __c14, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ privateGraphEndpoints: __S(497, __c31, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ privateGraphEndpoints: __S(513, __c32, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListPrivateGraphEndpointsOutput" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2811,14 +2903,14 @@ function __c32(j: number): any {
         ),
       ).annotate({ identifier: "ListQueriesInput" });
     case 1:
-      return S.Array(__S(416, __c26, 0));
+      return S.Array(__S(432, __c27, 0));
     case 2:
-      return S.suspend(() => S.Struct({ queries: __S(513, __c32, 1) })).annotate({
+      return S.suspend(() => S.Struct({ queries: __S(529, __c33, 1) })).annotate({
         identifier: "ListQueriesOutput",
       });
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2840,7 +2932,7 @@ function __c33(j: number): any {
       });
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2861,7 +2953,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "ResetGraphInput" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2869,6 +2961,7 @@ function __c35(j: number): any {
           snapshotIdentifier: S.String.pipe(T.HttpLabel("snapshotIdentifier")),
           graphName: S.String,
           provisionedMemory: S.optional(S.Number),
+          computeConfiguration: S.optional(__S(82, __c5, 2)),
           deletionProtection: S.optional(S.Boolean),
           tags: S.optional(__S(48, __c3, 0)),
           replicaCount: S.optional(S.Number),
@@ -2887,7 +2980,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "RestoreGraphFromSnapshotInput" });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2898,7 +2991,7 @@ function __c36(j: number): any {
           destination: S.String,
           kmsKeyIdentifier: S.String,
           parquetType: S.optional(S.String),
-          exportFilter: S.optional(__S(308, __c19, 4)),
+          exportFilter: S.optional(__S(324, __c20, 4)),
           tags: S.optional(__S(48, __c3, 0)),
         }).pipe(
           T.all(
@@ -2924,12 +3017,12 @@ function __c36(j: number): any {
           kmsKeyIdentifier: S.String,
           parquetType: S.optional(S.String),
           statusReason: S.optional(S.String),
-          exportFilter: S.optional(__S(308, __c19, 4)),
+          exportFilter: S.optional(__S(324, __c20, 4)),
         }),
       ).annotate({ identifier: "StartExportTaskOutput" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2947,12 +3040,12 @@ function __c37(j: number): any {
       ).annotate({ identifier: "StartGraphInput" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          importOptions: S.optional(__S(145, __c9, 1)),
+          importOptions: S.optional(__S(161, __c10, 1)),
           failOnError: S.optional(S.Boolean),
           source: S.String,
           format: S.optional(S.String),
@@ -2974,7 +3067,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "StartImportTaskInput" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2992,7 +3085,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "StopGraphInput" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3013,13 +3106,13 @@ function __c40(j: number): any {
       ).annotate({ identifier: "TagResourceInput" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tagKeys: __S(192, __c12, 0).pipe(T.HttpQuery("tagKeys")),
+          tagKeys: __S(208, __c13, 0).pipe(T.HttpQuery("tagKeys")),
         }).pipe(
           T.all(
             T.Http({ method: "DELETE", uri: "/tags/{resourceArn}" }),
@@ -3034,7 +3127,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "UntagResourceInput" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3042,6 +3135,7 @@ function __c42(j: number): any {
           graphIdentifier: S.String.pipe(T.HttpLabel("graphIdentifier")),
           publicConnectivity: S.optional(S.Boolean),
           provisionedMemory: S.optional(S.Number),
+          computeConfiguration: S.optional(__S(82, __c5, 2)),
           deletionProtection: S.optional(S.Boolean),
         }).pipe(
           T.all(
@@ -3057,7 +3151,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "UpdateGraphInput" });
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3075,7 +3169,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "CancelExportTaskInput" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3093,7 +3187,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "CancelExportTaskOutput" });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3111,7 +3205,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "CancelImportTaskInput" });
   }
 }
-function __c46(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

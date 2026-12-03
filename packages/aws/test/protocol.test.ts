@@ -3,9 +3,7 @@
  * the same request on the wire and the same result or error, for operations
  * of every wire protocol, with and without strict validation.
  */
-import * as API from "@distilled.cloud/core/api";
 import * as ResponseValidation from "@distilled.cloud/core/response-validation";
-import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as HttpClient from "effect/http/HttpClient";
@@ -14,7 +12,7 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import * as Credentials from "../src/credentials.browser.ts";
+import * as Credentials from "../src/credentials.ts";
 import * as Endpoint from "../src/endpoint.ts";
 import { AwsProtocol } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
@@ -100,9 +98,11 @@ const run = async (
   };
 };
 
-const protocol = Effect.runSync(
-  Effect.scoped(Effect.map(Layer.build(AwsProtocol), (ctx) => Context.get(ctx, API.Protocol))),
-);
+const protocol = AwsProtocol;
+
+/** The classes an operation's service declares (`op.errors` is the operation's own). */
+const serviceErrorsOf = (op: any): ReadonlyArray<any> =>
+  op[Symbol.for("@distilled.cloud/core/api/OperationState")].configFn().serviceErrors ?? [];
 
 /** The operation through encode -> HttpClient -> decode, as before `call`. */
 const viaEncodeDecode = (op: any, input: unknown) => {
@@ -112,10 +112,12 @@ const viaEncodeDecode = (op: any, input: unknown) => {
     errors: op.errors,
     operationName: op.operationName,
   };
+  // What `API.make` hands a protocol: the operation's classes, then its service's.
+  const errors = [...op.errors, ...serviceErrorsOf(op)];
   return Effect.flatMap(HttpClient.HttpClient, (client) =>
     Effect.flatMap(protocol.encode({ input, inputAst: op.input.ast, config }), (request) =>
       Effect.flatMap(client.execute(request), (response) =>
-        protocol.decode({ response, outputAst: op.output.ast, errors: op.errors, config }),
+        protocol.decode({ response, outputAst: op.output.ast, errors, config }),
       ),
     ),
   );
@@ -263,7 +265,7 @@ describe("AwsProtocol.call", () => {
 });
 
 describe("S3 InvalidAccessKeyId", () => {
-  // Declared on every S3 operation (patches/s3.json `allOperations`).
+  // Declared on every S3 operation (patches/s3/service.json, a service error).
   // What S3 answers when the request is signed with an access key it does not know.
   const invalidKey: Canned = {
     status: 403,

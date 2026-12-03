@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -124,7 +126,7 @@ export class InvalidStateException
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ManagedRuleException
   extends /*@__PURE__*/ S.TaggedError<ManagedRuleException>()("ManagedRuleException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -167,9 +169,9 @@ export type ReplayState =
   | (string & {});
 export type ReplayStateReason = string;
 export interface CancelReplayResponse {
-  ReplayArn?: string;
-  State?: ReplayState;
-  StateReason?: string;
+  ReplayArn?: string | undefined;
+  State?: ReplayState | undefined;
+  StateReason?: string | undefined;
 }
 export type ApiDestinationName = string;
 export type ApiDestinationDescription = string;
@@ -187,19 +189,19 @@ export type ApiDestinationHttpMethod =
 export type ApiDestinationInvocationRateLimitPerSecond = number;
 export interface CreateApiDestinationRequest {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   ConnectionArn: string;
   InvocationEndpoint: string;
   HttpMethod: ApiDestinationHttpMethod;
-  InvocationRateLimitPerSecond?: number;
+  InvocationRateLimitPerSecond?: number | undefined;
 }
 export type ApiDestinationArn = string;
 export type ApiDestinationState = "ACTIVE" | "INACTIVE" | (string & {});
 export interface CreateApiDestinationResponse {
-  ApiDestinationArn?: string;
-  ApiDestinationState?: ApiDestinationState;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
+  ApiDestinationArn?: string | undefined;
+  ApiDestinationState?: ApiDestinationState | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export type ArchiveName = string;
 export type Arn = string;
@@ -209,9 +211,9 @@ export type RetentionDays = number;
 export interface CreateArchiveRequest {
   ArchiveName: string;
   EventSourceArn: string;
-  Description?: string;
-  EventPattern?: string;
-  RetentionDays?: number;
+  Description?: string | undefined;
+  EventPattern?: string | undefined;
+  RetentionDays?: number | undefined;
 }
 export type ArchiveArn = string;
 export type ArchiveState =
@@ -224,10 +226,10 @@ export type ArchiveState =
   | (string & {});
 export type ArchiveStateReason = string;
 export interface CreateArchiveResponse {
-  ArchiveArn?: string;
-  State?: ArchiveState;
-  StateReason?: string;
-  CreationTime?: Date;
+  ArchiveArn?: string | undefined;
+  State?: ArchiveState | undefined;
+  StateReason?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export type ConnectionName = string;
 export type ConnectionDescription = string;
@@ -250,50 +252,50 @@ export type ConnectionOAuthHttpMethod = "GET" | "POST" | "PUT" | (string & {});
 export type HeaderKey = string;
 export type HeaderValueSensitive = string | redacted.Redacted<string>;
 export interface ConnectionHeaderParameter {
-  Key?: string;
-  Value?: string | redacted.Redacted<string>;
-  IsValueSecret?: boolean;
+  Key?: string | undefined;
+  Value?: string | redacted.Redacted<string> | undefined;
+  IsValueSecret?: boolean | undefined;
 }
 export type ConnectionHeaderParametersList = ConnectionHeaderParameter[];
 export type QueryStringKey = string;
 export type QueryStringValueSensitive = string | redacted.Redacted<string>;
 export interface ConnectionQueryStringParameter {
-  Key?: string;
-  Value?: string | redacted.Redacted<string>;
-  IsValueSecret?: boolean;
+  Key?: string | undefined;
+  Value?: string | redacted.Redacted<string> | undefined;
+  IsValueSecret?: boolean | undefined;
 }
 export type ConnectionQueryStringParametersList = ConnectionQueryStringParameter[];
 export type SensitiveString = string | redacted.Redacted<string>;
 export interface ConnectionBodyParameter {
-  Key?: string;
-  Value?: string | redacted.Redacted<string>;
-  IsValueSecret?: boolean;
+  Key?: string | undefined;
+  Value?: string | redacted.Redacted<string> | undefined;
+  IsValueSecret?: boolean | undefined;
 }
 export type ConnectionBodyParametersList = ConnectionBodyParameter[];
 export interface ConnectionHttpParameters {
-  HeaderParameters?: ConnectionHeaderParameter[];
-  QueryStringParameters?: ConnectionQueryStringParameter[];
-  BodyParameters?: ConnectionBodyParameter[];
+  HeaderParameters?: ConnectionHeaderParameter[] | undefined;
+  QueryStringParameters?: ConnectionQueryStringParameter[] | undefined;
+  BodyParameters?: ConnectionBodyParameter[] | undefined;
 }
 export interface CreateConnectionOAuthRequestParameters {
   ClientParameters: CreateConnectionOAuthClientRequestParameters;
   AuthorizationEndpoint: string;
   HttpMethod: ConnectionOAuthHttpMethod;
-  OAuthHttpParameters?: ConnectionHttpParameters;
+  OAuthHttpParameters?: ConnectionHttpParameters | undefined;
 }
 export interface CreateConnectionApiKeyAuthRequestParameters {
   ApiKeyName: string;
   ApiKeyValue: string | redacted.Redacted<string>;
 }
 export interface CreateConnectionAuthRequestParameters {
-  BasicAuthParameters?: CreateConnectionBasicAuthRequestParameters;
-  OAuthParameters?: CreateConnectionOAuthRequestParameters;
-  ApiKeyAuthParameters?: CreateConnectionApiKeyAuthRequestParameters;
-  InvocationHttpParameters?: ConnectionHttpParameters;
+  BasicAuthParameters?: CreateConnectionBasicAuthRequestParameters | undefined;
+  OAuthParameters?: CreateConnectionOAuthRequestParameters | undefined;
+  ApiKeyAuthParameters?: CreateConnectionApiKeyAuthRequestParameters | undefined;
+  InvocationHttpParameters?: ConnectionHttpParameters | undefined;
 }
 export interface CreateConnectionRequest {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   AuthorizationType: ConnectionAuthorizationType;
   AuthParameters: CreateConnectionAuthRequestParameters;
 }
@@ -307,10 +309,10 @@ export type ConnectionState =
   | "DEAUTHORIZING"
   | (string & {});
 export interface CreateConnectionResponse {
-  ConnectionArn?: string;
-  ConnectionState?: ConnectionState;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
+  ConnectionArn?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export type EventBusName = string;
 export type TagKey = string;
@@ -322,11 +324,11 @@ export interface Tag {
 export type TagList = Tag[];
 export interface CreateEventBusRequest {
   Name: string;
-  EventSourceName?: string;
-  Tags?: Tag[];
+  EventSourceName?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateEventBusResponse {
-  EventBusArn?: string;
+  EventBusArn?: string | undefined;
 }
 export type AccountId = string;
 export interface CreatePartnerEventSourceRequest {
@@ -334,7 +336,7 @@ export interface CreatePartnerEventSourceRequest {
   Account: string;
 }
 export interface CreatePartnerEventSourceResponse {
-  EventSourceArn?: string;
+  EventSourceArn?: string | undefined;
 }
 export interface DeactivateEventSourceRequest {
   Name: string;
@@ -344,11 +346,11 @@ export interface DeauthorizeConnectionRequest {
   Name: string;
 }
 export interface DeauthorizeConnectionResponse {
-  ConnectionArn?: string;
-  ConnectionState?: ConnectionState;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
-  LastAuthorizedTime?: Date;
+  ConnectionArn?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LastAuthorizedTime?: Date | undefined;
 }
 export interface DeleteApiDestinationRequest {
   Name: string;
@@ -362,11 +364,11 @@ export interface DeleteConnectionRequest {
   Name: string;
 }
 export interface DeleteConnectionResponse {
-  ConnectionArn?: string;
-  ConnectionState?: ConnectionState;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
-  LastAuthorizedTime?: Date;
+  ConnectionArn?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LastAuthorizedTime?: Date | undefined;
 }
 export interface DeleteEventBusRequest {
   Name: string;
@@ -381,40 +383,40 @@ export type RuleName = string;
 export type EventBusNameOrArn = string;
 export interface DeleteRuleRequest {
   Name: string;
-  EventBusName?: string;
-  Force?: boolean;
+  EventBusName?: string | undefined;
+  Force?: boolean | undefined;
 }
 export interface DeleteRuleResponse {}
 export interface DescribeApiDestinationRequest {
   Name: string;
 }
 export interface DescribeApiDestinationResponse {
-  ApiDestinationArn?: string;
-  Name?: string;
-  Description?: string;
-  ApiDestinationState?: ApiDestinationState;
-  ConnectionArn?: string;
-  InvocationEndpoint?: string;
-  HttpMethod?: ApiDestinationHttpMethod;
-  InvocationRateLimitPerSecond?: number;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
+  ApiDestinationArn?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  ApiDestinationState?: ApiDestinationState | undefined;
+  ConnectionArn?: string | undefined;
+  InvocationEndpoint?: string | undefined;
+  HttpMethod?: ApiDestinationHttpMethod | undefined;
+  InvocationRateLimitPerSecond?: number | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export interface DescribeArchiveRequest {
   ArchiveName: string;
 }
 export interface DescribeArchiveResponse {
-  ArchiveArn?: string;
-  ArchiveName?: string;
-  EventSourceArn?: string;
-  Description?: string;
-  EventPattern?: string;
-  State?: ArchiveState;
-  StateReason?: string;
-  RetentionDays?: number;
-  SizeBytes?: number;
-  EventCount?: number;
-  CreationTime?: Date;
+  ArchiveArn?: string | undefined;
+  ArchiveName?: string | undefined;
+  EventSourceArn?: string | undefined;
+  Description?: string | undefined;
+  EventPattern?: string | undefined;
+  State?: ArchiveState | undefined;
+  StateReason?: string | undefined;
+  RetentionDays?: number | undefined;
+  SizeBytes?: number | undefined;
+  EventCount?: number | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface DescribeConnectionRequest {
   Name: string;
@@ -422,65 +424,65 @@ export interface DescribeConnectionRequest {
 export type ConnectionStateReason = string;
 export type SecretsManagerSecretArn = string;
 export interface ConnectionBasicAuthResponseParameters {
-  Username?: string;
+  Username?: string | undefined;
 }
 export interface ConnectionOAuthClientResponseParameters {
-  ClientID?: string;
+  ClientID?: string | undefined;
 }
 export interface ConnectionOAuthResponseParameters {
-  ClientParameters?: ConnectionOAuthClientResponseParameters;
-  AuthorizationEndpoint?: string;
-  HttpMethod?: ConnectionOAuthHttpMethod;
-  OAuthHttpParameters?: ConnectionHttpParameters;
+  ClientParameters?: ConnectionOAuthClientResponseParameters | undefined;
+  AuthorizationEndpoint?: string | undefined;
+  HttpMethod?: ConnectionOAuthHttpMethod | undefined;
+  OAuthHttpParameters?: ConnectionHttpParameters | undefined;
 }
 export interface ConnectionApiKeyAuthResponseParameters {
-  ApiKeyName?: string;
+  ApiKeyName?: string | undefined;
 }
 export interface ConnectionAuthResponseParameters {
-  BasicAuthParameters?: ConnectionBasicAuthResponseParameters;
-  OAuthParameters?: ConnectionOAuthResponseParameters;
-  ApiKeyAuthParameters?: ConnectionApiKeyAuthResponseParameters;
-  InvocationHttpParameters?: ConnectionHttpParameters;
+  BasicAuthParameters?: ConnectionBasicAuthResponseParameters | undefined;
+  OAuthParameters?: ConnectionOAuthResponseParameters | undefined;
+  ApiKeyAuthParameters?: ConnectionApiKeyAuthResponseParameters | undefined;
+  InvocationHttpParameters?: ConnectionHttpParameters | undefined;
 }
 export interface DescribeConnectionResponse {
-  ConnectionArn?: string;
-  Name?: string;
-  Description?: string;
-  ConnectionState?: ConnectionState;
-  StateReason?: string;
-  AuthorizationType?: ConnectionAuthorizationType;
-  SecretArn?: string;
-  AuthParameters?: ConnectionAuthResponseParameters;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
-  LastAuthorizedTime?: Date;
+  ConnectionArn?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  StateReason?: string | undefined;
+  AuthorizationType?: ConnectionAuthorizationType | undefined;
+  SecretArn?: string | undefined;
+  AuthParameters?: ConnectionAuthResponseParameters | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LastAuthorizedTime?: Date | undefined;
 }
 export interface DescribeEventBusRequest {
-  Name?: string;
+  Name?: string | undefined;
 }
 export interface DescribeEventBusResponse {
-  Name?: string;
-  Arn?: string;
-  Policy?: string;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  Policy?: string | undefined;
 }
 export interface DescribeEventSourceRequest {
   Name: string;
 }
 export type EventSourceState = "PENDING" | "ACTIVE" | "DELETED" | (string & {});
 export interface DescribeEventSourceResponse {
-  Arn?: string;
-  CreatedBy?: string;
-  CreationTime?: Date;
-  ExpirationTime?: Date;
-  Name?: string;
-  State?: EventSourceState;
+  Arn?: string | undefined;
+  CreatedBy?: string | undefined;
+  CreationTime?: Date | undefined;
+  ExpirationTime?: Date | undefined;
+  Name?: string | undefined;
+  State?: EventSourceState | undefined;
 }
 export interface DescribePartnerEventSourceRequest {
   Name: string;
 }
 export interface DescribePartnerEventSourceResponse {
-  Arn?: string;
-  Name?: string;
+  Arn?: string | undefined;
+  Name?: string | undefined;
 }
 export interface DescribeReplayRequest {
   ReplayName: string;
@@ -489,25 +491,25 @@ export type ReplayDescription = string;
 export type ReplayDestinationFilters = string[];
 export interface ReplayDestination {
   Arn: string;
-  FilterArns?: string[];
+  FilterArns?: string[] | undefined;
 }
 export interface DescribeReplayResponse {
-  ReplayName?: string;
-  ReplayArn?: string;
-  Description?: string;
-  State?: ReplayState;
-  StateReason?: string;
-  EventSourceArn?: string;
-  Destination?: ReplayDestination;
-  EventStartTime?: Date;
-  EventEndTime?: Date;
-  EventLastReplayedTime?: Date;
-  ReplayStartTime?: Date;
-  ReplayEndTime?: Date;
+  ReplayName?: string | undefined;
+  ReplayArn?: string | undefined;
+  Description?: string | undefined;
+  State?: ReplayState | undefined;
+  StateReason?: string | undefined;
+  EventSourceArn?: string | undefined;
+  Destination?: ReplayDestination | undefined;
+  EventStartTime?: Date | undefined;
+  EventEndTime?: Date | undefined;
+  EventLastReplayedTime?: Date | undefined;
+  ReplayStartTime?: Date | undefined;
+  ReplayEndTime?: Date | undefined;
 }
 export interface DescribeRuleRequest {
   Name: string;
-  EventBusName?: string;
+  EventBusName?: string | undefined;
 }
 export type RuleArn = string;
 export type ScheduleExpression = string;
@@ -517,227 +519,227 @@ export type RoleArn = string;
 export type ManagedBy = string;
 export type CreatedBy = string;
 export interface DescribeRuleResponse {
-  Name?: string;
-  Arn?: string;
-  EventPattern?: string;
-  ScheduleExpression?: string;
-  State?: RuleState;
-  Description?: string;
-  RoleArn?: string;
-  ManagedBy?: string;
-  EventBusName?: string;
-  CreatedBy?: string;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  EventPattern?: string | undefined;
+  ScheduleExpression?: string | undefined;
+  State?: RuleState | undefined;
+  Description?: string | undefined;
+  RoleArn?: string | undefined;
+  ManagedBy?: string | undefined;
+  EventBusName?: string | undefined;
+  CreatedBy?: string | undefined;
 }
 export interface DisableRuleRequest {
   Name: string;
-  EventBusName?: string;
+  EventBusName?: string | undefined;
 }
 export interface DisableRuleResponse {}
 export interface EnableRuleRequest {
   Name: string;
-  EventBusName?: string;
+  EventBusName?: string | undefined;
 }
 export interface EnableRuleResponse {}
 export type NextToken = string;
 export type LimitMax100 = number;
 export interface ListApiDestinationsRequest {
-  NamePrefix?: string;
-  ConnectionArn?: string;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  ConnectionArn?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ApiDestination {
-  ApiDestinationArn?: string;
-  Name?: string;
-  ApiDestinationState?: ApiDestinationState;
-  ConnectionArn?: string;
-  InvocationEndpoint?: string;
-  HttpMethod?: ApiDestinationHttpMethod;
-  InvocationRateLimitPerSecond?: number;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
+  ApiDestinationArn?: string | undefined;
+  Name?: string | undefined;
+  ApiDestinationState?: ApiDestinationState | undefined;
+  ConnectionArn?: string | undefined;
+  InvocationEndpoint?: string | undefined;
+  HttpMethod?: ApiDestinationHttpMethod | undefined;
+  InvocationRateLimitPerSecond?: number | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export type ApiDestinationResponseList = ApiDestination[];
 export interface ListApiDestinationsResponse {
-  ApiDestinations?: ApiDestination[];
-  NextToken?: string;
+  ApiDestinations?: ApiDestination[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListArchivesRequest {
-  NamePrefix?: string;
-  EventSourceArn?: string;
-  State?: ArchiveState;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  EventSourceArn?: string | undefined;
+  State?: ArchiveState | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface Archive {
-  ArchiveName?: string;
-  EventSourceArn?: string;
-  State?: ArchiveState;
-  StateReason?: string;
-  RetentionDays?: number;
-  SizeBytes?: number;
-  EventCount?: number;
-  CreationTime?: Date;
+  ArchiveName?: string | undefined;
+  EventSourceArn?: string | undefined;
+  State?: ArchiveState | undefined;
+  StateReason?: string | undefined;
+  RetentionDays?: number | undefined;
+  SizeBytes?: number | undefined;
+  EventCount?: number | undefined;
+  CreationTime?: Date | undefined;
 }
 export type ArchiveResponseList = Archive[];
 export interface ListArchivesResponse {
-  Archives?: Archive[];
-  NextToken?: string;
+  Archives?: Archive[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListConnectionsRequest {
-  NamePrefix?: string;
-  ConnectionState?: ConnectionState;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface Connection {
-  ConnectionArn?: string;
-  Name?: string;
-  ConnectionState?: ConnectionState;
-  StateReason?: string;
-  AuthorizationType?: ConnectionAuthorizationType;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
-  LastAuthorizedTime?: Date;
+  ConnectionArn?: string | undefined;
+  Name?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  StateReason?: string | undefined;
+  AuthorizationType?: ConnectionAuthorizationType | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LastAuthorizedTime?: Date | undefined;
 }
 export type ConnectionResponseList = Connection[];
 export interface ListConnectionsResponse {
-  Connections?: Connection[];
-  NextToken?: string;
+  Connections?: Connection[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListEventBusesRequest {
-  NamePrefix?: string;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface EventBus {
-  Name?: string;
-  Arn?: string;
-  Policy?: string;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  Policy?: string | undefined;
 }
 export type EventBusList = EventBus[];
 export interface ListEventBusesResponse {
-  EventBuses?: EventBus[];
-  NextToken?: string;
+  EventBuses?: EventBus[] | undefined;
+  NextToken?: string | undefined;
 }
 export type EventSourceNamePrefix = string;
 export interface ListEventSourcesRequest {
-  NamePrefix?: string;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface EventSource {
-  Arn?: string;
-  CreatedBy?: string;
-  CreationTime?: Date;
-  ExpirationTime?: Date;
-  Name?: string;
-  State?: EventSourceState;
+  Arn?: string | undefined;
+  CreatedBy?: string | undefined;
+  CreationTime?: Date | undefined;
+  ExpirationTime?: Date | undefined;
+  Name?: string | undefined;
+  State?: EventSourceState | undefined;
 }
 export type EventSourceList = EventSource[];
 export interface ListEventSourcesResponse {
-  EventSources?: EventSource[];
-  NextToken?: string;
+  EventSources?: EventSource[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPartnerEventSourceAccountsRequest {
   EventSourceName: string;
-  NextToken?: string;
-  Limit?: number;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface PartnerEventSourceAccount {
-  Account?: string;
-  CreationTime?: Date;
-  ExpirationTime?: Date;
-  State?: EventSourceState;
+  Account?: string | undefined;
+  CreationTime?: Date | undefined;
+  ExpirationTime?: Date | undefined;
+  State?: EventSourceState | undefined;
 }
 export type PartnerEventSourceAccountList = PartnerEventSourceAccount[];
 export interface ListPartnerEventSourceAccountsResponse {
-  PartnerEventSourceAccounts?: PartnerEventSourceAccount[];
-  NextToken?: string;
+  PartnerEventSourceAccounts?: PartnerEventSourceAccount[] | undefined;
+  NextToken?: string | undefined;
 }
 export type PartnerEventSourceNamePrefix = string;
 export interface ListPartnerEventSourcesRequest {
   NamePrefix: string;
-  NextToken?: string;
-  Limit?: number;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface PartnerEventSource {
-  Arn?: string;
-  Name?: string;
+  Arn?: string | undefined;
+  Name?: string | undefined;
 }
 export type PartnerEventSourceList = PartnerEventSource[];
 export interface ListPartnerEventSourcesResponse {
-  PartnerEventSources?: PartnerEventSource[];
-  NextToken?: string;
+  PartnerEventSources?: PartnerEventSource[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListReplaysRequest {
-  NamePrefix?: string;
-  State?: ReplayState;
-  EventSourceArn?: string;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  State?: ReplayState | undefined;
+  EventSourceArn?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface Replay {
-  ReplayName?: string;
-  EventSourceArn?: string;
-  State?: ReplayState;
-  StateReason?: string;
-  EventStartTime?: Date;
-  EventEndTime?: Date;
-  EventLastReplayedTime?: Date;
-  ReplayStartTime?: Date;
-  ReplayEndTime?: Date;
+  ReplayName?: string | undefined;
+  EventSourceArn?: string | undefined;
+  State?: ReplayState | undefined;
+  StateReason?: string | undefined;
+  EventStartTime?: Date | undefined;
+  EventEndTime?: Date | undefined;
+  EventLastReplayedTime?: Date | undefined;
+  ReplayStartTime?: Date | undefined;
+  ReplayEndTime?: Date | undefined;
 }
 export type ReplayList = Replay[];
 export interface ListReplaysResponse {
-  Replays?: Replay[];
-  NextToken?: string;
+  Replays?: Replay[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TargetArn = string;
 export interface ListRuleNamesByTargetRequest {
   TargetArn: string;
-  EventBusName?: string;
-  NextToken?: string;
-  Limit?: number;
+  EventBusName?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type RuleNameList = string[];
 export interface ListRuleNamesByTargetResponse {
-  RuleNames?: string[];
-  NextToken?: string;
+  RuleNames?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRulesRequest {
-  NamePrefix?: string;
-  EventBusName?: string;
-  NextToken?: string;
-  Limit?: number;
+  NamePrefix?: string | undefined;
+  EventBusName?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface Rule {
-  Name?: string;
-  Arn?: string;
-  EventPattern?: string;
-  State?: RuleState;
-  Description?: string;
-  ScheduleExpression?: string;
-  RoleArn?: string;
-  ManagedBy?: string;
-  EventBusName?: string;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  EventPattern?: string | undefined;
+  State?: RuleState | undefined;
+  Description?: string | undefined;
+  ScheduleExpression?: string | undefined;
+  RoleArn?: string | undefined;
+  ManagedBy?: string | undefined;
+  EventBusName?: string | undefined;
 }
 export type RuleResponseList = Rule[];
 export interface ListRulesResponse {
-  Rules?: Rule[];
-  NextToken?: string;
+  Rules?: Rule[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceARN: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface ListTargetsByRuleRequest {
   Rule: string;
-  EventBusName?: string;
-  NextToken?: string;
-  Limit?: number;
+  EventBusName?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type TargetId = string;
 export type TargetInput = string;
@@ -746,7 +748,7 @@ export type InputTransformerPathKey = string;
 export type TransformerPaths = { [key: string]: string | undefined };
 export type TransformerInput = string;
 export interface InputTransformer {
-  InputPathsMap?: { [key: string]: string | undefined };
+  InputPathsMap?: { [key: string]: string | undefined } | undefined;
   InputTemplate: string;
 }
 export type TargetPartitionKeyPath = string;
@@ -770,68 +772,68 @@ export type StringList = string[];
 export type AssignPublicIp = "ENABLED" | "DISABLED" | (string & {});
 export interface AwsVpcConfiguration {
   Subnets: string[];
-  SecurityGroups?: string[];
-  AssignPublicIp?: AssignPublicIp;
+  SecurityGroups?: string[] | undefined;
+  AssignPublicIp?: AssignPublicIp | undefined;
 }
 export interface NetworkConfiguration {
-  awsvpcConfiguration?: AwsVpcConfiguration;
+  awsvpcConfiguration?: AwsVpcConfiguration | undefined;
 }
 export type CapacityProvider = string;
 export type CapacityProviderStrategyItemWeight = number;
 export type CapacityProviderStrategyItemBase = number;
 export interface CapacityProviderStrategyItem {
   capacityProvider: string;
-  weight?: number;
-  base?: number;
+  weight?: number | undefined;
+  base?: number | undefined;
 }
 export type CapacityProviderStrategy = CapacityProviderStrategyItem[];
 export type PlacementConstraintType = "distinctInstance" | "memberOf" | (string & {});
 export type PlacementConstraintExpression = string;
 export interface PlacementConstraint {
-  type?: PlacementConstraintType;
-  expression?: string;
+  type?: PlacementConstraintType | undefined;
+  expression?: string | undefined;
 }
 export type PlacementConstraints = PlacementConstraint[];
 export type PlacementStrategyType = "random" | "spread" | "binpack" | (string & {});
 export type PlacementStrategyField = string;
 export interface PlacementStrategy {
-  type?: PlacementStrategyType;
-  field?: string;
+  type?: PlacementStrategyType | undefined;
+  field?: string | undefined;
 }
 export type PlacementStrategies = PlacementStrategy[];
 export type PropagateTags = "TASK_DEFINITION" | (string & {});
 export type ReferenceId = string;
 export interface EcsParameters {
   TaskDefinitionArn: string;
-  TaskCount?: number;
-  LaunchType?: LaunchType;
-  NetworkConfiguration?: NetworkConfiguration;
-  PlatformVersion?: string;
-  Group?: string;
-  CapacityProviderStrategy?: CapacityProviderStrategyItem[];
-  EnableECSManagedTags?: boolean;
-  EnableExecuteCommand?: boolean;
-  PlacementConstraints?: PlacementConstraint[];
-  PlacementStrategy?: PlacementStrategy[];
-  PropagateTags?: PropagateTags;
-  ReferenceId?: string;
-  Tags?: Tag[];
+  TaskCount?: number | undefined;
+  LaunchType?: LaunchType | undefined;
+  NetworkConfiguration?: NetworkConfiguration | undefined;
+  PlatformVersion?: string | undefined;
+  Group?: string | undefined;
+  CapacityProviderStrategy?: CapacityProviderStrategyItem[] | undefined;
+  EnableECSManagedTags?: boolean | undefined;
+  EnableExecuteCommand?: boolean | undefined;
+  PlacementConstraints?: PlacementConstraint[] | undefined;
+  PlacementStrategy?: PlacementStrategy[] | undefined;
+  PropagateTags?: PropagateTags | undefined;
+  ReferenceId?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface BatchArrayProperties {
-  Size?: number;
+  Size?: number | undefined;
 }
 export interface BatchRetryStrategy {
-  Attempts?: number;
+  Attempts?: number | undefined;
 }
 export interface BatchParameters {
   JobDefinition: string;
   JobName: string;
-  ArrayProperties?: BatchArrayProperties;
-  RetryStrategy?: BatchRetryStrategy;
+  ArrayProperties?: BatchArrayProperties | undefined;
+  RetryStrategy?: BatchRetryStrategy | undefined;
 }
 export type MessageGroupId = string;
 export interface SqsParameters {
-  MessageGroupId?: string;
+  MessageGroupId?: string | undefined;
 }
 export type PathParameter = string;
 export type PathParameterList = string[];
@@ -840,9 +842,9 @@ export type HeaderParametersMap = { [key: string]: string | undefined };
 export type QueryStringValue = string;
 export type QueryStringParametersMap = { [key: string]: string | undefined };
 export interface HttpParameters {
-  PathParameterValues?: string[];
-  HeaderParameters?: { [key: string]: string | undefined };
-  QueryStringParameters?: { [key: string]: string | undefined };
+  PathParameterValues?: string[] | undefined;
+  HeaderParameters?: { [key: string]: string | undefined } | undefined;
+  QueryStringParameters?: { [key: string]: string | undefined } | undefined;
 }
 export type RedshiftSecretManagerArn = string;
 export type Database = string;
@@ -850,12 +852,12 @@ export type DbUser = string;
 export type Sql = string;
 export type StatementName = string;
 export interface RedshiftDataParameters {
-  SecretManagerArn?: string;
+  SecretManagerArn?: string | undefined;
   Database: string;
-  DbUser?: string;
+  DbUser?: string | undefined;
   Sql: string;
-  StatementName?: string;
-  WithEvent?: boolean;
+  StatementName?: string | undefined;
+  WithEvent?: boolean | undefined;
 }
 export type SageMakerPipelineParameterName = string;
 export type SageMakerPipelineParameterValue = string;
@@ -865,40 +867,40 @@ export interface SageMakerPipelineParameter {
 }
 export type SageMakerPipelineParameterList = SageMakerPipelineParameter[];
 export interface SageMakerPipelineParameters {
-  PipelineParameterList?: SageMakerPipelineParameter[];
+  PipelineParameterList?: SageMakerPipelineParameter[] | undefined;
 }
 export type ResourceArn = string;
 export interface DeadLetterConfig {
-  Arn?: string;
+  Arn?: string | undefined;
 }
 export type MaximumRetryAttempts = number;
 export type MaximumEventAgeInSeconds = number;
 export interface RetryPolicy {
-  MaximumRetryAttempts?: number;
-  MaximumEventAgeInSeconds?: number;
+  MaximumRetryAttempts?: number | undefined;
+  MaximumEventAgeInSeconds?: number | undefined;
 }
 export interface Target {
   Id: string;
   Arn: string;
-  RoleArn?: string;
-  Input?: string;
-  InputPath?: string;
-  InputTransformer?: InputTransformer;
-  KinesisParameters?: KinesisParameters;
-  RunCommandParameters?: RunCommandParameters;
-  EcsParameters?: EcsParameters;
-  BatchParameters?: BatchParameters;
-  SqsParameters?: SqsParameters;
-  HttpParameters?: HttpParameters;
-  RedshiftDataParameters?: RedshiftDataParameters;
-  SageMakerPipelineParameters?: SageMakerPipelineParameters;
-  DeadLetterConfig?: DeadLetterConfig;
-  RetryPolicy?: RetryPolicy;
+  RoleArn?: string | undefined;
+  Input?: string | undefined;
+  InputPath?: string | undefined;
+  InputTransformer?: InputTransformer | undefined;
+  KinesisParameters?: KinesisParameters | undefined;
+  RunCommandParameters?: RunCommandParameters | undefined;
+  EcsParameters?: EcsParameters | undefined;
+  BatchParameters?: BatchParameters | undefined;
+  SqsParameters?: SqsParameters | undefined;
+  HttpParameters?: HttpParameters | undefined;
+  RedshiftDataParameters?: RedshiftDataParameters | undefined;
+  SageMakerPipelineParameters?: SageMakerPipelineParameters | undefined;
+  DeadLetterConfig?: DeadLetterConfig | undefined;
+  RetryPolicy?: RetryPolicy | undefined;
 }
 export type TargetList = Target[];
 export interface ListTargetsByRuleResponse {
-  Targets?: Target[];
-  NextToken?: string;
+  Targets?: Target[] | undefined;
+  NextToken?: string | undefined;
 }
 export type EventTime = Date;
 export type EventResource = string;
@@ -906,13 +908,13 @@ export type EventResourceList = string[];
 export type NonPartnerEventBusNameOrArn = string;
 export type TraceHeader = string;
 export interface PutEventsRequestEntry {
-  Time?: Date;
-  Source?: string;
-  Resources?: string[];
-  DetailType?: string;
-  Detail?: string;
-  EventBusName?: string;
-  TraceHeader?: string;
+  Time?: Date | undefined;
+  Source?: string | undefined;
+  Resources?: string[] | undefined;
+  DetailType?: string | undefined;
+  Detail?: string | undefined;
+  EventBusName?: string | undefined;
+  TraceHeader?: string | undefined;
 }
 export type PutEventsRequestEntryList = PutEventsRequestEntry[];
 export interface PutEventsRequest {
@@ -922,35 +924,35 @@ export type EventId = string;
 export type ErrorCode = string;
 export type ErrorMessage = string;
 export interface PutEventsResultEntry {
-  EventId?: string;
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  EventId?: string | undefined;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type PutEventsResultEntryList = PutEventsResultEntry[];
 export interface PutEventsResponse {
-  FailedEntryCount?: number;
-  Entries?: PutEventsResultEntry[];
+  FailedEntryCount?: number | undefined;
+  Entries?: PutEventsResultEntry[] | undefined;
 }
 export interface PutPartnerEventsRequestEntry {
-  Time?: Date;
-  Source?: string;
-  Resources?: string[];
-  DetailType?: string;
-  Detail?: string;
+  Time?: Date | undefined;
+  Source?: string | undefined;
+  Resources?: string[] | undefined;
+  DetailType?: string | undefined;
+  Detail?: string | undefined;
 }
 export type PutPartnerEventsRequestEntryList = PutPartnerEventsRequestEntry[];
 export interface PutPartnerEventsRequest {
   Entries: PutPartnerEventsRequestEntry[];
 }
 export interface PutPartnerEventsResultEntry {
-  EventId?: string;
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  EventId?: string | undefined;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type PutPartnerEventsResultEntryList = PutPartnerEventsResultEntry[];
 export interface PutPartnerEventsResponse {
-  FailedEntryCount?: number;
-  Entries?: PutPartnerEventsResultEntry[];
+  FailedEntryCount?: number | undefined;
+  Entries?: PutPartnerEventsResultEntry[] | undefined;
 }
 export type NonPartnerEventBusName = string;
 export type Action = string;
@@ -962,78 +964,78 @@ export interface Condition {
   Value: string;
 }
 export interface PutPermissionRequest {
-  EventBusName?: string;
-  Action?: string;
-  Principal?: string;
-  StatementId?: string;
-  Condition?: Condition;
-  Policy?: string;
+  EventBusName?: string | undefined;
+  Action?: string | undefined;
+  Principal?: string | undefined;
+  StatementId?: string | undefined;
+  Condition?: Condition | undefined;
+  Policy?: string | undefined;
 }
 export interface PutPermissionResponse {}
 export interface PutRuleRequest {
   Name: string;
-  ScheduleExpression?: string;
-  EventPattern?: string;
-  State?: RuleState;
-  Description?: string;
-  RoleArn?: string;
-  Tags?: Tag[];
-  EventBusName?: string;
+  ScheduleExpression?: string | undefined;
+  EventPattern?: string | undefined;
+  State?: RuleState | undefined;
+  Description?: string | undefined;
+  RoleArn?: string | undefined;
+  Tags?: Tag[] | undefined;
+  EventBusName?: string | undefined;
 }
 export interface PutRuleResponse {
-  RuleArn?: string;
+  RuleArn?: string | undefined;
 }
 export interface PutTargetsRequest {
   Rule: string;
-  EventBusName?: string;
+  EventBusName?: string | undefined;
   Targets: Target[];
 }
 export interface PutTargetsResultEntry {
-  TargetId?: string;
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  TargetId?: string | undefined;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type PutTargetsResultEntryList = PutTargetsResultEntry[];
 export interface PutTargetsResponse {
-  FailedEntryCount?: number;
-  FailedEntries?: PutTargetsResultEntry[];
+  FailedEntryCount?: number | undefined;
+  FailedEntries?: PutTargetsResultEntry[] | undefined;
 }
 export interface RemovePermissionRequest {
-  StatementId?: string;
-  RemoveAllPermissions?: boolean;
-  EventBusName?: string;
+  StatementId?: string | undefined;
+  RemoveAllPermissions?: boolean | undefined;
+  EventBusName?: string | undefined;
 }
 export interface RemovePermissionResponse {}
 export type TargetIdList = string[];
 export interface RemoveTargetsRequest {
   Rule: string;
-  EventBusName?: string;
+  EventBusName?: string | undefined;
   Ids: string[];
-  Force?: boolean;
+  Force?: boolean | undefined;
 }
 export interface RemoveTargetsResultEntry {
-  TargetId?: string;
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  TargetId?: string | undefined;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type RemoveTargetsResultEntryList = RemoveTargetsResultEntry[];
 export interface RemoveTargetsResponse {
-  FailedEntryCount?: number;
-  FailedEntries?: RemoveTargetsResultEntry[];
+  FailedEntryCount?: number | undefined;
+  FailedEntries?: RemoveTargetsResultEntry[] | undefined;
 }
 export interface StartReplayRequest {
   ReplayName: string;
-  Description?: string;
+  Description?: string | undefined;
   EventSourceArn: string;
   EventStartTime: Date;
   EventEndTime: Date;
   Destination: ReplayDestination;
 }
 export interface StartReplayResponse {
-  ReplayArn?: string;
-  State?: ReplayState;
-  StateReason?: string;
-  ReplayStartTime?: Date;
+  ReplayArn?: string | undefined;
+  State?: ReplayState | undefined;
+  StateReason?: string | undefined;
+  ReplayStartTime?: Date | undefined;
 }
 export interface TagResourceRequest {
   ResourceARN: string;
@@ -1045,7 +1047,7 @@ export interface TestEventPatternRequest {
   Event: string;
 }
 export interface TestEventPatternResponse {
-  Result?: boolean;
+  Result?: boolean | undefined;
 }
 export type TagKeyList = string[];
 export interface UntagResourceRequest {
@@ -1055,66 +1057,66 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateApiDestinationRequest {
   Name: string;
-  Description?: string;
-  ConnectionArn?: string;
-  InvocationEndpoint?: string;
-  HttpMethod?: ApiDestinationHttpMethod;
-  InvocationRateLimitPerSecond?: number;
+  Description?: string | undefined;
+  ConnectionArn?: string | undefined;
+  InvocationEndpoint?: string | undefined;
+  HttpMethod?: ApiDestinationHttpMethod | undefined;
+  InvocationRateLimitPerSecond?: number | undefined;
 }
 export interface UpdateApiDestinationResponse {
-  ApiDestinationArn?: string;
-  ApiDestinationState?: ApiDestinationState;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
+  ApiDestinationArn?: string | undefined;
+  ApiDestinationState?: ApiDestinationState | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export interface UpdateArchiveRequest {
   ArchiveName: string;
-  Description?: string;
-  EventPattern?: string;
-  RetentionDays?: number;
+  Description?: string | undefined;
+  EventPattern?: string | undefined;
+  RetentionDays?: number | undefined;
 }
 export interface UpdateArchiveResponse {
-  ArchiveArn?: string;
-  State?: ArchiveState;
-  StateReason?: string;
-  CreationTime?: Date;
+  ArchiveArn?: string | undefined;
+  State?: ArchiveState | undefined;
+  StateReason?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface UpdateConnectionBasicAuthRequestParameters {
-  Username?: string;
-  Password?: string | redacted.Redacted<string>;
+  Username?: string | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateConnectionOAuthClientRequestParameters {
-  ClientID?: string;
-  ClientSecret?: string | redacted.Redacted<string>;
+  ClientID?: string | undefined;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateConnectionOAuthRequestParameters {
-  ClientParameters?: UpdateConnectionOAuthClientRequestParameters;
-  AuthorizationEndpoint?: string;
-  HttpMethod?: ConnectionOAuthHttpMethod;
-  OAuthHttpParameters?: ConnectionHttpParameters;
+  ClientParameters?: UpdateConnectionOAuthClientRequestParameters | undefined;
+  AuthorizationEndpoint?: string | undefined;
+  HttpMethod?: ConnectionOAuthHttpMethod | undefined;
+  OAuthHttpParameters?: ConnectionHttpParameters | undefined;
 }
 export interface UpdateConnectionApiKeyAuthRequestParameters {
-  ApiKeyName?: string;
-  ApiKeyValue?: string | redacted.Redacted<string>;
+  ApiKeyName?: string | undefined;
+  ApiKeyValue?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateConnectionAuthRequestParameters {
-  BasicAuthParameters?: UpdateConnectionBasicAuthRequestParameters;
-  OAuthParameters?: UpdateConnectionOAuthRequestParameters;
-  ApiKeyAuthParameters?: UpdateConnectionApiKeyAuthRequestParameters;
-  InvocationHttpParameters?: ConnectionHttpParameters;
+  BasicAuthParameters?: UpdateConnectionBasicAuthRequestParameters | undefined;
+  OAuthParameters?: UpdateConnectionOAuthRequestParameters | undefined;
+  ApiKeyAuthParameters?: UpdateConnectionApiKeyAuthRequestParameters | undefined;
+  InvocationHttpParameters?: ConnectionHttpParameters | undefined;
 }
 export interface UpdateConnectionRequest {
   Name: string;
-  Description?: string;
-  AuthorizationType?: ConnectionAuthorizationType;
-  AuthParameters?: UpdateConnectionAuthRequestParameters;
+  Description?: string | undefined;
+  AuthorizationType?: ConnectionAuthorizationType | undefined;
+  AuthParameters?: UpdateConnectionAuthRequestParameters | undefined;
 }
 export interface UpdateConnectionResponse {
-  ConnectionArn?: string;
-  ConnectionState?: ConnectionState;
-  CreationTime?: Date;
-  LastModifiedTime?: Date;
-  LastAuthorizedTime?: Date;
+  ConnectionArn?: string | undefined;
+  ConnectionState?: ConnectionState | undefined;
+  CreationTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LastAuthorizedTime?: Date | undefined;
 }
 export type ActivateEventSourceError =
   | ConcurrentModificationException
@@ -1128,7 +1130,7 @@ export type ActivateEventSourceError =
  * event bus will start receiving events from the event source.
  */
 export const activateEventSource: API.OperationMethod<
-  ActivateEventSourceRequest,
+  ActivateEventSourceRequest & RegionInput,
   ActivateEventSourceResponse,
   ActivateEventSourceError,
   Credentials | HttpClient.HttpClient
@@ -1142,6 +1144,7 @@ export const activateEventSource: API.OperationMethod<
     OperationDisabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ActivateEventSource",
@@ -1159,7 +1162,7 @@ export type CancelReplayError =
  * Cancels the specified replay.
  */
 export const cancelReplay: API.OperationMethod<
-  CancelReplayRequest,
+  CancelReplayRequest & RegionInput,
   CancelReplayResponse,
   CancelReplayError,
   Credentials | HttpClient.HttpClient
@@ -1172,6 +1175,7 @@ export const cancelReplay: API.OperationMethod<
     InternalException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelReplay",
@@ -1190,7 +1194,7 @@ export type CreateApiDestinationError =
  * for events.
  */
 export const createApiDestination: API.OperationMethod<
-  CreateApiDestinationRequest,
+  CreateApiDestinationRequest & RegionInput,
   CreateApiDestinationResponse,
   CreateApiDestinationError,
   Credentials | HttpClient.HttpClient
@@ -1203,6 +1207,7 @@ export const createApiDestination: API.OperationMethod<
     ResourceAlreadyExistsException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApiDestination",
@@ -1226,7 +1231,7 @@ export type CreateArchiveError =
  * sent to an archive.
  */
 export const createArchive: API.OperationMethod<
-  CreateArchiveRequest,
+  CreateArchiveRequest & RegionInput,
   CreateArchiveResponse,
   CreateArchiveError,
   Credentials | HttpClient.HttpClient
@@ -1241,6 +1246,7 @@ export const createArchive: API.OperationMethod<
     ResourceAlreadyExistsException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateArchive",
@@ -1258,7 +1264,7 @@ export type CreateConnectionError =
  * for authorization with an API destination HTTP endpoint.
  */
 export const createConnection: API.OperationMethod<
-  CreateConnectionRequest,
+  CreateConnectionRequest & RegionInput,
   CreateConnectionResponse,
   CreateConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1266,6 +1272,7 @@ export const createConnection: API.OperationMethod<
   input: __S(229, __c7, 5) as any as S.Schema<CreateConnectionRequest>,
   output: __S(230, __c7, 6) as any as S.Schema<CreateConnectionResponse>,
   errors: [InternalException, LimitExceededException, ResourceAlreadyExistsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConnection",
@@ -1288,7 +1295,7 @@ export type CreateEventBusError =
  * bus which can be matched to a partner event source.
  */
 export const createEventBus: API.OperationMethod<
-  CreateEventBusRequest,
+  CreateEventBusRequest & RegionInput,
   CreateEventBusResponse,
   CreateEventBusError,
   Credentials | HttpClient.HttpClient
@@ -1304,6 +1311,7 @@ export const createEventBus: API.OperationMethod<
     ResourceAlreadyExistsException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEventBus",
@@ -1346,7 +1354,7 @@ export type CreatePartnerEventSourceError =
  * customers decide whether to create an event bus to receive these events.
  */
 export const createPartnerEventSource: API.OperationMethod<
-  CreatePartnerEventSourceRequest,
+  CreatePartnerEventSourceRequest & RegionInput,
   CreatePartnerEventSourceResponse,
   CreatePartnerEventSourceError,
   Credentials | HttpClient.HttpClient
@@ -1360,6 +1368,7 @@ export const createPartnerEventSource: API.OperationMethod<
     OperationDisabledException,
     ResourceAlreadyExistsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePartnerEventSource",
@@ -1384,7 +1393,7 @@ export type DeactivateEventSourceError =
  * To activate a deactivated partner event source, use ActivateEventSource.
  */
 export const deactivateEventSource: API.OperationMethod<
-  DeactivateEventSourceRequest,
+  DeactivateEventSourceRequest & RegionInput,
   DeactivateEventSourceResponse,
   DeactivateEventSourceError,
   Credentials | HttpClient.HttpClient
@@ -1398,6 +1407,7 @@ export const deactivateEventSource: API.OperationMethod<
     OperationDisabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeactivateEventSource",
@@ -1415,7 +1425,7 @@ export type DeauthorizeConnectionError =
  * from the connection so you can reuse it without having to create a new connection.
  */
 export const deauthorizeConnection: API.OperationMethod<
-  DeauthorizeConnectionRequest,
+  DeauthorizeConnectionRequest & RegionInput,
   DeauthorizeConnectionResponse,
   DeauthorizeConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1423,6 +1433,7 @@ export const deauthorizeConnection: API.OperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<DeauthorizeConnectionRequest>,
   output: __S(448, __c14, 0) as any as S.Schema<DeauthorizeConnectionResponse>,
   errors: [ConcurrentModificationException, InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeauthorizeConnection",
@@ -1439,7 +1450,7 @@ export type DeleteApiDestinationError =
  * Deletes the specified API destination.
  */
 export const deleteApiDestination: API.OperationMethod<
-  DeleteApiDestinationRequest,
+  DeleteApiDestinationRequest & RegionInput,
   DeleteApiDestinationResponse,
   DeleteApiDestinationError,
   Credentials | HttpClient.HttpClient
@@ -1447,6 +1458,7 @@ export const deleteApiDestination: API.OperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<DeleteApiDestinationRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteApiDestinationResponse>,
   errors: [ConcurrentModificationException, InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApiDestination",
@@ -1463,7 +1475,7 @@ export type DeleteArchiveError =
  * Deletes the specified archive.
  */
 export const deleteArchive: API.OperationMethod<
-  DeleteArchiveRequest,
+  DeleteArchiveRequest & RegionInput,
   DeleteArchiveResponse,
   DeleteArchiveError,
   Credentials | HttpClient.HttpClient
@@ -1471,6 +1483,7 @@ export const deleteArchive: API.OperationMethod<
   input: __S(512, __c16, 0) as any as S.Schema<DeleteArchiveRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteArchiveResponse>,
   errors: [ConcurrentModificationException, InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteArchive",
@@ -1487,7 +1500,7 @@ export type DeleteConnectionError =
  * Deletes a connection.
  */
 export const deleteConnection: API.OperationMethod<
-  DeleteConnectionRequest,
+  DeleteConnectionRequest & RegionInput,
   DeleteConnectionResponse,
   DeleteConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1495,6 +1508,7 @@ export const deleteConnection: API.OperationMethod<
   input: __S(544, __c17, 0) as any as S.Schema<DeleteConnectionRequest>,
   output: __S(448, __c14, 0) as any as S.Schema<DeleteConnectionResponse>,
   errors: [ConcurrentModificationException, InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConnection",
@@ -1511,7 +1525,7 @@ export type DeleteEventBusError =
  * this event bus need to be deleted. You can't delete your account's default event bus.
  */
 export const deleteEventBus: API.OperationMethod<
-  DeleteEventBusRequest,
+  DeleteEventBusRequest & RegionInput,
   DeleteEventBusResponse,
   DeleteEventBusError,
   Credentials | HttpClient.HttpClient
@@ -1519,6 +1533,7 @@ export const deleteEventBus: API.OperationMethod<
   input: __S(576, __c18, 0) as any as S.Schema<DeleteEventBusRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteEventBusResponse>,
   errors: [ConcurrentModificationException, InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEventBus",
@@ -1539,7 +1554,7 @@ export type DeletePartnerEventSourceError =
  * Amazon Web Services customer account becomes DELETED.
  */
 export const deletePartnerEventSource: API.OperationMethod<
-  DeletePartnerEventSourceRequest,
+  DeletePartnerEventSourceRequest & RegionInput,
   DeletePartnerEventSourceResponse,
   DeletePartnerEventSourceError,
   Credentials | HttpClient.HttpClient
@@ -1547,6 +1562,7 @@ export const deletePartnerEventSource: API.OperationMethod<
   input: __S(608, __c19, 0) as any as S.Schema<DeletePartnerEventSourceRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeletePartnerEventSourceResponse>,
   errors: [ConcurrentModificationException, InternalException, OperationDisabledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePartnerEventSource",
@@ -1578,7 +1594,7 @@ export type DeleteRuleError =
  * are sure the other service is not still using that rule.
  */
 export const deleteRule: API.OperationMethod<
-  DeleteRuleRequest,
+  DeleteRuleRequest & RegionInput,
   DeleteRuleResponse,
   DeleteRuleError,
   Credentials | HttpClient.HttpClient
@@ -1591,6 +1607,7 @@ export const deleteRule: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRule",
@@ -1606,7 +1623,7 @@ export type DescribeApiDestinationError =
  * Retrieves details about an API destination.
  */
 export const describeApiDestination: API.OperationMethod<
-  DescribeApiDestinationRequest,
+  DescribeApiDestinationRequest & RegionInput,
   DescribeApiDestinationResponse,
   DescribeApiDestinationError,
   Credentials | HttpClient.HttpClient
@@ -1614,6 +1631,7 @@ export const describeApiDestination: API.OperationMethod<
   input: __S(672, __c21, 0) as any as S.Schema<DescribeApiDestinationRequest>,
   output: __S(673, __c21, 1) as any as S.Schema<DescribeApiDestinationResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApiDestination",
@@ -1630,7 +1648,7 @@ export type DescribeArchiveError =
  * Retrieves details about an archive.
  */
 export const describeArchive: API.OperationMethod<
-  DescribeArchiveRequest,
+  DescribeArchiveRequest & RegionInput,
   DescribeArchiveResponse,
   DescribeArchiveError,
   Credentials | HttpClient.HttpClient
@@ -1638,6 +1656,7 @@ export const describeArchive: API.OperationMethod<
   input: __S(704, __c22, 0) as any as S.Schema<DescribeArchiveRequest>,
   output: __S(705, __c22, 1) as any as S.Schema<DescribeArchiveResponse>,
   errors: [InternalException, ResourceAlreadyExistsException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeArchive",
@@ -1650,7 +1669,7 @@ export type DescribeConnectionError = InternalException | ResourceNotFoundExcept
  * Retrieves details about a connection.
  */
 export const describeConnection: API.OperationMethod<
-  DescribeConnectionRequest,
+  DescribeConnectionRequest & RegionInput,
   DescribeConnectionResponse,
   DescribeConnectionError,
   Credentials | HttpClient.HttpClient
@@ -1658,6 +1677,7 @@ export const describeConnection: API.OperationMethod<
   input: __S(736, __c23, 0) as any as S.Schema<DescribeConnectionRequest>,
   output: __S(742, __c23, 6) as any as S.Schema<DescribeConnectionResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConnection",
@@ -1678,7 +1698,7 @@ export type DescribeEventBusError = InternalException | ResourceNotFoundExceptio
  * For more information about partner event buses, see CreateEventBus.
  */
 export const describeEventBus: API.OperationMethod<
-  DescribeEventBusRequest,
+  DescribeEventBusRequest & RegionInput,
   DescribeEventBusResponse,
   DescribeEventBusError,
   Credentials | HttpClient.HttpClient
@@ -1686,6 +1706,7 @@ export const describeEventBus: API.OperationMethod<
   input: __S(768, __c24, 0) as any as S.Schema<DescribeEventBusRequest>,
   output: __S(769, __c24, 1) as any as S.Schema<DescribeEventBusResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventBus",
@@ -1703,7 +1724,7 @@ export type DescribeEventSourceError =
  * account.
  */
 export const describeEventSource: API.OperationMethod<
-  DescribeEventSourceRequest,
+  DescribeEventSourceRequest & RegionInput,
   DescribeEventSourceResponse,
   DescribeEventSourceError,
   Credentials | HttpClient.HttpClient
@@ -1711,6 +1732,7 @@ export const describeEventSource: API.OperationMethod<
   input: __S(800, __c25, 0) as any as S.Schema<DescribeEventSourceRequest>,
   output: __S(801, __c25, 1) as any as S.Schema<DescribeEventSourceResponse>,
   errors: [InternalException, OperationDisabledException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventSource",
@@ -1730,7 +1752,7 @@ export type DescribePartnerEventSourceError =
  * shared with them.
  */
 export const describePartnerEventSource: API.OperationMethod<
-  DescribePartnerEventSourceRequest,
+  DescribePartnerEventSourceRequest & RegionInput,
   DescribePartnerEventSourceResponse,
   DescribePartnerEventSourceError,
   Credentials | HttpClient.HttpClient
@@ -1738,6 +1760,7 @@ export const describePartnerEventSource: API.OperationMethod<
   input: __S(832, __c26, 0) as any as S.Schema<DescribePartnerEventSourceRequest>,
   output: __S(833, __c26, 1) as any as S.Schema<DescribePartnerEventSourceResponse>,
   errors: [InternalException, OperationDisabledException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePartnerEventSource",
@@ -1758,7 +1781,7 @@ export type DescribeReplayError = InternalException | ResourceNotFoundException 
  * associated with the last event replayed.
  */
 export const describeReplay: API.OperationMethod<
-  DescribeReplayRequest,
+  DescribeReplayRequest & RegionInput,
   DescribeReplayResponse,
   DescribeReplayError,
   Credentials | HttpClient.HttpClient
@@ -1766,6 +1789,7 @@ export const describeReplay: API.OperationMethod<
   input: __S(864, __c27, 0) as any as S.Schema<DescribeReplayRequest>,
   output: __S(865, __c27, 1) as any as S.Schema<DescribeReplayResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReplay",
@@ -1781,7 +1805,7 @@ export type DescribeRuleError = InternalException | ResourceNotFoundException | 
  * rule, use ListTargetsByRule.
  */
 export const describeRule: API.OperationMethod<
-  DescribeRuleRequest,
+  DescribeRuleRequest & RegionInput,
   DescribeRuleResponse,
   DescribeRuleError,
   Credentials | HttpClient.HttpClient
@@ -1789,6 +1813,7 @@ export const describeRule: API.OperationMethod<
   input: __S(960, __c30, 0) as any as S.Schema<DescribeRuleRequest>,
   output: __S(961, __c30, 1) as any as S.Schema<DescribeRuleResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRule",
@@ -1810,7 +1835,7 @@ export type DisableRuleError =
  * Allow a short period of time for changes to take effect.
  */
 export const disableRule: API.OperationMethod<
-  DisableRuleRequest,
+  DisableRuleRequest & RegionInput,
   DisableRuleResponse,
   DisableRuleError,
   Credentials | HttpClient.HttpClient
@@ -1823,6 +1848,7 @@ export const disableRule: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableRule",
@@ -1843,7 +1869,7 @@ export type EnableRuleError =
  * enabled rule. Allow a short period of time for changes to take effect.
  */
 export const enableRule: API.OperationMethod<
-  EnableRuleRequest,
+  EnableRuleRequest & RegionInput,
   EnableRuleResponse,
   EnableRuleError,
   Credentials | HttpClient.HttpClient
@@ -1856,6 +1882,7 @@ export const enableRule: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableRule",
@@ -1868,7 +1895,7 @@ export type ListApiDestinationsError = InternalException | CommonErrors;
  * Retrieves a list of API destination in the account in the current Region.
  */
 export const listApiDestinations: API.OperationMethod<
-  ListApiDestinationsRequest,
+  ListApiDestinationsRequest & RegionInput,
   ListApiDestinationsResponse,
   ListApiDestinationsError,
   Credentials | HttpClient.HttpClient
@@ -1876,6 +1903,7 @@ export const listApiDestinations: API.OperationMethod<
   input: __S(1056, __c33, 0) as any as S.Schema<ListApiDestinationsRequest>,
   output: __S(1059, __c33, 3) as any as S.Schema<ListApiDestinationsResponse>,
   errors: [InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApiDestinations",
@@ -1889,7 +1917,7 @@ export type ListArchivesError = InternalException | ResourceNotFoundException | 
  * match to the archive names. Filter parameters are exclusive.
  */
 export const listArchives: API.OperationMethod<
-  ListArchivesRequest,
+  ListArchivesRequest & RegionInput,
   ListArchivesResponse,
   ListArchivesError,
   Credentials | HttpClient.HttpClient
@@ -1897,6 +1925,7 @@ export const listArchives: API.OperationMethod<
   input: __S(1088, __c34, 0) as any as S.Schema<ListArchivesRequest>,
   output: __S(1091, __c34, 3) as any as S.Schema<ListArchivesResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListArchives",
@@ -1909,7 +1938,7 @@ export type ListConnectionsError = InternalException | CommonErrors;
  * Retrieves a list of connections from the account.
  */
 export const listConnections: API.OperationMethod<
-  ListConnectionsRequest,
+  ListConnectionsRequest & RegionInput,
   ListConnectionsResponse,
   ListConnectionsError,
   Credentials | HttpClient.HttpClient
@@ -1917,6 +1946,7 @@ export const listConnections: API.OperationMethod<
   input: __S(1120, __c35, 0) as any as S.Schema<ListConnectionsRequest>,
   output: __S(1123, __c35, 3) as any as S.Schema<ListConnectionsResponse>,
   errors: [InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConnections",
@@ -1930,7 +1960,7 @@ export type ListEventBusesError = InternalException | CommonErrors;
  * buses, and partner event buses.
  */
 export const listEventBuses: API.OperationMethod<
-  ListEventBusesRequest,
+  ListEventBusesRequest & RegionInput,
   ListEventBusesResponse,
   ListEventBusesError,
   Credentials | HttpClient.HttpClient
@@ -1938,6 +1968,7 @@ export const listEventBuses: API.OperationMethod<
   input: __S(1152, __c36, 0) as any as S.Schema<ListEventBusesRequest>,
   output: __S(1155, __c36, 3) as any as S.Schema<ListEventBusesResponse>,
   errors: [InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEventBuses",
@@ -1951,7 +1982,7 @@ export type ListEventSourcesError = InternalException | OperationDisabledExcepti
  * account. For more information about partner event sources, see CreateEventBus.
  */
 export const listEventSources: API.OperationMethod<
-  ListEventSourcesRequest,
+  ListEventSourcesRequest & RegionInput,
   ListEventSourcesResponse,
   ListEventSourcesError,
   Credentials | HttpClient.HttpClient
@@ -1959,6 +1990,7 @@ export const listEventSources: API.OperationMethod<
   input: __S(1184, __c37, 0) as any as S.Schema<ListEventSourcesRequest>,
   output: __S(1187, __c37, 3) as any as S.Schema<ListEventSourcesResponse>,
   errors: [InternalException, OperationDisabledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEventSources",
@@ -1977,7 +2009,7 @@ export type ListPartnerEventSourceAccountsError =
  * customers.
  */
 export const listPartnerEventSourceAccounts: API.OperationMethod<
-  ListPartnerEventSourceAccountsRequest,
+  ListPartnerEventSourceAccountsRequest & RegionInput,
   ListPartnerEventSourceAccountsResponse,
   ListPartnerEventSourceAccountsError,
   Credentials | HttpClient.HttpClient
@@ -1985,6 +2017,7 @@ export const listPartnerEventSourceAccounts: API.OperationMethod<
   input: __S(1216, __c38, 0) as any as S.Schema<ListPartnerEventSourceAccountsRequest>,
   output: __S(1219, __c38, 3) as any as S.Schema<ListPartnerEventSourceAccountsResponse>,
   errors: [InternalException, OperationDisabledException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPartnerEventSourceAccounts",
@@ -2001,7 +2034,7 @@ export type ListPartnerEventSourcesError =
  * they have created. This operation is not used by Amazon Web Services customers.
  */
 export const listPartnerEventSources: API.OperationMethod<
-  ListPartnerEventSourcesRequest,
+  ListPartnerEventSourcesRequest & RegionInput,
   ListPartnerEventSourcesResponse,
   ListPartnerEventSourcesError,
   Credentials | HttpClient.HttpClient
@@ -2009,6 +2042,7 @@ export const listPartnerEventSources: API.OperationMethod<
   input: __S(1248, __c39, 0) as any as S.Schema<ListPartnerEventSourcesRequest>,
   output: __S(1251, __c39, 3) as any as S.Schema<ListPartnerEventSourcesResponse>,
   errors: [InternalException, OperationDisabledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPartnerEventSources",
@@ -2022,7 +2056,7 @@ export type ListReplaysError = InternalException | CommonErrors;
  * match to the replay names. Filter parameters are exclusive.
  */
 export const listReplays: API.OperationMethod<
-  ListReplaysRequest,
+  ListReplaysRequest & RegionInput,
   ListReplaysResponse,
   ListReplaysError,
   Credentials | HttpClient.HttpClient
@@ -2030,6 +2064,7 @@ export const listReplays: API.OperationMethod<
   input: __S(1280, __c40, 0) as any as S.Schema<ListReplaysRequest>,
   output: __S(1283, __c40, 3) as any as S.Schema<ListReplaysResponse>,
   errors: [InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReplays",
@@ -2046,7 +2081,7 @@ export type ListRuleNamesByTargetError =
  * EventBridge can invoke a specific target in your account.
  */
 export const listRuleNamesByTarget: API.OperationMethod<
-  ListRuleNamesByTargetRequest,
+  ListRuleNamesByTargetRequest & RegionInput,
   ListRuleNamesByTargetResponse,
   ListRuleNamesByTargetError,
   Credentials | HttpClient.HttpClient
@@ -2054,6 +2089,7 @@ export const listRuleNamesByTarget: API.OperationMethod<
   input: __S(1312, __c41, 0) as any as S.Schema<ListRuleNamesByTargetRequest>,
   output: __S(1313, __c41, 1) as any as S.Schema<ListRuleNamesByTargetResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRuleNamesByTarget",
@@ -2070,7 +2106,7 @@ export type ListRulesError = InternalException | ResourceNotFoundException | Com
  * use ListTargetsByRule.
  */
 export const listRules: API.OperationMethod<
-  ListRulesRequest,
+  ListRulesRequest & RegionInput,
   ListRulesResponse,
   ListRulesError,
   Credentials | HttpClient.HttpClient
@@ -2078,6 +2114,7 @@ export const listRules: API.OperationMethod<
   input: __S(1344, __c42, 0) as any as S.Schema<ListRulesRequest>,
   output: __S(1347, __c42, 3) as any as S.Schema<ListRulesResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRules",
@@ -2091,7 +2128,7 @@ export type ListTagsForResourceError = InternalException | ResourceNotFoundExcep
  * buses can be tagged.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -2099,6 +2136,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(1376, __c43, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(1377, __c43, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2111,7 +2149,7 @@ export type ListTargetsByRuleError = InternalException | ResourceNotFoundExcepti
  * Lists the targets assigned to the specified rule.
  */
 export const listTargetsByRule: API.OperationMethod<
-  ListTargetsByRuleRequest,
+  ListTargetsByRuleRequest & RegionInput,
   ListTargetsByRuleResponse,
   ListTargetsByRuleError,
   Credentials | HttpClient.HttpClient
@@ -2119,6 +2157,7 @@ export const listTargetsByRule: API.OperationMethod<
   input: __S(1408, __c44, 0) as any as S.Schema<ListTargetsByRuleRequest>,
   output: __S(1409, __c44, 1) as any as S.Schema<ListTargetsByRuleResponse>,
   errors: [InternalException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTargetsByRule",
@@ -2131,7 +2170,7 @@ export type PutEventsError = InternalException | CommonErrors;
  * Sends custom events to Amazon EventBridge so that they can be matched to rules.
  */
 export const putEvents: API.OperationMethod<
-  PutEventsRequest,
+  PutEventsRequest & RegionInput,
   PutEventsResponse,
   PutEventsError,
   Credentials | HttpClient.HttpClient
@@ -2139,6 +2178,7 @@ export const putEvents: API.OperationMethod<
   input: __S(1474, __c46, 2) as any as S.Schema<PutEventsRequest>,
   output: __S(1506, __c47, 2) as any as S.Schema<PutEventsResponse>,
   errors: [InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutEvents",
@@ -2158,7 +2198,7 @@ export type PutPartnerEventsError = InternalException | OperationDisabledExcepti
  * customers do not use this operation.
  */
 export const putPartnerEvents: API.OperationMethod<
-  PutPartnerEventsRequest,
+  PutPartnerEventsRequest & RegionInput,
   PutPartnerEventsResponse,
   PutPartnerEventsError,
   Credentials | HttpClient.HttpClient
@@ -2166,6 +2206,7 @@ export const putPartnerEvents: API.OperationMethod<
   input: __S(1538, __c48, 2) as any as S.Schema<PutPartnerEventsRequest>,
   output: __S(1506, __c47, 2) as any as S.Schema<PutPartnerEventsResponse>,
   errors: [InternalException, OperationDisabledException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPartnerEvents",
@@ -2204,7 +2245,7 @@ export type PutPermissionError =
  * The permission policy on the event bus cannot exceed 10 KB in size.
  */
 export const putPermission: API.OperationMethod<
-  PutPermissionRequest,
+  PutPermissionRequest & RegionInput,
   PutPermissionResponse,
   PutPermissionError,
   Credentials | HttpClient.HttpClient
@@ -2218,6 +2259,7 @@ export const putPermission: API.OperationMethod<
     PolicyLengthExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPermission",
@@ -2286,7 +2328,7 @@ export type PutRuleError =
  * Budgets.
  */
 export const putRule: API.OperationMethod<
-  PutRuleRequest,
+  PutRuleRequest & RegionInput,
   PutRuleResponse,
   PutRuleError,
   Credentials | HttpClient.HttpClient
@@ -2301,6 +2343,7 @@ export const putRule: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRule",
@@ -2447,7 +2490,7 @@ export type PutTargetsError =
  * `FailedEntries` provides the ID of the failed target and the error code.
  */
 export const putTargets: API.OperationMethod<
-  PutTargetsRequest,
+  PutTargetsRequest & RegionInput,
   PutTargetsResponse,
   PutTargetsError,
   Credentials | HttpClient.HttpClient
@@ -2461,6 +2504,7 @@ export const putTargets: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTargets",
@@ -2481,7 +2525,7 @@ export type RemovePermissionError =
  * You can find the `StatementId` by using DescribeEventBus.
  */
 export const removePermission: API.OperationMethod<
-  RemovePermissionRequest,
+  RemovePermissionRequest & RegionInput,
   RemovePermissionResponse,
   RemovePermissionError,
   Credentials | HttpClient.HttpClient
@@ -2494,6 +2538,7 @@ export const removePermission: API.OperationMethod<
     OperationDisabledException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemovePermission",
@@ -2519,7 +2564,7 @@ export type RemoveTargetsError =
  * `FailedEntries` provides the ID of the failed target and the error code.
  */
 export const removeTargets: API.OperationMethod<
-  RemoveTargetsRequest,
+  RemoveTargetsRequest & RegionInput,
   RemoveTargetsResponse,
   RemoveTargetsError,
   Credentials | HttpClient.HttpClient
@@ -2532,6 +2577,7 @@ export const removeTargets: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveTargets",
@@ -2558,7 +2604,7 @@ export type StartReplayError =
  * replayed.
  */
 export const startReplay: API.OperationMethod<
-  StartReplayRequest,
+  StartReplayRequest & RegionInput,
   StartReplayResponse,
   StartReplayError,
   Credentials | HttpClient.HttpClient
@@ -2572,6 +2618,7 @@ export const startReplay: API.OperationMethod<
     ResourceAlreadyExistsException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartReplay",
@@ -2602,7 +2649,7 @@ export type TagResourceError =
  * You can associate as many as 50 tags with a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2615,6 +2662,7 @@ export const tagResource: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2632,7 +2680,7 @@ export type TestEventPatternError = InternalException | InvalidEventPatternExcep
  * event you want to match.
  */
 export const testEventPattern: API.OperationMethod<
-  TestEventPatternRequest,
+  TestEventPatternRequest & RegionInput,
   TestEventPatternResponse,
   TestEventPatternError,
   Credentials | HttpClient.HttpClient
@@ -2640,6 +2688,7 @@ export const testEventPattern: API.OperationMethod<
   input: __S(1824, __c57, 0) as any as S.Schema<TestEventPatternRequest>,
   output: __S(1825, __c57, 1) as any as S.Schema<TestEventPatternResponse>,
   errors: [InternalException, InvalidEventPatternException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestEventPattern",
@@ -2658,7 +2707,7 @@ export type UntagResourceError =
  * (CloudWatch Events), rules and event buses can be tagged.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2671,6 +2720,7 @@ export const untagResource: API.OperationMethod<
     ManagedRuleException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2688,7 +2738,7 @@ export type UpdateApiDestinationError =
  * Updates an API destination.
  */
 export const updateApiDestination: API.OperationMethod<
-  UpdateApiDestinationRequest,
+  UpdateApiDestinationRequest & RegionInput,
   UpdateApiDestinationResponse,
   UpdateApiDestinationError,
   Credentials | HttpClient.HttpClient
@@ -2701,6 +2751,7 @@ export const updateApiDestination: API.OperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApiDestination",
@@ -2719,7 +2770,7 @@ export type UpdateArchiveError =
  * Updates the specified archive.
  */
 export const updateArchive: API.OperationMethod<
-  UpdateArchiveRequest,
+  UpdateArchiveRequest & RegionInput,
   UpdateArchiveResponse,
   UpdateArchiveError,
   Credentials | HttpClient.HttpClient
@@ -2733,6 +2784,7 @@ export const updateArchive: API.OperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateArchive",
@@ -2750,7 +2802,7 @@ export type UpdateConnectionError =
  * Updates settings for a connection.
  */
 export const updateConnection: API.OperationMethod<
-  UpdateConnectionRequest,
+  UpdateConnectionRequest & RegionInput,
   UpdateConnectionResponse,
   UpdateConnectionError,
   Credentials | HttpClient.HttpClient
@@ -2763,6 +2815,7 @@ export const updateConnection: API.OperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConnection",

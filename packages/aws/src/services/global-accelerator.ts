@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -175,7 +177,7 @@ export class InternalServiceErrorException
     "InternalServiceErrorException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidArgumentException
   extends /*@__PURE__*/ S.TaggedError<InvalidArgumentException>()(
     "InvalidArgumentException",
@@ -199,7 +201,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(403),
-  ).pipe(C.withAuthError) {}
+  ).pipe(C.withAuthError, C.withThrottlingError, C.withRetryableError) {}
 export class ListenerNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ListenerNotFoundException>()(
     "ListenerNotFoundException",
@@ -211,10 +213,10 @@ export class TransactionInProgressException
     "TransactionInProgressException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(409),
-  ).pipe(C.withConflictError) {}
+  ).pipe(C.withConflictError, C.withThrottlingError, C.withRetryableError) {}
 export interface CustomRoutingEndpointConfiguration {
-  EndpointId?: string;
-  AttachmentArn?: string;
+  EndpointId?: string | undefined;
+  AttachmentArn?: string | undefined;
 }
 export type CustomRoutingEndpointConfigurations = CustomRoutingEndpointConfiguration[];
 export interface AddCustomRoutingEndpointsRequest {
@@ -222,19 +224,19 @@ export interface AddCustomRoutingEndpointsRequest {
   EndpointGroupArn: string;
 }
 export interface CustomRoutingEndpointDescription {
-  EndpointId?: string;
+  EndpointId?: string | undefined;
 }
 export type CustomRoutingEndpointDescriptions = CustomRoutingEndpointDescription[];
 export interface AddCustomRoutingEndpointsResponse {
-  EndpointDescriptions?: CustomRoutingEndpointDescription[];
-  EndpointGroupArn?: string;
+  EndpointDescriptions?: CustomRoutingEndpointDescription[] | undefined;
+  EndpointGroupArn?: string | undefined;
 }
 export type EndpointWeight = number;
 export interface EndpointConfiguration {
-  EndpointId?: string;
-  Weight?: number;
-  ClientIPPreservationEnabled?: boolean;
-  AttachmentArn?: string;
+  EndpointId?: string | undefined;
+  Weight?: number | undefined;
+  ClientIPPreservationEnabled?: boolean | undefined;
+  AttachmentArn?: string | undefined;
 }
 export type EndpointConfigurations = EndpointConfiguration[];
 export interface AddEndpointsRequest {
@@ -243,16 +245,16 @@ export interface AddEndpointsRequest {
 }
 export type HealthState = "INITIAL" | "HEALTHY" | "UNHEALTHY" | (string & {});
 export interface EndpointDescription {
-  EndpointId?: string;
-  Weight?: number;
-  HealthState?: HealthState;
-  HealthReason?: string;
-  ClientIPPreservationEnabled?: boolean;
+  EndpointId?: string | undefined;
+  Weight?: number | undefined;
+  HealthState?: HealthState | undefined;
+  HealthReason?: string | undefined;
+  ClientIPPreservationEnabled?: boolean | undefined;
 }
 export type EndpointDescriptions = EndpointDescription[];
 export interface AddEndpointsResponse {
-  EndpointDescriptions?: EndpointDescription[];
-  EndpointGroupArn?: string;
+  EndpointDescriptions?: EndpointDescription[] | undefined;
+  EndpointGroupArn?: string | undefined;
 }
 export interface AdvertiseByoipCidrRequest {
   Cidr: string;
@@ -271,17 +273,17 @@ export type ByoipCidrState =
   | "FAILED_DEPROVISION"
   | (string & {});
 export interface ByoipCidrEvent {
-  Message?: string;
-  Timestamp?: Date;
+  Message?: string | undefined;
+  Timestamp?: Date | undefined;
 }
 export type ByoipCidrEvents = ByoipCidrEvent[];
 export interface ByoipCidr {
-  Cidr?: string;
-  State?: ByoipCidrState;
-  Events?: ByoipCidrEvent[];
+  Cidr?: string | undefined;
+  State?: ByoipCidrState | undefined;
+  Events?: ByoipCidrEvent[] | undefined;
 }
 export interface AdvertiseByoipCidrResponse {
-  ByoipCidr?: ByoipCidr;
+  ByoipCidr?: ByoipCidr | undefined;
 }
 export type IpAddress = string;
 export type DestinationAddresses = string[];
@@ -290,9 +292,9 @@ export type DestinationPorts = number[];
 export interface AllowCustomRoutingTrafficRequest {
   EndpointGroupArn: string;
   EndpointId: string;
-  DestinationAddresses?: string[];
-  DestinationPorts?: number[];
-  AllowAllTrafficToEndpoint?: boolean;
+  DestinationAddresses?: string[] | undefined;
+  DestinationPorts?: number[] | undefined;
+  AllowAllTrafficToEndpoint?: boolean | undefined;
 }
 export interface AllowCustomRoutingTrafficResponse {}
 export type IpAddressType = "IPV4" | "DUAL_STACK" | (string & {});
@@ -307,97 +309,97 @@ export interface Tag {
 export type Tags = Tag[];
 export interface CreateAcceleratorRequest {
   Name: string;
-  IpAddressType?: IpAddressType;
-  IpAddresses?: string[];
-  Enabled?: boolean;
-  IdempotencyToken: string;
-  Tags?: Tag[];
+  IpAddressType?: IpAddressType | undefined;
+  IpAddresses?: string[] | undefined;
+  Enabled?: boolean | undefined;
+  IdempotencyToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type IpAddressFamily = "IPv4" | "IPv6" | (string & {});
 export type NetworkZone = string;
 export interface IpAddressDetail {
-  IpAddress?: string;
-  NetworkZone?: string;
+  IpAddress?: string | undefined;
+  NetworkZone?: string | undefined;
 }
 export type IpAddressDetails = IpAddressDetail[];
 export interface IpSet {
-  IpFamily?: string;
-  IpAddresses?: string[];
-  IpAddressFamily?: IpAddressFamily;
-  IpAddressDetails?: IpAddressDetail[];
+  IpFamily?: string | undefined;
+  IpAddresses?: string[] | undefined;
+  IpAddressFamily?: IpAddressFamily | undefined;
+  IpAddressDetails?: IpAddressDetail[] | undefined;
 }
 export type IpSets = IpSet[];
 export type AcceleratorStatus = "DEPLOYED" | "IN_PROGRESS" | (string & {});
 export interface AcceleratorEvent {
-  Message?: string;
-  Timestamp?: Date;
+  Message?: string | undefined;
+  Timestamp?: Date | undefined;
 }
 export type AcceleratorEvents = AcceleratorEvent[];
 export interface Accelerator {
-  AcceleratorArn?: string;
-  Name?: string;
-  IpAddressType?: IpAddressType;
-  Enabled?: boolean;
-  IpSets?: IpSet[];
-  DnsName?: string;
-  Status?: AcceleratorStatus;
-  CreatedTime?: Date;
-  LastModifiedTime?: Date;
-  DualStackDnsName?: string;
-  Events?: AcceleratorEvent[];
+  AcceleratorArn?: string | undefined;
+  Name?: string | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  Enabled?: boolean | undefined;
+  IpSets?: IpSet[] | undefined;
+  DnsName?: string | undefined;
+  Status?: AcceleratorStatus | undefined;
+  CreatedTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  DualStackDnsName?: string | undefined;
+  Events?: AcceleratorEvent[] | undefined;
 }
 export interface CreateAcceleratorResponse {
-  Accelerator?: Accelerator;
+  Accelerator?: Accelerator | undefined;
 }
 export type AttachmentName = string;
 export type Principal = string;
 export type Principals = string[];
 export interface Resource {
-  EndpointId?: string;
-  Cidr?: string;
-  Region?: string;
+  EndpointId?: string | undefined;
+  Cidr?: string | undefined;
+  Region?: string | undefined;
 }
 export type Resources = Resource[];
 export interface CreateCrossAccountAttachmentRequest {
   Name: string;
-  Principals?: string[];
-  Resources?: Resource[];
-  IdempotencyToken: string;
-  Tags?: Tag[];
+  Principals?: string[] | undefined;
+  Resources?: Resource[] | undefined;
+  IdempotencyToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface Attachment {
-  AttachmentArn?: string;
-  Name?: string;
-  Principals?: string[];
-  Resources?: Resource[];
-  LastModifiedTime?: Date;
-  CreatedTime?: Date;
+  AttachmentArn?: string | undefined;
+  Name?: string | undefined;
+  Principals?: string[] | undefined;
+  Resources?: Resource[] | undefined;
+  LastModifiedTime?: Date | undefined;
+  CreatedTime?: Date | undefined;
 }
 export interface CreateCrossAccountAttachmentResponse {
-  CrossAccountAttachment?: Attachment;
+  CrossAccountAttachment?: Attachment | undefined;
 }
 export interface CreateCustomRoutingAcceleratorRequest {
   Name: string;
-  IpAddressType?: IpAddressType;
-  IpAddresses?: string[];
-  Enabled?: boolean;
-  IdempotencyToken: string;
-  Tags?: Tag[];
+  IpAddressType?: IpAddressType | undefined;
+  IpAddresses?: string[] | undefined;
+  Enabled?: boolean | undefined;
+  IdempotencyToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type CustomRoutingAcceleratorStatus = "DEPLOYED" | "IN_PROGRESS" | (string & {});
 export interface CustomRoutingAccelerator {
-  AcceleratorArn?: string;
-  Name?: string;
-  IpAddressType?: IpAddressType;
-  Enabled?: boolean;
-  IpSets?: IpSet[];
-  DnsName?: string;
-  Status?: CustomRoutingAcceleratorStatus;
-  CreatedTime?: Date;
-  LastModifiedTime?: Date;
+  AcceleratorArn?: string | undefined;
+  Name?: string | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  Enabled?: boolean | undefined;
+  IpSets?: IpSet[] | undefined;
+  DnsName?: string | undefined;
+  Status?: CustomRoutingAcceleratorStatus | undefined;
+  CreatedTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export interface CreateCustomRoutingAcceleratorResponse {
-  Accelerator?: CustomRoutingAccelerator;
+  Accelerator?: CustomRoutingAccelerator | undefined;
 }
 export type CustomRoutingProtocol = "TCP" | "UDP" | (string & {});
 export type CustomRoutingProtocols = CustomRoutingProtocol[];
@@ -411,41 +413,41 @@ export interface CreateCustomRoutingEndpointGroupRequest {
   ListenerArn: string;
   EndpointGroupRegion: string;
   DestinationConfigurations: CustomRoutingDestinationConfiguration[];
-  IdempotencyToken: string;
+  IdempotencyToken?: string | undefined;
 }
 export type Protocol = "TCP" | "UDP" | (string & {});
 export type Protocols = Protocol[];
 export interface CustomRoutingDestinationDescription {
-  FromPort?: number;
-  ToPort?: number;
-  Protocols?: Protocol[];
+  FromPort?: number | undefined;
+  ToPort?: number | undefined;
+  Protocols?: Protocol[] | undefined;
 }
 export type CustomRoutingDestinationDescriptions = CustomRoutingDestinationDescription[];
 export interface CustomRoutingEndpointGroup {
-  EndpointGroupArn?: string;
-  EndpointGroupRegion?: string;
-  DestinationDescriptions?: CustomRoutingDestinationDescription[];
-  EndpointDescriptions?: CustomRoutingEndpointDescription[];
+  EndpointGroupArn?: string | undefined;
+  EndpointGroupRegion?: string | undefined;
+  DestinationDescriptions?: CustomRoutingDestinationDescription[] | undefined;
+  EndpointDescriptions?: CustomRoutingEndpointDescription[] | undefined;
 }
 export interface CreateCustomRoutingEndpointGroupResponse {
-  EndpointGroup?: CustomRoutingEndpointGroup;
+  EndpointGroup?: CustomRoutingEndpointGroup | undefined;
 }
 export interface PortRange {
-  FromPort?: number;
-  ToPort?: number;
+  FromPort?: number | undefined;
+  ToPort?: number | undefined;
 }
 export type PortRanges = PortRange[];
 export interface CreateCustomRoutingListenerRequest {
   AcceleratorArn: string;
   PortRanges: PortRange[];
-  IdempotencyToken: string;
+  IdempotencyToken?: string | undefined;
 }
 export interface CustomRoutingListener {
-  ListenerArn?: string;
-  PortRanges?: PortRange[];
+  ListenerArn?: string | undefined;
+  PortRanges?: PortRange[] | undefined;
 }
 export interface CreateCustomRoutingListenerResponse {
-  Listener?: CustomRoutingListener;
+  Listener?: CustomRoutingListener | undefined;
 }
 export type TrafficDialPercentage = number;
 export type HealthCheckPort = number;
@@ -454,54 +456,54 @@ export type HealthCheckPath = string;
 export type HealthCheckIntervalSeconds = number;
 export type ThresholdCount = number;
 export interface PortOverride {
-  ListenerPort?: number;
-  EndpointPort?: number;
+  ListenerPort?: number | undefined;
+  EndpointPort?: number | undefined;
 }
 export type PortOverrides = PortOverride[];
 export interface CreateEndpointGroupRequest {
   ListenerArn: string;
   EndpointGroupRegion: string;
-  EndpointConfigurations?: EndpointConfiguration[];
-  TrafficDialPercentage?: number;
-  HealthCheckPort?: number;
-  HealthCheckProtocol?: HealthCheckProtocol;
-  HealthCheckPath?: string;
-  HealthCheckIntervalSeconds?: number;
-  ThresholdCount?: number;
-  IdempotencyToken: string;
-  PortOverrides?: PortOverride[];
+  EndpointConfigurations?: EndpointConfiguration[] | undefined;
+  TrafficDialPercentage?: number | undefined;
+  HealthCheckPort?: number | undefined;
+  HealthCheckProtocol?: HealthCheckProtocol | undefined;
+  HealthCheckPath?: string | undefined;
+  HealthCheckIntervalSeconds?: number | undefined;
+  ThresholdCount?: number | undefined;
+  IdempotencyToken?: string | undefined;
+  PortOverrides?: PortOverride[] | undefined;
 }
 export interface EndpointGroup {
-  EndpointGroupArn?: string;
-  EndpointGroupRegion?: string;
-  EndpointDescriptions?: EndpointDescription[];
-  TrafficDialPercentage?: number;
-  HealthCheckPort?: number;
-  HealthCheckProtocol?: HealthCheckProtocol;
-  HealthCheckPath?: string;
-  HealthCheckIntervalSeconds?: number;
-  ThresholdCount?: number;
-  PortOverrides?: PortOverride[];
+  EndpointGroupArn?: string | undefined;
+  EndpointGroupRegion?: string | undefined;
+  EndpointDescriptions?: EndpointDescription[] | undefined;
+  TrafficDialPercentage?: number | undefined;
+  HealthCheckPort?: number | undefined;
+  HealthCheckProtocol?: HealthCheckProtocol | undefined;
+  HealthCheckPath?: string | undefined;
+  HealthCheckIntervalSeconds?: number | undefined;
+  ThresholdCount?: number | undefined;
+  PortOverrides?: PortOverride[] | undefined;
 }
 export interface CreateEndpointGroupResponse {
-  EndpointGroup?: EndpointGroup;
+  EndpointGroup?: EndpointGroup | undefined;
 }
 export type ClientAffinity = "NONE" | "SOURCE_IP" | (string & {});
 export interface CreateListenerRequest {
   AcceleratorArn: string;
   PortRanges: PortRange[];
   Protocol: Protocol;
-  ClientAffinity?: ClientAffinity;
-  IdempotencyToken: string;
+  ClientAffinity?: ClientAffinity | undefined;
+  IdempotencyToken?: string | undefined;
 }
 export interface Listener {
-  ListenerArn?: string;
-  PortRanges?: PortRange[];
-  Protocol?: Protocol;
-  ClientAffinity?: ClientAffinity;
+  ListenerArn?: string | undefined;
+  PortRanges?: PortRange[] | undefined;
+  Protocol?: Protocol | undefined;
+  ClientAffinity?: ClientAffinity | undefined;
 }
 export interface CreateListenerResponse {
-  Listener?: Listener;
+  Listener?: Listener | undefined;
 }
 export interface DeleteAcceleratorRequest {
   AcceleratorArn: string;
@@ -534,233 +536,233 @@ export interface DeleteListenerResponse {}
 export interface DenyCustomRoutingTrafficRequest {
   EndpointGroupArn: string;
   EndpointId: string;
-  DestinationAddresses?: string[];
-  DestinationPorts?: number[];
-  DenyAllTrafficToEndpoint?: boolean;
+  DestinationAddresses?: string[] | undefined;
+  DestinationPorts?: number[] | undefined;
+  DenyAllTrafficToEndpoint?: boolean | undefined;
 }
 export interface DenyCustomRoutingTrafficResponse {}
 export interface DeprovisionByoipCidrRequest {
   Cidr: string;
 }
 export interface DeprovisionByoipCidrResponse {
-  ByoipCidr?: ByoipCidr;
+  ByoipCidr?: ByoipCidr | undefined;
 }
 export interface DescribeAcceleratorRequest {
   AcceleratorArn: string;
 }
 export interface DescribeAcceleratorResponse {
-  Accelerator?: Accelerator;
+  Accelerator?: Accelerator | undefined;
 }
 export interface DescribeAcceleratorAttributesRequest {
   AcceleratorArn: string;
 }
 export interface AcceleratorAttributes {
-  FlowLogsEnabled?: boolean;
-  FlowLogsS3Bucket?: string;
-  FlowLogsS3Prefix?: string;
+  FlowLogsEnabled?: boolean | undefined;
+  FlowLogsS3Bucket?: string | undefined;
+  FlowLogsS3Prefix?: string | undefined;
 }
 export interface DescribeAcceleratorAttributesResponse {
-  AcceleratorAttributes?: AcceleratorAttributes;
+  AcceleratorAttributes?: AcceleratorAttributes | undefined;
 }
 export interface DescribeCrossAccountAttachmentRequest {
   AttachmentArn: string;
 }
 export interface DescribeCrossAccountAttachmentResponse {
-  CrossAccountAttachment?: Attachment;
+  CrossAccountAttachment?: Attachment | undefined;
 }
 export interface DescribeCustomRoutingAcceleratorRequest {
   AcceleratorArn: string;
 }
 export interface DescribeCustomRoutingAcceleratorResponse {
-  Accelerator?: CustomRoutingAccelerator;
+  Accelerator?: CustomRoutingAccelerator | undefined;
 }
 export interface DescribeCustomRoutingAcceleratorAttributesRequest {
   AcceleratorArn: string;
 }
 export interface CustomRoutingAcceleratorAttributes {
-  FlowLogsEnabled?: boolean;
-  FlowLogsS3Bucket?: string;
-  FlowLogsS3Prefix?: string;
+  FlowLogsEnabled?: boolean | undefined;
+  FlowLogsS3Bucket?: string | undefined;
+  FlowLogsS3Prefix?: string | undefined;
 }
 export interface DescribeCustomRoutingAcceleratorAttributesResponse {
-  AcceleratorAttributes?: CustomRoutingAcceleratorAttributes;
+  AcceleratorAttributes?: CustomRoutingAcceleratorAttributes | undefined;
 }
 export interface DescribeCustomRoutingEndpointGroupRequest {
   EndpointGroupArn: string;
 }
 export interface DescribeCustomRoutingEndpointGroupResponse {
-  EndpointGroup?: CustomRoutingEndpointGroup;
+  EndpointGroup?: CustomRoutingEndpointGroup | undefined;
 }
 export interface DescribeCustomRoutingListenerRequest {
   ListenerArn: string;
 }
 export interface DescribeCustomRoutingListenerResponse {
-  Listener?: CustomRoutingListener;
+  Listener?: CustomRoutingListener | undefined;
 }
 export interface DescribeEndpointGroupRequest {
   EndpointGroupArn: string;
 }
 export interface DescribeEndpointGroupResponse {
-  EndpointGroup?: EndpointGroup;
+  EndpointGroup?: EndpointGroup | undefined;
 }
 export interface DescribeListenerRequest {
   ListenerArn: string;
 }
 export interface DescribeListenerResponse {
-  Listener?: Listener;
+  Listener?: Listener | undefined;
 }
 export type MaxResults = number;
 export interface ListAcceleratorsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type Accelerators = Accelerator[];
 export interface ListAcceleratorsResponse {
-  Accelerators?: Accelerator[];
-  NextToken?: string;
+  Accelerators?: Accelerator[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListByoipCidrsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ByoipCidrs = ByoipCidr[];
 export interface ListByoipCidrsResponse {
-  ByoipCidrs?: ByoipCidr[];
-  NextToken?: string;
+  ByoipCidrs?: ByoipCidr[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCrossAccountAttachmentsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type Attachments = Attachment[];
 export interface ListCrossAccountAttachmentsResponse {
-  CrossAccountAttachments?: Attachment[];
-  NextToken?: string;
+  CrossAccountAttachments?: Attachment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCrossAccountResourceAccountsRequest {}
 export type AwsAccountId = string;
 export type AwsAccountIds = string[];
 export interface ListCrossAccountResourceAccountsResponse {
-  ResourceOwnerAwsAccountIds?: string[];
+  ResourceOwnerAwsAccountIds?: string[] | undefined;
 }
 export interface ListCrossAccountResourcesRequest {
-  AcceleratorArn?: string;
+  AcceleratorArn?: string | undefined;
   ResourceOwnerAwsAccountId: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface CrossAccountResource {
-  EndpointId?: string;
-  Cidr?: string;
-  AttachmentArn?: string;
+  EndpointId?: string | undefined;
+  Cidr?: string | undefined;
+  AttachmentArn?: string | undefined;
 }
 export type CrossAccountResources = CrossAccountResource[];
 export interface ListCrossAccountResourcesResponse {
-  CrossAccountResources?: CrossAccountResource[];
-  NextToken?: string;
+  CrossAccountResources?: CrossAccountResource[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCustomRoutingAcceleratorsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type CustomRoutingAccelerators = CustomRoutingAccelerator[];
 export interface ListCustomRoutingAcceleratorsResponse {
-  Accelerators?: CustomRoutingAccelerator[];
-  NextToken?: string;
+  Accelerators?: CustomRoutingAccelerator[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCustomRoutingEndpointGroupsRequest {
   ListenerArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type CustomRoutingEndpointGroups = CustomRoutingEndpointGroup[];
 export interface ListCustomRoutingEndpointGroupsResponse {
-  EndpointGroups?: CustomRoutingEndpointGroup[];
-  NextToken?: string;
+  EndpointGroups?: CustomRoutingEndpointGroup[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCustomRoutingListenersRequest {
   AcceleratorArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type CustomRoutingListeners = CustomRoutingListener[];
 export interface ListCustomRoutingListenersResponse {
-  Listeners?: CustomRoutingListener[];
-  NextToken?: string;
+  Listeners?: CustomRoutingListener[] | undefined;
+  NextToken?: string | undefined;
 }
 export type PortMappingsMaxResults = number;
 export interface ListCustomRoutingPortMappingsRequest {
   AcceleratorArn: string;
-  EndpointGroupArn?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  EndpointGroupArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface SocketAddress {
-  IpAddress?: string;
-  Port?: number;
+  IpAddress?: string | undefined;
+  Port?: number | undefined;
 }
 export type CustomRoutingDestinationTrafficState = "ALLOW" | "DENY" | (string & {});
 export interface PortMapping {
-  AcceleratorPort?: number;
-  EndpointGroupArn?: string;
-  EndpointId?: string;
-  DestinationSocketAddress?: SocketAddress;
-  Protocols?: CustomRoutingProtocol[];
-  DestinationTrafficState?: CustomRoutingDestinationTrafficState;
+  AcceleratorPort?: number | undefined;
+  EndpointGroupArn?: string | undefined;
+  EndpointId?: string | undefined;
+  DestinationSocketAddress?: SocketAddress | undefined;
+  Protocols?: CustomRoutingProtocol[] | undefined;
+  DestinationTrafficState?: CustomRoutingDestinationTrafficState | undefined;
 }
 export type PortMappings = PortMapping[];
 export interface ListCustomRoutingPortMappingsResponse {
-  PortMappings?: PortMapping[];
-  NextToken?: string;
+  PortMappings?: PortMapping[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCustomRoutingPortMappingsByDestinationRequest {
   EndpointId: string;
   DestinationAddress: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SocketAddresses = SocketAddress[];
 export interface DestinationPortMapping {
-  AcceleratorArn?: string;
-  AcceleratorSocketAddresses?: SocketAddress[];
-  EndpointGroupArn?: string;
-  EndpointId?: string;
-  EndpointGroupRegion?: string;
-  DestinationSocketAddress?: SocketAddress;
-  IpAddressType?: IpAddressType;
-  DestinationTrafficState?: CustomRoutingDestinationTrafficState;
+  AcceleratorArn?: string | undefined;
+  AcceleratorSocketAddresses?: SocketAddress[] | undefined;
+  EndpointGroupArn?: string | undefined;
+  EndpointId?: string | undefined;
+  EndpointGroupRegion?: string | undefined;
+  DestinationSocketAddress?: SocketAddress | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  DestinationTrafficState?: CustomRoutingDestinationTrafficState | undefined;
 }
 export type DestinationPortMappings = DestinationPortMapping[];
 export interface ListCustomRoutingPortMappingsByDestinationResponse {
-  DestinationPortMappings?: DestinationPortMapping[];
-  NextToken?: string;
+  DestinationPortMappings?: DestinationPortMapping[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListEndpointGroupsRequest {
   ListenerArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type EndpointGroups = EndpointGroup[];
 export interface ListEndpointGroupsResponse {
-  EndpointGroups?: EndpointGroup[];
-  NextToken?: string;
+  EndpointGroups?: EndpointGroup[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListListenersRequest {
   AcceleratorArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type Listeners = Listener[];
 export interface ListListenersResponse {
-  Listeners?: Listener[];
-  NextToken?: string;
+  Listeners?: Listener[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ResourceArn = string;
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface CidrAuthorizationContext {
   Message: string;
@@ -771,7 +773,7 @@ export interface ProvisionByoipCidrRequest {
   CidrAuthorizationContext: CidrAuthorizationContext;
 }
 export interface ProvisionByoipCidrResponse {
-  ByoipCidr?: ByoipCidr;
+  ByoipCidr?: ByoipCidr | undefined;
 }
 export type EndpointIds = string[];
 export interface RemoveCustomRoutingEndpointsRequest {
@@ -781,7 +783,7 @@ export interface RemoveCustomRoutingEndpointsRequest {
 export interface RemoveCustomRoutingEndpointsResponse {}
 export interface EndpointIdentifier {
   EndpointId: string;
-  ClientIPPreservationEnabled?: boolean;
+  ClientIPPreservationEnabled?: boolean | undefined;
 }
 export type EndpointIdentifiers = EndpointIdentifier[];
 export interface RemoveEndpointsRequest {
@@ -802,88 +804,88 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateAcceleratorRequest {
   AcceleratorArn: string;
-  Name?: string;
-  IpAddressType?: IpAddressType;
-  IpAddresses?: string[];
-  Enabled?: boolean;
+  Name?: string | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  IpAddresses?: string[] | undefined;
+  Enabled?: boolean | undefined;
 }
 export interface UpdateAcceleratorResponse {
-  Accelerator?: Accelerator;
+  Accelerator?: Accelerator | undefined;
 }
 export interface UpdateAcceleratorAttributesRequest {
   AcceleratorArn: string;
-  FlowLogsEnabled?: boolean;
-  FlowLogsS3Bucket?: string;
-  FlowLogsS3Prefix?: string;
+  FlowLogsEnabled?: boolean | undefined;
+  FlowLogsS3Bucket?: string | undefined;
+  FlowLogsS3Prefix?: string | undefined;
 }
 export interface UpdateAcceleratorAttributesResponse {
-  AcceleratorAttributes?: AcceleratorAttributes;
+  AcceleratorAttributes?: AcceleratorAttributes | undefined;
 }
 export interface UpdateCrossAccountAttachmentRequest {
   AttachmentArn: string;
-  Name?: string;
-  AddPrincipals?: string[];
-  RemovePrincipals?: string[];
-  AddResources?: Resource[];
-  RemoveResources?: Resource[];
+  Name?: string | undefined;
+  AddPrincipals?: string[] | undefined;
+  RemovePrincipals?: string[] | undefined;
+  AddResources?: Resource[] | undefined;
+  RemoveResources?: Resource[] | undefined;
 }
 export interface UpdateCrossAccountAttachmentResponse {
-  CrossAccountAttachment?: Attachment;
+  CrossAccountAttachment?: Attachment | undefined;
 }
 export interface UpdateCustomRoutingAcceleratorRequest {
   AcceleratorArn: string;
-  Name?: string;
-  IpAddressType?: IpAddressType;
-  IpAddresses?: string[];
-  Enabled?: boolean;
+  Name?: string | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  IpAddresses?: string[] | undefined;
+  Enabled?: boolean | undefined;
 }
 export interface UpdateCustomRoutingAcceleratorResponse {
-  Accelerator?: CustomRoutingAccelerator;
+  Accelerator?: CustomRoutingAccelerator | undefined;
 }
 export interface UpdateCustomRoutingAcceleratorAttributesRequest {
   AcceleratorArn: string;
-  FlowLogsEnabled?: boolean;
-  FlowLogsS3Bucket?: string;
-  FlowLogsS3Prefix?: string;
+  FlowLogsEnabled?: boolean | undefined;
+  FlowLogsS3Bucket?: string | undefined;
+  FlowLogsS3Prefix?: string | undefined;
 }
 export interface UpdateCustomRoutingAcceleratorAttributesResponse {
-  AcceleratorAttributes?: CustomRoutingAcceleratorAttributes;
+  AcceleratorAttributes?: CustomRoutingAcceleratorAttributes | undefined;
 }
 export interface UpdateCustomRoutingListenerRequest {
   ListenerArn: string;
   PortRanges: PortRange[];
 }
 export interface UpdateCustomRoutingListenerResponse {
-  Listener?: CustomRoutingListener;
+  Listener?: CustomRoutingListener | undefined;
 }
 export interface UpdateEndpointGroupRequest {
   EndpointGroupArn: string;
-  EndpointConfigurations?: EndpointConfiguration[];
-  TrafficDialPercentage?: number;
-  HealthCheckPort?: number;
-  HealthCheckProtocol?: HealthCheckProtocol;
-  HealthCheckPath?: string;
-  HealthCheckIntervalSeconds?: number;
-  ThresholdCount?: number;
-  PortOverrides?: PortOverride[];
+  EndpointConfigurations?: EndpointConfiguration[] | undefined;
+  TrafficDialPercentage?: number | undefined;
+  HealthCheckPort?: number | undefined;
+  HealthCheckProtocol?: HealthCheckProtocol | undefined;
+  HealthCheckPath?: string | undefined;
+  HealthCheckIntervalSeconds?: number | undefined;
+  ThresholdCount?: number | undefined;
+  PortOverrides?: PortOverride[] | undefined;
 }
 export interface UpdateEndpointGroupResponse {
-  EndpointGroup?: EndpointGroup;
+  EndpointGroup?: EndpointGroup | undefined;
 }
 export interface UpdateListenerRequest {
   ListenerArn: string;
-  PortRanges?: PortRange[];
-  Protocol?: Protocol;
-  ClientAffinity?: ClientAffinity;
+  PortRanges?: PortRange[] | undefined;
+  Protocol?: Protocol | undefined;
+  ClientAffinity?: ClientAffinity | undefined;
 }
 export interface UpdateListenerResponse {
-  Listener?: Listener;
+  Listener?: Listener | undefined;
 }
 export interface WithdrawByoipCidrRequest {
   Cidr: string;
 }
 export interface WithdrawByoipCidrResponse {
-  ByoipCidr?: ByoipCidr;
+  ByoipCidr?: ByoipCidr | undefined;
 }
 export type ErrorMessage = string;
 export type AddCustomRoutingEndpointsError =
@@ -912,7 +914,7 @@ export type AddCustomRoutingEndpointsError =
  * AllowCustomRoutingTraffic operation.
  */
 export const addCustomRoutingEndpoints: API.OperationMethod<
-  AddCustomRoutingEndpointsRequest,
+  AddCustomRoutingEndpointsRequest & RegionInput,
   AddCustomRoutingEndpointsResponse,
   AddCustomRoutingEndpointsError,
   Credentials | HttpClient.HttpClient
@@ -928,6 +930,7 @@ export const addCustomRoutingEndpoints: API.OperationMethod<
     InvalidArgumentException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddCustomRoutingEndpoints",
@@ -964,7 +967,7 @@ export type AddEndpointsError =
  * Endpoints for standard accelerators in the *Global Accelerator Developer Guide*.
  */
 export const addEndpoints: API.OperationMethod<
-  AddEndpointsRequest,
+  AddEndpointsRequest & RegionInput,
   AddEndpointsResponse,
   AddEndpointsError,
   Credentials | HttpClient.HttpClient
@@ -979,6 +982,7 @@ export const addEndpoints: API.OperationMethod<
     LimitExceededException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddEndpoints",
@@ -1005,7 +1009,7 @@ export type AdvertiseByoipCidrError =
  * IP addresses (BYOIP) in the *Global Accelerator Developer Guide*.
  */
 export const advertiseByoipCidr: API.OperationMethod<
-  AdvertiseByoipCidrRequest,
+  AdvertiseByoipCidrRequest & RegionInput,
   AdvertiseByoipCidrResponse,
   AdvertiseByoipCidrError,
   Credentials | HttpClient.HttpClient
@@ -1019,6 +1023,7 @@ export const advertiseByoipCidr: API.OperationMethod<
     InternalServiceErrorException,
     InvalidArgumentException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AdvertiseByoipCidr",
@@ -1041,7 +1046,7 @@ export type AllowCustomRoutingTrafficError =
  * accelerator: the status changes from IN_PROGRESS to DEPLOYED.
  */
 export const allowCustomRoutingTraffic: API.OperationMethod<
-  AllowCustomRoutingTrafficRequest,
+  AllowCustomRoutingTrafficRequest & RegionInput,
   AllowCustomRoutingTrafficResponse,
   AllowCustomRoutingTrafficError,
   Credentials | HttpClient.HttpClient
@@ -1049,6 +1054,7 @@ export const allowCustomRoutingTraffic: API.OperationMethod<
   input: __S(72, __c9, 0) as any as S.Schema<AllowCustomRoutingTrafficRequest>,
   output: __S(88, __c11, 0) as any as S.Schema<AllowCustomRoutingTrafficResponse>,
   errors: [EndpointGroupNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AllowCustomRoutingTraffic",
@@ -1072,7 +1078,7 @@ export type CreateAcceleratorError =
  * on Amazon Web Services CLI commands.
  */
 export const createAccelerator: API.OperationMethod<
-  CreateAcceleratorRequest,
+  CreateAcceleratorRequest & RegionInput,
   CreateAcceleratorResponse,
   CreateAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -1086,6 +1092,7 @@ export const createAccelerator: API.OperationMethod<
     LimitExceededException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccelerator",
@@ -1123,7 +1130,7 @@ export type CreateCrossAccountAttachmentError =
  * Global Accelerator Developer Guide.
  */
 export const createCrossAccountAttachment: API.OperationMethod<
-  CreateCrossAccountAttachmentRequest,
+  CreateCrossAccountAttachmentRequest & RegionInput,
   CreateCrossAccountAttachmentResponse,
   CreateCrossAccountAttachmentError,
   Credentials | HttpClient.HttpClient
@@ -1137,6 +1144,7 @@ export const createCrossAccountAttachment: API.OperationMethod<
     LimitExceededException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCrossAccountAttachment",
@@ -1165,7 +1173,7 @@ export type CreateCustomRoutingAcceleratorError =
  * on Amazon Web Services CLI commands.
  */
 export const createCustomRoutingAccelerator: API.OperationMethod<
-  CreateCustomRoutingAcceleratorRequest,
+  CreateCustomRoutingAcceleratorRequest & RegionInput,
   CreateCustomRoutingAcceleratorResponse,
   CreateCustomRoutingAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -1179,6 +1187,7 @@ export const createCustomRoutingAccelerator: API.OperationMethod<
     LimitExceededException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCustomRoutingAccelerator",
@@ -1202,7 +1211,7 @@ export type CreateCustomRoutingEndpointGroupError =
  * Region.
  */
 export const createCustomRoutingEndpointGroup: API.OperationMethod<
-  CreateCustomRoutingEndpointGroupRequest,
+  CreateCustomRoutingEndpointGroupRequest & RegionInput,
   CreateCustomRoutingEndpointGroupResponse,
   CreateCustomRoutingEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1219,6 +1228,7 @@ export const createCustomRoutingEndpointGroup: API.OperationMethod<
     LimitExceededException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCustomRoutingEndpointGroup",
@@ -1238,7 +1248,7 @@ export type CreateCustomRoutingListenerError =
  * Connections arrive to assigned static IP addresses on the port range that you specify.
  */
 export const createCustomRoutingListener: API.OperationMethod<
-  CreateCustomRoutingListenerRequest,
+  CreateCustomRoutingListenerRequest & RegionInput,
   CreateCustomRoutingListenerResponse,
   CreateCustomRoutingListenerError,
   Credentials | HttpClient.HttpClient
@@ -1252,6 +1262,7 @@ export const createCustomRoutingListener: API.OperationMethod<
     InvalidPortRangeException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCustomRoutingListener",
@@ -1277,7 +1288,7 @@ export type CreateEndpointGroupError =
  * Endpoints for standard accelerators in the *Global Accelerator Developer Guide*.
  */
 export const createEndpointGroup: API.OperationMethod<
-  CreateEndpointGroupRequest,
+  CreateEndpointGroupRequest & RegionInput,
   CreateEndpointGroupResponse,
   CreateEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1293,6 +1304,7 @@ export const createEndpointGroup: API.OperationMethod<
     LimitExceededException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEndpointGroup",
@@ -1312,7 +1324,7 @@ export type CreateListenerError =
  * IP addresses on a port, port range, or list of port ranges that you specify.
  */
 export const createListener: API.OperationMethod<
-  CreateListenerRequest,
+  CreateListenerRequest & RegionInput,
   CreateListenerResponse,
   CreateListenerError,
   Credentials | HttpClient.HttpClient
@@ -1326,6 +1338,7 @@ export const createListener: API.OperationMethod<
     InvalidPortRangeException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateListener",
@@ -1357,7 +1370,7 @@ export type DeleteAcceleratorError =
  * the *Global Accelerator Developer Guide*.
  */
 export const deleteAccelerator: API.OperationMethod<
-  DeleteAcceleratorRequest,
+  DeleteAcceleratorRequest & RegionInput,
   DeleteAcceleratorResponse,
   DeleteAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -1372,6 +1385,7 @@ export const deleteAccelerator: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccelerator",
@@ -1396,7 +1410,7 @@ export type DeleteCrossAccountAttachmentError =
  * Global Accelerator Developer Guide.
  */
 export const deleteCrossAccountAttachment: API.OperationMethod<
-  DeleteCrossAccountAttachmentRequest,
+  DeleteCrossAccountAttachmentRequest & RegionInput,
   DeleteCrossAccountAttachmentResponse,
   DeleteCrossAccountAttachmentError,
   Credentials | HttpClient.HttpClient
@@ -1410,6 +1424,7 @@ export const deleteCrossAccountAttachment: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCrossAccountAttachment",
@@ -1441,7 +1456,7 @@ export type DeleteCustomRoutingAcceleratorError =
  * the *Global Accelerator Developer Guide*.
  */
 export const deleteCustomRoutingAccelerator: API.OperationMethod<
-  DeleteCustomRoutingAcceleratorRequest,
+  DeleteCustomRoutingAcceleratorRequest & RegionInput,
   DeleteCustomRoutingAcceleratorResponse,
   DeleteCustomRoutingAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -1456,6 +1471,7 @@ export const deleteCustomRoutingAccelerator: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCustomRoutingAccelerator",
@@ -1472,7 +1488,7 @@ export type DeleteCustomRoutingEndpointGroupError =
  * Delete an endpoint group from a listener for a custom routing accelerator.
  */
 export const deleteCustomRoutingEndpointGroup: API.OperationMethod<
-  DeleteCustomRoutingEndpointGroupRequest,
+  DeleteCustomRoutingEndpointGroupRequest & RegionInput,
   DeleteCustomRoutingEndpointGroupResponse,
   DeleteCustomRoutingEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1480,6 +1496,7 @@ export const deleteCustomRoutingEndpointGroup: API.OperationMethod<
   input: __S(328, __c41, 0) as any as S.Schema<DeleteCustomRoutingEndpointGroupRequest>,
   output: __S(88, __c11, 0) as any as S.Schema<DeleteCustomRoutingEndpointGroupResponse>,
   errors: [EndpointGroupNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCustomRoutingEndpointGroup",
@@ -1497,7 +1514,7 @@ export type DeleteCustomRoutingListenerError =
  * Delete a listener for a custom routing accelerator.
  */
 export const deleteCustomRoutingListener: API.OperationMethod<
-  DeleteCustomRoutingListenerRequest,
+  DeleteCustomRoutingListenerRequest & RegionInput,
   DeleteCustomRoutingListenerResponse,
   DeleteCustomRoutingListenerError,
   Credentials | HttpClient.HttpClient
@@ -1510,6 +1527,7 @@ export const deleteCustomRoutingListener: API.OperationMethod<
     InvalidArgumentException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCustomRoutingListener",
@@ -1526,7 +1544,7 @@ export type DeleteEndpointGroupError =
  * Delete an endpoint group from a listener.
  */
 export const deleteEndpointGroup: API.OperationMethod<
-  DeleteEndpointGroupRequest,
+  DeleteEndpointGroupRequest & RegionInput,
   DeleteEndpointGroupResponse,
   DeleteEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1534,6 +1552,7 @@ export const deleteEndpointGroup: API.OperationMethod<
   input: __S(344, __c43, 0) as any as S.Schema<DeleteEndpointGroupRequest>,
   output: __S(88, __c11, 0) as any as S.Schema<DeleteEndpointGroupResponse>,
   errors: [EndpointGroupNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEndpointGroup",
@@ -1551,7 +1570,7 @@ export type DeleteListenerError =
  * Delete a listener from an accelerator.
  */
 export const deleteListener: API.OperationMethod<
-  DeleteListenerRequest,
+  DeleteListenerRequest & RegionInput,
   DeleteListenerResponse,
   DeleteListenerError,
   Credentials | HttpClient.HttpClient
@@ -1564,6 +1583,7 @@ export const deleteListener: API.OperationMethod<
     InvalidArgumentException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteListener",
@@ -1586,7 +1606,7 @@ export type DenyCustomRoutingTrafficError =
  * accelerator: the status changes from IN_PROGRESS to DEPLOYED.
  */
 export const denyCustomRoutingTraffic: API.OperationMethod<
-  DenyCustomRoutingTrafficRequest,
+  DenyCustomRoutingTrafficRequest & RegionInput,
   DenyCustomRoutingTrafficResponse,
   DenyCustomRoutingTrafficError,
   Credentials | HttpClient.HttpClient
@@ -1594,6 +1614,7 @@ export const denyCustomRoutingTraffic: API.OperationMethod<
   input: __S(360, __c45, 0) as any as S.Schema<DenyCustomRoutingTrafficRequest>,
   output: __S(88, __c11, 0) as any as S.Schema<DenyCustomRoutingTrafficResponse>,
   errors: [EndpointGroupNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DenyCustomRoutingTraffic",
@@ -1619,7 +1640,7 @@ export type DeprovisionByoipCidrError =
  * your own IP addresses (BYOIP) in the *Global Accelerator Developer Guide*.
  */
 export const deprovisionByoipCidr: API.OperationMethod<
-  DeprovisionByoipCidrRequest,
+  DeprovisionByoipCidrRequest & RegionInput,
   DeprovisionByoipCidrResponse,
   DeprovisionByoipCidrError,
   Credentials | HttpClient.HttpClient
@@ -1633,6 +1654,7 @@ export const deprovisionByoipCidr: API.OperationMethod<
     InternalServiceErrorException,
     InvalidArgumentException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeprovisionByoipCidr",
@@ -1649,7 +1671,7 @@ export type DescribeAcceleratorError =
  * Describe an accelerator.
  */
 export const describeAccelerator: API.OperationMethod<
-  DescribeAcceleratorRequest,
+  DescribeAcceleratorRequest & RegionInput,
   DescribeAcceleratorResponse,
   DescribeAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -1657,6 +1679,7 @@ export const describeAccelerator: API.OperationMethod<
   input: __S(376, __c47, 0) as any as S.Schema<DescribeAcceleratorRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<DescribeAcceleratorResponse>,
   errors: [AcceleratorNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAccelerator",
@@ -1673,7 +1696,7 @@ export type DescribeAcceleratorAttributesError =
  * Describe the attributes of an accelerator.
  */
 export const describeAcceleratorAttributes: API.OperationMethod<
-  DescribeAcceleratorAttributesRequest,
+  DescribeAcceleratorAttributesRequest & RegionInput,
   DescribeAcceleratorAttributesResponse,
   DescribeAcceleratorAttributesError,
   Credentials | HttpClient.HttpClient
@@ -1681,6 +1704,7 @@ export const describeAcceleratorAttributes: API.OperationMethod<
   input: __S(384, __c48, 0) as any as S.Schema<DescribeAcceleratorAttributesRequest>,
   output: __S(393, __c49, 1) as any as S.Schema<DescribeAcceleratorAttributesResponse>,
   errors: [AcceleratorNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAcceleratorAttributes",
@@ -1698,7 +1722,7 @@ export type DescribeCrossAccountAttachmentError =
  * Gets configuration information about a cross-account attachment.
  */
 export const describeCrossAccountAttachment: API.OperationMethod<
-  DescribeCrossAccountAttachmentRequest,
+  DescribeCrossAccountAttachmentRequest & RegionInput,
   DescribeCrossAccountAttachmentResponse,
   DescribeCrossAccountAttachmentError,
   Credentials | HttpClient.HttpClient
@@ -1711,6 +1735,7 @@ export const describeCrossAccountAttachment: API.OperationMethod<
     InternalServiceErrorException,
     InvalidArgumentException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCrossAccountAttachment",
@@ -1727,7 +1752,7 @@ export type DescribeCustomRoutingAcceleratorError =
  * Describe a custom routing accelerator.
  */
 export const describeCustomRoutingAccelerator: API.OperationMethod<
-  DescribeCustomRoutingAcceleratorRequest,
+  DescribeCustomRoutingAcceleratorRequest & RegionInput,
   DescribeCustomRoutingAcceleratorResponse,
   DescribeCustomRoutingAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -1735,6 +1760,7 @@ export const describeCustomRoutingAccelerator: API.OperationMethod<
   input: __S(408, __c51, 0) as any as S.Schema<DescribeCustomRoutingAcceleratorRequest>,
   output: __S(184, __c23, 0) as any as S.Schema<DescribeCustomRoutingAcceleratorResponse>,
   errors: [AcceleratorNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomRoutingAccelerator",
@@ -1751,7 +1777,7 @@ export type DescribeCustomRoutingAcceleratorAttributesError =
  * Describe the attributes of a custom routing accelerator.
  */
 export const describeCustomRoutingAcceleratorAttributes: API.OperationMethod<
-  DescribeCustomRoutingAcceleratorAttributesRequest,
+  DescribeCustomRoutingAcceleratorAttributesRequest & RegionInput,
   DescribeCustomRoutingAcceleratorAttributesResponse,
   DescribeCustomRoutingAcceleratorAttributesError,
   Credentials | HttpClient.HttpClient
@@ -1759,6 +1785,7 @@ export const describeCustomRoutingAcceleratorAttributes: API.OperationMethod<
   input: __S(416, __c52, 0) as any as S.Schema<DescribeCustomRoutingAcceleratorAttributesRequest>,
   output: __S(393, __c49, 1) as any as S.Schema<DescribeCustomRoutingAcceleratorAttributesResponse>,
   errors: [AcceleratorNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomRoutingAcceleratorAttributes",
@@ -1775,7 +1802,7 @@ export type DescribeCustomRoutingEndpointGroupError =
  * Describe an endpoint group for a custom routing accelerator.
  */
 export const describeCustomRoutingEndpointGroup: API.OperationMethod<
-  DescribeCustomRoutingEndpointGroupRequest,
+  DescribeCustomRoutingEndpointGroupRequest & RegionInput,
   DescribeCustomRoutingEndpointGroupResponse,
   DescribeCustomRoutingEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1783,6 +1810,7 @@ export const describeCustomRoutingEndpointGroup: API.OperationMethod<
   input: __S(424, __c53, 0) as any as S.Schema<DescribeCustomRoutingEndpointGroupRequest>,
   output: __S(200, __c25, 0) as any as S.Schema<DescribeCustomRoutingEndpointGroupResponse>,
   errors: [EndpointGroupNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomRoutingEndpointGroup",
@@ -1799,7 +1827,7 @@ export type DescribeCustomRoutingListenerError =
  * The description of a listener for a custom routing accelerator.
  */
 export const describeCustomRoutingListener: API.OperationMethod<
-  DescribeCustomRoutingListenerRequest,
+  DescribeCustomRoutingListenerRequest & RegionInput,
   DescribeCustomRoutingListenerResponse,
   DescribeCustomRoutingListenerError,
   Credentials | HttpClient.HttpClient
@@ -1807,6 +1835,7 @@ export const describeCustomRoutingListener: API.OperationMethod<
   input: __S(432, __c54, 0) as any as S.Schema<DescribeCustomRoutingListenerRequest>,
   output: __S(248, __c31, 0) as any as S.Schema<DescribeCustomRoutingListenerResponse>,
   errors: [InternalServiceErrorException, InvalidArgumentException, ListenerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCustomRoutingListener",
@@ -1823,7 +1852,7 @@ export type DescribeEndpointGroupError =
  * Describe an endpoint group.
  */
 export const describeEndpointGroup: API.OperationMethod<
-  DescribeEndpointGroupRequest,
+  DescribeEndpointGroupRequest & RegionInput,
   DescribeEndpointGroupResponse,
   DescribeEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1831,6 +1860,7 @@ export const describeEndpointGroup: API.OperationMethod<
   input: __S(440, __c55, 0) as any as S.Schema<DescribeEndpointGroupRequest>,
   output: __S(272, __c34, 0) as any as S.Schema<DescribeEndpointGroupResponse>,
   errors: [EndpointGroupNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEndpointGroup",
@@ -1847,7 +1877,7 @@ export type DescribeListenerError =
  * Describe a listener.
  */
 export const describeListener: API.OperationMethod<
-  DescribeListenerRequest,
+  DescribeListenerRequest & RegionInput,
   DescribeListenerResponse,
   DescribeListenerError,
   Credentials | HttpClient.HttpClient
@@ -1855,6 +1885,7 @@ export const describeListener: API.OperationMethod<
   input: __S(448, __c56, 0) as any as S.Schema<DescribeListenerRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DescribeListenerResponse>,
   errors: [InternalServiceErrorException, InvalidArgumentException, ListenerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeListener",
@@ -1871,7 +1902,7 @@ export type ListAcceleratorsError =
  * List the accelerators for an Amazon Web Services account.
  */
 export const listAccelerators: API.PaginatedOperationMethod<
-  ListAcceleratorsRequest,
+  ListAcceleratorsRequest & RegionInput,
   ListAcceleratorsResponse,
   ListAcceleratorsError,
   Credentials | HttpClient.HttpClient,
@@ -1880,6 +1911,7 @@ export const listAccelerators: API.PaginatedOperationMethod<
   input: __S(456, __c57, 0) as any as S.Schema<ListAcceleratorsRequest>,
   output: __S(458, __c57, 2) as any as S.Schema<ListAcceleratorsResponse>,
   errors: [InternalServiceErrorException, InvalidArgumentException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccelerators",
@@ -1904,7 +1936,7 @@ export type ListByoipCidrsError =
  * the current state and a history of state changes.
  */
 export const listByoipCidrs: API.PaginatedOperationMethod<
-  ListByoipCidrsRequest,
+  ListByoipCidrsRequest & RegionInput,
   ListByoipCidrsResponse,
   ListByoipCidrsError,
   Credentials | HttpClient.HttpClient,
@@ -1918,6 +1950,7 @@ export const listByoipCidrs: API.PaginatedOperationMethod<
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListByoipCidrs",
@@ -1941,7 +1974,7 @@ export type ListCrossAccountAttachmentsError =
  * List the cross-account attachments that have been created in Global Accelerator.
  */
 export const listCrossAccountAttachments: API.PaginatedOperationMethod<
-  ListCrossAccountAttachmentsRequest,
+  ListCrossAccountAttachmentsRequest & RegionInput,
   ListCrossAccountAttachmentsResponse,
   ListCrossAccountAttachmentsError,
   Credentials | HttpClient.HttpClient,
@@ -1955,6 +1988,7 @@ export const listCrossAccountAttachments: API.PaginatedOperationMethod<
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCrossAccountAttachments",
@@ -1980,7 +2014,7 @@ export type ListCrossAccountResourceAccountsError =
  * Global Accelerator Developer Guide.
  */
 export const listCrossAccountResourceAccounts: API.OperationMethod<
-  ListCrossAccountResourceAccountsRequest,
+  ListCrossAccountResourceAccountsRequest & RegionInput,
   ListCrossAccountResourceAccountsResponse,
   ListCrossAccountResourceAccountsError,
   Credentials | HttpClient.HttpClient
@@ -1988,6 +2022,7 @@ export const listCrossAccountResourceAccounts: API.OperationMethod<
   input: __S(480, __c60, 0) as any as S.Schema<ListCrossAccountResourceAccountsRequest>,
   output: __S(481, __c60, 1) as any as S.Schema<ListCrossAccountResourceAccountsResponse>,
   errors: [AccessDeniedException, InternalServiceErrorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCrossAccountResourceAccounts",
@@ -2006,7 +2041,7 @@ export type ListCrossAccountResourcesError =
  * List the cross-account resources available to work with.
  */
 export const listCrossAccountResources: API.PaginatedOperationMethod<
-  ListCrossAccountResourcesRequest,
+  ListCrossAccountResourcesRequest & RegionInput,
   ListCrossAccountResourcesResponse,
   ListCrossAccountResourcesError,
   Credentials | HttpClient.HttpClient,
@@ -2021,6 +2056,7 @@ export const listCrossAccountResources: API.PaginatedOperationMethod<
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCrossAccountResources",
@@ -2043,7 +2079,7 @@ export type ListCustomRoutingAcceleratorsError =
  * List the custom routing accelerators for an Amazon Web Services account.
  */
 export const listCustomRoutingAccelerators: API.PaginatedOperationMethod<
-  ListCustomRoutingAcceleratorsRequest,
+  ListCustomRoutingAcceleratorsRequest & RegionInput,
   ListCustomRoutingAcceleratorsResponse,
   ListCustomRoutingAcceleratorsError,
   Credentials | HttpClient.HttpClient,
@@ -2052,6 +2088,7 @@ export const listCustomRoutingAccelerators: API.PaginatedOperationMethod<
   input: __S(496, __c62, 0) as any as S.Schema<ListCustomRoutingAcceleratorsRequest>,
   output: __S(498, __c62, 2) as any as S.Schema<ListCustomRoutingAcceleratorsResponse>,
   errors: [InternalServiceErrorException, InvalidArgumentException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomRoutingAccelerators",
@@ -2075,7 +2112,7 @@ export type ListCustomRoutingEndpointGroupsError =
  * List the endpoint groups that are associated with a listener for a custom routing accelerator.
  */
 export const listCustomRoutingEndpointGroups: API.PaginatedOperationMethod<
-  ListCustomRoutingEndpointGroupsRequest,
+  ListCustomRoutingEndpointGroupsRequest & RegionInput,
   ListCustomRoutingEndpointGroupsResponse,
   ListCustomRoutingEndpointGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -2089,6 +2126,7 @@ export const listCustomRoutingEndpointGroups: API.PaginatedOperationMethod<
     InvalidNextTokenException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomRoutingEndpointGroups",
@@ -2112,7 +2150,7 @@ export type ListCustomRoutingListenersError =
  * List the listeners for a custom routing accelerator.
  */
 export const listCustomRoutingListeners: API.PaginatedOperationMethod<
-  ListCustomRoutingListenersRequest,
+  ListCustomRoutingListenersRequest & RegionInput,
   ListCustomRoutingListenersResponse,
   ListCustomRoutingListenersError,
   Credentials | HttpClient.HttpClient,
@@ -2126,6 +2164,7 @@ export const listCustomRoutingListeners: API.PaginatedOperationMethod<
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomRoutingListeners",
@@ -2148,7 +2187,7 @@ export type ListCustomRoutingPortMappingsError =
   | CommonErrors;
 /**
  * Provides a complete mapping from the public accelerator IP address and port to destination EC2 instance
- * IP addresses and ports in the virtual public cloud (VPC) subnet endpoint for a custom routing accelerator.
+ * IP addresses and ports in the virtual private cloud (VPC) subnet endpoint for a custom routing accelerator.
  * For each subnet endpoint that you add, Global Accelerator creates a new static port mapping for the accelerator. The port
  * mappings don't change after Global Accelerator generates them, so you can retrieve and cache the full mapping on your servers.
  *
@@ -2160,7 +2199,7 @@ export type ListCustomRoutingPortMappingsError =
  * ports are allowed or denied traffic.
  */
 export const listCustomRoutingPortMappings: API.PaginatedOperationMethod<
-  ListCustomRoutingPortMappingsRequest,
+  ListCustomRoutingPortMappingsRequest & RegionInput,
   ListCustomRoutingPortMappingsResponse,
   ListCustomRoutingPortMappingsError,
   Credentials | HttpClient.HttpClient,
@@ -2175,6 +2214,7 @@ export const listCustomRoutingPortMappings: API.PaginatedOperationMethod<
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomRoutingPortMappings",
@@ -2201,7 +2241,7 @@ export type ListCustomRoutingPortMappingsByDestinationError =
  * list the port mappings for a specific destination instance.
  */
 export const listCustomRoutingPortMappingsByDestination: API.PaginatedOperationMethod<
-  ListCustomRoutingPortMappingsByDestinationRequest,
+  ListCustomRoutingPortMappingsByDestinationRequest & RegionInput,
   ListCustomRoutingPortMappingsByDestinationResponse,
   ListCustomRoutingPortMappingsByDestinationError,
   Credentials | HttpClient.HttpClient,
@@ -2215,6 +2255,7 @@ export const listCustomRoutingPortMappingsByDestination: API.PaginatedOperationM
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomRoutingPortMappingsByDestination",
@@ -2238,7 +2279,7 @@ export type ListEndpointGroupsError =
  * List the endpoint groups that are associated with a listener.
  */
 export const listEndpointGroups: API.PaginatedOperationMethod<
-  ListEndpointGroupsRequest,
+  ListEndpointGroupsRequest & RegionInput,
   ListEndpointGroupsResponse,
   ListEndpointGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -2252,6 +2293,7 @@ export const listEndpointGroups: API.PaginatedOperationMethod<
     InvalidNextTokenException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEndpointGroups",
@@ -2275,7 +2317,7 @@ export type ListListenersError =
  * List the listeners for an accelerator.
  */
 export const listListeners: API.PaginatedOperationMethod<
-  ListListenersRequest,
+  ListListenersRequest & RegionInput,
   ListListenersResponse,
   ListListenersError,
   Credentials | HttpClient.HttpClient,
@@ -2289,6 +2331,7 @@ export const listListeners: API.PaginatedOperationMethod<
     InvalidArgumentException,
     InvalidNextTokenException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListListeners",
@@ -2317,7 +2360,7 @@ export type ListTagsForResourceError =
  * in Global Accelerator in the *Global Accelerator Developer Guide*.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -2332,6 +2375,7 @@ export const listTagsForResource: API.OperationMethod<
     InvalidArgumentException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2356,7 +2400,7 @@ export type ProvisionByoipCidrError =
  * IP addresses (BYOIP) in the *Global Accelerator Developer Guide*.
  */
 export const provisionByoipCidr: API.OperationMethod<
-  ProvisionByoipCidrRequest,
+  ProvisionByoipCidrRequest & RegionInput,
   ProvisionByoipCidrResponse,
   ProvisionByoipCidrError,
   Credentials | HttpClient.HttpClient
@@ -2370,6 +2414,7 @@ export const provisionByoipCidr: API.OperationMethod<
     InvalidArgumentException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ProvisionByoipCidr",
@@ -2389,7 +2434,7 @@ export type RemoveCustomRoutingEndpointsError =
  * Remove endpoints from a custom routing accelerator.
  */
 export const removeCustomRoutingEndpoints: API.OperationMethod<
-  RemoveCustomRoutingEndpointsRequest,
+  RemoveCustomRoutingEndpointsRequest & RegionInput,
   RemoveCustomRoutingEndpointsResponse,
   RemoveCustomRoutingEndpointsError,
   Credentials | HttpClient.HttpClient
@@ -2404,6 +2449,7 @@ export const removeCustomRoutingEndpoints: API.OperationMethod<
     InternalServiceErrorException,
     InvalidArgumentException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveCustomRoutingEndpoints",
@@ -2424,7 +2470,7 @@ export type RemoveEndpointsError =
  * The `RemoveEndpoints` API operation is the recommended option for removing endpoints. The alternative is to remove
  * endpoints by updating an endpoint group by using the
  * UpdateEndpointGroup
- * API operation. There are two advantages to using `AddEndpoints` to remove endpoints instead:
+ * API operation. There are two advantages to using `RemoveEndpoints` to remove endpoints instead:
  *
  * - It's more convenient, because you only need to specify the endpoints that you want to remove. With the
  * `UpdateEndpointGroup` API operation, you must specify all of the endpoints in the
@@ -2435,7 +2481,7 @@ export type RemoveEndpointsError =
  * remain in the group.
  */
 export const removeEndpoints: API.OperationMethod<
-  RemoveEndpointsRequest,
+  RemoveEndpointsRequest & RegionInput,
   RemoveEndpointsResponse,
   RemoveEndpointsError,
   Credentials | HttpClient.HttpClient
@@ -2449,6 +2495,7 @@ export const removeEndpoints: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveEndpoints",
@@ -2468,7 +2515,7 @@ export type TagResourceError =
  * in Global Accelerator in the *Global Accelerator Developer Guide*.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2476,6 +2523,7 @@ export const tagResource: API.OperationMethod<
   input: __S(592, __c74, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(88, __c11, 0) as any as S.Schema<TagResourceResponse>,
   errors: [AcceleratorNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2496,7 +2544,7 @@ export type UntagResourceError =
  * in Global Accelerator in the *Global Accelerator Developer Guide*.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2504,6 +2552,7 @@ export const untagResource: API.OperationMethod<
   input: __S(600, __c75, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(88, __c11, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [AcceleratorNotFoundException, InternalServiceErrorException, InvalidArgumentException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2539,7 +2588,7 @@ export type UpdateAcceleratorError =
  * on Amazon Web Services CLI commands.
  */
 export const updateAccelerator: API.OperationMethod<
-  UpdateAcceleratorRequest,
+  UpdateAcceleratorRequest & RegionInput,
   UpdateAcceleratorResponse,
   UpdateAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -2554,6 +2603,7 @@ export const updateAccelerator: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAccelerator",
@@ -2572,7 +2622,7 @@ export type UpdateAcceleratorAttributesError =
  * Update the attributes for an accelerator.
  */
 export const updateAcceleratorAttributes: API.OperationMethod<
-  UpdateAcceleratorAttributesRequest,
+  UpdateAcceleratorAttributesRequest & RegionInput,
   UpdateAcceleratorAttributesResponse,
   UpdateAcceleratorAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2586,6 +2636,7 @@ export const updateAcceleratorAttributes: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAcceleratorAttributes",
@@ -2611,7 +2662,7 @@ export type UpdateCrossAccountAttachmentError =
  * Global Accelerator Developer Guide.
  */
 export const updateCrossAccountAttachment: API.OperationMethod<
-  UpdateCrossAccountAttachmentRequest,
+  UpdateCrossAccountAttachmentRequest & RegionInput,
   UpdateCrossAccountAttachmentResponse,
   UpdateCrossAccountAttachmentError,
   Credentials | HttpClient.HttpClient
@@ -2626,6 +2677,7 @@ export const updateCrossAccountAttachment: API.OperationMethod<
     LimitExceededException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCrossAccountAttachment",
@@ -2644,7 +2696,7 @@ export type UpdateCustomRoutingAcceleratorError =
  * Update a custom routing accelerator.
  */
 export const updateCustomRoutingAccelerator: API.OperationMethod<
-  UpdateCustomRoutingAcceleratorRequest,
+  UpdateCustomRoutingAcceleratorRequest & RegionInput,
   UpdateCustomRoutingAcceleratorResponse,
   UpdateCustomRoutingAcceleratorError,
   Credentials | HttpClient.HttpClient
@@ -2658,6 +2710,7 @@ export const updateCustomRoutingAccelerator: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCustomRoutingAccelerator",
@@ -2676,7 +2729,7 @@ export type UpdateCustomRoutingAcceleratorAttributesError =
  * Update the attributes for a custom routing accelerator.
  */
 export const updateCustomRoutingAcceleratorAttributes: API.OperationMethod<
-  UpdateCustomRoutingAcceleratorAttributesRequest,
+  UpdateCustomRoutingAcceleratorAttributesRequest & RegionInput,
   UpdateCustomRoutingAcceleratorAttributesResponse,
   UpdateCustomRoutingAcceleratorAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2690,6 +2743,7 @@ export const updateCustomRoutingAcceleratorAttributes: API.OperationMethod<
     InvalidArgumentException,
     TransactionInProgressException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCustomRoutingAcceleratorAttributes",
@@ -2708,7 +2762,7 @@ export type UpdateCustomRoutingListenerError =
  * Update a listener for a custom routing accelerator.
  */
 export const updateCustomRoutingListener: API.OperationMethod<
-  UpdateCustomRoutingListenerRequest,
+  UpdateCustomRoutingListenerRequest & RegionInput,
   UpdateCustomRoutingListenerResponse,
   UpdateCustomRoutingListenerError,
   Credentials | HttpClient.HttpClient
@@ -2722,6 +2776,7 @@ export const updateCustomRoutingListener: API.OperationMethod<
     LimitExceededException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCustomRoutingListener",
@@ -2740,7 +2795,7 @@ export type UpdateEndpointGroupError =
  * Update an endpoint group. A resource must be valid and active when you add it as an endpoint.
  */
 export const updateEndpointGroup: API.OperationMethod<
-  UpdateEndpointGroupRequest,
+  UpdateEndpointGroupRequest & RegionInput,
   UpdateEndpointGroupResponse,
   UpdateEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -2754,6 +2809,7 @@ export const updateEndpointGroup: API.OperationMethod<
     InvalidArgumentException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateEndpointGroup",
@@ -2772,7 +2828,7 @@ export type UpdateListenerError =
  * Update a listener.
  */
 export const updateListener: API.OperationMethod<
-  UpdateListenerRequest,
+  UpdateListenerRequest & RegionInput,
   UpdateListenerResponse,
   UpdateListenerError,
   Credentials | HttpClient.HttpClient
@@ -2786,6 +2842,7 @@ export const updateListener: API.OperationMethod<
     LimitExceededException,
     ListenerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateListener",
@@ -2812,7 +2869,7 @@ export type WithdrawByoipCidrError =
  * IP addresses (BYOIP) in the *Global Accelerator Developer Guide*.
  */
 export const withdrawByoipCidr: API.OperationMethod<
-  WithdrawByoipCidrRequest,
+  WithdrawByoipCidrRequest & RegionInput,
   WithdrawByoipCidrResponse,
   WithdrawByoipCidrError,
   Credentials | HttpClient.HttpClient
@@ -2826,6 +2883,7 @@ export const withdrawByoipCidr: API.OperationMethod<
     InternalServiceErrorException,
     InvalidArgumentException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "WithdrawByoipCidr",
@@ -3001,7 +3059,7 @@ function __c13(j: number): any {
           IpAddressType: S.optional(S.String),
           IpAddresses: S.optional(__S(80, __c10, 0)),
           Enabled: S.optional(S.Boolean),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Tags: S.optional(__S(113, __c14, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateAcceleratorRequest" });
@@ -3074,7 +3132,7 @@ function __c18(j: number): any {
           Name: S.String,
           Principals: S.optional(__S(80, __c10, 0)),
           Resources: S.optional(__S(153, __c19, 1)),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Tags: S.optional(__S(113, __c14, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateCrossAccountAttachmentRequest" });
@@ -3122,7 +3180,7 @@ function __c21(j: number): any {
           IpAddressType: S.optional(S.String),
           IpAddresses: S.optional(__S(80, __c10, 0)),
           Enabled: S.optional(S.Boolean),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Tags: S.optional(__S(113, __c14, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateCustomRoutingAcceleratorRequest" });
@@ -3168,7 +3226,7 @@ function __c24(j: number): any {
           ListenerArn: S.String,
           EndpointGroupRegion: S.String,
           DestinationConfigurations: __S(193, __c24, 1),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateCustomRoutingEndpointGroupRequest" });
   }
@@ -3217,7 +3275,7 @@ function __c28(j: number): any {
         S.Struct({
           AcceleratorArn: S.String,
           PortRanges: __S(233, __c29, 1),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateCustomRoutingListenerRequest" });
   }
@@ -3262,7 +3320,7 @@ function __c32(j: number): any {
           HealthCheckPath: S.optional(S.String),
           HealthCheckIntervalSeconds: S.optional(S.Number),
           ThresholdCount: S.optional(S.Number),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           PortOverrides: S.optional(__S(265, __c33, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateEndpointGroupRequest" });
@@ -3310,7 +3368,7 @@ function __c35(j: number): any {
           PortRanges: __S(233, __c29, 1),
           Protocol: S.String,
           ClientAffinity: S.optional(S.String),
-          IdempotencyToken: S.String.pipe(T.IdempotencyToken()),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateListenerRequest" });
   }

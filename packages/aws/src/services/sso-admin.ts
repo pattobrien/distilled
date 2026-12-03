@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -115,7 +117,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -147,7 +149,7 @@ export class ThrottlingException
       ),
     },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()(
     "ValidationException",
@@ -169,14 +171,14 @@ export interface AddRegionRequest {
 }
 export type RegionStatus = "ACTIVE" | "ADDING" | "REMOVING" | (string & {});
 export interface AddRegionResponse {
-  Status?: RegionStatus;
+  Status?: RegionStatus | undefined;
 }
 export type PermissionSetArn = string;
 export type ManagedPolicyName = string;
 export type ManagedPolicyPath = string;
 export interface CustomerManagedPolicyReference {
   Name: string;
-  Path?: string;
+  Path?: string | undefined;
 }
 export interface AttachCustomerManagedPolicyReferenceToPermissionSetRequest {
   InstanceArn: string;
@@ -207,18 +209,18 @@ export type StatusValues = "IN_PROGRESS" | "FAILED" | "SUCCEEDED" | (string & {}
 export type UUId = string;
 export type Reason = string;
 export interface AccountAssignmentOperationStatus {
-  Status?: StatusValues;
-  RequestId?: string;
-  FailureReason?: string;
-  TargetId?: string;
-  TargetType?: TargetType;
-  PermissionSetArn?: string;
-  PrincipalType?: PrincipalType;
-  PrincipalId?: string;
-  CreatedDate?: Date;
+  Status?: StatusValues | undefined;
+  RequestId?: string | undefined;
+  FailureReason?: string | undefined;
+  TargetId?: string | undefined;
+  TargetType?: TargetType | undefined;
+  PermissionSetArn?: string | undefined;
+  PrincipalType?: PrincipalType | undefined;
+  PrincipalId?: string | undefined;
+  CreatedDate?: Date | undefined;
 }
 export interface CreateAccountAssignmentResponse {
-  AccountAssignmentCreationStatus?: AccountAssignmentOperationStatus;
+  AccountAssignmentCreationStatus?: AccountAssignmentOperationStatus | undefined;
 }
 export type ApplicationProviderArn = string;
 export type ApplicationNameType = string;
@@ -227,12 +229,12 @@ export type SignInOrigin = "IDENTITY_CENTER" | "APPLICATION" | (string & {});
 export type ApplicationUrl = string;
 export interface SignInOptions {
   Origin: SignInOrigin;
-  ApplicationUrl?: string;
+  ApplicationUrl?: string | undefined;
 }
 export type ApplicationVisibility = "ENABLED" | "DISABLED" | (string & {});
 export interface PortalOptions {
-  SignInOptions?: SignInOptions;
-  Visibility?: ApplicationVisibility;
+  SignInOptions?: SignInOptions | undefined;
+  Visibility?: ApplicationVisibility | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
@@ -247,18 +249,18 @@ export interface CreateApplicationRequest {
   InstanceArn: string;
   ApplicationProviderArn: string;
   Name: string;
-  Description?: string;
-  PortalOptions?: PortalOptions;
-  Tags?: Tag[];
-  Status?: ApplicationStatus;
-  ClientToken?: string;
+  Description?: string | undefined;
+  PortalOptions?: PortalOptions | undefined;
+  Tags?: Tag[] | undefined;
+  Status?: ApplicationStatus | undefined;
+  ClientToken?: string | undefined;
 }
 export type ApplicationArn = string;
 export type IdentityStoreArn = string;
 export interface CreateApplicationResponse {
-  ApplicationArn?: string;
-  InstanceArn?: string;
-  IdentityStoreArn?: string;
+  ApplicationArn?: string | undefined;
+  InstanceArn?: string | undefined;
+  IdentityStoreArn?: string | undefined;
 }
 export interface CreateApplicationAssignmentRequest {
   ApplicationArn: string;
@@ -268,12 +270,12 @@ export interface CreateApplicationAssignmentRequest {
 export interface CreateApplicationAssignmentResponse {}
 export type NameType = string;
 export interface CreateInstanceRequest {
-  Name?: string;
-  ClientToken?: string;
-  Tags?: Tag[];
+  Name?: string | undefined;
+  ClientToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface CreateInstanceResponse {
-  InstanceArn?: string;
+  InstanceArn?: string | undefined;
 }
 export type AccessControlAttributeKey = string;
 export type AccessControlAttributeValueSource = string;
@@ -300,22 +302,22 @@ export type Duration = string;
 export type RelayState = string;
 export interface CreatePermissionSetRequest {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   InstanceArn: string;
-  SessionDuration?: string;
-  RelayState?: string;
-  Tags?: Tag[];
+  SessionDuration?: string | undefined;
+  RelayState?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface PermissionSet {
-  Name?: string;
-  PermissionSetArn?: string;
-  Description?: string;
-  CreatedDate?: Date;
-  SessionDuration?: string;
-  RelayState?: string;
+  Name?: string | undefined;
+  PermissionSetArn?: string | undefined;
+  Description?: string | undefined;
+  CreatedDate?: Date | undefined;
+  SessionDuration?: string | undefined;
+  RelayState?: string | undefined;
 }
 export interface CreatePermissionSetResponse {
-  PermissionSet?: PermissionSet;
+  PermissionSet?: PermissionSet | undefined;
 }
 export type TrustedTokenIssuerName = string;
 export type TrustedTokenIssuerType = "OIDC_JWT" | (string & {});
@@ -335,12 +337,12 @@ export interface CreateTrustedTokenIssuerRequest {
   Name: string;
   TrustedTokenIssuerType: TrustedTokenIssuerType;
   TrustedTokenIssuerConfiguration: TrustedTokenIssuerConfiguration;
-  ClientToken?: string;
-  Tags?: Tag[];
+  ClientToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type TrustedTokenIssuerArn = string;
 export interface CreateTrustedTokenIssuerResponse {
-  TrustedTokenIssuerArn?: string;
+  TrustedTokenIssuerArn?: string | undefined;
 }
 export interface DeleteAccountAssignmentRequest {
   InstanceArn: string;
@@ -351,7 +353,7 @@ export interface DeleteAccountAssignmentRequest {
   PrincipalId: string;
 }
 export interface DeleteAccountAssignmentResponse {
-  AccountAssignmentDeletionStatus?: AccountAssignmentOperationStatus;
+  AccountAssignmentDeletionStatus?: AccountAssignmentOperationStatus | undefined;
 }
 export interface DeleteApplicationRequest {
   ApplicationArn: string;
@@ -418,31 +420,31 @@ export interface DescribeAccountAssignmentCreationStatusRequest {
   AccountAssignmentCreationRequestId: string;
 }
 export interface DescribeAccountAssignmentCreationStatusResponse {
-  AccountAssignmentCreationStatus?: AccountAssignmentOperationStatus;
+  AccountAssignmentCreationStatus?: AccountAssignmentOperationStatus | undefined;
 }
 export interface DescribeAccountAssignmentDeletionStatusRequest {
   InstanceArn: string;
   AccountAssignmentDeletionRequestId: string;
 }
 export interface DescribeAccountAssignmentDeletionStatusResponse {
-  AccountAssignmentDeletionStatus?: AccountAssignmentOperationStatus;
+  AccountAssignmentDeletionStatus?: AccountAssignmentOperationStatus | undefined;
 }
 export interface DescribeApplicationRequest {
   ApplicationArn: string;
 }
 export type AccountId = string;
 export interface DescribeApplicationResponse {
-  ApplicationArn?: string;
-  ApplicationProviderArn?: string;
-  Name?: string;
-  ApplicationAccount?: string;
-  InstanceArn?: string;
-  IdentityStoreArn?: string;
-  Status?: ApplicationStatus;
-  PortalOptions?: PortalOptions;
-  Description?: string;
-  CreatedDate?: Date;
-  CreatedFrom?: string;
+  ApplicationArn?: string | undefined;
+  ApplicationProviderArn?: string | undefined;
+  Name?: string | undefined;
+  ApplicationAccount?: string | undefined;
+  InstanceArn?: string | undefined;
+  IdentityStoreArn?: string | undefined;
+  Status?: ApplicationStatus | undefined;
+  PortalOptions?: PortalOptions | undefined;
+  Description?: string | undefined;
+  CreatedDate?: Date | undefined;
+  CreatedFrom?: string | undefined;
 }
 export interface DescribeApplicationAssignmentRequest {
   ApplicationArn: string;
@@ -450,9 +452,9 @@ export interface DescribeApplicationAssignmentRequest {
   PrincipalType: PrincipalType;
 }
 export interface DescribeApplicationAssignmentResponse {
-  PrincipalType?: PrincipalType;
-  PrincipalId?: string;
-  ApplicationArn?: string;
+  PrincipalType?: PrincipalType | undefined;
+  PrincipalId?: string | undefined;
+  ApplicationArn?: string | undefined;
 }
 export interface DescribeApplicationProviderRequest {
   ApplicationProviderArn: string;
@@ -461,24 +463,24 @@ export type FederationProtocol = "SAML" | "OAUTH" | (string & {});
 export type Name = string;
 export type IconUrl = string;
 export interface DisplayData {
-  DisplayName?: string;
-  IconUrl?: string;
-  Description?: string;
+  DisplayName?: string | undefined;
+  IconUrl?: string | undefined;
+  Description?: string | undefined;
 }
 export type ResourceServerScope = string;
 export interface ResourceServerScopeDetails {
-  LongDescription?: string;
-  DetailedTitle?: string;
+  LongDescription?: string | undefined;
+  DetailedTitle?: string | undefined;
 }
 export type ResourceServerScopes = { [key: string]: ResourceServerScopeDetails | undefined };
 export interface ResourceServerConfig {
-  Scopes?: { [key: string]: ResourceServerScopeDetails | undefined };
+  Scopes?: { [key: string]: ResourceServerScopeDetails | undefined } | undefined;
 }
 export interface DescribeApplicationProviderResponse {
   ApplicationProviderArn: string;
-  FederationProtocol?: FederationProtocol;
-  DisplayData?: DisplayData;
-  ResourceServerConfig?: ResourceServerConfig;
+  FederationProtocol?: FederationProtocol | undefined;
+  DisplayData?: DisplayData | undefined;
+  ResourceServerConfig?: ResourceServerConfig | undefined;
 }
 export interface DescribeInstanceRequest {
   InstanceArn: string;
@@ -493,34 +495,47 @@ export type InstanceStatus =
   | (string & {});
 export type IsPrimaryRegion = boolean;
 export interface RegionMetadata {
-  RegionName?: string;
-  Status?: RegionStatus;
-  AddedDate?: Date;
-  IsPrimaryRegion?: boolean;
+  RegionName?: string | undefined;
+  Status?: RegionStatus | undefined;
+  AddedDate?: Date | undefined;
+  IsPrimaryRegion?: boolean | undefined;
 }
 export type RegionMetadataList = RegionMetadata[];
 export type KmsKeyType = "AWS_OWNED_KMS_KEY" | "CUSTOMER_MANAGED_KEY" | (string & {});
 export type KmsKeyArn = string;
 export type KmsKeyStatus = "UPDATING" | "ENABLED" | "UPDATE_FAILED" | (string & {});
 export interface EncryptionConfigurationDetails {
-  KeyType?: KmsKeyType;
-  KmsKeyArn?: string;
-  EncryptionStatus?: KmsKeyStatus;
-  EncryptionStatusReason?: string;
+  KeyType?: KmsKeyType | undefined;
+  KmsKeyArn?: string | undefined;
+  EncryptionStatus?: KmsKeyStatus | undefined;
+  EncryptionStatusReason?: string | undefined;
+}
+export type VpcArn = string;
+export type VpcArnList = string[];
+export type IpCidrType = string;
+export type IpCidrList = string[];
+export type FirstOrThirdPartyApplicationArnType = string;
+export type ApplicationArnList = string[];
+export interface NetworkConfigurationInfo {
+  VpceAccessRequired: boolean;
+  RestrictSourceVpcs?: string[] | undefined;
+  AllowSourceIps?: string[] | undefined;
+  ExcludeApplicationArns?: string[] | undefined;
 }
 export interface DescribeInstanceResponse {
-  InstanceArn?: string;
-  IdentityStoreId?: string;
-  IdentityStoreArn?: string;
-  OwnerAccountId?: string;
-  Name?: string;
-  CreatedDate?: Date;
-  Status?: InstanceStatus;
-  StatusReason?: string;
-  PrimaryRegion?: string;
-  Regions?: RegionMetadata[];
-  EncryptionConfigurationDetails?: EncryptionConfigurationDetails;
-  PermissionSetsEnabled?: boolean;
+  InstanceArn?: string | undefined;
+  IdentityStoreId?: string | undefined;
+  IdentityStoreArn?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  Name?: string | undefined;
+  CreatedDate?: Date | undefined;
+  Status?: InstanceStatus | undefined;
+  StatusReason?: string | undefined;
+  PrimaryRegion?: string | undefined;
+  Regions?: RegionMetadata[] | undefined;
+  EncryptionConfigurationDetails?: EncryptionConfigurationDetails | undefined;
+  NetworkConfigurationDetails?: NetworkConfigurationInfo | undefined;
+  PermissionSetsEnabled?: boolean | undefined;
 }
 export interface DescribeInstanceAccessControlAttributeConfigurationRequest {
   InstanceArn: string;
@@ -532,50 +547,52 @@ export type InstanceAccessControlAttributeConfigurationStatus =
   | (string & {});
 export type InstanceAccessControlAttributeConfigurationStatusReason = string;
 export interface DescribeInstanceAccessControlAttributeConfigurationResponse {
-  Status?: InstanceAccessControlAttributeConfigurationStatus;
-  StatusReason?: string;
-  InstanceAccessControlAttributeConfiguration?: InstanceAccessControlAttributeConfiguration;
+  Status?: InstanceAccessControlAttributeConfigurationStatus | undefined;
+  StatusReason?: string | undefined;
+  InstanceAccessControlAttributeConfiguration?:
+    | InstanceAccessControlAttributeConfiguration
+    | undefined;
 }
 export interface DescribePermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
 }
 export interface DescribePermissionSetResponse {
-  PermissionSet?: PermissionSet;
+  PermissionSet?: PermissionSet | undefined;
 }
 export interface DescribePermissionSetProvisioningStatusRequest {
   InstanceArn: string;
   ProvisionPermissionSetRequestId: string;
 }
 export interface PermissionSetProvisioningStatus {
-  Status?: StatusValues;
-  RequestId?: string;
-  AccountId?: string;
-  PermissionSetArn?: string;
-  FailureReason?: string;
-  CreatedDate?: Date;
+  Status?: StatusValues | undefined;
+  RequestId?: string | undefined;
+  AccountId?: string | undefined;
+  PermissionSetArn?: string | undefined;
+  FailureReason?: string | undefined;
+  CreatedDate?: Date | undefined;
 }
 export interface DescribePermissionSetProvisioningStatusResponse {
-  PermissionSetProvisioningStatus?: PermissionSetProvisioningStatus;
+  PermissionSetProvisioningStatus?: PermissionSetProvisioningStatus | undefined;
 }
 export interface DescribeRegionRequest {
   InstanceArn: string;
   RegionName: string;
 }
 export interface DescribeRegionResponse {
-  RegionName?: string;
-  Status?: RegionStatus;
-  AddedDate?: Date;
-  IsPrimaryRegion?: boolean;
+  RegionName?: string | undefined;
+  Status?: RegionStatus | undefined;
+  AddedDate?: Date | undefined;
+  IsPrimaryRegion?: boolean | undefined;
 }
 export interface DescribeTrustedTokenIssuerRequest {
   TrustedTokenIssuerArn: string;
 }
 export interface DescribeTrustedTokenIssuerResponse {
-  TrustedTokenIssuerArn?: string;
-  Name?: string;
-  TrustedTokenIssuerType?: TrustedTokenIssuerType;
-  TrustedTokenIssuerConfiguration?: TrustedTokenIssuerConfiguration;
+  TrustedTokenIssuerArn?: string | undefined;
+  Name?: string | undefined;
+  TrustedTokenIssuerType?: TrustedTokenIssuerType | undefined;
+  TrustedTokenIssuerConfiguration?: TrustedTokenIssuerConfiguration | undefined;
 }
 export interface DetachCustomerManagedPolicyReferenceFromPermissionSetRequest {
   InstanceArn: string;
@@ -597,7 +614,7 @@ export type ScopeTarget = string;
 export type ScopeTargets = string[];
 export interface GetApplicationAccessScopeResponse {
   Scope: string;
-  AuthorizedTargets?: string[];
+  AuthorizedTargets?: string[] | undefined;
 }
 export interface GetApplicationAssignmentConfigurationRequest {
   ApplicationArn: string;
@@ -616,7 +633,7 @@ export interface IamAuthenticationMethod {
 }
 export type AuthenticationMethod = { Iam: IamAuthenticationMethod };
 export interface GetApplicationAuthenticationMethodResponse {
-  AuthenticationMethod?: AuthenticationMethod;
+  AuthenticationMethod?: AuthenticationMethod | undefined;
 }
 export interface GetApplicationGrantRequest {
   ApplicationArn: string;
@@ -625,43 +642,43 @@ export interface GetApplicationGrantRequest {
 export type URI = string;
 export type RedirectUris = string[];
 export interface AuthorizationCodeGrant {
-  RedirectUris?: string[];
+  RedirectUris?: string[] | undefined;
 }
 export type TokenIssuerAudience = string;
 export type TokenIssuerAudiences = string[];
 export interface AuthorizedTokenIssuer {
-  TrustedTokenIssuerArn?: string;
-  AuthorizedAudiences?: string[];
+  TrustedTokenIssuerArn?: string | undefined;
+  AuthorizedAudiences?: string[] | undefined;
 }
 export type AuthorizedTokenIssuers = AuthorizedTokenIssuer[];
 export interface JwtBearerGrant {
-  AuthorizedTokenIssuers?: AuthorizedTokenIssuer[];
+  AuthorizedTokenIssuers?: AuthorizedTokenIssuer[] | undefined;
 }
 export interface RefreshTokenGrant {}
 export interface TokenExchangeGrant {}
 export type Grant =
   | {
       AuthorizationCode: AuthorizationCodeGrant;
-      JwtBearer?: never;
-      RefreshToken?: never;
-      TokenExchange?: never;
+      JwtBearer?: undefined;
+      RefreshToken?: undefined;
+      TokenExchange?: undefined;
     }
   | {
-      AuthorizationCode?: never;
+      AuthorizationCode?: undefined;
       JwtBearer: JwtBearerGrant;
-      RefreshToken?: never;
-      TokenExchange?: never;
+      RefreshToken?: undefined;
+      TokenExchange?: undefined;
     }
   | {
-      AuthorizationCode?: never;
-      JwtBearer?: never;
+      AuthorizationCode?: undefined;
+      JwtBearer?: undefined;
       RefreshToken: RefreshTokenGrant;
-      TokenExchange?: never;
+      TokenExchange?: undefined;
     }
   | {
-      AuthorizationCode?: never;
-      JwtBearer?: never;
-      RefreshToken?: never;
+      AuthorizationCode?: undefined;
+      JwtBearer?: undefined;
+      RefreshToken?: undefined;
       TokenExchange: TokenExchangeGrant;
     };
 export interface GetApplicationGrantResponse {
@@ -672,7 +689,7 @@ export interface GetApplicationSessionConfigurationRequest {
 }
 export type UserBackgroundSessionApplicationStatus = "ENABLED" | "DISABLED" | (string & {});
 export interface GetApplicationSessionConfigurationResponse {
-  UserBackgroundSessionApplicationStatus?: UserBackgroundSessionApplicationStatus;
+  UserBackgroundSessionApplicationStatus?: UserBackgroundSessionApplicationStatus | undefined;
 }
 export interface GetInlinePolicyForPermissionSetRequest {
   InstanceArn: string;
@@ -680,89 +697,89 @@ export interface GetInlinePolicyForPermissionSetRequest {
 }
 export type PermissionSetPolicyDocument = string;
 export interface GetInlinePolicyForPermissionSetResponse {
-  InlinePolicy?: string;
+  InlinePolicy?: string | undefined;
 }
 export interface GetPermissionsBoundaryForPermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
 }
 export interface PermissionsBoundary {
-  CustomerManagedPolicyReference?: CustomerManagedPolicyReference;
-  ManagedPolicyArn?: string;
+  CustomerManagedPolicyReference?: CustomerManagedPolicyReference | undefined;
+  ManagedPolicyArn?: string | undefined;
 }
 export interface GetPermissionsBoundaryForPermissionSetResponse {
-  PermissionsBoundary?: PermissionsBoundary;
+  PermissionsBoundary?: PermissionsBoundary | undefined;
 }
 export type MaxResults = number;
 export type Token = string;
 export interface OperationStatusFilter {
-  Status?: StatusValues;
+  Status?: StatusValues | undefined;
 }
 export interface ListAccountAssignmentCreationStatusRequest {
   InstanceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Filter?: OperationStatusFilter;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filter?: OperationStatusFilter | undefined;
 }
 export interface AccountAssignmentOperationStatusMetadata {
-  Status?: StatusValues;
-  RequestId?: string;
-  CreatedDate?: Date;
+  Status?: StatusValues | undefined;
+  RequestId?: string | undefined;
+  CreatedDate?: Date | undefined;
 }
 export type AccountAssignmentOperationStatusList = AccountAssignmentOperationStatusMetadata[];
 export interface ListAccountAssignmentCreationStatusResponse {
-  AccountAssignmentsCreationStatus?: AccountAssignmentOperationStatusMetadata[];
-  NextToken?: string;
+  AccountAssignmentsCreationStatus?: AccountAssignmentOperationStatusMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccountAssignmentDeletionStatusRequest {
   InstanceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Filter?: OperationStatusFilter;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filter?: OperationStatusFilter | undefined;
 }
 export interface ListAccountAssignmentDeletionStatusResponse {
-  AccountAssignmentsDeletionStatus?: AccountAssignmentOperationStatusMetadata[];
-  NextToken?: string;
+  AccountAssignmentsDeletionStatus?: AccountAssignmentOperationStatusMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccountAssignmentsRequest {
   InstanceArn: string;
   AccountId: string;
   PermissionSetArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AccountAssignment {
-  AccountId?: string;
-  PermissionSetArn?: string;
-  PrincipalType?: PrincipalType;
-  PrincipalId?: string;
+  AccountId?: string | undefined;
+  PermissionSetArn?: string | undefined;
+  PrincipalType?: PrincipalType | undefined;
+  PrincipalId?: string | undefined;
 }
 export type AccountAssignmentList = AccountAssignment[];
 export interface ListAccountAssignmentsResponse {
-  AccountAssignments?: AccountAssignment[];
-  NextToken?: string;
+  AccountAssignments?: AccountAssignment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccountAssignmentsFilter {
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface ListAccountAssignmentsForPrincipalRequest {
   InstanceArn: string;
   PrincipalId: string;
   PrincipalType: PrincipalType;
-  Filter?: ListAccountAssignmentsFilter;
-  NextToken?: string;
-  MaxResults?: number;
+  Filter?: ListAccountAssignmentsFilter | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface AccountAssignmentForPrincipal {
-  AccountId?: string;
-  PermissionSetArn?: string;
-  PrincipalId?: string;
-  PrincipalType?: PrincipalType;
+  AccountId?: string | undefined;
+  PermissionSetArn?: string | undefined;
+  PrincipalId?: string | undefined;
+  PrincipalType?: PrincipalType | undefined;
 }
 export type AccountAssignmentListForPrincipal = AccountAssignmentForPrincipal[];
 export interface ListAccountAssignmentsForPrincipalResponse {
-  AccountAssignments?: AccountAssignmentForPrincipal[];
-  NextToken?: string;
+  AccountAssignments?: AccountAssignmentForPrincipal[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ProvisioningStatus =
   | "LATEST_PERMISSION_SET_PROVISIONED"
@@ -771,33 +788,33 @@ export type ProvisioningStatus =
 export interface ListAccountsForProvisionedPermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
-  ProvisioningStatus?: ProvisioningStatus;
-  MaxResults?: number;
-  NextToken?: string;
+  ProvisioningStatus?: ProvisioningStatus | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type AccountList = string[];
 export interface ListAccountsForProvisionedPermissionSetResponse {
-  AccountIds?: string[];
-  NextToken?: string;
+  AccountIds?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationAccessScopesRequest {
   ApplicationArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ScopeDetails {
   Scope: string;
-  AuthorizedTargets?: string[];
+  AuthorizedTargets?: string[] | undefined;
 }
 export type Scopes = ScopeDetails[];
 export interface ListApplicationAccessScopesResponse {
   Scopes: ScopeDetails[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationAssignmentsRequest {
   ApplicationArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ApplicationAssignment {
   ApplicationArn: string;
@@ -806,46 +823,46 @@ export interface ApplicationAssignment {
 }
 export type ApplicationAssignmentsList = ApplicationAssignment[];
 export interface ListApplicationAssignmentsResponse {
-  ApplicationAssignments?: ApplicationAssignment[];
-  NextToken?: string;
+  ApplicationAssignments?: ApplicationAssignment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationAssignmentsFilter {
-  ApplicationArn?: string;
+  ApplicationArn?: string | undefined;
 }
 export interface ListApplicationAssignmentsForPrincipalRequest {
   InstanceArn: string;
   PrincipalId: string;
   PrincipalType: PrincipalType;
-  Filter?: ListApplicationAssignmentsFilter;
-  NextToken?: string;
-  MaxResults?: number;
+  Filter?: ListApplicationAssignmentsFilter | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ApplicationAssignmentForPrincipal {
-  ApplicationArn?: string;
-  PrincipalId?: string;
-  PrincipalType?: PrincipalType;
+  ApplicationArn?: string | undefined;
+  PrincipalId?: string | undefined;
+  PrincipalType?: PrincipalType | undefined;
 }
 export type ApplicationAssignmentListForPrincipal = ApplicationAssignmentForPrincipal[];
 export interface ListApplicationAssignmentsForPrincipalResponse {
-  ApplicationAssignments?: ApplicationAssignmentForPrincipal[];
-  NextToken?: string;
+  ApplicationAssignments?: ApplicationAssignmentForPrincipal[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationAuthenticationMethodsRequest {
   ApplicationArn: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface AuthenticationMethodItem {
-  AuthenticationMethodType?: AuthenticationMethodType;
-  AuthenticationMethod?: AuthenticationMethod;
+  AuthenticationMethodType?: AuthenticationMethodType | undefined;
+  AuthenticationMethod?: AuthenticationMethod | undefined;
 }
 export type AuthenticationMethods = AuthenticationMethodItem[];
 export interface ListApplicationAuthenticationMethodsResponse {
-  AuthenticationMethods?: AuthenticationMethodItem[];
-  NextToken?: string;
+  AuthenticationMethods?: AuthenticationMethodItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationGrantsRequest {
   ApplicationArn: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GrantItem {
   GrantType: GrantType;
@@ -854,182 +871,184 @@ export interface GrantItem {
 export type Grants = GrantItem[];
 export interface ListApplicationGrantsResponse {
   Grants: GrantItem[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationProvidersRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ApplicationProvider {
   ApplicationProviderArn: string;
-  FederationProtocol?: FederationProtocol;
-  DisplayData?: DisplayData;
-  ResourceServerConfig?: ResourceServerConfig;
+  FederationProtocol?: FederationProtocol | undefined;
+  DisplayData?: DisplayData | undefined;
+  ResourceServerConfig?: ResourceServerConfig | undefined;
 }
 export type ApplicationProviderList = ApplicationProvider[];
 export interface ListApplicationProvidersResponse {
-  ApplicationProviders?: ApplicationProvider[];
-  NextToken?: string;
+  ApplicationProviders?: ApplicationProvider[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListApplicationsFilter {
-  ApplicationAccount?: string;
-  ApplicationProvider?: string;
+  ApplicationAccount?: string | undefined;
+  ApplicationProvider?: string | undefined;
 }
 export interface ListApplicationsRequest {
   InstanceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Filter?: ListApplicationsFilter;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filter?: ListApplicationsFilter | undefined;
 }
 export interface Application {
-  ApplicationArn?: string;
-  ApplicationProviderArn?: string;
-  Name?: string;
-  ApplicationAccount?: string;
-  InstanceArn?: string;
-  IdentityStoreArn?: string;
-  Status?: ApplicationStatus;
-  PortalOptions?: PortalOptions;
-  Description?: string;
-  CreatedDate?: Date;
-  CreatedFrom?: string;
+  ApplicationArn?: string | undefined;
+  ApplicationProviderArn?: string | undefined;
+  Name?: string | undefined;
+  ApplicationAccount?: string | undefined;
+  InstanceArn?: string | undefined;
+  IdentityStoreArn?: string | undefined;
+  Status?: ApplicationStatus | undefined;
+  PortalOptions?: PortalOptions | undefined;
+  Description?: string | undefined;
+  CreatedDate?: Date | undefined;
+  CreatedFrom?: string | undefined;
 }
 export type ApplicationList = Application[];
 export interface ListApplicationsResponse {
-  Applications?: Application[];
-  NextToken?: string;
+  Applications?: Application[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCustomerManagedPolicyReferencesInPermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type CustomerManagedPolicyReferenceList = CustomerManagedPolicyReference[];
 export interface ListCustomerManagedPolicyReferencesInPermissionSetResponse {
-  CustomerManagedPolicyReferences?: CustomerManagedPolicyReference[];
-  NextToken?: string;
+  CustomerManagedPolicyReferences?: CustomerManagedPolicyReference[] | undefined;
+  NextToken?: string | undefined;
 }
+export type RegionScope = "CURRENT_REGION" | "ALL_REGIONS" | (string & {});
 export interface ListInstancesRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  RegionScope?: RegionScope | undefined;
 }
 export interface InstanceMetadata {
-  InstanceArn?: string;
-  IdentityStoreId?: string;
-  IdentityStoreArn?: string;
-  OwnerAccountId?: string;
-  Name?: string;
-  CreatedDate?: Date;
-  Status?: InstanceStatus;
-  StatusReason?: string;
-  PrimaryRegion?: string;
-  Regions?: RegionMetadata[];
+  InstanceArn?: string | undefined;
+  IdentityStoreId?: string | undefined;
+  IdentityStoreArn?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  Name?: string | undefined;
+  CreatedDate?: Date | undefined;
+  Status?: InstanceStatus | undefined;
+  StatusReason?: string | undefined;
+  PrimaryRegion?: string | undefined;
+  Regions?: RegionMetadata[] | undefined;
 }
 export type InstanceList = InstanceMetadata[];
 export interface ListInstancesResponse {
-  Instances?: InstanceMetadata[];
-  NextToken?: string;
+  Instances?: InstanceMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListManagedPoliciesInPermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AttachedManagedPolicy {
-  Name?: string;
-  Arn?: string;
+  Name?: string | undefined;
+  Arn?: string | undefined;
 }
 export type AttachedManagedPolicyList = AttachedManagedPolicy[];
 export interface ListManagedPoliciesInPermissionSetResponse {
-  AttachedManagedPolicies?: AttachedManagedPolicy[];
-  NextToken?: string;
+  AttachedManagedPolicies?: AttachedManagedPolicy[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPermissionSetProvisioningStatusRequest {
   InstanceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
-  Filter?: OperationStatusFilter;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filter?: OperationStatusFilter | undefined;
 }
 export interface PermissionSetProvisioningStatusMetadata {
-  Status?: StatusValues;
-  RequestId?: string;
-  CreatedDate?: Date;
+  Status?: StatusValues | undefined;
+  RequestId?: string | undefined;
+  CreatedDate?: Date | undefined;
 }
 export type PermissionSetProvisioningStatusList = PermissionSetProvisioningStatusMetadata[];
 export interface ListPermissionSetProvisioningStatusResponse {
-  PermissionSetsProvisioningStatus?: PermissionSetProvisioningStatusMetadata[];
-  NextToken?: string;
+  PermissionSetsProvisioningStatus?: PermissionSetProvisioningStatusMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPermissionSetsRequest {
   InstanceArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type PermissionSetList = string[];
 export interface ListPermissionSetsResponse {
-  PermissionSets?: string[];
-  NextToken?: string;
+  PermissionSets?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPermissionSetsProvisionedToAccountRequest {
   InstanceArn: string;
   AccountId: string;
-  ProvisioningStatus?: ProvisioningStatus;
-  MaxResults?: number;
-  NextToken?: string;
+  ProvisioningStatus?: ProvisioningStatus | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPermissionSetsProvisionedToAccountResponse {
-  NextToken?: string;
-  PermissionSets?: string[];
+  NextToken?: string | undefined;
+  PermissionSets?: string[] | undefined;
 }
 export interface ListRegionsRequest {
   InstanceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRegionsResponse {
-  Regions?: RegionMetadata[];
-  NextToken?: string;
+  Regions?: RegionMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TaggableResourceArn = string;
 export interface ListTagsForResourceRequest {
-  InstanceArn?: string;
+  InstanceArn?: string | undefined;
   ResourceArn: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTrustedTokenIssuersRequest {
   InstanceArn: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface TrustedTokenIssuerMetadata {
-  TrustedTokenIssuerArn?: string;
-  Name?: string;
-  TrustedTokenIssuerType?: TrustedTokenIssuerType;
+  TrustedTokenIssuerArn?: string | undefined;
+  Name?: string | undefined;
+  TrustedTokenIssuerType?: TrustedTokenIssuerType | undefined;
 }
 export type TrustedTokenIssuerList = TrustedTokenIssuerMetadata[];
 export interface ListTrustedTokenIssuersResponse {
-  TrustedTokenIssuers?: TrustedTokenIssuerMetadata[];
-  NextToken?: string;
+  TrustedTokenIssuers?: TrustedTokenIssuerMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ProvisionTargetType = "AWS_ACCOUNT" | "ALL_PROVISIONED_ACCOUNTS" | (string & {});
 export interface ProvisionPermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
-  TargetId?: string;
+  TargetId?: string | undefined;
   TargetType: ProvisionTargetType;
 }
 export interface ProvisionPermissionSetResponse {
-  PermissionSetProvisioningStatus?: PermissionSetProvisioningStatus;
+  PermissionSetProvisioningStatus?: PermissionSetProvisioningStatus | undefined;
 }
 export interface PutApplicationAccessScopeRequest {
   Scope: string;
-  AuthorizedTargets?: string[];
+  AuthorizedTargets?: string[] | undefined;
   ApplicationArn: string;
 }
 export interface PutApplicationAccessScopeResponse {}
@@ -1052,7 +1071,7 @@ export interface PutApplicationGrantRequest {
 export interface PutApplicationGrantResponse {}
 export interface PutApplicationSessionConfigurationRequest {
   ApplicationArn: string;
-  UserBackgroundSessionApplicationStatus?: UserBackgroundSessionApplicationStatus;
+  UserBackgroundSessionApplicationStatus?: UserBackgroundSessionApplicationStatus | undefined;
 }
 export interface PutApplicationSessionConfigurationResponse {}
 export interface PutInlinePolicyToPermissionSetRequest {
@@ -1072,41 +1091,42 @@ export interface RemoveRegionRequest {
   RegionName: string;
 }
 export interface RemoveRegionResponse {
-  Status?: RegionStatus;
+  Status?: RegionStatus | undefined;
 }
 export interface TagResourceRequest {
-  InstanceArn?: string;
+  InstanceArn?: string | undefined;
   ResourceArn: string;
   Tags: Tag[];
 }
 export interface TagResourceResponse {}
 export type TagKeyList = string[];
 export interface UntagResourceRequest {
-  InstanceArn?: string;
+  InstanceArn?: string | undefined;
   ResourceArn: string;
   TagKeys: string[];
 }
 export interface UntagResourceResponse {}
 export interface UpdateApplicationPortalOptions {
-  SignInOptions?: SignInOptions;
+  SignInOptions?: SignInOptions | undefined;
 }
 export interface UpdateApplicationRequest {
   ApplicationArn: string;
-  Name?: string;
-  Description?: string;
-  Status?: ApplicationStatus;
-  PortalOptions?: UpdateApplicationPortalOptions;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  Status?: ApplicationStatus | undefined;
+  PortalOptions?: UpdateApplicationPortalOptions | undefined;
 }
 export interface UpdateApplicationResponse {}
 export interface EncryptionConfiguration {
   KeyType: KmsKeyType;
-  KmsKeyArn?: string;
+  KmsKeyArn?: string | undefined;
 }
 export interface UpdateInstanceRequest {
-  Name?: string;
+  Name?: string | undefined;
   InstanceArn: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
-  PermissionSetsEnabled?: boolean;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  PermissionSetsEnabled?: boolean | undefined;
+  NetworkConfiguration?: NetworkConfigurationInfo | undefined;
 }
 export interface UpdateInstanceResponse {}
 export interface UpdateInstanceAccessControlAttributeConfigurationRequest {
@@ -1117,23 +1137,23 @@ export interface UpdateInstanceAccessControlAttributeConfigurationResponse {}
 export interface UpdatePermissionSetRequest {
   InstanceArn: string;
   PermissionSetArn: string;
-  Description?: string;
-  SessionDuration?: string;
-  RelayState?: string;
+  Description?: string | undefined;
+  SessionDuration?: string | undefined;
+  RelayState?: string | undefined;
 }
 export interface UpdatePermissionSetResponse {}
 export interface OidcJwtUpdateConfiguration {
-  ClaimAttributePath?: string;
-  IdentityStoreAttributePath?: string;
-  JwksRetrievalOption?: JwksRetrievalOption;
+  ClaimAttributePath?: string | undefined;
+  IdentityStoreAttributePath?: string | undefined;
+  JwksRetrievalOption?: JwksRetrievalOption | undefined;
 }
 export type TrustedTokenIssuerUpdateConfiguration = {
   OidcJwtConfiguration: OidcJwtUpdateConfiguration;
 };
 export interface UpdateTrustedTokenIssuerRequest {
   TrustedTokenIssuerArn: string;
-  Name?: string;
-  TrustedTokenIssuerConfiguration?: TrustedTokenIssuerUpdateConfiguration;
+  Name?: string | undefined;
+  TrustedTokenIssuerConfiguration?: TrustedTokenIssuerUpdateConfiguration | undefined;
 }
 export interface UpdateTrustedTokenIssuerResponse {}
 export type AccessDeniedExceptionMessage = string;
@@ -1173,13 +1193,13 @@ export type AddRegionError =
  * - ListRegions
  */
 export const addRegion: API.OperationMethod<
-  AddRegionRequest,
+  AddRegionRequest & RegionInput,
   AddRegionResponse,
   AddRegionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c80, 0) as any as S.Schema<AddRegionRequest>,
-  output: __S(648, __c81, 0) as any as S.Schema<AddRegionResponse>,
+  input: __S(648, __c81, 0) as any as S.Schema<AddRegionRequest>,
+  output: __S(656, __c82, 0) as any as S.Schema<AddRegionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1188,6 +1208,7 @@ export const addRegion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddRegion",
@@ -1208,19 +1229,19 @@ export type AttachCustomerManagedPolicyReferenceToPermissionSetError =
  * Attaches the specified customer managed policy to the specified PermissionSet.
  */
 export const attachCustomerManagedPolicyReferenceToPermissionSet: API.OperationMethod<
-  AttachCustomerManagedPolicyReferenceToPermissionSetRequest,
+  AttachCustomerManagedPolicyReferenceToPermissionSetRequest & RegionInput,
   AttachCustomerManagedPolicyReferenceToPermissionSetResponse,
   AttachCustomerManagedPolicyReferenceToPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    736,
-    __c92,
+    744,
+    __c93,
     0,
   ) as any as S.Schema<AttachCustomerManagedPolicyReferenceToPermissionSetRequest>,
   output: __S(
-    752,
-    __c94,
+    760,
+    __c95,
     0,
   ) as any as S.Schema<AttachCustomerManagedPolicyReferenceToPermissionSetResponse>,
   errors: [
@@ -1232,6 +1253,7 @@ export const attachCustomerManagedPolicyReferenceToPermissionSet: API.OperationM
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AttachCustomerManagedPolicyReferenceToPermissionSet",
@@ -1254,13 +1276,13 @@ export type AttachManagedPolicyToPermissionSetError =
  * If the permission set is already referenced by one or more account assignments, you will need to call ` ProvisionPermissionSet ` after this operation. Calling `ProvisionPermissionSet` applies the corresponding IAM policy updates to all assigned accounts.
  */
 export const attachManagedPolicyToPermissionSet: API.OperationMethod<
-  AttachManagedPolicyToPermissionSetRequest,
+  AttachManagedPolicyToPermissionSetRequest & RegionInput,
   AttachManagedPolicyToPermissionSetResponse,
   AttachManagedPolicyToPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(808, __c101, 0) as any as S.Schema<AttachManagedPolicyToPermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<AttachManagedPolicyToPermissionSetResponse>,
+  input: __S(816, __c102, 0) as any as S.Schema<AttachManagedPolicyToPermissionSetRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<AttachManagedPolicyToPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1270,6 +1292,7 @@ export const attachManagedPolicyToPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AttachManagedPolicyToPermissionSet",
@@ -1296,7 +1319,7 @@ export type CreateAccountAssignmentError =
  * After a successful response, call `DescribeAccountAssignmentCreationStatus` to describe the status of an assignment creation request.
  */
 export const createAccountAssignment: API.OperationMethod<
-  CreateAccountAssignmentRequest,
+  CreateAccountAssignmentRequest & RegionInput,
   CreateAccountAssignmentResponse,
   CreateAccountAssignmentError,
   Credentials | HttpClient.HttpClient
@@ -1312,6 +1335,7 @@ export const createAccountAssignment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccountAssignment",
@@ -1334,7 +1358,7 @@ export type CreateApplicationError =
  * This API does not support creating SAML 2.0 customer managed applications or Amazon Web Services managed applications. To learn how to create an Amazon Web Services managed application, see the application user guide. You can create a SAML 2.0 customer managed application in the Amazon Web Services Management Console only. See Setting up customer managed SAML 2.0 applications. For more information on these application types, see Amazon Web Services managed applications.
  */
 export const createApplication: API.OperationMethod<
-  CreateApplicationRequest,
+  CreateApplicationRequest & RegionInput,
   CreateApplicationResponse,
   CreateApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1350,6 +1374,7 @@ export const createApplication: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApplication",
@@ -1370,13 +1395,13 @@ export type CreateApplicationAssignmentError =
  * Grant application access to a user or group.
  */
 export const createApplicationAssignment: API.OperationMethod<
-  CreateApplicationAssignmentRequest,
+  CreateApplicationAssignmentRequest & RegionInput,
   CreateApplicationAssignmentResponse,
   CreateApplicationAssignmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(56, __c7, 0) as any as S.Schema<CreateApplicationAssignmentRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<CreateApplicationAssignmentResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<CreateApplicationAssignmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1386,6 +1411,7 @@ export const createApplicationAssignment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApplicationAssignment",
@@ -1411,7 +1437,7 @@ export type CreateInstanceError =
  * - An instance already exists in the same account.
  */
 export const createInstance: API.OperationMethod<
-  CreateInstanceRequest,
+  CreateInstanceRequest & RegionInput,
   CreateInstanceResponse,
   CreateInstanceError,
   Credentials | HttpClient.HttpClient
@@ -1426,6 +1452,7 @@ export const createInstance: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateInstance",
@@ -1447,7 +1474,7 @@ export type CreateInstanceAccessControlAttributeConfigurationError =
  * After a successful response, call `DescribeInstanceAccessControlAttributeConfiguration` to validate that `InstanceAccessControlAttributeConfiguration` was created.
  */
 export const createInstanceAccessControlAttributeConfiguration: API.OperationMethod<
-  CreateInstanceAccessControlAttributeConfigurationRequest,
+  CreateInstanceAccessControlAttributeConfigurationRequest & RegionInput,
   CreateInstanceAccessControlAttributeConfigurationResponse,
   CreateInstanceAccessControlAttributeConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1458,8 +1485,8 @@ export const createInstanceAccessControlAttributeConfiguration: API.OperationMet
     0,
   ) as any as S.Schema<CreateInstanceAccessControlAttributeConfigurationRequest>,
   output: __S(
-    752,
-    __c94,
+    760,
+    __c95,
     0,
   ) as any as S.Schema<CreateInstanceAccessControlAttributeConfigurationResponse>,
   errors: [
@@ -1470,6 +1497,7 @@ export const createInstanceAccessControlAttributeConfiguration: API.OperationMet
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateInstanceAccessControlAttributeConfiguration",
@@ -1492,7 +1520,7 @@ export type CreatePermissionSetError =
  * To grant users and groups access to Amazon Web Services account resources, use ` CreateAccountAssignment `.
  */
 export const createPermissionSet: API.OperationMethod<
-  CreatePermissionSetRequest,
+  CreatePermissionSetRequest & RegionInput,
   CreatePermissionSetResponse,
   CreatePermissionSetError,
   Credentials | HttpClient.HttpClient
@@ -1508,6 +1536,7 @@ export const createPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePermissionSet",
@@ -1529,7 +1558,7 @@ export type CreateTrustedTokenIssuerError =
  * This trusted token issuer describes an external identity provider (IdP) that can generate claims or assertions in the form of access tokens for a user. Applications enabled for IAM Identity Center can use these tokens for authentication.
  */
 export const createTrustedTokenIssuer: API.OperationMethod<
-  CreateTrustedTokenIssuerRequest,
+  CreateTrustedTokenIssuerRequest & RegionInput,
   CreateTrustedTokenIssuerResponse,
   CreateTrustedTokenIssuerError,
   Credentials | HttpClient.HttpClient
@@ -1544,6 +1573,7 @@ export const createTrustedTokenIssuer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrustedTokenIssuer",
@@ -1565,7 +1595,7 @@ export type DeleteAccountAssignmentError =
  * After a successful response, call `DescribeAccountAssignmentDeletionStatus` to describe the status of an assignment deletion request.
  */
 export const deleteAccountAssignment: API.OperationMethod<
-  DeleteAccountAssignmentRequest,
+  DeleteAccountAssignmentRequest & RegionInput,
   DeleteAccountAssignmentResponse,
   DeleteAccountAssignmentError,
   Credentials | HttpClient.HttpClient
@@ -1580,6 +1610,7 @@ export const deleteAccountAssignment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccountAssignment",
@@ -1599,13 +1630,13 @@ export type DeleteApplicationError =
  * Deletes the association with the application. The connected service resource still exists.
  */
 export const deleteApplication: API.OperationMethod<
-  DeleteApplicationRequest,
+  DeleteApplicationRequest & RegionInput,
   DeleteApplicationResponse,
   DeleteApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(144, __c18, 0) as any as S.Schema<DeleteApplicationRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteApplicationResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteApplicationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1614,6 +1645,7 @@ export const deleteApplication: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplication",
@@ -1633,13 +1665,13 @@ export type DeleteApplicationAccessScopeError =
  * Deletes an IAM Identity Center access scope from an application.
  */
 export const deleteApplicationAccessScope: API.OperationMethod<
-  DeleteApplicationAccessScopeRequest,
+  DeleteApplicationAccessScopeRequest & RegionInput,
   DeleteApplicationAccessScopeResponse,
   DeleteApplicationAccessScopeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(152, __c19, 0) as any as S.Schema<DeleteApplicationAccessScopeRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteApplicationAccessScopeResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteApplicationAccessScopeResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1648,6 +1680,7 @@ export const deleteApplicationAccessScope: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationAccessScope",
@@ -1667,13 +1700,13 @@ export type DeleteApplicationAssignmentError =
  * Revoke application access to an application by deleting application assignments for a user or group.
  */
 export const deleteApplicationAssignment: API.OperationMethod<
-  DeleteApplicationAssignmentRequest,
+  DeleteApplicationAssignmentRequest & RegionInput,
   DeleteApplicationAssignmentResponse,
   DeleteApplicationAssignmentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<DeleteApplicationAssignmentRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteApplicationAssignmentResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteApplicationAssignmentResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1682,6 +1715,7 @@ export const deleteApplicationAssignment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationAssignment",
@@ -1701,13 +1735,13 @@ export type DeleteApplicationAuthenticationMethodError =
  * Deletes an authentication method from an application.
  */
 export const deleteApplicationAuthenticationMethod: API.OperationMethod<
-  DeleteApplicationAuthenticationMethodRequest,
+  DeleteApplicationAuthenticationMethodRequest & RegionInput,
   DeleteApplicationAuthenticationMethodResponse,
   DeleteApplicationAuthenticationMethodError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(168, __c21, 0) as any as S.Schema<DeleteApplicationAuthenticationMethodRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteApplicationAuthenticationMethodResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteApplicationAuthenticationMethodResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1716,6 +1750,7 @@ export const deleteApplicationAuthenticationMethod: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationAuthenticationMethod",
@@ -1735,13 +1770,13 @@ export type DeleteApplicationGrantError =
  * Deletes a grant from an application.
  */
 export const deleteApplicationGrant: API.OperationMethod<
-  DeleteApplicationGrantRequest,
+  DeleteApplicationGrantRequest & RegionInput,
   DeleteApplicationGrantResponse,
   DeleteApplicationGrantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(176, __c22, 0) as any as S.Schema<DeleteApplicationGrantRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteApplicationGrantResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteApplicationGrantResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1750,6 +1785,7 @@ export const deleteApplicationGrant: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationGrant",
@@ -1769,13 +1805,13 @@ export type DeleteInlinePolicyFromPermissionSetError =
  * Deletes the inline policy from a specified permission set.
  */
 export const deleteInlinePolicyFromPermissionSet: API.OperationMethod<
-  DeleteInlinePolicyFromPermissionSetRequest,
+  DeleteInlinePolicyFromPermissionSetRequest & RegionInput,
   DeleteInlinePolicyFromPermissionSetResponse,
   DeleteInlinePolicyFromPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(184, __c23, 0) as any as S.Schema<DeleteInlinePolicyFromPermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteInlinePolicyFromPermissionSetResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteInlinePolicyFromPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1784,6 +1820,7 @@ export const deleteInlinePolicyFromPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteInlinePolicyFromPermissionSet",
@@ -1802,13 +1839,13 @@ export type DeleteInstanceError =
  * Deletes the instance of IAM Identity Center. Only the account that owns the instance can call this API. Neither the delegated administrator nor member account can delete the organization instance, but those roles can delete their own instance.
  */
 export const deleteInstance: API.OperationMethod<
-  DeleteInstanceRequest,
+  DeleteInstanceRequest & RegionInput,
   DeleteInstanceResponse,
   DeleteInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c24, 0) as any as S.Schema<DeleteInstanceRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteInstanceResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteInstanceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1816,6 +1853,7 @@ export const deleteInstance: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteInstance",
@@ -1835,7 +1873,7 @@ export type DeleteInstanceAccessControlAttributeConfigurationError =
  * Disables the attributes-based access control (ABAC) feature for the specified IAM Identity Center instance and deletes all of the attribute mappings that have been configured. Once deleted, any attributes that are received from an identity source and any custom attributes you have previously configured will not be passed. For more information about ABAC, see Attribute-Based Access Control in the *IAM Identity Center User Guide*.
  */
 export const deleteInstanceAccessControlAttributeConfiguration: API.OperationMethod<
-  DeleteInstanceAccessControlAttributeConfigurationRequest,
+  DeleteInstanceAccessControlAttributeConfigurationRequest & RegionInput,
   DeleteInstanceAccessControlAttributeConfigurationResponse,
   DeleteInstanceAccessControlAttributeConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1846,8 +1884,8 @@ export const deleteInstanceAccessControlAttributeConfiguration: API.OperationMet
     0,
   ) as any as S.Schema<DeleteInstanceAccessControlAttributeConfigurationRequest>,
   output: __S(
-    752,
-    __c94,
+    760,
+    __c95,
     0,
   ) as any as S.Schema<DeleteInstanceAccessControlAttributeConfigurationResponse>,
   errors: [
@@ -1858,6 +1896,7 @@ export const deleteInstanceAccessControlAttributeConfiguration: API.OperationMet
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteInstanceAccessControlAttributeConfiguration",
@@ -1877,13 +1916,13 @@ export type DeletePermissionsBoundaryFromPermissionSetError =
  * Deletes the permissions boundary from a specified PermissionSet.
  */
 export const deletePermissionsBoundaryFromPermissionSet: API.OperationMethod<
-  DeletePermissionsBoundaryFromPermissionSetRequest,
+  DeletePermissionsBoundaryFromPermissionSetRequest & RegionInput,
   DeletePermissionsBoundaryFromPermissionSetResponse,
   DeletePermissionsBoundaryFromPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c26, 0) as any as S.Schema<DeletePermissionsBoundaryFromPermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeletePermissionsBoundaryFromPermissionSetResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeletePermissionsBoundaryFromPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1892,6 +1931,7 @@ export const deletePermissionsBoundaryFromPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePermissionsBoundaryFromPermissionSet",
@@ -1911,13 +1951,13 @@ export type DeletePermissionSetError =
  * Deletes the specified permission set.
  */
 export const deletePermissionSet: API.OperationMethod<
-  DeletePermissionSetRequest,
+  DeletePermissionSetRequest & RegionInput,
   DeletePermissionSetResponse,
   DeletePermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(216, __c27, 0) as any as S.Schema<DeletePermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeletePermissionSetResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeletePermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1926,6 +1966,7 @@ export const deletePermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePermissionSet",
@@ -1947,13 +1988,13 @@ export type DeleteTrustedTokenIssuerError =
  * Deleting this trusted token issuer configuration will cause users to lose access to any applications that are configured to use the trusted token issuer.
  */
 export const deleteTrustedTokenIssuer: API.OperationMethod<
-  DeleteTrustedTokenIssuerRequest,
+  DeleteTrustedTokenIssuerRequest & RegionInput,
   DeleteTrustedTokenIssuerResponse,
   DeleteTrustedTokenIssuerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c28, 0) as any as S.Schema<DeleteTrustedTokenIssuerRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DeleteTrustedTokenIssuerResponse>,
+  output: __S(760, __c95, 0) as any as S.Schema<DeleteTrustedTokenIssuerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1962,6 +2003,7 @@ export const deleteTrustedTokenIssuer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrustedTokenIssuer",
@@ -1980,7 +2022,7 @@ export type DescribeAccountAssignmentCreationStatusError =
  * Describes the status of the assignment creation request.
  */
 export const describeAccountAssignmentCreationStatus: API.OperationMethod<
-  DescribeAccountAssignmentCreationStatusRequest,
+  DescribeAccountAssignmentCreationStatusRequest & RegionInput,
   DescribeAccountAssignmentCreationStatusResponse,
   DescribeAccountAssignmentCreationStatusError,
   Credentials | HttpClient.HttpClient
@@ -1994,6 +2036,7 @@ export const describeAccountAssignmentCreationStatus: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAccountAssignmentCreationStatus",
@@ -2012,7 +2055,7 @@ export type DescribeAccountAssignmentDeletionStatusError =
  * Describes the status of the assignment deletion request.
  */
 export const describeAccountAssignmentDeletionStatus: API.OperationMethod<
-  DescribeAccountAssignmentDeletionStatusRequest,
+  DescribeAccountAssignmentDeletionStatusRequest & RegionInput,
   DescribeAccountAssignmentDeletionStatusResponse,
   DescribeAccountAssignmentDeletionStatusError,
   Credentials | HttpClient.HttpClient
@@ -2026,6 +2069,7 @@ export const describeAccountAssignmentDeletionStatus: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAccountAssignmentDeletionStatus",
@@ -2044,7 +2088,7 @@ export type DescribeApplicationError =
  * Retrieves the details of an application associated with an instance of IAM Identity Center.
  */
 export const describeApplication: API.OperationMethod<
-  DescribeApplicationRequest,
+  DescribeApplicationRequest & RegionInput,
   DescribeApplicationResponse,
   DescribeApplicationError,
   Credentials | HttpClient.HttpClient
@@ -2058,6 +2102,7 @@ export const describeApplication: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplication",
@@ -2076,7 +2121,7 @@ export type DescribeApplicationAssignmentError =
  * Retrieves a direct assignment of a user or group to an application. If the user doesn't have a direct assignment to the application, the user may still have access to the application through a group. Therefore, don't use this API to test access to an application for a user. Instead use ListApplicationAssignmentsForPrincipal.
  */
 export const describeApplicationAssignment: API.OperationMethod<
-  DescribeApplicationAssignmentRequest,
+  DescribeApplicationAssignmentRequest & RegionInput,
   DescribeApplicationAssignmentResponse,
   DescribeApplicationAssignmentError,
   Credentials | HttpClient.HttpClient
@@ -2090,6 +2135,7 @@ export const describeApplicationAssignment: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplicationAssignment",
@@ -2108,7 +2154,7 @@ export type DescribeApplicationProviderError =
  * Retrieves details about a provider that can be used to connect an Amazon Web Services managed application or customer managed application to IAM Identity Center.
  */
 export const describeApplicationProvider: API.OperationMethod<
-  DescribeApplicationProviderRequest,
+  DescribeApplicationProviderRequest & RegionInput,
   DescribeApplicationProviderResponse,
   DescribeApplicationProviderError,
   Credentials | HttpClient.HttpClient
@@ -2122,6 +2168,7 @@ export const describeApplicationProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplicationProvider",
@@ -2145,7 +2192,7 @@ export type DescribeInstanceError =
  * - `ACTIVE` - The instance is active.
  */
 export const describeInstance: API.OperationMethod<
-  DescribeInstanceRequest,
+  DescribeInstanceRequest & RegionInput,
   DescribeInstanceResponse,
   DescribeInstanceError,
   Credentials | HttpClient.HttpClient
@@ -2158,6 +2205,7 @@ export const describeInstance: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeInstance",
@@ -2176,19 +2224,19 @@ export type DescribeInstanceAccessControlAttributeConfigurationError =
  * Returns the list of IAM Identity Center identity store attributes that have been configured to work with attributes-based access control (ABAC) for the specified IAM Identity Center instance. This will not return attributes configured and sent by an external identity provider. For more information about ABAC, see Attribute-Based Access Control in the *IAM Identity Center User Guide*.
  */
 export const describeInstanceAccessControlAttributeConfiguration: API.OperationMethod<
-  DescribeInstanceAccessControlAttributeConfigurationRequest,
+  DescribeInstanceAccessControlAttributeConfigurationRequest & RegionInput,
   DescribeInstanceAccessControlAttributeConfigurationResponse,
   DescribeInstanceAccessControlAttributeConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    312,
-    __c39,
+    320,
+    __c40,
     0,
   ) as any as S.Schema<DescribeInstanceAccessControlAttributeConfigurationRequest>,
   output: __S(
-    313,
-    __c39,
+    321,
+    __c40,
     1,
   ) as any as S.Schema<DescribeInstanceAccessControlAttributeConfigurationResponse>,
   errors: [
@@ -2198,6 +2246,7 @@ export const describeInstanceAccessControlAttributeConfiguration: API.OperationM
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeInstanceAccessControlAttributeConfiguration",
@@ -2216,12 +2265,12 @@ export type DescribePermissionSetError =
  * Gets the details of the permission set.
  */
 export const describePermissionSet: API.OperationMethod<
-  DescribePermissionSetRequest,
+  DescribePermissionSetRequest & RegionInput,
   DescribePermissionSetResponse,
   DescribePermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c40, 0) as any as S.Schema<DescribePermissionSetRequest>,
+  input: __S(328, __c41, 0) as any as S.Schema<DescribePermissionSetRequest>,
   output: __S(105, __c13, 1) as any as S.Schema<DescribePermissionSetResponse>,
   errors: [
     AccessDeniedException,
@@ -2230,6 +2279,7 @@ export const describePermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePermissionSet",
@@ -2248,13 +2298,13 @@ export type DescribePermissionSetProvisioningStatusError =
  * Describes the status for the given permission set provisioning request.
  */
 export const describePermissionSetProvisioningStatus: API.OperationMethod<
-  DescribePermissionSetProvisioningStatusRequest,
+  DescribePermissionSetProvisioningStatusRequest & RegionInput,
   DescribePermissionSetProvisioningStatusResponse,
   DescribePermissionSetProvisioningStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(328, __c41, 0) as any as S.Schema<DescribePermissionSetProvisioningStatusRequest>,
-  output: __S(337, __c42, 1) as any as S.Schema<DescribePermissionSetProvisioningStatusResponse>,
+  input: __S(336, __c42, 0) as any as S.Schema<DescribePermissionSetProvisioningStatusRequest>,
+  output: __S(345, __c43, 1) as any as S.Schema<DescribePermissionSetProvisioningStatusResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2262,6 +2312,7 @@ export const describePermissionSetProvisioningStatus: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribePermissionSetProvisioningStatus",
@@ -2288,12 +2339,12 @@ export type DescribeRegionError =
  * - ListRegions
  */
 export const describeRegion: API.OperationMethod<
-  DescribeRegionRequest,
+  DescribeRegionRequest & RegionInput,
   DescribeRegionResponse,
   DescribeRegionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(344, __c43, 0) as any as S.Schema<DescribeRegionRequest>,
+  input: __S(352, __c44, 0) as any as S.Schema<DescribeRegionRequest>,
   output: __S(296, __c37, 0) as any as S.Schema<DescribeRegionResponse>,
   errors: [
     AccessDeniedException,
@@ -2302,6 +2353,7 @@ export const describeRegion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRegion",
@@ -2320,13 +2372,13 @@ export type DescribeTrustedTokenIssuerError =
  * Retrieves details about a trusted token issuer configuration stored in an instance of IAM Identity Center. Details include the name of the trusted token issuer, the issuer URL, and the path of the source attribute and the destination attribute for a trusted token issuer configuration.
  */
 export const describeTrustedTokenIssuer: API.OperationMethod<
-  DescribeTrustedTokenIssuerRequest,
+  DescribeTrustedTokenIssuerRequest & RegionInput,
   DescribeTrustedTokenIssuerResponse,
   DescribeTrustedTokenIssuerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<DescribeTrustedTokenIssuerRequest>,
-  output: __S(353, __c44, 1) as any as S.Schema<DescribeTrustedTokenIssuerResponse>,
+  input: __S(360, __c45, 0) as any as S.Schema<DescribeTrustedTokenIssuerRequest>,
+  output: __S(361, __c45, 1) as any as S.Schema<DescribeTrustedTokenIssuerResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2334,6 +2386,7 @@ export const describeTrustedTokenIssuer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustedTokenIssuer",
@@ -2353,19 +2406,19 @@ export type DetachCustomerManagedPolicyReferenceFromPermissionSetError =
  * Detaches the specified customer managed policy from the specified PermissionSet.
  */
 export const detachCustomerManagedPolicyReferenceFromPermissionSet: API.OperationMethod<
-  DetachCustomerManagedPolicyReferenceFromPermissionSetRequest,
+  DetachCustomerManagedPolicyReferenceFromPermissionSetRequest & RegionInput,
   DetachCustomerManagedPolicyReferenceFromPermissionSetResponse,
   DetachCustomerManagedPolicyReferenceFromPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    360,
-    __c45,
+    368,
+    __c46,
     0,
   ) as any as S.Schema<DetachCustomerManagedPolicyReferenceFromPermissionSetRequest>,
   output: __S(
-    752,
-    __c94,
+    760,
+    __c95,
     0,
   ) as any as S.Schema<DetachCustomerManagedPolicyReferenceFromPermissionSetResponse>,
   errors: [
@@ -2376,6 +2429,7 @@ export const detachCustomerManagedPolicyReferenceFromPermissionSet: API.Operatio
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetachCustomerManagedPolicyReferenceFromPermissionSet",
@@ -2395,13 +2449,13 @@ export type DetachManagedPolicyFromPermissionSetError =
  * Detaches the attached Amazon Web Services managed policy ARN from the specified permission set.
  */
 export const detachManagedPolicyFromPermissionSet: API.OperationMethod<
-  DetachManagedPolicyFromPermissionSetRequest,
+  DetachManagedPolicyFromPermissionSetRequest & RegionInput,
   DetachManagedPolicyFromPermissionSetResponse,
   DetachManagedPolicyFromPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c46, 0) as any as S.Schema<DetachManagedPolicyFromPermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<DetachManagedPolicyFromPermissionSetResponse>,
+  input: __S(376, __c47, 0) as any as S.Schema<DetachManagedPolicyFromPermissionSetRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<DetachManagedPolicyFromPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2410,6 +2464,7 @@ export const detachManagedPolicyFromPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetachManagedPolicyFromPermissionSet",
@@ -2428,13 +2483,13 @@ export type GetApplicationAccessScopeError =
  * Retrieves the authorized targets for an IAM Identity Center access scope for an application.
  */
 export const getApplicationAccessScope: API.OperationMethod<
-  GetApplicationAccessScopeRequest,
+  GetApplicationAccessScopeRequest & RegionInput,
   GetApplicationAccessScopeResponse,
   GetApplicationAccessScopeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<GetApplicationAccessScopeRequest>,
-  output: __S(384, __c48, 0) as any as S.Schema<GetApplicationAccessScopeResponse>,
+  input: __S(384, __c48, 0) as any as S.Schema<GetApplicationAccessScopeRequest>,
+  output: __S(392, __c49, 0) as any as S.Schema<GetApplicationAccessScopeResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2442,6 +2497,7 @@ export const getApplicationAccessScope: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApplicationAccessScope",
@@ -2460,13 +2516,13 @@ export type GetApplicationAssignmentConfigurationError =
  * Retrieves the configuration of PutApplicationAssignmentConfiguration.
  */
 export const getApplicationAssignmentConfiguration: API.OperationMethod<
-  GetApplicationAssignmentConfigurationRequest,
+  GetApplicationAssignmentConfigurationRequest & RegionInput,
   GetApplicationAssignmentConfigurationResponse,
   GetApplicationAssignmentConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(392, __c49, 0) as any as S.Schema<GetApplicationAssignmentConfigurationRequest>,
-  output: __S(393, __c49, 1) as any as S.Schema<GetApplicationAssignmentConfigurationResponse>,
+  input: __S(400, __c50, 0) as any as S.Schema<GetApplicationAssignmentConfigurationRequest>,
+  output: __S(401, __c50, 1) as any as S.Schema<GetApplicationAssignmentConfigurationResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2474,6 +2530,7 @@ export const getApplicationAssignmentConfiguration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApplicationAssignmentConfiguration",
@@ -2492,13 +2549,13 @@ export type GetApplicationAuthenticationMethodError =
  * Retrieves details about an authentication method used by an application.
  */
 export const getApplicationAuthenticationMethod: API.OperationMethod<
-  GetApplicationAuthenticationMethodRequest,
+  GetApplicationAuthenticationMethodRequest & RegionInput,
   GetApplicationAuthenticationMethodResponse,
   GetApplicationAuthenticationMethodError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c50, 0) as any as S.Schema<GetApplicationAuthenticationMethodRequest>,
-  output: __S(401, __c50, 1) as any as S.Schema<GetApplicationAuthenticationMethodResponse>,
+  input: __S(408, __c51, 0) as any as S.Schema<GetApplicationAuthenticationMethodRequest>,
+  output: __S(409, __c51, 1) as any as S.Schema<GetApplicationAuthenticationMethodResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2506,6 +2563,7 @@ export const getApplicationAuthenticationMethod: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApplicationAuthenticationMethod",
@@ -2524,13 +2582,13 @@ export type GetApplicationGrantError =
  * Retrieves details about an application grant.
  */
 export const getApplicationGrant: API.OperationMethod<
-  GetApplicationGrantRequest,
+  GetApplicationGrantRequest & RegionInput,
   GetApplicationGrantResponse,
   GetApplicationGrantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c52, 0) as any as S.Schema<GetApplicationGrantRequest>,
-  output: __S(417, __c52, 1) as any as S.Schema<GetApplicationGrantResponse>,
+  input: __S(424, __c53, 0) as any as S.Schema<GetApplicationGrantRequest>,
+  output: __S(425, __c53, 1) as any as S.Schema<GetApplicationGrantResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2538,6 +2596,7 @@ export const getApplicationGrant: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApplicationGrant",
@@ -2558,13 +2617,13 @@ export type GetApplicationSessionConfigurationError =
  * The session configuration determines how users can access an application. This includes whether user background sessions are enabled. User background sessions allow users to start a job on a supported Amazon Web Services managed application without having to remain signed in to an active session while the job runs.
  */
 export const getApplicationSessionConfiguration: API.OperationMethod<
-  GetApplicationSessionConfigurationRequest,
+  GetApplicationSessionConfigurationRequest & RegionInput,
   GetApplicationSessionConfigurationResponse,
   GetApplicationSessionConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c54, 0) as any as S.Schema<GetApplicationSessionConfigurationRequest>,
-  output: __S(433, __c54, 1) as any as S.Schema<GetApplicationSessionConfigurationResponse>,
+  input: __S(440, __c55, 0) as any as S.Schema<GetApplicationSessionConfigurationRequest>,
+  output: __S(441, __c55, 1) as any as S.Schema<GetApplicationSessionConfigurationResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2572,6 +2631,7 @@ export const getApplicationSessionConfiguration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApplicationSessionConfiguration",
@@ -2590,13 +2650,13 @@ export type GetInlinePolicyForPermissionSetError =
  * Obtains the inline policy assigned to the permission set.
  */
 export const getInlinePolicyForPermissionSet: API.OperationMethod<
-  GetInlinePolicyForPermissionSetRequest,
+  GetInlinePolicyForPermissionSetRequest & RegionInput,
   GetInlinePolicyForPermissionSetResponse,
   GetInlinePolicyForPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(440, __c55, 0) as any as S.Schema<GetInlinePolicyForPermissionSetRequest>,
-  output: __S(441, __c55, 1) as any as S.Schema<GetInlinePolicyForPermissionSetResponse>,
+  input: __S(448, __c56, 0) as any as S.Schema<GetInlinePolicyForPermissionSetRequest>,
+  output: __S(449, __c56, 1) as any as S.Schema<GetInlinePolicyForPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2604,6 +2664,7 @@ export const getInlinePolicyForPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetInlinePolicyForPermissionSet",
@@ -2622,13 +2683,13 @@ export type GetPermissionsBoundaryForPermissionSetError =
  * Obtains the permissions boundary for a specified PermissionSet.
  */
 export const getPermissionsBoundaryForPermissionSet: API.OperationMethod<
-  GetPermissionsBoundaryForPermissionSetRequest,
+  GetPermissionsBoundaryForPermissionSetRequest & RegionInput,
   GetPermissionsBoundaryForPermissionSetResponse,
   GetPermissionsBoundaryForPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c56, 0) as any as S.Schema<GetPermissionsBoundaryForPermissionSetRequest>,
-  output: __S(449, __c56, 1) as any as S.Schema<GetPermissionsBoundaryForPermissionSetResponse>,
+  input: __S(456, __c57, 0) as any as S.Schema<GetPermissionsBoundaryForPermissionSetRequest>,
+  output: __S(457, __c57, 1) as any as S.Schema<GetPermissionsBoundaryForPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2636,6 +2697,7 @@ export const getPermissionsBoundaryForPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPermissionsBoundaryForPermissionSet",
@@ -2654,14 +2716,14 @@ export type ListAccountAssignmentCreationStatusError =
  * Lists the status of the Amazon Web Services account assignment creation requests for a specified IAM Identity Center instance.
  */
 export const listAccountAssignmentCreationStatus: API.PaginatedOperationMethod<
-  ListAccountAssignmentCreationStatusRequest,
+  ListAccountAssignmentCreationStatusRequest & RegionInput,
   ListAccountAssignmentCreationStatusResponse,
   ListAccountAssignmentCreationStatusError,
   Credentials | HttpClient.HttpClient,
   AccountAssignmentOperationStatusMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(464, __c58, 0) as any as S.Schema<ListAccountAssignmentCreationStatusRequest>,
-  output: __S(465, __c58, 1) as any as S.Schema<ListAccountAssignmentCreationStatusResponse>,
+  input: __S(472, __c59, 0) as any as S.Schema<ListAccountAssignmentCreationStatusRequest>,
+  output: __S(473, __c59, 1) as any as S.Schema<ListAccountAssignmentCreationStatusResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2669,6 +2731,7 @@ export const listAccountAssignmentCreationStatus: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccountAssignmentCreationStatus",
@@ -2693,14 +2756,14 @@ export type ListAccountAssignmentDeletionStatusError =
  * Lists the status of the Amazon Web Services account assignment deletion requests for a specified IAM Identity Center instance.
  */
 export const listAccountAssignmentDeletionStatus: API.PaginatedOperationMethod<
-  ListAccountAssignmentDeletionStatusRequest,
+  ListAccountAssignmentDeletionStatusRequest & RegionInput,
   ListAccountAssignmentDeletionStatusResponse,
   ListAccountAssignmentDeletionStatusError,
   Credentials | HttpClient.HttpClient,
   AccountAssignmentOperationStatusMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(480, __c60, 0) as any as S.Schema<ListAccountAssignmentDeletionStatusRequest>,
-  output: __S(481, __c60, 1) as any as S.Schema<ListAccountAssignmentDeletionStatusResponse>,
+  input: __S(488, __c61, 0) as any as S.Schema<ListAccountAssignmentDeletionStatusRequest>,
+  output: __S(489, __c61, 1) as any as S.Schema<ListAccountAssignmentDeletionStatusResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2708,6 +2771,7 @@ export const listAccountAssignmentDeletionStatus: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccountAssignmentDeletionStatus",
@@ -2732,14 +2796,14 @@ export type ListAccountAssignmentsError =
  * Lists the assignee of the specified Amazon Web Services account with the specified permission set.
  */
 export const listAccountAssignments: API.PaginatedOperationMethod<
-  ListAccountAssignmentsRequest,
+  ListAccountAssignmentsRequest & RegionInput,
   ListAccountAssignmentsResponse,
   ListAccountAssignmentsError,
   Credentials | HttpClient.HttpClient,
   AccountAssignment
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(488, __c61, 0) as any as S.Schema<ListAccountAssignmentsRequest>,
-  output: __S(491, __c61, 3) as any as S.Schema<ListAccountAssignmentsResponse>,
+  input: __S(496, __c62, 0) as any as S.Schema<ListAccountAssignmentsRequest>,
+  output: __S(499, __c62, 3) as any as S.Schema<ListAccountAssignmentsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2747,6 +2811,7 @@ export const listAccountAssignments: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccountAssignments",
@@ -2771,14 +2836,14 @@ export type ListAccountAssignmentsForPrincipalError =
  * Retrieves a list of the IAM Identity Center associated Amazon Web Services accounts that the principal has access to. This action must be called from the management account containing your organization instance of IAM Identity Center. This action is not valid for account instances of IAM Identity Center.
  */
 export const listAccountAssignmentsForPrincipal: API.PaginatedOperationMethod<
-  ListAccountAssignmentsForPrincipalRequest,
+  ListAccountAssignmentsForPrincipalRequest & RegionInput,
   ListAccountAssignmentsForPrincipalResponse,
   ListAccountAssignmentsForPrincipalError,
   Credentials | HttpClient.HttpClient,
   AccountAssignmentForPrincipal
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(497, __c62, 1) as any as S.Schema<ListAccountAssignmentsForPrincipalRequest>,
-  output: __S(500, __c62, 4) as any as S.Schema<ListAccountAssignmentsForPrincipalResponse>,
+  input: __S(505, __c63, 1) as any as S.Schema<ListAccountAssignmentsForPrincipalRequest>,
+  output: __S(508, __c63, 4) as any as S.Schema<ListAccountAssignmentsForPrincipalResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2786,6 +2851,7 @@ export const listAccountAssignmentsForPrincipal: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccountAssignmentsForPrincipal",
@@ -2810,14 +2876,14 @@ export type ListAccountsForProvisionedPermissionSetError =
  * Lists all the Amazon Web Services accounts where the specified permission set is provisioned.
  */
 export const listAccountsForProvisionedPermissionSet: API.PaginatedOperationMethod<
-  ListAccountsForProvisionedPermissionSetRequest,
+  ListAccountsForProvisionedPermissionSetRequest & RegionInput,
   ListAccountsForProvisionedPermissionSetResponse,
   ListAccountsForProvisionedPermissionSetError,
   Credentials | HttpClient.HttpClient,
   AccountId
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<ListAccountsForProvisionedPermissionSetRequest>,
-  output: __S(505, __c63, 1) as any as S.Schema<ListAccountsForProvisionedPermissionSetResponse>,
+  input: __S(512, __c64, 0) as any as S.Schema<ListAccountsForProvisionedPermissionSetRequest>,
+  output: __S(513, __c64, 1) as any as S.Schema<ListAccountsForProvisionedPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2825,6 +2891,7 @@ export const listAccountsForProvisionedPermissionSet: API.PaginatedOperationMeth
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccountsForProvisionedPermissionSet",
@@ -2849,14 +2916,14 @@ export type ListApplicationAccessScopesError =
  * Lists the access scopes and authorized targets associated with an application.
  */
 export const listApplicationAccessScopes: API.PaginatedOperationMethod<
-  ListApplicationAccessScopesRequest,
+  ListApplicationAccessScopesRequest & RegionInput,
   ListApplicationAccessScopesResponse,
   ListApplicationAccessScopesError,
   Credentials | HttpClient.HttpClient,
   ScopeDetails
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(512, __c64, 0) as any as S.Schema<ListApplicationAccessScopesRequest>,
-  output: __S(514, __c64, 2) as any as S.Schema<ListApplicationAccessScopesResponse>,
+  input: __S(520, __c65, 0) as any as S.Schema<ListApplicationAccessScopesRequest>,
+  output: __S(522, __c65, 2) as any as S.Schema<ListApplicationAccessScopesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2864,6 +2931,7 @@ export const listApplicationAccessScopes: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationAccessScopes",
@@ -2888,14 +2956,14 @@ export type ListApplicationAssignmentsError =
  * Lists Amazon Web Services account users that are assigned to an application.
  */
 export const listApplicationAssignments: API.PaginatedOperationMethod<
-  ListApplicationAssignmentsRequest,
+  ListApplicationAssignmentsRequest & RegionInput,
   ListApplicationAssignmentsResponse,
   ListApplicationAssignmentsError,
   Credentials | HttpClient.HttpClient,
   ApplicationAssignment
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(520, __c65, 0) as any as S.Schema<ListApplicationAssignmentsRequest>,
-  output: __S(523, __c65, 3) as any as S.Schema<ListApplicationAssignmentsResponse>,
+  input: __S(528, __c66, 0) as any as S.Schema<ListApplicationAssignmentsRequest>,
+  output: __S(531, __c66, 3) as any as S.Schema<ListApplicationAssignmentsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2903,6 +2971,7 @@ export const listApplicationAssignments: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationAssignments",
@@ -2927,14 +2996,14 @@ export type ListApplicationAssignmentsForPrincipalError =
  * Lists the applications to which a specified principal is assigned. You must provide a filter when calling this action from a member account against your organization instance of IAM Identity Center. A filter is not required when called from the management account against an organization instance of IAM Identity Center, or from a member account against an account instance of IAM Identity Center in the same account.
  */
 export const listApplicationAssignmentsForPrincipal: API.PaginatedOperationMethod<
-  ListApplicationAssignmentsForPrincipalRequest,
+  ListApplicationAssignmentsForPrincipalRequest & RegionInput,
   ListApplicationAssignmentsForPrincipalResponse,
   ListApplicationAssignmentsForPrincipalError,
   Credentials | HttpClient.HttpClient,
   ApplicationAssignmentForPrincipal
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(529, __c66, 1) as any as S.Schema<ListApplicationAssignmentsForPrincipalRequest>,
-  output: __S(532, __c66, 4) as any as S.Schema<ListApplicationAssignmentsForPrincipalResponse>,
+  input: __S(537, __c67, 1) as any as S.Schema<ListApplicationAssignmentsForPrincipalRequest>,
+  output: __S(540, __c67, 4) as any as S.Schema<ListApplicationAssignmentsForPrincipalResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2942,6 +3011,7 @@ export const listApplicationAssignmentsForPrincipal: API.PaginatedOperationMetho
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationAssignmentsForPrincipal",
@@ -2966,14 +3036,14 @@ export type ListApplicationAuthenticationMethodsError =
  * Lists all of the authentication methods supported by the specified application.
  */
 export const listApplicationAuthenticationMethods: API.PaginatedOperationMethod<
-  ListApplicationAuthenticationMethodsRequest,
+  ListApplicationAuthenticationMethodsRequest & RegionInput,
   ListApplicationAuthenticationMethodsResponse,
   ListApplicationAuthenticationMethodsError,
   Credentials | HttpClient.HttpClient,
   AuthenticationMethodItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(536, __c67, 0) as any as S.Schema<ListApplicationAuthenticationMethodsRequest>,
-  output: __S(539, __c67, 3) as any as S.Schema<ListApplicationAuthenticationMethodsResponse>,
+  input: __S(544, __c68, 0) as any as S.Schema<ListApplicationAuthenticationMethodsRequest>,
+  output: __S(547, __c68, 3) as any as S.Schema<ListApplicationAuthenticationMethodsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2981,6 +3051,7 @@ export const listApplicationAuthenticationMethods: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationAuthenticationMethods",
@@ -3004,14 +3075,14 @@ export type ListApplicationGrantsError =
  * List the grants associated with an application.
  */
 export const listApplicationGrants: API.PaginatedOperationMethod<
-  ListApplicationGrantsRequest,
+  ListApplicationGrantsRequest & RegionInput,
   ListApplicationGrantsResponse,
   ListApplicationGrantsError,
   Credentials | HttpClient.HttpClient,
   GrantItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(544, __c68, 0) as any as S.Schema<ListApplicationGrantsRequest>,
-  output: __S(547, __c68, 3) as any as S.Schema<ListApplicationGrantsResponse>,
+  input: __S(552, __c69, 0) as any as S.Schema<ListApplicationGrantsRequest>,
+  output: __S(555, __c69, 3) as any as S.Schema<ListApplicationGrantsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3019,6 +3090,7 @@ export const listApplicationGrants: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationGrants",
@@ -3037,20 +3109,21 @@ export type ListApplicationProvidersError =
  * Lists the application providers configured in the IAM Identity Center identity store.
  */
 export const listApplicationProviders: API.PaginatedOperationMethod<
-  ListApplicationProvidersRequest,
+  ListApplicationProvidersRequest & RegionInput,
   ListApplicationProvidersResponse,
   ListApplicationProvidersError,
   Credentials | HttpClient.HttpClient,
   ApplicationProvider
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(552, __c69, 0) as any as S.Schema<ListApplicationProvidersRequest>,
-  output: __S(554, __c69, 2) as any as S.Schema<ListApplicationProvidersResponse>,
+  input: __S(560, __c70, 0) as any as S.Schema<ListApplicationProvidersRequest>,
+  output: __S(562, __c70, 2) as any as S.Schema<ListApplicationProvidersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplicationProviders",
@@ -3074,20 +3147,21 @@ export type ListApplicationsError =
  * Lists all applications associated with the instance of IAM Identity Center. When listing applications for an organization instance in the management account, member accounts must use the `applicationAccount` parameter to filter the list to only applications created from that account. When listing applications for an account instance in the same member account, a filter is not required.
  */
 export const listApplications: API.PaginatedOperationMethod<
-  ListApplicationsRequest,
+  ListApplicationsRequest & RegionInput,
   ListApplicationsResponse,
   ListApplicationsError,
   Credentials | HttpClient.HttpClient,
   Application
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(561, __c70, 1) as any as S.Schema<ListApplicationsRequest>,
-  output: __S(563, __c70, 3) as any as S.Schema<ListApplicationsResponse>,
+  input: __S(569, __c71, 1) as any as S.Schema<ListApplicationsRequest>,
+  output: __S(571, __c71, 3) as any as S.Schema<ListApplicationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplications",
@@ -3112,20 +3186,20 @@ export type ListCustomerManagedPolicyReferencesInPermissionSetError =
  * Lists all customer managed policies attached to a specified PermissionSet.
  */
 export const listCustomerManagedPolicyReferencesInPermissionSet: API.PaginatedOperationMethod<
-  ListCustomerManagedPolicyReferencesInPermissionSetRequest,
+  ListCustomerManagedPolicyReferencesInPermissionSetRequest & RegionInput,
   ListCustomerManagedPolicyReferencesInPermissionSetResponse,
   ListCustomerManagedPolicyReferencesInPermissionSetError,
   Credentials | HttpClient.HttpClient,
   CustomerManagedPolicyReference
 > = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
-    568,
-    __c71,
+    576,
+    __c72,
     0,
   ) as any as S.Schema<ListCustomerManagedPolicyReferencesInPermissionSetRequest>,
   output: __S(
-    570,
-    __c71,
+    578,
+    __c72,
     2,
   ) as any as S.Schema<ListCustomerManagedPolicyReferencesInPermissionSetResponse>,
   errors: [
@@ -3135,6 +3209,7 @@ export const listCustomerManagedPolicyReferencesInPermissionSet: API.PaginatedOp
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomerManagedPolicyReferencesInPermissionSet",
@@ -3158,20 +3233,21 @@ export type ListInstancesError =
  * Lists the details of the organization and account instances of IAM Identity Center that were created in or visible to the account calling this API.
  */
 export const listInstances: API.PaginatedOperationMethod<
-  ListInstancesRequest,
+  ListInstancesRequest & RegionInput,
   ListInstancesResponse,
   ListInstancesError,
   Credentials | HttpClient.HttpClient,
   InstanceMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(576, __c72, 0) as any as S.Schema<ListInstancesRequest>,
-  output: __S(579, __c72, 3) as any as S.Schema<ListInstancesResponse>,
+  input: __S(584, __c73, 0) as any as S.Schema<ListInstancesRequest>,
+  output: __S(587, __c73, 3) as any as S.Schema<ListInstancesResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInstances",
@@ -3196,14 +3272,14 @@ export type ListManagedPoliciesInPermissionSetError =
  * Lists the Amazon Web Services managed policy that is attached to a specified permission set.
  */
 export const listManagedPoliciesInPermissionSet: API.PaginatedOperationMethod<
-  ListManagedPoliciesInPermissionSetRequest,
+  ListManagedPoliciesInPermissionSetRequest & RegionInput,
   ListManagedPoliciesInPermissionSetResponse,
   ListManagedPoliciesInPermissionSetError,
   Credentials | HttpClient.HttpClient,
   AttachedManagedPolicy
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(584, __c73, 0) as any as S.Schema<ListManagedPoliciesInPermissionSetRequest>,
-  output: __S(587, __c73, 3) as any as S.Schema<ListManagedPoliciesInPermissionSetResponse>,
+  input: __S(592, __c74, 0) as any as S.Schema<ListManagedPoliciesInPermissionSetRequest>,
+  output: __S(595, __c74, 3) as any as S.Schema<ListManagedPoliciesInPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3211,6 +3287,7 @@ export const listManagedPoliciesInPermissionSet: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListManagedPoliciesInPermissionSet",
@@ -3235,14 +3312,14 @@ export type ListPermissionSetProvisioningStatusError =
  * Lists the status of the permission set provisioning requests for a specified IAM Identity Center instance.
  */
 export const listPermissionSetProvisioningStatus: API.PaginatedOperationMethod<
-  ListPermissionSetProvisioningStatusRequest,
+  ListPermissionSetProvisioningStatusRequest & RegionInput,
   ListPermissionSetProvisioningStatusResponse,
   ListPermissionSetProvisioningStatusError,
   Credentials | HttpClient.HttpClient,
   PermissionSetProvisioningStatusMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(592, __c74, 0) as any as S.Schema<ListPermissionSetProvisioningStatusRequest>,
-  output: __S(593, __c74, 1) as any as S.Schema<ListPermissionSetProvisioningStatusResponse>,
+  input: __S(600, __c75, 0) as any as S.Schema<ListPermissionSetProvisioningStatusRequest>,
+  output: __S(601, __c75, 1) as any as S.Schema<ListPermissionSetProvisioningStatusResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3250,6 +3327,7 @@ export const listPermissionSetProvisioningStatus: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPermissionSetProvisioningStatus",
@@ -3274,14 +3352,14 @@ export type ListPermissionSetsError =
  * Lists the PermissionSets in an IAM Identity Center instance.
  */
 export const listPermissionSets: API.PaginatedOperationMethod<
-  ListPermissionSetsRequest,
+  ListPermissionSetsRequest & RegionInput,
   ListPermissionSetsResponse,
   ListPermissionSetsError,
   Credentials | HttpClient.HttpClient,
   PermissionSetArn
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(600, __c75, 0) as any as S.Schema<ListPermissionSetsRequest>,
-  output: __S(601, __c75, 1) as any as S.Schema<ListPermissionSetsResponse>,
+  input: __S(608, __c76, 0) as any as S.Schema<ListPermissionSetsRequest>,
+  output: __S(609, __c76, 1) as any as S.Schema<ListPermissionSetsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3289,6 +3367,7 @@ export const listPermissionSets: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPermissionSets",
@@ -3313,14 +3392,14 @@ export type ListPermissionSetsProvisionedToAccountError =
  * Lists all the permission sets that are provisioned to a specified Amazon Web Services account.
  */
 export const listPermissionSetsProvisionedToAccount: API.PaginatedOperationMethod<
-  ListPermissionSetsProvisionedToAccountRequest,
+  ListPermissionSetsProvisionedToAccountRequest & RegionInput,
   ListPermissionSetsProvisionedToAccountResponse,
   ListPermissionSetsProvisionedToAccountError,
   Credentials | HttpClient.HttpClient,
   PermissionSetArn
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(608, __c76, 0) as any as S.Schema<ListPermissionSetsProvisionedToAccountRequest>,
-  output: __S(609, __c76, 1) as any as S.Schema<ListPermissionSetsProvisionedToAccountResponse>,
+  input: __S(616, __c77, 0) as any as S.Schema<ListPermissionSetsProvisionedToAccountRequest>,
+  output: __S(617, __c77, 1) as any as S.Schema<ListPermissionSetsProvisionedToAccountResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3328,6 +3407,7 @@ export const listPermissionSetsProvisionedToAccount: API.PaginatedOperationMetho
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPermissionSetsProvisionedToAccount",
@@ -3359,20 +3439,21 @@ export type ListRegionsError =
  * - DescribeRegion
  */
 export const listRegions: API.PaginatedOperationMethod<
-  ListRegionsRequest,
+  ListRegionsRequest & RegionInput,
   ListRegionsResponse,
   ListRegionsError,
   Credentials | HttpClient.HttpClient,
   RegionMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(616, __c77, 0) as any as S.Schema<ListRegionsRequest>,
-  output: __S(617, __c77, 1) as any as S.Schema<ListRegionsResponse>,
+  input: __S(624, __c78, 0) as any as S.Schema<ListRegionsRequest>,
+  output: __S(625, __c78, 1) as any as S.Schema<ListRegionsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegions",
@@ -3397,14 +3478,14 @@ export type ListTagsForResourceError =
  * Lists the tags that are attached to a specified resource.
  */
 export const listTagsForResource: API.PaginatedOperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient,
   Tag
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(624, __c78, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(625, __c78, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(632, __c79, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(633, __c79, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -3412,6 +3493,7 @@ export const listTagsForResource: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3430,20 +3512,21 @@ export type ListTrustedTokenIssuersError =
  * Lists all the trusted token issuers configured in an instance of IAM Identity Center.
  */
 export const listTrustedTokenIssuers: API.PaginatedOperationMethod<
-  ListTrustedTokenIssuersRequest,
+  ListTrustedTokenIssuersRequest & RegionInput,
   ListTrustedTokenIssuersResponse,
   ListTrustedTokenIssuersError,
   Credentials | HttpClient.HttpClient,
   TrustedTokenIssuerMetadata
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(632, __c79, 0) as any as S.Schema<ListTrustedTokenIssuersRequest>,
-  output: __S(635, __c79, 3) as any as S.Schema<ListTrustedTokenIssuersResponse>,
+  input: __S(640, __c80, 0) as any as S.Schema<ListTrustedTokenIssuersRequest>,
+  output: __S(643, __c80, 3) as any as S.Schema<ListTrustedTokenIssuersResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTrustedTokenIssuers",
@@ -3469,13 +3552,13 @@ export type ProvisionPermissionSetError =
  * The process by which a specified permission set is provisioned to the specified target.
  */
 export const provisionPermissionSet: API.OperationMethod<
-  ProvisionPermissionSetRequest,
+  ProvisionPermissionSetRequest & RegionInput,
   ProvisionPermissionSetResponse,
   ProvisionPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c82, 0) as any as S.Schema<ProvisionPermissionSetRequest>,
-  output: __S(337, __c42, 1) as any as S.Schema<ProvisionPermissionSetResponse>,
+  input: __S(664, __c83, 0) as any as S.Schema<ProvisionPermissionSetRequest>,
+  output: __S(345, __c43, 1) as any as S.Schema<ProvisionPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3484,6 +3567,7 @@ export const provisionPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ProvisionPermissionSet",
@@ -3503,13 +3587,13 @@ export type PutApplicationAccessScopeError =
  * Adds or updates the list of authorized targets for an IAM Identity Center access scope for an application.
  */
 export const putApplicationAccessScope: API.OperationMethod<
-  PutApplicationAccessScopeRequest,
+  PutApplicationAccessScopeRequest & RegionInput,
   PutApplicationAccessScopeResponse,
   PutApplicationAccessScopeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(664, __c83, 0) as any as S.Schema<PutApplicationAccessScopeRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutApplicationAccessScopeResponse>,
+  input: __S(672, __c84, 0) as any as S.Schema<PutApplicationAccessScopeRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutApplicationAccessScopeResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3518,6 +3602,7 @@ export const putApplicationAccessScope: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutApplicationAccessScope",
@@ -3537,13 +3622,13 @@ export type PutApplicationAssignmentConfigurationError =
  * Configure how users gain access to an application. If `AssignmentsRequired` is `true` (default value), users don't have access to the application unless an assignment is created using the CreateApplicationAssignment API. If `false`, all users have access to the application. If an assignment is created using CreateApplicationAssignment., the user retains access if `AssignmentsRequired` is set to `true`.
  */
 export const putApplicationAssignmentConfiguration: API.OperationMethod<
-  PutApplicationAssignmentConfigurationRequest,
+  PutApplicationAssignmentConfigurationRequest & RegionInput,
   PutApplicationAssignmentConfigurationResponse,
   PutApplicationAssignmentConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c84, 0) as any as S.Schema<PutApplicationAssignmentConfigurationRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutApplicationAssignmentConfigurationResponse>,
+  input: __S(680, __c85, 0) as any as S.Schema<PutApplicationAssignmentConfigurationRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutApplicationAssignmentConfigurationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3552,6 +3637,7 @@ export const putApplicationAssignmentConfiguration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutApplicationAssignmentConfiguration",
@@ -3571,13 +3657,13 @@ export type PutApplicationAuthenticationMethodError =
  * Adds or updates an authentication method for an application.
  */
 export const putApplicationAuthenticationMethod: API.OperationMethod<
-  PutApplicationAuthenticationMethodRequest,
+  PutApplicationAuthenticationMethodRequest & RegionInput,
   PutApplicationAuthenticationMethodResponse,
   PutApplicationAuthenticationMethodError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(680, __c85, 0) as any as S.Schema<PutApplicationAuthenticationMethodRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutApplicationAuthenticationMethodResponse>,
+  input: __S(688, __c86, 0) as any as S.Schema<PutApplicationAuthenticationMethodRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutApplicationAuthenticationMethodResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3586,6 +3672,7 @@ export const putApplicationAuthenticationMethod: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutApplicationAuthenticationMethod",
@@ -3630,13 +3717,13 @@ export type PutApplicationGrantError =
  * - Configuring an Amazon Web Services service to make calls to another Amazon Web Services services using JWT tokens.
  */
 export const putApplicationGrant: API.OperationMethod<
-  PutApplicationGrantRequest,
+  PutApplicationGrantRequest & RegionInput,
   PutApplicationGrantResponse,
   PutApplicationGrantError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c86, 0) as any as S.Schema<PutApplicationGrantRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutApplicationGrantResponse>,
+  input: __S(696, __c87, 0) as any as S.Schema<PutApplicationGrantRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutApplicationGrantResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3645,6 +3732,7 @@ export const putApplicationGrant: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutApplicationGrant",
@@ -3666,13 +3754,13 @@ export type PutApplicationSessionConfigurationError =
  * The session configuration determines how users can access an application. This includes whether user background sessions are enabled. User background sessions allow users to start a job on a supported Amazon Web Services managed application without having to remain signed in to an active session while the job runs.
  */
 export const putApplicationSessionConfiguration: API.OperationMethod<
-  PutApplicationSessionConfigurationRequest,
+  PutApplicationSessionConfigurationRequest & RegionInput,
   PutApplicationSessionConfigurationResponse,
   PutApplicationSessionConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(696, __c87, 0) as any as S.Schema<PutApplicationSessionConfigurationRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutApplicationSessionConfigurationResponse>,
+  input: __S(704, __c88, 0) as any as S.Schema<PutApplicationSessionConfigurationRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutApplicationSessionConfigurationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3681,6 +3769,7 @@ export const putApplicationSessionConfiguration: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutApplicationSessionConfiguration",
@@ -3703,13 +3792,13 @@ export type PutInlinePolicyToPermissionSetError =
  * If the permission set is already referenced by one or more account assignments, you will need to call ` ProvisionPermissionSet ` after this action to apply the corresponding IAM policy updates to all assigned accounts.
  */
 export const putInlinePolicyToPermissionSet: API.OperationMethod<
-  PutInlinePolicyToPermissionSetRequest,
+  PutInlinePolicyToPermissionSetRequest & RegionInput,
   PutInlinePolicyToPermissionSetResponse,
   PutInlinePolicyToPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c88, 0) as any as S.Schema<PutInlinePolicyToPermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutInlinePolicyToPermissionSetResponse>,
+  input: __S(712, __c89, 0) as any as S.Schema<PutInlinePolicyToPermissionSetRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutInlinePolicyToPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3719,6 +3808,7 @@ export const putInlinePolicyToPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutInlinePolicyToPermissionSet",
@@ -3738,13 +3828,13 @@ export type PutPermissionsBoundaryToPermissionSetError =
  * Attaches an Amazon Web Services managed or customer managed policy to the specified PermissionSet as a permissions boundary.
  */
 export const putPermissionsBoundaryToPermissionSet: API.OperationMethod<
-  PutPermissionsBoundaryToPermissionSetRequest,
+  PutPermissionsBoundaryToPermissionSetRequest & RegionInput,
   PutPermissionsBoundaryToPermissionSetResponse,
   PutPermissionsBoundaryToPermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(712, __c89, 0) as any as S.Schema<PutPermissionsBoundaryToPermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<PutPermissionsBoundaryToPermissionSetResponse>,
+  input: __S(720, __c90, 0) as any as S.Schema<PutPermissionsBoundaryToPermissionSetRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<PutPermissionsBoundaryToPermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3753,6 +3843,7 @@ export const putPermissionsBoundaryToPermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPermissionsBoundaryToPermissionSet",
@@ -3780,13 +3871,13 @@ export type RemoveRegionError =
  * - ListRegions
  */
 export const removeRegion: API.OperationMethod<
-  RemoveRegionRequest,
+  RemoveRegionRequest & RegionInput,
   RemoveRegionResponse,
   RemoveRegionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c90, 0) as any as S.Schema<RemoveRegionRequest>,
-  output: __S(648, __c81, 0) as any as S.Schema<RemoveRegionResponse>,
+  input: __S(728, __c91, 0) as any as S.Schema<RemoveRegionRequest>,
+  output: __S(656, __c82, 0) as any as S.Schema<RemoveRegionResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3795,6 +3886,7 @@ export const removeRegion: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveRegion",
@@ -3815,13 +3907,13 @@ export type TagResourceError =
  * Associates a set of tags with a specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(728, __c91, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(736, __c92, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3831,6 +3923,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3850,13 +3943,13 @@ export type UntagResourceError =
  * Disassociates a set of tags from a specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(760, __c95, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(768, __c96, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3865,6 +3958,7 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3884,13 +3978,13 @@ export type UpdateApplicationError =
  * Updates application properties.
  */
 export const updateApplication: API.OperationMethod<
-  UpdateApplicationRequest,
+  UpdateApplicationRequest & RegionInput,
   UpdateApplicationResponse,
   UpdateApplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(769, __c96, 1) as any as S.Schema<UpdateApplicationRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<UpdateApplicationResponse>,
+  input: __S(777, __c97, 1) as any as S.Schema<UpdateApplicationRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<UpdateApplicationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3899,6 +3993,7 @@ export const updateApplication: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApplication",
@@ -3923,16 +4018,18 @@ export type UpdateInstanceError =
  *
  * - Enable permission sets for the instance by specifying `PermissionSetsEnabled`.
  *
- * A request that specifies both `EncryptionConfiguration` and `PermissionSetsEnabled` returns a `ValidationException`. To perform both operations, call `UpdateInstance` separately for each. The two calls can be made in parallel.
+ * - Update the network configuration of the instance by specifying `NetworkConfiguration`.
+ *
+ * A request that specifies more than one of `EncryptionConfiguration`, `PermissionSetsEnabled`, and `NetworkConfiguration` returns a `ValidationException`. To perform more than one of these operations, call `UpdateInstance` separately for each. The calls can be made in parallel.
  */
 export const updateInstance: API.OperationMethod<
-  UpdateInstanceRequest,
+  UpdateInstanceRequest & RegionInput,
   UpdateInstanceResponse,
   UpdateInstanceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(777, __c97, 1) as any as S.Schema<UpdateInstanceRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<UpdateInstanceResponse>,
+  input: __S(785, __c98, 1) as any as S.Schema<UpdateInstanceRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<UpdateInstanceResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3941,6 +4038,7 @@ export const updateInstance: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateInstance",
@@ -3960,19 +4058,19 @@ export type UpdateInstanceAccessControlAttributeConfigurationError =
  * Updates the IAM Identity Center identity store attributes that you can use with the IAM Identity Center instance for attributes-based access control (ABAC). When using an external identity provider as an identity source, you can pass attributes through the SAML assertion as an alternative to configuring attributes from the IAM Identity Center identity store. If a SAML assertion passes any of these attributes, IAM Identity Center replaces the attribute value with the value from the IAM Identity Center identity store. For more information about ABAC, see Attribute-Based Access Control in the *IAM Identity Center User Guide*.
  */
 export const updateInstanceAccessControlAttributeConfiguration: API.OperationMethod<
-  UpdateInstanceAccessControlAttributeConfigurationRequest,
+  UpdateInstanceAccessControlAttributeConfigurationRequest & RegionInput,
   UpdateInstanceAccessControlAttributeConfigurationResponse,
   UpdateInstanceAccessControlAttributeConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    784,
-    __c98,
+    792,
+    __c99,
     0,
   ) as any as S.Schema<UpdateInstanceAccessControlAttributeConfigurationRequest>,
   output: __S(
-    752,
-    __c94,
+    760,
+    __c95,
     0,
   ) as any as S.Schema<UpdateInstanceAccessControlAttributeConfigurationResponse>,
   errors: [
@@ -3983,6 +4081,7 @@ export const updateInstanceAccessControlAttributeConfiguration: API.OperationMet
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateInstanceAccessControlAttributeConfiguration",
@@ -4002,13 +4101,13 @@ export type UpdatePermissionSetError =
  * Updates an existing permission set.
  */
 export const updatePermissionSet: API.OperationMethod<
-  UpdatePermissionSetRequest,
+  UpdatePermissionSetRequest & RegionInput,
   UpdatePermissionSetResponse,
   UpdatePermissionSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(792, __c99, 0) as any as S.Schema<UpdatePermissionSetRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<UpdatePermissionSetResponse>,
+  input: __S(800, __c100, 0) as any as S.Schema<UpdatePermissionSetRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<UpdatePermissionSetResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4017,6 +4116,7 @@ export const updatePermissionSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdatePermissionSet",
@@ -4038,13 +4138,13 @@ export type UpdateTrustedTokenIssuerError =
  * Updating this trusted token issuer configuration might cause users to lose access to any applications that are configured to use the trusted token issuer.
  */
 export const updateTrustedTokenIssuer: API.OperationMethod<
-  UpdateTrustedTokenIssuerRequest,
+  UpdateTrustedTokenIssuerRequest & RegionInput,
   UpdateTrustedTokenIssuerResponse,
   UpdateTrustedTokenIssuerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(802, __c100, 2) as any as S.Schema<UpdateTrustedTokenIssuerRequest>,
-  output: __S(752, __c94, 0) as any as S.Schema<UpdateTrustedTokenIssuerResponse>,
+  input: __S(810, __c101, 2) as any as S.Schema<UpdateTrustedTokenIssuerRequest>,
+  output: __S(760, __c95, 0) as any as S.Schema<UpdateTrustedTokenIssuerResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -4053,6 +4153,7 @@ export const updateTrustedTokenIssuer: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTrustedTokenIssuer",
@@ -4555,6 +4656,7 @@ function __c36(j: number): any {
           PrimaryRegion: S.optional(S.String),
           Regions: S.optional(__S(304, __c38, 0)),
           EncryptionConfigurationDetails: S.optional(__S(289, __c36, 1)),
+          NetworkConfigurationDetails: S.optional(__S(312, __c39, 0)),
           PermissionSetsEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DescribeInstanceResponse" });
@@ -4583,6 +4685,19 @@ function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.Struct({
+          VpceAccessRequired: S.Boolean,
+          RestrictSourceVpcs: S.optional(__S(80, __c10, 0)),
+          AllowSourceIps: S.optional(__S(80, __c10, 0)),
+          ExcludeApplicationArns: S.optional(__S(80, __c10, 0)),
+        }),
+      ).annotate({ identifier: "NetworkConfigurationInfo" });
+  }
+}
+function __c40(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
         S.Struct({ InstanceArn: S.String }).pipe(
           T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
@@ -4597,7 +4712,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "DescribeInstanceAccessControlAttributeConfigurationResponse" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4607,7 +4722,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "DescribePermissionSetRequest" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4617,7 +4732,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "DescribePermissionSetProvisioningStatusRequest" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4632,11 +4747,11 @@ function __c42(j: number): any {
       ).annotate({ identifier: "PermissionSetProvisioningStatus" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ PermissionSetProvisioningStatus: S.optional(__S(336, __c42, 0)) }),
+        S.Struct({ PermissionSetProvisioningStatus: S.optional(__S(344, __c43, 0)) }),
       ).annotate({ identifier: "DescribePermissionSetProvisioningStatusResponse" });
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4646,7 +4761,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "DescribeRegionRequest" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4665,19 +4780,19 @@ function __c44(j: number): any {
       ).annotate({ identifier: "DescribeTrustedTokenIssuerResponse" });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           InstanceArn: S.String,
           PermissionSetArn: S.String,
-          CustomerManagedPolicyReference: __S(744, __c93, 0),
+          CustomerManagedPolicyReference: __S(752, __c94, 0),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "DetachCustomerManagedPolicyReferenceFromPermissionSetRequest" });
   }
 }
-function __c46(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4689,7 +4804,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "DetachManagedPolicyFromPermissionSetRequest" });
   }
 }
-function __c47(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4699,7 +4814,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "GetApplicationAccessScopeRequest" });
   }
 }
-function __c48(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4707,7 +4822,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "GetApplicationAccessScopeResponse" });
   }
 }
-function __c49(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4721,7 +4836,7 @@ function __c49(j: number): any {
       });
   }
 }
-function __c50(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4731,21 +4846,21 @@ function __c50(j: number): any {
       ).annotate({ identifier: "GetApplicationAuthenticationMethodRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ AuthenticationMethod: S.optional(__S(409, __c51, 1)) }),
+        S.Struct({ AuthenticationMethod: S.optional(__S(417, __c52, 1)) }),
       ).annotate({ identifier: "GetApplicationAuthenticationMethodResponse" });
   }
 }
-function __c51(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ActorPolicy: S.Any })).annotate({
         identifier: "IamAuthenticationMethod",
       });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ Iam: __S(408, __c51, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ Iam: __S(416, __c52, 0) })]);
   }
 }
-function __c52(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4754,12 +4869,12 @@ function __c52(j: number): any {
         ),
       ).annotate({ identifier: "GetApplicationGrantRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ Grant: __S(428, __c53, 4) })).annotate({
+      return S.suspend(() => S.Struct({ Grant: __S(436, __c54, 4) })).annotate({
         identifier: "GetApplicationGrantResponse",
       });
   }
 }
-function __c53(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ RedirectUris: S.optional(__S(80, __c10, 0)) })).annotate({
@@ -4773,21 +4888,21 @@ function __c53(j: number): any {
         }),
       ).annotate({ identifier: "AuthorizedTokenIssuer" });
     case 2:
-      return S.Array(__S(425, __c53, 1));
+      return S.Array(__S(433, __c54, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ AuthorizedTokenIssuers: S.optional(__S(426, __c53, 2)) }),
+        S.Struct({ AuthorizedTokenIssuers: S.optional(__S(434, __c54, 2)) }),
       ).annotate({ identifier: "JwtBearerGrant" });
     case 4:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ AuthorizationCode: __S(424, __c53, 0) }),
-        /*@__PURE__*/ S.Struct({ JwtBearer: __S(427, __c53, 3) }),
-        /*@__PURE__*/ S.Struct({ RefreshToken: __S(752, __c94, 0) }),
-        /*@__PURE__*/ S.Struct({ TokenExchange: __S(752, __c94, 0) }),
+        /*@__PURE__*/ S.Struct({ AuthorizationCode: __S(432, __c54, 0) }),
+        /*@__PURE__*/ S.Struct({ JwtBearer: __S(435, __c54, 3) }),
+        /*@__PURE__*/ S.Struct({ RefreshToken: __S(760, __c95, 0) }),
+        /*@__PURE__*/ S.Struct({ TokenExchange: __S(760, __c95, 0) }),
       ]);
   }
 }
-function __c54(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4801,7 +4916,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "GetApplicationSessionConfigurationResponse" });
   }
 }
-function __c55(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4815,7 +4930,7 @@ function __c55(j: number): any {
       });
   }
 }
-function __c56(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4825,19 +4940,8 @@ function __c56(j: number): any {
       ).annotate({ identifier: "GetPermissionsBoundaryForPermissionSetRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ PermissionsBoundary: S.optional(__S(456, __c57, 0)) }),
+        S.Struct({ PermissionsBoundary: S.optional(__S(464, __c58, 0)) }),
       ).annotate({ identifier: "GetPermissionsBoundaryForPermissionSetResponse" });
-  }
-}
-function __c57(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CustomerManagedPolicyReference: S.optional(__S(744, __c93, 0)),
-          ManagedPolicyArn: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "PermissionsBoundary" });
   }
 }
 function __c58(j: number): any {
@@ -4845,22 +4949,33 @@ function __c58(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          CustomerManagedPolicyReference: S.optional(__S(752, __c94, 0)),
+          ManagedPolicyArn: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PermissionsBoundary" });
+  }
+}
+function __c59(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           InstanceArn: S.String,
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filter: S.optional(__S(648, __c81, 0)),
+          Filter: S.optional(__S(656, __c82, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListAccountAssignmentCreationStatusRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          AccountAssignmentsCreationStatus: S.optional(__S(473, __c59, 1)),
+          AccountAssignmentsCreationStatus: S.optional(__S(481, __c60, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAccountAssignmentCreationStatusResponse" });
   }
 }
-function __c59(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4871,10 +4986,10 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "AccountAssignmentOperationStatusMetadata" });
     case 1:
-      return S.Array(__S(472, __c59, 0));
+      return S.Array(__S(480, __c60, 0));
   }
 }
-function __c60(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4882,19 +4997,19 @@ function __c60(j: number): any {
           InstanceArn: S.String,
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filter: S.optional(__S(648, __c81, 0)),
+          Filter: S.optional(__S(656, __c82, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListAccountAssignmentDeletionStatusRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          AccountAssignmentsDeletionStatus: S.optional(__S(473, __c59, 1)),
+          AccountAssignmentsDeletionStatus: S.optional(__S(481, __c60, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAccountAssignmentDeletionStatusResponse" });
   }
 }
-function __c61(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4916,17 +5031,17 @@ function __c61(j: number): any {
         }),
       ).annotate({ identifier: "AccountAssignment" });
     case 2:
-      return S.Array(__S(489, __c61, 1));
+      return S.Array(__S(497, __c62, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          AccountAssignments: S.optional(__S(490, __c61, 2)),
+          AccountAssignments: S.optional(__S(498, __c62, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAccountAssignmentsResponse" });
   }
 }
-function __c62(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ AccountId: S.optional(S.String) })).annotate({
@@ -4938,7 +5053,7 @@ function __c62(j: number): any {
           InstanceArn: S.String,
           PrincipalId: S.String,
           PrincipalType: S.String,
-          Filter: S.optional(__S(496, __c62, 0)),
+          Filter: S.optional(__S(504, __c63, 0)),
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -4953,17 +5068,17 @@ function __c62(j: number): any {
         }),
       ).annotate({ identifier: "AccountAssignmentForPrincipal" });
     case 3:
-      return S.Array(__S(498, __c62, 2));
+      return S.Array(__S(506, __c63, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          AccountAssignments: S.optional(__S(499, __c62, 3)),
+          AccountAssignments: S.optional(__S(507, __c63, 3)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAccountAssignmentsForPrincipalResponse" });
   }
 }
-function __c63(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4981,7 +5096,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "ListAccountsForProvisionedPermissionSetResponse" });
   }
 }
-function __c64(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4992,14 +5107,14 @@ function __c64(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListApplicationAccessScopesRequest" });
     case 1:
-      return S.Array(__S(384, __c48, 0));
+      return S.Array(__S(392, __c49, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Scopes: __S(513, __c64, 1), NextToken: S.optional(S.String) }),
+        S.Struct({ Scopes: __S(521, __c65, 1), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListApplicationAccessScopesResponse" });
   }
 }
-function __c65(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5014,17 +5129,17 @@ function __c65(j: number): any {
         S.Struct({ ApplicationArn: S.String, PrincipalId: S.String, PrincipalType: S.String }),
       ).annotate({ identifier: "ApplicationAssignment" });
     case 2:
-      return S.Array(__S(521, __c65, 1));
+      return S.Array(__S(529, __c66, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ApplicationAssignments: S.optional(__S(522, __c65, 2)),
+          ApplicationAssignments: S.optional(__S(530, __c66, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListApplicationAssignmentsResponse" });
   }
 }
-function __c66(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ApplicationArn: S.optional(S.String) })).annotate({
@@ -5036,7 +5151,7 @@ function __c66(j: number): any {
           InstanceArn: S.String,
           PrincipalId: S.String,
           PrincipalType: S.String,
-          Filter: S.optional(__S(528, __c66, 0)),
+          Filter: S.optional(__S(536, __c67, 0)),
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -5050,17 +5165,17 @@ function __c66(j: number): any {
         }),
       ).annotate({ identifier: "ApplicationAssignmentForPrincipal" });
     case 3:
-      return S.Array(__S(530, __c66, 2));
+      return S.Array(__S(538, __c67, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ApplicationAssignments: S.optional(__S(531, __c66, 3)),
+          ApplicationAssignments: S.optional(__S(539, __c67, 3)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListApplicationAssignmentsForPrincipalResponse" });
   }
 }
-function __c67(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5072,21 +5187,21 @@ function __c67(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AuthenticationMethodType: S.optional(S.String),
-          AuthenticationMethod: S.optional(__S(409, __c51, 1)),
+          AuthenticationMethod: S.optional(__S(417, __c52, 1)),
         }),
       ).annotate({ identifier: "AuthenticationMethodItem" });
     case 2:
-      return S.Array(__S(537, __c67, 1));
+      return S.Array(__S(545, __c68, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          AuthenticationMethods: S.optional(__S(538, __c67, 2)),
+          AuthenticationMethods: S.optional(__S(546, __c68, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListApplicationAuthenticationMethodsResponse" });
   }
 }
-function __c68(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5095,18 +5210,18 @@ function __c68(j: number): any {
         ),
       ).annotate({ identifier: "ListApplicationGrantsRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ GrantType: S.String, Grant: __S(428, __c53, 4) })).annotate(
+      return S.suspend(() => S.Struct({ GrantType: S.String, Grant: __S(436, __c54, 4) })).annotate(
         { identifier: "GrantItem" },
       );
     case 2:
-      return S.Array(__S(545, __c68, 1));
+      return S.Array(__S(553, __c69, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Grants: __S(546, __c68, 2), NextToken: S.optional(S.String) }),
+        S.Struct({ Grants: __S(554, __c69, 2), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListApplicationGrantsResponse" });
   }
 }
-function __c69(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5119,13 +5234,13 @@ function __c69(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ApplicationProviders: S.optional(__S(553, __c69, 1)),
+          ApplicationProviders: S.optional(__S(561, __c70, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListApplicationProvidersResponse" });
   }
 }
-function __c70(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5140,18 +5255,18 @@ function __c70(j: number): any {
           InstanceArn: S.String,
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filter: S.optional(__S(560, __c70, 0)),
+          Filter: S.optional(__S(568, __c71, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListApplicationsRequest" });
     case 2:
       return S.Array(__S(256, __c32, 0));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Applications: S.optional(__S(562, __c70, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Applications: S.optional(__S(570, __c71, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListApplicationsResponse" });
   }
 }
-function __c71(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5163,23 +5278,25 @@ function __c71(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListCustomerManagedPolicyReferencesInPermissionSetRequest" });
     case 1:
-      return S.Array(__S(744, __c93, 0));
+      return S.Array(__S(752, __c94, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          CustomerManagedPolicyReferences: S.optional(__S(569, __c71, 1)),
+          CustomerManagedPolicyReferences: S.optional(__S(577, __c72, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListCustomerManagedPolicyReferencesInPermissionSetResponse" });
   }
 }
-function __c72(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ MaxResults: S.optional(S.Number), NextToken: S.optional(S.String) }).pipe(
-          T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
-        ),
+        S.Struct({
+          MaxResults: S.optional(S.Number),
+          NextToken: S.optional(S.String),
+          RegionScope: S.optional(S.String),
+        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListInstancesRequest" });
     case 1:
       return S.suspend(() =>
@@ -5197,14 +5314,14 @@ function __c72(j: number): any {
         }),
       ).annotate({ identifier: "InstanceMetadata" });
     case 2:
-      return S.Array(__S(577, __c72, 1));
+      return S.Array(__S(585, __c73, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Instances: S.optional(__S(578, __c72, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Instances: S.optional(__S(586, __c73, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListInstancesResponse" });
   }
 }
-function __c73(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5220,17 +5337,17 @@ function __c73(j: number): any {
         S.Struct({ Name: S.optional(S.String), Arn: S.optional(S.String) }),
       ).annotate({ identifier: "AttachedManagedPolicy" });
     case 2:
-      return S.Array(__S(585, __c73, 1));
+      return S.Array(__S(593, __c74, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          AttachedManagedPolicies: S.optional(__S(586, __c73, 2)),
+          AttachedManagedPolicies: S.optional(__S(594, __c74, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListManagedPoliciesInPermissionSetResponse" });
   }
 }
-function __c74(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5238,19 +5355,19 @@ function __c74(j: number): any {
           InstanceArn: S.String,
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
-          Filter: S.optional(__S(648, __c81, 0)),
+          Filter: S.optional(__S(656, __c82, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListPermissionSetProvisioningStatusRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          PermissionSetsProvisioningStatus: S.optional(__S(473, __c59, 1)),
+          PermissionSetsProvisioningStatus: S.optional(__S(481, __c60, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListPermissionSetProvisioningStatusResponse" });
   }
 }
-function __c75(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5269,7 +5386,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "ListPermissionSetsResponse" });
   }
 }
-function __c76(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5290,7 +5407,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "ListPermissionSetsProvisionedToAccountResponse" });
   }
 }
-function __c77(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5306,7 +5423,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "ListRegionsResponse" });
   }
 }
-function __c78(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5322,7 +5439,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c79(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5341,17 +5458,17 @@ function __c79(j: number): any {
         }),
       ).annotate({ identifier: "TrustedTokenIssuerMetadata" });
     case 2:
-      return S.Array(__S(633, __c79, 1));
+      return S.Array(__S(641, __c80, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          TrustedTokenIssuers: S.optional(__S(634, __c79, 2)),
+          TrustedTokenIssuers: S.optional(__S(642, __c80, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListTrustedTokenIssuersResponse" });
   }
 }
-function __c80(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5361,7 +5478,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "AddRegionRequest" });
   }
 }
-function __c81(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Status: S.optional(S.String) })).annotate({
@@ -5369,7 +5486,7 @@ function __c81(j: number): any {
       });
   }
 }
-function __c82(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5382,7 +5499,7 @@ function __c82(j: number): any {
       ).annotate({ identifier: "ProvisionPermissionSetRequest" });
   }
 }
-function __c83(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5394,7 +5511,7 @@ function __c83(j: number): any {
       ).annotate({ identifier: "PutApplicationAccessScopeRequest" });
   }
 }
-function __c84(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5404,29 +5521,29 @@ function __c84(j: number): any {
       ).annotate({ identifier: "PutApplicationAssignmentConfigurationRequest" });
   }
 }
-function __c85(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ApplicationArn: S.String,
           AuthenticationMethodType: S.String,
-          AuthenticationMethod: __S(409, __c51, 1),
+          AuthenticationMethod: __S(417, __c52, 1),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "PutApplicationAuthenticationMethodRequest" });
   }
 }
-function __c86(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ApplicationArn: S.String, GrantType: S.String, Grant: __S(428, __c53, 4) }).pipe(
+        S.Struct({ ApplicationArn: S.String, GrantType: S.String, Grant: __S(436, __c54, 4) }).pipe(
           T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "PutApplicationGrantRequest" });
   }
 }
-function __c87(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5437,7 +5554,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "PutApplicationSessionConfigurationRequest" });
   }
 }
-function __c88(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5449,19 +5566,19 @@ function __c88(j: number): any {
       ).annotate({ identifier: "PutInlinePolicyToPermissionSetRequest" });
   }
 }
-function __c89(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           InstanceArn: S.String,
           PermissionSetArn: S.String,
-          PermissionsBoundary: __S(456, __c57, 0),
+          PermissionsBoundary: __S(464, __c58, 0),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "PutPermissionsBoundaryToPermissionSetRequest" });
   }
 }
-function __c90(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5471,7 +5588,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "RemoveRegionRequest" });
   }
 }
-function __c91(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5483,19 +5600,19 @@ function __c91(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c92(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           InstanceArn: S.String,
           PermissionSetArn: S.String,
-          CustomerManagedPolicyReference: __S(744, __c93, 0),
+          CustomerManagedPolicyReference: __S(752, __c94, 0),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "AttachCustomerManagedPolicyReferenceToPermissionSetRequest" });
   }
 }
-function __c93(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Name: S.String, Path: S.optional(S.String) })).annotate({
@@ -5503,7 +5620,7 @@ function __c93(j: number): any {
       });
   }
 }
-function __c94(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({
@@ -5511,7 +5628,7 @@ function __c94(j: number): any {
       });
   }
 }
-function __c95(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5523,7 +5640,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c96(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ SignInOptions: S.optional(__S(48, __c6, 0)) })).annotate({
@@ -5536,12 +5653,12 @@ function __c96(j: number): any {
           Name: S.optional(S.String),
           Description: S.optional(S.String),
           Status: S.optional(S.String),
-          PortalOptions: S.optional(__S(768, __c96, 0)),
+          PortalOptions: S.optional(__S(776, __c97, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateApplicationRequest" });
   }
 }
-function __c97(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5552,13 +5669,14 @@ function __c97(j: number): any {
         S.Struct({
           Name: S.optional(S.String),
           InstanceArn: S.String,
-          EncryptionConfiguration: S.optional(__S(776, __c97, 0)),
+          EncryptionConfiguration: S.optional(__S(784, __c98, 0)),
           PermissionSetsEnabled: S.optional(S.Boolean),
+          NetworkConfiguration: S.optional(__S(312, __c39, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateInstanceRequest" });
   }
 }
-function __c98(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5569,7 +5687,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "UpdateInstanceAccessControlAttributeConfigurationRequest" });
   }
 }
-function __c99(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5583,7 +5701,7 @@ function __c99(j: number): any {
       ).annotate({ identifier: "UpdatePermissionSetRequest" });
   }
 }
-function __c100(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5594,18 +5712,18 @@ function __c100(j: number): any {
         }),
       ).annotate({ identifier: "OidcJwtUpdateConfiguration" });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ OidcJwtConfiguration: __S(800, __c100, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ OidcJwtConfiguration: __S(808, __c101, 0) })]);
     case 2:
       return S.suspend(() =>
         S.Struct({
           TrustedTokenIssuerArn: S.String,
           Name: S.optional(S.String),
-          TrustedTokenIssuerConfiguration: S.optional(__S(801, __c100, 1)),
+          TrustedTokenIssuerConfiguration: S.optional(__S(809, __c101, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateTrustedTokenIssuerRequest" });
   }
 }
-function __c101(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

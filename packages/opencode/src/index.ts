@@ -5,6 +5,11 @@
  * `scripts/convert.ts` converts from the OpenAPI spec. Everything else in this
  * folder is hand-written.
  *
+ * The experimental routes (`/api/experimental/...`) are generated to
+ * `./unstable-services` and imported as
+ * `@distilled.cloud/opencode/unstable/opencode`; they are not re-exported
+ * from the package root.
+ *
  * @example
  * ```ts
  * import * as Opencode from "@distilled.cloud/opencode";

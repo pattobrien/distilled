@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -579,11 +581,11 @@ export interface SNSDestination {
 }
 export interface EventDestination {
   Name: string;
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
   MatchingEventTypes: EventType[];
-  KinesisFirehoseDestination?: KinesisFirehoseDestination;
-  CloudWatchDestination?: CloudWatchDestination;
-  SNSDestination?: SNSDestination;
+  KinesisFirehoseDestination?: KinesisFirehoseDestination | undefined;
+  CloudWatchDestination?: CloudWatchDestination | undefined;
+  SNSDestination?: SNSDestination | undefined;
 }
 export interface CreateConfigurationSetEventDestinationRequest {
   ConfigurationSetName: string;
@@ -592,7 +594,7 @@ export interface CreateConfigurationSetEventDestinationRequest {
 export interface CreateConfigurationSetEventDestinationResponse {}
 export type CustomRedirectDomain = string;
 export interface TrackingOptions {
-  CustomRedirectDomain?: string;
+  CustomRedirectDomain?: string | undefined;
 }
 export interface CreateConfigurationSetTrackingOptionsRequest {
   ConfigurationSetName: string;
@@ -637,37 +639,37 @@ export type S3BucketName = string;
 export type S3KeyPrefix = string;
 export type IAMRoleARN = string;
 export interface S3Action {
-  TopicArn?: string;
+  TopicArn?: string | undefined;
   BucketName: string;
-  ObjectKeyPrefix?: string;
-  KmsKeyArn?: string;
-  IamRoleArn?: string;
+  ObjectKeyPrefix?: string | undefined;
+  KmsKeyArn?: string | undefined;
+  IamRoleArn?: string | undefined;
 }
 export type BounceSmtpReplyCode = string;
 export type BounceStatusCode = string;
 export type BounceMessage = string;
 export type Address = string;
 export interface BounceAction {
-  TopicArn?: string;
+  TopicArn?: string | undefined;
   SmtpReplyCode: string;
-  StatusCode?: string;
+  StatusCode?: string | undefined;
   Message: string;
   Sender: string;
 }
 export interface WorkmailAction {
-  TopicArn?: string;
+  TopicArn?: string | undefined;
   OrganizationArn: string;
 }
 export type InvocationType = "Event" | "RequestResponse" | (string & {});
 export interface LambdaAction {
-  TopicArn?: string;
+  TopicArn?: string | undefined;
   FunctionArn: string;
-  InvocationType?: InvocationType;
+  InvocationType?: InvocationType | undefined;
 }
 export type StopScope = "RuleSet" | (string & {});
 export interface StopAction {
   Scope: StopScope;
-  TopicArn?: string;
+  TopicArn?: string | undefined;
 }
 export type HeaderName = string;
 export type HeaderValue = string;
@@ -678,7 +680,7 @@ export interface AddHeaderAction {
 export type SNSActionEncoding = "UTF-8" | "Base64" | (string & {});
 export interface SNSAction {
   TopicArn: string;
-  Encoding?: SNSActionEncoding;
+  Encoding?: SNSActionEncoding | undefined;
 }
 export type ConnectInstanceArn = string;
 export interface ConnectAction {
@@ -686,27 +688,27 @@ export interface ConnectAction {
   IAMRoleARN: string;
 }
 export interface ReceiptAction {
-  S3Action?: S3Action;
-  BounceAction?: BounceAction;
-  WorkmailAction?: WorkmailAction;
-  LambdaAction?: LambdaAction;
-  StopAction?: StopAction;
-  AddHeaderAction?: AddHeaderAction;
-  SNSAction?: SNSAction;
-  ConnectAction?: ConnectAction;
+  S3Action?: S3Action | undefined;
+  BounceAction?: BounceAction | undefined;
+  WorkmailAction?: WorkmailAction | undefined;
+  LambdaAction?: LambdaAction | undefined;
+  StopAction?: StopAction | undefined;
+  AddHeaderAction?: AddHeaderAction | undefined;
+  SNSAction?: SNSAction | undefined;
+  ConnectAction?: ConnectAction | undefined;
 }
 export type ReceiptActionsList = ReceiptAction[];
 export interface ReceiptRule {
   Name: string;
-  Enabled?: boolean;
-  TlsPolicy?: TlsPolicy;
-  Recipients?: string[];
-  Actions?: ReceiptAction[];
-  ScanEnabled?: boolean;
+  Enabled?: boolean | undefined;
+  TlsPolicy?: TlsPolicy | undefined;
+  Recipients?: string[] | undefined;
+  Actions?: ReceiptAction[] | undefined;
+  ScanEnabled?: boolean | undefined;
 }
 export interface CreateReceiptRuleRequest {
   RuleSetName: string;
-  After?: string;
+  After?: string | undefined;
   Rule: ReceiptRule;
 }
 export interface CreateReceiptRuleResponse {}
@@ -719,9 +721,9 @@ export type TextPart = string;
 export type HtmlPart = string;
 export interface Template {
   TemplateName: string;
-  SubjectPart?: string;
-  TextPart?: string;
-  HtmlPart?: string;
+  SubjectPart?: string | undefined;
+  TextPart?: string | undefined;
+  HtmlPart?: string | undefined;
 }
 export interface CreateTemplateRequest {
   Template: Template;
@@ -778,13 +780,13 @@ export interface DeleteVerifiedEmailAddressRequest {
 export interface DeleteVerifiedEmailAddressResponse {}
 export interface DescribeActiveReceiptRuleSetRequest {}
 export interface ReceiptRuleSetMetadata {
-  Name?: string;
-  CreatedTimestamp?: Date;
+  Name?: string | undefined;
+  CreatedTimestamp?: Date | undefined;
 }
 export type ReceiptRulesList = ReceiptRule[];
 export interface DescribeActiveReceiptRuleSetResponse {
-  Metadata?: ReceiptRuleSetMetadata;
-  Rules?: ReceiptRule[];
+  Metadata?: ReceiptRuleSetMetadata | undefined;
+  Rules?: ReceiptRule[] | undefined;
 }
 export type ConfigurationSetAttribute =
   | "eventDestinations"
@@ -795,53 +797,53 @@ export type ConfigurationSetAttribute =
 export type ConfigurationSetAttributeList = ConfigurationSetAttribute[];
 export interface DescribeConfigurationSetRequest {
   ConfigurationSetName: string;
-  ConfigurationSetAttributeNames?: ConfigurationSetAttribute[];
+  ConfigurationSetAttributeNames?: ConfigurationSetAttribute[] | undefined;
 }
 export type EventDestinations = EventDestination[];
 export interface DeliveryOptions {
-  TlsPolicy?: TlsPolicy;
+  TlsPolicy?: TlsPolicy | undefined;
 }
 export type LastFreshStart = Date;
 export interface ReputationOptions {
-  SendingEnabled?: boolean;
-  ReputationMetricsEnabled?: boolean;
-  LastFreshStart?: Date;
+  SendingEnabled?: boolean | undefined;
+  ReputationMetricsEnabled?: boolean | undefined;
+  LastFreshStart?: Date | undefined;
 }
 export interface DescribeConfigurationSetResponse {
-  ConfigurationSet?: ConfigurationSet;
-  EventDestinations?: EventDestination[];
-  TrackingOptions?: TrackingOptions;
-  DeliveryOptions?: DeliveryOptions;
-  ReputationOptions?: ReputationOptions;
+  ConfigurationSet?: ConfigurationSet | undefined;
+  EventDestinations?: EventDestination[] | undefined;
+  TrackingOptions?: TrackingOptions | undefined;
+  DeliveryOptions?: DeliveryOptions | undefined;
+  ReputationOptions?: ReputationOptions | undefined;
 }
 export interface DescribeReceiptRuleRequest {
   RuleSetName: string;
   RuleName: string;
 }
 export interface DescribeReceiptRuleResponse {
-  Rule?: ReceiptRule;
+  Rule?: ReceiptRule | undefined;
 }
 export interface DescribeReceiptRuleSetRequest {
   RuleSetName: string;
 }
 export interface DescribeReceiptRuleSetResponse {
-  Metadata?: ReceiptRuleSetMetadata;
-  Rules?: ReceiptRule[];
+  Metadata?: ReceiptRuleSetMetadata | undefined;
+  Rules?: ReceiptRule[] | undefined;
 }
 export interface GetAccountSendingEnabledRequest {}
 export interface GetAccountSendingEnabledResponse {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface GetCustomVerificationEmailTemplateRequest {
   TemplateName: string;
 }
 export interface GetCustomVerificationEmailTemplateResponse {
-  TemplateName?: string;
-  FromEmailAddress?: string;
-  TemplateSubject?: string;
-  TemplateContent?: string;
-  SuccessRedirectionURL?: string;
-  FailureRedirectionURL?: string;
+  TemplateName?: string | undefined;
+  FromEmailAddress?: string | undefined;
+  TemplateSubject?: string | undefined;
+  TemplateContent?: string | undefined;
+  SuccessRedirectionURL?: string | undefined;
+  FailureRedirectionURL?: string | undefined;
 }
 export type IdentityList = string[];
 export interface GetIdentityDkimAttributesRequest {
@@ -859,7 +861,7 @@ export type VerificationTokenList = string[];
 export interface IdentityDkimAttributes {
   DkimEnabled: boolean;
   DkimVerificationStatus: VerificationStatus;
-  DkimTokens?: string[];
+  DkimTokens?: string[] | undefined;
 }
 export type DkimAttributes = { [key: string]: IdentityDkimAttributes | undefined };
 export interface GetIdentityDkimAttributesResponse {
@@ -896,9 +898,9 @@ export interface IdentityNotificationAttributes {
   ComplaintTopic: string;
   DeliveryTopic: string;
   ForwardingEnabled: boolean;
-  HeadersInBounceNotificationsEnabled?: boolean;
-  HeadersInComplaintNotificationsEnabled?: boolean;
-  HeadersInDeliveryNotificationsEnabled?: boolean;
+  HeadersInBounceNotificationsEnabled?: boolean | undefined;
+  HeadersInComplaintNotificationsEnabled?: boolean | undefined;
+  HeadersInDeliveryNotificationsEnabled?: boolean | undefined;
 }
 export type NotificationAttributes = { [key: string]: IdentityNotificationAttributes | undefined };
 export interface GetIdentityNotificationAttributesResponse {
@@ -919,7 +921,7 @@ export interface GetIdentityVerificationAttributesRequest {
 }
 export interface IdentityVerificationAttributes {
   VerificationStatus: VerificationStatus;
-  VerificationToken?: string;
+  VerificationToken?: string | undefined;
 }
 export type VerificationAttributes = { [key: string]: IdentityVerificationAttributes | undefined };
 export interface GetIdentityVerificationAttributesResponse {
@@ -930,66 +932,66 @@ export type Max24HourSend = number;
 export type MaxSendRate = number;
 export type SentLast24Hours = number;
 export interface GetSendQuotaResponse {
-  Max24HourSend?: number;
-  MaxSendRate?: number;
-  SentLast24Hours?: number;
+  Max24HourSend?: number | undefined;
+  MaxSendRate?: number | undefined;
+  SentLast24Hours?: number | undefined;
 }
 export interface GetSendStatisticsRequest {}
 export type Counter = number;
 export interface SendDataPoint {
-  Timestamp?: Date;
-  DeliveryAttempts?: number;
-  Bounces?: number;
-  Complaints?: number;
-  Rejects?: number;
+  Timestamp?: Date | undefined;
+  DeliveryAttempts?: number | undefined;
+  Bounces?: number | undefined;
+  Complaints?: number | undefined;
+  Rejects?: number | undefined;
 }
 export type SendDataPointList = SendDataPoint[];
 export interface GetSendStatisticsResponse {
-  SendDataPoints?: SendDataPoint[];
+  SendDataPoints?: SendDataPoint[] | undefined;
 }
 export interface GetTemplateRequest {
   TemplateName: string;
 }
 export interface GetTemplateResponse {
-  Template?: Template;
+  Template?: Template | undefined;
 }
 export type NextToken = string;
 export type MaxItems = number;
 export interface ListConfigurationSetsRequest {
-  NextToken?: string;
-  MaxItems?: number;
+  NextToken?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export type ConfigurationSets = ConfigurationSet[];
 export interface ListConfigurationSetsResponse {
-  ConfigurationSets?: ConfigurationSet[];
-  NextToken?: string;
+  ConfigurationSets?: ConfigurationSet[] | undefined;
+  NextToken?: string | undefined;
 }
 export type MaxResults = number;
 export interface ListCustomVerificationEmailTemplatesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface CustomVerificationEmailTemplate {
-  TemplateName?: string;
-  FromEmailAddress?: string;
-  TemplateSubject?: string;
-  SuccessRedirectionURL?: string;
-  FailureRedirectionURL?: string;
+  TemplateName?: string | undefined;
+  FromEmailAddress?: string | undefined;
+  TemplateSubject?: string | undefined;
+  SuccessRedirectionURL?: string | undefined;
+  FailureRedirectionURL?: string | undefined;
 }
 export type CustomVerificationEmailTemplates = CustomVerificationEmailTemplate[];
 export interface ListCustomVerificationEmailTemplatesResponse {
-  CustomVerificationEmailTemplates?: CustomVerificationEmailTemplate[];
-  NextToken?: string;
+  CustomVerificationEmailTemplates?: CustomVerificationEmailTemplate[] | undefined;
+  NextToken?: string | undefined;
 }
 export type IdentityType = "EmailAddress" | "Domain" | (string & {});
 export interface ListIdentitiesRequest {
-  IdentityType?: IdentityType;
-  NextToken?: string;
-  MaxItems?: number;
+  IdentityType?: IdentityType | undefined;
+  NextToken?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface ListIdentitiesResponse {
   Identities: string[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListIdentityPoliciesRequest {
   Identity: string;
@@ -1000,37 +1002,37 @@ export interface ListIdentityPoliciesResponse {
 export interface ListReceiptFiltersRequest {}
 export type ReceiptFilterList = ReceiptFilter[];
 export interface ListReceiptFiltersResponse {
-  Filters?: ReceiptFilter[];
+  Filters?: ReceiptFilter[] | undefined;
 }
 export interface ListReceiptRuleSetsRequest {
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ReceiptRuleSetsLists = ReceiptRuleSetMetadata[];
 export interface ListReceiptRuleSetsResponse {
-  RuleSets?: ReceiptRuleSetMetadata[];
-  NextToken?: string;
+  RuleSets?: ReceiptRuleSetMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTemplatesRequest {
-  NextToken?: string;
-  MaxItems?: number;
+  NextToken?: string | undefined;
+  MaxItems?: number | undefined;
 }
 export interface TemplateMetadata {
-  Name?: string;
-  CreatedTimestamp?: Date;
+  Name?: string | undefined;
+  CreatedTimestamp?: Date | undefined;
 }
 export type TemplateMetadataList = TemplateMetadata[];
 export interface ListTemplatesResponse {
-  TemplatesMetadata?: TemplateMetadata[];
-  NextToken?: string;
+  TemplatesMetadata?: TemplateMetadata[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListVerifiedEmailAddressesRequest {}
 export type AddressList = string[];
 export interface ListVerifiedEmailAddressesResponse {
-  VerifiedEmailAddresses?: string[];
+  VerifiedEmailAddresses?: string[] | undefined;
 }
 export interface PutConfigurationSetDeliveryOptionsRequest {
   ConfigurationSetName: string;
-  DeliveryOptions?: DeliveryOptions;
+  DeliveryOptions?: DeliveryOptions | undefined;
 }
 export interface PutConfigurationSetDeliveryOptionsResponse {}
 export interface PutIdentityPolicyRequest {
@@ -1058,8 +1060,8 @@ export interface ExtensionField {
 export type ExtensionFieldList = ExtensionField[];
 export interface MessageDsn {
   ReportingMta: string;
-  ArrivalDate?: Date;
-  ExtensionFields?: ExtensionField[];
+  ArrivalDate?: Date | undefined;
+  ExtensionFields?: ExtensionField[] | undefined;
 }
 export type BounceType =
   | "DoesNotExist"
@@ -1075,31 +1077,31 @@ export type DsnStatus = string;
 export type DiagnosticCode = string;
 export type LastAttemptDate = Date;
 export interface RecipientDsnFields {
-  FinalRecipient?: string;
+  FinalRecipient?: string | undefined;
   Action: DsnAction;
-  RemoteMta?: string;
+  RemoteMta?: string | undefined;
   Status: string;
-  DiagnosticCode?: string;
-  LastAttemptDate?: Date;
-  ExtensionFields?: ExtensionField[];
+  DiagnosticCode?: string | undefined;
+  LastAttemptDate?: Date | undefined;
+  ExtensionFields?: ExtensionField[] | undefined;
 }
 export interface BouncedRecipientInfo {
   Recipient: string;
-  RecipientArn?: string;
-  BounceType?: BounceType;
-  RecipientDsnFields?: RecipientDsnFields;
+  RecipientArn?: string | undefined;
+  BounceType?: BounceType | undefined;
+  RecipientDsnFields?: RecipientDsnFields | undefined;
 }
 export type BouncedRecipientInfoList = BouncedRecipientInfo[];
 export interface SendBounceRequest {
   OriginalMessageId: string;
   BounceSender: string;
-  Explanation?: string;
-  MessageDsn?: MessageDsn;
+  Explanation?: string | undefined;
+  MessageDsn?: MessageDsn | undefined;
   BouncedRecipientInfoList: BouncedRecipientInfo[];
-  BounceSenderArn?: string;
+  BounceSenderArn?: string | undefined;
 }
 export interface SendBounceResponse {
-  MessageId?: string;
+  MessageId?: string | undefined;
 }
 export type MessageTagName = string;
 export type MessageTagValue = string;
@@ -1110,26 +1112,26 @@ export interface MessageTag {
 export type MessageTagList = MessageTag[];
 export type TemplateData = string;
 export interface Destination {
-  ToAddresses?: string[];
-  CcAddresses?: string[];
-  BccAddresses?: string[];
+  ToAddresses?: string[] | undefined;
+  CcAddresses?: string[] | undefined;
+  BccAddresses?: string[] | undefined;
 }
 export interface BulkEmailDestination {
   Destination: Destination;
-  ReplacementTags?: MessageTag[];
-  ReplacementTemplateData?: string;
+  ReplacementTags?: MessageTag[] | undefined;
+  ReplacementTemplateData?: string | undefined;
 }
 export type BulkEmailDestinationList = BulkEmailDestination[];
 export interface SendBulkTemplatedEmailRequest {
   Source: string;
-  SourceArn?: string;
-  ReplyToAddresses?: string[];
-  ReturnPath?: string;
-  ReturnPathArn?: string;
-  ConfigurationSetName?: string;
-  DefaultTags?: MessageTag[];
+  SourceArn?: string | undefined;
+  ReplyToAddresses?: string[] | undefined;
+  ReturnPath?: string | undefined;
+  ReturnPathArn?: string | undefined;
+  ConfigurationSetName?: string | undefined;
+  DefaultTags?: MessageTag[] | undefined;
   Template: string;
-  TemplateArn?: string;
+  TemplateArn?: string | undefined;
   DefaultTemplateData: string;
   Destinations: BulkEmailDestination[];
 }
@@ -1150,9 +1152,9 @@ export type BulkEmailStatus =
   | "Failed"
   | (string & {});
 export interface BulkEmailDestinationStatus {
-  Status?: BulkEmailStatus;
-  Error?: string;
-  MessageId?: string;
+  Status?: BulkEmailStatus | undefined;
+  Error?: string | undefined;
+  MessageId?: string | undefined;
 }
 export type BulkEmailDestinationStatusList = BulkEmailDestinationStatus[];
 export interface SendBulkTemplatedEmailResponse {
@@ -1161,20 +1163,20 @@ export interface SendBulkTemplatedEmailResponse {
 export interface SendCustomVerificationEmailRequest {
   EmailAddress: string;
   TemplateName: string;
-  ConfigurationSetName?: string;
+  ConfigurationSetName?: string | undefined;
 }
 export interface SendCustomVerificationEmailResponse {
-  MessageId?: string;
+  MessageId?: string | undefined;
 }
 export type MessageData = string;
 export type Charset = string;
 export interface Content {
   Data: string;
-  Charset?: string;
+  Charset?: string | undefined;
 }
 export interface Body {
-  Text?: Content;
-  Html?: Content;
+  Text?: Content | undefined;
+  Html?: Content | undefined;
 }
 export interface Message {
   Subject: Content;
@@ -1184,12 +1186,12 @@ export interface SendEmailRequest {
   Source: string;
   Destination: Destination;
   Message: Message;
-  ReplyToAddresses?: string[];
-  ReturnPath?: string;
-  SourceArn?: string;
-  ReturnPathArn?: string;
-  Tags?: MessageTag[];
-  ConfigurationSetName?: string;
+  ReplyToAddresses?: string[] | undefined;
+  ReturnPath?: string | undefined;
+  SourceArn?: string | undefined;
+  ReturnPathArn?: string | undefined;
+  Tags?: MessageTag[] | undefined;
+  ConfigurationSetName?: string | undefined;
 }
 export interface SendEmailResponse {
   MessageId: string;
@@ -1199,14 +1201,14 @@ export interface RawMessage {
   Data: Uint8Array;
 }
 export interface SendRawEmailRequest {
-  Source?: string;
-  Destinations?: string[];
+  Source?: string | undefined;
+  Destinations?: string[] | undefined;
   RawMessage: RawMessage;
-  FromArn?: string;
-  SourceArn?: string;
-  ReturnPathArn?: string;
-  Tags?: MessageTag[];
-  ConfigurationSetName?: string;
+  FromArn?: string | undefined;
+  SourceArn?: string | undefined;
+  ReturnPathArn?: string | undefined;
+  Tags?: MessageTag[] | undefined;
+  ConfigurationSetName?: string | undefined;
 }
 export interface SendRawEmailResponse {
   MessageId: string;
@@ -1214,21 +1216,21 @@ export interface SendRawEmailResponse {
 export interface SendTemplatedEmailRequest {
   Source: string;
   Destination: Destination;
-  ReplyToAddresses?: string[];
-  ReturnPath?: string;
-  SourceArn?: string;
-  ReturnPathArn?: string;
-  Tags?: MessageTag[];
-  ConfigurationSetName?: string;
+  ReplyToAddresses?: string[] | undefined;
+  ReturnPath?: string | undefined;
+  SourceArn?: string | undefined;
+  ReturnPathArn?: string | undefined;
+  Tags?: MessageTag[] | undefined;
+  ConfigurationSetName?: string | undefined;
   Template: string;
-  TemplateArn?: string;
+  TemplateArn?: string | undefined;
   TemplateData: string;
 }
 export interface SendTemplatedEmailResponse {
   MessageId: string;
 }
 export interface SetActiveReceiptRuleSetRequest {
-  RuleSetName?: string;
+  RuleSetName?: string | undefined;
 }
 export interface SetActiveReceiptRuleSetResponse {}
 export interface SetIdentityDkimEnabledRequest {
@@ -1250,20 +1252,20 @@ export interface SetIdentityHeadersInNotificationsEnabledRequest {
 export interface SetIdentityHeadersInNotificationsEnabledResponse {}
 export interface SetIdentityMailFromDomainRequest {
   Identity: string;
-  MailFromDomain?: string;
-  BehaviorOnMXFailure?: BehaviorOnMXFailure;
+  MailFromDomain?: string | undefined;
+  BehaviorOnMXFailure?: BehaviorOnMXFailure | undefined;
 }
 export interface SetIdentityMailFromDomainResponse {}
 export interface SetIdentityNotificationTopicRequest {
   Identity: string;
   NotificationType: NotificationType;
-  SnsTopic?: string;
+  SnsTopic?: string | undefined;
 }
 export interface SetIdentityNotificationTopicResponse {}
 export interface SetReceiptRulePositionRequest {
   RuleSetName: string;
   RuleName: string;
-  After?: string;
+  After?: string | undefined;
 }
 export interface SetReceiptRulePositionResponse {}
 export interface TestRenderTemplateRequest {
@@ -1272,10 +1274,10 @@ export interface TestRenderTemplateRequest {
 }
 export type RenderedTemplate = string;
 export interface TestRenderTemplateResponse {
-  RenderedTemplate?: string;
+  RenderedTemplate?: string | undefined;
 }
 export interface UpdateAccountSendingEnabledRequest {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface UpdateAccountSendingEnabledResponse {}
 export interface UpdateConfigurationSetEventDestinationRequest {
@@ -1300,11 +1302,11 @@ export interface UpdateConfigurationSetTrackingOptionsRequest {
 export interface UpdateConfigurationSetTrackingOptionsResponse {}
 export interface UpdateCustomVerificationEmailTemplateRequest {
   TemplateName: string;
-  FromEmailAddress?: string;
-  TemplateSubject?: string;
-  TemplateContent?: string;
-  SuccessRedirectionURL?: string;
-  FailureRedirectionURL?: string;
+  FromEmailAddress?: string | undefined;
+  TemplateSubject?: string | undefined;
+  TemplateContent?: string | undefined;
+  SuccessRedirectionURL?: string | undefined;
+  FailureRedirectionURL?: string | undefined;
 }
 export interface UpdateCustomVerificationEmailTemplateResponse {}
 export interface UpdateReceiptRuleRequest {
@@ -1354,7 +1356,7 @@ export type CloneReceiptRuleSetError =
  * You can execute this operation no more than once per second.
  */
 export const cloneReceiptRuleSet: API.OperationMethod<
-  CloneReceiptRuleSetRequest,
+  CloneReceiptRuleSetRequest & RegionInput,
   CloneReceiptRuleSetResponse,
   CloneReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -1362,6 +1364,7 @@ export const cloneReceiptRuleSet: API.OperationMethod<
   input: __S(128, __c8, 0) as any as S.Schema<CloneReceiptRuleSetRequest>,
   output: __S(129, __c8, 1) as any as S.Schema<CloneReceiptRuleSetResponse>,
   errors: [AlreadyExistsException, LimitExceededException, RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CloneReceiptRuleSet",
@@ -1384,7 +1387,7 @@ export type CreateConfigurationSetError =
  * You can execute this operation no more than once per second.
  */
 export const createConfigurationSet: API.OperationMethod<
-  CreateConfigurationSetRequest,
+  CreateConfigurationSetRequest & RegionInput,
   CreateConfigurationSetResponse,
   CreateConfigurationSetError,
   Credentials | HttpClient.HttpClient
@@ -1396,6 +1399,7 @@ export const createConfigurationSet: API.OperationMethod<
     InvalidConfigurationSetException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfigurationSet",
@@ -1425,7 +1429,7 @@ export type CreateConfigurationSetEventDestinationError =
  * You can execute this operation no more than once per second.
  */
 export const createConfigurationSetEventDestination: API.OperationMethod<
-  CreateConfigurationSetEventDestinationRequest,
+  CreateConfigurationSetEventDestinationRequest & RegionInput,
   CreateConfigurationSetEventDestinationResponse,
   CreateConfigurationSetEventDestinationError,
   Credentials | HttpClient.HttpClient
@@ -1440,6 +1444,7 @@ export const createConfigurationSetEventDestination: API.OperationMethod<
     InvalidSNSDestinationException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfigurationSetEventDestination",
@@ -1461,7 +1466,7 @@ export type CreateConfigurationSetTrackingOptionsError =
  * events. For information about using custom domains, see the Amazon SES Developer Guide.
  */
 export const createConfigurationSetTrackingOptions: API.OperationMethod<
-  CreateConfigurationSetTrackingOptionsRequest,
+  CreateConfigurationSetTrackingOptionsRequest & RegionInput,
   CreateConfigurationSetTrackingOptionsResponse,
   CreateConfigurationSetTrackingOptionsError,
   Credentials | HttpClient.HttpClient
@@ -1473,6 +1478,7 @@ export const createConfigurationSetTrackingOptions: API.OperationMethod<
     InvalidTrackingOptionsException,
     TrackingOptionsAlreadyExistsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfigurationSetTrackingOptions",
@@ -1496,7 +1502,7 @@ export type CreateCustomVerificationEmailTemplateError =
  * You can execute this operation no more than once per second.
  */
 export const createCustomVerificationEmailTemplate: API.OperationMethod<
-  CreateCustomVerificationEmailTemplateRequest,
+  CreateCustomVerificationEmailTemplateRequest & RegionInput,
   CreateCustomVerificationEmailTemplateResponse,
   CreateCustomVerificationEmailTemplateError,
   Credentials | HttpClient.HttpClient
@@ -1509,6 +1515,7 @@ export const createCustomVerificationEmailTemplate: API.OperationMethod<
     FromEmailAddressNotVerifiedException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCustomVerificationEmailTemplate",
@@ -1529,7 +1536,7 @@ export type CreateReceiptFilterError =
  * You can execute this operation no more than once per second.
  */
 export const createReceiptFilter: API.OperationMethod<
-  CreateReceiptFilterRequest,
+  CreateReceiptFilterRequest & RegionInput,
   CreateReceiptFilterResponse,
   CreateReceiptFilterError,
   Credentials | HttpClient.HttpClient
@@ -1537,6 +1544,7 @@ export const createReceiptFilter: API.OperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<CreateReceiptFilterRequest>,
   output: __S(257, __c16, 1) as any as S.Schema<CreateReceiptFilterResponse>,
   errors: [AlreadyExistsException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReceiptFilter",
@@ -1565,7 +1573,7 @@ export type CreateReceiptRuleError =
  * You can execute this operation no more than once per second.
  */
 export const createReceiptRule: API.OperationMethod<
-  CreateReceiptRuleRequest,
+  CreateReceiptRuleRequest & RegionInput,
   CreateReceiptRuleResponse,
   CreateReceiptRuleError,
   Credentials | HttpClient.HttpClient
@@ -1584,6 +1592,7 @@ export const createReceiptRule: API.OperationMethod<
     IdentityNotVerified,
     ReceiptRuleRoleNotAssumable,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReceiptRule",
@@ -1603,7 +1612,7 @@ export type CreateReceiptRuleSetError =
  * You can execute this operation no more than once per second.
  */
 export const createReceiptRuleSet: API.OperationMethod<
-  CreateReceiptRuleSetRequest,
+  CreateReceiptRuleSetRequest & RegionInput,
   CreateReceiptRuleSetResponse,
   CreateReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -1611,6 +1620,7 @@ export const createReceiptRuleSet: API.OperationMethod<
   input: __S(320, __c20, 0) as any as S.Schema<CreateReceiptRuleSetRequest>,
   output: __S(321, __c20, 1) as any as S.Schema<CreateReceiptRuleSetResponse>,
   errors: [AlreadyExistsException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReceiptRuleSet",
@@ -1631,7 +1641,7 @@ export type CreateTemplateError =
  * You can execute this operation no more than once per second.
  */
 export const createTemplate: API.OperationMethod<
-  CreateTemplateRequest,
+  CreateTemplateRequest & RegionInput,
   CreateTemplateResponse,
   CreateTemplateError,
   Credentials | HttpClient.HttpClient
@@ -1639,6 +1649,7 @@ export const createTemplate: API.OperationMethod<
   input: __S(336, __c21, 0) as any as S.Schema<CreateTemplateRequest>,
   output: __S(337, __c21, 1) as any as S.Schema<CreateTemplateResponse>,
   errors: [AlreadyExistsException, InvalidTemplateException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTemplate",
@@ -1655,7 +1666,7 @@ export type DeleteConfigurationSetError = ConfigurationSetDoesNotExistException 
  * You can execute this operation no more than once per second.
  */
 export const deleteConfigurationSet: API.OperationMethod<
-  DeleteConfigurationSetRequest,
+  DeleteConfigurationSetRequest & RegionInput,
   DeleteConfigurationSetResponse,
   DeleteConfigurationSetError,
   Credentials | HttpClient.HttpClient
@@ -1663,6 +1674,7 @@ export const deleteConfigurationSet: API.OperationMethod<
   input: __S(368, __c23, 0) as any as S.Schema<DeleteConfigurationSetRequest>,
   output: __S(369, __c23, 1) as any as S.Schema<DeleteConfigurationSetResponse>,
   errors: [ConfigurationSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigurationSet",
@@ -1683,7 +1695,7 @@ export type DeleteConfigurationSetEventDestinationError =
  * You can execute this operation no more than once per second.
  */
 export const deleteConfigurationSetEventDestination: API.OperationMethod<
-  DeleteConfigurationSetEventDestinationRequest,
+  DeleteConfigurationSetEventDestinationRequest & RegionInput,
   DeleteConfigurationSetEventDestinationResponse,
   DeleteConfigurationSetEventDestinationError,
   Credentials | HttpClient.HttpClient
@@ -1691,6 +1703,7 @@ export const deleteConfigurationSetEventDestination: API.OperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<DeleteConfigurationSetEventDestinationRequest>,
   output: __S(385, __c24, 1) as any as S.Schema<DeleteConfigurationSetEventDestinationResponse>,
   errors: [ConfigurationSetDoesNotExistException, EventDestinationDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigurationSetEventDestination",
@@ -1715,7 +1728,7 @@ export type DeleteConfigurationSetTrackingOptionsError =
  * Amazon SES-operated domains.
  */
 export const deleteConfigurationSetTrackingOptions: API.OperationMethod<
-  DeleteConfigurationSetTrackingOptionsRequest,
+  DeleteConfigurationSetTrackingOptionsRequest & RegionInput,
   DeleteConfigurationSetTrackingOptionsResponse,
   DeleteConfigurationSetTrackingOptionsError,
   Credentials | HttpClient.HttpClient
@@ -1723,6 +1736,7 @@ export const deleteConfigurationSetTrackingOptions: API.OperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<DeleteConfigurationSetTrackingOptionsRequest>,
   output: __S(401, __c25, 1) as any as S.Schema<DeleteConfigurationSetTrackingOptionsResponse>,
   errors: [ConfigurationSetDoesNotExistException, TrackingOptionsDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfigurationSetTrackingOptions",
@@ -1741,7 +1755,7 @@ export type DeleteCustomVerificationEmailTemplateError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const deleteCustomVerificationEmailTemplate: API.OperationMethod<
-  DeleteCustomVerificationEmailTemplateRequest,
+  DeleteCustomVerificationEmailTemplateRequest & RegionInput,
   DeleteCustomVerificationEmailTemplateResponse,
   DeleteCustomVerificationEmailTemplateError,
   Credentials | HttpClient.HttpClient
@@ -1749,6 +1763,7 @@ export const deleteCustomVerificationEmailTemplate: API.OperationMethod<
   input: __S(416, __c26, 0) as any as S.Schema<DeleteCustomVerificationEmailTemplateRequest>,
   output: __S(417, __c26, 1) as any as S.Schema<DeleteCustomVerificationEmailTemplateResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCustomVerificationEmailTemplate",
@@ -1764,7 +1779,7 @@ export type DeleteIdentityError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const deleteIdentity: API.OperationMethod<
-  DeleteIdentityRequest,
+  DeleteIdentityRequest & RegionInput,
   DeleteIdentityResponse,
   DeleteIdentityError,
   Credentials | HttpClient.HttpClient
@@ -1772,6 +1787,7 @@ export const deleteIdentity: API.OperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<DeleteIdentityRequest>,
   output: __S(433, __c27, 1) as any as S.Schema<DeleteIdentityResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIdentity",
@@ -1796,7 +1812,7 @@ export type DeleteIdentityPolicyError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const deleteIdentityPolicy: API.OperationMethod<
-  DeleteIdentityPolicyRequest,
+  DeleteIdentityPolicyRequest & RegionInput,
   DeleteIdentityPolicyResponse,
   DeleteIdentityPolicyError,
   Credentials | HttpClient.HttpClient
@@ -1804,6 +1820,7 @@ export const deleteIdentityPolicy: API.OperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<DeleteIdentityPolicyRequest>,
   output: __S(449, __c28, 1) as any as S.Schema<DeleteIdentityPolicyResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIdentityPolicy",
@@ -1821,7 +1838,7 @@ export type DeleteReceiptFilterError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const deleteReceiptFilter: API.OperationMethod<
-  DeleteReceiptFilterRequest,
+  DeleteReceiptFilterRequest & RegionInput,
   DeleteReceiptFilterResponse,
   DeleteReceiptFilterError,
   Credentials | HttpClient.HttpClient
@@ -1829,6 +1846,7 @@ export const deleteReceiptFilter: API.OperationMethod<
   input: __S(464, __c29, 0) as any as S.Schema<DeleteReceiptFilterRequest>,
   output: __S(465, __c29, 1) as any as S.Schema<DeleteReceiptFilterResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteReceiptFilter",
@@ -1846,7 +1864,7 @@ export type DeleteReceiptRuleError = RuleSetDoesNotExistException | CommonErrors
  * You can execute this operation no more than once per second.
  */
 export const deleteReceiptRule: API.OperationMethod<
-  DeleteReceiptRuleRequest,
+  DeleteReceiptRuleRequest & RegionInput,
   DeleteReceiptRuleResponse,
   DeleteReceiptRuleError,
   Credentials | HttpClient.HttpClient
@@ -1854,6 +1872,7 @@ export const deleteReceiptRule: API.OperationMethod<
   input: __S(480, __c30, 0) as any as S.Schema<DeleteReceiptRuleRequest>,
   output: __S(481, __c30, 1) as any as S.Schema<DeleteReceiptRuleResponse>,
   errors: [RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteReceiptRule",
@@ -1874,7 +1893,7 @@ export type DeleteReceiptRuleSetError = CannotDeleteException | CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const deleteReceiptRuleSet: API.OperationMethod<
-  DeleteReceiptRuleSetRequest,
+  DeleteReceiptRuleSetRequest & RegionInput,
   DeleteReceiptRuleSetResponse,
   DeleteReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -1882,6 +1901,7 @@ export const deleteReceiptRuleSet: API.OperationMethod<
   input: __S(496, __c31, 0) as any as S.Schema<DeleteReceiptRuleSetRequest>,
   output: __S(497, __c31, 1) as any as S.Schema<DeleteReceiptRuleSetResponse>,
   errors: [CannotDeleteException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteReceiptRuleSet",
@@ -1896,7 +1916,7 @@ export type DeleteTemplateError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const deleteTemplate: API.OperationMethod<
-  DeleteTemplateRequest,
+  DeleteTemplateRequest & RegionInput,
   DeleteTemplateResponse,
   DeleteTemplateError,
   Credentials | HttpClient.HttpClient
@@ -1904,6 +1924,7 @@ export const deleteTemplate: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<DeleteTemplateRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<DeleteTemplateResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTemplate",
@@ -1917,7 +1938,7 @@ export type DeleteVerifiedEmailAddressError = CommonErrors;
  * and domains.
  */
 export const deleteVerifiedEmailAddress: API.OperationMethod<
-  DeleteVerifiedEmailAddressRequest,
+  DeleteVerifiedEmailAddressRequest & RegionInput,
   DeleteVerifiedEmailAddressResponse,
   DeleteVerifiedEmailAddressError,
   Credentials | HttpClient.HttpClient
@@ -1925,6 +1946,7 @@ export const deleteVerifiedEmailAddress: API.OperationMethod<
   input: __S(528, __c33, 0) as any as S.Schema<DeleteVerifiedEmailAddressRequest>,
   output: __S(529, __c33, 1) as any as S.Schema<DeleteVerifiedEmailAddressResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVerifiedEmailAddress",
@@ -1942,7 +1964,7 @@ export type DescribeActiveReceiptRuleSetError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const describeActiveReceiptRuleSet: API.OperationMethod<
-  DescribeActiveReceiptRuleSetRequest,
+  DescribeActiveReceiptRuleSetRequest & RegionInput,
   DescribeActiveReceiptRuleSetResponse,
   DescribeActiveReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -1950,6 +1972,7 @@ export const describeActiveReceiptRuleSet: API.OperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<DescribeActiveReceiptRuleSetRequest>,
   output: __S(545, __c34, 1) as any as S.Schema<DescribeActiveReceiptRuleSetResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeActiveReceiptRuleSet",
@@ -1966,7 +1989,7 @@ export type DescribeConfigurationSetError = ConfigurationSetDoesNotExistExceptio
  * You can execute this operation no more than once per second.
  */
 export const describeConfigurationSet: API.OperationMethod<
-  DescribeConfigurationSetRequest,
+  DescribeConfigurationSetRequest & RegionInput,
   DescribeConfigurationSetResponse,
   DescribeConfigurationSetError,
   Credentials | HttpClient.HttpClient
@@ -1974,6 +1997,7 @@ export const describeConfigurationSet: API.OperationMethod<
   input: __S(593, __c37, 1) as any as S.Schema<DescribeConfigurationSetRequest>,
   output: __S(596, __c37, 4) as any as S.Schema<DescribeConfigurationSetResponse>,
   errors: [ConfigurationSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConfigurationSet",
@@ -1994,7 +2018,7 @@ export type DescribeReceiptRuleError =
  * You can execute this operation no more than once per second.
  */
 export const describeReceiptRule: API.OperationMethod<
-  DescribeReceiptRuleRequest,
+  DescribeReceiptRuleRequest & RegionInput,
   DescribeReceiptRuleResponse,
   DescribeReceiptRuleError,
   Credentials | HttpClient.HttpClient
@@ -2002,6 +2026,7 @@ export const describeReceiptRule: API.OperationMethod<
   input: __S(624, __c39, 0) as any as S.Schema<DescribeReceiptRuleRequest>,
   output: __S(625, __c39, 1) as any as S.Schema<DescribeReceiptRuleResponse>,
   errors: [RuleDoesNotExistException, RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReceiptRule",
@@ -2019,7 +2044,7 @@ export type DescribeReceiptRuleSetError = RuleSetDoesNotExistException | CommonE
  * You can execute this operation no more than once per second.
  */
 export const describeReceiptRuleSet: API.OperationMethod<
-  DescribeReceiptRuleSetRequest,
+  DescribeReceiptRuleSetRequest & RegionInput,
   DescribeReceiptRuleSetResponse,
   DescribeReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -2027,6 +2052,7 @@ export const describeReceiptRuleSet: API.OperationMethod<
   input: __S(640, __c40, 0) as any as S.Schema<DescribeReceiptRuleSetRequest>,
   output: __S(641, __c40, 1) as any as S.Schema<DescribeReceiptRuleSetResponse>,
   errors: [RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReceiptRuleSet",
@@ -2041,7 +2067,7 @@ export type GetAccountSendingEnabledError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const getAccountSendingEnabled: API.OperationMethod<
-  GetAccountSendingEnabledRequest,
+  GetAccountSendingEnabledRequest & RegionInput,
   GetAccountSendingEnabledResponse,
   GetAccountSendingEnabledError,
   Credentials | HttpClient.HttpClient
@@ -2049,6 +2075,7 @@ export const getAccountSendingEnabled: API.OperationMethod<
   input: __S(656, __c41, 0) as any as S.Schema<GetAccountSendingEnabledRequest>,
   output: __S(657, __c41, 1) as any as S.Schema<GetAccountSendingEnabledResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccountSendingEnabled",
@@ -2070,7 +2097,7 @@ export type GetCustomVerificationEmailTemplateError =
  * You can execute this operation no more than once per second.
  */
 export const getCustomVerificationEmailTemplate: API.OperationMethod<
-  GetCustomVerificationEmailTemplateRequest,
+  GetCustomVerificationEmailTemplateRequest & RegionInput,
   GetCustomVerificationEmailTemplateResponse,
   GetCustomVerificationEmailTemplateError,
   Credentials | HttpClient.HttpClient
@@ -2078,6 +2105,7 @@ export const getCustomVerificationEmailTemplate: API.OperationMethod<
   input: __S(672, __c42, 0) as any as S.Schema<GetCustomVerificationEmailTemplateRequest>,
   output: __S(673, __c42, 1) as any as S.Schema<GetCustomVerificationEmailTemplateResponse>,
   errors: [CustomVerificationEmailTemplateDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCustomVerificationEmailTemplate",
@@ -2111,7 +2139,7 @@ export type GetIdentityDkimAttributesError = CommonErrors;
  * Developer Guide.
  */
 export const getIdentityDkimAttributes: API.OperationMethod<
-  GetIdentityDkimAttributesRequest,
+  GetIdentityDkimAttributesRequest & RegionInput,
   GetIdentityDkimAttributesResponse,
   GetIdentityDkimAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2119,6 +2147,7 @@ export const getIdentityDkimAttributes: API.OperationMethod<
   input: __S(688, __c43, 0) as any as S.Schema<GetIdentityDkimAttributesRequest>,
   output: __S(691, __c43, 3) as any as S.Schema<GetIdentityDkimAttributesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityDkimAttributes",
@@ -2135,7 +2164,7 @@ export type GetIdentityMailFromDomainAttributesError = CommonErrors;
  * FROM attributes for up to 100 identities at a time.
  */
 export const getIdentityMailFromDomainAttributes: API.OperationMethod<
-  GetIdentityMailFromDomainAttributesRequest,
+  GetIdentityMailFromDomainAttributesRequest & RegionInput,
   GetIdentityMailFromDomainAttributesResponse,
   GetIdentityMailFromDomainAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2143,6 +2172,7 @@ export const getIdentityMailFromDomainAttributes: API.OperationMethod<
   input: __S(736, __c46, 0) as any as S.Schema<GetIdentityMailFromDomainAttributesRequest>,
   output: __S(739, __c46, 3) as any as S.Schema<GetIdentityMailFromDomainAttributesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityMailFromDomainAttributes",
@@ -2162,7 +2192,7 @@ export type GetIdentityNotificationAttributesError = CommonErrors;
  * Developer Guide.
  */
 export const getIdentityNotificationAttributes: API.OperationMethod<
-  GetIdentityNotificationAttributesRequest,
+  GetIdentityNotificationAttributesRequest & RegionInput,
   GetIdentityNotificationAttributesResponse,
   GetIdentityNotificationAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2170,6 +2200,7 @@ export const getIdentityNotificationAttributes: API.OperationMethod<
   input: __S(752, __c47, 0) as any as S.Schema<GetIdentityNotificationAttributesRequest>,
   output: __S(755, __c47, 3) as any as S.Schema<GetIdentityNotificationAttributesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityNotificationAttributes",
@@ -2194,7 +2225,7 @@ export type GetIdentityPoliciesError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const getIdentityPolicies: API.OperationMethod<
-  GetIdentityPoliciesRequest,
+  GetIdentityPoliciesRequest & RegionInput,
   GetIdentityPoliciesResponse,
   GetIdentityPoliciesError,
   Credentials | HttpClient.HttpClient
@@ -2202,6 +2233,7 @@ export const getIdentityPolicies: API.OperationMethod<
   input: __S(768, __c48, 0) as any as S.Schema<GetIdentityPoliciesRequest>,
   output: __S(770, __c48, 2) as any as S.Schema<GetIdentityPoliciesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityPolicies",
@@ -2232,7 +2264,7 @@ export type GetIdentityVerificationAttributesError = CommonErrors;
  * attributes for up to 100 identities at a time.
  */
 export const getIdentityVerificationAttributes: API.OperationMethod<
-  GetIdentityVerificationAttributesRequest,
+  GetIdentityVerificationAttributesRequest & RegionInput,
   GetIdentityVerificationAttributesResponse,
   GetIdentityVerificationAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2240,6 +2272,7 @@ export const getIdentityVerificationAttributes: API.OperationMethod<
   input: __S(800, __c50, 0) as any as S.Schema<GetIdentityVerificationAttributesRequest>,
   output: __S(803, __c50, 3) as any as S.Schema<GetIdentityVerificationAttributesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityVerificationAttributes",
@@ -2254,7 +2287,7 @@ export type GetSendQuotaError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const getSendQuota: API.OperationMethod<
-  GetSendQuotaRequest,
+  GetSendQuotaRequest & RegionInput,
   GetSendQuotaResponse,
   GetSendQuotaError,
   Credentials | HttpClient.HttpClient
@@ -2262,6 +2295,7 @@ export const getSendQuota: API.OperationMethod<
   input: __S(816, __c51, 0) as any as S.Schema<GetSendQuotaRequest>,
   output: __S(817, __c51, 1) as any as S.Schema<GetSendQuotaResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSendQuota",
@@ -2278,7 +2312,7 @@ export type GetSendStatisticsError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const getSendStatistics: API.OperationMethod<
-  GetSendStatisticsRequest,
+  GetSendStatisticsRequest & RegionInput,
   GetSendStatisticsResponse,
   GetSendStatisticsError,
   Credentials | HttpClient.HttpClient
@@ -2286,6 +2320,7 @@ export const getSendStatistics: API.OperationMethod<
   input: __S(832, __c52, 0) as any as S.Schema<GetSendStatisticsRequest>,
   output: __S(835, __c52, 3) as any as S.Schema<GetSendStatisticsResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSendStatistics",
@@ -2301,7 +2336,7 @@ export type GetTemplateError = TemplateDoesNotExistException | CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const getTemplate: API.OperationMethod<
-  GetTemplateRequest,
+  GetTemplateRequest & RegionInput,
   GetTemplateResponse,
   GetTemplateError,
   Credentials | HttpClient.HttpClient
@@ -2309,6 +2344,7 @@ export const getTemplate: API.OperationMethod<
   input: __S(848, __c53, 0) as any as S.Schema<GetTemplateRequest>,
   output: __S(849, __c53, 1) as any as S.Schema<GetTemplateResponse>,
   errors: [TemplateDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTemplate",
@@ -2331,7 +2367,7 @@ export type ListConfigurationSetsError = CommonErrors;
  * additional results.
  */
 export const listConfigurationSets: API.OperationMethod<
-  ListConfigurationSetsRequest,
+  ListConfigurationSetsRequest & RegionInput,
   ListConfigurationSetsResponse,
   ListConfigurationSetsError,
   Credentials | HttpClient.HttpClient
@@ -2339,6 +2375,7 @@ export const listConfigurationSets: API.OperationMethod<
   input: __S(864, __c54, 0) as any as S.Schema<ListConfigurationSetsRequest>,
   output: __S(866, __c54, 2) as any as S.Schema<ListConfigurationSetsResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigurationSets",
@@ -2358,7 +2395,7 @@ export type ListCustomVerificationEmailTemplatesError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const listCustomVerificationEmailTemplates: API.PaginatedOperationMethod<
-  ListCustomVerificationEmailTemplatesRequest,
+  ListCustomVerificationEmailTemplatesRequest & RegionInput,
   ListCustomVerificationEmailTemplatesResponse,
   ListCustomVerificationEmailTemplatesError,
   Credentials | HttpClient.HttpClient,
@@ -2367,6 +2404,7 @@ export const listCustomVerificationEmailTemplates: API.PaginatedOperationMethod<
   input: __S(880, __c55, 0) as any as S.Schema<ListCustomVerificationEmailTemplatesRequest>,
   output: __S(883, __c55, 3) as any as S.Schema<ListCustomVerificationEmailTemplatesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomVerificationEmailTemplates",
@@ -2396,7 +2434,7 @@ export type ListIdentitiesError = CommonErrors;
  * Using this protocol will ensure consistent results.
  */
 export const listIdentities: API.PaginatedOperationMethod<
-  ListIdentitiesRequest,
+  ListIdentitiesRequest & RegionInput,
   ListIdentitiesResponse,
   ListIdentitiesError,
   Credentials | HttpClient.HttpClient,
@@ -2405,6 +2443,7 @@ export const listIdentities: API.PaginatedOperationMethod<
   input: __S(896, __c56, 0) as any as S.Schema<ListIdentitiesRequest>,
   output: __S(897, __c56, 1) as any as S.Schema<ListIdentitiesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIdentities",
@@ -2435,7 +2474,7 @@ export type ListIdentityPoliciesError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const listIdentityPolicies: API.OperationMethod<
-  ListIdentityPoliciesRequest,
+  ListIdentityPoliciesRequest & RegionInput,
   ListIdentityPoliciesResponse,
   ListIdentityPoliciesError,
   Credentials | HttpClient.HttpClient
@@ -2443,6 +2482,7 @@ export const listIdentityPolicies: API.OperationMethod<
   input: __S(912, __c57, 0) as any as S.Schema<ListIdentityPoliciesRequest>,
   output: __S(913, __c57, 1) as any as S.Schema<ListIdentityPoliciesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIdentityPolicies",
@@ -2461,7 +2501,7 @@ export type ListReceiptFiltersError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const listReceiptFilters: API.OperationMethod<
-  ListReceiptFiltersRequest,
+  ListReceiptFiltersRequest & RegionInput,
   ListReceiptFiltersResponse,
   ListReceiptFiltersError,
   Credentials | HttpClient.HttpClient
@@ -2469,6 +2509,7 @@ export const listReceiptFilters: API.OperationMethod<
   input: __S(928, __c58, 0) as any as S.Schema<ListReceiptFiltersRequest>,
   output: __S(930, __c58, 2) as any as S.Schema<ListReceiptFiltersResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReceiptFilters",
@@ -2489,7 +2530,7 @@ export type ListReceiptRuleSetsError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const listReceiptRuleSets: API.OperationMethod<
-  ListReceiptRuleSetsRequest,
+  ListReceiptRuleSetsRequest & RegionInput,
   ListReceiptRuleSetsResponse,
   ListReceiptRuleSetsError,
   Credentials | HttpClient.HttpClient
@@ -2497,6 +2538,7 @@ export const listReceiptRuleSets: API.OperationMethod<
   input: __S(944, __c59, 0) as any as S.Schema<ListReceiptRuleSetsRequest>,
   output: __S(946, __c59, 2) as any as S.Schema<ListReceiptRuleSetsResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReceiptRuleSets",
@@ -2512,7 +2554,7 @@ export type ListTemplatesError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const listTemplates: API.OperationMethod<
-  ListTemplatesRequest,
+  ListTemplatesRequest & RegionInput,
   ListTemplatesResponse,
   ListTemplatesError,
   Credentials | HttpClient.HttpClient
@@ -2520,6 +2562,7 @@ export const listTemplates: API.OperationMethod<
   input: __S(960, __c60, 0) as any as S.Schema<ListTemplatesRequest>,
   output: __S(963, __c60, 3) as any as S.Schema<ListTemplatesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTemplates",
@@ -2533,7 +2576,7 @@ export type ListVerifiedEmailAddressesError = CommonErrors;
  * and domains associated with your account.
  */
 export const listVerifiedEmailAddresses: API.OperationMethod<
-  ListVerifiedEmailAddressesRequest,
+  ListVerifiedEmailAddressesRequest & RegionInput,
   ListVerifiedEmailAddressesResponse,
   ListVerifiedEmailAddressesError,
   Credentials | HttpClient.HttpClient
@@ -2541,6 +2584,7 @@ export const listVerifiedEmailAddresses: API.OperationMethod<
   input: __S(976, __c61, 0) as any as S.Schema<ListVerifiedEmailAddressesRequest>,
   output: __S(977, __c61, 1) as any as S.Schema<ListVerifiedEmailAddressesResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVerifiedEmailAddresses",
@@ -2556,7 +2600,7 @@ export type PutConfigurationSetDeliveryOptionsError =
  * Adds or updates the delivery options for a configuration set.
  */
 export const putConfigurationSetDeliveryOptions: API.OperationMethod<
-  PutConfigurationSetDeliveryOptionsRequest,
+  PutConfigurationSetDeliveryOptionsRequest & RegionInput,
   PutConfigurationSetDeliveryOptionsResponse,
   PutConfigurationSetDeliveryOptionsError,
   Credentials | HttpClient.HttpClient
@@ -2564,6 +2608,7 @@ export const putConfigurationSetDeliveryOptions: API.OperationMethod<
   input: __S(1008, __c63, 0) as any as S.Schema<PutConfigurationSetDeliveryOptionsRequest>,
   output: __S(1009, __c63, 1) as any as S.Schema<PutConfigurationSetDeliveryOptionsResponse>,
   errors: [ConfigurationSetDoesNotExistException, InvalidDeliveryOptionsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutConfigurationSetDeliveryOptions",
@@ -2587,7 +2632,7 @@ export type PutIdentityPolicyError = InvalidPolicyException | CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const putIdentityPolicy: API.OperationMethod<
-  PutIdentityPolicyRequest,
+  PutIdentityPolicyRequest & RegionInput,
   PutIdentityPolicyResponse,
   PutIdentityPolicyError,
   Credentials | HttpClient.HttpClient
@@ -2595,6 +2640,7 @@ export const putIdentityPolicy: API.OperationMethod<
   input: __S(1024, __c64, 0) as any as S.Schema<PutIdentityPolicyRequest>,
   output: __S(1025, __c64, 1) as any as S.Schema<PutIdentityPolicyResponse>,
   errors: [InvalidPolicyException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutIdentityPolicy",
@@ -2618,7 +2664,7 @@ export type ReorderReceiptRuleSetError =
  * You can execute this operation no more than once per second.
  */
 export const reorderReceiptRuleSet: API.OperationMethod<
-  ReorderReceiptRuleSetRequest,
+  ReorderReceiptRuleSetRequest & RegionInput,
   ReorderReceiptRuleSetResponse,
   ReorderReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -2626,6 +2672,7 @@ export const reorderReceiptRuleSet: API.OperationMethod<
   input: __S(1041, __c65, 1) as any as S.Schema<ReorderReceiptRuleSetRequest>,
   output: __S(1042, __c65, 2) as any as S.Schema<ReorderReceiptRuleSetResponse>,
   errors: [RuleDoesNotExistException, RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ReorderReceiptRuleSet",
@@ -2648,7 +2695,7 @@ export type SendBounceError = MessageRejected | CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const sendBounce: API.OperationMethod<
-  SendBounceRequest,
+  SendBounceRequest & RegionInput,
   SendBounceResponse,
   SendBounceError,
   Credentials | HttpClient.HttpClient
@@ -2656,6 +2703,7 @@ export const sendBounce: API.OperationMethod<
   input: __S(1062, __c66, 6) as any as S.Schema<SendBounceRequest>,
   output: __S(1063, __c66, 7) as any as S.Schema<SendBounceResponse>,
   errors: [MessageRejected],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendBounce",
@@ -2708,7 +2756,7 @@ export type SendBulkTemplatedEmailError =
  * your account's maximum sending rate.
  */
 export const sendBulkTemplatedEmail: API.OperationMethod<
-  SendBulkTemplatedEmailRequest,
+  SendBulkTemplatedEmailRequest & RegionInput,
   SendBulkTemplatedEmailResponse,
   SendBulkTemplatedEmailError,
   Credentials | HttpClient.HttpClient
@@ -2723,6 +2771,7 @@ export const sendBulkTemplatedEmail: API.OperationMethod<
     MessageRejected,
     TemplateDoesNotExistException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendBulkTemplatedEmail",
@@ -2751,7 +2800,7 @@ export type SendCustomVerificationEmailError =
  * You can execute this operation no more than once per second.
  */
 export const sendCustomVerificationEmail: API.OperationMethod<
-  SendCustomVerificationEmailRequest,
+  SendCustomVerificationEmailRequest & RegionInput,
   SendCustomVerificationEmailResponse,
   SendCustomVerificationEmailError,
   Credentials | HttpClient.HttpClient
@@ -2765,6 +2814,7 @@ export const sendCustomVerificationEmail: API.OperationMethod<
     MessageRejected,
     ProductionAccessNotGrantedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendCustomVerificationEmail",
@@ -2815,7 +2865,7 @@ export type SendEmailError =
  * Limits in the *Amazon SES Developer Guide.*
  */
 export const sendEmail: API.OperationMethod<
-  SendEmailRequest,
+  SendEmailRequest & RegionInput,
   SendEmailResponse,
   SendEmailError,
   Credentials | HttpClient.HttpClient
@@ -2829,6 +2879,7 @@ export const sendEmail: API.OperationMethod<
     MailFromDomainNotVerifiedException,
     MessageRejected,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendEmail",
@@ -2924,7 +2975,7 @@ export type SendRawEmailError =
  * Guide.
  */
 export const sendRawEmail: API.OperationMethod<
-  SendRawEmailRequest,
+  SendRawEmailRequest & RegionInput,
   SendRawEmailResponse,
   SendRawEmailError,
   Credentials | HttpClient.HttpClient
@@ -2938,6 +2989,7 @@ export const sendRawEmail: API.OperationMethod<
     MailFromDomainNotVerifiedException,
     MessageRejected,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendRawEmail",
@@ -2997,7 +3049,7 @@ export type SendTemplatedEmailError =
  * *Amazon Simple Email Service Developer Guide*.
  */
 export const sendTemplatedEmail: API.OperationMethod<
-  SendTemplatedEmailRequest,
+  SendTemplatedEmailRequest & RegionInput,
   SendTemplatedEmailResponse,
   SendTemplatedEmailError,
   Credentials | HttpClient.HttpClient
@@ -3012,6 +3064,7 @@ export const sendTemplatedEmail: API.OperationMethod<
     MessageRejected,
     TemplateDoesNotExistException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendTemplatedEmail",
@@ -3032,7 +3085,7 @@ export type SetActiveReceiptRuleSetError = RuleSetDoesNotExistException | Common
  * You can execute this operation no more than once per second.
  */
 export const setActiveReceiptRuleSet: API.OperationMethod<
-  SetActiveReceiptRuleSetRequest,
+  SetActiveReceiptRuleSetRequest & RegionInput,
   SetActiveReceiptRuleSetResponse,
   SetActiveReceiptRuleSetError,
   Credentials | HttpClient.HttpClient
@@ -3040,6 +3093,7 @@ export const setActiveReceiptRuleSet: API.OperationMethod<
   input: __S(1184, __c74, 0) as any as S.Schema<SetActiveReceiptRuleSetRequest>,
   output: __S(1185, __c74, 1) as any as S.Schema<SetActiveReceiptRuleSetResponse>,
   errors: [RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetActiveReceiptRuleSet",
@@ -3067,7 +3121,7 @@ export type SetIdentityDkimEnabledError = CommonErrors;
  * Guide.
  */
 export const setIdentityDkimEnabled: API.OperationMethod<
-  SetIdentityDkimEnabledRequest,
+  SetIdentityDkimEnabledRequest & RegionInput,
   SetIdentityDkimEnabledResponse,
   SetIdentityDkimEnabledError,
   Credentials | HttpClient.HttpClient
@@ -3075,6 +3129,7 @@ export const setIdentityDkimEnabled: API.OperationMethod<
   input: __S(1200, __c75, 0) as any as S.Schema<SetIdentityDkimEnabledRequest>,
   output: __S(1201, __c75, 1) as any as S.Schema<SetIdentityDkimEnabledResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetIdentityDkimEnabled",
@@ -3098,7 +3153,7 @@ export type SetIdentityFeedbackForwardingEnabledError = CommonErrors;
  * Developer Guide.
  */
 export const setIdentityFeedbackForwardingEnabled: API.OperationMethod<
-  SetIdentityFeedbackForwardingEnabledRequest,
+  SetIdentityFeedbackForwardingEnabledRequest & RegionInput,
   SetIdentityFeedbackForwardingEnabledResponse,
   SetIdentityFeedbackForwardingEnabledError,
   Credentials | HttpClient.HttpClient
@@ -3106,6 +3161,7 @@ export const setIdentityFeedbackForwardingEnabled: API.OperationMethod<
   input: __S(1216, __c76, 0) as any as S.Schema<SetIdentityFeedbackForwardingEnabledRequest>,
   output: __S(1217, __c76, 1) as any as S.Schema<SetIdentityFeedbackForwardingEnabledResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetIdentityFeedbackForwardingEnabled",
@@ -3125,7 +3181,7 @@ export type SetIdentityHeadersInNotificationsEnabledError = CommonErrors;
  * Developer Guide.
  */
 export const setIdentityHeadersInNotificationsEnabled: API.OperationMethod<
-  SetIdentityHeadersInNotificationsEnabledRequest,
+  SetIdentityHeadersInNotificationsEnabledRequest & RegionInput,
   SetIdentityHeadersInNotificationsEnabledResponse,
   SetIdentityHeadersInNotificationsEnabledError,
   Credentials | HttpClient.HttpClient
@@ -3133,6 +3189,7 @@ export const setIdentityHeadersInNotificationsEnabled: API.OperationMethod<
   input: __S(1232, __c77, 0) as any as S.Schema<SetIdentityHeadersInNotificationsEnabledRequest>,
   output: __S(1233, __c77, 1) as any as S.Schema<SetIdentityHeadersInNotificationsEnabledResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetIdentityHeadersInNotificationsEnabled",
@@ -3153,7 +3210,7 @@ export type SetIdentityMailFromDomainError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const setIdentityMailFromDomain: API.OperationMethod<
-  SetIdentityMailFromDomainRequest,
+  SetIdentityMailFromDomainRequest & RegionInput,
   SetIdentityMailFromDomainResponse,
   SetIdentityMailFromDomainError,
   Credentials | HttpClient.HttpClient
@@ -3161,6 +3218,7 @@ export const setIdentityMailFromDomain: API.OperationMethod<
   input: __S(1248, __c78, 0) as any as S.Schema<SetIdentityMailFromDomainRequest>,
   output: __S(1249, __c78, 1) as any as S.Schema<SetIdentityMailFromDomainResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetIdentityMailFromDomain",
@@ -3183,7 +3241,7 @@ export type SetIdentityNotificationTopicError = CommonErrors;
  * Developer Guide.
  */
 export const setIdentityNotificationTopic: API.OperationMethod<
-  SetIdentityNotificationTopicRequest,
+  SetIdentityNotificationTopicRequest & RegionInput,
   SetIdentityNotificationTopicResponse,
   SetIdentityNotificationTopicError,
   Credentials | HttpClient.HttpClient
@@ -3191,6 +3249,7 @@ export const setIdentityNotificationTopic: API.OperationMethod<
   input: __S(1264, __c79, 0) as any as S.Schema<SetIdentityNotificationTopicRequest>,
   output: __S(1265, __c79, 1) as any as S.Schema<SetIdentityNotificationTopicResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetIdentityNotificationTopic",
@@ -3211,7 +3270,7 @@ export type SetReceiptRulePositionError =
  * You can execute this operation no more than once per second.
  */
 export const setReceiptRulePosition: API.OperationMethod<
-  SetReceiptRulePositionRequest,
+  SetReceiptRulePositionRequest & RegionInput,
   SetReceiptRulePositionResponse,
   SetReceiptRulePositionError,
   Credentials | HttpClient.HttpClient
@@ -3219,6 +3278,7 @@ export const setReceiptRulePosition: API.OperationMethod<
   input: __S(1280, __c80, 0) as any as S.Schema<SetReceiptRulePositionRequest>,
   output: __S(1281, __c80, 1) as any as S.Schema<SetReceiptRulePositionResponse>,
   errors: [RuleDoesNotExistException, RuleSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetReceiptRulePosition",
@@ -3238,7 +3298,7 @@ export type TestRenderTemplateError =
  * You can execute this operation no more than once per second.
  */
 export const testRenderTemplate: API.OperationMethod<
-  TestRenderTemplateRequest,
+  TestRenderTemplateRequest & RegionInput,
   TestRenderTemplateResponse,
   TestRenderTemplateError,
   Credentials | HttpClient.HttpClient
@@ -3250,6 +3310,7 @@ export const testRenderTemplate: API.OperationMethod<
     MissingRenderingAttributeException,
     TemplateDoesNotExistException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TestRenderTemplate",
@@ -3268,7 +3329,7 @@ export type UpdateAccountSendingEnabledError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const updateAccountSendingEnabled: API.OperationMethod<
-  UpdateAccountSendingEnabledRequest,
+  UpdateAccountSendingEnabledRequest & RegionInput,
   UpdateAccountSendingEnabledResponse,
   UpdateAccountSendingEnabledError,
   Credentials | HttpClient.HttpClient
@@ -3276,6 +3337,7 @@ export const updateAccountSendingEnabled: API.OperationMethod<
   input: __S(1312, __c82, 0) as any as S.Schema<UpdateAccountSendingEnabledRequest>,
   output: __S(1313, __c82, 1) as any as S.Schema<UpdateAccountSendingEnabledResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAccountSendingEnabled",
@@ -3304,7 +3366,7 @@ export type UpdateConfigurationSetEventDestinationError =
  * You can execute this operation no more than once per second.
  */
 export const updateConfigurationSetEventDestination: API.OperationMethod<
-  UpdateConfigurationSetEventDestinationRequest,
+  UpdateConfigurationSetEventDestinationRequest & RegionInput,
   UpdateConfigurationSetEventDestinationResponse,
   UpdateConfigurationSetEventDestinationError,
   Credentials | HttpClient.HttpClient
@@ -3318,6 +3380,7 @@ export const updateConfigurationSetEventDestination: API.OperationMethod<
     InvalidFirehoseDestinationException,
     InvalidSNSDestinationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfigurationSetEventDestination",
@@ -3337,7 +3400,7 @@ export type UpdateConfigurationSetReputationMetricsEnabledError =
  * You can execute this operation no more than once per second.
  */
 export const updateConfigurationSetReputationMetricsEnabled: API.OperationMethod<
-  UpdateConfigurationSetReputationMetricsEnabledRequest,
+  UpdateConfigurationSetReputationMetricsEnabledRequest & RegionInput,
   UpdateConfigurationSetReputationMetricsEnabledResponse,
   UpdateConfigurationSetReputationMetricsEnabledError,
   Credentials | HttpClient.HttpClient
@@ -3353,6 +3416,7 @@ export const updateConfigurationSetReputationMetricsEnabled: API.OperationMethod
     1,
   ) as any as S.Schema<UpdateConfigurationSetReputationMetricsEnabledResponse>,
   errors: [ConfigurationSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfigurationSetReputationMetricsEnabled",
@@ -3373,7 +3437,7 @@ export type UpdateConfigurationSetSendingEnabledError =
  * You can execute this operation no more than once per second.
  */
 export const updateConfigurationSetSendingEnabled: API.OperationMethod<
-  UpdateConfigurationSetSendingEnabledRequest,
+  UpdateConfigurationSetSendingEnabledRequest & RegionInput,
   UpdateConfigurationSetSendingEnabledResponse,
   UpdateConfigurationSetSendingEnabledError,
   Credentials | HttpClient.HttpClient
@@ -3381,6 +3445,7 @@ export const updateConfigurationSetSendingEnabled: API.OperationMethod<
   input: __S(1360, __c85, 0) as any as S.Schema<UpdateConfigurationSetSendingEnabledRequest>,
   output: __S(1361, __c85, 1) as any as S.Schema<UpdateConfigurationSetSendingEnabledResponse>,
   errors: [ConfigurationSetDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfigurationSetSendingEnabled",
@@ -3402,7 +3467,7 @@ export type UpdateConfigurationSetTrackingOptionsError =
  * events. For information about using custom domains, see the Amazon SES Developer Guide.
  */
 export const updateConfigurationSetTrackingOptions: API.OperationMethod<
-  UpdateConfigurationSetTrackingOptionsRequest,
+  UpdateConfigurationSetTrackingOptionsRequest & RegionInput,
   UpdateConfigurationSetTrackingOptionsResponse,
   UpdateConfigurationSetTrackingOptionsError,
   Credentials | HttpClient.HttpClient
@@ -3414,6 +3479,7 @@ export const updateConfigurationSetTrackingOptions: API.OperationMethod<
     InvalidTrackingOptionsException,
     TrackingOptionsDoesNotExistException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfigurationSetTrackingOptions",
@@ -3436,7 +3502,7 @@ export type UpdateCustomVerificationEmailTemplateError =
  * You can execute this operation no more than once per second.
  */
 export const updateCustomVerificationEmailTemplate: API.OperationMethod<
-  UpdateCustomVerificationEmailTemplateRequest,
+  UpdateCustomVerificationEmailTemplateRequest & RegionInput,
   UpdateCustomVerificationEmailTemplateResponse,
   UpdateCustomVerificationEmailTemplateError,
   Credentials | HttpClient.HttpClient
@@ -3448,6 +3514,7 @@ export const updateCustomVerificationEmailTemplate: API.OperationMethod<
     CustomVerificationEmailTemplateDoesNotExistException,
     FromEmailAddressNotVerifiedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCustomVerificationEmailTemplate",
@@ -3475,7 +3542,7 @@ export type UpdateReceiptRuleError =
  * You can execute this operation no more than once per second.
  */
 export const updateReceiptRule: API.OperationMethod<
-  UpdateReceiptRuleRequest,
+  UpdateReceiptRuleRequest & RegionInput,
   UpdateReceiptRuleResponse,
   UpdateReceiptRuleError,
   Credentials | HttpClient.HttpClient
@@ -3493,6 +3560,7 @@ export const updateReceiptRule: API.OperationMethod<
     IdentityNotVerified,
     ReceiptRuleRoleNotAssumable,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateReceiptRule",
@@ -3512,7 +3580,7 @@ export type UpdateTemplateError =
  * You can execute this operation no more than once per second.
  */
 export const updateTemplate: API.OperationMethod<
-  UpdateTemplateRequest,
+  UpdateTemplateRequest & RegionInput,
   UpdateTemplateResponse,
   UpdateTemplateError,
   Credentials | HttpClient.HttpClient
@@ -3520,6 +3588,7 @@ export const updateTemplate: API.OperationMethod<
   input: __S(48, __c3, 0) as any as S.Schema<UpdateTemplateRequest>,
   output: __S(49, __c3, 1) as any as S.Schema<UpdateTemplateResponse>,
   errors: [InvalidTemplateException, TemplateDoesNotExistException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTemplate",
@@ -3564,7 +3633,7 @@ export type VerifyDomainDkimError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const verifyDomainDkim: API.OperationMethod<
-  VerifyDomainDkimRequest,
+  VerifyDomainDkimRequest & RegionInput,
   VerifyDomainDkimResponse,
   VerifyDomainDkimError,
   Credentials | HttpClient.HttpClient
@@ -3572,6 +3641,7 @@ export const verifyDomainDkim: API.OperationMethod<
   input: __S(64, __c4, 0) as any as S.Schema<VerifyDomainDkimRequest>,
   output: __S(65, __c4, 1) as any as S.Schema<VerifyDomainDkimResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyDomainDkim",
@@ -3589,7 +3659,7 @@ export type VerifyDomainIdentityError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const verifyDomainIdentity: API.OperationMethod<
-  VerifyDomainIdentityRequest,
+  VerifyDomainIdentityRequest & RegionInput,
   VerifyDomainIdentityResponse,
   VerifyDomainIdentityError,
   Credentials | HttpClient.HttpClient
@@ -3597,6 +3667,7 @@ export const verifyDomainIdentity: API.OperationMethod<
   input: __S(80, __c5, 0) as any as S.Schema<VerifyDomainIdentityRequest>,
   output: __S(81, __c5, 1) as any as S.Schema<VerifyDomainIdentityResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyDomainIdentity",
@@ -3610,7 +3681,7 @@ export type VerifyEmailAddressError = CommonErrors;
  * address.
  */
 export const verifyEmailAddress: API.OperationMethod<
-  VerifyEmailAddressRequest,
+  VerifyEmailAddressRequest & RegionInput,
   VerifyEmailAddressResponse,
   VerifyEmailAddressError,
   Credentials | HttpClient.HttpClient
@@ -3618,6 +3689,7 @@ export const verifyEmailAddress: API.OperationMethod<
   input: __S(96, __c6, 0) as any as S.Schema<VerifyEmailAddressRequest>,
   output: __S(97, __c6, 1) as any as S.Schema<VerifyEmailAddressResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyEmailAddress",
@@ -3634,7 +3706,7 @@ export type VerifyEmailIdentityError = CommonErrors;
  * You can execute this operation no more than once per second.
  */
 export const verifyEmailIdentity: API.OperationMethod<
-  VerifyEmailIdentityRequest,
+  VerifyEmailIdentityRequest & RegionInput,
   VerifyEmailIdentityResponse,
   VerifyEmailIdentityError,
   Credentials | HttpClient.HttpClient
@@ -3642,6 +3714,7 @@ export const verifyEmailIdentity: API.OperationMethod<
   input: __S(112, __c7, 0) as any as S.Schema<VerifyEmailIdentityRequest>,
   output: __S(113, __c7, 1) as any as S.Schema<VerifyEmailIdentityResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyEmailIdentity",

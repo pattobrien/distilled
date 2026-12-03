@@ -4,6 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
+import { VercelServiceErrors } from "../errors.ts";
 import { VercelProtocol, type VercelOpError, type VercelOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -31,6 +32,8 @@ export class BadRequest
     /*@__PURE__*/ S.TaggedError<BadRequest>()("BadRequest", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400 }],
   ) {}
@@ -40,6 +43,8 @@ export class Forbidden
     /*@__PURE__*/ S.TaggedError<Forbidden>()("Forbidden", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403 }],
   ) {}
@@ -49,6 +54,8 @@ export class NotFound
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404 }],
   ) {}
@@ -99,6 +106,9 @@ export type CreateWebhookRequestEventsItem =
   | "integration-configuration.transferred"
   | "integration-resource.project-connected"
   | "integration-resource.project-disconnected"
+  | "sandbox.session.expiring"
+  | "sandbox.session.started"
+  | "sandbox.session.stopped"
   | "project.created"
   | "project.removed"
   | "project.renamed"
@@ -138,6 +148,12 @@ export type CreateWebhookRequestEventsItem =
   | "marketplace.invoice.refunded"
   | "ai-gateway.balance-depleted"
   | "ai-gateway.auto-reload.limit-reached"
+  | "ai-gateway.budget.updated"
+  | "page-integrity.script.detected"
+  | "page-integrity.script.changed"
+  | "page-integrity.connect-src.detected"
+  | "page-integrity.header.changed"
+  | "page-integrity.runtime-warning.detected"
   | "observability.anomaly"
   | "observability.anomaly-error"
   | "observability.usage-anomaly"
@@ -170,18 +186,19 @@ export type CreateWebhookRequestEventsList = Array<CreateWebhookRequestEventsIte
 export type CreateWebhookRequestProjectIdsList = Array<string>;
 export interface CreateWebhookRequest {
   /** The Team identifier to perform the request on behalf of. */
-  teamId?: string;
+  teamId?: string | undefined;
   /** The Team slug to perform the request on behalf of. */
-  slug?: string;
+  slug?: string | undefined;
   url: string;
   events: CreateWebhookRequestEventsList;
-  projectIds?: CreateWebhookRequestProjectIdsList;
+  projectIds?: CreateWebhookRequestProjectIdsList | undefined;
 }
 export type CreateWebhookResponseAlertRuleIdsList = Array<string>;
 /** The webhooks events */
 export type CreateWebhookResponseEventsItem =
   | "ai-gateway.auto-reload.limit-reached"
   | "ai-gateway.balance-depleted"
+  | "ai-gateway.budget.updated"
   | "alerts.triggered"
   | "botid.anomaly"
   | "budget.reached"
@@ -271,6 +288,11 @@ export type CreateWebhookResponseEventsItem =
   | "observability.anomaly-error"
   | "observability.error-anomaly"
   | "observability.usage-anomaly"
+  | "page-integrity.connect-src.detected"
+  | "page-integrity.header.changed"
+  | "page-integrity.runtime-warning.detected"
+  | "page-integrity.script.changed"
+  | "page-integrity.script.detected"
   | "project-created"
   | "project-removed"
   | "project.created"
@@ -289,6 +311,9 @@ export type CreateWebhookResponseEventsItem =
   | "project.rolling-release.approved"
   | "project.rolling-release.completed"
   | "project.rolling-release.started"
+  | "sandbox.session.expiring"
+  | "sandbox.session.started"
+  | "sandbox.session.stopped"
   | "test-webhook"
   | "thread.resolved"
   | "thread.unresolved";
@@ -297,7 +322,7 @@ export type CreateWebhookResponseEventsList = Array<CreateWebhookResponseEventsI
 /** The ID of the projects the webhook is associated with */
 export type CreateWebhookResponseProjectIdsList = Array<string>;
 export interface CreateWebhookResponse {
-  alertRuleIds?: CreateWebhookResponseAlertRuleIdsList;
+  alertRuleIds?: CreateWebhookResponseAlertRuleIdsList | undefined;
   /** A number containing the date when the webhook was created in in milliseconds */
   createdAt: number;
   /** The webhooks events */
@@ -307,7 +332,7 @@ export interface CreateWebhookResponse {
   /** The unique ID of the team the webhook belongs to */
   ownerId: string;
   /** The ID of the projects the webhook is associated with */
-  projectIds?: CreateWebhookResponseProjectIdsList;
+  projectIds?: CreateWebhookResponseProjectIdsList | undefined;
   /** The webhook secret used to sign the payload */
   secret: string | Redacted.Redacted<string>;
   /** A number containing the date when the webhook was updated in in milliseconds */
@@ -318,23 +343,24 @@ export interface CreateWebhookResponse {
 export interface DeleteWebhookRequest {
   id: string;
   /** The Team identifier to perform the request on behalf of. */
-  teamId?: string;
+  teamId?: string | undefined;
   /** The Team slug to perform the request on behalf of. */
-  slug?: string;
+  slug?: string | undefined;
 }
 export interface DeleteWebhookResponse {}
 export interface GetWebhookRequest {
   id: string;
   /** The Team identifier to perform the request on behalf of. */
-  teamId?: string;
+  teamId?: string | undefined;
   /** The Team slug to perform the request on behalf of. */
-  slug?: string;
+  slug?: string | undefined;
 }
 export type GetWebhookResponseAlertRuleIdsList = Array<string>;
 /** The webhooks events */
 export type GetWebhookResponseEventsItem =
   | "ai-gateway.auto-reload.limit-reached"
   | "ai-gateway.balance-depleted"
+  | "ai-gateway.budget.updated"
   | "alerts.triggered"
   | "botid.anomaly"
   | "budget.reached"
@@ -424,6 +450,11 @@ export type GetWebhookResponseEventsItem =
   | "observability.anomaly-error"
   | "observability.error-anomaly"
   | "observability.usage-anomaly"
+  | "page-integrity.connect-src.detected"
+  | "page-integrity.header.changed"
+  | "page-integrity.runtime-warning.detected"
+  | "page-integrity.script.changed"
+  | "page-integrity.script.detected"
   | "project-created"
   | "project-removed"
   | "project.created"
@@ -442,6 +473,9 @@ export type GetWebhookResponseEventsItem =
   | "project.rolling-release.approved"
   | "project.rolling-release.completed"
   | "project.rolling-release.started"
+  | "sandbox.session.expiring"
+  | "sandbox.session.started"
+  | "sandbox.session.stopped"
   | "test-webhook"
   | "thread.resolved"
   | "thread.unresolved";
@@ -450,7 +484,7 @@ export type GetWebhookResponseEventsList = Array<GetWebhookResponseEventsItem>;
 /** The ID of the projects the webhook is associated with */
 export type GetWebhookResponseProjectIdsList = Array<string>;
 export interface GetWebhookResponse {
-  alertRuleIds?: GetWebhookResponseAlertRuleIdsList;
+  alertRuleIds?: GetWebhookResponseAlertRuleIdsList | undefined;
   /** A number containing the date when the webhook was created in in milliseconds */
   createdAt: number;
   /** The webhooks events */
@@ -460,24 +494,25 @@ export interface GetWebhookResponse {
   /** The unique ID of the team the webhook belongs to */
   ownerId: string;
   /** The ID of the projects the webhook is associated with */
-  projectIds?: GetWebhookResponseProjectIdsList;
+  projectIds?: GetWebhookResponseProjectIdsList | undefined;
   /** A number containing the date when the webhook was updated in in milliseconds */
   updatedAt: number;
   /** A string with the URL of the webhook */
   url: string;
 }
 export interface GetWebhooksRequest {
-  projectId?: string;
+  projectId?: string | undefined;
   /** The Team identifier to perform the request on behalf of. */
-  teamId?: string;
+  teamId?: string | undefined;
   /** The Team slug to perform the request on behalf of. */
-  slug?: string;
+  slug?: string | undefined;
 }
 export type GetWebhooksResponseBodyCase0ItemAlertRuleIdsList = Array<string>;
 /** The webhooks events */
 export type GetWebhooksResponseBodyCase0ItemEventsItem =
   | "ai-gateway.auto-reload.limit-reached"
   | "ai-gateway.balance-depleted"
+  | "ai-gateway.budget.updated"
   | "alerts.triggered"
   | "botid.anomaly"
   | "budget.reached"
@@ -567,6 +602,11 @@ export type GetWebhooksResponseBodyCase0ItemEventsItem =
   | "observability.anomaly-error"
   | "observability.error-anomaly"
   | "observability.usage-anomaly"
+  | "page-integrity.connect-src.detected"
+  | "page-integrity.header.changed"
+  | "page-integrity.runtime-warning.detected"
+  | "page-integrity.script.changed"
+  | "page-integrity.script.detected"
   | "project-created"
   | "project-removed"
   | "project.created"
@@ -585,6 +625,9 @@ export type GetWebhooksResponseBodyCase0ItemEventsItem =
   | "project.rolling-release.approved"
   | "project.rolling-release.completed"
   | "project.rolling-release.started"
+  | "sandbox.session.expiring"
+  | "sandbox.session.started"
+  | "sandbox.session.stopped"
   | "test-webhook"
   | "thread.resolved"
   | "thread.unresolved";
@@ -669,15 +712,15 @@ export type GetWebhooksResponseBodyCase0ItemProjectsMetadataItemFramework =
   | "xmcp"
   | "zola";
 export interface GetWebhooksResponseBodyCase0ItemProjectsMetadataItem {
-  framework?: GetWebhooksResponseBodyCase0ItemProjectsMetadataItemFramework | null;
+  framework?: GetWebhooksResponseBodyCase0ItemProjectsMetadataItemFramework | null | undefined;
   id: string;
-  latestDeployment?: string;
+  latestDeployment?: string | undefined;
   name: string;
 }
 export type GetWebhooksResponseBodyCase0ItemProjectsMetadataList =
   Array<GetWebhooksResponseBodyCase0ItemProjectsMetadataItem>;
 export interface GetWebhooksResponseBodyCase0Item {
-  alertRuleIds?: GetWebhooksResponseBodyCase0ItemAlertRuleIdsList;
+  alertRuleIds?: GetWebhooksResponseBodyCase0ItemAlertRuleIdsList | undefined;
   /** A number containing the date when the webhook was created in in milliseconds */
   createdAt: number;
   /** The webhooks events */
@@ -687,7 +730,7 @@ export interface GetWebhooksResponseBodyCase0Item {
   /** The unique ID of the team the webhook belongs to */
   ownerId: string;
   /** The ID of the projects the webhook is associated with */
-  projectIds?: GetWebhooksResponseBodyCase0ItemProjectIdsList;
+  projectIds?: GetWebhooksResponseBodyCase0ItemProjectIdsList | undefined;
   projectsMetadata: GetWebhooksResponseBodyCase0ItemProjectsMetadataList | null;
   /** A number containing the date when the webhook was updated in in milliseconds */
   updatedAt: number;
@@ -700,6 +743,7 @@ export type GetWebhooksResponseBodyCase1ItemAlertRuleIdsList = Array<string>;
 export type GetWebhooksResponseBodyCase1ItemEventsItem =
   | "ai-gateway.auto-reload.limit-reached"
   | "ai-gateway.balance-depleted"
+  | "ai-gateway.budget.updated"
   | "alerts.triggered"
   | "botid.anomaly"
   | "budget.reached"
@@ -789,6 +833,11 @@ export type GetWebhooksResponseBodyCase1ItemEventsItem =
   | "observability.anomaly-error"
   | "observability.error-anomaly"
   | "observability.usage-anomaly"
+  | "page-integrity.connect-src.detected"
+  | "page-integrity.header.changed"
+  | "page-integrity.runtime-warning.detected"
+  | "page-integrity.script.changed"
+  | "page-integrity.script.detected"
   | "project-created"
   | "project-removed"
   | "project.created"
@@ -807,6 +856,9 @@ export type GetWebhooksResponseBodyCase1ItemEventsItem =
   | "project.rolling-release.approved"
   | "project.rolling-release.completed"
   | "project.rolling-release.started"
+  | "sandbox.session.expiring"
+  | "sandbox.session.started"
+  | "sandbox.session.stopped"
   | "test-webhook"
   | "thread.resolved"
   | "thread.unresolved";
@@ -816,7 +868,7 @@ export type GetWebhooksResponseBodyCase1ItemEventsList =
 /** The ID of the projects the webhook is associated with */
 export type GetWebhooksResponseBodyCase1ItemProjectIdsList = Array<string>;
 export interface GetWebhooksResponseBodyCase1Item {
-  alertRuleIds?: GetWebhooksResponseBodyCase1ItemAlertRuleIdsList;
+  alertRuleIds?: GetWebhooksResponseBodyCase1ItemAlertRuleIdsList | undefined;
   /** A number containing the date when the webhook was created in in milliseconds */
   createdAt: number;
   /** The webhooks events */
@@ -826,7 +878,7 @@ export interface GetWebhooksResponseBodyCase1Item {
   /** The unique ID of the team the webhook belongs to */
   ownerId: string;
   /** The ID of the projects the webhook is associated with */
-  projectIds?: GetWebhooksResponseBodyCase1ItemProjectIdsList;
+  projectIds?: GetWebhooksResponseBodyCase1ItemProjectIdsList | undefined;
   /** A number containing the date when the webhook was updated in in milliseconds */
   updatedAt: number;
   /** A string with the URL of the webhook */
@@ -848,6 +900,7 @@ export const createWebhook: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<CreateWebhookRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<CreateWebhookResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -865,6 +918,7 @@ export const deleteWebhook: API.OperationMethod<
   input: __S(4, __c2, 0) as any as S.Schema<DeleteWebhookRequest>,
   output: __S(5, __c2, 1) as any as S.Schema<DeleteWebhookResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -882,6 +936,7 @@ export const getWebhook: API.OperationMethod<
   input: __S(6, __c3, 0) as any as S.Schema<GetWebhookRequest>,
   output: __S(7, __c3, 1) as any as S.Schema<GetWebhookResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -899,6 +954,7 @@ export const getWebhooks: API.OperationMethod<
   input: __S(8, __c4, 0) as any as S.Schema<GetWebhooksRequest>,
   output: __S(9, __c4, 1) as any as S.Schema<GetWebhooksResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,

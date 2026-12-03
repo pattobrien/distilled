@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -145,8 +147,8 @@ export interface CancelContactRequest {
 }
 export type VersionId = number;
 export interface ContactIdResponse {
-  contactId?: string;
-  versionId?: number;
+  contactId?: string | undefined;
+  versionId?: number | undefined;
 }
 export type SafeName = string;
 export type FrequencyUnits = "GHz" | "MHz" | "kHz" | (string & {});
@@ -163,7 +165,7 @@ export type Polarization = "RIGHT_HAND" | "LEFT_HAND" | "NONE" | (string & {});
 export interface SpectrumConfig {
   centerFrequency: Frequency;
   bandwidth: FrequencyBandwidth;
-  polarization?: Polarization;
+  polarization?: Polarization | undefined;
 }
 export interface AntennaDownlinkConfig {
   spectrumConfig: SpectrumConfig;
@@ -174,7 +176,7 @@ export interface TrackingConfig {
 }
 export interface DataflowEndpointConfig {
   dataflowEndpointName: string;
-  dataflowEndpointRegion?: string;
+  dataflowEndpointRegion?: string | undefined;
 }
 export type JsonString = string;
 export interface DemodulationConfig {
@@ -190,7 +192,7 @@ export interface AntennaDownlinkDemodDecodeConfig {
 }
 export interface UplinkSpectrumConfig {
   centerFrequency: Frequency;
-  polarization?: Polarization;
+  polarization?: Polarization | undefined;
 }
 export type EirpUnits = "dBW" | (string & {});
 export interface Eirp {
@@ -198,7 +200,7 @@ export interface Eirp {
   units: EirpUnits;
 }
 export interface AntennaUplinkConfig {
-  transmitDisabled?: boolean;
+  transmitDisabled?: boolean | undefined;
   spectrumConfig: UplinkSpectrumConfig;
   targetEirp: Eirp;
 }
@@ -213,7 +215,7 @@ export type S3KeyPrefix = string;
 export interface S3RecordingConfig {
   bucketArn: string;
   roleArn: string;
-  prefix?: string;
+  prefix?: string | undefined;
 }
 export type TelemetrySinkType = "KINESIS_DATA_STREAM" | (string & {});
 export type KinesisDataStreamArn = string;
@@ -229,89 +231,89 @@ export interface TelemetrySinkConfig {
 export type ConfigTypeData =
   | {
       antennaDownlinkConfig: AntennaDownlinkConfig;
-      trackingConfig?: never;
-      dataflowEndpointConfig?: never;
-      antennaDownlinkDemodDecodeConfig?: never;
-      antennaUplinkConfig?: never;
-      uplinkEchoConfig?: never;
-      s3RecordingConfig?: never;
-      telemetrySinkConfig?: never;
+      trackingConfig?: undefined;
+      dataflowEndpointConfig?: undefined;
+      antennaDownlinkDemodDecodeConfig?: undefined;
+      antennaUplinkConfig?: undefined;
+      uplinkEchoConfig?: undefined;
+      s3RecordingConfig?: undefined;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
+      antennaDownlinkConfig?: undefined;
       trackingConfig: TrackingConfig;
-      dataflowEndpointConfig?: never;
-      antennaDownlinkDemodDecodeConfig?: never;
-      antennaUplinkConfig?: never;
-      uplinkEchoConfig?: never;
-      s3RecordingConfig?: never;
-      telemetrySinkConfig?: never;
+      dataflowEndpointConfig?: undefined;
+      antennaDownlinkDemodDecodeConfig?: undefined;
+      antennaUplinkConfig?: undefined;
+      uplinkEchoConfig?: undefined;
+      s3RecordingConfig?: undefined;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
-      trackingConfig?: never;
+      antennaDownlinkConfig?: undefined;
+      trackingConfig?: undefined;
       dataflowEndpointConfig: DataflowEndpointConfig;
-      antennaDownlinkDemodDecodeConfig?: never;
-      antennaUplinkConfig?: never;
-      uplinkEchoConfig?: never;
-      s3RecordingConfig?: never;
-      telemetrySinkConfig?: never;
+      antennaDownlinkDemodDecodeConfig?: undefined;
+      antennaUplinkConfig?: undefined;
+      uplinkEchoConfig?: undefined;
+      s3RecordingConfig?: undefined;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
-      trackingConfig?: never;
-      dataflowEndpointConfig?: never;
+      antennaDownlinkConfig?: undefined;
+      trackingConfig?: undefined;
+      dataflowEndpointConfig?: undefined;
       antennaDownlinkDemodDecodeConfig: AntennaDownlinkDemodDecodeConfig;
-      antennaUplinkConfig?: never;
-      uplinkEchoConfig?: never;
-      s3RecordingConfig?: never;
-      telemetrySinkConfig?: never;
+      antennaUplinkConfig?: undefined;
+      uplinkEchoConfig?: undefined;
+      s3RecordingConfig?: undefined;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
-      trackingConfig?: never;
-      dataflowEndpointConfig?: never;
-      antennaDownlinkDemodDecodeConfig?: never;
+      antennaDownlinkConfig?: undefined;
+      trackingConfig?: undefined;
+      dataflowEndpointConfig?: undefined;
+      antennaDownlinkDemodDecodeConfig?: undefined;
       antennaUplinkConfig: AntennaUplinkConfig;
-      uplinkEchoConfig?: never;
-      s3RecordingConfig?: never;
-      telemetrySinkConfig?: never;
+      uplinkEchoConfig?: undefined;
+      s3RecordingConfig?: undefined;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
-      trackingConfig?: never;
-      dataflowEndpointConfig?: never;
-      antennaDownlinkDemodDecodeConfig?: never;
-      antennaUplinkConfig?: never;
+      antennaDownlinkConfig?: undefined;
+      trackingConfig?: undefined;
+      dataflowEndpointConfig?: undefined;
+      antennaDownlinkDemodDecodeConfig?: undefined;
+      antennaUplinkConfig?: undefined;
       uplinkEchoConfig: UplinkEchoConfig;
-      s3RecordingConfig?: never;
-      telemetrySinkConfig?: never;
+      s3RecordingConfig?: undefined;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
-      trackingConfig?: never;
-      dataflowEndpointConfig?: never;
-      antennaDownlinkDemodDecodeConfig?: never;
-      antennaUplinkConfig?: never;
-      uplinkEchoConfig?: never;
+      antennaDownlinkConfig?: undefined;
+      trackingConfig?: undefined;
+      dataflowEndpointConfig?: undefined;
+      antennaDownlinkDemodDecodeConfig?: undefined;
+      antennaUplinkConfig?: undefined;
+      uplinkEchoConfig?: undefined;
       s3RecordingConfig: S3RecordingConfig;
-      telemetrySinkConfig?: never;
+      telemetrySinkConfig?: undefined;
     }
   | {
-      antennaDownlinkConfig?: never;
-      trackingConfig?: never;
-      dataflowEndpointConfig?: never;
-      antennaDownlinkDemodDecodeConfig?: never;
-      antennaUplinkConfig?: never;
-      uplinkEchoConfig?: never;
-      s3RecordingConfig?: never;
+      antennaDownlinkConfig?: undefined;
+      trackingConfig?: undefined;
+      dataflowEndpointConfig?: undefined;
+      antennaDownlinkDemodDecodeConfig?: undefined;
+      antennaUplinkConfig?: undefined;
+      uplinkEchoConfig?: undefined;
+      s3RecordingConfig?: undefined;
       telemetrySinkConfig: TelemetrySinkConfig;
     };
 export type TagsMap = { [key: string]: string | undefined };
 export interface CreateConfigRequest {
   name: string;
   configData: ConfigTypeData;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ConfigCapabilityType =
   | "antenna-downlink"
@@ -324,9 +326,9 @@ export type ConfigCapabilityType =
   | "telemetry-sink"
   | (string & {});
 export interface ConfigIdResponse {
-  configId?: string;
-  configType?: ConfigCapabilityType;
-  configArn?: string;
+  configId?: string | undefined;
+  configType?: ConfigCapabilityType | undefined;
+  configArn?: string | undefined;
 }
 export type SubnetList = string[];
 export type SecurityGroupIdList = string[];
@@ -347,14 +349,14 @@ export type EndpointStatus =
   | "failed"
   | (string & {});
 export interface DataflowEndpoint {
-  name?: string;
-  address?: SocketAddress;
-  status?: EndpointStatus;
-  mtu?: number;
+  name?: string | undefined;
+  address?: SocketAddress | undefined;
+  status?: EndpointStatus | undefined;
+  mtu?: number | undefined;
 }
 export interface ConnectionDetails {
   socketAddress: SocketAddress;
-  mtu?: number;
+  mtu?: number | undefined;
 }
 export type IpV4Address = string;
 export interface IntegerRange {
@@ -367,7 +369,7 @@ export interface RangedSocketAddress {
 }
 export interface RangedConnectionDetails {
   socketAddress: RangedSocketAddress;
-  mtu?: number;
+  mtu?: number | undefined;
 }
 export type AgentStatus = "SUCCESS" | "FAILED" | "ACTIVE" | "INACTIVE" | (string & {});
 export type AuditResults = "HEALTHY" | "UNHEALTHY" | (string & {});
@@ -375,8 +377,8 @@ export interface AwsGroundStationAgentEndpoint {
   name: string;
   egressAddress: ConnectionDetails;
   ingressAddress: RangedConnectionDetails;
-  agentStatus?: AgentStatus;
-  auditResults?: AuditResults;
+  agentStatus?: AgentStatus | undefined;
+  auditResults?: AuditResults | undefined;
 }
 export interface UplinkConnectionDetails {
   ingressAddressAndPort: ConnectionDetails;
@@ -386,8 +388,8 @@ export type UplinkDataflowDetails = { agentConnectionDetails: UplinkConnectionDe
 export interface UplinkAwsGroundStationAgentEndpointDetails {
   name: string;
   dataflowDetails: UplinkDataflowDetails;
-  agentStatus?: AgentStatus;
-  auditResults?: AuditResults;
+  agentStatus?: AgentStatus | undefined;
+  auditResults?: AuditResults | undefined;
 }
 export interface DownlinkConnectionDetails {
   agentIpAndPortAddress: RangedConnectionDetails;
@@ -397,8 +399,8 @@ export type DownlinkDataflowDetails = { agentConnectionDetails: DownlinkConnecti
 export interface DownlinkAwsGroundStationAgentEndpointDetails {
   name: string;
   dataflowDetails: DownlinkDataflowDetails;
-  agentStatus?: AgentStatus;
-  auditResults?: AuditResults;
+  agentStatus?: AgentStatus | undefined;
+  auditResults?: AuditResults | undefined;
 }
 export type CapabilityHealth = "HEALTHY" | "UNHEALTHY" | (string & {});
 export type CapabilityHealthReason =
@@ -412,24 +414,24 @@ export type CapabilityHealthReason =
   | (string & {});
 export type CapabilityHealthReasonList = CapabilityHealthReason[];
 export interface EndpointDetails {
-  securityDetails?: SecurityDetails;
-  endpoint?: DataflowEndpoint;
-  awsGroundStationAgentEndpoint?: AwsGroundStationAgentEndpoint;
-  uplinkAwsGroundStationAgentEndpoint?: UplinkAwsGroundStationAgentEndpointDetails;
-  downlinkAwsGroundStationAgentEndpoint?: DownlinkAwsGroundStationAgentEndpointDetails;
-  healthStatus?: CapabilityHealth;
-  healthReasons?: CapabilityHealthReason[];
+  securityDetails?: SecurityDetails | undefined;
+  endpoint?: DataflowEndpoint | undefined;
+  awsGroundStationAgentEndpoint?: AwsGroundStationAgentEndpoint | undefined;
+  uplinkAwsGroundStationAgentEndpoint?: UplinkAwsGroundStationAgentEndpointDetails | undefined;
+  downlinkAwsGroundStationAgentEndpoint?: DownlinkAwsGroundStationAgentEndpointDetails | undefined;
+  healthStatus?: CapabilityHealth | undefined;
+  healthReasons?: CapabilityHealthReason[] | undefined;
 }
 export type EndpointDetailsList = EndpointDetails[];
 export type DataflowEndpointGroupDurationInSeconds = number;
 export interface CreateDataflowEndpointGroupRequest {
   endpointDetails: EndpointDetails[];
-  tags?: { [key: string]: string | undefined };
-  contactPrePassDurationSeconds?: number;
-  contactPostPassDurationSeconds?: number;
+  tags?: { [key: string]: string | undefined } | undefined;
+  contactPrePassDurationSeconds?: number | undefined;
+  contactPostPassDurationSeconds?: number | undefined;
 }
 export interface DataflowEndpointGroupIdResponse {
-  dataflowEndpointGroupId?: string;
+  dataflowEndpointGroupId?: string | undefined;
 }
 export interface UplinkAwsGroundStationAgentEndpoint {
   name: string;
@@ -442,21 +444,21 @@ export interface DownlinkAwsGroundStationAgentEndpoint {
 export type CreateEndpointDetails =
   | {
       uplinkAwsGroundStationAgentEndpoint: UplinkAwsGroundStationAgentEndpoint;
-      downlinkAwsGroundStationAgentEndpoint?: never;
+      downlinkAwsGroundStationAgentEndpoint?: undefined;
     }
   | {
-      uplinkAwsGroundStationAgentEndpoint?: never;
+      uplinkAwsGroundStationAgentEndpoint?: undefined;
       downlinkAwsGroundStationAgentEndpoint: DownlinkAwsGroundStationAgentEndpoint;
     };
 export type CreateEndpointDetailsList = CreateEndpointDetails[];
 export interface CreateDataflowEndpointGroupV2Request {
   endpoints: CreateEndpointDetails[];
-  contactPrePassDurationSeconds?: number;
-  contactPostPassDurationSeconds?: number;
-  tags?: { [key: string]: string | undefined };
+  contactPrePassDurationSeconds?: number | undefined;
+  contactPostPassDurationSeconds?: number | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateDataflowEndpointGroupV2Response {
-  dataflowEndpointGroupId?: string;
+  dataflowEndpointGroupId?: string | undefined;
 }
 export type CustomerEphemerisPriority = number;
 export type KeyArn = string;
@@ -464,9 +466,9 @@ export type S3BucketName = string;
 export type S3ObjectKey = string;
 export type S3VersionId = string;
 export interface S3Object {
-  bucket?: string;
-  key?: string;
-  version?: string;
+  bucket?: string | undefined;
+  key?: string | undefined;
+  version?: string | undefined;
 }
 export type TleLineOne = string;
 export type TleLineTwo = string;
@@ -481,13 +483,13 @@ export interface TLEData {
 }
 export type TLEDataList = TLEData[];
 export interface TLEEphemeris {
-  s3Object?: S3Object;
-  tleData?: TLEData[];
+  s3Object?: S3Object | undefined;
+  tleData?: TLEData[] | undefined;
 }
 export type UnboundedString = string;
 export interface OEMEphemeris {
-  s3Object?: S3Object;
-  oemData?: string;
+  s3Object?: S3Object | undefined;
+  oemData?: string | undefined;
 }
 export type GroundStationName = string;
 export type AngleUnits = "DEGREE_ANGLE" | "RADIAN" | (string & {});
@@ -512,28 +514,28 @@ export interface AzElSegments {
   azElSegmentList: AzElSegment[];
 }
 export type AzElSegmentsData =
-  | { s3Object: S3Object; azElData?: never }
-  | { s3Object?: never; azElData: AzElSegments };
+  | { s3Object: S3Object; azElData?: undefined }
+  | { s3Object?: undefined; azElData: AzElSegments };
 export interface AzElEphemeris {
   groundStation: string;
   data: AzElSegmentsData;
 }
 export type EphemerisData =
-  | { tle: TLEEphemeris; oem?: never; azEl?: never }
-  | { tle?: never; oem: OEMEphemeris; azEl?: never }
-  | { tle?: never; oem?: never; azEl: AzElEphemeris };
+  | { tle: TLEEphemeris; oem?: undefined; azEl?: undefined }
+  | { tle?: undefined; oem: OEMEphemeris; azEl?: undefined }
+  | { tle?: undefined; oem?: undefined; azEl: AzElEphemeris };
 export interface CreateEphemerisRequest {
-  satelliteId?: string;
-  enabled?: boolean;
-  priority?: number;
-  expirationTime?: Date;
+  satelliteId?: string | undefined;
+  enabled?: boolean | undefined;
+  priority?: number | undefined;
+  expirationTime?: Date | undefined;
   name: string;
-  kmsKeyArn?: string;
-  ephemeris?: EphemerisData;
-  tags?: { [key: string]: string | undefined };
+  kmsKeyArn?: string | undefined;
+  ephemeris?: EphemerisData | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface EphemerisIdResponse {
-  ephemerisId?: string;
+  ephemerisId?: string | undefined;
 }
 export type DurationInSeconds = number;
 export type PositiveDurationInSeconds = number;
@@ -542,23 +544,23 @@ export type DataflowEdgeList = string[][];
 export type KeyAliasArn = string;
 export type KeyAliasName = string;
 export type KmsKey =
-  | { kmsKeyArn: string; kmsAliasArn?: never; kmsAliasName?: never }
-  | { kmsKeyArn?: never; kmsAliasArn: string; kmsAliasName?: never }
-  | { kmsKeyArn?: never; kmsAliasArn?: never; kmsAliasName: string };
+  | { kmsKeyArn: string; kmsAliasArn?: undefined; kmsAliasName?: undefined }
+  | { kmsKeyArn?: undefined; kmsAliasArn: string; kmsAliasName?: undefined }
+  | { kmsKeyArn?: undefined; kmsAliasArn?: undefined; kmsAliasName: string };
 export interface CreateMissionProfileRequest {
   name: string;
-  contactPrePassDurationSeconds?: number;
-  contactPostPassDurationSeconds?: number;
+  contactPrePassDurationSeconds?: number | undefined;
+  contactPostPassDurationSeconds?: number | undefined;
   minimumViableContactDurationSeconds: number;
   dataflowEdges: string[][];
   trackingConfigArn: string;
-  telemetrySinkConfigArn?: string;
-  tags?: { [key: string]: string | undefined };
-  streamsKmsKey?: KmsKey;
-  streamsKmsRole?: string;
+  telemetrySinkConfigArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  streamsKmsKey?: KmsKey | undefined;
+  streamsKmsRole?: string | undefined;
 }
 export interface MissionProfileIdResponse {
-  missionProfileId?: string;
+  missionProfileId?: string | undefined;
 }
 export interface DeleteConfigRequest {
   configId: string;
@@ -598,44 +600,44 @@ export interface Elevation {
   unit: AngleUnits;
 }
 export interface AntennaDemodDecodeDetails {
-  outputNode?: string;
+  outputNode?: string | undefined;
 }
 export interface S3RecordingDetails {
-  bucketArn?: string;
-  keyTemplate?: string;
+  bucketArn?: string | undefined;
+  keyTemplate?: string | undefined;
 }
 export type ConfigDetails =
   | {
       endpointDetails: EndpointDetails;
-      antennaDemodDecodeDetails?: never;
-      s3RecordingDetails?: never;
+      antennaDemodDecodeDetails?: undefined;
+      s3RecordingDetails?: undefined;
     }
   | {
-      endpointDetails?: never;
+      endpointDetails?: undefined;
       antennaDemodDecodeDetails: AntennaDemodDecodeDetails;
-      s3RecordingDetails?: never;
+      s3RecordingDetails?: undefined;
     }
   | {
-      endpointDetails?: never;
-      antennaDemodDecodeDetails?: never;
+      endpointDetails?: undefined;
+      antennaDemodDecodeDetails?: undefined;
       s3RecordingDetails: S3RecordingDetails;
     };
 export interface Source {
-  configType?: ConfigCapabilityType;
-  configId?: string;
-  configDetails?: ConfigDetails;
-  dataflowSourceRegion?: string;
+  configType?: ConfigCapabilityType | undefined;
+  configId?: string | undefined;
+  configDetails?: ConfigDetails | undefined;
+  dataflowSourceRegion?: string | undefined;
 }
 export interface Destination {
-  configType?: ConfigCapabilityType;
-  configId?: string;
-  configDetails?: ConfigDetails;
-  dataflowDestinationRegion?: string;
+  configType?: ConfigCapabilityType | undefined;
+  configId?: string | undefined;
+  configDetails?: ConfigDetails | undefined;
+  dataflowDestinationRegion?: string | undefined;
 }
 export interface DataflowDetail {
-  source?: Source;
-  destination?: Destination;
-  errorMessage?: string;
+  source?: Source | undefined;
+  destination?: Destination | undefined;
+  errorMessage?: string | undefined;
 }
 export type DataflowList = DataflowDetail[];
 export interface AzElProgramTrackSettings {
@@ -648,15 +650,15 @@ export interface TleProgramTrackSettings {
   ephemerisId: string;
 }
 export type ProgramTrackSettings =
-  | { azEl: AzElProgramTrackSettings; oem?: never; tle?: never }
-  | { azEl?: never; oem: OemProgramTrackSettings; tle?: never }
-  | { azEl?: never; oem?: never; tle: TleProgramTrackSettings };
+  | { azEl: AzElProgramTrackSettings; oem?: undefined; tle?: undefined }
+  | { azEl?: undefined; oem: OemProgramTrackSettings; tle?: undefined }
+  | { azEl?: undefined; oem?: undefined; tle: TleProgramTrackSettings };
 export interface TrackingOverrides {
-  programTrackSettings?: ProgramTrackSettings;
+  programTrackSettings?: ProgramTrackSettings | undefined;
 }
 export type EphemerisType = "TLE" | "OEM" | "AZ_EL" | "SERVICE_MANAGED" | (string & {});
 export interface EphemerisResponseData {
-  ephemerisId?: string;
+  ephemerisId?: string | undefined;
   ephemerisType: EphemerisType;
 }
 export type VersionStatus =
@@ -681,60 +683,60 @@ export type VersionFailureReasonCode =
   | (string & {});
 export type VersionFailureReasonCodes = VersionFailureReasonCode[];
 export interface ContactVersion {
-  versionId?: number;
-  created?: Date;
-  activated?: Date;
-  superseded?: Date;
-  lastUpdated?: Date;
-  status?: VersionStatus;
-  failureCodes?: VersionFailureReasonCode[];
-  failureMessage?: string;
+  versionId?: number | undefined;
+  created?: Date | undefined;
+  activated?: Date | undefined;
+  superseded?: Date | undefined;
+  lastUpdated?: Date | undefined;
+  status?: VersionStatus | undefined;
+  failureCodes?: VersionFailureReasonCode[] | undefined;
+  failureMessage?: string | undefined;
 }
 export interface DescribeContactResponse {
-  contactId?: string;
-  missionProfileArn?: string;
-  satelliteArn?: string;
-  startTime?: Date;
-  endTime?: Date;
-  prePassStartTime?: Date;
-  postPassEndTime?: Date;
-  groundStation?: string;
-  contactStatus?: ContactStatus;
-  errorMessage?: string;
-  maximumElevation?: Elevation;
-  tags?: { [key: string]: string | undefined };
-  region?: string;
-  dataflowList?: DataflowDetail[];
-  visibilityStartTime?: Date;
-  visibilityEndTime?: Date;
-  trackingOverrides?: TrackingOverrides;
-  ephemeris?: EphemerisResponseData;
-  version?: ContactVersion;
+  contactId?: string | undefined;
+  missionProfileArn?: string | undefined;
+  satelliteArn?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
+  prePassStartTime?: Date | undefined;
+  postPassEndTime?: Date | undefined;
+  groundStation?: string | undefined;
+  contactStatus?: ContactStatus | undefined;
+  errorMessage?: string | undefined;
+  maximumElevation?: Elevation | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  region?: string | undefined;
+  dataflowList?: DataflowDetail[] | undefined;
+  visibilityStartTime?: Date | undefined;
+  visibilityEndTime?: Date | undefined;
+  trackingOverrides?: TrackingOverrides | undefined;
+  ephemeris?: EphemerisResponseData | undefined;
+  version?: ContactVersion | undefined;
 }
 export interface DescribeContactVersionRequest {
   contactId: string;
   versionId: number;
 }
 export interface DescribeContactVersionResponse {
-  contactId?: string;
-  missionProfileArn?: string;
-  satelliteArn?: string;
-  startTime?: Date;
-  endTime?: Date;
-  prePassStartTime?: Date;
-  postPassEndTime?: Date;
-  groundStation?: string;
-  contactStatus?: ContactStatus;
-  errorMessage?: string;
-  maximumElevation?: Elevation;
-  tags?: { [key: string]: string | undefined };
-  region?: string;
-  dataflowList?: DataflowDetail[];
-  visibilityStartTime?: Date;
-  visibilityEndTime?: Date;
-  trackingOverrides?: TrackingOverrides;
-  ephemeris?: EphemerisResponseData;
-  version?: ContactVersion;
+  contactId?: string | undefined;
+  missionProfileArn?: string | undefined;
+  satelliteArn?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
+  prePassStartTime?: Date | undefined;
+  postPassEndTime?: Date | undefined;
+  groundStation?: string | undefined;
+  contactStatus?: ContactStatus | undefined;
+  errorMessage?: string | undefined;
+  maximumElevation?: Elevation | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  region?: string | undefined;
+  dataflowList?: DataflowDetail[] | undefined;
+  visibilityStartTime?: Date | undefined;
+  visibilityEndTime?: Date | undefined;
+  trackingOverrides?: TrackingOverrides | undefined;
+  ephemeris?: EphemerisResponseData | undefined;
+  version?: ContactVersion | undefined;
 }
 export interface DescribeEphemerisRequest {
   ephemerisId: string;
@@ -749,13 +751,13 @@ export type EphemerisStatus =
   | (string & {});
 export type EphemerisPriority = number;
 export interface EphemerisDescription {
-  sourceS3Object?: S3Object;
-  ephemerisData?: string;
+  sourceS3Object?: S3Object | undefined;
+  ephemerisData?: string | undefined;
 }
 export type EphemerisTypeDescription =
-  | { tle: EphemerisDescription; oem?: never; azEl?: never }
-  | { tle?: never; oem: EphemerisDescription; azEl?: never }
-  | { tle?: never; oem?: never; azEl: EphemerisDescription };
+  | { tle: EphemerisDescription; oem?: undefined; azEl?: undefined }
+  | { tle?: undefined; oem: EphemerisDescription; azEl?: undefined }
+  | { tle?: undefined; oem?: undefined; azEl: EphemerisDescription };
 export type EphemerisInvalidReason =
   | "METADATA_INVALID"
   | "TIME_RANGE_INVALID"
@@ -810,24 +812,24 @@ export interface EphemerisErrorReason {
 }
 export type EphemerisErrorReasonList = EphemerisErrorReason[];
 export interface DescribeEphemerisResponse {
-  ephemerisId?: string;
-  satelliteId?: string;
-  status?: EphemerisStatus;
-  priority?: number;
-  creationTime?: Date;
-  enabled?: boolean;
-  name?: string;
-  tags?: { [key: string]: string | undefined };
-  suppliedData?: EphemerisTypeDescription;
-  invalidReason?: EphemerisInvalidReason;
-  errorReasons?: EphemerisErrorReason[];
+  ephemerisId?: string | undefined;
+  satelliteId?: string | undefined;
+  status?: EphemerisStatus | undefined;
+  priority?: number | undefined;
+  creationTime?: Date | undefined;
+  enabled?: boolean | undefined;
+  name?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  suppliedData?: EphemerisTypeDescription | undefined;
+  invalidReason?: EphemerisInvalidReason | undefined;
+  errorReasons?: EphemerisErrorReason[] | undefined;
 }
 export interface GetAgentConfigurationRequest {
   agentId: string;
 }
 export interface GetAgentConfigurationResponse {
-  agentId?: string;
-  taskingDocument?: string;
+  agentId?: string | undefined;
+  taskingDocument?: string | undefined;
 }
 export interface GetAgentTaskResponseUrlRequest {
   agentId: string;
@@ -846,21 +848,21 @@ export interface GetConfigResponse {
   configId: string;
   configArn: string;
   name: string;
-  configType?: ConfigCapabilityType;
+  configType?: ConfigCapabilityType | undefined;
   configData: ConfigTypeData;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetDataflowEndpointGroupRequest {
   dataflowEndpointGroupId: string;
 }
 export type DataflowEndpointGroupArn = string;
 export interface GetDataflowEndpointGroupResponse {
-  dataflowEndpointGroupId?: string;
-  dataflowEndpointGroupArn?: string;
-  endpointsDetails?: EndpointDetails[];
-  tags?: { [key: string]: string | undefined };
-  contactPrePassDurationSeconds?: number;
-  contactPostPassDurationSeconds?: number;
+  dataflowEndpointGroupId?: string | undefined;
+  dataflowEndpointGroupArn?: string | undefined;
+  endpointsDetails?: EndpointDetails[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  contactPrePassDurationSeconds?: number | undefined;
+  contactPostPassDurationSeconds?: number | undefined;
 }
 export type Month = number;
 export type Year = number;
@@ -869,30 +871,30 @@ export interface GetMinuteUsageRequest {
   year: number;
 }
 export interface GetMinuteUsageResponse {
-  isReservedMinutesCustomer?: boolean;
-  totalReservedMinuteAllocation?: number;
-  upcomingMinutesScheduled?: number;
-  totalScheduledMinutes?: number;
-  estimatedMinutesRemaining?: number;
+  isReservedMinutesCustomer?: boolean | undefined;
+  totalReservedMinuteAllocation?: number | undefined;
+  upcomingMinutesScheduled?: number | undefined;
+  totalScheduledMinutes?: number | undefined;
+  estimatedMinutesRemaining?: number | undefined;
 }
 export interface GetMissionProfileRequest {
   missionProfileId: string;
 }
 export type AWSRegion = string;
 export interface GetMissionProfileResponse {
-  missionProfileId?: string;
-  missionProfileArn?: string;
-  name?: string;
-  region?: string;
-  contactPrePassDurationSeconds?: number;
-  contactPostPassDurationSeconds?: number;
-  minimumViableContactDurationSeconds?: number;
-  dataflowEdges?: string[][];
-  trackingConfigArn?: string;
-  telemetrySinkConfigArn?: string;
-  tags?: { [key: string]: string | undefined };
-  streamsKmsKey?: KmsKey;
-  streamsKmsRole?: string;
+  missionProfileId?: string | undefined;
+  missionProfileArn?: string | undefined;
+  name?: string | undefined;
+  region?: string | undefined;
+  contactPrePassDurationSeconds?: number | undefined;
+  contactPostPassDurationSeconds?: number | undefined;
+  minimumViableContactDurationSeconds?: number | undefined;
+  dataflowEdges?: string[][] | undefined;
+  trackingConfigArn?: string | undefined;
+  telemetrySinkConfigArn?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  streamsKmsKey?: KmsKey | undefined;
+  streamsKmsRole?: string | undefined;
 }
 export interface GetSatelliteRequest {
   satelliteId: string;
@@ -902,23 +904,23 @@ export type GroundStationIdList = string[];
 export type EphemerisSource = "CUSTOMER_PROVIDED" | "SPACE_TRACK" | (string & {});
 export interface EphemerisMetaData {
   source: EphemerisSource;
-  ephemerisId?: string;
-  epoch?: Date;
-  name?: string;
+  ephemerisId?: string | undefined;
+  epoch?: Date | undefined;
+  name?: string | undefined;
 }
 export interface GetSatelliteResponse {
-  satelliteId?: string;
-  satelliteArn?: string;
-  noradSatelliteID?: number;
-  groundStations?: string[];
-  currentEphemeris?: EphemerisMetaData;
+  satelliteId?: string | undefined;
+  satelliteArn?: string | undefined;
+  noradSatelliteID?: number | undefined;
+  groundStations?: string[] | undefined;
+  currentEphemeris?: EphemerisMetaData | undefined;
 }
 export type PaginationMaxResults = number;
 export type PaginationToken = string;
 export interface ListAntennasRequest {
   groundStationId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type AntennaName = string;
 export interface AntennaListItem {
@@ -929,22 +931,22 @@ export interface AntennaListItem {
 export type AntennaList = AntennaListItem[];
 export interface ListAntennasResponse {
   antennaList: AntennaListItem[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListConfigsRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface ConfigListItem {
-  configId?: string;
-  configType?: ConfigCapabilityType;
-  configArn?: string;
-  name?: string;
+  configId?: string | undefined;
+  configType?: ConfigCapabilityType | undefined;
+  configArn?: string | undefined;
+  name?: string | undefined;
 }
 export type ConfigList = ConfigListItem[];
 export interface ListConfigsResponse {
-  nextToken?: string;
-  configList?: ConfigListItem[];
+  nextToken?: string | undefined;
+  configList?: ConfigListItem[] | undefined;
 }
 export type StatusList = ContactStatus[];
 export interface AzElEphemerisFilter {
@@ -952,87 +954,87 @@ export interface AzElEphemerisFilter {
 }
 export type EphemerisFilter = { azEl: AzElEphemerisFilter };
 export interface ListContactsRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
   statusList: ContactStatus[];
   startTime: Date;
   endTime: Date;
-  groundStation?: string;
-  satelliteArn?: string;
-  missionProfileArn?: string;
-  ephemeris?: EphemerisFilter;
+  groundStation?: string | undefined;
+  satelliteArn?: string | undefined;
+  missionProfileArn?: string | undefined;
+  ephemeris?: EphemerisFilter | undefined;
 }
 export interface ContactData {
-  contactId?: string;
-  missionProfileArn?: string;
-  satelliteArn?: string;
-  startTime?: Date;
-  endTime?: Date;
-  prePassStartTime?: Date;
-  postPassEndTime?: Date;
-  groundStation?: string;
-  contactStatus?: ContactStatus;
-  errorMessage?: string;
-  maximumElevation?: Elevation;
-  region?: string;
-  tags?: { [key: string]: string | undefined };
-  visibilityStartTime?: Date;
-  visibilityEndTime?: Date;
-  ephemeris?: EphemerisResponseData;
-  version?: ContactVersion;
+  contactId?: string | undefined;
+  missionProfileArn?: string | undefined;
+  satelliteArn?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
+  prePassStartTime?: Date | undefined;
+  postPassEndTime?: Date | undefined;
+  groundStation?: string | undefined;
+  contactStatus?: ContactStatus | undefined;
+  errorMessage?: string | undefined;
+  maximumElevation?: Elevation | undefined;
+  region?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  visibilityStartTime?: Date | undefined;
+  visibilityEndTime?: Date | undefined;
+  ephemeris?: EphemerisResponseData | undefined;
+  version?: ContactVersion | undefined;
 }
 export type ContactList = ContactData[];
 export interface ListContactsResponse {
-  nextToken?: string;
-  contactList?: ContactData[];
+  nextToken?: string | undefined;
+  contactList?: ContactData[] | undefined;
 }
 export interface ListContactVersionsRequest {
   contactId: string;
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type ContactVersionsList = ContactVersion[];
 export interface ListContactVersionsResponse {
-  nextToken?: string;
-  contactVersionsList?: ContactVersion[];
+  nextToken?: string | undefined;
+  contactVersionsList?: ContactVersion[] | undefined;
 }
 export interface ListDataflowEndpointGroupsRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface DataflowEndpointListItem {
-  dataflowEndpointGroupId?: string;
-  dataflowEndpointGroupArn?: string;
+  dataflowEndpointGroupId?: string | undefined;
+  dataflowEndpointGroupArn?: string | undefined;
 }
 export type DataflowEndpointGroupList = DataflowEndpointListItem[];
 export interface ListDataflowEndpointGroupsResponse {
-  nextToken?: string;
-  dataflowEndpointGroupList?: DataflowEndpointListItem[];
+  nextToken?: string | undefined;
+  dataflowEndpointGroupList?: DataflowEndpointListItem[] | undefined;
 }
 export type EphemerisStatusList = EphemerisStatus[];
 export interface ListEphemeridesRequest {
-  satelliteId?: string;
-  ephemerisType?: EphemerisType;
+  satelliteId?: string | undefined;
+  ephemerisType?: EphemerisType | undefined;
   startTime: Date;
   endTime: Date;
-  statusList?: EphemerisStatus[];
-  maxResults?: number;
-  nextToken?: string;
+  statusList?: EphemerisStatus[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface EphemerisItem {
-  ephemerisId?: string;
-  ephemerisType?: EphemerisType;
-  status?: EphemerisStatus;
-  priority?: number;
-  enabled?: boolean;
-  creationTime?: Date;
-  name?: string;
-  sourceS3Object?: S3Object;
+  ephemerisId?: string | undefined;
+  ephemerisType?: EphemerisType | undefined;
+  status?: EphemerisStatus | undefined;
+  priority?: number | undefined;
+  enabled?: boolean | undefined;
+  creationTime?: Date | undefined;
+  name?: string | undefined;
+  sourceS3Object?: S3Object | undefined;
 }
 export type EphemeridesList = EphemerisItem[];
 export interface ListEphemeridesResponse {
-  nextToken?: string;
-  ephemerides?: EphemerisItem[];
+  nextToken?: string | undefined;
+  ephemerides?: EphemerisItem[] | undefined;
 }
 export type ReservationType = "MAINTENANCE" | "CONTACT" | (string & {});
 export type ReservationTypeFilterList = ReservationType[];
@@ -1040,20 +1042,20 @@ export interface ListGroundStationReservationsRequest {
   groundStationId: string;
   startTime: Date;
   endTime: Date;
-  reservationTypes?: ReservationType[];
-  maxResults?: number;
-  nextToken?: string;
+  reservationTypes?: ReservationType[] | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export type MaintenanceType = "PLANNED" | "UNPLANNED" | (string & {});
 export interface MaintenanceReservationDetails {
   maintenanceType: MaintenanceType;
 }
 export interface ContactReservationDetails {
-  contactId?: string;
+  contactId?: string | undefined;
 }
 export type ReservationDetails =
-  | { maintenance: MaintenanceReservationDetails; contact?: never }
-  | { maintenance?: never; contact: ContactReservationDetails };
+  | { maintenance: MaintenanceReservationDetails; contact?: undefined }
+  | { maintenance?: undefined; contact: ContactReservationDetails };
 export interface GroundStationReservationListItem {
   reservationType: ReservationType;
   groundStationId: string;
@@ -1065,60 +1067,60 @@ export interface GroundStationReservationListItem {
 export type GroundStationReservationList = GroundStationReservationListItem[];
 export interface ListGroundStationReservationsResponse {
   reservationList: GroundStationReservationListItem[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListGroundStationsRequest {
-  satelliteId?: string;
-  maxResults?: number;
-  nextToken?: string;
+  satelliteId?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface GroundStationData {
-  groundStationId?: string;
-  groundStationName?: string;
-  region?: string;
+  groundStationId?: string | undefined;
+  groundStationName?: string | undefined;
+  region?: string | undefined;
 }
 export type GroundStationList = GroundStationData[];
 export interface ListGroundStationsResponse {
-  nextToken?: string;
-  groundStationList?: GroundStationData[];
+  nextToken?: string | undefined;
+  groundStationList?: GroundStationData[] | undefined;
 }
 export interface ListMissionProfilesRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface MissionProfileListItem {
-  missionProfileId?: string;
-  missionProfileArn?: string;
-  region?: string;
-  name?: string;
+  missionProfileId?: string | undefined;
+  missionProfileArn?: string | undefined;
+  region?: string | undefined;
+  name?: string | undefined;
 }
 export type MissionProfileList = MissionProfileListItem[];
 export interface ListMissionProfilesResponse {
-  nextToken?: string;
-  missionProfileList?: MissionProfileListItem[];
+  nextToken?: string | undefined;
+  missionProfileList?: MissionProfileListItem[] | undefined;
 }
 export interface ListSatellitesRequest {
-  maxResults?: number;
-  nextToken?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
 }
 export interface SatelliteListItem {
-  satelliteId?: string;
-  satelliteArn?: string;
-  noradSatelliteID?: number;
-  groundStations?: string[];
-  currentEphemeris?: EphemerisMetaData;
+  satelliteId?: string | undefined;
+  satelliteArn?: string | undefined;
+  noradSatelliteID?: number | undefined;
+  groundStations?: string[] | undefined;
+  currentEphemeris?: EphemerisMetaData | undefined;
 }
 export type SatelliteList = SatelliteListItem[];
 export interface ListSatellitesResponse {
-  nextToken?: string;
-  satellites?: SatelliteListItem[];
+  nextToken?: string | undefined;
+  satellites?: SatelliteListItem[] | undefined;
 }
 export type AnyArn = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type IpAddressList = string[];
 export type CapabilityArn = string;
@@ -1143,26 +1145,26 @@ export interface AgentDetails {
   agentVersion: string;
   instanceId: string;
   instanceType: string;
-  reservedCpuCores?: number[];
-  agentCpuCores?: number[];
+  reservedCpuCores?: number[] | undefined;
+  agentCpuCores?: number[] | undefined;
   componentVersions: ComponentVersion[];
 }
 export interface RegisterAgentRequest {
   discoveryData: DiscoveryData;
   agentDetails: AgentDetails;
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface RegisterAgentResponse {
-  agentId?: string;
+  agentId?: string | undefined;
 }
 export interface ReserveContactRequest {
   missionProfileArn: string;
-  satelliteArn?: string;
+  satelliteArn?: string | undefined;
   startTime: Date;
   endTime: Date;
   groundStation: string;
-  tags?: { [key: string]: string | undefined };
-  trackingOverrides?: TrackingOverrides;
+  tags?: { [key: string]: string | undefined } | undefined;
+  trackingOverrides?: TrackingOverrides | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -1178,15 +1180,15 @@ export interface UntagResourceResponse {}
 export type SignatureMap = { [key: string]: boolean | undefined };
 export interface AggregateStatus {
   status: AgentStatus;
-  signatureMap?: { [key: string]: boolean | undefined };
+  signatureMap?: { [key: string]: boolean | undefined } | undefined;
 }
 export interface ComponentStatusData {
   componentType: string;
   capabilityArn: string;
   status: AgentStatus;
-  bytesSent?: number;
-  bytesReceived?: number;
-  packetsDropped?: number;
+  bytesSent?: number | undefined;
+  bytesReceived?: number | undefined;
+  packetsDropped?: number | undefined;
   dataflowId: string;
 }
 export type ComponentStatusList = ComponentStatusData[];
@@ -1208,31 +1210,31 @@ export interface UpdateConfigRequest {
 export type ClientToken = string;
 export interface UpdateContactRequest {
   contactId: string;
-  clientToken?: string;
-  trackingOverrides?: TrackingOverrides;
-  satelliteArn?: string;
+  clientToken?: string | undefined;
+  trackingOverrides?: TrackingOverrides | undefined;
+  satelliteArn?: string | undefined;
 }
 export interface UpdateContactResponse {
-  contactId?: string;
-  versionId?: number;
+  contactId?: string | undefined;
+  versionId?: number | undefined;
 }
 export interface UpdateEphemerisRequest {
   ephemerisId: string;
   enabled: boolean;
-  name?: string;
-  priority?: number;
+  name?: string | undefined;
+  priority?: number | undefined;
 }
 export interface UpdateMissionProfileRequest {
   missionProfileId: string;
-  name?: string;
-  contactPrePassDurationSeconds?: number;
-  contactPostPassDurationSeconds?: number;
-  minimumViableContactDurationSeconds?: number;
-  dataflowEdges?: string[][];
-  trackingConfigArn?: string;
-  telemetrySinkConfigArn?: string;
-  streamsKmsKey?: KmsKey;
-  streamsKmsRole?: string;
+  name?: string | undefined;
+  contactPrePassDurationSeconds?: number | undefined;
+  contactPostPassDurationSeconds?: number | undefined;
+  minimumViableContactDurationSeconds?: number | undefined;
+  dataflowEdges?: string[][] | undefined;
+  trackingConfigArn?: string | undefined;
+  telemetrySinkConfigArn?: string | undefined;
+  streamsKmsKey?: KmsKey | undefined;
+  streamsKmsRole?: string | undefined;
 }
 export type CancelContactError =
   | DependencyException
@@ -1249,7 +1251,7 @@ export type CancelContactError =
  * - Have started but have yet to finish, the contact will be stopped.
  */
 export const cancelContact: API.OperationMethod<
-  CancelContactRequest,
+  CancelContactRequest & RegionInput,
   ContactIdResponse,
   CancelContactError,
   Credentials | HttpClient.HttpClient
@@ -1257,6 +1259,7 @@ export const cancelContact: API.OperationMethod<
   input: __S(736, __c46, 0) as any as S.Schema<CancelContactRequest>,
   output: __S(752, __c47, 0) as any as S.Schema<ContactIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelContact",
@@ -1276,7 +1279,7 @@ export type CreateConfigError =
  * Only one type of `configData` can be specified.
  */
 export const createConfig: API.OperationMethod<
-  CreateConfigRequest,
+  CreateConfigRequest & RegionInput,
   ConfigIdResponse,
   CreateConfigError,
   Credentials | HttpClient.HttpClient
@@ -1289,6 +1292,7 @@ export const createConfig: API.OperationMethod<
     ResourceLimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConfig",
@@ -1309,7 +1313,7 @@ export type CreateDataflowEndpointGroupError =
  * When a contact uses multiple `DataflowEndpointConfig` objects, each ` Config` must match a `DataflowEndpoint` in the same group.
  */
 export const createDataflowEndpointGroup: API.OperationMethod<
-  CreateDataflowEndpointGroupRequest,
+  CreateDataflowEndpointGroupRequest & RegionInput,
   DataflowEndpointGroupIdResponse,
   CreateDataflowEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1317,6 +1321,7 @@ export const createDataflowEndpointGroup: API.OperationMethod<
   input: __S(832, __c52, 0) as any as S.Schema<CreateDataflowEndpointGroupRequest>,
   output: __S(912, __c57, 0) as any as S.Schema<DataflowEndpointGroupIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDataflowEndpointGroup",
@@ -1338,7 +1343,7 @@ export type CreateDataflowEndpointGroupV2Error =
  * When a contact uses multiple `DataflowEndpointConfig` objects, each ` Config` must match a `DataflowEndpoint` in the same group.
  */
 export const createDataflowEndpointGroupV2: API.OperationMethod<
-  CreateDataflowEndpointGroupV2Request,
+  CreateDataflowEndpointGroupV2Request & RegionInput,
   CreateDataflowEndpointGroupV2Response,
   CreateDataflowEndpointGroupV2Error,
   Credentials | HttpClient.HttpClient
@@ -1351,6 +1356,7 @@ export const createDataflowEndpointGroupV2: API.OperationMethod<
     ResourceNotFoundException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDataflowEndpointGroupV2",
@@ -1367,7 +1373,7 @@ export type CreateEphemerisError =
  * Create an ephemeris with your specified EphemerisData.
  */
 export const createEphemeris: API.OperationMethod<
-  CreateEphemerisRequest,
+  CreateEphemerisRequest & RegionInput,
   EphemerisIdResponse,
   CreateEphemerisError,
   Credentials | HttpClient.HttpClient
@@ -1375,6 +1381,7 @@ export const createEphemeris: API.OperationMethod<
   input: __S(14, __c0, 14) as any as S.Schema<CreateEphemerisRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<EphemerisIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEphemeris",
@@ -1393,7 +1400,7 @@ export type CreateMissionProfileError =
  * `dataflowEdges` is a list of lists of strings. Each lower level list of strings has two elements: a *from* ARN and a *to* ARN.
  */
 export const createMissionProfile: API.OperationMethod<
-  CreateMissionProfileRequest,
+  CreateMissionProfileRequest & RegionInput,
   MissionProfileIdResponse,
   CreateMissionProfileError,
   Credentials | HttpClient.HttpClient
@@ -1401,6 +1408,7 @@ export const createMissionProfile: API.OperationMethod<
   input: __S(48, __c3, 0) as any as S.Schema<CreateMissionProfileRequest>,
   output: __S(64, __c4, 0) as any as S.Schema<MissionProfileIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMissionProfile",
@@ -1417,7 +1425,7 @@ export type DeleteConfigError =
  * Deletes a `Config`.
  */
 export const deleteConfig: API.OperationMethod<
-  DeleteConfigRequest,
+  DeleteConfigRequest & RegionInput,
   ConfigIdResponse,
   DeleteConfigError,
   Credentials | HttpClient.HttpClient
@@ -1425,6 +1433,7 @@ export const deleteConfig: API.OperationMethod<
   input: __S(96, __c6, 0) as any as S.Schema<DeleteConfigRequest>,
   output: __S(784, __c49, 0) as any as S.Schema<ConfigIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConfig",
@@ -1441,7 +1450,7 @@ export type DeleteDataflowEndpointGroupError =
  * Deletes a dataflow endpoint group.
  */
 export const deleteDataflowEndpointGroup: API.OperationMethod<
-  DeleteDataflowEndpointGroupRequest,
+  DeleteDataflowEndpointGroupRequest & RegionInput,
   DataflowEndpointGroupIdResponse,
   DeleteDataflowEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1449,6 +1458,7 @@ export const deleteDataflowEndpointGroup: API.OperationMethod<
   input: __S(112, __c7, 0) as any as S.Schema<DeleteDataflowEndpointGroupRequest>,
   output: __S(912, __c57, 0) as any as S.Schema<DataflowEndpointGroupIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDataflowEndpointGroup",
@@ -1466,7 +1476,7 @@ export type DeleteEphemerisError =
  * Delete an ephemeris.
  */
 export const deleteEphemeris: API.OperationMethod<
-  DeleteEphemerisRequest,
+  DeleteEphemerisRequest & RegionInput,
   EphemerisIdResponse,
   DeleteEphemerisError,
   Credentials | HttpClient.HttpClient
@@ -1479,6 +1489,7 @@ export const deleteEphemeris: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEphemeris",
@@ -1495,7 +1506,7 @@ export type DeleteMissionProfileError =
  * Deletes a mission profile.
  */
 export const deleteMissionProfile: API.OperationMethod<
-  DeleteMissionProfileRequest,
+  DeleteMissionProfileRequest & RegionInput,
   MissionProfileIdResponse,
   DeleteMissionProfileError,
   Credentials | HttpClient.HttpClient
@@ -1503,6 +1514,7 @@ export const deleteMissionProfile: API.OperationMethod<
   input: __S(144, __c9, 0) as any as S.Schema<DeleteMissionProfileRequest>,
   output: __S(64, __c4, 0) as any as S.Schema<MissionProfileIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMissionProfile",
@@ -1519,7 +1531,7 @@ export type DescribeContactError =
  * Describes an existing contact.
  */
 export const describeContact: API.OperationMethod<
-  DescribeContactRequest,
+  DescribeContactRequest & RegionInput,
   DescribeContactResponse,
   DescribeContactError,
   Credentials | HttpClient.HttpClient
@@ -1527,6 +1539,7 @@ export const describeContact: API.OperationMethod<
   input: __S(160, __c10, 0) as any as S.Schema<DescribeContactRequest>,
   output: __S(183, __c11, 7) as any as S.Schema<DescribeContactResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeContact",
@@ -1543,7 +1556,7 @@ export type DescribeContactVersionError =
  * Describes a specific version of a contact.
  */
 export const describeContactVersion: API.OperationMethod<
-  DescribeContactVersionRequest,
+  DescribeContactVersionRequest & RegionInput,
   DescribeContactVersionResponse,
   DescribeContactVersionError,
   Credentials | HttpClient.HttpClient
@@ -1551,6 +1564,7 @@ export const describeContactVersion: API.OperationMethod<
   input: __S(240, __c15, 0) as any as S.Schema<DescribeContactVersionRequest>,
   output: __S(183, __c11, 7) as any as S.Schema<DescribeContactVersionResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeContactVersion",
@@ -1567,7 +1581,7 @@ export type DescribeEphemerisError =
  * Retrieve information about an existing ephemeris.
  */
 export const describeEphemeris: API.OperationMethod<
-  DescribeEphemerisRequest,
+  DescribeEphemerisRequest & RegionInput,
   DescribeEphemerisResponse,
   DescribeEphemerisError,
   Credentials | HttpClient.HttpClient
@@ -1575,6 +1589,7 @@ export const describeEphemeris: API.OperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<DescribeEphemerisRequest>,
   output: __S(261, __c16, 5) as any as S.Schema<DescribeEphemerisResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEphemeris",
@@ -1593,7 +1608,7 @@ export type GetAgentConfigurationError =
  * Gets the latest configuration information for a registered agent.
  */
 export const getAgentConfiguration: API.OperationMethod<
-  GetAgentConfigurationRequest,
+  GetAgentConfigurationRequest & RegionInput,
   GetAgentConfigurationResponse,
   GetAgentConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -1601,6 +1616,7 @@ export const getAgentConfiguration: API.OperationMethod<
   input: __S(272, __c17, 0) as any as S.Schema<GetAgentConfigurationRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<GetAgentConfigurationResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAgentConfiguration",
@@ -1619,7 +1635,7 @@ export type GetAgentTaskResponseUrlError =
  * Gets a presigned URL for uploading agent task response logs.
  */
 export const getAgentTaskResponseUrl: API.OperationMethod<
-  GetAgentTaskResponseUrlRequest,
+  GetAgentTaskResponseUrlRequest & RegionInput,
   GetAgentTaskResponseUrlResponse,
   GetAgentTaskResponseUrlError,
   Credentials | HttpClient.HttpClient
@@ -1627,6 +1643,7 @@ export const getAgentTaskResponseUrl: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<GetAgentTaskResponseUrlRequest>,
   output: __S(289, __c18, 1) as any as S.Schema<GetAgentTaskResponseUrlResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAgentTaskResponseUrl",
@@ -1645,7 +1662,7 @@ export type GetConfigError =
  * Only one `Config` response can be returned.
  */
 export const getConfig: API.OperationMethod<
-  GetConfigRequest,
+  GetConfigRequest & RegionInput,
   GetConfigResponse,
   GetConfigError,
   Credentials | HttpClient.HttpClient
@@ -1653,6 +1670,7 @@ export const getConfig: API.OperationMethod<
   input: __S(304, __c19, 0) as any as S.Schema<GetConfigRequest>,
   output: __S(305, __c19, 1) as any as S.Schema<GetConfigResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetConfig",
@@ -1669,7 +1687,7 @@ export type GetDataflowEndpointGroupError =
  * Returns the dataflow endpoint group.
  */
 export const getDataflowEndpointGroup: API.OperationMethod<
-  GetDataflowEndpointGroupRequest,
+  GetDataflowEndpointGroupRequest & RegionInput,
   GetDataflowEndpointGroupResponse,
   GetDataflowEndpointGroupError,
   Credentials | HttpClient.HttpClient
@@ -1677,6 +1695,7 @@ export const getDataflowEndpointGroup: API.OperationMethod<
   input: __S(320, __c20, 0) as any as S.Schema<GetDataflowEndpointGroupRequest>,
   output: __S(321, __c20, 1) as any as S.Schema<GetDataflowEndpointGroupResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDataflowEndpointGroup",
@@ -1693,7 +1712,7 @@ export type GetMinuteUsageError =
  * Returns the number of reserved minutes used by account.
  */
 export const getMinuteUsage: API.OperationMethod<
-  GetMinuteUsageRequest,
+  GetMinuteUsageRequest & RegionInput,
   GetMinuteUsageResponse,
   GetMinuteUsageError,
   Credentials | HttpClient.HttpClient
@@ -1701,6 +1720,7 @@ export const getMinuteUsage: API.OperationMethod<
   input: __S(336, __c21, 0) as any as S.Schema<GetMinuteUsageRequest>,
   output: __S(337, __c21, 1) as any as S.Schema<GetMinuteUsageResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMinuteUsage",
@@ -1717,7 +1737,7 @@ export type GetMissionProfileError =
  * Returns a mission profile.
  */
 export const getMissionProfile: API.OperationMethod<
-  GetMissionProfileRequest,
+  GetMissionProfileRequest & RegionInput,
   GetMissionProfileResponse,
   GetMissionProfileError,
   Credentials | HttpClient.HttpClient
@@ -1725,6 +1745,7 @@ export const getMissionProfile: API.OperationMethod<
   input: __S(352, __c22, 0) as any as S.Schema<GetMissionProfileRequest>,
   output: __S(353, __c22, 1) as any as S.Schema<GetMissionProfileResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMissionProfile",
@@ -1741,7 +1762,7 @@ export type GetSatelliteError =
  * Returns a satellite.
  */
 export const getSatellite: API.OperationMethod<
-  GetSatelliteRequest,
+  GetSatelliteRequest & RegionInput,
   GetSatelliteResponse,
   GetSatelliteError,
   Credentials | HttpClient.HttpClient
@@ -1749,6 +1770,7 @@ export const getSatellite: API.OperationMethod<
   input: __S(368, __c23, 0) as any as S.Schema<GetSatelliteRequest>,
   output: __S(385, __c24, 1) as any as S.Schema<GetSatelliteResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSatellite",
@@ -1761,7 +1783,7 @@ export type ListAntennasError = DependencyException | InvalidParameterException 
  * Returns a list of antennas at a specified ground station.
  */
 export const listAntennas: API.PaginatedOperationMethod<
-  ListAntennasRequest,
+  ListAntennasRequest & RegionInput,
   ListAntennasResponse,
   ListAntennasError,
   Credentials | HttpClient.HttpClient,
@@ -1770,6 +1792,7 @@ export const listAntennas: API.PaginatedOperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<ListAntennasRequest>,
   output: __S(403, __c25, 3) as any as S.Schema<ListAntennasResponse>,
   errors: [DependencyException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAntennas",
@@ -1792,7 +1815,7 @@ export type ListConfigsError =
  * Returns a list of `Config` objects.
  */
 export const listConfigs: API.PaginatedOperationMethod<
-  ListConfigsRequest,
+  ListConfigsRequest & RegionInput,
   ListConfigsResponse,
   ListConfigsError,
   Credentials | HttpClient.HttpClient,
@@ -1801,6 +1824,7 @@ export const listConfigs: API.PaginatedOperationMethod<
   input: __S(416, __c26, 0) as any as S.Schema<ListConfigsRequest>,
   output: __S(419, __c26, 3) as any as S.Schema<ListConfigsResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListConfigs",
@@ -1825,7 +1849,7 @@ export type ListContactsError =
  * If `statusList` contains AVAILABLE, the request must include ` groundStation`, `missionprofileArn`, and `satelliteArn`.
  */
 export const listContacts: API.PaginatedOperationMethod<
-  ListContactsRequest,
+  ListContactsRequest & RegionInput,
   ListContactsResponse,
   ListContactsError,
   Credentials | HttpClient.HttpClient,
@@ -1834,6 +1858,7 @@ export const listContacts: API.PaginatedOperationMethod<
   input: __S(434, __c27, 2) as any as S.Schema<ListContactsRequest>,
   output: __S(437, __c27, 5) as any as S.Schema<ListContactsResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListContacts",
@@ -1856,7 +1881,7 @@ export type ListContactVersionsError =
  * Returns a list of versions for a specified contact.
  */
 export const listContactVersions: API.PaginatedOperationMethod<
-  ListContactVersionsRequest,
+  ListContactVersionsRequest & RegionInput,
   ListContactVersionsResponse,
   ListContactVersionsError,
   Credentials | HttpClient.HttpClient,
@@ -1865,6 +1890,7 @@ export const listContactVersions: API.PaginatedOperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<ListContactVersionsRequest>,
   output: __S(450, __c28, 2) as any as S.Schema<ListContactVersionsResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListContactVersions",
@@ -1887,7 +1913,7 @@ export type ListDataflowEndpointGroupsError =
  * Returns a list of `DataflowEndpoint` groups.
  */
 export const listDataflowEndpointGroups: API.PaginatedOperationMethod<
-  ListDataflowEndpointGroupsRequest,
+  ListDataflowEndpointGroupsRequest & RegionInput,
   ListDataflowEndpointGroupsResponse,
   ListDataflowEndpointGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -1896,6 +1922,7 @@ export const listDataflowEndpointGroups: API.PaginatedOperationMethod<
   input: __S(464, __c29, 0) as any as S.Schema<ListDataflowEndpointGroupsRequest>,
   output: __S(467, __c29, 3) as any as S.Schema<ListDataflowEndpointGroupsResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDataflowEndpointGroups",
@@ -1918,7 +1945,7 @@ export type ListEphemeridesError =
  * List your existing ephemerides.
  */
 export const listEphemerides: API.PaginatedOperationMethod<
-  ListEphemeridesRequest,
+  ListEphemeridesRequest & RegionInput,
   ListEphemeridesResponse,
   ListEphemeridesError,
   Credentials | HttpClient.HttpClient,
@@ -1927,6 +1954,7 @@ export const listEphemerides: API.PaginatedOperationMethod<
   input: __S(480, __c30, 0) as any as S.Schema<ListEphemeridesRequest>,
   output: __S(483, __c30, 3) as any as S.Schema<ListEphemeridesResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEphemerides",
@@ -1948,7 +1976,7 @@ export type ListGroundStationReservationsError =
  * Returns a list of reservations for a specified ground station.
  */
 export const listGroundStationReservations: API.PaginatedOperationMethod<
-  ListGroundStationReservationsRequest,
+  ListGroundStationReservationsRequest & RegionInput,
   ListGroundStationReservationsResponse,
   ListGroundStationReservationsError,
   Credentials | HttpClient.HttpClient,
@@ -1957,6 +1985,7 @@ export const listGroundStationReservations: API.PaginatedOperationMethod<
   input: __S(496, __c31, 0) as any as S.Schema<ListGroundStationReservationsRequest>,
   output: __S(502, __c31, 6) as any as S.Schema<ListGroundStationReservationsResponse>,
   errors: [DependencyException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGroundStationReservations",
@@ -1979,7 +2008,7 @@ export type ListGroundStationsError =
  * Returns a list of ground stations.
  */
 export const listGroundStations: API.PaginatedOperationMethod<
-  ListGroundStationsRequest,
+  ListGroundStationsRequest & RegionInput,
   ListGroundStationsResponse,
   ListGroundStationsError,
   Credentials | HttpClient.HttpClient,
@@ -1988,6 +2017,7 @@ export const listGroundStations: API.PaginatedOperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<ListGroundStationsRequest>,
   output: __S(515, __c32, 3) as any as S.Schema<ListGroundStationsResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListGroundStations",
@@ -2010,7 +2040,7 @@ export type ListMissionProfilesError =
  * Returns a list of mission profiles.
  */
 export const listMissionProfiles: API.PaginatedOperationMethod<
-  ListMissionProfilesRequest,
+  ListMissionProfilesRequest & RegionInput,
   ListMissionProfilesResponse,
   ListMissionProfilesError,
   Credentials | HttpClient.HttpClient,
@@ -2019,6 +2049,7 @@ export const listMissionProfiles: API.PaginatedOperationMethod<
   input: __S(528, __c33, 0) as any as S.Schema<ListMissionProfilesRequest>,
   output: __S(531, __c33, 3) as any as S.Schema<ListMissionProfilesResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMissionProfiles",
@@ -2041,7 +2072,7 @@ export type ListSatellitesError =
  * Returns a list of satellites.
  */
 export const listSatellites: API.PaginatedOperationMethod<
-  ListSatellitesRequest,
+  ListSatellitesRequest & RegionInput,
   ListSatellitesResponse,
   ListSatellitesError,
   Credentials | HttpClient.HttpClient,
@@ -2050,6 +2081,7 @@ export const listSatellites: API.PaginatedOperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<ListSatellitesRequest>,
   output: __S(546, __c34, 2) as any as S.Schema<ListSatellitesResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSatellites",
@@ -2072,7 +2104,7 @@ export type ListTagsForResourceError =
  * Returns a list of tags for a specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -2080,6 +2112,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(560, __c35, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(561, __c35, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2098,7 +2131,7 @@ export type RegisterAgentError =
  * Registers a new agent with AWS Ground Station.
  */
 export const registerAgent: API.OperationMethod<
-  RegisterAgentRequest,
+  RegisterAgentRequest & RegionInput,
   RegisterAgentResponse,
   RegisterAgentError,
   Credentials | HttpClient.HttpClient
@@ -2106,6 +2139,7 @@ export const registerAgent: API.OperationMethod<
   input: __S(581, __c36, 5) as any as S.Schema<RegisterAgentRequest>,
   output: __S(582, __c36, 6) as any as S.Schema<RegisterAgentResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterAgent",
@@ -2123,7 +2157,7 @@ export type ReserveContactError =
  * Reserves a contact using specified parameters.
  */
 export const reserveContact: API.OperationMethod<
-  ReserveContactRequest,
+  ReserveContactRequest & RegionInput,
   ContactIdResponse,
   ReserveContactError,
   Credentials | HttpClient.HttpClient
@@ -2136,6 +2170,7 @@ export const reserveContact: API.OperationMethod<
     ResourceLimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ReserveContact",
@@ -2152,7 +2187,7 @@ export type TagResourceError =
  * Assigns a tag to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2160,6 +2195,7 @@ export const tagResource: API.OperationMethod<
   input: __S(608, __c38, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(624, __c39, 0) as any as S.Schema<TagResourceResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2176,7 +2212,7 @@ export type UntagResourceError =
  * Deassigns a resource tag.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -2184,6 +2220,7 @@ export const untagResource: API.OperationMethod<
   input: __S(640, __c40, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(624, __c39, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2202,7 +2239,7 @@ export type UpdateAgentStatusError =
  * Update the status of the agent.
  */
 export const updateAgentStatus: API.OperationMethod<
-  UpdateAgentStatusRequest,
+  UpdateAgentStatusRequest & RegionInput,
   UpdateAgentStatusResponse,
   UpdateAgentStatusError,
   Credentials | HttpClient.HttpClient
@@ -2210,6 +2247,7 @@ export const updateAgentStatus: API.OperationMethod<
   input: __S(660, __c41, 4) as any as S.Schema<UpdateAgentStatusRequest>,
   output: __S(661, __c41, 5) as any as S.Schema<UpdateAgentStatusResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAgentStatus",
@@ -2228,7 +2266,7 @@ export type UpdateConfigError =
  * Updating a `Config` will not update the execution parameters for existing future contacts scheduled with this `Config`.
  */
 export const updateConfig: API.OperationMethod<
-  UpdateConfigRequest,
+  UpdateConfigRequest & RegionInput,
   ConfigIdResponse,
   UpdateConfigError,
   Credentials | HttpClient.HttpClient
@@ -2236,6 +2274,7 @@ export const updateConfig: API.OperationMethod<
   input: __S(672, __c42, 0) as any as S.Schema<UpdateConfigRequest>,
   output: __S(784, __c49, 0) as any as S.Schema<ConfigIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConfig",
@@ -2253,7 +2292,7 @@ export type UpdateContactError =
  * Updates a specific contact.
  */
 export const updateContact: API.OperationMethod<
-  UpdateContactRequest,
+  UpdateContactRequest & RegionInput,
   UpdateContactResponse,
   UpdateContactError,
   Credentials | HttpClient.HttpClient
@@ -2266,6 +2305,7 @@ export const updateContact: API.OperationMethod<
     ResourceLimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateContact",
@@ -2282,7 +2322,7 @@ export type UpdateEphemerisError =
  * Update an existing ephemeris.
  */
 export const updateEphemeris: API.OperationMethod<
-  UpdateEphemerisRequest,
+  UpdateEphemerisRequest & RegionInput,
   EphemerisIdResponse,
   UpdateEphemerisError,
   Credentials | HttpClient.HttpClient
@@ -2290,6 +2330,7 @@ export const updateEphemeris: API.OperationMethod<
   input: __S(704, __c44, 0) as any as S.Schema<UpdateEphemerisRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<EphemerisIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateEphemeris",
@@ -2308,7 +2349,7 @@ export type UpdateMissionProfileError =
  * Updating a mission profile will not update the execution parameters for existing future contacts.
  */
 export const updateMissionProfile: API.OperationMethod<
-  UpdateMissionProfileRequest,
+  UpdateMissionProfileRequest & RegionInput,
   MissionProfileIdResponse,
   UpdateMissionProfileError,
   Credentials | HttpClient.HttpClient
@@ -2316,6 +2357,7 @@ export const updateMissionProfile: API.OperationMethod<
   input: __S(720, __c45, 0) as any as S.Schema<UpdateMissionProfileRequest>,
   output: __S(64, __c4, 0) as any as S.Schema<MissionProfileIdResponse>,
   errors: [DependencyException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMissionProfile",

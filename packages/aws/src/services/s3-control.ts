@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials as Creds } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -985,7 +987,7 @@ export class ObjectLambdaNotAvailable
 export class TooManyRequestsException
   extends /*@__PURE__*/ S.TaggedError<TooManyRequestsException>()("TooManyRequestsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class TooManyTagsException
   extends /*@__PURE__*/ S.TaggedError<TooManyTagsException>()("TooManyTagsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -1000,13 +1002,18 @@ export interface AssociateAccessGrantsIdentityCenterResponse {}
 export type AccessGrantsLocationId = string;
 export type S3Prefix = string;
 export interface AccessGrantsLocationConfiguration {
-  S3SubPrefix?: string;
+  S3SubPrefix?: string | undefined;
 }
-export type GranteeType = "DIRECTORY_USER" | "DIRECTORY_GROUP" | "IAM" | (string & {});
+export type GranteeType =
+  | "DIRECTORY_USER"
+  | "DIRECTORY_GROUP"
+  | "IAM"
+  | "ATTRIBUTE"
+  | (string & {});
 export type GranteeIdentifier = string;
 export interface Grantee {
-  GranteeType?: GranteeType;
-  GranteeIdentifier?: string;
+  GranteeType?: GranteeType | undefined;
+  GranteeIdentifier?: string | undefined;
 }
 export type Permission = "READ" | "WRITE" | "READWRITE" | (string & {});
 export type IdentityCenterApplicationArn = string;
@@ -1021,56 +1028,56 @@ export type TagList = Tag[];
 export interface CreateAccessGrantRequest {
   AccountId: string;
   AccessGrantsLocationId: string;
-  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration;
+  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration | undefined;
   Grantee: Grantee;
   Permission: Permission;
-  ApplicationArn?: string;
-  S3PrefixType?: S3PrefixType;
-  Tags?: Tag[];
+  ApplicationArn?: string | undefined;
+  S3PrefixType?: S3PrefixType | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type CreationTimestamp = Date;
 export type AccessGrantId = string;
 export type AccessGrantArn = string;
 export interface CreateAccessGrantResult {
-  CreatedAt?: Date;
-  AccessGrantId?: string;
-  AccessGrantArn?: string;
-  Grantee?: Grantee;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration;
-  Permission?: Permission;
-  ApplicationArn?: string;
-  GrantScope?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantId?: string | undefined;
+  AccessGrantArn?: string | undefined;
+  Grantee?: Grantee | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration | undefined;
+  Permission?: Permission | undefined;
+  ApplicationArn?: string | undefined;
+  GrantScope?: string | undefined;
 }
 export interface CreateAccessGrantsInstanceRequest {
   AccountId: string;
-  IdentityCenterArn?: string;
-  Tags?: Tag[];
+  IdentityCenterArn?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type AccessGrantsInstanceId = string;
 export type AccessGrantsInstanceArn = string;
 export interface CreateAccessGrantsInstanceResult {
-  CreatedAt?: Date;
-  AccessGrantsInstanceId?: string;
-  AccessGrantsInstanceArn?: string;
-  IdentityCenterArn?: string;
-  IdentityCenterInstanceArn?: string;
-  IdentityCenterApplicationArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantsInstanceId?: string | undefined;
+  AccessGrantsInstanceArn?: string | undefined;
+  IdentityCenterArn?: string | undefined;
+  IdentityCenterInstanceArn?: string | undefined;
+  IdentityCenterApplicationArn?: string | undefined;
 }
 export type IAMRoleArn = string;
 export interface CreateAccessGrantsLocationRequest {
   AccountId: string;
   LocationScope: string;
   IAMRoleArn: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type AccessGrantsLocationArn = string;
 export interface CreateAccessGrantsLocationResult {
-  CreatedAt?: Date;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationArn?: string;
-  LocationScope?: string;
-  IAMRoleArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationArn?: string | undefined;
+  LocationScope?: string | undefined;
+  IAMRoleArn?: string | undefined;
 }
 export type AccessPointName = string;
 export type BucketName = string;
@@ -1080,10 +1087,10 @@ export interface VpcConfiguration {
 }
 export type Setting = boolean;
 export interface PublicAccessBlockConfiguration {
-  BlockPublicAcls?: boolean;
-  IgnorePublicAcls?: boolean;
-  BlockPublicPolicy?: boolean;
-  RestrictPublicBuckets?: boolean;
+  BlockPublicAcls?: boolean | undefined;
+  IgnorePublicAcls?: boolean | undefined;
+  BlockPublicPolicy?: boolean | undefined;
+  RestrictPublicBuckets?: boolean | undefined;
 }
 export type Prefix = string;
 export type PrefixesList = string[];
@@ -1099,24 +1106,24 @@ export type ScopePermission =
   | (string & {});
 export type ScopePermissionList = ScopePermission[];
 export interface Scope {
-  Prefixes?: string[];
-  Permissions?: ScopePermission[];
+  Prefixes?: string[] | undefined;
+  Permissions?: ScopePermission[] | undefined;
 }
 export interface CreateAccessPointRequest {
   AccountId: string;
   Name: string;
   Bucket: string;
-  VpcConfiguration?: VpcConfiguration;
-  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration;
-  BucketAccountId?: string;
-  Scope?: Scope;
-  Tags?: Tag[];
+  VpcConfiguration?: VpcConfiguration | undefined;
+  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration | undefined;
+  BucketAccountId?: string | undefined;
+  Scope?: Scope | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type S3AccessPointArn = string;
 export type Alias = string;
 export interface CreateAccessPointResult {
-  AccessPointArn?: string;
-  Alias?: string;
+  AccessPointArn?: string | undefined;
+  Alias?: string | undefined;
 }
 export type ObjectLambdaAccessPointName = string;
 export type ObjectLambdaSupportingAccessPointArn = string;
@@ -1139,7 +1146,7 @@ export type FunctionArnString = string;
 export type AwsLambdaTransformationPayload = string;
 export interface AwsLambdaTransformation {
   FunctionArn: string;
-  FunctionPayload?: string;
+  FunctionPayload?: string | undefined;
 }
 export type ObjectLambdaContentTransformation = { AwsLambda: AwsLambdaTransformation };
 export interface ObjectLambdaTransformationConfiguration {
@@ -1150,8 +1157,8 @@ export type ObjectLambdaTransformationConfigurationsList =
   ObjectLambdaTransformationConfiguration[];
 export interface ObjectLambdaConfiguration {
   SupportingAccessPoint: string;
-  CloudWatchMetricsEnabled?: boolean;
-  AllowedFeatures?: ObjectLambdaAllowedFeature[];
+  CloudWatchMetricsEnabled?: boolean | undefined;
+  AllowedFeatures?: ObjectLambdaAllowedFeature[] | undefined;
   TransformationConfigurations: ObjectLambdaTransformationConfiguration[];
 }
 export interface CreateAccessPointForObjectLambdaRequest {
@@ -1163,12 +1170,12 @@ export type ObjectLambdaAccessPointArn = string;
 export type ObjectLambdaAccessPointAliasValue = string;
 export type ObjectLambdaAccessPointAliasStatus = "PROVISIONING" | "READY" | (string & {});
 export interface ObjectLambdaAccessPointAlias {
-  Value?: string;
-  Status?: ObjectLambdaAccessPointAliasStatus;
+  Value?: string | undefined;
+  Status?: ObjectLambdaAccessPointAliasStatus | undefined;
 }
 export interface CreateAccessPointForObjectLambdaResult {
-  ObjectLambdaAccessPointArn?: string;
-  Alias?: ObjectLambdaAccessPointAlias;
+  ObjectLambdaAccessPointArn?: string | undefined;
+  Alias?: ObjectLambdaAccessPointAlias | undefined;
 }
 export type BucketCannedACL =
   | "private"
@@ -1190,7 +1197,7 @@ export type BucketLocationConstraint =
   | "eu-central-1"
   | (string & {});
 export interface CreateBucketConfiguration {
-  LocationConstraint?: BucketLocationConstraint;
+  LocationConstraint?: BucketLocationConstraint | undefined;
 }
 export type GrantFullControl = string;
 export type GrantRead = string;
@@ -1200,30 +1207,30 @@ export type GrantWriteACP = string;
 export type ObjectLockEnabledForBucket = boolean;
 export type NonEmptyMaxLength64String = string;
 export interface CreateBucketRequest {
-  ACL?: BucketCannedACL;
+  ACL?: BucketCannedACL | undefined;
   Bucket: string;
-  CreateBucketConfiguration?: CreateBucketConfiguration;
-  GrantFullControl?: string;
-  GrantRead?: string;
-  GrantReadACP?: string;
-  GrantWrite?: string;
-  GrantWriteACP?: string;
-  ObjectLockEnabledForBucket?: boolean;
-  OutpostId?: string;
+  CreateBucketConfiguration?: CreateBucketConfiguration | undefined;
+  GrantFullControl?: string | undefined;
+  GrantRead?: string | undefined;
+  GrantReadACP?: string | undefined;
+  GrantWrite?: string | undefined;
+  GrantWriteACP?: string | undefined;
+  ObjectLockEnabledForBucket?: boolean | undefined;
+  OutpostId?: string | undefined;
 }
 export type Location = string;
 export type S3RegionalBucketArn = string;
 export interface CreateBucketResult {
-  Location?: string;
-  BucketArn?: string;
+  Location?: string | undefined;
+  BucketArn?: string | undefined;
 }
 export type ConfirmationRequired = boolean;
 export type MaxLength1024String = string;
 export type UserArguments = { [key: string]: string | undefined };
 export interface LambdaInvokeOperation {
-  FunctionArn?: string;
-  InvocationSchemaVersion?: string;
-  UserArguments?: { [key: string]: string | undefined };
+  FunctionArn?: string | undefined;
+  InvocationSchemaVersion?: string | undefined;
+  UserArguments?: { [key: string]: string | undefined } | undefined;
 }
 export type S3RegionalOrS3ExpressBucketArnString = string;
 export type S3CannedAccessControlList =
@@ -1238,9 +1245,9 @@ export type S3CannedAccessControlList =
 export type S3GranteeTypeIdentifier = "id" | "emailAddress" | "uri" | (string & {});
 export type NonEmptyMaxLength1024String = string;
 export interface S3Grantee {
-  TypeIdentifier?: S3GranteeTypeIdentifier;
-  Identifier?: string;
-  DisplayName?: string;
+  TypeIdentifier?: S3GranteeTypeIdentifier | undefined;
+  Identifier?: string | undefined;
+  DisplayName?: string | undefined;
 }
 export type S3Permission =
   | "FULL_CONTROL"
@@ -1250,8 +1257,8 @@ export type S3Permission =
   | "WRITE_ACP"
   | (string & {});
 export interface S3Grant {
-  Grantee?: S3Grantee;
-  Permission?: S3Permission;
+  Grantee?: S3Grantee | undefined;
+  Permission?: S3Permission | undefined;
 }
 export type S3GrantList = S3Grant[];
 export type S3MetadataDirective = "COPY" | "REPLACE" | (string & {});
@@ -1260,17 +1267,17 @@ export type S3UserMetadata = { [key: string]: string | undefined };
 export type S3ContentLength = number;
 export type S3SSEAlgorithm = "AES256" | "KMS" | (string & {});
 export interface S3ObjectMetadata {
-  CacheControl?: string;
-  ContentDisposition?: string;
-  ContentEncoding?: string;
-  ContentLanguage?: string;
-  UserMetadata?: { [key: string]: string | undefined };
-  ContentLength?: number;
-  ContentMD5?: string;
-  ContentType?: string;
-  HttpExpiresDate?: Date;
-  RequesterCharged?: boolean;
-  SSEAlgorithm?: S3SSEAlgorithm;
+  CacheControl?: string | undefined;
+  ContentDisposition?: string | undefined;
+  ContentEncoding?: string | undefined;
+  ContentLanguage?: string | undefined;
+  UserMetadata?: { [key: string]: string | undefined } | undefined;
+  ContentLength?: number | undefined;
+  ContentMD5?: string | undefined;
+  ContentType?: string | undefined;
+  HttpExpiresDate?: Date | undefined;
+  RequesterCharged?: boolean | undefined;
+  SSEAlgorithm?: S3SSEAlgorithm | undefined;
 }
 export interface S3Tag {
   Key: string;
@@ -1306,56 +1313,56 @@ export type S3ObjectLockEventHold = "ON" | "OFF" | (string & {});
 export type S3ObjectLockEventHoldDurationDays = number;
 export type S3ObjectLockEventHoldDurationYears = number;
 export interface S3ObjectLockEventHoldDuration {
-  Days?: number;
-  Years?: number;
+  Days?: number | undefined;
+  Years?: number | undefined;
 }
 export interface S3CopyObjectOperation {
-  TargetResource?: string;
-  CannedAccessControlList?: S3CannedAccessControlList;
-  AccessControlGrants?: S3Grant[];
-  MetadataDirective?: S3MetadataDirective;
-  AnnotationDirective?: S3AnnotationDirective;
-  ModifiedSinceConstraint?: Date;
-  NewObjectMetadata?: S3ObjectMetadata;
-  NewObjectTagging?: S3Tag[];
-  RedirectLocation?: string;
-  RequesterPays?: boolean;
-  StorageClass?: S3StorageClass;
-  UnModifiedSinceConstraint?: Date;
-  SSEAwsKmsKeyId?: string;
-  TargetKeyPrefix?: string;
-  ObjectLockLegalHoldStatus?: S3ObjectLockLegalHoldStatus;
-  ObjectLockMode?: S3ObjectLockMode;
-  ObjectLockRetainUntilDate?: Date;
-  BucketKeyEnabled?: boolean;
-  ChecksumAlgorithm?: S3ChecksumAlgorithm;
-  ObjectLockEventHold?: S3ObjectLockEventHold;
-  ObjectLockEventHoldDuration?: S3ObjectLockEventHoldDuration;
+  TargetResource?: string | undefined;
+  CannedAccessControlList?: S3CannedAccessControlList | undefined;
+  AccessControlGrants?: S3Grant[] | undefined;
+  MetadataDirective?: S3MetadataDirective | undefined;
+  AnnotationDirective?: S3AnnotationDirective | undefined;
+  ModifiedSinceConstraint?: Date | undefined;
+  NewObjectMetadata?: S3ObjectMetadata | undefined;
+  NewObjectTagging?: S3Tag[] | undefined;
+  RedirectLocation?: string | undefined;
+  RequesterPays?: boolean | undefined;
+  StorageClass?: S3StorageClass | undefined;
+  UnModifiedSinceConstraint?: Date | undefined;
+  SSEAwsKmsKeyId?: string | undefined;
+  TargetKeyPrefix?: string | undefined;
+  ObjectLockLegalHoldStatus?: S3ObjectLockLegalHoldStatus | undefined;
+  ObjectLockMode?: S3ObjectLockMode | undefined;
+  ObjectLockRetainUntilDate?: Date | undefined;
+  BucketKeyEnabled?: boolean | undefined;
+  ChecksumAlgorithm?: S3ChecksumAlgorithm | undefined;
+  ObjectLockEventHold?: S3ObjectLockEventHold | undefined;
+  ObjectLockEventHoldDuration?: S3ObjectLockEventHoldDuration | undefined;
 }
 export interface S3ObjectOwner {
-  ID?: string;
-  DisplayName?: string;
+  ID?: string | undefined;
+  DisplayName?: string | undefined;
 }
 export interface S3AccessControlList {
   Owner: S3ObjectOwner;
-  Grants?: S3Grant[];
+  Grants?: S3Grant[] | undefined;
 }
 export interface S3AccessControlPolicy {
-  AccessControlList?: S3AccessControlList;
-  CannedAccessControlList?: S3CannedAccessControlList;
+  AccessControlList?: S3AccessControlList | undefined;
+  CannedAccessControlList?: S3CannedAccessControlList | undefined;
 }
 export interface S3SetObjectAclOperation {
-  AccessControlPolicy?: S3AccessControlPolicy;
+  AccessControlPolicy?: S3AccessControlPolicy | undefined;
 }
 export interface S3SetObjectTaggingOperation {
-  TagSet?: S3Tag[];
+  TagSet?: S3Tag[] | undefined;
 }
 export interface S3DeleteObjectTaggingOperation {}
 export type S3ExpirationInDays = number;
 export type S3GlacierJobTier = "BULK" | "STANDARD" | (string & {});
 export interface S3InitiateRestoreObjectOperation {
-  ExpirationInDays?: number;
-  GlacierJobTier?: S3GlacierJobTier;
+  ExpirationInDays?: number | undefined;
+  GlacierJobTier?: S3GlacierJobTier | undefined;
 }
 export interface S3ObjectLockLegalHold {
   Status: S3ObjectLockLegalHoldStatus;
@@ -1368,17 +1375,17 @@ export type S3ObjectLockRetentionEventHold = "ON" | "OFF" | (string & {});
 export type S3ObjectLockRetentionEventHoldDurationDays = number;
 export type S3ObjectLockRetentionEventHoldDurationYears = number;
 export interface S3ObjectLockRetentionEventHoldDuration {
-  Days?: number;
-  Years?: number;
+  Days?: number | undefined;
+  Years?: number | undefined;
 }
 export interface S3Retention {
-  RetainUntilDate?: Date;
-  Mode?: S3ObjectLockRetentionMode;
-  EventHold?: S3ObjectLockRetentionEventHold;
-  EventHoldDuration?: S3ObjectLockRetentionEventHoldDuration;
+  RetainUntilDate?: Date | undefined;
+  Mode?: S3ObjectLockRetentionMode | undefined;
+  EventHold?: S3ObjectLockRetentionEventHold | undefined;
+  EventHoldDuration?: S3ObjectLockRetentionEventHoldDuration | undefined;
 }
 export interface S3SetObjectRetentionOperation {
-  BypassGovernanceRetention?: boolean;
+  BypassGovernanceRetention?: boolean | undefined;
   Retention: S3Retention;
 }
 export interface S3ReplicateObjectOperation {}
@@ -1396,44 +1403,44 @@ export type ComputeObjectChecksumAlgorithm =
   | (string & {});
 export type ComputeObjectChecksumType = "FULL_OBJECT" | "COMPOSITE" | (string & {});
 export interface S3ComputeObjectChecksumOperation {
-  ChecksumAlgorithm?: ComputeObjectChecksumAlgorithm;
-  ChecksumType?: ComputeObjectChecksumType;
+  ChecksumAlgorithm?: ComputeObjectChecksumAlgorithm | undefined;
+  ChecksumType?: ComputeObjectChecksumType | undefined;
 }
 export type NonEmptyKmsKeyArnString = string;
 export interface S3UpdateObjectEncryptionSSEKMS {
   KMSKeyArn: string;
-  BucketKeyEnabled?: boolean;
+  BucketKeyEnabled?: boolean | undefined;
 }
 export interface ObjectEncryption {
-  SSEKMS?: S3UpdateObjectEncryptionSSEKMS;
+  SSEKMS?: S3UpdateObjectEncryptionSSEKMS | undefined;
 }
 export interface S3UpdateObjectEncryptionOperation {
-  ObjectEncryption?: ObjectEncryption;
+  ObjectEncryption?: ObjectEncryption | undefined;
 }
 export interface JobOperation {
-  LambdaInvoke?: LambdaInvokeOperation;
-  S3PutObjectCopy?: S3CopyObjectOperation;
-  S3PutObjectAcl?: S3SetObjectAclOperation;
-  S3PutObjectTagging?: S3SetObjectTaggingOperation;
-  S3DeleteObjectTagging?: S3DeleteObjectTaggingOperation;
-  S3InitiateRestoreObject?: S3InitiateRestoreObjectOperation;
-  S3PutObjectLegalHold?: S3SetObjectLegalHoldOperation;
-  S3PutObjectRetention?: S3SetObjectRetentionOperation;
-  S3ReplicateObject?: S3ReplicateObjectOperation;
-  S3ComputeObjectChecksum?: S3ComputeObjectChecksumOperation;
-  S3UpdateObjectEncryption?: S3UpdateObjectEncryptionOperation;
+  LambdaInvoke?: LambdaInvokeOperation | undefined;
+  S3PutObjectCopy?: S3CopyObjectOperation | undefined;
+  S3PutObjectAcl?: S3SetObjectAclOperation | undefined;
+  S3PutObjectTagging?: S3SetObjectTaggingOperation | undefined;
+  S3DeleteObjectTagging?: S3DeleteObjectTaggingOperation | undefined;
+  S3InitiateRestoreObject?: S3InitiateRestoreObjectOperation | undefined;
+  S3PutObjectLegalHold?: S3SetObjectLegalHoldOperation | undefined;
+  S3PutObjectRetention?: S3SetObjectRetentionOperation | undefined;
+  S3ReplicateObject?: S3ReplicateObjectOperation | undefined;
+  S3ComputeObjectChecksum?: S3ComputeObjectChecksumOperation | undefined;
+  S3UpdateObjectEncryption?: S3UpdateObjectEncryptionOperation | undefined;
 }
 export type S3BucketArnString = string;
 export type JobReportFormat = "Report_CSV_20180820" | (string & {});
 export type ReportPrefixString = string;
 export type JobReportScope = "AllTasks" | "FailedTasksOnly" | (string & {});
 export interface JobReport {
-  Bucket?: string;
-  Format?: JobReportFormat;
+  Bucket?: string | undefined;
+  Format?: JobReportFormat | undefined;
   Enabled: boolean;
-  Prefix?: string;
-  ReportScope?: JobReportScope;
-  ExpectedBucketOwner?: string;
+  Prefix?: string | undefined;
+  ReportScope?: JobReportScope | undefined;
+  ExpectedBucketOwner?: string | undefined;
 }
 export type JobManifestFormat =
   | "S3BatchOperations_CSV_20180820"
@@ -1443,13 +1450,13 @@ export type JobManifestFieldName = "Ignore" | "Bucket" | "Key" | "VersionId" | (
 export type JobManifestFieldList = JobManifestFieldName[];
 export interface JobManifestSpec {
   Format: JobManifestFormat;
-  Fields?: JobManifestFieldName[];
+  Fields?: JobManifestFieldName[] | undefined;
 }
 export type S3KeyArnString = string;
 export type S3ObjectVersionId = string;
 export interface JobManifestLocation {
   ObjectArn: string;
-  ObjectVersionId?: string;
+  ObjectVersionId?: string | undefined;
   ETag: string;
 }
 export interface JobManifest {
@@ -1464,15 +1471,15 @@ export interface SSEKMSEncryption {
   KeyId: string;
 }
 export interface GeneratedManifestEncryption {
-  SSES3?: SSES3Encryption;
-  SSEKMS?: SSEKMSEncryption;
+  SSES3?: SSES3Encryption | undefined;
+  SSEKMS?: SSEKMSEncryption | undefined;
 }
 export type GeneratedManifestFormat = "S3InventoryReport_CSV_20211130" | (string & {});
 export interface S3ManifestOutputLocation {
-  ExpectedManifestBucketOwner?: string;
+  ExpectedManifestBucketOwner?: string | undefined;
   Bucket: string;
-  ManifestPrefix?: string;
-  ManifestEncryption?: GeneratedManifestEncryption;
+  ManifestPrefix?: string | undefined;
+  ManifestEncryption?: GeneratedManifestEncryption | undefined;
   ManifestFormat: GeneratedManifestFormat;
 }
 export type ObjectCreationTime = Date;
@@ -1480,87 +1487,117 @@ export type ReplicationStatus = "COMPLETED" | "FAILED" | "REPLICA" | "NONE" | (s
 export type ReplicationStatusFilterList = ReplicationStatus[];
 export type NonEmptyMaxLength1024StringList = string[];
 export interface KeyNameConstraint {
-  MatchAnyPrefix?: string[];
-  MatchAnySuffix?: string[];
-  MatchAnySubstring?: string[];
+  MatchAnyPrefix?: string[] | undefined;
+  MatchAnySuffix?: string[] | undefined;
+  MatchAnySubstring?: string[] | undefined;
 }
 export type ObjectSizeGreaterThanBytes = number;
 export type ObjectSizeLessThanBytes = number;
 export type StorageClassList = S3StorageClass[];
 export interface SSES3Filter {}
 export interface SSEKMSFilter {
-  KmsKeyArn?: string;
-  BucketKeyEnabled?: boolean;
+  KmsKeyArn?: string | undefined;
+  BucketKeyEnabled?: boolean | undefined;
 }
 export interface DSSEKMSFilter {
-  KmsKeyArn?: string;
+  KmsKeyArn?: string | undefined;
 }
 export interface SSECFilter {}
 export interface NotSSEFilter {}
 export type ObjectEncryptionFilter =
-  | { SSES3: SSES3Filter; SSEKMS?: never; DSSEKMS?: never; SSEC?: never; NOTSSE?: never }
-  | { SSES3?: never; SSEKMS: SSEKMSFilter; DSSEKMS?: never; SSEC?: never; NOTSSE?: never }
-  | { SSES3?: never; SSEKMS?: never; DSSEKMS: DSSEKMSFilter; SSEC?: never; NOTSSE?: never }
-  | { SSES3?: never; SSEKMS?: never; DSSEKMS?: never; SSEC: SSECFilter; NOTSSE?: never }
-  | { SSES3?: never; SSEKMS?: never; DSSEKMS?: never; SSEC?: never; NOTSSE: NotSSEFilter };
+  | {
+      SSES3: SSES3Filter;
+      SSEKMS?: undefined;
+      DSSEKMS?: undefined;
+      SSEC?: undefined;
+      NOTSSE?: undefined;
+    }
+  | {
+      SSES3?: undefined;
+      SSEKMS: SSEKMSFilter;
+      DSSEKMS?: undefined;
+      SSEC?: undefined;
+      NOTSSE?: undefined;
+    }
+  | {
+      SSES3?: undefined;
+      SSEKMS?: undefined;
+      DSSEKMS: DSSEKMSFilter;
+      SSEC?: undefined;
+      NOTSSE?: undefined;
+    }
+  | {
+      SSES3?: undefined;
+      SSEKMS?: undefined;
+      DSSEKMS?: undefined;
+      SSEC: SSECFilter;
+      NOTSSE?: undefined;
+    }
+  | {
+      SSES3?: undefined;
+      SSEKMS?: undefined;
+      DSSEKMS?: undefined;
+      SSEC?: undefined;
+      NOTSSE: NotSSEFilter;
+    };
 export type ObjectEncryptionFilterList = ObjectEncryptionFilter[];
 export interface JobManifestGeneratorFilter {
-  EligibleForReplication?: boolean;
-  CreatedAfter?: Date;
-  CreatedBefore?: Date;
-  ObjectReplicationStatuses?: ReplicationStatus[];
-  KeyNameConstraint?: KeyNameConstraint;
-  ObjectSizeGreaterThanBytes?: number;
-  ObjectSizeLessThanBytes?: number;
-  MatchAnyStorageClass?: S3StorageClass[];
-  MatchAnyObjectEncryption?: ObjectEncryptionFilter[];
+  EligibleForReplication?: boolean | undefined;
+  CreatedAfter?: Date | undefined;
+  CreatedBefore?: Date | undefined;
+  ObjectReplicationStatuses?: ReplicationStatus[] | undefined;
+  KeyNameConstraint?: KeyNameConstraint | undefined;
+  ObjectSizeGreaterThanBytes?: number | undefined;
+  ObjectSizeLessThanBytes?: number | undefined;
+  MatchAnyStorageClass?: S3StorageClass[] | undefined;
+  MatchAnyObjectEncryption?: ObjectEncryptionFilter[] | undefined;
 }
 export interface S3JobManifestGenerator {
-  ExpectedBucketOwner?: string;
+  ExpectedBucketOwner?: string | undefined;
   SourceBucket: string;
-  ManifestOutputLocation?: S3ManifestOutputLocation;
-  Filter?: JobManifestGeneratorFilter;
+  ManifestOutputLocation?: S3ManifestOutputLocation | undefined;
+  Filter?: JobManifestGeneratorFilter | undefined;
   EnableManifestOutput: boolean;
 }
 export type JobManifestGenerator = { S3JobManifestGenerator: S3JobManifestGenerator };
 export interface CreateJobRequest {
   AccountId: string;
-  ConfirmationRequired?: boolean;
+  ConfirmationRequired?: boolean | undefined;
   Operation: JobOperation;
   Report: JobReport;
-  ClientRequestToken: string;
-  Manifest?: JobManifest;
-  Description?: string;
+  ClientRequestToken?: string | undefined;
+  Manifest?: JobManifest | undefined;
+  Description?: string | undefined;
   Priority: number;
   RoleArn: string;
-  Tags?: S3Tag[];
-  ManifestGenerator?: JobManifestGenerator;
+  Tags?: S3Tag[] | undefined;
+  ManifestGenerator?: JobManifestGenerator | undefined;
 }
 export type JobId = string;
 export interface CreateJobResult {
-  JobId?: string;
+  JobId?: string | undefined;
 }
 export type MultiRegionAccessPointClientToken = string;
 export type MultiRegionAccessPointName = string;
 export interface Region {
   Bucket: string;
-  BucketAccountId?: string;
+  BucketAccountId?: string | undefined;
 }
 const Region = /*@__PURE__*/ __L.at(__c20, 0) as any as S.Schema<Region>;
 export type RegionCreationList = Region[];
 export interface CreateMultiRegionAccessPointInput {
   Name: string;
-  PublicAccessBlock?: PublicAccessBlockConfiguration;
+  PublicAccessBlock?: PublicAccessBlockConfiguration | undefined;
   Regions: Region[];
 }
 export interface CreateMultiRegionAccessPointRequest {
   AccountId: string;
-  ClientToken: string;
+  ClientToken?: string | undefined;
   Details: CreateMultiRegionAccessPointInput;
 }
 export type AsyncRequestTokenARN = string;
 export interface CreateMultiRegionAccessPointResult {
-  RequestTokenARN?: string;
+  RequestTokenARN?: string | undefined;
 }
 export type StorageLensGroupName = string;
 export type MatchAnyPrefix = string[];
@@ -1569,47 +1606,47 @@ export type MatchAnySuffix = string[];
 export type MatchAnyTag = S3Tag[];
 export type ObjectAgeValue = number;
 export interface MatchObjectAge {
-  DaysGreaterThan?: number;
-  DaysLessThan?: number;
+  DaysGreaterThan?: number | undefined;
+  DaysLessThan?: number | undefined;
 }
 export type ObjectSizeValue = number;
 export interface MatchObjectSize {
-  BytesGreaterThan?: number;
-  BytesLessThan?: number;
+  BytesGreaterThan?: number | undefined;
+  BytesLessThan?: number | undefined;
 }
 export interface StorageLensGroupAndOperator {
-  MatchAnyPrefix?: string[];
-  MatchAnySuffix?: string[];
-  MatchAnyTag?: S3Tag[];
-  MatchObjectAge?: MatchObjectAge;
-  MatchObjectSize?: MatchObjectSize;
+  MatchAnyPrefix?: string[] | undefined;
+  MatchAnySuffix?: string[] | undefined;
+  MatchAnyTag?: S3Tag[] | undefined;
+  MatchObjectAge?: MatchObjectAge | undefined;
+  MatchObjectSize?: MatchObjectSize | undefined;
 }
 export interface StorageLensGroupOrOperator {
-  MatchAnyPrefix?: string[];
-  MatchAnySuffix?: string[];
-  MatchAnyTag?: S3Tag[];
-  MatchObjectAge?: MatchObjectAge;
-  MatchObjectSize?: MatchObjectSize;
+  MatchAnyPrefix?: string[] | undefined;
+  MatchAnySuffix?: string[] | undefined;
+  MatchAnyTag?: S3Tag[] | undefined;
+  MatchObjectAge?: MatchObjectAge | undefined;
+  MatchObjectSize?: MatchObjectSize | undefined;
 }
 export interface StorageLensGroupFilter {
-  MatchAnyPrefix?: string[];
-  MatchAnySuffix?: string[];
-  MatchAnyTag?: S3Tag[];
-  MatchObjectAge?: MatchObjectAge;
-  MatchObjectSize?: MatchObjectSize;
-  And?: StorageLensGroupAndOperator;
-  Or?: StorageLensGroupOrOperator;
+  MatchAnyPrefix?: string[] | undefined;
+  MatchAnySuffix?: string[] | undefined;
+  MatchAnyTag?: S3Tag[] | undefined;
+  MatchObjectAge?: MatchObjectAge | undefined;
+  MatchObjectSize?: MatchObjectSize | undefined;
+  And?: StorageLensGroupAndOperator | undefined;
+  Or?: StorageLensGroupOrOperator | undefined;
 }
 export type StorageLensGroupArn = string;
 export interface StorageLensGroup {
   Name: string;
   Filter: StorageLensGroupFilter;
-  StorageLensGroupArn?: string;
+  StorageLensGroupArn?: string | undefined;
 }
 export interface CreateStorageLensGroupRequest {
   AccountId: string;
   StorageLensGroup: StorageLensGroup;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface CreateStorageLensGroupResponse {}
 export interface DeleteAccessGrantRequest {
@@ -1690,11 +1727,11 @@ export interface DeleteMultiRegionAccessPointInput {
 }
 export interface DeleteMultiRegionAccessPointRequest {
   AccountId: string;
-  ClientToken: string;
+  ClientToken?: string | undefined;
   Details: DeleteMultiRegionAccessPointInput;
 }
 export interface DeleteMultiRegionAccessPointResult {
-  RequestTokenARN?: string;
+  RequestTokenARN?: string | undefined;
 }
 export interface DeletePublicAccessBlockRequest {
   AccountId: string;
@@ -1741,20 +1778,20 @@ export type JobNumberOfTasksSucceeded = number;
 export type JobNumberOfTasksFailed = number;
 export type JobTimeInStateSeconds = number;
 export interface JobTimers {
-  ElapsedTimeInActiveSeconds?: number;
+  ElapsedTimeInActiveSeconds?: number | undefined;
 }
 export interface JobProgressSummary {
-  TotalNumberOfTasks?: number;
-  NumberOfTasksSucceeded?: number;
-  NumberOfTasksFailed?: number;
-  Timers?: JobTimers;
+  TotalNumberOfTasks?: number | undefined;
+  NumberOfTasksSucceeded?: number | undefined;
+  NumberOfTasksFailed?: number | undefined;
+  Timers?: JobTimers | undefined;
 }
 export type JobStatusUpdateReason = string;
 export type JobFailureCode = string;
 export type JobFailureReason = string;
 export interface JobFailure {
-  FailureCode?: string;
-  FailureReason?: string;
+  FailureCode?: string | undefined;
+  FailureReason?: string | undefined;
 }
 export type JobFailureList = JobFailure[];
 export type JobCreationTime = Date;
@@ -1762,32 +1799,32 @@ export type JobTerminationDate = Date;
 export type SuspendedDate = Date;
 export type SuspendedCause = string;
 export interface S3GeneratedManifestDescriptor {
-  Format?: GeneratedManifestFormat;
-  Location?: JobManifestLocation;
+  Format?: GeneratedManifestFormat | undefined;
+  Location?: JobManifestLocation | undefined;
 }
 export interface JobDescriptor {
-  JobId?: string;
-  ConfirmationRequired?: boolean;
-  Description?: string;
-  JobArn?: string;
-  Status?: JobStatus;
-  Manifest?: JobManifest;
-  Operation?: JobOperation;
-  Priority?: number;
-  ProgressSummary?: JobProgressSummary;
-  StatusUpdateReason?: string;
-  FailureReasons?: JobFailure[];
-  Report?: JobReport;
-  CreationTime?: Date;
-  TerminationDate?: Date;
-  RoleArn?: string;
-  SuspendedDate?: Date;
-  SuspendedCause?: string;
-  ManifestGenerator?: JobManifestGenerator;
-  GeneratedManifestDescriptor?: S3GeneratedManifestDescriptor;
+  JobId?: string | undefined;
+  ConfirmationRequired?: boolean | undefined;
+  Description?: string | undefined;
+  JobArn?: string | undefined;
+  Status?: JobStatus | undefined;
+  Manifest?: JobManifest | undefined;
+  Operation?: JobOperation | undefined;
+  Priority?: number | undefined;
+  ProgressSummary?: JobProgressSummary | undefined;
+  StatusUpdateReason?: string | undefined;
+  FailureReasons?: JobFailure[] | undefined;
+  Report?: JobReport | undefined;
+  CreationTime?: Date | undefined;
+  TerminationDate?: Date | undefined;
+  RoleArn?: string | undefined;
+  SuspendedDate?: Date | undefined;
+  SuspendedCause?: string | undefined;
+  ManifestGenerator?: JobManifestGenerator | undefined;
+  GeneratedManifestDescriptor?: S3GeneratedManifestDescriptor | undefined;
 }
 export interface DescribeJobResult {
-  Job?: JobDescriptor;
+  Job?: JobDescriptor | undefined;
 }
 export interface DescribeMultiRegionAccessPointOperationRequest {
   AccountId: string;
@@ -1805,40 +1842,40 @@ export interface PutMultiRegionAccessPointPolicyInput {
   Policy: string;
 }
 export interface AsyncRequestParameters {
-  CreateMultiRegionAccessPointRequest?: CreateMultiRegionAccessPointInput;
-  DeleteMultiRegionAccessPointRequest?: DeleteMultiRegionAccessPointInput;
-  PutMultiRegionAccessPointPolicyRequest?: PutMultiRegionAccessPointPolicyInput;
+  CreateMultiRegionAccessPointRequest?: CreateMultiRegionAccessPointInput | undefined;
+  DeleteMultiRegionAccessPointRequest?: DeleteMultiRegionAccessPointInput | undefined;
+  PutMultiRegionAccessPointPolicyRequest?: PutMultiRegionAccessPointPolicyInput | undefined;
 }
 export type AsyncRequestStatus = string;
 export type RegionName = string;
 export interface MultiRegionAccessPointRegionalResponse {
-  Name?: string;
-  RequestStatus?: string;
+  Name?: string | undefined;
+  RequestStatus?: string | undefined;
 }
 export type MultiRegionAccessPointRegionalResponseList = MultiRegionAccessPointRegionalResponse[];
 export interface MultiRegionAccessPointsAsyncResponse {
-  Regions?: MultiRegionAccessPointRegionalResponse[];
+  Regions?: MultiRegionAccessPointRegionalResponse[] | undefined;
 }
 export interface AsyncErrorDetails {
-  Code?: string;
-  Message?: string;
-  Resource?: string;
-  RequestId?: string;
+  Code?: string | undefined;
+  Message?: string | undefined;
+  Resource?: string | undefined;
+  RequestId?: string | undefined;
 }
 export interface AsyncResponseDetails {
-  MultiRegionAccessPointDetails?: MultiRegionAccessPointsAsyncResponse;
-  ErrorDetails?: AsyncErrorDetails;
+  MultiRegionAccessPointDetails?: MultiRegionAccessPointsAsyncResponse | undefined;
+  ErrorDetails?: AsyncErrorDetails | undefined;
 }
 export interface AsyncOperation {
-  CreationTime?: Date;
-  Operation?: AsyncOperationName;
-  RequestTokenARN?: string;
-  RequestParameters?: AsyncRequestParameters;
-  RequestStatus?: string;
-  ResponseDetails?: AsyncResponseDetails;
+  CreationTime?: Date | undefined;
+  Operation?: AsyncOperationName | undefined;
+  RequestTokenARN?: string | undefined;
+  RequestParameters?: AsyncRequestParameters | undefined;
+  RequestStatus?: string | undefined;
+  ResponseDetails?: AsyncResponseDetails | undefined;
 }
 export interface DescribeMultiRegionAccessPointOperationResult {
-  AsyncOperation?: AsyncOperation;
+  AsyncOperation?: AsyncOperation | undefined;
 }
 export interface DissociateAccessGrantsIdentityCenterRequest {
   AccountId: string;
@@ -1849,34 +1886,34 @@ export interface GetAccessGrantRequest {
   AccessGrantId: string;
 }
 export interface GetAccessGrantResult {
-  CreatedAt?: Date;
-  AccessGrantId?: string;
-  AccessGrantArn?: string;
-  Grantee?: Grantee;
-  Permission?: Permission;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration;
-  GrantScope?: string;
-  ApplicationArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantId?: string | undefined;
+  AccessGrantArn?: string | undefined;
+  Grantee?: Grantee | undefined;
+  Permission?: Permission | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration | undefined;
+  GrantScope?: string | undefined;
+  ApplicationArn?: string | undefined;
 }
 export interface GetAccessGrantsInstanceRequest {
   AccountId: string;
 }
 export interface GetAccessGrantsInstanceResult {
-  AccessGrantsInstanceArn?: string;
-  AccessGrantsInstanceId?: string;
-  IdentityCenterArn?: string;
-  IdentityCenterInstanceArn?: string;
-  IdentityCenterApplicationArn?: string;
-  CreatedAt?: Date;
+  AccessGrantsInstanceArn?: string | undefined;
+  AccessGrantsInstanceId?: string | undefined;
+  IdentityCenterArn?: string | undefined;
+  IdentityCenterInstanceArn?: string | undefined;
+  IdentityCenterApplicationArn?: string | undefined;
+  CreatedAt?: Date | undefined;
 }
 export interface GetAccessGrantsInstanceForPrefixRequest {
   AccountId: string;
   S3Prefix: string;
 }
 export interface GetAccessGrantsInstanceForPrefixResult {
-  AccessGrantsInstanceArn?: string;
-  AccessGrantsInstanceId?: string;
+  AccessGrantsInstanceArn?: string | undefined;
+  AccessGrantsInstanceId?: string | undefined;
 }
 export interface GetAccessGrantsInstanceResourcePolicyRequest {
   AccountId: string;
@@ -1884,20 +1921,20 @@ export interface GetAccessGrantsInstanceResourcePolicyRequest {
 export type PolicyDocument = string;
 export type Organization = string;
 export interface GetAccessGrantsInstanceResourcePolicyResult {
-  Policy?: string;
-  Organization?: string;
-  CreatedAt?: Date;
+  Policy?: string | undefined;
+  Organization?: string | undefined;
+  CreatedAt?: Date | undefined;
 }
 export interface GetAccessGrantsLocationRequest {
   AccountId: string;
   AccessGrantsLocationId: string;
 }
 export interface GetAccessGrantsLocationResult {
-  CreatedAt?: Date;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationArn?: string;
-  LocationScope?: string;
-  IAMRoleArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationArn?: string | undefined;
+  LocationScope?: string | undefined;
+  IAMRoleArn?: string | undefined;
 }
 export interface GetAccessPointRequest {
   AccountId: string;
@@ -1910,42 +1947,42 @@ export type Endpoints = { [key: string]: string | undefined };
 export type DataSourceId = string;
 export type DataSourceType = string;
 export interface GetAccessPointResult {
-  Name?: string;
-  Bucket?: string;
-  NetworkOrigin?: NetworkOrigin;
-  VpcConfiguration?: VpcConfiguration;
-  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration;
-  CreationDate?: Date;
-  Alias?: string;
-  AccessPointArn?: string;
-  Endpoints?: { [key: string]: string | undefined };
-  BucketAccountId?: string;
-  DataSourceId?: string;
-  DataSourceType?: string;
+  Name?: string | undefined;
+  Bucket?: string | undefined;
+  NetworkOrigin?: NetworkOrigin | undefined;
+  VpcConfiguration?: VpcConfiguration | undefined;
+  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration | undefined;
+  CreationDate?: Date | undefined;
+  Alias?: string | undefined;
+  AccessPointArn?: string | undefined;
+  Endpoints?: { [key: string]: string | undefined } | undefined;
+  BucketAccountId?: string | undefined;
+  DataSourceId?: string | undefined;
+  DataSourceType?: string | undefined;
 }
 export interface GetAccessPointConfigurationForObjectLambdaRequest {
   AccountId: string;
   Name: string;
 }
 export interface GetAccessPointConfigurationForObjectLambdaResult {
-  Configuration?: ObjectLambdaConfiguration;
+  Configuration?: ObjectLambdaConfiguration | undefined;
 }
 export interface GetAccessPointForObjectLambdaRequest {
   AccountId: string;
   Name: string;
 }
 export interface GetAccessPointForObjectLambdaResult {
-  Name?: string;
-  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration;
-  CreationDate?: Date;
-  Alias?: ObjectLambdaAccessPointAlias;
+  Name?: string | undefined;
+  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration | undefined;
+  CreationDate?: Date | undefined;
+  Alias?: ObjectLambdaAccessPointAlias | undefined;
 }
 export interface GetAccessPointPolicyRequest {
   AccountId: string;
   Name: string;
 }
 export interface GetAccessPointPolicyResult {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface GetAccessPointPolicyForObjectLambdaRequest {
   AccountId: string;
@@ -1953,7 +1990,7 @@ export interface GetAccessPointPolicyForObjectLambdaRequest {
 }
 export type ObjectLambdaPolicy = string;
 export interface GetAccessPointPolicyForObjectLambdaResult {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface GetAccessPointPolicyStatusRequest {
   AccountId: string;
@@ -1961,24 +1998,24 @@ export interface GetAccessPointPolicyStatusRequest {
 }
 export type IsPublic = boolean;
 export interface PolicyStatus {
-  IsPublic?: boolean;
+  IsPublic?: boolean | undefined;
 }
 export interface GetAccessPointPolicyStatusResult {
-  PolicyStatus?: PolicyStatus;
+  PolicyStatus?: PolicyStatus | undefined;
 }
 export interface GetAccessPointPolicyStatusForObjectLambdaRequest {
   AccountId: string;
   Name: string;
 }
 export interface GetAccessPointPolicyStatusForObjectLambdaResult {
-  PolicyStatus?: PolicyStatus;
+  PolicyStatus?: PolicyStatus | undefined;
 }
 export interface GetAccessPointScopeRequest {
   AccountId: string;
   Name: string;
 }
 export interface GetAccessPointScopeResult {
-  Scope?: Scope;
+  Scope?: Scope | undefined;
 }
 export interface GetBucketRequest {
   AccountId: string;
@@ -1986,9 +2023,9 @@ export interface GetBucketRequest {
 }
 export type PublicAccessBlockEnabled = boolean;
 export interface GetBucketResult {
-  Bucket?: string;
-  PublicAccessBlockEnabled?: boolean;
-  CreationDate?: Date;
+  Bucket?: string | undefined;
+  PublicAccessBlockEnabled?: boolean | undefined;
+  CreationDate?: Date | undefined;
 }
 export interface GetBucketLifecycleConfigurationRequest {
   AccountId: string;
@@ -1997,23 +2034,23 @@ export interface GetBucketLifecycleConfigurationRequest {
 export type Days = number;
 export type ExpiredObjectDeleteMarker = boolean;
 export interface LifecycleExpiration {
-  Date?: Date;
-  Days?: number;
-  ExpiredObjectDeleteMarker?: boolean;
+  Date?: Date | undefined;
+  Days?: number | undefined;
+  ExpiredObjectDeleteMarker?: boolean | undefined;
 }
 export type ID = string;
 export interface LifecycleRuleAndOperator {
-  Prefix?: string;
-  Tags?: S3Tag[];
-  ObjectSizeGreaterThan?: number;
-  ObjectSizeLessThan?: number;
+  Prefix?: string | undefined;
+  Tags?: S3Tag[] | undefined;
+  ObjectSizeGreaterThan?: number | undefined;
+  ObjectSizeLessThan?: number | undefined;
 }
 export interface LifecycleRuleFilter {
-  Prefix?: string;
-  Tag?: S3Tag;
-  And?: LifecycleRuleAndOperator;
-  ObjectSizeGreaterThan?: number;
-  ObjectSizeLessThan?: number;
+  Prefix?: string | undefined;
+  Tag?: S3Tag | undefined;
+  And?: LifecycleRuleAndOperator | undefined;
+  ObjectSizeGreaterThan?: number | undefined;
+  ObjectSizeLessThan?: number | undefined;
 }
 export type ExpirationStatus = "Enabled" | "Disabled" | (string & {});
 export type TransitionStorageClass =
@@ -2024,45 +2061,45 @@ export type TransitionStorageClass =
   | "DEEP_ARCHIVE"
   | (string & {});
 export interface Transition {
-  Date?: Date;
-  Days?: number;
-  StorageClass?: TransitionStorageClass;
+  Date?: Date | undefined;
+  Days?: number | undefined;
+  StorageClass?: TransitionStorageClass | undefined;
 }
 export type TransitionList = Transition[];
 export interface NoncurrentVersionTransition {
-  NoncurrentDays?: number;
-  StorageClass?: TransitionStorageClass;
+  NoncurrentDays?: number | undefined;
+  StorageClass?: TransitionStorageClass | undefined;
 }
 export type NoncurrentVersionTransitionList = NoncurrentVersionTransition[];
 export type NoncurrentVersionCount = number;
 export interface NoncurrentVersionExpiration {
-  NoncurrentDays?: number;
-  NewerNoncurrentVersions?: number;
+  NoncurrentDays?: number | undefined;
+  NewerNoncurrentVersions?: number | undefined;
 }
 export type DaysAfterInitiation = number;
 export interface AbortIncompleteMultipartUpload {
-  DaysAfterInitiation?: number;
+  DaysAfterInitiation?: number | undefined;
 }
 export interface LifecycleRule {
-  Expiration?: LifecycleExpiration;
-  ID?: string;
-  Filter?: LifecycleRuleFilter;
+  Expiration?: LifecycleExpiration | undefined;
+  ID?: string | undefined;
+  Filter?: LifecycleRuleFilter | undefined;
   Status: ExpirationStatus;
-  Transitions?: Transition[];
-  NoncurrentVersionTransitions?: NoncurrentVersionTransition[];
-  NoncurrentVersionExpiration?: NoncurrentVersionExpiration;
-  AbortIncompleteMultipartUpload?: AbortIncompleteMultipartUpload;
+  Transitions?: Transition[] | undefined;
+  NoncurrentVersionTransitions?: NoncurrentVersionTransition[] | undefined;
+  NoncurrentVersionExpiration?: NoncurrentVersionExpiration | undefined;
+  AbortIncompleteMultipartUpload?: AbortIncompleteMultipartUpload | undefined;
 }
 export type LifecycleRules = LifecycleRule[];
 export interface GetBucketLifecycleConfigurationResult {
-  Rules?: LifecycleRule[];
+  Rules?: LifecycleRule[] | undefined;
 }
 export interface GetBucketPolicyRequest {
   AccountId: string;
   Bucket: string;
 }
 export interface GetBucketPolicyResult {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface GetBucketReplicationRequest {
   AccountId: string;
@@ -2071,13 +2108,13 @@ export interface GetBucketReplicationRequest {
 export type Role = string;
 export type Priority = number;
 export interface ReplicationRuleAndOperator {
-  Prefix?: string;
-  Tags?: S3Tag[];
+  Prefix?: string | undefined;
+  Tags?: S3Tag[] | undefined;
 }
 export interface ReplicationRuleFilter {
-  Prefix?: string;
-  Tag?: S3Tag;
-  And?: ReplicationRuleAndOperator;
+  Prefix?: string | undefined;
+  Tag?: S3Tag | undefined;
+  And?: ReplicationRuleAndOperator | undefined;
 }
 export type ReplicationRuleStatus = "Enabled" | "Disabled" | (string & {});
 export type SseKmsEncryptedObjectsStatus = "Enabled" | "Disabled" | (string & {});
@@ -2089,8 +2126,8 @@ export interface ReplicaModifications {
   Status: ReplicaModificationsStatus;
 }
 export interface SourceSelectionCriteria {
-  SseKmsEncryptedObjects?: SseKmsEncryptedObjects;
-  ReplicaModifications?: ReplicaModifications;
+  SseKmsEncryptedObjects?: SseKmsEncryptedObjects | undefined;
+  ReplicaModifications?: ReplicaModifications | undefined;
 }
 export type ExistingObjectReplicationStatus = "Enabled" | "Disabled" | (string & {});
 export interface ExistingObjectReplication {
@@ -2100,7 +2137,7 @@ export type BucketIdentifierString = string;
 export type ReplicationTimeStatus = "Enabled" | "Disabled" | (string & {});
 export type Minutes = number;
 export interface ReplicationTimeValue {
-  Minutes?: number;
+  Minutes?: number | undefined;
 }
 export interface ReplicationTime {
   Status: ReplicationTimeStatus;
@@ -2112,12 +2149,12 @@ export interface AccessControlTranslation {
 }
 export type ReplicaKmsKeyID = string;
 export interface EncryptionConfiguration {
-  ReplicaKmsKeyID?: string;
+  ReplicaKmsKeyID?: string | undefined;
 }
 export type MetricsStatus = "Enabled" | "Disabled" | (string & {});
 export interface Metrics {
   Status: MetricsStatus;
-  EventThreshold?: ReplicationTimeValue;
+  EventThreshold?: ReplicationTimeValue | undefined;
 }
 export type ReplicationStorageClass =
   | "STANDARD"
@@ -2131,28 +2168,28 @@ export type ReplicationStorageClass =
   | "GLACIER_IR"
   | (string & {});
 export interface Destination {
-  Account?: string;
+  Account?: string | undefined;
   Bucket: string;
-  ReplicationTime?: ReplicationTime;
-  AccessControlTranslation?: AccessControlTranslation;
-  EncryptionConfiguration?: EncryptionConfiguration;
-  Metrics?: Metrics;
-  StorageClass?: ReplicationStorageClass;
+  ReplicationTime?: ReplicationTime | undefined;
+  AccessControlTranslation?: AccessControlTranslation | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  Metrics?: Metrics | undefined;
+  StorageClass?: ReplicationStorageClass | undefined;
 }
 export type DeleteMarkerReplicationStatus = "Enabled" | "Disabled" | (string & {});
 export interface DeleteMarkerReplication {
   Status: DeleteMarkerReplicationStatus;
 }
 export interface ReplicationRule {
-  ID?: string;
-  Priority?: number;
-  Prefix?: string;
-  Filter?: ReplicationRuleFilter;
+  ID?: string | undefined;
+  Priority?: number | undefined;
+  Prefix?: string | undefined;
+  Filter?: ReplicationRuleFilter | undefined;
   Status: ReplicationRuleStatus;
-  SourceSelectionCriteria?: SourceSelectionCriteria;
-  ExistingObjectReplication?: ExistingObjectReplication;
+  SourceSelectionCriteria?: SourceSelectionCriteria | undefined;
+  ExistingObjectReplication?: ExistingObjectReplication | undefined;
   Destination: Destination;
-  DeleteMarkerReplication?: DeleteMarkerReplication;
+  DeleteMarkerReplication?: DeleteMarkerReplication | undefined;
   Bucket: string;
 }
 export type ReplicationRules = ReplicationRule[];
@@ -2161,7 +2198,7 @@ export interface ReplicationConfiguration {
   Rules: ReplicationRule[];
 }
 export interface GetBucketReplicationResult {
-  ReplicationConfiguration?: ReplicationConfiguration;
+  ReplicationConfiguration?: ReplicationConfiguration | undefined;
 }
 export interface GetBucketTaggingRequest {
   AccountId: string;
@@ -2177,42 +2214,45 @@ export interface GetBucketVersioningRequest {
 export type BucketVersioningStatus = "Enabled" | "Suspended" | (string & {});
 export type MFADeleteStatus = "Enabled" | "Disabled" | (string & {});
 export interface GetBucketVersioningResult {
-  Status?: BucketVersioningStatus;
-  MFADelete?: MFADeleteStatus;
+  Status?: BucketVersioningStatus | undefined;
+  MFADelete?: MFADeleteStatus | undefined;
 }
 export type DurationSeconds = number;
 export type Privilege = "Minimal" | "Default" | (string & {});
 export type AuditContext = string;
+export type InstanceScope = "SELF" | "ALL" | (string & {});
 export interface GetDataAccessRequest {
   AccountId: string;
   Target: string;
   Permission: Permission;
-  DurationSeconds?: number;
-  Privilege?: Privilege;
-  TargetType?: S3PrefixType;
-  AuditContext?: string;
+  DurationSeconds?: number | undefined;
+  Privilege?: Privilege | undefined;
+  TargetType?: S3PrefixType | undefined;
+  AuditContext?: string | undefined;
+  InstanceScope?: InstanceScope | undefined;
 }
 export type AccessKeyId = string | redacted.Redacted<string>;
 export type SecretAccessKey = string | redacted.Redacted<string>;
 export type SessionToken = string | redacted.Redacted<string>;
 export type Expiration = Date;
 export interface Credentials {
-  AccessKeyId?: string | redacted.Redacted<string>;
-  SecretAccessKey?: string | redacted.Redacted<string>;
-  SessionToken?: string | redacted.Redacted<string>;
-  Expiration?: Date;
+  AccessKeyId?: string | redacted.Redacted<string> | undefined;
+  SecretAccessKey?: string | redacted.Redacted<string> | undefined;
+  SessionToken?: string | redacted.Redacted<string> | undefined;
+  Expiration?: Date | undefined;
 }
 export interface GetDataAccessResult {
-  Credentials?: Credentials;
-  MatchedGrantTarget?: string;
-  Grantee?: Grantee;
+  Credentials?: Credentials | undefined;
+  MatchedGrantTarget?: string | undefined;
+  Grantee?: Grantee | undefined;
+  MatchedInstanceArn?: string | undefined;
 }
 export interface GetJobTaggingRequest {
   AccountId: string;
   JobId: string;
 }
 export interface GetJobTaggingResult {
-  Tags?: S3Tag[];
+  Tags?: S3Tag[] | undefined;
 }
 export interface GetMultiRegionAccessPointRequest {
   AccountId: string;
@@ -2228,45 +2268,45 @@ export type MultiRegionAccessPointStatus =
   | "DELETING"
   | (string & {});
 export interface RegionReport {
-  Bucket?: string;
-  Region?: string;
-  BucketAccountId?: string;
+  Bucket?: string | undefined;
+  Region?: string | undefined;
+  BucketAccountId?: string | undefined;
 }
 export type RegionReportList = RegionReport[];
 export interface MultiRegionAccessPointReport {
-  Name?: string;
-  Alias?: string;
-  CreatedAt?: Date;
-  PublicAccessBlock?: PublicAccessBlockConfiguration;
-  Status?: MultiRegionAccessPointStatus;
-  Regions?: RegionReport[];
+  Name?: string | undefined;
+  Alias?: string | undefined;
+  CreatedAt?: Date | undefined;
+  PublicAccessBlock?: PublicAccessBlockConfiguration | undefined;
+  Status?: MultiRegionAccessPointStatus | undefined;
+  Regions?: RegionReport[] | undefined;
 }
 export interface GetMultiRegionAccessPointResult {
-  AccessPoint?: MultiRegionAccessPointReport;
+  AccessPoint?: MultiRegionAccessPointReport | undefined;
 }
 export interface GetMultiRegionAccessPointPolicyRequest {
   AccountId: string;
   Name: string;
 }
 export interface EstablishedMultiRegionAccessPointPolicy {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface ProposedMultiRegionAccessPointPolicy {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface MultiRegionAccessPointPolicyDocument {
-  Established?: EstablishedMultiRegionAccessPointPolicy;
-  Proposed?: ProposedMultiRegionAccessPointPolicy;
+  Established?: EstablishedMultiRegionAccessPointPolicy | undefined;
+  Proposed?: ProposedMultiRegionAccessPointPolicy | undefined;
 }
 export interface GetMultiRegionAccessPointPolicyResult {
-  Policy?: MultiRegionAccessPointPolicyDocument;
+  Policy?: MultiRegionAccessPointPolicyDocument | undefined;
 }
 export interface GetMultiRegionAccessPointPolicyStatusRequest {
   AccountId: string;
   Name: string;
 }
 export interface GetMultiRegionAccessPointPolicyStatusResult {
-  Established?: PolicyStatus;
+  Established?: PolicyStatus | undefined;
 }
 export type MultiRegionAccessPointId = string;
 export interface GetMultiRegionAccessPointRoutesRequest {
@@ -2275,20 +2315,20 @@ export interface GetMultiRegionAccessPointRoutesRequest {
 }
 export type TrafficDialPercentage = number;
 export interface MultiRegionAccessPointRoute {
-  Bucket?: string;
-  Region?: string;
+  Bucket?: string | undefined;
+  Region?: string | undefined;
   TrafficDialPercentage: number;
 }
 export type RouteList = MultiRegionAccessPointRoute[];
 export interface GetMultiRegionAccessPointRoutesResult {
-  Mrap?: string;
-  Routes?: MultiRegionAccessPointRoute[];
+  Mrap?: string | undefined;
+  Routes?: MultiRegionAccessPointRoute[] | undefined;
 }
 export interface GetPublicAccessBlockRequest {
   AccountId: string;
 }
 export interface GetPublicAccessBlockOutput {
-  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration;
+  PublicAccessBlockConfiguration?: PublicAccessBlockConfiguration | undefined;
 }
 export interface GetStorageLensConfigurationRequest {
   ConfigId: string;
@@ -2296,71 +2336,71 @@ export interface GetStorageLensConfigurationRequest {
 }
 export type IsEnabled = boolean;
 export interface ActivityMetrics {
-  IsEnabled?: boolean;
+  IsEnabled?: boolean | undefined;
 }
 export type StorageLensPrefixLevelDelimiter = string;
 export type StorageLensPrefixLevelMaxDepth = number;
 export type MinStorageBytesPercentage = number;
 export interface SelectionCriteria {
-  Delimiter?: string;
-  MaxDepth?: number;
-  MinStorageBytesPercentage?: number;
+  Delimiter?: string | undefined;
+  MaxDepth?: number | undefined;
+  MinStorageBytesPercentage?: number | undefined;
 }
 export interface PrefixLevelStorageMetrics {
-  IsEnabled?: boolean;
-  SelectionCriteria?: SelectionCriteria;
+  IsEnabled?: boolean | undefined;
+  SelectionCriteria?: SelectionCriteria | undefined;
 }
 export interface PrefixLevel {
   StorageMetrics: PrefixLevelStorageMetrics;
 }
 export interface AdvancedCostOptimizationMetrics {
-  IsEnabled?: boolean;
+  IsEnabled?: boolean | undefined;
 }
 export interface AdvancedDataProtectionMetrics {
-  IsEnabled?: boolean;
+  IsEnabled?: boolean | undefined;
 }
 export interface DetailedStatusCodesMetrics {
-  IsEnabled?: boolean;
+  IsEnabled?: boolean | undefined;
 }
 export interface AdvancedPerformanceMetrics {
-  IsEnabled?: boolean;
+  IsEnabled?: boolean | undefined;
 }
 export interface BucketLevel {
-  ActivityMetrics?: ActivityMetrics;
-  PrefixLevel?: PrefixLevel;
-  AdvancedCostOptimizationMetrics?: AdvancedCostOptimizationMetrics;
-  AdvancedDataProtectionMetrics?: AdvancedDataProtectionMetrics;
-  DetailedStatusCodesMetrics?: DetailedStatusCodesMetrics;
-  AdvancedPerformanceMetrics?: AdvancedPerformanceMetrics;
+  ActivityMetrics?: ActivityMetrics | undefined;
+  PrefixLevel?: PrefixLevel | undefined;
+  AdvancedCostOptimizationMetrics?: AdvancedCostOptimizationMetrics | undefined;
+  AdvancedDataProtectionMetrics?: AdvancedDataProtectionMetrics | undefined;
+  DetailedStatusCodesMetrics?: DetailedStatusCodesMetrics | undefined;
+  AdvancedPerformanceMetrics?: AdvancedPerformanceMetrics | undefined;
 }
 export type StorageLensGroupLevelInclude = string[];
 export type StorageLensGroupLevelExclude = string[];
 export interface StorageLensGroupLevelSelectionCriteria {
-  Include?: string[];
-  Exclude?: string[];
+  Include?: string[] | undefined;
+  Exclude?: string[] | undefined;
 }
 export interface StorageLensGroupLevel {
-  SelectionCriteria?: StorageLensGroupLevelSelectionCriteria;
+  SelectionCriteria?: StorageLensGroupLevelSelectionCriteria | undefined;
 }
 export interface AccountLevel {
-  ActivityMetrics?: ActivityMetrics;
-  BucketLevel?: BucketLevel;
-  AdvancedCostOptimizationMetrics?: AdvancedCostOptimizationMetrics;
-  AdvancedDataProtectionMetrics?: AdvancedDataProtectionMetrics;
-  DetailedStatusCodesMetrics?: DetailedStatusCodesMetrics;
-  AdvancedPerformanceMetrics?: AdvancedPerformanceMetrics;
-  StorageLensGroupLevel?: StorageLensGroupLevel;
+  ActivityMetrics?: ActivityMetrics | undefined;
+  BucketLevel?: BucketLevel | undefined;
+  AdvancedCostOptimizationMetrics?: AdvancedCostOptimizationMetrics | undefined;
+  AdvancedDataProtectionMetrics?: AdvancedDataProtectionMetrics | undefined;
+  DetailedStatusCodesMetrics?: DetailedStatusCodesMetrics | undefined;
+  AdvancedPerformanceMetrics?: AdvancedPerformanceMetrics | undefined;
+  StorageLensGroupLevel?: StorageLensGroupLevel | undefined;
 }
 export type Buckets = string[];
 export type S3AWSRegion = string;
 export type Regions = string[];
 export interface Include {
-  Buckets?: string[];
-  Regions?: string[];
+  Buckets?: string[] | undefined;
+  Regions?: string[] | undefined;
 }
 export interface Exclude {
-  Buckets?: string[];
-  Regions?: string[];
+  Buckets?: string[] | undefined;
+  Regions?: string[] | undefined;
 }
 export type Format = "CSV" | "Parquet" | (string & {});
 export type OutputSchemaVersion = "V_1" | (string & {});
@@ -2370,52 +2410,70 @@ export interface SSEKMS {
   KeyId: string;
 }
 export interface StorageLensDataExportEncryption {
-  SSES3?: SSES3;
-  SSEKMS?: SSEKMS;
+  SSES3?: SSES3 | undefined;
+  SSEKMS?: SSEKMS | undefined;
 }
 export interface S3BucketDestination {
   Format: Format;
   OutputSchemaVersion: OutputSchemaVersion;
   AccountId: string;
   Arn: string;
-  Prefix?: string;
-  Encryption?: StorageLensDataExportEncryption;
+  Prefix?: string | undefined;
+  Encryption?: StorageLensDataExportEncryption | undefined;
 }
 export interface CloudWatchMetrics {
   IsEnabled: boolean;
 }
 export interface StorageLensTableDestination {
   IsEnabled: boolean;
-  Encryption?: StorageLensDataExportEncryption;
+  Encryption?: StorageLensDataExportEncryption | undefined;
 }
 export interface StorageLensDataExport {
-  S3BucketDestination?: S3BucketDestination;
-  CloudWatchMetrics?: CloudWatchMetrics;
-  StorageLensTableDestination?: StorageLensTableDestination;
+  S3BucketDestination?: S3BucketDestination | undefined;
+  CloudWatchMetrics?: CloudWatchMetrics | undefined;
+  StorageLensTableDestination?: StorageLensTableDestination | undefined;
 }
 export interface StorageLensExpandedPrefixesDataExport {
-  S3BucketDestination?: S3BucketDestination;
-  StorageLensTableDestination?: StorageLensTableDestination;
+  S3BucketDestination?: S3BucketDestination | undefined;
+  StorageLensTableDestination?: StorageLensTableDestination | undefined;
+}
+export type StorageLensCostAndUsageReportsMinDepth = number;
+export type StorageLensCostAndUsageReportsMaxDepth = number;
+export interface StorageLensCostAndUsageReportsSelectionCriteria {
+  MinDepth?: number | undefined;
+  MaxDepth?: number | undefined;
+}
+export interface StorageLensCostAndUsageReportsPrefixLevel {
+  IsEnabled: boolean;
+  SelectionCriteria?: StorageLensCostAndUsageReportsSelectionCriteria | undefined;
+}
+export interface StorageLensCostAndUsageReportsPublish {
+  PrefixLevel?: StorageLensCostAndUsageReportsPrefixLevel | undefined;
 }
 export type AwsOrgArn = string;
 export interface StorageLensAwsOrg {
   Arn: string;
 }
 export type StorageLensArn = string;
+export interface IntAccessTiers {
+  IsEnabled?: boolean | undefined;
+}
 export interface StorageLensConfiguration {
   Id: string;
   AccountLevel: AccountLevel;
-  Include?: Include;
-  Exclude?: Exclude;
-  DataExport?: StorageLensDataExport;
-  ExpandedPrefixesDataExport?: StorageLensExpandedPrefixesDataExport;
+  Include?: Include | undefined;
+  Exclude?: Exclude | undefined;
+  DataExport?: StorageLensDataExport | undefined;
+  ExpandedPrefixesDataExport?: StorageLensExpandedPrefixesDataExport | undefined;
+  CostAndUsageReportsPublish?: StorageLensCostAndUsageReportsPublish | undefined;
   IsEnabled: boolean;
-  AwsOrg?: StorageLensAwsOrg;
-  StorageLensArn?: string;
-  PrefixDelimiter?: string;
+  AwsOrg?: StorageLensAwsOrg | undefined;
+  StorageLensArn?: string | undefined;
+  PrefixDelimiter?: string | undefined;
+  IntAccessTiers?: IntAccessTiers | undefined;
 }
 export interface GetStorageLensConfigurationResult {
-  StorageLensConfiguration?: StorageLensConfiguration;
+  StorageLensConfiguration?: StorageLensConfiguration | undefined;
 }
 export interface GetStorageLensConfigurationTaggingRequest {
   ConfigId: string;
@@ -2427,152 +2485,154 @@ export interface StorageLensTag {
 }
 export type StorageLensTags = StorageLensTag[];
 export interface GetStorageLensConfigurationTaggingResult {
-  Tags?: StorageLensTag[];
+  Tags?: StorageLensTag[] | undefined;
 }
 export interface GetStorageLensGroupRequest {
   Name: string;
   AccountId: string;
 }
 export interface GetStorageLensGroupResult {
-  StorageLensGroup?: StorageLensGroup;
+  StorageLensGroup?: StorageLensGroup | undefined;
 }
 export type ContinuationToken = string;
 export type MaxResults = number;
 export interface ListAccessGrantsRequest {
   AccountId: string;
-  NextToken?: string;
-  MaxResults?: number;
-  GranteeType?: GranteeType;
-  GranteeIdentifier?: string;
-  Permission?: Permission;
-  GrantScope?: string;
-  ApplicationArn?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  GranteeType?: GranteeType | undefined;
+  GranteeIdentifier?: string | undefined;
+  Permission?: Permission | undefined;
+  GrantScope?: string | undefined;
+  ApplicationArn?: string | undefined;
 }
 export interface ListAccessGrantEntry {
-  CreatedAt?: Date;
-  AccessGrantId?: string;
-  AccessGrantArn?: string;
-  Grantee?: Grantee;
-  Permission?: Permission;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration;
-  GrantScope?: string;
-  ApplicationArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantId?: string | undefined;
+  AccessGrantArn?: string | undefined;
+  Grantee?: Grantee | undefined;
+  Permission?: Permission | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationConfiguration?: AccessGrantsLocationConfiguration | undefined;
+  GrantScope?: string | undefined;
+  ApplicationArn?: string | undefined;
 }
 export type AccessGrantsList = ListAccessGrantEntry[];
 export interface ListAccessGrantsResult {
-  NextToken?: string;
-  AccessGrantsList?: ListAccessGrantEntry[];
+  NextToken?: string | undefined;
+  AccessGrantsList?: ListAccessGrantEntry[] | undefined;
 }
 export interface ListAccessGrantsInstancesRequest {
   AccountId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListAccessGrantsInstanceEntry {
-  AccessGrantsInstanceId?: string;
-  AccessGrantsInstanceArn?: string;
-  CreatedAt?: Date;
-  IdentityCenterArn?: string;
-  IdentityCenterInstanceArn?: string;
-  IdentityCenterApplicationArn?: string;
+  AccessGrantsInstanceId?: string | undefined;
+  AccessGrantsInstanceArn?: string | undefined;
+  CreatedAt?: Date | undefined;
+  IdentityCenterArn?: string | undefined;
+  IdentityCenterInstanceArn?: string | undefined;
+  IdentityCenterApplicationArn?: string | undefined;
 }
 export type AccessGrantsInstancesList = ListAccessGrantsInstanceEntry[];
 export interface ListAccessGrantsInstancesResult {
-  NextToken?: string;
-  AccessGrantsInstancesList?: ListAccessGrantsInstanceEntry[];
+  NextToken?: string | undefined;
+  AccessGrantsInstancesList?: ListAccessGrantsInstanceEntry[] | undefined;
 }
 export interface ListAccessGrantsLocationsRequest {
   AccountId: string;
-  NextToken?: string;
-  MaxResults?: number;
-  LocationScope?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  LocationScope?: string | undefined;
 }
 export interface ListAccessGrantsLocationsEntry {
-  CreatedAt?: Date;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationArn?: string;
-  LocationScope?: string;
-  IAMRoleArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationArn?: string | undefined;
+  LocationScope?: string | undefined;
+  IAMRoleArn?: string | undefined;
 }
 export type AccessGrantsLocationsList = ListAccessGrantsLocationsEntry[];
 export interface ListAccessGrantsLocationsResult {
-  NextToken?: string;
-  AccessGrantsLocationsList?: ListAccessGrantsLocationsEntry[];
+  NextToken?: string | undefined;
+  AccessGrantsLocationsList?: ListAccessGrantsLocationsEntry[] | undefined;
 }
 export interface ListAccessPointsRequest {
   AccountId: string;
-  Bucket?: string;
-  NextToken?: string;
-  MaxResults?: number;
-  DataSourceId?: string;
-  DataSourceType?: string;
+  Bucket?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  DataSourceId?: string | undefined;
+  DataSourceType?: string | undefined;
 }
 export interface AccessPoint {
   Name: string;
   NetworkOrigin: NetworkOrigin;
-  VpcConfiguration?: VpcConfiguration;
+  VpcConfiguration?: VpcConfiguration | undefined;
   Bucket: string;
-  AccessPointArn?: string;
-  Alias?: string;
-  BucketAccountId?: string;
-  DataSourceId?: string;
-  DataSourceType?: string;
+  AccessPointArn?: string | undefined;
+  Alias?: string | undefined;
+  BucketAccountId?: string | undefined;
+  DataSourceId?: string | undefined;
+  DataSourceType?: string | undefined;
 }
 export type AccessPointList = AccessPoint[];
 export interface ListAccessPointsResult {
-  AccessPointList?: AccessPoint[];
-  NextToken?: string;
+  AccessPointList?: AccessPoint[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccessPointsForDirectoryBucketsRequest {
   AccountId: string;
-  DirectoryBucket?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  DirectoryBucket?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListAccessPointsForDirectoryBucketsResult {
-  AccessPointList?: AccessPoint[];
-  NextToken?: string;
+  AccessPointList?: AccessPoint[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccessPointsForObjectLambdaRequest {
   AccountId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ObjectLambdaAccessPoint {
   Name: string;
-  ObjectLambdaAccessPointArn?: string;
-  Alias?: ObjectLambdaAccessPointAlias;
+  ObjectLambdaAccessPointArn?: string | undefined;
+  Alias?: ObjectLambdaAccessPointAlias | undefined;
 }
 export type ObjectLambdaAccessPointList = ObjectLambdaAccessPoint[];
 export interface ListAccessPointsForObjectLambdaResult {
-  ObjectLambdaAccessPointList?: ObjectLambdaAccessPoint[];
-  NextToken?: string;
+  ObjectLambdaAccessPointList?: ObjectLambdaAccessPoint[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCallerAccessGrantsRequest {
   AccountId: string;
-  GrantScope?: string;
-  NextToken?: string;
-  MaxResults?: number;
-  AllowedByApplication?: boolean;
+  GrantScope?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  AllowedByApplication?: boolean | undefined;
+  InstanceScope?: InstanceScope | undefined;
 }
 export interface ListCallerAccessGrantsEntry {
-  Permission?: Permission;
-  GrantScope?: string;
-  ApplicationArn?: string;
+  Permission?: Permission | undefined;
+  GrantScope?: string | undefined;
+  ApplicationArn?: string | undefined;
+  AccessGrantsInstanceArn?: string | undefined;
 }
 export type CallerAccessGrantsList = ListCallerAccessGrantsEntry[];
 export interface ListCallerAccessGrantsResult {
-  NextToken?: string;
-  CallerAccessGrantsList?: ListCallerAccessGrantsEntry[];
+  NextToken?: string | undefined;
+  CallerAccessGrantsList?: ListCallerAccessGrantsEntry[] | undefined;
 }
 export type JobStatusList = JobStatus[];
 export type StringForNextToken = string;
 export interface ListJobsRequest {
   AccountId: string;
-  JobStatuses?: JobStatus[];
-  NextToken?: string;
-  MaxResults?: number;
+  JobStatuses?: JobStatus[] | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type OperationName =
   | "LambdaInvoke"
@@ -2588,66 +2648,66 @@ export type OperationName =
   | "S3UpdateObjectEncryption"
   | (string & {});
 export interface JobListDescriptor {
-  JobId?: string;
-  Description?: string;
-  Operation?: OperationName;
-  Priority?: number;
-  Status?: JobStatus;
-  CreationTime?: Date;
-  TerminationDate?: Date;
-  ProgressSummary?: JobProgressSummary;
+  JobId?: string | undefined;
+  Description?: string | undefined;
+  Operation?: OperationName | undefined;
+  Priority?: number | undefined;
+  Status?: JobStatus | undefined;
+  CreationTime?: Date | undefined;
+  TerminationDate?: Date | undefined;
+  ProgressSummary?: JobProgressSummary | undefined;
 }
 export type JobListDescriptorList = JobListDescriptor[];
 export interface ListJobsResult {
-  NextToken?: string;
-  Jobs?: JobListDescriptor[];
+  NextToken?: string | undefined;
+  Jobs?: JobListDescriptor[] | undefined;
 }
 export interface ListMultiRegionAccessPointsRequest {
   AccountId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type MultiRegionAccessPointReportList = MultiRegionAccessPointReport[];
 export interface ListMultiRegionAccessPointsResult {
-  AccessPoints?: MultiRegionAccessPointReport[];
-  NextToken?: string;
+  AccessPoints?: MultiRegionAccessPointReport[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRegionalBucketsRequest {
   AccountId: string;
-  NextToken?: string;
-  MaxResults?: number;
-  OutpostId?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  OutpostId?: string | undefined;
 }
 export interface RegionalBucket {
   Bucket: string;
-  BucketArn?: string;
+  BucketArn?: string | undefined;
   PublicAccessBlockEnabled: boolean;
   CreationDate: Date;
-  OutpostId?: string;
+  OutpostId?: string | undefined;
 }
 export type RegionalBucketList = RegionalBucket[];
 export interface ListRegionalBucketsResult {
-  RegionalBucketList?: RegionalBucket[];
-  NextToken?: string;
+  RegionalBucketList?: RegionalBucket[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListStorageLensConfigurationsRequest {
   AccountId: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListStorageLensConfigurationEntry {
   Id: string;
   StorageLensArn: string;
   HomeRegion: string;
-  IsEnabled?: boolean;
+  IsEnabled?: boolean | undefined;
 }
 export type StorageLensConfigurationList = ListStorageLensConfigurationEntry[];
 export interface ListStorageLensConfigurationsResult {
-  NextToken?: string;
-  StorageLensConfigurationList?: ListStorageLensConfigurationEntry[];
+  NextToken?: string | undefined;
+  StorageLensConfigurationList?: ListStorageLensConfigurationEntry[] | undefined;
 }
 export interface ListStorageLensGroupsRequest {
   AccountId: string;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListStorageLensGroupEntry {
   Name: string;
@@ -2656,8 +2716,8 @@ export interface ListStorageLensGroupEntry {
 }
 export type StorageLensGroupList = ListStorageLensGroupEntry[];
 export interface ListStorageLensGroupsResult {
-  NextToken?: string;
-  StorageLensGroupList?: ListStorageLensGroupEntry[];
+  NextToken?: string | undefined;
+  StorageLensGroupList?: ListStorageLensGroupEntry[] | undefined;
 }
 export type S3ResourceArn = string;
 export interface ListTagsForResourceRequest {
@@ -2665,17 +2725,17 @@ export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResult {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface PutAccessGrantsInstanceResourcePolicyRequest {
   AccountId: string;
   Policy: string;
-  Organization?: string;
+  Organization?: string | undefined;
 }
 export interface PutAccessGrantsInstanceResourcePolicyResult {
-  Policy?: string;
-  Organization?: string;
-  CreatedAt?: Date;
+  Policy?: string | undefined;
+  Organization?: string | undefined;
+  CreatedAt?: Date | undefined;
 }
 export interface PutAccessPointConfigurationForObjectLambdaRequest {
   AccountId: string;
@@ -2702,19 +2762,19 @@ export interface PutAccessPointScopeRequest {
 }
 export interface PutAccessPointScopeResponse {}
 export interface LifecycleConfiguration {
-  Rules?: LifecycleRule[];
+  Rules?: LifecycleRule[] | undefined;
 }
 export interface PutBucketLifecycleConfigurationRequest {
   AccountId: string;
   Bucket: string;
-  LifecycleConfiguration?: LifecycleConfiguration;
+  LifecycleConfiguration?: LifecycleConfiguration | undefined;
 }
 export interface PutBucketLifecycleConfigurationResponse {}
 export type ConfirmRemoveSelfBucketAccess = boolean;
 export interface PutBucketPolicyRequest {
   AccountId: string;
   Bucket: string;
-  ConfirmRemoveSelfBucketAccess?: boolean;
+  ConfirmRemoveSelfBucketAccess?: boolean | undefined;
   Policy: string;
 }
 export interface PutBucketPolicyResponse {}
@@ -2736,13 +2796,13 @@ export interface PutBucketTaggingResponse {}
 export type MFA = string;
 export type MFADelete = "Enabled" | "Disabled" | (string & {});
 export interface VersioningConfiguration {
-  MFADelete?: MFADelete;
-  Status?: BucketVersioningStatus;
+  MFADelete?: MFADelete | undefined;
+  Status?: BucketVersioningStatus | undefined;
 }
 export interface PutBucketVersioningRequest {
   AccountId: string;
   Bucket: string;
-  MFA?: string;
+  MFA?: string | undefined;
   VersioningConfiguration: VersioningConfiguration;
 }
 export interface PutBucketVersioningResponse {}
@@ -2754,11 +2814,11 @@ export interface PutJobTaggingRequest {
 export interface PutJobTaggingResult {}
 export interface PutMultiRegionAccessPointPolicyRequest {
   AccountId: string;
-  ClientToken: string;
+  ClientToken?: string | undefined;
   Details: PutMultiRegionAccessPointPolicyInput;
 }
 export interface PutMultiRegionAccessPointPolicyResult {
-  RequestTokenARN?: string;
+  RequestTokenARN?: string | undefined;
 }
 export interface PutPublicAccessBlockRequest {
   PublicAccessBlockConfiguration: PublicAccessBlockConfiguration;
@@ -2769,7 +2829,7 @@ export interface PutStorageLensConfigurationRequest {
   ConfigId: string;
   AccountId: string;
   StorageLensConfiguration: StorageLensConfiguration;
-  Tags?: StorageLensTag[];
+  Tags?: StorageLensTag[] | undefined;
 }
 export interface PutStorageLensConfigurationResponse {}
 export interface PutStorageLensConfigurationTaggingRequest {
@@ -2803,11 +2863,11 @@ export interface UpdateAccessGrantsLocationRequest {
   IAMRoleArn: string;
 }
 export interface UpdateAccessGrantsLocationResult {
-  CreatedAt?: Date;
-  AccessGrantsLocationId?: string;
-  AccessGrantsLocationArn?: string;
-  LocationScope?: string;
-  IAMRoleArn?: string;
+  CreatedAt?: Date | undefined;
+  AccessGrantsLocationId?: string | undefined;
+  AccessGrantsLocationArn?: string | undefined;
+  LocationScope?: string | undefined;
+  IAMRoleArn?: string | undefined;
 }
 export interface UpdateJobPriorityRequest {
   AccountId: string;
@@ -2823,12 +2883,12 @@ export interface UpdateJobStatusRequest {
   AccountId: string;
   JobId: string;
   RequestedJobStatus: RequestedJobStatus;
-  StatusUpdateReason?: string;
+  StatusUpdateReason?: string | undefined;
 }
 export interface UpdateJobStatusResult {
-  JobId?: string;
-  Status?: JobStatus;
-  StatusUpdateReason?: string;
+  JobId?: string | undefined;
+  Status?: JobStatus | undefined;
+  StatusUpdateReason?: string | undefined;
 }
 export interface UpdateStorageLensGroupRequest {
   Name: string;
@@ -2840,7 +2900,7 @@ export type ExceptionMessage = string;
 export type NoSuchPublicAccessBlockConfigurationMessage = string;
 export type AssociateAccessGrantsIdentityCenterError = CommonErrors;
 /**
- * Associate your S3 Access Grants instance with an Amazon Web Services IAM Identity Center instance. Use this action if you want to create access grants for users or groups from your corporate identity directory. First, you must add your corporate identity directory to Amazon Web Services IAM Identity Center. Then, you can associate this IAM Identity Center instance with your S3 Access Grants instance.
+ * Associate your S3 Access Grants instance with an Amazon Web Services IAM Identity Center instance. IAM Identity Center instances, including new ones, use the legacy experience until you turn on the simplified experience for trusted identity propagation. You need this association only if your instance uses the legacy experience. If your instance uses the simplified experience, or if your users sign in through IAM federation, you don't need an association.
  *
  * ### Permissions
  *
@@ -2851,7 +2911,7 @@ export type AssociateAccessGrantsIdentityCenterError = CommonErrors;
  * You must also have the following permissions: `sso:CreateApplication`, `sso:PutApplicationGrant`, and `sso:PutApplicationAuthenticationMethod`.
  */
 export const associateAccessGrantsIdentityCenter: API.OperationMethod<
-  AssociateAccessGrantsIdentityCenterRequest,
+  AssociateAccessGrantsIdentityCenterRequest & RegionInput,
   AssociateAccessGrantsIdentityCenterResponse,
   AssociateAccessGrantsIdentityCenterError,
   Creds | HttpClient.HttpClient
@@ -2859,6 +2919,7 @@ export const associateAccessGrantsIdentityCenter: API.OperationMethod<
   input: __S(608, __c19, 0) as any as S.Schema<AssociateAccessGrantsIdentityCenterRequest>,
   output: __S(609, __c19, 1) as any as S.Schema<AssociateAccessGrantsIdentityCenterResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateAccessGrantsIdentityCenter",
@@ -2869,7 +2930,7 @@ export const associateAccessGrantsIdentityCenter: API.OperationMethod<
 
 export type CreateAccessGrantError = CommonErrors;
 /**
- * Creates an access grant that gives a grantee access to your S3 data. The grantee can be an IAM user or role or a directory user, or group. Before you can create a grant, you must have an S3 Access Grants instance in the same Region as the S3 data. You can create an S3 Access Grants instance using the CreateAccessGrantsInstance. You must also have registered at least one S3 data location in your S3 Access Grants instance using CreateAccessGrantsLocation.
+ * Creates an access grant that gives a grantee access to your S3 data. The grantee can be an IAM user or role, a directory user or group, or an attribute. Before you can create a grant, you must have an S3 Access Grants instance in the same Region as the S3 data. You can create an S3 Access Grants instance using the CreateAccessGrantsInstance. You must also have registered at least one S3 data location in your S3 Access Grants instance using CreateAccessGrantsLocation.
  *
  * ### Permissions
  *
@@ -2877,14 +2938,10 @@ export type CreateAccessGrantError = CommonErrors;
  *
  * ### Additional Permissions
  *
- * For any directory identity - `sso:DescribeInstance` and `sso:DescribeApplication`
- *
- * For directory users - `identitystore:DescribeUser`
- *
- * For directory groups - `identitystore:DescribeGroup`
+ * To create a grant with an `ApplicationArn`, you must also have the `sso:DescribeInstance` permission. Other grants don't require additional permissions.
  */
 export const createAccessGrant: API.OperationMethod<
-  CreateAccessGrantRequest,
+  CreateAccessGrantRequest & RegionInput,
   CreateAccessGrantResult,
   CreateAccessGrantError,
   Creds | HttpClient.HttpClient
@@ -2892,6 +2949,7 @@ export const createAccessGrant: API.OperationMethod<
   input: __S(672, __c21, 0) as any as S.Schema<CreateAccessGrantRequest>,
   output: __S(673, __c21, 1) as any as S.Schema<CreateAccessGrantResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccessGrant",
@@ -2913,7 +2971,7 @@ export type CreateAccessGrantsInstanceError = CommonErrors;
  * To associate an IAM Identity Center instance with your S3 Access Grants instance, you must also have the `sso:DescribeInstance`, `sso:CreateApplication`, `sso:PutApplicationGrant`, and `sso:PutApplicationAuthenticationMethod` permissions.
  */
 export const createAccessGrantsInstance: API.OperationMethod<
-  CreateAccessGrantsInstanceRequest,
+  CreateAccessGrantsInstanceRequest & RegionInput,
   CreateAccessGrantsInstanceResult,
   CreateAccessGrantsInstanceError,
   Creds | HttpClient.HttpClient
@@ -2921,6 +2979,7 @@ export const createAccessGrantsInstance: API.OperationMethod<
   input: __S(800, __c25, 0) as any as S.Schema<CreateAccessGrantsInstanceRequest>,
   output: __S(801, __c25, 1) as any as S.Schema<CreateAccessGrantsInstanceResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccessGrantsInstance",
@@ -2950,7 +3009,7 @@ export type CreateAccessGrantsLocationError = CommonErrors;
  * You must also have the following permission for the specified IAM role: `iam:PassRole`
  */
 export const createAccessGrantsLocation: API.OperationMethod<
-  CreateAccessGrantsLocationRequest,
+  CreateAccessGrantsLocationRequest & RegionInput,
   CreateAccessGrantsLocationResult,
   CreateAccessGrantsLocationError,
   Creds | HttpClient.HttpClient
@@ -2958,6 +3017,7 @@ export const createAccessGrantsLocation: API.OperationMethod<
   input: __S(832, __c26, 0) as any as S.Schema<CreateAccessGrantsLocationRequest>,
   output: __S(833, __c26, 1) as any as S.Schema<CreateAccessGrantsLocationResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccessGrantsLocation",
@@ -2996,7 +3056,7 @@ export type CreateAccessPointError = AccessPointAlreadyOwnedByYou | InvalidReque
  * - ListAccessPointsForDirectoryBuckets
  */
 export const createAccessPoint: API.OperationMethod<
-  CreateAccessPointRequest,
+  CreateAccessPointRequest & RegionInput,
   CreateAccessPointResult,
   CreateAccessPointError,
   Creds | HttpClient.HttpClient
@@ -3004,6 +3064,7 @@ export const createAccessPoint: API.OperationMethod<
   input: __S(864, __c27, 0) as any as S.Schema<CreateAccessPointRequest>,
   output: __S(865, __c27, 1) as any as S.Schema<CreateAccessPointResult>,
   errors: [AccessPointAlreadyOwnedByYou, InvalidRequest],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccessPoint",
@@ -3034,7 +3095,7 @@ export type CreateAccessPointForObjectLambdaError =
  * - ListAccessPointsForObjectLambda
  */
 export const createAccessPointForObjectLambda: API.OperationMethod<
-  CreateAccessPointForObjectLambdaRequest,
+  CreateAccessPointForObjectLambdaRequest & RegionInput,
   CreateAccessPointForObjectLambdaResult,
   CreateAccessPointForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -3047,6 +3108,7 @@ export const createAccessPointForObjectLambda: API.OperationMethod<
     NoSuchAccessPoint,
     ObjectLambdaNotAvailable,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAccessPointForObjectLambda",
@@ -3096,7 +3158,7 @@ export type CreateBucketError = BucketAlreadyExists | BucketAlreadyOwnedByYou | 
  * - PutAccessPointPolicy
  */
 export const createBucket: API.OperationMethod<
-  CreateBucketRequest,
+  CreateBucketRequest & RegionInput,
   CreateBucketResult,
   CreateBucketError,
   Creds | HttpClient.HttpClient
@@ -3104,6 +3166,7 @@ export const createBucket: API.OperationMethod<
   input: __S(1089, __c34, 1) as any as S.Schema<CreateBucketRequest>,
   output: __S(1090, __c34, 2) as any as S.Schema<CreateBucketResult>,
   errors: [BucketAlreadyExists, BucketAlreadyOwnedByYou],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBucket",
@@ -3143,7 +3206,7 @@ export type CreateJobError =
  * - JobOperation
  */
 export const createJob: API.OperationMethod<
-  CreateJobRequest,
+  CreateJobRequest & RegionInput,
   CreateJobResult,
   CreateJobError,
   Creds | HttpClient.HttpClient
@@ -3157,6 +3220,7 @@ export const createJob: API.OperationMethod<
     TooManyRequestsException,
     InvalidRequest,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateJob",
@@ -3192,7 +3256,7 @@ export type CreateMultiRegionAccessPointError = InvalidRequest | CommonErrors;
  * - ListMultiRegionAccessPoints
  */
 export const createMultiRegionAccessPoint: API.OperationMethod<
-  CreateMultiRegionAccessPointRequest,
+  CreateMultiRegionAccessPointRequest & RegionInput,
   CreateMultiRegionAccessPointResult,
   CreateMultiRegionAccessPointError,
   Creds | HttpClient.HttpClient
@@ -3200,6 +3264,7 @@ export const createMultiRegionAccessPoint: API.OperationMethod<
   input: __S(1280, __c40, 0) as any as S.Schema<CreateMultiRegionAccessPointRequest>,
   output: __S(1281, __c40, 1) as any as S.Schema<CreateMultiRegionAccessPointResult>,
   errors: [InvalidRequest],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMultiRegionAccessPoint",
@@ -3227,7 +3292,7 @@ export type CreateStorageLensGroupError = CommonErrors;
  * Lens error codes.
  */
 export const createStorageLensGroup: API.OperationMethod<
-  CreateStorageLensGroupRequest,
+  CreateStorageLensGroupRequest & RegionInput,
   CreateStorageLensGroupResponse,
   CreateStorageLensGroupError,
   Creds | HttpClient.HttpClient
@@ -3235,6 +3300,7 @@ export const createStorageLensGroup: API.OperationMethod<
   input: __S(1344, __c42, 0) as any as S.Schema<CreateStorageLensGroupRequest>,
   output: __S(1345, __c42, 1) as any as S.Schema<CreateStorageLensGroupResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateStorageLensGroup",
@@ -3252,7 +3318,7 @@ export type DeleteAccessGrantError = CommonErrors;
  * You must have the `s3:DeleteAccessGrant` permission to use this operation.
  */
 export const deleteAccessGrant: API.OperationMethod<
-  DeleteAccessGrantRequest,
+  DeleteAccessGrantRequest & RegionInput,
   DeleteAccessGrantResponse,
   DeleteAccessGrantError,
   Creds | HttpClient.HttpClient
@@ -3260,6 +3326,7 @@ export const deleteAccessGrant: API.OperationMethod<
   input: __S(1408, __c44, 0) as any as S.Schema<DeleteAccessGrantRequest>,
   output: __S(1409, __c44, 1) as any as S.Schema<DeleteAccessGrantResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessGrant",
@@ -3277,7 +3344,7 @@ export type DeleteAccessGrantsInstanceError = CommonErrors;
  * You must have the `s3:DeleteAccessGrantsInstance` permission to use this operation.
  */
 export const deleteAccessGrantsInstance: API.OperationMethod<
-  DeleteAccessGrantsInstanceRequest,
+  DeleteAccessGrantsInstanceRequest & RegionInput,
   DeleteAccessGrantsInstanceResponse,
   DeleteAccessGrantsInstanceError,
   Creds | HttpClient.HttpClient
@@ -3285,6 +3352,7 @@ export const deleteAccessGrantsInstance: API.OperationMethod<
   input: __S(1440, __c45, 0) as any as S.Schema<DeleteAccessGrantsInstanceRequest>,
   output: __S(1441, __c45, 1) as any as S.Schema<DeleteAccessGrantsInstanceResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessGrantsInstance",
@@ -3302,7 +3370,7 @@ export type DeleteAccessGrantsInstanceResourcePolicyError = CommonErrors;
  * You must have the `s3:DeleteAccessGrantsInstanceResourcePolicy` permission to use this operation.
  */
 export const deleteAccessGrantsInstanceResourcePolicy: API.OperationMethod<
-  DeleteAccessGrantsInstanceResourcePolicyRequest,
+  DeleteAccessGrantsInstanceResourcePolicyRequest & RegionInput,
   DeleteAccessGrantsInstanceResourcePolicyResponse,
   DeleteAccessGrantsInstanceResourcePolicyError,
   Creds | HttpClient.HttpClient
@@ -3310,6 +3378,7 @@ export const deleteAccessGrantsInstanceResourcePolicy: API.OperationMethod<
   input: __S(1472, __c46, 0) as any as S.Schema<DeleteAccessGrantsInstanceResourcePolicyRequest>,
   output: __S(1473, __c46, 1) as any as S.Schema<DeleteAccessGrantsInstanceResourcePolicyResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessGrantsInstanceResourcePolicy",
@@ -3327,7 +3396,7 @@ export type DeleteAccessGrantsLocationError = CommonErrors;
  * You must have the `s3:DeleteAccessGrantsLocation` permission to use this operation.
  */
 export const deleteAccessGrantsLocation: API.OperationMethod<
-  DeleteAccessGrantsLocationRequest,
+  DeleteAccessGrantsLocationRequest & RegionInput,
   DeleteAccessGrantsLocationResponse,
   DeleteAccessGrantsLocationError,
   Creds | HttpClient.HttpClient
@@ -3335,6 +3404,7 @@ export const deleteAccessGrantsLocation: API.OperationMethod<
   input: __S(1504, __c47, 0) as any as S.Schema<DeleteAccessGrantsLocationRequest>,
   output: __S(1505, __c47, 1) as any as S.Schema<DeleteAccessGrantsLocationResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessGrantsLocation",
@@ -3358,7 +3428,7 @@ export type DeleteAccessPointError = NoSuchAccessPoint | CommonErrors;
  * - ListAccessPoints
  */
 export const deleteAccessPoint: API.OperationMethod<
-  DeleteAccessPointRequest,
+  DeleteAccessPointRequest & RegionInput,
   DeleteAccessPointResponse,
   DeleteAccessPointError,
   Creds | HttpClient.HttpClient
@@ -3366,6 +3436,7 @@ export const deleteAccessPoint: API.OperationMethod<
   input: __S(1536, __c48, 0) as any as S.Schema<DeleteAccessPointRequest>,
   output: __S(1537, __c48, 1) as any as S.Schema<DeleteAccessPointResponse>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessPoint",
@@ -3390,7 +3461,7 @@ export type DeleteAccessPointForObjectLambdaError = NoSuchAccessPoint | CommonEr
  * - ListAccessPointsForObjectLambda
  */
 export const deleteAccessPointForObjectLambda: API.OperationMethod<
-  DeleteAccessPointForObjectLambdaRequest,
+  DeleteAccessPointForObjectLambdaRequest & RegionInput,
   DeleteAccessPointForObjectLambdaResponse,
   DeleteAccessPointForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -3398,6 +3469,7 @@ export const deleteAccessPointForObjectLambda: API.OperationMethod<
   input: __S(1568, __c49, 0) as any as S.Schema<DeleteAccessPointForObjectLambdaRequest>,
   output: __S(1569, __c49, 1) as any as S.Schema<DeleteAccessPointForObjectLambdaResponse>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessPointForObjectLambda",
@@ -3422,7 +3494,7 @@ export type DeleteAccessPointPolicyError =
  * - GetAccessPointPolicy
  */
 export const deleteAccessPointPolicy: API.OperationMethod<
-  DeleteAccessPointPolicyRequest,
+  DeleteAccessPointPolicyRequest & RegionInput,
   DeleteAccessPointPolicyResponse,
   DeleteAccessPointPolicyError,
   Creds | HttpClient.HttpClient
@@ -3430,6 +3502,7 @@ export const deleteAccessPointPolicy: API.OperationMethod<
   input: __S(1600, __c50, 0) as any as S.Schema<DeleteAccessPointPolicyRequest>,
   output: __S(1601, __c50, 1) as any as S.Schema<DeleteAccessPointPolicyResponse>,
   errors: [NoSuchAccessPoint, NoSuchAccessPointPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessPointPolicy",
@@ -3455,7 +3528,7 @@ export type DeleteAccessPointPolicyForObjectLambdaError =
  * - PutAccessPointPolicyForObjectLambda
  */
 export const deleteAccessPointPolicyForObjectLambda: API.OperationMethod<
-  DeleteAccessPointPolicyForObjectLambdaRequest,
+  DeleteAccessPointPolicyForObjectLambdaRequest & RegionInput,
   DeleteAccessPointPolicyForObjectLambdaResponse,
   DeleteAccessPointPolicyForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -3463,6 +3536,7 @@ export const deleteAccessPointPolicyForObjectLambda: API.OperationMethod<
   input: __S(1632, __c51, 0) as any as S.Schema<DeleteAccessPointPolicyForObjectLambdaRequest>,
   output: __S(1633, __c51, 1) as any as S.Schema<DeleteAccessPointPolicyForObjectLambdaResponse>,
   errors: [NoSuchAccessPoint, NoSuchAccessPointPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessPointPolicyForObjectLambda",
@@ -3483,7 +3557,7 @@ export type DeleteAccessPointScopeError = CommonErrors;
  * For information about REST API errors, see REST error responses.
  */
 export const deleteAccessPointScope: API.OperationMethod<
-  DeleteAccessPointScopeRequest,
+  DeleteAccessPointScopeRequest & RegionInput,
   DeleteAccessPointScopeResponse,
   DeleteAccessPointScopeError,
   Creds | HttpClient.HttpClient
@@ -3491,6 +3565,7 @@ export const deleteAccessPointScope: API.OperationMethod<
   input: __S(1664, __c52, 0) as any as S.Schema<DeleteAccessPointScopeRequest>,
   output: __S(1665, __c52, 1) as any as S.Schema<DeleteAccessPointScopeResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAccessPointScope",
@@ -3518,7 +3593,7 @@ export type DeleteBucketError = CommonErrors;
  * - DeleteObject
  */
 export const deleteBucket: API.OperationMethod<
-  DeleteBucketRequest,
+  DeleteBucketRequest & RegionInput,
   DeleteBucketResponse,
   DeleteBucketError,
   Creds | HttpClient.HttpClient
@@ -3526,6 +3601,7 @@ export const deleteBucket: API.OperationMethod<
   input: __S(1696, __c53, 0) as any as S.Schema<DeleteBucketRequest>,
   output: __S(1697, __c53, 1) as any as S.Schema<DeleteBucketResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucket",
@@ -3562,7 +3638,7 @@ export type DeleteBucketLifecycleConfigurationError = CommonErrors;
  * - GetBucketLifecycleConfiguration
  */
 export const deleteBucketLifecycleConfiguration: API.OperationMethod<
-  DeleteBucketLifecycleConfigurationRequest,
+  DeleteBucketLifecycleConfigurationRequest & RegionInput,
   DeleteBucketLifecycleConfigurationResponse,
   DeleteBucketLifecycleConfigurationError,
   Creds | HttpClient.HttpClient
@@ -3570,6 +3646,7 @@ export const deleteBucketLifecycleConfiguration: API.OperationMethod<
   input: __S(1728, __c54, 0) as any as S.Schema<DeleteBucketLifecycleConfigurationRequest>,
   output: __S(1729, __c54, 1) as any as S.Schema<DeleteBucketLifecycleConfigurationResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketLifecycleConfiguration",
@@ -3612,7 +3689,7 @@ export type DeleteBucketPolicyError = CommonErrors;
  * - PutBucketPolicy
  */
 export const deleteBucketPolicy: API.OperationMethod<
-  DeleteBucketPolicyRequest,
+  DeleteBucketPolicyRequest & RegionInput,
   DeleteBucketPolicyResponse,
   DeleteBucketPolicyError,
   Creds | HttpClient.HttpClient
@@ -3620,6 +3697,7 @@ export const deleteBucketPolicy: API.OperationMethod<
   input: __S(1760, __c55, 0) as any as S.Schema<DeleteBucketPolicyRequest>,
   output: __S(1761, __c55, 1) as any as S.Schema<DeleteBucketPolicyResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketPolicy",
@@ -3661,7 +3739,7 @@ export type DeleteBucketReplicationError = CommonErrors;
  * - GetBucketReplication
  */
 export const deleteBucketReplication: API.OperationMethod<
-  DeleteBucketReplicationRequest,
+  DeleteBucketReplicationRequest & RegionInput,
   DeleteBucketReplicationResponse,
   DeleteBucketReplicationError,
   Creds | HttpClient.HttpClient
@@ -3669,6 +3747,7 @@ export const deleteBucketReplication: API.OperationMethod<
   input: __S(1792, __c56, 0) as any as S.Schema<DeleteBucketReplicationRequest>,
   output: __S(1793, __c56, 1) as any as S.Schema<DeleteBucketReplicationResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketReplication",
@@ -3698,7 +3777,7 @@ export type DeleteBucketTaggingError = CommonErrors;
  * - PutBucketTagging
  */
 export const deleteBucketTagging: API.OperationMethod<
-  DeleteBucketTaggingRequest,
+  DeleteBucketTaggingRequest & RegionInput,
   DeleteBucketTaggingResponse,
   DeleteBucketTaggingError,
   Creds | HttpClient.HttpClient
@@ -3706,6 +3785,7 @@ export const deleteBucketTagging: API.OperationMethod<
   input: __S(1824, __c57, 0) as any as S.Schema<DeleteBucketTaggingRequest>,
   output: __S(1825, __c57, 1) as any as S.Schema<DeleteBucketTaggingResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketTagging",
@@ -3739,7 +3819,7 @@ export type DeleteJobTaggingError =
  * - PutJobTagging
  */
 export const deleteJobTagging: API.OperationMethod<
-  DeleteJobTaggingRequest,
+  DeleteJobTaggingRequest & RegionInput,
   DeleteJobTaggingResult,
   DeleteJobTaggingError,
   Creds | HttpClient.HttpClient
@@ -3747,6 +3827,7 @@ export const deleteJobTagging: API.OperationMethod<
   input: __S(1856, __c58, 0) as any as S.Schema<DeleteJobTaggingRequest>,
   output: __S(1857, __c58, 1) as any as S.Schema<DeleteJobTaggingResult>,
   errors: [InternalServiceException, NotFoundException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteJobTagging",
@@ -3785,7 +3866,7 @@ export type DeleteMultiRegionAccessPointError =
  * - ListMultiRegionAccessPoints
  */
 export const deleteMultiRegionAccessPoint: API.OperationMethod<
-  DeleteMultiRegionAccessPointRequest,
+  DeleteMultiRegionAccessPointRequest & RegionInput,
   DeleteMultiRegionAccessPointResult,
   DeleteMultiRegionAccessPointError,
   Creds | HttpClient.HttpClient
@@ -3793,6 +3874,7 @@ export const deleteMultiRegionAccessPoint: API.OperationMethod<
   input: __S(1888, __c59, 0) as any as S.Schema<DeleteMultiRegionAccessPointRequest>,
   output: __S(1889, __c59, 1) as any as S.Schema<DeleteMultiRegionAccessPointResult>,
   errors: [NoSuchMultiRegionAccessPoint, InvalidRequest],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMultiRegionAccessPoint",
@@ -3820,7 +3902,7 @@ export type DeletePublicAccessBlockError = CommonErrors;
  * - PutPublicAccessBlock
  */
 export const deletePublicAccessBlock: API.OperationMethod<
-  DeletePublicAccessBlockRequest,
+  DeletePublicAccessBlockRequest & RegionInput,
   DeletePublicAccessBlockResponse,
   DeletePublicAccessBlockError,
   Creds | HttpClient.HttpClient
@@ -3828,6 +3910,7 @@ export const deletePublicAccessBlock: API.OperationMethod<
   input: __S(1952, __c61, 0) as any as S.Schema<DeletePublicAccessBlockRequest>,
   output: __S(1953, __c61, 1) as any as S.Schema<DeletePublicAccessBlockResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePublicAccessBlock",
@@ -3850,7 +3933,7 @@ export type DeleteStorageLensConfigurationError = NoSuchConfiguration | CommonEr
  * use Amazon S3 Storage Lens in the *Amazon S3 User Guide*.
  */
 export const deleteStorageLensConfiguration: API.OperationMethod<
-  DeleteStorageLensConfigurationRequest,
+  DeleteStorageLensConfigurationRequest & RegionInput,
   DeleteStorageLensConfigurationResponse,
   DeleteStorageLensConfigurationError,
   Creds | HttpClient.HttpClient
@@ -3858,6 +3941,7 @@ export const deleteStorageLensConfiguration: API.OperationMethod<
   input: __S(1984, __c62, 0) as any as S.Schema<DeleteStorageLensConfigurationRequest>,
   output: __S(1985, __c62, 1) as any as S.Schema<DeleteStorageLensConfigurationResponse>,
   errors: [NoSuchConfiguration],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStorageLensConfiguration",
@@ -3881,7 +3965,7 @@ export type DeleteStorageLensConfigurationTaggingError = NoSuchConfiguration | C
  * use Amazon S3 Storage Lens in the *Amazon S3 User Guide*.
  */
 export const deleteStorageLensConfigurationTagging: API.OperationMethod<
-  DeleteStorageLensConfigurationTaggingRequest,
+  DeleteStorageLensConfigurationTaggingRequest & RegionInput,
   DeleteStorageLensConfigurationTaggingResult,
   DeleteStorageLensConfigurationTaggingError,
   Creds | HttpClient.HttpClient
@@ -3889,6 +3973,7 @@ export const deleteStorageLensConfigurationTagging: API.OperationMethod<
   input: __S(2016, __c63, 0) as any as S.Schema<DeleteStorageLensConfigurationTaggingRequest>,
   output: __S(2017, __c63, 1) as any as S.Schema<DeleteStorageLensConfigurationTaggingResult>,
   errors: [NoSuchConfiguration],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStorageLensConfigurationTagging",
@@ -3909,7 +3994,7 @@ export type DeleteStorageLensGroupError = CommonErrors;
  * Lens error codes.
  */
 export const deleteStorageLensGroup: API.OperationMethod<
-  DeleteStorageLensGroupRequest,
+  DeleteStorageLensGroupRequest & RegionInput,
   DeleteStorageLensGroupResponse,
   DeleteStorageLensGroupError,
   Creds | HttpClient.HttpClient
@@ -3917,6 +4002,7 @@ export const deleteStorageLensGroup: API.OperationMethod<
   input: __S(2048, __c64, 0) as any as S.Schema<DeleteStorageLensGroupRequest>,
   output: __S(2049, __c64, 1) as any as S.Schema<DeleteStorageLensGroupResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteStorageLensGroup",
@@ -3950,7 +4036,7 @@ export type DescribeJobError =
  * - UpdateJobStatus
  */
 export const describeJob: API.OperationMethod<
-  DescribeJobRequest,
+  DescribeJobRequest & RegionInput,
   DescribeJobResult,
   DescribeJobError,
   Creds | HttpClient.HttpClient
@@ -3963,6 +4049,7 @@ export const describeJob: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeJob",
@@ -3989,7 +4076,7 @@ export type DescribeMultiRegionAccessPointOperationError = InvalidRequest | Comm
  * - ListMultiRegionAccessPoints
  */
 export const describeMultiRegionAccessPointOperation: API.OperationMethod<
-  DescribeMultiRegionAccessPointOperationRequest,
+  DescribeMultiRegionAccessPointOperationRequest & RegionInput,
   DescribeMultiRegionAccessPointOperationResult,
   DescribeMultiRegionAccessPointOperationError,
   Creds | HttpClient.HttpClient
@@ -3997,6 +4084,7 @@ export const describeMultiRegionAccessPointOperation: API.OperationMethod<
   input: __S(2144, __c67, 0) as any as S.Schema<DescribeMultiRegionAccessPointOperationRequest>,
   output: __S(2152, __c67, 8) as any as S.Schema<DescribeMultiRegionAccessPointOperationResult>,
   errors: [InvalidRequest],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeMultiRegionAccessPointOperation",
@@ -4009,6 +4097,8 @@ export type DissociateAccessGrantsIdentityCenterError = CommonErrors;
 /**
  * Dissociates the Amazon Web Services IAM Identity Center instance from the S3 Access Grants instance.
  *
+ * If your IAM Identity Center instance uses the simplified experience for trusted identity propagation, you can dissociate it. Your grants that use IAM Identity Center user and group IDs keep working. Grants with an application ARN stop giving access. To keep access for those users, create grants without an application ARN. Before you dissociate, confirm that your users can still access their data.
+ *
  * ### Permissions
  *
  * You must have the `s3:DissociateAccessGrantsIdentityCenter` permission to use this operation.
@@ -4018,7 +4108,7 @@ export type DissociateAccessGrantsIdentityCenterError = CommonErrors;
  * You must have the `sso:DeleteApplication` permission to use this operation.
  */
 export const dissociateAccessGrantsIdentityCenter: API.OperationMethod<
-  DissociateAccessGrantsIdentityCenterRequest,
+  DissociateAccessGrantsIdentityCenterRequest & RegionInput,
   DissociateAccessGrantsIdentityCenterResponse,
   DissociateAccessGrantsIdentityCenterError,
   Creds | HttpClient.HttpClient
@@ -4026,6 +4116,7 @@ export const dissociateAccessGrantsIdentityCenter: API.OperationMethod<
   input: __S(2208, __c69, 0) as any as S.Schema<DissociateAccessGrantsIdentityCenterRequest>,
   output: __S(2209, __c69, 1) as any as S.Schema<DissociateAccessGrantsIdentityCenterResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DissociateAccessGrantsIdentityCenter",
@@ -4043,7 +4134,7 @@ export type GetAccessGrantError = CommonErrors;
  * You must have the `s3:GetAccessGrant` permission to use this operation.
  */
 export const getAccessGrant: API.OperationMethod<
-  GetAccessGrantRequest,
+  GetAccessGrantRequest & RegionInput,
   GetAccessGrantResult,
   GetAccessGrantError,
   Creds | HttpClient.HttpClient
@@ -4051,6 +4142,7 @@ export const getAccessGrant: API.OperationMethod<
   input: __S(2240, __c70, 0) as any as S.Schema<GetAccessGrantRequest>,
   output: __S(2241, __c70, 1) as any as S.Schema<GetAccessGrantResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessGrant",
@@ -4070,7 +4162,7 @@ export type GetAccessGrantsInstanceError = CommonErrors;
  * `GetAccessGrantsInstance` is not supported for cross-account access. You can only call the API from the account that owns the S3 Access Grants instance.
  */
 export const getAccessGrantsInstance: API.OperationMethod<
-  GetAccessGrantsInstanceRequest,
+  GetAccessGrantsInstanceRequest & RegionInput,
   GetAccessGrantsInstanceResult,
   GetAccessGrantsInstanceError,
   Creds | HttpClient.HttpClient
@@ -4078,6 +4170,7 @@ export const getAccessGrantsInstance: API.OperationMethod<
   input: __S(2272, __c71, 0) as any as S.Schema<GetAccessGrantsInstanceRequest>,
   output: __S(2273, __c71, 1) as any as S.Schema<GetAccessGrantsInstanceResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessGrantsInstance",
@@ -4099,7 +4192,7 @@ export type GetAccessGrantsInstanceForPrefixError = CommonErrors;
  * The prefix owner account must grant you the following permissions to their S3 Access Grants instance: `s3:GetAccessGrantsInstanceForPrefix`.
  */
 export const getAccessGrantsInstanceForPrefix: API.OperationMethod<
-  GetAccessGrantsInstanceForPrefixRequest,
+  GetAccessGrantsInstanceForPrefixRequest & RegionInput,
   GetAccessGrantsInstanceForPrefixResult,
   GetAccessGrantsInstanceForPrefixError,
   Creds | HttpClient.HttpClient
@@ -4107,6 +4200,7 @@ export const getAccessGrantsInstanceForPrefix: API.OperationMethod<
   input: __S(2304, __c72, 0) as any as S.Schema<GetAccessGrantsInstanceForPrefixRequest>,
   output: __S(2305, __c72, 1) as any as S.Schema<GetAccessGrantsInstanceForPrefixResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessGrantsInstanceForPrefix",
@@ -4124,7 +4218,7 @@ export type GetAccessGrantsInstanceResourcePolicyError = CommonErrors;
  * You must have the `s3:GetAccessGrantsInstanceResourcePolicy` permission to use this operation.
  */
 export const getAccessGrantsInstanceResourcePolicy: API.OperationMethod<
-  GetAccessGrantsInstanceResourcePolicyRequest,
+  GetAccessGrantsInstanceResourcePolicyRequest & RegionInput,
   GetAccessGrantsInstanceResourcePolicyResult,
   GetAccessGrantsInstanceResourcePolicyError,
   Creds | HttpClient.HttpClient
@@ -4132,6 +4226,7 @@ export const getAccessGrantsInstanceResourcePolicy: API.OperationMethod<
   input: __S(2336, __c73, 0) as any as S.Schema<GetAccessGrantsInstanceResourcePolicyRequest>,
   output: __S(2337, __c73, 1) as any as S.Schema<GetAccessGrantsInstanceResourcePolicyResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessGrantsInstanceResourcePolicy",
@@ -4149,7 +4244,7 @@ export type GetAccessGrantsLocationError = CommonErrors;
  * You must have the `s3:GetAccessGrantsLocation` permission to use this operation.
  */
 export const getAccessGrantsLocation: API.OperationMethod<
-  GetAccessGrantsLocationRequest,
+  GetAccessGrantsLocationRequest & RegionInput,
   GetAccessGrantsLocationResult,
   GetAccessGrantsLocationError,
   Creds | HttpClient.HttpClient
@@ -4157,6 +4252,7 @@ export const getAccessGrantsLocation: API.OperationMethod<
   input: __S(2368, __c74, 0) as any as S.Schema<GetAccessGrantsLocationRequest>,
   output: __S(2369, __c74, 1) as any as S.Schema<GetAccessGrantsLocationResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessGrantsLocation",
@@ -4180,7 +4276,7 @@ export type GetAccessPointError = NoSuchAccessPoint | CommonErrors;
  * - ListAccessPoints
  */
 export const getAccessPoint: API.OperationMethod<
-  GetAccessPointRequest,
+  GetAccessPointRequest & RegionInput,
   GetAccessPointResult,
   GetAccessPointError,
   Creds | HttpClient.HttpClient
@@ -4188,6 +4284,7 @@ export const getAccessPoint: API.OperationMethod<
   input: __S(2400, __c75, 0) as any as S.Schema<GetAccessPointRequest>,
   output: __S(2402, __c75, 2) as any as S.Schema<GetAccessPointResult>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPoint",
@@ -4208,7 +4305,7 @@ export type GetAccessPointConfigurationForObjectLambdaError = NoSuchAccessPoint 
  * - PutAccessPointConfigurationForObjectLambda
  */
 export const getAccessPointConfigurationForObjectLambda: API.OperationMethod<
-  GetAccessPointConfigurationForObjectLambdaRequest,
+  GetAccessPointConfigurationForObjectLambdaRequest & RegionInput,
   GetAccessPointConfigurationForObjectLambdaResult,
   GetAccessPointConfigurationForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -4216,6 +4313,7 @@ export const getAccessPointConfigurationForObjectLambda: API.OperationMethod<
   input: __S(2432, __c76, 0) as any as S.Schema<GetAccessPointConfigurationForObjectLambdaRequest>,
   output: __S(2433, __c76, 1) as any as S.Schema<GetAccessPointConfigurationForObjectLambdaResult>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointConfigurationForObjectLambda",
@@ -4239,7 +4337,7 @@ export type GetAccessPointForObjectLambdaError = NoSuchAccessPoint | CommonError
  * - ListAccessPointsForObjectLambda
  */
 export const getAccessPointForObjectLambda: API.OperationMethod<
-  GetAccessPointForObjectLambdaRequest,
+  GetAccessPointForObjectLambdaRequest & RegionInput,
   GetAccessPointForObjectLambdaResult,
   GetAccessPointForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -4247,6 +4345,7 @@ export const getAccessPointForObjectLambda: API.OperationMethod<
   input: __S(2464, __c77, 0) as any as S.Schema<GetAccessPointForObjectLambdaRequest>,
   output: __S(2465, __c77, 1) as any as S.Schema<GetAccessPointForObjectLambdaResult>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointForObjectLambda",
@@ -4266,7 +4365,7 @@ export type GetAccessPointPolicyError = NoSuchAccessPoint | NoSuchAccessPointPol
  * - DeleteAccessPointPolicy
  */
 export const getAccessPointPolicy: API.OperationMethod<
-  GetAccessPointPolicyRequest,
+  GetAccessPointPolicyRequest & RegionInput,
   GetAccessPointPolicyResult,
   GetAccessPointPolicyError,
   Creds | HttpClient.HttpClient
@@ -4274,6 +4373,7 @@ export const getAccessPointPolicy: API.OperationMethod<
   input: __S(2496, __c78, 0) as any as S.Schema<GetAccessPointPolicyRequest>,
   output: __S(2497, __c78, 1) as any as S.Schema<GetAccessPointPolicyResult>,
   errors: [NoSuchAccessPoint, NoSuchAccessPointPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointPolicy",
@@ -4299,7 +4399,7 @@ export type GetAccessPointPolicyForObjectLambdaError =
  * - PutAccessPointPolicyForObjectLambda
  */
 export const getAccessPointPolicyForObjectLambda: API.OperationMethod<
-  GetAccessPointPolicyForObjectLambdaRequest,
+  GetAccessPointPolicyForObjectLambdaRequest & RegionInput,
   GetAccessPointPolicyForObjectLambdaResult,
   GetAccessPointPolicyForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -4307,6 +4407,7 @@ export const getAccessPointPolicyForObjectLambda: API.OperationMethod<
   input: __S(2528, __c79, 0) as any as S.Schema<GetAccessPointPolicyForObjectLambdaRequest>,
   output: __S(2529, __c79, 1) as any as S.Schema<GetAccessPointPolicyForObjectLambdaResult>,
   errors: [NoSuchAccessPoint, NoSuchAccessPointPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointPolicyForObjectLambda",
@@ -4327,7 +4428,7 @@ export type GetAccessPointPolicyStatusError =
  * access points in the *Amazon S3 User Guide*.
  */
 export const getAccessPointPolicyStatus: API.OperationMethod<
-  GetAccessPointPolicyStatusRequest,
+  GetAccessPointPolicyStatusRequest & RegionInput,
   GetAccessPointPolicyStatusResult,
   GetAccessPointPolicyStatusError,
   Creds | HttpClient.HttpClient
@@ -4335,6 +4436,7 @@ export const getAccessPointPolicyStatus: API.OperationMethod<
   input: __S(2560, __c80, 0) as any as S.Schema<GetAccessPointPolicyStatusRequest>,
   output: __S(2561, __c80, 1) as any as S.Schema<GetAccessPointPolicyStatusResult>,
   errors: [NoSuchAccessPoint, NoSuchAccessPointPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointPolicyStatus",
@@ -4350,7 +4452,7 @@ export type GetAccessPointPolicyStatusForObjectLambdaError = CommonErrors;
  * Returns the status of the resource policy associated with an Object Lambda Access Point.
  */
 export const getAccessPointPolicyStatusForObjectLambda: API.OperationMethod<
-  GetAccessPointPolicyStatusForObjectLambdaRequest,
+  GetAccessPointPolicyStatusForObjectLambdaRequest & RegionInput,
   GetAccessPointPolicyStatusForObjectLambdaResult,
   GetAccessPointPolicyStatusForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -4358,6 +4460,7 @@ export const getAccessPointPolicyStatusForObjectLambda: API.OperationMethod<
   input: __S(2624, __c82, 0) as any as S.Schema<GetAccessPointPolicyStatusForObjectLambdaRequest>,
   output: __S(2625, __c82, 1) as any as S.Schema<GetAccessPointPolicyStatusForObjectLambdaResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointPolicyStatusForObjectLambda",
@@ -4376,7 +4479,7 @@ export type GetAccessPointScopeError = CommonErrors;
  * For information about REST API errors, see REST error responses.
  */
 export const getAccessPointScope: API.OperationMethod<
-  GetAccessPointScopeRequest,
+  GetAccessPointScopeRequest & RegionInput,
   GetAccessPointScopeResult,
   GetAccessPointScopeError,
   Creds | HttpClient.HttpClient
@@ -4384,6 +4487,7 @@ export const getAccessPointScope: API.OperationMethod<
   input: __S(2656, __c83, 0) as any as S.Schema<GetAccessPointScopeRequest>,
   output: __S(2657, __c83, 1) as any as S.Schema<GetAccessPointScopeResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccessPointScope",
@@ -4417,7 +4521,7 @@ export type GetBucketError = CommonErrors;
  * - DeleteBucket
  */
 export const getBucket: API.OperationMethod<
-  GetBucketRequest,
+  GetBucketRequest & RegionInput,
   GetBucketResult,
   GetBucketError,
   Creds | HttpClient.HttpClient
@@ -4425,6 +4529,7 @@ export const getBucket: API.OperationMethod<
   input: __S(2688, __c84, 0) as any as S.Schema<GetBucketRequest>,
   output: __S(2689, __c84, 1) as any as S.Schema<GetBucketResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucket",
@@ -4469,7 +4574,7 @@ export type GetBucketLifecycleConfigurationError = CommonErrors;
  * - DeleteBucketLifecycleConfiguration
  */
 export const getBucketLifecycleConfiguration: API.OperationMethod<
-  GetBucketLifecycleConfigurationRequest,
+  GetBucketLifecycleConfigurationRequest & RegionInput,
   GetBucketLifecycleConfigurationResult,
   GetBucketLifecycleConfigurationError,
   Creds | HttpClient.HttpClient
@@ -4477,6 +4582,7 @@ export const getBucketLifecycleConfiguration: API.OperationMethod<
   input: __S(2720, __c85, 0) as any as S.Schema<GetBucketLifecycleConfigurationRequest>,
   output: __S(2721, __c85, 1) as any as S.Schema<GetBucketLifecycleConfigurationResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketLifecycleConfiguration",
@@ -4522,7 +4628,7 @@ export type GetBucketPolicyError = CommonErrors;
  * - DeleteBucketPolicy
  */
 export const getBucketPolicy: API.OperationMethod<
-  GetBucketPolicyRequest,
+  GetBucketPolicyRequest & RegionInput,
   GetBucketPolicyResult,
   GetBucketPolicyError,
   Creds | HttpClient.HttpClient
@@ -4530,6 +4636,7 @@ export const getBucketPolicy: API.OperationMethod<
   input: __S(2784, __c87, 0) as any as S.Schema<GetBucketPolicyRequest>,
   output: __S(2785, __c87, 1) as any as S.Schema<GetBucketPolicyResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketPolicy",
@@ -4579,7 +4686,7 @@ export type GetBucketReplicationError = CommonErrors;
  * - DeleteBucketReplication
  */
 export const getBucketReplication: API.OperationMethod<
-  GetBucketReplicationRequest,
+  GetBucketReplicationRequest & RegionInput,
   GetBucketReplicationResult,
   GetBucketReplicationError,
   Creds | HttpClient.HttpClient
@@ -4587,6 +4694,7 @@ export const getBucketReplication: API.OperationMethod<
   input: __S(2816, __c88, 0) as any as S.Schema<GetBucketReplicationRequest>,
   output: __S(2817, __c88, 1) as any as S.Schema<GetBucketReplicationResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketReplication",
@@ -4623,7 +4731,7 @@ export type GetBucketTaggingError = CommonErrors;
  * - DeleteBucketTagging
  */
 export const getBucketTagging: API.OperationMethod<
-  GetBucketTaggingRequest,
+  GetBucketTaggingRequest & RegionInput,
   GetBucketTaggingResult,
   GetBucketTaggingError,
   Creds | HttpClient.HttpClient
@@ -4631,6 +4739,7 @@ export const getBucketTagging: API.OperationMethod<
   input: __S(2880, __c90, 0) as any as S.Schema<GetBucketTaggingRequest>,
   output: __S(2881, __c90, 1) as any as S.Schema<GetBucketTaggingResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketTagging",
@@ -4673,7 +4782,7 @@ export type GetBucketVersioningError = CommonErrors;
  * - GetBucketLifecycleConfiguration
  */
 export const getBucketVersioning: API.OperationMethod<
-  GetBucketVersioningRequest,
+  GetBucketVersioningRequest & RegionInput,
   GetBucketVersioningResult,
   GetBucketVersioningError,
   Creds | HttpClient.HttpClient
@@ -4681,6 +4790,7 @@ export const getBucketVersioning: API.OperationMethod<
   input: __S(2912, __c91, 0) as any as S.Schema<GetBucketVersioningRequest>,
   output: __S(2913, __c91, 1) as any as S.Schema<GetBucketVersioningResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketVersioning",
@@ -4691,7 +4801,13 @@ export const getBucketVersioning: API.OperationMethod<
 
 export type GetDataAccessError = CommonErrors;
 /**
- * Returns a temporary access credential from S3 Access Grants to the grantee or client application. The temporary credential is an Amazon Web Services STS token that grants them access to the S3 data.
+ * Returns a temporary access credential from S3 Access Grants to the grantee or client application. The temporary credential is an Amazon Web Services STS token that grants them access to the S3 data. By default, S3 Access Grants searches for a matching grant in the instance of the Amazon Web Services account ID in the request. To also search instances shared with the caller through Amazon Web Services Resource Access Manager (RAM), set the `InstanceScope` parameter to `ALL`.
+ *
+ * S3 Access Grants considers every identity in a request when it matches grants. It matches grants for the IAM role used for the session, the directory user, and the user's groups. For users who sign in through IAM federation, it also matches grants for the user's attributes. A user's grants can use the user's name or IAM Identity Center ID, and S3 Access Grants matches both. A group's grants can use the group's display name or ID, and S3 Access Grants matches both. Group grants and grants that use an IAM Identity Center ID match federated users only when your IAM identity provider is configured for group-based access.
+ *
+ * If more than one grant matches, S3 Access Grants returns credentials for the grant whose location most closely matches the requested target. If two grants match the target equally closely, a user grant takes priority over a group grant. A group grant takes priority over an attribute grant, and an attribute grant over an IAM grant.
+ *
+ * In some cases, S3 Access Grants looks up the user in IAM Identity Center. This happens when your IAM identity provider is configured for group-based access, or when your IAM Identity Center instance uses the simplified experience. If S3 Access Grants can't find the user, it denies the request. No grant applies, including grants for the IAM role. Each user needs an IAM Identity Center username that matches their subject.
  *
  * ### Permissions
  *
@@ -4702,7 +4818,7 @@ export type GetDataAccessError = CommonErrors;
  * The IAM role that S3 Access Grants assumes must have the following permissions specified in the trust policy when registering the location: `sts:AssumeRole`, for directory users or groups `sts:SetContext`, and for IAM users or roles `sts:SetSourceIdentity`.
  */
 export const getDataAccess: API.OperationMethod<
-  GetDataAccessRequest,
+  GetDataAccessRequest & RegionInput,
   GetDataAccessResult,
   GetDataAccessError,
   Creds | HttpClient.HttpClient
@@ -4710,6 +4826,7 @@ export const getDataAccess: API.OperationMethod<
   input: __S(2944, __c92, 0) as any as S.Schema<GetDataAccessRequest>,
   output: __S(2946, __c92, 2) as any as S.Schema<GetDataAccessResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDataAccess",
@@ -4743,7 +4860,7 @@ export type GetJobTaggingError =
  * - DeleteJobTagging
  */
 export const getJobTagging: API.OperationMethod<
-  GetJobTaggingRequest,
+  GetJobTaggingRequest & RegionInput,
   GetJobTaggingResult,
   GetJobTaggingError,
   Creds | HttpClient.HttpClient
@@ -4751,6 +4868,7 @@ export const getJobTagging: API.OperationMethod<
   input: __S(2976, __c93, 0) as any as S.Schema<GetJobTaggingRequest>,
   output: __S(2977, __c93, 1) as any as S.Schema<GetJobTaggingResult>,
   errors: [InternalServiceException, NotFoundException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetJobTagging",
@@ -4780,7 +4898,7 @@ export type GetMultiRegionAccessPointError = NoSuchMultiRegionAccessPoint | Comm
  * - ListMultiRegionAccessPoints
  */
 export const getMultiRegionAccessPoint: API.OperationMethod<
-  GetMultiRegionAccessPointRequest,
+  GetMultiRegionAccessPointRequest & RegionInput,
   GetMultiRegionAccessPointResult,
   GetMultiRegionAccessPointError,
   Creds | HttpClient.HttpClient
@@ -4788,6 +4906,7 @@ export const getMultiRegionAccessPoint: API.OperationMethod<
   input: __S(3008, __c94, 0) as any as S.Schema<GetMultiRegionAccessPointRequest>,
   output: __S(3009, __c94, 1) as any as S.Schema<GetMultiRegionAccessPointResult>,
   errors: [NoSuchMultiRegionAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMultiRegionAccessPoint",
@@ -4814,7 +4933,7 @@ export type GetMultiRegionAccessPointPolicyError = NoSuchMultiRegionAccessPoint 
  * - PutMultiRegionAccessPointPolicy
  */
 export const getMultiRegionAccessPointPolicy: API.OperationMethod<
-  GetMultiRegionAccessPointPolicyRequest,
+  GetMultiRegionAccessPointPolicyRequest & RegionInput,
   GetMultiRegionAccessPointPolicyResult,
   GetMultiRegionAccessPointPolicyError,
   Creds | HttpClient.HttpClient
@@ -4822,6 +4941,7 @@ export const getMultiRegionAccessPointPolicy: API.OperationMethod<
   input: __S(3072, __c96, 0) as any as S.Schema<GetMultiRegionAccessPointPolicyRequest>,
   output: __S(3076, __c96, 4) as any as S.Schema<GetMultiRegionAccessPointPolicyResult>,
   errors: [NoSuchMultiRegionAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMultiRegionAccessPointPolicy",
@@ -4849,7 +4969,7 @@ export type GetMultiRegionAccessPointPolicyStatusError = CommonErrors;
  * - PutMultiRegionAccessPointPolicy
  */
 export const getMultiRegionAccessPointPolicyStatus: API.OperationMethod<
-  GetMultiRegionAccessPointPolicyStatusRequest,
+  GetMultiRegionAccessPointPolicyStatusRequest & RegionInput,
   GetMultiRegionAccessPointPolicyStatusResult,
   GetMultiRegionAccessPointPolicyStatusError,
   Creds | HttpClient.HttpClient
@@ -4857,6 +4977,7 @@ export const getMultiRegionAccessPointPolicyStatus: API.OperationMethod<
   input: __S(3104, __c97, 0) as any as S.Schema<GetMultiRegionAccessPointPolicyStatusRequest>,
   output: __S(3105, __c97, 1) as any as S.Schema<GetMultiRegionAccessPointPolicyStatusResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMultiRegionAccessPointPolicyStatus",
@@ -4886,7 +5007,7 @@ export type GetMultiRegionAccessPointRoutesError = CommonErrors;
  * - `eu-west-1`
  */
 export const getMultiRegionAccessPointRoutes: API.OperationMethod<
-  GetMultiRegionAccessPointRoutesRequest,
+  GetMultiRegionAccessPointRoutesRequest & RegionInput,
   GetMultiRegionAccessPointRoutesResult,
   GetMultiRegionAccessPointRoutesError,
   Creds | HttpClient.HttpClient
@@ -4894,6 +5015,7 @@ export const getMultiRegionAccessPointRoutes: API.OperationMethod<
   input: __S(3136, __c98, 0) as any as S.Schema<GetMultiRegionAccessPointRoutesRequest>,
   output: __S(3137, __c98, 1) as any as S.Schema<GetMultiRegionAccessPointRoutesResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMultiRegionAccessPointRoutes",
@@ -4918,7 +5040,7 @@ export type GetPublicAccessBlockError = NoSuchPublicAccessBlockConfiguration | C
  * - PutPublicAccessBlock
  */
 export const getPublicAccessBlock: API.OperationMethod<
-  GetPublicAccessBlockRequest,
+  GetPublicAccessBlockRequest & RegionInput,
   GetPublicAccessBlockOutput,
   GetPublicAccessBlockError,
   Creds | HttpClient.HttpClient
@@ -4926,6 +5048,7 @@ export const getPublicAccessBlock: API.OperationMethod<
   input: __S(3200, __c100, 0) as any as S.Schema<GetPublicAccessBlockRequest>,
   output: __S(3201, __c100, 1) as any as S.Schema<GetPublicAccessBlockOutput>,
   errors: [NoSuchPublicAccessBlockConfiguration],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPublicAccessBlock",
@@ -4947,7 +5070,7 @@ export type GetStorageLensConfigurationError = NoSuchConfiguration | CommonError
  * *Amazon S3 User Guide*.
  */
 export const getStorageLensConfiguration: API.OperationMethod<
-  GetStorageLensConfigurationRequest,
+  GetStorageLensConfigurationRequest & RegionInput,
   GetStorageLensConfigurationResult,
   GetStorageLensConfigurationError,
   Creds | HttpClient.HttpClient
@@ -4955,6 +5078,7 @@ export const getStorageLensConfiguration: API.OperationMethod<
   input: __S(3232, __c101, 0) as any as S.Schema<GetStorageLensConfigurationRequest>,
   output: __S(3233, __c101, 1) as any as S.Schema<GetStorageLensConfigurationResult>,
   errors: [NoSuchConfiguration],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStorageLensConfiguration",
@@ -4978,7 +5102,7 @@ export type GetStorageLensConfigurationTaggingError = NoSuchConfiguration | Comm
  * use Amazon S3 Storage Lens in the *Amazon S3 User Guide*.
  */
 export const getStorageLensConfigurationTagging: API.OperationMethod<
-  GetStorageLensConfigurationTaggingRequest,
+  GetStorageLensConfigurationTaggingRequest & RegionInput,
   GetStorageLensConfigurationTaggingResult,
   GetStorageLensConfigurationTaggingError,
   Creds | HttpClient.HttpClient
@@ -4986,6 +5110,7 @@ export const getStorageLensConfigurationTagging: API.OperationMethod<
   input: __S(3296, __c103, 0) as any as S.Schema<GetStorageLensConfigurationTaggingRequest>,
   output: __S(3297, __c103, 1) as any as S.Schema<GetStorageLensConfigurationTaggingResult>,
   errors: [NoSuchConfiguration],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStorageLensConfigurationTagging",
@@ -5006,7 +5131,7 @@ export type GetStorageLensGroupError = CommonErrors;
  * Lens error codes.
  */
 export const getStorageLensGroup: API.OperationMethod<
-  GetStorageLensGroupRequest,
+  GetStorageLensGroupRequest & RegionInput,
   GetStorageLensGroupResult,
   GetStorageLensGroupError,
   Creds | HttpClient.HttpClient
@@ -5014,6 +5139,7 @@ export const getStorageLensGroup: API.OperationMethod<
   input: __S(3360, __c105, 0) as any as S.Schema<GetStorageLensGroupRequest>,
   output: __S(3361, __c105, 1) as any as S.Schema<GetStorageLensGroupResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStorageLensGroup",
@@ -5031,7 +5157,7 @@ export type ListAccessGrantsError = CommonErrors;
  * You must have the `s3:ListAccessGrants` permission to use this operation.
  */
 export const listAccessGrants: API.PaginatedOperationMethod<
-  ListAccessGrantsRequest,
+  ListAccessGrantsRequest & RegionInput,
   ListAccessGrantsResult,
   ListAccessGrantsError,
   Creds | HttpClient.HttpClient,
@@ -5040,6 +5166,7 @@ export const listAccessGrants: API.PaginatedOperationMethod<
   input: __S(3392, __c106, 0) as any as S.Schema<ListAccessGrantsRequest>,
   output: __S(3395, __c106, 3) as any as S.Schema<ListAccessGrantsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccessGrants",
@@ -5062,7 +5189,7 @@ export type ListAccessGrantsInstancesError = CommonErrors;
  * You must have the `s3:ListAccessGrantsInstances` permission to use this operation.
  */
 export const listAccessGrantsInstances: API.PaginatedOperationMethod<
-  ListAccessGrantsInstancesRequest,
+  ListAccessGrantsInstancesRequest & RegionInput,
   ListAccessGrantsInstancesResult,
   ListAccessGrantsInstancesError,
   Creds | HttpClient.HttpClient,
@@ -5071,6 +5198,7 @@ export const listAccessGrantsInstances: API.PaginatedOperationMethod<
   input: __S(3424, __c107, 0) as any as S.Schema<ListAccessGrantsInstancesRequest>,
   output: __S(3427, __c107, 3) as any as S.Schema<ListAccessGrantsInstancesResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccessGrantsInstances",
@@ -5093,7 +5221,7 @@ export type ListAccessGrantsLocationsError = CommonErrors;
  * You must have the `s3:ListAccessGrantsLocations` permission to use this operation.
  */
 export const listAccessGrantsLocations: API.PaginatedOperationMethod<
-  ListAccessGrantsLocationsRequest,
+  ListAccessGrantsLocationsRequest & RegionInput,
   ListAccessGrantsLocationsResult,
   ListAccessGrantsLocationsError,
   Creds | HttpClient.HttpClient,
@@ -5102,6 +5230,7 @@ export const listAccessGrantsLocations: API.PaginatedOperationMethod<
   input: __S(3456, __c108, 0) as any as S.Schema<ListAccessGrantsLocationsRequest>,
   output: __S(3459, __c108, 3) as any as S.Schema<ListAccessGrantsLocationsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccessGrantsLocations",
@@ -5138,7 +5267,7 @@ export type ListAccessPointsError = CommonErrors;
  * - GetAccessPoint
  */
 export const listAccessPoints: API.PaginatedOperationMethod<
-  ListAccessPointsRequest,
+  ListAccessPointsRequest & RegionInput,
   ListAccessPointsResult,
   ListAccessPointsError,
   Creds | HttpClient.HttpClient,
@@ -5147,6 +5276,7 @@ export const listAccessPoints: API.PaginatedOperationMethod<
   input: __S(3488, __c109, 0) as any as S.Schema<ListAccessPointsRequest>,
   output: __S(3489, __c109, 1) as any as S.Schema<ListAccessPointsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccessPoints",
@@ -5172,7 +5302,7 @@ export type ListAccessPointsForDirectoryBucketsError = CommonErrors;
  * For information about REST API errors, see REST error responses.
  */
 export const listAccessPointsForDirectoryBuckets: API.PaginatedOperationMethod<
-  ListAccessPointsForDirectoryBucketsRequest,
+  ListAccessPointsForDirectoryBucketsRequest & RegionInput,
   ListAccessPointsForDirectoryBucketsResult,
   ListAccessPointsForDirectoryBucketsError,
   Creds | HttpClient.HttpClient,
@@ -5181,6 +5311,7 @@ export const listAccessPointsForDirectoryBuckets: API.PaginatedOperationMethod<
   input: __S(3552, __c111, 0) as any as S.Schema<ListAccessPointsForDirectoryBucketsRequest>,
   output: __S(3553, __c111, 1) as any as S.Schema<ListAccessPointsForDirectoryBucketsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccessPointsForDirectoryBuckets",
@@ -5212,7 +5343,7 @@ export type ListAccessPointsForObjectLambdaError = CommonErrors;
  * - GetAccessPointForObjectLambda
  */
 export const listAccessPointsForObjectLambda: API.PaginatedOperationMethod<
-  ListAccessPointsForObjectLambdaRequest,
+  ListAccessPointsForObjectLambdaRequest & RegionInput,
   ListAccessPointsForObjectLambdaResult,
   ListAccessPointsForObjectLambdaError,
   Creds | HttpClient.HttpClient,
@@ -5221,6 +5352,7 @@ export const listAccessPointsForObjectLambda: API.PaginatedOperationMethod<
   input: __S(3584, __c112, 0) as any as S.Schema<ListAccessPointsForObjectLambdaRequest>,
   output: __S(3587, __c112, 3) as any as S.Schema<ListAccessPointsForObjectLambdaResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccessPointsForObjectLambda",
@@ -5237,14 +5369,18 @@ export const listAccessPointsForObjectLambda: API.PaginatedOperationMethod<
 
 export type ListCallerAccessGrantsError = CommonErrors;
 /**
- * Use this API to list the access grants that grant the caller access to Amazon S3 data through S3 Access Grants. The caller (grantee) can be an Identity and Access Management (IAM) identity or Amazon Web Services Identity Center corporate directory identity. You must pass the Amazon Web Services account of the S3 data owner (grantor) in the request. You can, optionally, narrow the results by `GrantScope`, using a fragment of the data's S3 path, and S3 Access Grants will return only the grants with a path that contains the path fragment. You can also pass the `AllowedByApplication` filter in the request, which returns only the grants authorized for applications, whether the application is the caller's Identity Center application or any other application (`ALL`). For more information, see List the caller's access grants in the *Amazon S3 User Guide*.
+ * Use this API to list the access grants that grant the caller access to Amazon S3 data through S3 Access Grants. The caller (grantee) can be an Identity and Access Management (IAM) identity or a corporate directory identity from IAM Identity Center or IAM federation. You must pass the Amazon Web Services account of the S3 data owner (grantor) in the request. By default, S3 Access Grants returns grants from the instance of the Amazon Web Services account ID in the request. To return grants from all instances shared with the caller's account through Amazon Web Services Resource Access Manager (RAM), set the `InstanceScope` parameter to `ALL`. You can, optionally, narrow the results by `GrantScope`, using a fragment of the data's S3 path, and S3 Access Grants will return only the grants with a path that contains the path fragment. You can also pass the `AllowedByApplication` filter in the request, which returns only the grants authorized for applications, whether the application is the caller's Identity Center application or any other application (`ALL`). For more information, see List the caller's access grants in the *Amazon S3 User Guide*.
+ *
+ * For a corporate user, the results include grants for the IAM role, the user, and the user's groups. For users who sign in through IAM federation, they also include grants for the user's attributes. S3 Access Grants denies the request if it can't find the user in IAM Identity Center. This applies when your IAM identity provider is configured for group-based access, or when your IAM Identity Center instance uses the simplified experience.
+ *
+ * Some sessions come from IAM federation or from an IAM Identity Center instance that uses the simplified experience for trusted identity propagation. The results for these sessions don't include grants with an application ARN, because those grants don't match them. For these sessions, the `AllowedByApplication` filter doesn't change the results.
  *
  * ### Permissions
  *
  * You must have the `s3:ListCallerAccessGrants` permission to use this operation.
  */
 export const listCallerAccessGrants: API.PaginatedOperationMethod<
-  ListCallerAccessGrantsRequest,
+  ListCallerAccessGrantsRequest & RegionInput,
   ListCallerAccessGrantsResult,
   ListCallerAccessGrantsError,
   Creds | HttpClient.HttpClient,
@@ -5253,6 +5389,7 @@ export const listCallerAccessGrants: API.PaginatedOperationMethod<
   input: __S(3616, __c113, 0) as any as S.Schema<ListCallerAccessGrantsRequest>,
   output: __S(3619, __c113, 3) as any as S.Schema<ListCallerAccessGrantsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCallerAccessGrants",
@@ -5293,7 +5430,7 @@ export type ListJobsError =
  * - UpdateJobStatus
  */
 export const listJobs: API.PaginatedOperationMethod<
-  ListJobsRequest,
+  ListJobsRequest & RegionInput,
   ListJobsResult,
   ListJobsError,
   Creds | HttpClient.HttpClient,
@@ -5302,6 +5439,7 @@ export const listJobs: API.PaginatedOperationMethod<
   input: __S(3649, __c114, 1) as any as S.Schema<ListJobsRequest>,
   output: __S(3652, __c114, 4) as any as S.Schema<ListJobsResult>,
   errors: [InternalServiceException, InvalidNextTokenException, InvalidRequestException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListJobs",
@@ -5338,7 +5476,7 @@ export type ListMultiRegionAccessPointsError = CommonErrors;
  * - GetMultiRegionAccessPoint
  */
 export const listMultiRegionAccessPoints: API.PaginatedOperationMethod<
-  ListMultiRegionAccessPointsRequest,
+  ListMultiRegionAccessPointsRequest & RegionInput,
   ListMultiRegionAccessPointsResult,
   ListMultiRegionAccessPointsError,
   Creds | HttpClient.HttpClient,
@@ -5347,6 +5485,7 @@ export const listMultiRegionAccessPoints: API.PaginatedOperationMethod<
   input: __S(3680, __c115, 0) as any as S.Schema<ListMultiRegionAccessPointsRequest>,
   output: __S(3682, __c115, 2) as any as S.Schema<ListMultiRegionAccessPointsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMultiRegionAccessPoints",
@@ -5372,7 +5511,7 @@ export type ListRegionalBucketsError = CommonErrors;
  * endpoint hostname prefix and `x-amz-outpost-id` in your request, see the Examples section.
  */
 export const listRegionalBuckets: API.PaginatedOperationMethod<
-  ListRegionalBucketsRequest,
+  ListRegionalBucketsRequest & RegionInput,
   ListRegionalBucketsResult,
   ListRegionalBucketsError,
   Creds | HttpClient.HttpClient,
@@ -5381,6 +5520,7 @@ export const listRegionalBuckets: API.PaginatedOperationMethod<
   input: __S(3712, __c116, 0) as any as S.Schema<ListRegionalBucketsRequest>,
   output: __S(3715, __c116, 3) as any as S.Schema<ListRegionalBucketsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegionalBuckets",
@@ -5409,7 +5549,7 @@ export type ListStorageLensConfigurationsError = CommonErrors;
  * use Amazon S3 Storage Lens in the *Amazon S3 User Guide*.
  */
 export const listStorageLensConfigurations: API.PaginatedOperationMethod<
-  ListStorageLensConfigurationsRequest,
+  ListStorageLensConfigurationsRequest & RegionInput,
   ListStorageLensConfigurationsResult,
   ListStorageLensConfigurationsError,
   Creds | HttpClient.HttpClient,
@@ -5418,6 +5558,7 @@ export const listStorageLensConfigurations: API.PaginatedOperationMethod<
   input: __S(3744, __c117, 0) as any as S.Schema<ListStorageLensConfigurationsRequest>,
   output: __S(3747, __c117, 3) as any as S.Schema<ListStorageLensConfigurationsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStorageLensConfigurations",
@@ -5439,7 +5580,7 @@ export type ListStorageLensGroupsError = CommonErrors;
  * Lens error codes.
  */
 export const listStorageLensGroups: API.PaginatedOperationMethod<
-  ListStorageLensGroupsRequest,
+  ListStorageLensGroupsRequest & RegionInput,
   ListStorageLensGroupsResult,
   ListStorageLensGroupsError,
   Creds | HttpClient.HttpClient,
@@ -5448,6 +5589,7 @@ export const listStorageLensGroups: API.PaginatedOperationMethod<
   input: __S(3776, __c118, 0) as any as S.Schema<ListStorageLensGroupsRequest>,
   output: __S(3779, __c118, 3) as any as S.Schema<ListStorageLensGroupsResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListStorageLensGroups",
@@ -5490,7 +5632,7 @@ export type ListTagsForResourceError = NoSuchAccessPoint | CommonErrors;
  * For information about S3 Tagging errors, see List of Amazon S3 Tagging error codes.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResult,
   ListTagsForResourceError,
   Creds | HttpClient.HttpClient
@@ -5498,6 +5640,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(3808, __c119, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(3809, __c119, 1) as any as S.Schema<ListTagsForResourceResult>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -5515,7 +5658,7 @@ export type PutAccessGrantsInstanceResourcePolicyError = CommonErrors;
  * You must have the `s3:PutAccessGrantsInstanceResourcePolicy` permission to use this operation.
  */
 export const putAccessGrantsInstanceResourcePolicy: API.OperationMethod<
-  PutAccessGrantsInstanceResourcePolicyRequest,
+  PutAccessGrantsInstanceResourcePolicyRequest & RegionInput,
   PutAccessGrantsInstanceResourcePolicyResult,
   PutAccessGrantsInstanceResourcePolicyError,
   Creds | HttpClient.HttpClient
@@ -5523,6 +5666,7 @@ export const putAccessGrantsInstanceResourcePolicy: API.OperationMethod<
   input: __S(3840, __c120, 0) as any as S.Schema<PutAccessGrantsInstanceResourcePolicyRequest>,
   output: __S(3841, __c120, 1) as any as S.Schema<PutAccessGrantsInstanceResourcePolicyResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccessGrantsInstanceResourcePolicy",
@@ -5546,7 +5690,7 @@ export type PutAccessPointConfigurationForObjectLambdaError =
  * - GetAccessPointConfigurationForObjectLambda
  */
 export const putAccessPointConfigurationForObjectLambda: API.OperationMethod<
-  PutAccessPointConfigurationForObjectLambdaRequest,
+  PutAccessPointConfigurationForObjectLambdaRequest & RegionInput,
   PutAccessPointConfigurationForObjectLambdaResponse,
   PutAccessPointConfigurationForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -5558,6 +5702,7 @@ export const putAccessPointConfigurationForObjectLambda: API.OperationMethod<
     1,
   ) as any as S.Schema<PutAccessPointConfigurationForObjectLambdaResponse>,
   errors: [NoSuchAccessPoint, InvalidRequest],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccessPointConfigurationForObjectLambda",
@@ -5581,7 +5726,7 @@ export type PutAccessPointPolicyError = NoSuchAccessPoint | MalformedPolicy | Co
  * - DeleteAccessPointPolicy
  */
 export const putAccessPointPolicy: API.OperationMethod<
-  PutAccessPointPolicyRequest,
+  PutAccessPointPolicyRequest & RegionInput,
   PutAccessPointPolicyResponse,
   PutAccessPointPolicyError,
   Creds | HttpClient.HttpClient
@@ -5589,6 +5734,7 @@ export const putAccessPointPolicy: API.OperationMethod<
   input: __S(3904, __c122, 0) as any as S.Schema<PutAccessPointPolicyRequest>,
   output: __S(3905, __c122, 1) as any as S.Schema<PutAccessPointPolicyResponse>,
   errors: [NoSuchAccessPoint, MalformedPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccessPointPolicy",
@@ -5614,7 +5760,7 @@ export type PutAccessPointPolicyForObjectLambdaError =
  * - GetAccessPointPolicyForObjectLambda
  */
 export const putAccessPointPolicyForObjectLambda: API.OperationMethod<
-  PutAccessPointPolicyForObjectLambdaRequest,
+  PutAccessPointPolicyForObjectLambdaRequest & RegionInput,
   PutAccessPointPolicyForObjectLambdaResponse,
   PutAccessPointPolicyForObjectLambdaError,
   Creds | HttpClient.HttpClient
@@ -5622,6 +5768,7 @@ export const putAccessPointPolicyForObjectLambda: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<PutAccessPointPolicyForObjectLambdaRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<PutAccessPointPolicyForObjectLambdaResponse>,
   errors: [NoSuchAccessPoint, MalformedPolicy],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccessPointPolicyForObjectLambda",
@@ -5642,7 +5789,7 @@ export type PutAccessPointScopeError = CommonErrors;
  * For information about REST API errors, see REST error responses.
  */
 export const putAccessPointScope: API.OperationMethod<
-  PutAccessPointScopeRequest,
+  PutAccessPointScopeRequest & RegionInput,
   PutAccessPointScopeResponse,
   PutAccessPointScopeError,
   Creds | HttpClient.HttpClient
@@ -5650,6 +5797,7 @@ export const putAccessPointScope: API.OperationMethod<
   input: __S(32, __c1, 0) as any as S.Schema<PutAccessPointScopeRequest>,
   output: __S(33, __c1, 1) as any as S.Schema<PutAccessPointScopeResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccessPointScope",
@@ -5677,7 +5825,7 @@ export type PutBucketLifecycleConfigurationError = CommonErrors;
  * - DeleteBucketLifecycleConfiguration
  */
 export const putBucketLifecycleConfiguration: API.OperationMethod<
-  PutBucketLifecycleConfigurationRequest,
+  PutBucketLifecycleConfigurationRequest & RegionInput,
   PutBucketLifecycleConfigurationResponse,
   PutBucketLifecycleConfigurationError,
   Creds | HttpClient.HttpClient
@@ -5685,6 +5833,7 @@ export const putBucketLifecycleConfiguration: API.OperationMethod<
   input: __S(65, __c2, 1) as any as S.Schema<PutBucketLifecycleConfigurationRequest>,
   output: __S(66, __c2, 2) as any as S.Schema<PutBucketLifecycleConfigurationResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketLifecycleConfiguration",
@@ -5728,7 +5877,7 @@ export type PutBucketPolicyError = CommonErrors;
  * - DeleteBucketPolicy
  */
 export const putBucketPolicy: API.OperationMethod<
-  PutBucketPolicyRequest,
+  PutBucketPolicyRequest & RegionInput,
   PutBucketPolicyResponse,
   PutBucketPolicyError,
   Creds | HttpClient.HttpClient
@@ -5736,6 +5885,7 @@ export const putBucketPolicy: API.OperationMethod<
   input: __S(96, __c3, 0) as any as S.Schema<PutBucketPolicyRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<PutBucketPolicyResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketPolicy",
@@ -5821,7 +5971,7 @@ export type PutBucketReplicationError = CommonErrors;
  * - DeleteBucketReplication
  */
 export const putBucketReplication: API.OperationMethod<
-  PutBucketReplicationRequest,
+  PutBucketReplicationRequest & RegionInput,
   PutBucketReplicationResponse,
   PutBucketReplicationError,
   Creds | HttpClient.HttpClient
@@ -5829,6 +5979,7 @@ export const putBucketReplication: API.OperationMethod<
   input: __S(128, __c4, 0) as any as S.Schema<PutBucketReplicationRequest>,
   output: __S(129, __c4, 1) as any as S.Schema<PutBucketReplicationResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketReplication",
@@ -5896,7 +6047,7 @@ export type PutBucketTaggingError = CommonErrors;
  * - DeleteBucketTagging
  */
 export const putBucketTagging: API.OperationMethod<
-  PutBucketTaggingRequest,
+  PutBucketTaggingRequest & RegionInput,
   PutBucketTaggingResponse,
   PutBucketTaggingError,
   Creds | HttpClient.HttpClient
@@ -5904,6 +6055,7 @@ export const putBucketTagging: API.OperationMethod<
   input: __S(161, __c5, 1) as any as S.Schema<PutBucketTaggingRequest>,
   output: __S(162, __c5, 2) as any as S.Schema<PutBucketTaggingResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketTagging",
@@ -5966,7 +6118,7 @@ export type PutBucketVersioningError = CommonErrors;
  * - GetBucketLifecycleConfiguration
  */
 export const putBucketVersioning: API.OperationMethod<
-  PutBucketVersioningRequest,
+  PutBucketVersioningRequest & RegionInput,
   PutBucketVersioningResponse,
   PutBucketVersioningError,
   Creds | HttpClient.HttpClient
@@ -5974,6 +6126,7 @@ export const putBucketVersioning: API.OperationMethod<
   input: __S(193, __c6, 1) as any as S.Schema<PutBucketVersioningRequest>,
   output: __S(194, __c6, 2) as any as S.Schema<PutBucketVersioningResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketVersioning",
@@ -6035,7 +6188,7 @@ export type PutJobTaggingError =
  * - DeleteJobTagging
  */
 export const putJobTagging: API.OperationMethod<
-  PutJobTaggingRequest,
+  PutJobTaggingRequest & RegionInput,
   PutJobTaggingResult,
   PutJobTaggingError,
   Creds | HttpClient.HttpClient
@@ -6048,6 +6201,7 @@ export const putJobTagging: API.OperationMethod<
     TooManyRequestsException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutJobTagging",
@@ -6079,7 +6233,7 @@ export type PutMultiRegionAccessPointPolicyError =
  * - GetMultiRegionAccessPointPolicyStatus
  */
 export const putMultiRegionAccessPointPolicy: API.OperationMethod<
-  PutMultiRegionAccessPointPolicyRequest,
+  PutMultiRegionAccessPointPolicyRequest & RegionInput,
   PutMultiRegionAccessPointPolicyResult,
   PutMultiRegionAccessPointPolicyError,
   Creds | HttpClient.HttpClient
@@ -6087,6 +6241,7 @@ export const putMultiRegionAccessPointPolicy: API.OperationMethod<
   input: __S(256, __c8, 0) as any as S.Schema<PutMultiRegionAccessPointPolicyRequest>,
   output: __S(257, __c8, 1) as any as S.Schema<PutMultiRegionAccessPointPolicyResult>,
   errors: [NoSuchMultiRegionAccessPoint, InvalidRequest],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutMultiRegionAccessPointPolicy",
@@ -6115,7 +6270,7 @@ export type PutPublicAccessBlockError = CommonErrors;
  * - DeletePublicAccessBlock
  */
 export const putPublicAccessBlock: API.OperationMethod<
-  PutPublicAccessBlockRequest,
+  PutPublicAccessBlockRequest & RegionInput,
   PutPublicAccessBlockResponse,
   PutPublicAccessBlockError,
   Creds | HttpClient.HttpClient
@@ -6123,6 +6278,7 @@ export const putPublicAccessBlock: API.OperationMethod<
   input: __S(288, __c9, 0) as any as S.Schema<PutPublicAccessBlockRequest>,
   output: __S(289, __c9, 1) as any as S.Schema<PutPublicAccessBlockResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPublicAccessBlock",
@@ -6146,7 +6302,7 @@ export type PutStorageLensConfigurationError =
  * *Amazon S3 User Guide*.
  */
 export const putStorageLensConfiguration: API.OperationMethod<
-  PutStorageLensConfigurationRequest,
+  PutStorageLensConfigurationRequest & RegionInput,
   PutStorageLensConfigurationResponse,
   PutStorageLensConfigurationError,
   Creds | HttpClient.HttpClient
@@ -6154,6 +6310,7 @@ export const putStorageLensConfiguration: API.OperationMethod<
   input: __S(320, __c10, 0) as any as S.Schema<PutStorageLensConfigurationRequest>,
   output: __S(321, __c10, 1) as any as S.Schema<PutStorageLensConfigurationResponse>,
   errors: [InvalidRequest, MissingBucketLevelActivityMetrics],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutStorageLensConfiguration",
@@ -6176,7 +6333,7 @@ export type PutStorageLensConfigurationTaggingError = NoSuchConfiguration | Comm
  * use Amazon S3 Storage Lens in the *Amazon S3 User Guide*.
  */
 export const putStorageLensConfigurationTagging: API.OperationMethod<
-  PutStorageLensConfigurationTaggingRequest,
+  PutStorageLensConfigurationTaggingRequest & RegionInput,
   PutStorageLensConfigurationTaggingResult,
   PutStorageLensConfigurationTaggingError,
   Creds | HttpClient.HttpClient
@@ -6184,6 +6341,7 @@ export const putStorageLensConfigurationTagging: API.OperationMethod<
   input: __S(352, __c11, 0) as any as S.Schema<PutStorageLensConfigurationTaggingRequest>,
   output: __S(353, __c11, 1) as any as S.Schema<PutStorageLensConfigurationTaggingResult>,
   errors: [NoSuchConfiguration],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutStorageLensConfigurationTagging",
@@ -6225,7 +6383,7 @@ export type SubmitMultiRegionAccessPointRoutesError = CommonErrors;
  * - `eu-west-1`
  */
 export const submitMultiRegionAccessPointRoutes: API.OperationMethod<
-  SubmitMultiRegionAccessPointRoutesRequest,
+  SubmitMultiRegionAccessPointRoutesRequest & RegionInput,
   SubmitMultiRegionAccessPointRoutesResult,
   SubmitMultiRegionAccessPointRoutesError,
   Creds | HttpClient.HttpClient
@@ -6233,6 +6391,7 @@ export const submitMultiRegionAccessPointRoutes: API.OperationMethod<
   input: __S(384, __c12, 0) as any as S.Schema<SubmitMultiRegionAccessPointRoutesRequest>,
   output: __S(385, __c12, 1) as any as S.Schema<SubmitMultiRegionAccessPointRoutesResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SubmitMultiRegionAccessPointRoutes",
@@ -6274,7 +6433,7 @@ export type TagResourceError = NoSuchAccessPoint | CommonErrors;
  * For information about S3 Tagging errors, see List of Amazon S3 Tagging error codes.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResult,
   TagResourceError,
   Creds | HttpClient.HttpClient
@@ -6282,6 +6441,7 @@ export const tagResource: API.OperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(417, __c13, 1) as any as S.Schema<TagResourceResult>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -6324,7 +6484,7 @@ export type UntagResourceError = NoSuchAccessPoint | CommonErrors;
  * Tagging error codes.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResult,
   UntagResourceError,
   Creds | HttpClient.HttpClient
@@ -6332,6 +6492,7 @@ export const untagResource: API.OperationMethod<
   input: __S(449, __c14, 1) as any as S.Schema<UntagResourceRequest>,
   output: __S(450, __c14, 2) as any as S.Schema<UntagResourceResult>,
   errors: [NoSuchAccessPoint],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -6353,7 +6514,7 @@ export type UpdateAccessGrantsLocationError = CommonErrors;
  * You must also have the following permission: `iam:PassRole`
  */
 export const updateAccessGrantsLocation: API.OperationMethod<
-  UpdateAccessGrantsLocationRequest,
+  UpdateAccessGrantsLocationRequest & RegionInput,
   UpdateAccessGrantsLocationResult,
   UpdateAccessGrantsLocationError,
   Creds | HttpClient.HttpClient
@@ -6361,6 +6522,7 @@ export const updateAccessGrantsLocation: API.OperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<UpdateAccessGrantsLocationRequest>,
   output: __S(481, __c15, 1) as any as S.Schema<UpdateAccessGrantsLocationResult>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAccessGrantsLocation",
@@ -6397,7 +6559,7 @@ export type UpdateJobPriorityError =
  * - UpdateJobStatus
  */
 export const updateJobPriority: API.OperationMethod<
-  UpdateJobPriorityRequest,
+  UpdateJobPriorityRequest & RegionInput,
   UpdateJobPriorityResult,
   UpdateJobPriorityError,
   Creds | HttpClient.HttpClient
@@ -6412,6 +6574,7 @@ export const updateJobPriority: API.OperationMethod<
     InvalidRequest,
     JobStatusTransitionForbidden,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateJobPriority",
@@ -6450,7 +6613,7 @@ export type UpdateJobStatusError =
  * - UpdateJobStatus
  */
 export const updateJobStatus: API.OperationMethod<
-  UpdateJobStatusRequest,
+  UpdateJobStatusRequest & RegionInput,
   UpdateJobStatusResult,
   UpdateJobStatusError,
   Creds | HttpClient.HttpClient
@@ -6466,6 +6629,7 @@ export const updateJobStatus: API.OperationMethod<
     InvalidRequest,
     JobStatusTransitionForbidden,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateJobStatus",
@@ -6486,7 +6650,7 @@ export type UpdateStorageLensGroupError = CommonErrors;
  * Lens error codes.
  */
 export const updateStorageLensGroup: API.OperationMethod<
-  UpdateStorageLensGroupRequest,
+  UpdateStorageLensGroupRequest & RegionInput,
   UpdateStorageLensGroupResponse,
   UpdateStorageLensGroupError,
   Creds | HttpClient.HttpClient
@@ -6494,6 +6658,7 @@ export const updateStorageLensGroup: API.OperationMethod<
   input: __S(576, __c18, 0) as any as S.Schema<UpdateStorageLensGroupRequest>,
   output: __S(577, __c18, 1) as any as S.Schema<UpdateStorageLensGroupResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateStorageLensGroup",
@@ -6595,6 +6760,7 @@ function __c2(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -6629,6 +6795,7 @@ function __c3(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -6662,6 +6829,7 @@ function __c4(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -6699,6 +6867,7 @@ function __c5(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -6740,6 +6909,7 @@ function __c6(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -6789,7 +6959,7 @@ function __c8(j: number): any {
             T.ContextParam("AccountId"),
             T.HostLabel(),
           ),
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Details: __S(2176, __c68, 0),
         }).pipe(
           T.all(
@@ -6800,6 +6970,7 @@ function __c8(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -6853,7 +7024,7 @@ function __c10(j: number): any {
             T.ContextParam("AccountId"),
             T.HostLabel(),
           ),
-          StorageLensConfiguration: __S(3291, __c102, 27),
+          StorageLensConfiguration: __S(3295, __c102, 31),
           Tags: S.optional(__S(3329, __c104, 1)),
         }).pipe(
           T.all(
@@ -6926,6 +7097,7 @@ function __c12(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -7020,6 +7192,7 @@ function __c15(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -7154,6 +7327,7 @@ function __c19(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -7198,6 +7372,7 @@ function __c21(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -7269,6 +7444,7 @@ function __c25(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -7308,6 +7484,7 @@ function __c26(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -7506,6 +7683,7 @@ function __c34(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
           ),
         ),
       ).annotate({ identifier: "CreateBucketRequest" });
@@ -7531,7 +7709,7 @@ function __c35(j: number): any {
           ConfirmationRequired: S.optional(S.Boolean),
           Operation: __S(1210, __c37, 26),
           Report: __S(1211, __c37, 27),
-          ClientRequestToken: S.String.pipe(T.IdempotencyToken()),
+          ClientRequestToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Manifest: S.optional(__S(1215, __c37, 31)),
           Description: S.optional(S.String),
           Priority: S.Number,
@@ -7900,7 +8078,7 @@ function __c40(j: number): any {
             T.ContextParam("AccountId"),
             T.HostLabel(),
           ),
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Details: __S(1313, __c41, 1),
         }).pipe(
           T.all(
@@ -7911,6 +8089,7 @@ function __c40(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8055,6 +8234,7 @@ function __c44(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8084,6 +8264,7 @@ function __c45(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8113,6 +8294,7 @@ function __c46(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8146,6 +8328,7 @@ function __c47(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8502,7 +8685,7 @@ function __c59(j: number): any {
             T.ContextParam("AccountId"),
             T.HostLabel(),
           ),
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Details: __S(1920, __c60, 0),
         }).pipe(
           T.all(
@@ -8513,6 +8696,7 @@ function __c59(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8751,6 +8935,7 @@ function __c67(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8837,6 +9022,7 @@ function __c69(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8867,6 +9053,7 @@ function __c70(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8906,6 +9093,7 @@ function __c71(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8943,6 +9131,7 @@ function __c72(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -8975,6 +9164,7 @@ function __c73(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9012,6 +9202,7 @@ function __c74(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9689,6 +9880,7 @@ function __c92(j: number): any {
           Privilege: S.optional(S.String).pipe(T.HttpQuery("privilege")),
           TargetType: S.optional(S.String).pipe(T.HttpQuery("targetType")),
           AuditContext: S.optional(S.String).pipe(T.HttpQuery("auditContext")),
+          InstanceScope: S.optional(S.String).pipe(T.HttpQuery("instanceScope")),
         }).pipe(
           T.all(
             ns,
@@ -9698,6 +9890,7 @@ function __c92(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9717,6 +9910,7 @@ function __c92(j: number): any {
           Credentials: S.optional(__S(2945, __c92, 1)),
           MatchedGrantTarget: S.optional(S.String),
           Grantee: S.optional(__S(736, __c23, 0)),
+          MatchedInstanceArn: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetDataAccessResult" });
   }
@@ -9771,6 +9965,7 @@ function __c94(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9830,6 +10025,7 @@ function __c96(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9875,6 +10071,7 @@ function __c97(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9905,6 +10102,7 @@ function __c98(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -9993,7 +10191,7 @@ function __c101(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          StorageLensConfiguration: S.optional(__S(3291, __c102, 27))
+          StorageLensConfiguration: S.optional(__S(3295, __c102, 31))
             .pipe(T.HttpPayload())
             .annotate({ identifier: "StorageLensConfiguration" }),
         }).pipe(ns),
@@ -10151,10 +10349,26 @@ function __c102(j: number): any {
         }),
       ).annotate({ identifier: "StorageLensExpandedPrefixesDataExport" });
     case 26:
+      return S.suspend(() =>
+        S.Struct({ MinDepth: S.optional(S.Number), MaxDepth: S.optional(S.Number) }),
+      ).annotate({ identifier: "StorageLensCostAndUsageReportsSelectionCriteria" });
+    case 27:
+      return S.suspend(() =>
+        S.Struct({ IsEnabled: S.Boolean, SelectionCriteria: S.optional(__S(3290, __c102, 26)) }),
+      ).annotate({ identifier: "StorageLensCostAndUsageReportsPrefixLevel" });
+    case 28:
+      return S.suspend(() => S.Struct({ PrefixLevel: S.optional(__S(3291, __c102, 27)) })).annotate(
+        { identifier: "StorageLensCostAndUsageReportsPublish" },
+      );
+    case 29:
       return S.suspend(() => S.Struct({ Arn: S.String })).annotate({
         identifier: "StorageLensAwsOrg",
       });
-    case 27:
+    case 30:
+      return S.suspend(() => S.Struct({ IsEnabled: S.optional(S.Boolean) })).annotate({
+        identifier: "IntAccessTiers",
+      });
+    case 31:
       return S.suspend(() =>
         S.Struct({
           Id: S.String,
@@ -10163,10 +10377,12 @@ function __c102(j: number): any {
           Exclude: S.optional(__S(3281, __c102, 17)),
           DataExport: S.optional(__S(3288, __c102, 24)),
           ExpandedPrefixesDataExport: S.optional(__S(3289, __c102, 25)),
+          CostAndUsageReportsPublish: S.optional(__S(3292, __c102, 28)),
           IsEnabled: S.Boolean,
-          AwsOrg: S.optional(__S(3290, __c102, 26)),
+          AwsOrg: S.optional(__S(3293, __c102, 29)),
           StorageLensArn: S.optional(S.String),
           PrefixDelimiter: S.optional(S.String),
+          IntAccessTiers: S.optional(__S(3294, __c102, 30)),
         }),
       ).annotate({ identifier: "StorageLensConfiguration" });
   }
@@ -10275,6 +10491,7 @@ function __c106(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -10329,6 +10546,7 @@ function __c107(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -10381,6 +10599,7 @@ function __c108(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -10571,6 +10790,7 @@ function __c113(j: number): any {
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           AllowedByApplication: S.optional(S.Boolean).pipe(T.HttpQuery("allowedByApplication")),
+          InstanceScope: S.optional(S.String).pipe(T.HttpQuery("instanceScope")),
         }).pipe(
           T.all(
             ns,
@@ -10580,6 +10800,7 @@ function __c113(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -10590,6 +10811,7 @@ function __c113(j: number): any {
           Permission: S.optional(S.String),
           GrantScope: S.optional(S.String),
           ApplicationArn: S.optional(S.String),
+          AccessGrantsInstanceArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListCallerAccessGrantsEntry" });
     case 2:
@@ -10679,6 +10901,7 @@ function __c115(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),
@@ -10900,6 +11123,7 @@ function __c120(j: number): any {
             proto,
             ver,
             rules,
+            T.AwsProtocolsHttpChecksum({ requestChecksumRequired: true }),
             T.StaticContextParams({ RequiresAccountId: { value: true } }),
           ),
         ),

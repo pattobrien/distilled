@@ -7,16 +7,6 @@ not merged yet.
 
 ## What this fork carries
 
-- Inngest accepts the `X-Inngest-Env` header and types the app and environment errors seen live.
-  Upstream PR: [alchemy-run/distilled#834](https://github.com/alchemy-run/distilled/pull/834).
-- Inngest generates the v1 REST API with typed webhook errors. Upstream PR:
-  [alchemy-run/distilled#835](https://github.com/alchemy-run/distilled/pull/835).
-- The Linear SDK in `packages/linear`. Upstream PR:
-  [alchemy-run/distilled#698](https://github.com/alchemy-run/distilled/pull/698).
-- The Tailscale SDK in `packages/tailscale`, based on upstream PR
-  [alchemy-run/distilled#956](https://github.com/alchemy-run/distilled/pull/956).
-- The Namespace SDK in `packages/namespacelabs`, with core's `emptyJsonBody` protocol option it
-  needs for Connect-JSON. Not yet proposed upstream.
 - The Executor SDK in `packages/executor`, with the generator's `errorDiscriminator` option it
   needs for errors that share a status and differ by a `_tag` field. Not yet proposed upstream.
 - The fork release workflow `.github/workflows/release-fork.yml` and its scripts

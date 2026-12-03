@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -95,7 +97,7 @@ export class InternalServerException
       Code: /*@__PURE__*/ S.optional(S.String),
     },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidRequestException
   extends /*@__PURE__*/ S.TaggedError<InvalidRequestException>()(
     "InvalidRequestException",
@@ -120,7 +122,7 @@ export class LimitExceededException
       ResourceType: /*@__PURE__*/ S.optional(S.String),
     },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -147,8 +149,8 @@ export type ResourceTypeValuesList = ResourceTypeValues[];
 export type ResourceLocationValues = "CLOUD" | "OUTPOST" | "LOCAL_ZONE" | (string & {});
 export type ResourceLocationList = ResourceLocationValues[];
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TargetTagList = Tag[];
 export type ScheduleName = string;
@@ -168,29 +170,29 @@ export type ExecuteOperationOnScriptFailure = boolean;
 export type ScriptExecutionTimeout = number;
 export type ScriptMaximumRetryCount = number;
 export interface Script {
-  Stages?: StageValues[];
-  ExecutionHandlerService?: ExecutionHandlerServiceValues;
-  ExecutionHandler?: string;
-  ExecuteOperationOnScriptFailure?: boolean;
-  ExecutionTimeout?: number;
-  MaximumRetryCount?: number;
+  Stages?: StageValues[] | undefined;
+  ExecutionHandlerService?: ExecutionHandlerServiceValues | undefined;
+  ExecutionHandler?: string | undefined;
+  ExecuteOperationOnScriptFailure?: boolean | undefined;
+  ExecutionTimeout?: number | undefined;
+  MaximumRetryCount?: number | undefined;
 }
 export type ScriptsList = Script[];
 export interface CreateRule {
-  Location?: LocationValues;
-  Interval?: number;
-  IntervalUnit?: IntervalUnitValues;
-  Times?: string[];
-  CronExpression?: string;
-  Scripts?: Script[];
+  Location?: LocationValues | undefined;
+  Interval?: number | undefined;
+  IntervalUnit?: IntervalUnitValues | undefined;
+  Times?: string[] | undefined;
+  CronExpression?: string | undefined;
+  Scripts?: Script[] | undefined;
 }
 export type StandardTierRetainRuleCount = number;
 export type StandardTierRetainRuleInterval = number;
 export type RetentionIntervalUnitValues = "DAYS" | "WEEKS" | "MONTHS" | "YEARS" | (string & {});
 export interface RetainRule {
-  Count?: number;
-  Interval?: number;
-  IntervalUnit?: RetentionIntervalUnitValues;
+  Count?: number | undefined;
+  Interval?: number | undefined;
+  IntervalUnit?: RetentionIntervalUnitValues | undefined;
 }
 export type Count = number;
 export type AvailabilityZone = string;
@@ -198,11 +200,11 @@ export type AvailabilityZoneList = string[];
 export type AvailabilityZoneId = string;
 export type AvailabilityZoneIdList = string[];
 export interface FastRestoreRule {
-  Count?: number;
-  Interval?: number;
-  IntervalUnit?: RetentionIntervalUnitValues;
-  AvailabilityZones?: string[];
-  AvailabilityZoneIds?: string[];
+  Count?: number | undefined;
+  Interval?: number | undefined;
+  IntervalUnit?: RetentionIntervalUnitValues | undefined;
+  AvailabilityZones?: string[] | undefined;
+  AvailabilityZoneIds?: string[] | undefined;
 }
 export type TargetRegion = string;
 export type Target = string;
@@ -210,154 +212,168 @@ export type Encrypted = boolean;
 export type CmkArn = string;
 export type CopyTagsNullable = boolean;
 export interface CrossRegionCopyRetainRule {
-  Interval?: number;
-  IntervalUnit?: RetentionIntervalUnitValues;
+  Interval?: number | undefined;
+  IntervalUnit?: RetentionIntervalUnitValues | undefined;
 }
 export interface CrossRegionCopyDeprecateRule {
-  Interval?: number;
-  IntervalUnit?: RetentionIntervalUnitValues;
+  Interval?: number | undefined;
+  IntervalUnit?: RetentionIntervalUnitValues | undefined;
 }
 export interface CrossRegionCopyRule {
-  TargetRegion?: string;
-  Target?: string;
-  Encrypted?: boolean;
-  CmkArn?: string;
-  CopyTags?: boolean;
-  RetainRule?: CrossRegionCopyRetainRule;
-  DeprecateRule?: CrossRegionCopyDeprecateRule;
+  TargetRegion?: string | undefined;
+  Target?: string | undefined;
+  Encrypted?: boolean | undefined;
+  CmkArn?: string | undefined;
+  CopyTags?: boolean | undefined;
+  RetainRule?: CrossRegionCopyRetainRule | undefined;
+  DeprecateRule?: CrossRegionCopyDeprecateRule | undefined;
 }
 export type CrossRegionCopyRules = CrossRegionCopyRule[];
 export type AwsAccountId = string;
 export type ShareTargetAccountList = string[];
 export interface ShareRule {
-  TargetAccounts?: string[];
-  UnshareInterval?: number;
-  UnshareIntervalUnit?: RetentionIntervalUnitValues;
+  TargetAccounts?: string[] | undefined;
+  UnshareInterval?: number | undefined;
+  UnshareIntervalUnit?: RetentionIntervalUnitValues | undefined;
 }
 export type ShareRules = ShareRule[];
 export interface DeprecateRule {
-  Count?: number;
-  Interval?: number;
-  IntervalUnit?: RetentionIntervalUnitValues;
+  Count?: number | undefined;
+  Interval?: number | undefined;
+  IntervalUnit?: RetentionIntervalUnitValues | undefined;
 }
 export interface RetentionArchiveTier {
-  Count?: number;
-  Interval?: number;
-  IntervalUnit?: RetentionIntervalUnitValues;
+  Count?: number | undefined;
+  Interval?: number | undefined;
+  IntervalUnit?: RetentionIntervalUnitValues | undefined;
 }
 export interface ArchiveRetainRule {
-  RetentionArchiveTier?: RetentionArchiveTier;
+  RetentionArchiveTier?: RetentionArchiveTier | undefined;
 }
 export interface ArchiveRule {
-  RetainRule?: ArchiveRetainRule;
+  RetainRule?: ArchiveRetainRule | undefined;
 }
 export interface Schedule {
-  Name?: string;
-  CopyTags?: boolean;
-  TagsToAdd?: Tag[];
-  VariableTags?: Tag[];
-  CreateRule?: CreateRule;
-  RetainRule?: RetainRule;
-  FastRestoreRule?: FastRestoreRule;
-  CrossRegionCopyRules?: CrossRegionCopyRule[];
-  ShareRules?: ShareRule[];
-  DeprecateRule?: DeprecateRule;
-  ArchiveRule?: ArchiveRule;
+  Name?: string | undefined;
+  CopyTags?: boolean | undefined;
+  TagsToAdd?: Tag[] | undefined;
+  VariableTags?: Tag[] | undefined;
+  CreateRule?: CreateRule | undefined;
+  RetainRule?: RetainRule | undefined;
+  FastRestoreRule?: FastRestoreRule | undefined;
+  CrossRegionCopyRules?: CrossRegionCopyRule[] | undefined;
+  ShareRules?: ShareRule[] | undefined;
+  DeprecateRule?: DeprecateRule | undefined;
+  ArchiveRule?: ArchiveRule | undefined;
 }
 export type ScheduleList = Schedule[];
 export type ExcludeBootVolume = boolean;
 export type NoReboot = boolean;
 export type ExcludeDataVolumeTagList = Tag[];
 export interface Parameters {
-  ExcludeBootVolume?: boolean;
-  NoReboot?: boolean;
-  ExcludeDataVolumeTags?: Tag[];
+  ExcludeBootVolume?: boolean | undefined;
+  NoReboot?: boolean | undefined;
+  ExcludeDataVolumeTags?: Tag[] | undefined;
 }
 export type EventSourceValues = "MANAGED_CWE" | (string & {});
 export type EventTypeValues = "shareSnapshot" | (string & {});
 export type SnapshotOwnerList = string[];
 export type DescriptionRegex = string;
 export interface EventParameters {
-  EventType?: EventTypeValues;
-  SnapshotOwner?: string[];
-  DescriptionRegex?: string;
+  EventType?: EventTypeValues | undefined;
+  SnapshotOwner?: string[] | undefined;
+  DescriptionRegex?: string | undefined;
 }
 export interface EventSource {
-  Type?: EventSourceValues;
-  Parameters?: EventParameters;
+  Type?: EventSourceValues | undefined;
+  Parameters?: EventParameters | undefined;
 }
 export type ActionName = string;
 export interface EncryptionConfiguration {
-  Encrypted?: boolean;
-  CmkArn?: string;
+  Encrypted?: boolean | undefined;
+  CmkArn?: string | undefined;
 }
 export interface CrossRegionCopyAction {
-  Target?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
-  RetainRule?: CrossRegionCopyRetainRule;
+  Target?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  RetainRule?: CrossRegionCopyRetainRule | undefined;
 }
 export type CrossRegionCopyActionList = CrossRegionCopyAction[];
 export interface Action {
-  Name?: string;
-  CrossRegionCopy?: CrossRegionCopyAction[];
+  Name?: string | undefined;
+  CrossRegionCopy?: CrossRegionCopyAction[] | undefined;
 }
 export type ActionList = Action[];
 export type PolicyLanguageValues = "SIMPLIFIED" | "STANDARD" | (string & {});
 export type CreateInterval = number;
 export type RetainInterval = number;
 export interface CrossRegionCopyTarget {
-  TargetRegion?: string;
+  TargetRegion?: string | undefined;
 }
 export type CrossRegionCopyTargetList = CrossRegionCopyTarget[];
+export type CopyIntervalUnitValues = "HOURS" | "DAYS" | (string & {});
+export interface CopyInterval {
+  Interval?: number | undefined;
+  IntervalUnit?: CopyIntervalUnitValues | undefined;
+}
+export type CrossRegionCopyDestinationList = CrossRegionCopyTarget[];
+export interface CrossRegionCopyConfiguration {
+  CopyInterval?: CopyInterval | undefined;
+  Destinations?: CrossRegionCopyTarget[] | undefined;
+}
 export type ExtendDeletion = boolean;
 export type ExcludeBootVolumes = boolean;
 export type VolumeTypeValues = string;
 export type ExcludeVolumeTypesList = string[];
 export type ExcludeTagsList = Tag[];
 export interface Exclusions {
-  ExcludeBootVolumes?: boolean;
-  ExcludeVolumeTypes?: string[];
-  ExcludeTags?: Tag[];
+  ExcludeBootVolumes?: boolean | undefined;
+  ExcludeVolumeTypes?: string[] | undefined;
+  ExcludeTags?: Tag[] | undefined;
 }
 export interface PolicyDetails {
-  PolicyType?: PolicyTypeValues;
-  ResourceTypes?: ResourceTypeValues[];
-  ResourceLocations?: ResourceLocationValues[];
-  TargetTags?: Tag[];
-  Schedules?: Schedule[];
-  Parameters?: Parameters;
-  EventSource?: EventSource;
-  Actions?: Action[];
-  PolicyLanguage?: PolicyLanguageValues;
-  ResourceType?: ResourceTypeValues;
-  CreateInterval?: number;
-  RetainInterval?: number;
-  CopyTags?: boolean;
-  CrossRegionCopyTargets?: CrossRegionCopyTarget[];
-  ExtendDeletion?: boolean;
-  Exclusions?: Exclusions;
+  PolicyType?: PolicyTypeValues | undefined;
+  ResourceTypes?: ResourceTypeValues[] | undefined;
+  ResourceLocations?: ResourceLocationValues[] | undefined;
+  TargetTags?: Tag[] | undefined;
+  Schedules?: Schedule[] | undefined;
+  Parameters?: Parameters | undefined;
+  EventSource?: EventSource | undefined;
+  Actions?: Action[] | undefined;
+  PolicyLanguage?: PolicyLanguageValues | undefined;
+  ResourceType?: ResourceTypeValues | undefined;
+  CreateInterval?: number | undefined;
+  RetainInterval?: number | undefined;
+  CopyTags?: boolean | undefined;
+  CrossRegionCopyTargets?: CrossRegionCopyTarget[] | undefined;
+  CrossRegionCopyConfiguration?: CrossRegionCopyConfiguration | undefined;
+  ExtendDeletion?: boolean | undefined;
+  Exclusions?: Exclusions | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
 export type TagMap = { [key: string]: string | undefined };
 export type DefaultPolicyTypeValues = "VOLUME" | "INSTANCE" | (string & {});
+export type PolicyClassValues = "MULTI_AVAILABILITY_ZONE_POLICY" | (string & {});
 export interface CreateLifecyclePolicyRequest {
-  ExecutionRoleArn?: string;
-  Description?: string;
-  State?: SettablePolicyStateValues;
-  PolicyDetails?: PolicyDetails;
-  Tags?: { [key: string]: string | undefined };
-  DefaultPolicy?: DefaultPolicyTypeValues;
-  CreateInterval?: number;
-  RetainInterval?: number;
-  CopyTags?: boolean;
-  ExtendDeletion?: boolean;
-  CrossRegionCopyTargets?: CrossRegionCopyTarget[];
-  Exclusions?: Exclusions;
+  ExecutionRoleArn?: string | undefined;
+  Description?: string | undefined;
+  State?: SettablePolicyStateValues | undefined;
+  PolicyDetails?: PolicyDetails | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  DefaultPolicy?: DefaultPolicyTypeValues | undefined;
+  PolicyClass?: PolicyClassValues | undefined;
+  CreateInterval?: number | undefined;
+  RetainInterval?: number | undefined;
+  CopyTags?: boolean | undefined;
+  ExtendDeletion?: boolean | undefined;
+  CrossRegionCopyTargets?: CrossRegionCopyTarget[] | undefined;
+  CrossRegionCopyConfiguration?: CrossRegionCopyConfiguration | undefined;
+  Exclusions?: Exclusions | undefined;
 }
 export type PolicyId = string;
 export interface CreateLifecyclePolicyResponse {
-  PolicyId?: string;
+  PolicyId?: string | undefined;
 }
 export interface DeleteLifecyclePolicyRequest {
   PolicyId: string;
@@ -370,25 +386,27 @@ export type TargetTagsFilterList = string[];
 export type TagsToAddFilterList = string[];
 export type DefaultPoliciesTypeValues = "VOLUME" | "INSTANCE" | "ALL" | (string & {});
 export interface GetLifecyclePoliciesRequest {
-  PolicyIds?: string[];
-  State?: GettablePolicyStateValues;
-  ResourceTypes?: ResourceTypeValues[];
-  TargetTags?: string[];
-  TagsToAdd?: string[];
-  DefaultPolicyType?: DefaultPoliciesTypeValues;
+  PolicyIds?: string[] | undefined;
+  State?: GettablePolicyStateValues | undefined;
+  ResourceTypes?: ResourceTypeValues[] | undefined;
+  TargetTags?: string[] | undefined;
+  TagsToAdd?: string[] | undefined;
+  DefaultPolicyType?: DefaultPoliciesTypeValues | undefined;
+  PolicyClass?: PolicyClassValues | undefined;
 }
 export type DefaultPolicy = boolean;
 export interface LifecyclePolicySummary {
-  PolicyId?: string;
-  Description?: string;
-  State?: GettablePolicyStateValues;
-  Tags?: { [key: string]: string | undefined };
-  PolicyType?: PolicyTypeValues;
-  DefaultPolicy?: boolean;
+  PolicyId?: string | undefined;
+  Description?: string | undefined;
+  State?: GettablePolicyStateValues | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  PolicyType?: PolicyTypeValues | undefined;
+  DefaultPolicy?: boolean | undefined;
+  PolicyClass?: PolicyClassValues | undefined;
 }
 export type LifecyclePolicySummaryList = LifecyclePolicySummary[];
 export interface GetLifecyclePoliciesResponse {
-  Policies?: LifecyclePolicySummary[];
+  Policies?: LifecyclePolicySummary[] | undefined;
 }
 export interface GetLifecyclePolicyRequest {
   PolicyId: string;
@@ -396,81 +414,95 @@ export interface GetLifecyclePolicyRequest {
 export type StatusMessage = string;
 export type PolicyArn = string;
 export interface LifecyclePolicy {
-  PolicyId?: string;
-  Description?: string;
-  State?: GettablePolicyStateValues;
-  StatusMessage?: string;
-  ExecutionRoleArn?: string;
-  DateCreated?: Date;
-  DateModified?: Date;
-  PolicyDetails?: PolicyDetails;
-  Tags?: { [key: string]: string | undefined };
-  PolicyArn?: string;
-  DefaultPolicy?: boolean;
+  PolicyId?: string | undefined;
+  Description?: string | undefined;
+  State?: GettablePolicyStateValues | undefined;
+  StatusMessage?: string | undefined;
+  ExecutionRoleArn?: string | undefined;
+  DateCreated?: Date | undefined;
+  DateModified?: Date | undefined;
+  PolicyDetails?: PolicyDetails | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  PolicyArn?: string | undefined;
+  DefaultPolicy?: boolean | undefined;
+  PolicyClass?: PolicyClassValues | undefined;
 }
 export interface GetLifecyclePolicyResponse {
-  Policy?: LifecyclePolicy & {
-    PolicyDetails: PolicyDetails & {
-      TargetTags: (Tag & { Key: string; Value: string })[];
-      Schedules: (Schedule & {
-        TagsToAdd: (Tag & { Key: string; Value: string })[];
-        VariableTags: (Tag & { Key: string; Value: string })[];
-        CreateRule: CreateRule & { Scripts: (Script & { ExecutionHandler: ExecutionHandler })[] };
-        CrossRegionCopyRules: (CrossRegionCopyRule & { Encrypted: Encrypted })[];
-        ShareRules: (ShareRule & { TargetAccounts: ShareTargetAccountList })[];
-        ArchiveRule: ArchiveRule & {
-          RetainRule: ArchiveRetainRule & { RetentionArchiveTier: RetentionArchiveTier };
+  Policy?:
+    | (LifecyclePolicy & {
+        PolicyDetails: PolicyDetails & {
+          TargetTags: (Tag & { Key: string; Value: string })[];
+          Schedules: (Schedule & {
+            TagsToAdd: (Tag & { Key: string; Value: string })[];
+            VariableTags: (Tag & { Key: string; Value: string })[];
+            CreateRule: CreateRule & {
+              Scripts: (Script & { ExecutionHandler: ExecutionHandler })[];
+            };
+            CrossRegionCopyRules: (CrossRegionCopyRule & { Encrypted: Encrypted })[];
+            ShareRules: (ShareRule & { TargetAccounts: ShareTargetAccountList })[];
+            ArchiveRule: ArchiveRule & {
+              RetainRule: ArchiveRetainRule & { RetentionArchiveTier: RetentionArchiveTier };
+            };
+          })[];
+          Parameters: Parameters & {
+            ExcludeDataVolumeTags: (Tag & { Key: string; Value: string })[];
+          };
+          EventSource: EventSource & {
+            Type: EventSourceValues;
+            Parameters: EventParameters & {
+              EventType: EventTypeValues;
+              SnapshotOwner: SnapshotOwnerList;
+              DescriptionRegex: DescriptionRegex;
+            };
+          };
+          Actions: (Action & {
+            Name: ActionName;
+            CrossRegionCopy: (CrossRegionCopyAction & {
+              Target: Target;
+              EncryptionConfiguration: EncryptionConfiguration & { Encrypted: Encrypted };
+            })[];
+          })[];
+          CrossRegionCopyConfiguration: CrossRegionCopyConfiguration & {
+            CopyInterval: CopyInterval & {
+              Interval: Interval;
+              IntervalUnit: CopyIntervalUnitValues;
+            };
+          };
+          Exclusions: Exclusions & { ExcludeTags: (Tag & { Key: string; Value: string })[] };
         };
-      })[];
-      Parameters: Parameters & { ExcludeDataVolumeTags: (Tag & { Key: string; Value: string })[] };
-      EventSource: EventSource & {
-        Type: EventSourceValues;
-        Parameters: EventParameters & {
-          EventType: EventTypeValues;
-          SnapshotOwner: SnapshotOwnerList;
-          DescriptionRegex: DescriptionRegex;
-        };
-      };
-      Actions: (Action & {
-        Name: ActionName;
-        CrossRegionCopy: (CrossRegionCopyAction & {
-          Target: Target;
-          EncryptionConfiguration: EncryptionConfiguration & { Encrypted: Encrypted };
-        })[];
-      })[];
-      Exclusions: Exclusions & { ExcludeTags: (Tag & { Key: string; Value: string })[] };
-    };
-  };
+      })
+    | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface TagResourceResponse {}
 export type TagKeyList = string[];
 export interface UntagResourceRequest {
   ResourceArn: string;
-  TagKeys?: string[];
+  TagKeys?: string[] | undefined;
 }
 export interface UntagResourceResponse {}
 export interface UpdateLifecyclePolicyRequest {
   PolicyId: string;
-  ExecutionRoleArn?: string;
-  State?: SettablePolicyStateValues;
-  Description?: string;
-  PolicyDetails?: PolicyDetails;
-  CreateInterval?: number;
-  RetainInterval?: number;
-  CopyTags?: boolean;
-  ExtendDeletion?: boolean;
-  CrossRegionCopyTargets?: CrossRegionCopyTarget[];
-  Exclusions?: Exclusions;
+  ExecutionRoleArn?: string | undefined;
+  State?: SettablePolicyStateValues | undefined;
+  Description?: string | undefined;
+  PolicyDetails?: PolicyDetails | undefined;
+  CreateInterval?: number | undefined;
+  RetainInterval?: number | undefined;
+  CopyTags?: boolean | undefined;
+  ExtendDeletion?: boolean | undefined;
+  CrossRegionCopyTargets?: CrossRegionCopyTarget[] | undefined;
+  CrossRegionCopyConfiguration?: CrossRegionCopyConfiguration | undefined;
+  Exclusions?: Exclusions | undefined;
 }
 export interface UpdateLifecyclePolicyResponse {}
 export type ErrorMessage = string;
@@ -495,14 +527,19 @@ export type CreateLifecyclePolicyError =
  *
  * - Default policy for EBS-backed AMIs
  *
+ * - MultiAvailabilityZone policy for EBS snapshots
+ *
  * For more information, see
  * Default policies vs custom policies.
  *
  * If you create a default policy, you can specify the request parameters either in
  * the request body, or in the PolicyDetails request structure, but not both.
+ *
+ * If you create a MultiAvailabilityZone policy, specify the request parameters in
+ * the request body. You can't use the PolicyDetails request structure.
  */
 export const createLifecyclePolicy: API.OperationMethod<
-  CreateLifecyclePolicyRequest,
+  CreateLifecyclePolicyRequest & RegionInput,
   CreateLifecyclePolicyResponse,
   CreateLifecyclePolicyError,
   Credentials | HttpClient.HttpClient
@@ -510,6 +547,7 @@ export const createLifecyclePolicy: API.OperationMethod<
   input: __S(96, __c3, 0) as any as S.Schema<CreateLifecyclePolicyRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<CreateLifecyclePolicyResponse>,
   errors: [InternalServerException, InvalidRequestException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLifecyclePolicy",
@@ -530,7 +568,7 @@ export type DeleteLifecyclePolicyError =
  * policies.
  */
 export const deleteLifecyclePolicy: API.OperationMethod<
-  DeleteLifecyclePolicyRequest,
+  DeleteLifecyclePolicyRequest & RegionInput,
   DeleteLifecyclePolicyResponse,
   DeleteLifecyclePolicyError,
   Credentials | HttpClient.HttpClient
@@ -538,6 +576,7 @@ export const deleteLifecyclePolicy: API.OperationMethod<
   input: __S(224, __c7, 0) as any as S.Schema<DeleteLifecyclePolicyRequest>,
   output: __S(256, __c8, 0) as any as S.Schema<DeleteLifecyclePolicyResponse>,
   errors: [InternalServerException, LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLifecyclePolicy",
@@ -557,7 +596,7 @@ export type GetLifecyclePoliciesError =
  * To get complete information about a policy, use GetLifecyclePolicy.
  */
 export const getLifecyclePolicies: API.OperationMethod<
-  GetLifecyclePoliciesRequest,
+  GetLifecyclePoliciesRequest & RegionInput,
   GetLifecyclePoliciesResponse,
   GetLifecyclePoliciesError,
   Credentials | HttpClient.HttpClient
@@ -570,6 +609,7 @@ export const getLifecyclePolicies: API.OperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLifecyclePolicies",
@@ -586,7 +626,7 @@ export type GetLifecyclePolicyError =
  * Gets detailed information about the specified lifecycle policy.
  */
 export const getLifecyclePolicy: API.OperationMethod<
-  GetLifecyclePolicyRequest,
+  GetLifecyclePolicyRequest & RegionInput,
   GetLifecyclePolicyResponse,
   GetLifecyclePolicyError,
   Credentials | HttpClient.HttpClient
@@ -594,6 +634,7 @@ export const getLifecyclePolicy: API.OperationMethod<
   input: __S(320, __c10, 0) as any as S.Schema<GetLifecyclePolicyRequest>,
   output: __S(322, __c10, 2) as any as S.Schema<GetLifecyclePolicyResponse>,
   errors: [InternalServerException, LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLifecyclePolicy",
@@ -604,20 +645,27 @@ export const getLifecyclePolicy: API.OperationMethod<
 export type ListTagsForResourceError =
   | InternalServerException
   | InvalidRequestException
+  | LimitExceededException
   | ResourceNotFoundException
   | CommonErrors;
 /**
  * Lists the tags for the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c11, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(353, __c11, 1) as any as S.Schema<ListTagsForResourceResponse>,
-  errors: [InternalServerException, InvalidRequestException, ResourceNotFoundException],
+  errors: [
+    InternalServerException,
+    InvalidRequestException,
+    LimitExceededException,
+    ResourceNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -628,20 +676,27 @@ export const listTagsForResource: API.OperationMethod<
 export type TagResourceError =
   | InternalServerException
   | InvalidRequestException
+  | LimitExceededException
   | ResourceNotFoundException
   | CommonErrors;
 /**
  * Adds the specified tags to the specified resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(384, __c12, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(256, __c8, 0) as any as S.Schema<TagResourceResponse>,
-  errors: [InternalServerException, InvalidRequestException, ResourceNotFoundException],
+  errors: [
+    InternalServerException,
+    InvalidRequestException,
+    LimitExceededException,
+    ResourceNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -652,20 +707,27 @@ export const tagResource: API.OperationMethod<
 export type UntagResourceError =
   | InternalServerException
   | InvalidRequestException
+  | LimitExceededException
   | ResourceNotFoundException
   | CommonErrors;
 /**
  * Removes the specified tags from the specified resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(32, __c1, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(256, __c8, 0) as any as S.Schema<UntagResourceResponse>,
-  errors: [InternalServerException, InvalidRequestException, ResourceNotFoundException],
+  errors: [
+    InternalServerException,
+    InvalidRequestException,
+    LimitExceededException,
+    ResourceNotFoundException,
+  ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -686,7 +748,7 @@ export type UpdateLifecyclePolicyError =
  * policies.
  */
 export const updateLifecyclePolicy: API.OperationMethod<
-  UpdateLifecyclePolicyRequest,
+  UpdateLifecyclePolicyRequest & RegionInput,
   UpdateLifecyclePolicyResponse,
   UpdateLifecyclePolicyError,
   Credentials | HttpClient.HttpClient
@@ -699,6 +761,7 @@ export const updateLifecyclePolicy: API.OperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLifecyclePolicy",
@@ -742,13 +805,14 @@ function __c2(j: number): any {
           ExecutionRoleArn: S.optional(S.String),
           State: S.optional(S.String),
           Description: S.optional(S.String),
-          PolicyDetails: S.optional(__S(219, __c6, 27)),
+          PolicyDetails: S.optional(__S(220, __c6, 28)),
           CreateInterval: S.optional(S.Number),
           RetainInterval: S.optional(S.Number),
           CopyTags: S.optional(S.Boolean),
           ExtendDeletion: S.optional(S.Boolean),
           CrossRegionCopyTargets: S.optional(__S(217, __c6, 25)),
-          Exclusions: S.optional(__S(218, __c6, 26)),
+          CrossRegionCopyConfiguration: S.optional(__S(218, __c6, 26)),
+          Exclusions: S.optional(__S(219, __c6, 27)),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/policies/{PolicyId}" }),
@@ -770,15 +834,17 @@ function __c3(j: number): any {
           ExecutionRoleArn: S.optional(S.String),
           Description: S.optional(S.String),
           State: S.optional(S.String),
-          PolicyDetails: S.optional(__S(219, __c6, 27)),
+          PolicyDetails: S.optional(__S(220, __c6, 28)),
           Tags: S.optional(__S(160, __c5, 0)),
           DefaultPolicy: S.optional(S.String),
+          PolicyClass: S.optional(S.String),
           CreateInterval: S.optional(S.Number),
           RetainInterval: S.optional(S.Number),
           CopyTags: S.optional(S.Boolean),
           ExtendDeletion: S.optional(S.Boolean),
           CrossRegionCopyTargets: S.optional(__S(217, __c6, 25)),
-          Exclusions: S.optional(__S(218, __c6, 26)),
+          CrossRegionCopyConfiguration: S.optional(__S(218, __c6, 26)),
+          Exclusions: S.optional(__S(219, __c6, 27)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/policies" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateLifecyclePolicyRequest" });
     case 1:
@@ -952,12 +1018,19 @@ function __c6(j: number): any {
     case 26:
       return S.suspend(() =>
         S.Struct({
+          CopyInterval: S.optional(__S(199, __c6, 7)),
+          Destinations: S.optional(__S(217, __c6, 25)),
+        }),
+      ).annotate({ identifier: "CrossRegionCopyConfiguration" });
+    case 27:
+      return S.suspend(() =>
+        S.Struct({
           ExcludeBootVolumes: S.optional(S.Boolean),
           ExcludeVolumeTypes: S.optional(__S(0, __c0, 0)),
           ExcludeTags: S.optional(__S(193, __c6, 1)),
         }),
       ).annotate({ identifier: "Exclusions" });
-    case 27:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           PolicyType: S.optional(S.String),
@@ -974,8 +1047,9 @@ function __c6(j: number): any {
           RetainInterval: S.optional(S.Number),
           CopyTags: S.optional(S.Boolean),
           CrossRegionCopyTargets: S.optional(__S(217, __c6, 25)),
+          CrossRegionCopyConfiguration: S.optional(__S(218, __c6, 26)),
           ExtendDeletion: S.optional(S.Boolean),
-          Exclusions: S.optional(__S(218, __c6, 26)),
+          Exclusions: S.optional(__S(219, __c6, 27)),
         }),
       ).annotate({ identifier: "PolicyDetails" });
   }
@@ -1016,6 +1090,7 @@ function __c9(j: number): any {
           TargetTags: S.optional(__S(0, __c0, 0)).pipe(T.HttpQuery("targetTags")),
           TagsToAdd: S.optional(__S(0, __c0, 0)).pipe(T.HttpQuery("tagsToAdd")),
           DefaultPolicyType: S.optional(S.String).pipe(T.HttpQuery("defaultPolicyType")),
+          PolicyClass: S.optional(S.String).pipe(T.HttpQuery("policyClass")),
         }).pipe(T.all(T.Http({ method: "GET", uri: "/policies" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetLifecyclePoliciesRequest" });
     case 1:
@@ -1027,6 +1102,7 @@ function __c9(j: number): any {
           Tags: S.optional(__S(160, __c5, 0)),
           PolicyType: S.optional(S.String),
           DefaultPolicy: S.optional(S.Boolean),
+          PolicyClass: S.optional(S.String),
         }),
       ).annotate({ identifier: "LifecyclePolicySummary" });
     case 2:
@@ -1062,10 +1138,11 @@ function __c10(j: number): any {
           ExecutionRoleArn: S.optional(S.String),
           DateCreated: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           DateModified: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-          PolicyDetails: S.optional(__S(219, __c6, 27)),
+          PolicyDetails: S.optional(__S(220, __c6, 28)),
           Tags: S.optional(__S(160, __c5, 0)),
           PolicyArn: S.optional(S.String),
           DefaultPolicy: S.optional(S.Boolean),
+          PolicyClass: S.optional(S.String),
         }),
       ).annotate({ identifier: "LifecyclePolicy" });
     case 2:

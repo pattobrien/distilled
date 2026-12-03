@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveBlob } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -118,7 +120,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidFilterException
   extends /*@__PURE__*/ S.TaggedError<InvalidFilterException>()(
     "InvalidFilterException",
@@ -142,7 +144,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(400),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -154,7 +156,7 @@ export class ServiceUnavailableException
     "ServiceUnavailableException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TextSizeLimitExceededException
   extends /*@__PURE__*/ S.TaggedError<TextSizeLimitExceededException>()(
     "TextSizeLimitExceededException",
@@ -166,7 +168,7 @@ export class TooManyRequestsException
     "TooManyRequestsException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class TooManyTagsException
   extends /*@__PURE__*/ S.TaggedError<TooManyTagsException>()(
     "TooManyTagsException",
@@ -200,8 +202,8 @@ export type Description = string;
 export type S3Uri = string;
 export type ParallelDataFormat = "TSV" | "CSV" | "TMX" | (string & {});
 export interface ParallelDataConfig {
-  S3Uri?: string;
-  Format?: ParallelDataFormat;
+  S3Uri?: string | undefined;
+  Format?: ParallelDataFormat | undefined;
 }
 export type EncryptionKeyType = "KMS" | (string & {});
 export type EncryptionKeyID = string;
@@ -219,11 +221,11 @@ export interface Tag {
 export type TagList = Tag[];
 export interface CreateParallelDataRequest {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   ParallelDataConfig: ParallelDataConfig;
-  EncryptionKey?: EncryptionKey;
-  ClientToken: string;
-  Tags?: Tag[];
+  EncryptionKey?: EncryptionKey | undefined;
+  ClientToken?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ParallelDataStatus =
   | "CREATING"
@@ -233,15 +235,15 @@ export type ParallelDataStatus =
   | "FAILED"
   | (string & {});
 export interface CreateParallelDataResponse {
-  Name?: string;
-  Status?: ParallelDataStatus;
+  Name?: string | undefined;
+  Status?: ParallelDataStatus | undefined;
 }
 export interface DeleteParallelDataRequest {
   Name: string;
 }
 export interface DeleteParallelDataResponse {
-  Name?: string;
-  Status?: ParallelDataStatus;
+  Name?: string | undefined;
+  Status?: ParallelDataStatus | undefined;
 }
 export interface DeleteTerminologyRequest {
   Name: string;
@@ -262,9 +264,9 @@ export type JobStatus =
   | "STOPPED"
   | (string & {});
 export interface JobDetails {
-  TranslatedDocumentsCount?: number;
-  DocumentsWithErrorsCount?: number;
-  InputDocumentsCount?: number;
+  TranslatedDocumentsCount?: number | undefined;
+  DocumentsWithErrorsCount?: number | undefined;
+  InputDocumentsCount?: number | undefined;
 }
 export type LanguageCodeString = string;
 export type TargetLanguageCodeStringList = string[];
@@ -277,36 +279,36 @@ export interface InputDataConfig {
 }
 export interface OutputDataConfig {
   S3Uri: string;
-  EncryptionKey?: EncryptionKey;
+  EncryptionKey?: EncryptionKey | undefined;
 }
 export type IamRoleArn = string;
 export type Formality = "FORMAL" | "INFORMAL" | (string & {});
 export type Profanity = "MASK" | (string & {});
 export type Brevity = "ON" | (string & {});
 export interface TranslationSettings {
-  Formality?: Formality;
-  Profanity?: Profanity;
-  Brevity?: Brevity;
+  Formality?: Formality | undefined;
+  Profanity?: Profanity | undefined;
+  Brevity?: Brevity | undefined;
 }
 export interface TextTranslationJobProperties {
-  JobId?: string;
-  JobName?: string;
-  JobStatus?: JobStatus;
-  JobDetails?: JobDetails;
-  SourceLanguageCode?: string;
-  TargetLanguageCodes?: string[];
-  TerminologyNames?: string[];
-  ParallelDataNames?: string[];
-  Message?: string;
-  SubmittedTime?: Date;
-  EndTime?: Date;
-  InputDataConfig?: InputDataConfig;
-  OutputDataConfig?: OutputDataConfig;
-  DataAccessRoleArn?: string;
-  Settings?: TranslationSettings;
+  JobId?: string | undefined;
+  JobName?: string | undefined;
+  JobStatus?: JobStatus | undefined;
+  JobDetails?: JobDetails | undefined;
+  SourceLanguageCode?: string | undefined;
+  TargetLanguageCodes?: string[] | undefined;
+  TerminologyNames?: string[] | undefined;
+  ParallelDataNames?: string[] | undefined;
+  Message?: string | undefined;
+  SubmittedTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  InputDataConfig?: InputDataConfig | undefined;
+  OutputDataConfig?: OutputDataConfig | undefined;
+  DataAccessRoleArn?: string | undefined;
+  Settings?: TranslationSettings | undefined;
 }
 export interface DescribeTextTranslationJobResponse {
-  TextTranslationJobProperties?: TextTranslationJobProperties;
+  TextTranslationJobProperties?: TextTranslationJobProperties | undefined;
 }
 export interface GetParallelDataRequest {
   Name: string;
@@ -314,84 +316,84 @@ export interface GetParallelDataRequest {
 export type ParallelDataArn = string;
 export type LanguageCodeStringList = string[];
 export interface ParallelDataProperties {
-  Name?: string;
-  Arn?: string;
-  Description?: string;
-  Status?: ParallelDataStatus;
-  SourceLanguageCode?: string;
-  TargetLanguageCodes?: string[];
-  ParallelDataConfig?: ParallelDataConfig;
-  Message?: string;
-  ImportedDataSize?: number;
-  ImportedRecordCount?: number;
-  FailedRecordCount?: number;
-  SkippedRecordCount?: number;
-  EncryptionKey?: EncryptionKey;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  LatestUpdateAttemptStatus?: ParallelDataStatus;
-  LatestUpdateAttemptAt?: Date;
+  Name?: string | undefined;
+  Arn?: string | undefined;
+  Description?: string | undefined;
+  Status?: ParallelDataStatus | undefined;
+  SourceLanguageCode?: string | undefined;
+  TargetLanguageCodes?: string[] | undefined;
+  ParallelDataConfig?: ParallelDataConfig | undefined;
+  Message?: string | undefined;
+  ImportedDataSize?: number | undefined;
+  ImportedRecordCount?: number | undefined;
+  FailedRecordCount?: number | undefined;
+  SkippedRecordCount?: number | undefined;
+  EncryptionKey?: EncryptionKey | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  LatestUpdateAttemptStatus?: ParallelDataStatus | undefined;
+  LatestUpdateAttemptAt?: Date | undefined;
 }
 export interface ParallelDataDataLocation {
   RepositoryType: string;
   Location: string;
 }
 export interface GetParallelDataResponse {
-  ParallelDataProperties?: ParallelDataProperties;
-  DataLocation?: ParallelDataDataLocation;
-  AuxiliaryDataLocation?: ParallelDataDataLocation;
-  LatestUpdateAttemptAuxiliaryDataLocation?: ParallelDataDataLocation;
+  ParallelDataProperties?: ParallelDataProperties | undefined;
+  DataLocation?: ParallelDataDataLocation | undefined;
+  AuxiliaryDataLocation?: ParallelDataDataLocation | undefined;
+  LatestUpdateAttemptAuxiliaryDataLocation?: ParallelDataDataLocation | undefined;
 }
 export type TerminologyDataFormat = "CSV" | "TMX" | "TSV" | (string & {});
 export interface GetTerminologyRequest {
   Name: string;
-  TerminologyDataFormat?: TerminologyDataFormat;
+  TerminologyDataFormat?: TerminologyDataFormat | undefined;
 }
 export type TerminologyArn = string;
 export type Directionality = "UNI" | "MULTI" | (string & {});
 export interface TerminologyProperties {
-  Name?: string;
-  Description?: string;
-  Arn?: string;
-  SourceLanguageCode?: string;
-  TargetLanguageCodes?: string[];
-  EncryptionKey?: EncryptionKey;
-  SizeBytes?: number;
-  TermCount?: number;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Directionality?: Directionality;
-  Message?: string;
-  SkippedTermCount?: number;
-  Format?: TerminologyDataFormat;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  Arn?: string | undefined;
+  SourceLanguageCode?: string | undefined;
+  TargetLanguageCodes?: string[] | undefined;
+  EncryptionKey?: EncryptionKey | undefined;
+  SizeBytes?: number | undefined;
+  TermCount?: number | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Directionality?: Directionality | undefined;
+  Message?: string | undefined;
+  SkippedTermCount?: number | undefined;
+  Format?: TerminologyDataFormat | undefined;
 }
 export interface TerminologyDataLocation {
   RepositoryType: string;
   Location: string;
 }
 export interface GetTerminologyResponse {
-  TerminologyProperties?: TerminologyProperties;
-  TerminologyDataLocation?: TerminologyDataLocation;
-  AuxiliaryDataLocation?: TerminologyDataLocation;
+  TerminologyProperties?: TerminologyProperties | undefined;
+  TerminologyDataLocation?: TerminologyDataLocation | undefined;
+  AuxiliaryDataLocation?: TerminologyDataLocation | undefined;
 }
 export type MergeStrategy = "OVERWRITE" | (string & {});
 export type TerminologyFile = Uint8Array | redacted.Redacted<Uint8Array>;
 export interface TerminologyData {
   File: Uint8Array | redacted.Redacted<Uint8Array>;
   Format: TerminologyDataFormat;
-  Directionality?: Directionality;
+  Directionality?: Directionality | undefined;
 }
 export interface ImportTerminologyRequest {
   Name: string;
   MergeStrategy: MergeStrategy;
-  Description?: string;
+  Description?: string | undefined;
   TerminologyData: TerminologyData;
-  EncryptionKey?: EncryptionKey;
-  Tags?: Tag[];
+  EncryptionKey?: EncryptionKey | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface ImportTerminologyResponse {
-  TerminologyProperties?: TerminologyProperties;
-  AuxiliaryDataLocation?: TerminologyDataLocation;
+  TerminologyProperties?: TerminologyProperties | undefined;
+  AuxiliaryDataLocation?: TerminologyDataLocation | undefined;
 }
 export type DisplayLanguageCode =
   | "de"
@@ -408,9 +410,9 @@ export type DisplayLanguageCode =
 export type NextToken = string;
 export type MaxResultsInteger = number;
 export interface ListLanguagesRequest {
-  DisplayLanguageCode?: DisplayLanguageCode;
-  NextToken?: string;
-  MaxResults?: number;
+  DisplayLanguageCode?: DisplayLanguageCode | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type LocalizedNameString = string;
 export interface Language {
@@ -419,73 +421,73 @@ export interface Language {
 }
 export type LanguagesList = Language[];
 export interface ListLanguagesResponse {
-  Languages?: Language[];
-  DisplayLanguageCode?: DisplayLanguageCode;
-  NextToken?: string;
+  Languages?: Language[] | undefined;
+  DisplayLanguageCode?: DisplayLanguageCode | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListParallelDataRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type ParallelDataPropertiesList = ParallelDataProperties[];
 export interface ListParallelDataResponse {
-  ParallelDataPropertiesList?: ParallelDataProperties[];
-  NextToken?: string;
+  ParallelDataPropertiesList?: ParallelDataProperties[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ResourceArn = string;
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface ListTerminologiesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type TerminologyPropertiesList = TerminologyProperties[];
 export interface ListTerminologiesResponse {
-  TerminologyPropertiesList?: TerminologyProperties[];
-  NextToken?: string;
+  TerminologyPropertiesList?: TerminologyProperties[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface TextTranslationJobFilter {
-  JobName?: string;
-  JobStatus?: JobStatus;
-  SubmittedBeforeTime?: Date;
-  SubmittedAfterTime?: Date;
+  JobName?: string | undefined;
+  JobStatus?: JobStatus | undefined;
+  SubmittedBeforeTime?: Date | undefined;
+  SubmittedAfterTime?: Date | undefined;
 }
 export interface ListTextTranslationJobsRequest {
-  Filter?: TextTranslationJobFilter;
-  NextToken?: string;
-  MaxResults?: number;
+  Filter?: TextTranslationJobFilter | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type TextTranslationJobPropertiesList = TextTranslationJobProperties[];
 export interface ListTextTranslationJobsResponse {
-  TextTranslationJobPropertiesList?: TextTranslationJobProperties[];
-  NextToken?: string;
+  TextTranslationJobPropertiesList?: TextTranslationJobProperties[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface StartTextTranslationJobRequest {
-  JobName?: string;
+  JobName?: string | undefined;
   InputDataConfig: InputDataConfig;
   OutputDataConfig: OutputDataConfig;
   DataAccessRoleArn: string;
   SourceLanguageCode: string;
   TargetLanguageCodes: string[];
-  TerminologyNames?: string[];
-  ParallelDataNames?: string[];
-  ClientToken: string;
-  Settings?: TranslationSettings;
+  TerminologyNames?: string[] | undefined;
+  ParallelDataNames?: string[] | undefined;
+  ClientToken?: string | undefined;
+  Settings?: TranslationSettings | undefined;
 }
 export interface StartTextTranslationJobResponse {
-  JobId?: string;
-  JobStatus?: JobStatus;
+  JobId?: string | undefined;
+  JobStatus?: JobStatus | undefined;
 }
 export interface StopTextTranslationJobRequest {
   JobId: string;
 }
 export interface StopTextTranslationJobResponse {
-  JobId?: string;
-  JobStatus?: JobStatus;
+  JobId?: string | undefined;
+  JobStatus?: JobStatus | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -499,47 +501,47 @@ export interface Document {
 }
 export interface TranslateDocumentRequest {
   Document: Document;
-  TerminologyNames?: string[];
+  TerminologyNames?: string[] | undefined;
   SourceLanguageCode: string;
   TargetLanguageCode: string;
-  Settings?: TranslationSettings;
+  Settings?: TranslationSettings | undefined;
 }
 export type TranslatedDocumentContent = Uint8Array | redacted.Redacted<Uint8Array>;
 export interface TranslatedDocument {
   Content: Uint8Array | redacted.Redacted<Uint8Array>;
 }
 export interface Term {
-  SourceText?: string;
-  TargetText?: string;
+  SourceText?: string | undefined;
+  TargetText?: string | undefined;
 }
 export type TermList = Term[];
 export interface AppliedTerminology {
-  Name?: string;
-  Terms?: Term[];
+  Name?: string | undefined;
+  Terms?: Term[] | undefined;
 }
 export type AppliedTerminologyList = AppliedTerminology[];
 export interface TranslateDocumentResponse {
   TranslatedDocument: TranslatedDocument;
   SourceLanguageCode: string;
   TargetLanguageCode: string;
-  AppliedTerminologies?: AppliedTerminology[];
-  AppliedSettings?: TranslationSettings;
+  AppliedTerminologies?: AppliedTerminology[] | undefined;
+  AppliedSettings?: TranslationSettings | undefined;
 }
 export type BoundedLengthString = string;
 export interface TranslateTextRequest {
   Text: string;
-  TerminologyNames?: string[];
+  TerminologyNames?: string[] | undefined;
   SourceLanguageCode: string;
   TargetLanguageCode: string;
-  Settings?: TranslationSettings;
+  Settings?: TranslationSettings | undefined;
 }
 export type TranslatedTextString = string;
 export interface TranslateTextResponse {
   TranslatedText: string;
   SourceLanguageCode: string;
   TargetLanguageCode: string;
-  AppliedTerminologies?: AppliedTerminology[];
-  AppliedSettings?: TranslationSettings;
+  AppliedTerminologies?: AppliedTerminology[] | undefined;
+  AppliedSettings?: TranslationSettings | undefined;
 }
 export type TagKeyList = string[];
 export interface UntagResourceRequest {
@@ -549,15 +551,15 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateParallelDataRequest {
   Name: string;
-  Description?: string;
+  Description?: string | undefined;
   ParallelDataConfig: ParallelDataConfig;
-  ClientToken: string;
+  ClientToken?: string | undefined;
 }
 export interface UpdateParallelDataResponse {
-  Name?: string;
-  Status?: ParallelDataStatus;
-  LatestUpdateAttemptStatus?: ParallelDataStatus;
-  LatestUpdateAttemptAt?: Date;
+  Name?: string | undefined;
+  Status?: ParallelDataStatus | undefined;
+  LatestUpdateAttemptStatus?: ParallelDataStatus | undefined;
+  LatestUpdateAttemptAt?: Date | undefined;
 }
 export type CreateParallelDataError =
   | ConcurrentModificationException
@@ -576,7 +578,7 @@ export type CreateParallelDataError =
  * your translation output.
  */
 export const createParallelData: API.OperationMethod<
-  CreateParallelDataRequest,
+  CreateParallelDataRequest & RegionInput,
   CreateParallelDataResponse,
   CreateParallelDataError,
   Credentials | HttpClient.HttpClient
@@ -593,6 +595,7 @@ export const createParallelData: API.OperationMethod<
     TooManyRequestsException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateParallelData",
@@ -610,7 +613,7 @@ export type DeleteParallelDataError =
  * Deletes a parallel data resource in Amazon Translate.
  */
 export const deleteParallelData: API.OperationMethod<
-  DeleteParallelDataRequest,
+  DeleteParallelDataRequest & RegionInput,
   DeleteParallelDataResponse,
   DeleteParallelDataError,
   Credentials | HttpClient.HttpClient
@@ -623,6 +626,7 @@ export const deleteParallelData: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteParallelData",
@@ -640,7 +644,7 @@ export type DeleteTerminologyError =
  * A synchronous action that deletes a custom terminology.
  */
 export const deleteTerminology: API.OperationMethod<
-  DeleteTerminologyRequest,
+  DeleteTerminologyRequest & RegionInput,
   DeleteTerminologyResponse,
   DeleteTerminologyError,
   Credentials | HttpClient.HttpClient
@@ -653,6 +657,7 @@ export const deleteTerminology: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTerminology",
@@ -670,7 +675,7 @@ export type DescribeTextTranslationJobError =
  * ID, status, source and target languages, input/output S3 buckets, and so on.
  */
 export const describeTextTranslationJob: API.OperationMethod<
-  DescribeTextTranslationJobRequest,
+  DescribeTextTranslationJobRequest & RegionInput,
   DescribeTextTranslationJobResponse,
   DescribeTextTranslationJobError,
   Credentials | HttpClient.HttpClient
@@ -678,6 +683,7 @@ export const describeTextTranslationJob: API.OperationMethod<
   input: __S(32, __c8, 0) as any as S.Schema<DescribeTextTranslationJobRequest>,
   output: __S(33, __c8, 1) as any as S.Schema<DescribeTextTranslationJobResponse>,
   errors: [InternalServerException, ResourceNotFoundException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTextTranslationJob",
@@ -695,7 +701,7 @@ export type GetParallelDataError =
  * Provides information about a parallel data resource.
  */
 export const getParallelData: API.OperationMethod<
-  GetParallelDataRequest,
+  GetParallelDataRequest & RegionInput,
   GetParallelDataResponse,
   GetParallelDataError,
   Credentials | HttpClient.HttpClient
@@ -708,6 +714,7 @@ export const getParallelData: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetParallelData",
@@ -725,7 +732,7 @@ export type GetTerminologyError =
  * Retrieves a custom terminology.
  */
 export const getTerminology: API.OperationMethod<
-  GetTerminologyRequest,
+  GetTerminologyRequest & RegionInput,
   GetTerminologyResponse,
   GetTerminologyError,
   Credentials | HttpClient.HttpClient
@@ -738,6 +745,7 @@ export const getTerminology: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTerminology",
@@ -765,7 +773,7 @@ export type ImportTerminologyError =
  * terminology.
  */
 export const importTerminology: API.OperationMethod<
-  ImportTerminologyRequest,
+  ImportTerminologyRequest & RegionInput,
   ImportTerminologyResponse,
   ImportTerminologyError,
   Credentials | HttpClient.HttpClient
@@ -780,6 +788,7 @@ export const importTerminology: API.OperationMethod<
     TooManyRequestsException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ImportTerminology",
@@ -797,7 +806,7 @@ export type ListLanguagesError =
  * Provides a list of languages (RFC-5646 codes and names) that Amazon Translate supports.
  */
 export const listLanguages: API.PaginatedOperationMethod<
-  ListLanguagesRequest,
+  ListLanguagesRequest & RegionInput,
   ListLanguagesResponse,
   ListLanguagesError,
   Credentials | HttpClient.HttpClient,
@@ -811,6 +820,7 @@ export const listLanguages: API.PaginatedOperationMethod<
     TooManyRequestsException,
     UnsupportedDisplayLanguageCodeException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLanguages",
@@ -832,7 +842,7 @@ export type ListParallelDataError =
  * Provides a list of your parallel data resources in Amazon Translate.
  */
 export const listParallelData: API.PaginatedOperationMethod<
-  ListParallelDataRequest,
+  ListParallelDataRequest & RegionInput,
   ListParallelDataResponse,
   ListParallelDataError,
   Credentials | HttpClient.HttpClient,
@@ -841,6 +851,7 @@ export const listParallelData: API.PaginatedOperationMethod<
   input: __S(80, __c20, 0) as any as S.Schema<ListParallelDataRequest>,
   output: __S(82, __c20, 2) as any as S.Schema<ListParallelDataResponse>,
   errors: [InternalServerException, InvalidParameterValueException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListParallelData",
@@ -864,7 +875,7 @@ export type ListTagsForResourceError =
  * Tagging your resources.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -872,6 +883,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(84, __c21, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(85, __c21, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalServerException, InvalidParameterValueException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -888,7 +900,7 @@ export type ListTerminologiesError =
  * Provides a list of custom terminologies associated with your account.
  */
 export const listTerminologies: API.PaginatedOperationMethod<
-  ListTerminologiesRequest,
+  ListTerminologiesRequest & RegionInput,
   ListTerminologiesResponse,
   ListTerminologiesError,
   Credentials | HttpClient.HttpClient,
@@ -897,6 +909,7 @@ export const listTerminologies: API.PaginatedOperationMethod<
   input: __S(88, __c22, 0) as any as S.Schema<ListTerminologiesRequest>,
   output: __S(90, __c22, 2) as any as S.Schema<ListTerminologiesResponse>,
   errors: [InternalServerException, InvalidParameterValueException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTerminologies",
@@ -919,7 +932,7 @@ export type ListTextTranslationJobsError =
  * Gets a list of the batch translation jobs that you have submitted.
  */
 export const listTextTranslationJobs: API.PaginatedOperationMethod<
-  ListTextTranslationJobsRequest,
+  ListTextTranslationJobsRequest & RegionInput,
   ListTextTranslationJobsResponse,
   ListTextTranslationJobsError,
   Credentials | HttpClient.HttpClient,
@@ -933,6 +946,7 @@ export const listTextTranslationJobs: API.PaginatedOperationMethod<
     InvalidRequestException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTextTranslationJobs",
@@ -965,7 +979,7 @@ export type StartTextTranslationJobError =
  * Batch translation jobs can be described with the DescribeTextTranslationJob operation, listed with the ListTextTranslationJobs operation, and stopped with the StopTextTranslationJob operation.
  */
 export const startTextTranslationJob: API.OperationMethod<
-  StartTextTranslationJobRequest,
+  StartTextTranslationJobRequest & RegionInput,
   StartTextTranslationJobResponse,
   StartTextTranslationJobError,
   Credentials | HttpClient.HttpClient
@@ -980,6 +994,7 @@ export const startTextTranslationJob: API.OperationMethod<
     TooManyRequestsException,
     UnsupportedLanguagePairException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartTextTranslationJob",
@@ -1004,7 +1019,7 @@ export type StopTextTranslationJobError =
  * operations to get a batch translation job's `JobId`.
  */
 export const stopTextTranslationJob: API.OperationMethod<
-  StopTextTranslationJobRequest,
+  StopTextTranslationJobRequest & RegionInput,
   StopTextTranslationJobResponse,
   StopTextTranslationJobError,
   Credentials | HttpClient.HttpClient
@@ -1012,6 +1027,7 @@ export const stopTextTranslationJob: API.OperationMethod<
   input: __S(104, __c26, 0) as any as S.Schema<StopTextTranslationJobRequest>,
   output: __S(100, __c25, 0) as any as S.Schema<StopTextTranslationJobResponse>,
   errors: [InternalServerException, ResourceNotFoundException, TooManyRequestsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopTextTranslationJob",
@@ -1033,7 +1049,7 @@ export type TagResourceError =
  * Tagging your resources.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1047,6 +1063,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1076,7 +1093,7 @@ export type TranslateDocumentError =
  * Setting formality.
  */
 export const translateDocument: API.OperationMethod<
-  TranslateDocumentRequest,
+  TranslateDocumentRequest & RegionInput,
   TranslateDocumentResponse,
   TranslateDocumentError,
   Credentials | HttpClient.HttpClient
@@ -1092,6 +1109,7 @@ export const translateDocument: API.OperationMethod<
     TooManyRequestsException,
     UnsupportedLanguagePairException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TranslateDocument",
@@ -1114,7 +1132,7 @@ export type TranslateTextError =
  * available languages and language codes, see Supported languages.
  */
 export const translateText: API.OperationMethod<
-  TranslateTextRequest,
+  TranslateTextRequest & RegionInput,
   TranslateTextResponse,
   TranslateTextError,
   Credentials | HttpClient.HttpClient
@@ -1131,6 +1149,7 @@ export const translateText: API.OperationMethod<
     TooManyRequestsException,
     UnsupportedLanguagePairException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TranslateText",
@@ -1150,7 +1169,7 @@ export type UntagResourceError =
  * Tagging your resources.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1163,6 +1182,7 @@ export const untagResource: API.OperationMethod<
     InvalidParameterValueException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1185,7 +1205,7 @@ export type UpdateParallelDataError =
  * Amazon S3.
  */
 export const updateParallelData: API.OperationMethod<
-  UpdateParallelDataRequest,
+  UpdateParallelDataRequest & RegionInput,
   UpdateParallelDataResponse,
   UpdateParallelDataError,
   Credentials | HttpClient.HttpClient
@@ -1202,6 +1222,7 @@ export const updateParallelData: API.OperationMethod<
     ResourceNotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateParallelData",
@@ -1219,7 +1240,7 @@ function __c0(j: number): any {
           Description: S.optional(S.String),
           ParallelDataConfig: __S(12, __c3, 0),
           EncryptionKey: S.optional(__S(8, __c2, 0)),
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Tags: S.optional(__S(17, __c4, 1)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateParallelDataRequest" });
@@ -1602,7 +1623,7 @@ function __c24(j: number): any {
           TargetLanguageCodes: __S(36, __c9, 0),
           TerminologyNames: S.optional(__S(36, __c9, 0)),
           ParallelDataNames: S.optional(__S(36, __c9, 0)),
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           Settings: S.optional(__S(48, __c12, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "StartTextTranslationJobRequest" });
@@ -1726,7 +1747,7 @@ function __c32(j: number): any {
           Name: S.String,
           Description: S.optional(S.String),
           ParallelDataConfig: __S(12, __c3, 0),
-          ClientToken: S.String.pipe(T.IdempotencyToken()),
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateParallelDataRequest" });
     case 1:

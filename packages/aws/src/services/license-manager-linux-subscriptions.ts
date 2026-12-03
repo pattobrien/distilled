@@ -3,9 +3,12 @@ import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import * as TxXray from "@distilled.cloud/core/telemetry-xray";
 import type * as HttpClient from "effect/http/HttpClient";
+import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -103,7 +106,7 @@ export class ResourceNotFoundException
 export class ThrottlingException
   extends /*@__PURE__*/ S.TaggedError<ThrottlingException>()("ThrottlingException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()("ValidationException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -120,12 +123,12 @@ export type SubscriptionProviderSource = string;
 export type SecretArn = string;
 export type SubscriptionProviderStatus = string;
 export interface GetRegisteredSubscriptionProviderResponse {
-  SubscriptionProviderArn?: string;
-  SubscriptionProviderSource?: string;
-  SecretArn?: string;
-  SubscriptionProviderStatus?: string;
-  SubscriptionProviderStatusMessage?: string;
-  LastSuccessfulDataRetrievalTime?: string;
+  SubscriptionProviderArn?: string | undefined;
+  SubscriptionProviderSource?: string | undefined;
+  SecretArn?: string | undefined;
+  SubscriptionProviderStatus?: string | undefined;
+  SubscriptionProviderStatusMessage?: string | undefined;
+  LastSuccessfulDataRetrievalTime?: string | undefined;
 }
 export interface GetServiceSettingsRequest {}
 export type LinuxSubscriptionsDiscovery = string;
@@ -138,99 +141,99 @@ export interface LinuxSubscriptionsDiscoverySettings {
 export type Status = string;
 export type StringMap = { [key: string]: string | undefined };
 export interface GetServiceSettingsResponse {
-  LinuxSubscriptionsDiscovery?: string;
-  LinuxSubscriptionsDiscoverySettings?: LinuxSubscriptionsDiscoverySettings;
-  Status?: string;
-  StatusMessage?: { [key: string]: string | undefined };
-  HomeRegions?: string[];
+  LinuxSubscriptionsDiscovery?: string | undefined;
+  LinuxSubscriptionsDiscoverySettings?: LinuxSubscriptionsDiscoverySettings | undefined;
+  Status?: string | undefined;
+  StatusMessage?: { [key: string]: string | undefined } | undefined;
+  HomeRegions?: string[] | undefined;
 }
 export type Operator = string;
 export interface Filter {
-  Name?: string;
-  Values?: string[];
-  Operator?: string;
+  Name?: string | undefined;
+  Values?: string[] | undefined;
+  Operator?: string | undefined;
 }
 export type FilterList = Filter[];
 export type BoxInteger = number;
 export interface ListLinuxSubscriptionInstancesRequest {
-  Filters?: Filter[];
-  MaxResults?: number;
-  NextToken?: string;
+  Filters?: Filter[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ProductCodeList = string[];
 export interface Instance {
-  AmiId?: string;
-  InstanceID?: string;
-  InstanceType?: string;
-  AccountID?: string;
-  Status?: string;
-  Region?: string;
-  UsageOperation?: string;
-  ProductCode?: string[];
-  LastUpdatedTime?: string;
-  SubscriptionName?: string;
-  OsVersion?: string;
-  SubscriptionProviderCreateTime?: string;
-  SubscriptionProviderUpdateTime?: string;
-  DualSubscription?: string;
-  RegisteredWithSubscriptionProvider?: string;
+  AmiId?: string | undefined;
+  InstanceID?: string | undefined;
+  InstanceType?: string | undefined;
+  AccountID?: string | undefined;
+  Status?: string | undefined;
+  Region?: string | undefined;
+  UsageOperation?: string | undefined;
+  ProductCode?: string[] | undefined;
+  LastUpdatedTime?: string | undefined;
+  SubscriptionName?: string | undefined;
+  OsVersion?: string | undefined;
+  SubscriptionProviderCreateTime?: string | undefined;
+  SubscriptionProviderUpdateTime?: string | undefined;
+  DualSubscription?: string | undefined;
+  RegisteredWithSubscriptionProvider?: string | undefined;
 }
 export type InstanceList = Instance[];
 export interface ListLinuxSubscriptionInstancesResponse {
-  Instances?: Instance[];
-  NextToken?: string;
+  Instances?: Instance[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListLinuxSubscriptionsRequest {
-  Filters?: Filter[];
-  MaxResults?: number;
-  NextToken?: string;
+  Filters?: Filter[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type BoxLong = number;
 export interface Subscription {
-  Name?: string;
-  Type?: string;
-  InstanceCount?: number;
+  Name?: string | undefined;
+  Type?: string | undefined;
+  InstanceCount?: number | undefined;
 }
 export type SubscriptionList = Subscription[];
 export interface ListLinuxSubscriptionsResponse {
-  Subscriptions?: Subscription[];
-  NextToken?: string;
+  Subscriptions?: Subscription[] | undefined;
+  NextToken?: string | undefined;
 }
 export type SubscriptionProviderSourceList = string[];
 export interface ListRegisteredSubscriptionProvidersRequest {
-  SubscriptionProviderSources?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  SubscriptionProviderSources?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RegisteredSubscriptionProvider {
-  SubscriptionProviderArn?: string;
-  SubscriptionProviderSource?: string;
-  SecretArn?: string;
-  SubscriptionProviderStatus?: string;
-  SubscriptionProviderStatusMessage?: string;
-  LastSuccessfulDataRetrievalTime?: string;
+  SubscriptionProviderArn?: string | undefined;
+  SubscriptionProviderSource?: string | undefined;
+  SecretArn?: string | undefined;
+  SubscriptionProviderStatus?: string | undefined;
+  SubscriptionProviderStatusMessage?: string | undefined;
+  LastSuccessfulDataRetrievalTime?: string | undefined;
 }
 export type RegisteredSubscriptionProviderList = RegisteredSubscriptionProvider[];
 export interface ListRegisteredSubscriptionProvidersResponse {
-  RegisteredSubscriptionProviders?: RegisteredSubscriptionProvider[];
-  NextToken?: string;
+  RegisteredSubscriptionProviders?: RegisteredSubscriptionProvider[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export type Tags = { [key: string]: string | undefined };
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface RegisterSubscriptionProviderRequest {
   SubscriptionProviderSource: string;
   SecretArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface RegisterSubscriptionProviderResponse {
-  SubscriptionProviderSource?: string;
-  SubscriptionProviderArn?: string;
-  SubscriptionProviderStatus?: string;
+  SubscriptionProviderSource?: string | undefined;
+  SubscriptionProviderArn?: string | undefined;
+  SubscriptionProviderStatus?: string | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -246,14 +249,14 @@ export interface UntagResourceResponse {}
 export interface UpdateServiceSettingsRequest {
   LinuxSubscriptionsDiscovery: string;
   LinuxSubscriptionsDiscoverySettings: LinuxSubscriptionsDiscoverySettings;
-  AllowUpdate?: boolean;
+  AllowUpdate?: boolean | undefined;
 }
 export interface UpdateServiceSettingsResponse {
-  LinuxSubscriptionsDiscovery?: string;
-  LinuxSubscriptionsDiscoverySettings?: LinuxSubscriptionsDiscoverySettings;
-  Status?: string;
-  StatusMessage?: { [key: string]: string | undefined };
-  HomeRegions?: string[];
+  LinuxSubscriptionsDiscovery?: string | undefined;
+  LinuxSubscriptionsDiscoverySettings?: LinuxSubscriptionsDiscoverySettings | undefined;
+  Status?: string | undefined;
+  StatusMessage?: { [key: string]: string | undefined } | undefined;
+  HomeRegions?: string[] | undefined;
 }
 export type DeregisterSubscriptionProviderError =
   | InternalServerException
@@ -266,7 +269,7 @@ export type DeregisterSubscriptionProviderError =
  * registered to your account.
  */
 export const deregisterSubscriptionProvider: API.OperationMethod<
-  DeregisterSubscriptionProviderRequest,
+  DeregisterSubscriptionProviderRequest & RegionInput,
   DeregisterSubscriptionProviderResponse,
   DeregisterSubscriptionProviderError,
   Credentials | HttpClient.HttpClient
@@ -279,6 +282,7 @@ export const deregisterSubscriptionProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterSubscriptionProvider",
@@ -296,7 +300,7 @@ export type GetRegisteredSubscriptionProviderError =
  * Get details for a Bring Your Own License (BYOL) subscription that's registered to your account.
  */
 export const getRegisteredSubscriptionProvider: API.OperationMethod<
-  GetRegisteredSubscriptionProviderRequest,
+  GetRegisteredSubscriptionProviderRequest & RegionInput,
   GetRegisteredSubscriptionProviderResponse,
   GetRegisteredSubscriptionProviderError,
   Credentials | HttpClient.HttpClient
@@ -309,6 +313,7 @@ export const getRegisteredSubscriptionProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRegisteredSubscriptionProvider",
@@ -325,7 +330,7 @@ export type GetServiceSettingsError =
  * Lists the Linux subscriptions service settings for your account.
  */
 export const getServiceSettings: API.OperationMethod<
-  GetServiceSettingsRequest,
+  GetServiceSettingsRequest & RegionInput,
   GetServiceSettingsResponse,
   GetServiceSettingsError,
   Credentials | HttpClient.HttpClient
@@ -333,6 +338,7 @@ export const getServiceSettings: API.OperationMethod<
   input: __S(36, __c9, 0) as any as S.Schema<GetServiceSettingsRequest>,
   output: __S(45, __c11, 1) as any as S.Schema<GetServiceSettingsResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetServiceSettings",
@@ -350,7 +356,7 @@ export type ListLinuxSubscriptionInstancesError =
  * subscriptions.
  */
 export const listLinuxSubscriptionInstances: API.PaginatedOperationMethod<
-  ListLinuxSubscriptionInstancesRequest,
+  ListLinuxSubscriptionInstancesRequest & RegionInput,
   ListLinuxSubscriptionInstancesResponse,
   ListLinuxSubscriptionInstancesError,
   Credentials | HttpClient.HttpClient,
@@ -359,6 +365,7 @@ export const listLinuxSubscriptionInstances: API.PaginatedOperationMethod<
   input: __S(52, __c13, 0) as any as S.Schema<ListLinuxSubscriptionInstancesRequest>,
   output: __S(55, __c13, 3) as any as S.Schema<ListLinuxSubscriptionInstancesResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLinuxSubscriptionInstances",
@@ -383,7 +390,7 @@ export type ListLinuxSubscriptionsError =
  * Organizations.
  */
 export const listLinuxSubscriptions: API.PaginatedOperationMethod<
-  ListLinuxSubscriptionsRequest,
+  ListLinuxSubscriptionsRequest & RegionInput,
   ListLinuxSubscriptionsResponse,
   ListLinuxSubscriptionsError,
   Credentials | HttpClient.HttpClient,
@@ -392,6 +399,7 @@ export const listLinuxSubscriptions: API.PaginatedOperationMethod<
   input: __S(60, __c15, 0) as any as S.Schema<ListLinuxSubscriptionsRequest>,
   output: __S(63, __c15, 3) as any as S.Schema<ListLinuxSubscriptionsResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLinuxSubscriptions",
@@ -414,7 +422,7 @@ export type ListRegisteredSubscriptionProvidersError =
  * List Bring Your Own License (BYOL) subscription registration resources for your account.
  */
 export const listRegisteredSubscriptionProviders: API.PaginatedOperationMethod<
-  ListRegisteredSubscriptionProvidersRequest,
+  ListRegisteredSubscriptionProvidersRequest & RegionInput,
   ListRegisteredSubscriptionProvidersResponse,
   ListRegisteredSubscriptionProvidersError,
   Credentials | HttpClient.HttpClient,
@@ -423,6 +431,7 @@ export const listRegisteredSubscriptionProviders: API.PaginatedOperationMethod<
   input: __S(64, __c16, 0) as any as S.Schema<ListRegisteredSubscriptionProvidersRequest>,
   output: __S(66, __c16, 2) as any as S.Schema<ListRegisteredSubscriptionProvidersResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegisteredSubscriptionProviders",
@@ -446,7 +455,7 @@ export type ListTagsForResourceError =
  * specified Amazon Web Services resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -454,6 +463,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -470,7 +480,7 @@ export type RegisterSubscriptionProviderError =
  * Register the supported third-party subscription provider for your Bring Your Own License (BYOL) subscription.
  */
 export const registerSubscriptionProvider: API.OperationMethod<
-  RegisterSubscriptionProviderRequest,
+  RegisterSubscriptionProviderRequest & RegionInput,
   RegisterSubscriptionProviderResponse,
   RegisterSubscriptionProviderError,
   Credentials | HttpClient.HttpClient
@@ -478,6 +488,7 @@ export const registerSubscriptionProvider: API.OperationMethod<
   input: __S(4, __c1, 0) as any as S.Schema<RegisterSubscriptionProviderRequest>,
   output: __S(5, __c1, 1) as any as S.Schema<RegisterSubscriptionProviderResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterSubscriptionProvider",
@@ -494,7 +505,7 @@ export type TagResourceError =
  * Add metadata tags to the specified Amazon Web Services resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -502,6 +513,7 @@ export const tagResource: API.OperationMethod<
   input: __S(8, __c2, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(24, __c6, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -514,7 +526,7 @@ export type UntagResourceError = InternalServerException | ResourceNotFoundExcep
  * Remove one or more metadata tag from the specified Amazon Web Services resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -522,6 +534,7 @@ export const untagResource: API.OperationMethod<
   input: __S(12, __c3, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(24, __c6, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -538,7 +551,7 @@ export type UpdateServiceSettingsError =
  * Updates the service settings for Linux subscriptions.
  */
 export const updateServiceSettings: API.OperationMethod<
-  UpdateServiceSettingsRequest,
+  UpdateServiceSettingsRequest & RegionInput,
   UpdateServiceSettingsResponse,
   UpdateServiceSettingsError,
   Credentials | HttpClient.HttpClient
@@ -546,6 +559,7 @@ export const updateServiceSettings: API.OperationMethod<
   input: __S(16, __c4, 0) as any as S.Schema<UpdateServiceSettingsRequest>,
   output: __S(45, __c11, 1) as any as S.Schema<UpdateServiceSettingsResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateServiceSettings",

@@ -1,24 +1,22 @@
-import type * as API from "@distilled.cloud/core/api";
-import type { ConfigError } from "@distilled.cloud/core/errors";
-import { makeRestProtocol } from "@distilled.cloud/core/protocol-rest";
+import type { ErrorOf } from "@distilled.cloud/core/protocol";
+import {
+  restProtocol,
+  type RestErrorEnvelope,
+  type RestErrorInfo,
+  type RestParseErrorInfo,
+  unknownErrorProps,
+} from "@distilled.cloud/core/protocol-rest";
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
-import type * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import { Credentials, WIRE_REVISION, WIRE_REVISION_HEADER, type Config } from "./credentials.ts";
-import { type API_ERRORS, ExecutorParseError, UnknownExecutorError } from "./errors.ts";
+import { Credentials, WIRE_REVISION, WIRE_REVISION_HEADER } from "./credentials.ts";
+import { ExecutorParseError, UnknownExecutorError, type ExecutorServiceError } from "./errors.ts";
 
-export type ExecutorOpError =
-  | InstanceType<(typeof API_ERRORS)[number]>
-  | UnknownExecutorError
-  | ConfigError
-  | HttpClientError.HttpClientError
-  | ExecutorParseError;
+export type ExecutorOpError = ExecutorServiceError | ErrorOf<typeof ExecutorProtocol>;
 
 export type ExecutorOpContext = Credentials | HttpClient.HttpClient;
 
-const errorEnvelope = (body: unknown) =>
+const errorEnvelope = (body: unknown): RestErrorEnvelope | undefined =>
   typeof body === "object" && body !== null
     ? {
         code: "_tag" in body && typeof body._tag === "string" ? body._tag : undefined,
@@ -26,8 +24,8 @@ const errorEnvelope = (body: unknown) =>
       }
     : undefined;
 
-export const ExecutorProtocol: Layer.Layer<API.Protocol> = makeRestProtocol<Config>({
-  credentials: Effect.flatMap(Credentials, (resolve) => resolve),
+export const ExecutorProtocol = /*@__PURE__*/ restProtocol({
+  credentials: /*@__PURE__*/ Effect.flatten(Credentials),
   baseUrl: (creds) => creds.apiBaseUrl,
   headers: (creds) => ({
     ...Object.fromEntries(
@@ -37,11 +35,6 @@ export const ExecutorProtocol: Layer.Layer<API.Protocol> = makeRestProtocol<Conf
     [WIRE_REVISION_HEADER]: WIRE_REVISION,
   }),
   errorEnvelope,
-  unknownError: ({ code, message, body }) =>
-    new UnknownExecutorError({
-      code: typeof code === "string" ? code : code !== undefined ? String(code) : undefined,
-      message,
-      body,
-    }),
-  parseError: ({ body, cause }) => new ExecutorParseError({ body, cause }),
+  unknownError: (info: RestErrorInfo) => new UnknownExecutorError(unknownErrorProps(info)),
+  parseError: ({ body, cause }: RestParseErrorInfo) => new ExecutorParseError({ body, cause }),
 });

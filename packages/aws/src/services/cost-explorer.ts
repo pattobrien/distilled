@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -262,7 +264,7 @@ export class InvalidNextTokenException
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class RequestChangedException
   extends /*@__PURE__*/ S.TaggedError<RequestChangedException>()("RequestChangedException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -362,6 +364,10 @@ export type Dimension =
   | "INVOICING_ENTITY"
   | "ANOMALY_TOTAL_IMPACT_ABSOLUTE"
   | "ANOMALY_TOTAL_IMPACT_PERCENTAGE"
+  | "PRODUCT_ATTRIBUTE"
+  | "IDENTITY_CENTER_USER"
+  | "IAM_PRINCIPAL"
+  | "IDENTITY_CENTER_GROUP"
   | (string & {});
 export type Value = string;
 export type Values = string[];
@@ -377,41 +383,49 @@ export type MatchOption =
   | (string & {});
 export type MatchOptions = MatchOption[];
 export interface DimensionValues {
-  Key?: Dimension;
-  Values?: string[];
-  MatchOptions?: MatchOption[];
+  Key?: Dimension | undefined;
+  Values?: string[] | undefined;
+  MatchOptions?: MatchOption[] | undefined;
 }
 export type TagKey = string;
 export interface TagValues {
-  Key?: string;
-  Values?: string[];
-  MatchOptions?: MatchOption[];
+  Key?: string | undefined;
+  Values?: string[] | undefined;
+  MatchOptions?: MatchOption[] | undefined;
 }
 export type CostCategoryName = string;
 export interface CostCategoryValues {
-  Key?: string;
-  Values?: string[];
-  MatchOptions?: MatchOption[];
+  Key?: string | undefined;
+  Values?: string[] | undefined;
+  MatchOptions?: MatchOption[] | undefined;
+}
+export type ProductAttributeName = string;
+export type ProductAttributeValueList = string[];
+export interface ProductAttributeValues {
+  Key: string;
+  Values?: string[] | undefined;
+  MatchOptions?: MatchOption[] | undefined;
 }
 export interface Expression {
-  Or?: Expression[];
-  And?: Expression[];
-  Not?: Expression;
-  Dimensions?: DimensionValues;
-  Tags?: TagValues;
-  CostCategories?: CostCategoryValues;
+  Or?: Expression[] | undefined;
+  And?: Expression[] | undefined;
+  Not?: Expression | undefined;
+  Dimensions?: DimensionValues | undefined;
+  Tags?: TagValues | undefined;
+  CostCategories?: CostCategoryValues | undefined;
+  ProductAttributes?: ProductAttributeValues | undefined;
 }
 export type NonNegativeInteger = number;
 export interface AnomalyMonitor {
-  MonitorArn?: string;
+  MonitorArn?: string | undefined;
   MonitorName: string;
-  CreationDate?: string;
-  LastUpdatedDate?: string;
-  LastEvaluatedDate?: string;
+  CreationDate?: string | undefined;
+  LastUpdatedDate?: string | undefined;
+  LastEvaluatedDate?: string | undefined;
   MonitorType: MonitorType;
-  MonitorDimension?: MonitorDimension;
-  MonitorSpecification?: Expression;
-  DimensionalValueCount?: number;
+  MonitorDimension?: MonitorDimension | undefined;
+  MonitorSpecification?: Expression | undefined;
+  DimensionalValueCount?: number | undefined;
 }
 export type ResourceTagKey = string;
 export type ResourceTagValue = string;
@@ -422,7 +436,7 @@ export interface ResourceTag {
 export type ResourceTagList = ResourceTag[];
 export interface CreateAnomalyMonitorRequest {
   AnomalyMonitor: AnomalyMonitor;
-  ResourceTags?: ResourceTag[];
+  ResourceTags?: ResourceTag[] | undefined;
 }
 export interface CreateAnomalyMonitorResponse {
   MonitorArn: string;
@@ -433,26 +447,26 @@ export type SubscriberAddress = string;
 export type SubscriberType = "EMAIL" | "SNS" | (string & {});
 export type SubscriberStatus = "CONFIRMED" | "DECLINED" | (string & {});
 export interface Subscriber {
-  Address?: string;
-  Type?: SubscriberType;
-  Status?: SubscriberStatus;
+  Address?: string | undefined;
+  Type?: SubscriberType | undefined;
+  Status?: SubscriberStatus | undefined;
 }
 export type Subscribers = Subscriber[];
 export type NullableNonNegativeDouble = number;
 export type AnomalySubscriptionFrequency = "DAILY" | "IMMEDIATE" | "WEEKLY" | (string & {});
 export interface AnomalySubscription {
-  SubscriptionArn?: string;
-  AccountId?: string;
+  SubscriptionArn?: string | undefined;
+  AccountId?: string | undefined;
   MonitorArnList: string[];
   Subscribers: Subscriber[];
-  Threshold?: number;
+  Threshold?: number | undefined;
   Frequency: AnomalySubscriptionFrequency;
   SubscriptionName: string;
-  ThresholdExpression?: Expression;
+  ThresholdExpression?: Expression | undefined;
 }
 export interface CreateAnomalySubscriptionRequest {
   AnomalySubscription: AnomalySubscription;
-  ResourceTags?: ResourceTag[];
+  ResourceTags?: ResourceTag[] | undefined;
 }
 export interface CreateAnomalySubscriptionResponse {
   SubscriptionArn: string;
@@ -462,15 +476,15 @@ export type CostCategoryRuleVersion = "CostCategoryExpression.v1" | (string & {}
 export type CostCategoryValue = string;
 export type CostCategoryInheritedValueDimensionName = "LINKED_ACCOUNT_NAME" | "TAG" | (string & {});
 export interface CostCategoryInheritedValueDimension {
-  DimensionName?: CostCategoryInheritedValueDimensionName;
-  DimensionKey?: string;
+  DimensionName?: CostCategoryInheritedValueDimensionName | undefined;
+  DimensionKey?: string | undefined;
 }
 export type CostCategoryRuleType = "REGULAR" | "INHERITED_VALUE" | (string & {});
 export interface CostCategoryRule {
-  Value?: string;
-  Rule?: Expression;
-  InheritedValue?: CostCategoryInheritedValueDimension;
-  Type?: CostCategoryRuleType;
+  Value?: string | undefined;
+  Rule?: Expression | undefined;
+  InheritedValue?: CostCategoryInheritedValueDimension | undefined;
+  Type?: CostCategoryRuleType | undefined;
 }
 export type CostCategoryRulesList = CostCategoryRule[];
 export type CostCategorySplitChargeRuleTargetsList = string[];
@@ -486,21 +500,21 @@ export interface CostCategorySplitChargeRule {
   Source: string;
   Targets: string[];
   Method: CostCategorySplitChargeMethod;
-  Parameters?: CostCategorySplitChargeRuleParameter[];
+  Parameters?: CostCategorySplitChargeRuleParameter[] | undefined;
 }
 export type CostCategorySplitChargeRulesList = CostCategorySplitChargeRule[];
 export interface CreateCostCategoryDefinitionRequest {
   Name: string;
-  EffectiveStart?: string;
+  EffectiveStart?: string | undefined;
   RuleVersion: CostCategoryRuleVersion;
   Rules: CostCategoryRule[];
-  DefaultValue?: string;
-  SplitChargeRules?: CostCategorySplitChargeRule[];
-  ResourceTags?: ResourceTag[];
+  DefaultValue?: string | undefined;
+  SplitChargeRules?: CostCategorySplitChargeRule[] | undefined;
+  ResourceTags?: ResourceTag[] | undefined;
 }
 export interface CreateCostCategoryDefinitionResponse {
-  CostCategoryArn?: string;
-  EffectiveStart?: string;
+  CostCategoryArn?: string | undefined;
+  EffectiveStart?: string | undefined;
 }
 export interface DeleteAnomalyMonitorRequest {
   MonitorArn: string;
@@ -514,37 +528,37 @@ export interface DeleteCostCategoryDefinitionRequest {
   CostCategoryArn: string;
 }
 export interface DeleteCostCategoryDefinitionResponse {
-  CostCategoryArn?: string;
-  EffectiveEnd?: string;
+  CostCategoryArn?: string | undefined;
+  EffectiveEnd?: string | undefined;
 }
 export interface DescribeCostCategoryDefinitionRequest {
   CostCategoryArn: string;
-  EffectiveOn?: string;
+  EffectiveOn?: string | undefined;
 }
 export type CostCategoryStatusComponent = "COST_EXPLORER" | (string & {});
 export type CostCategoryStatus = "PROCESSING" | "APPLIED" | (string & {});
 export interface CostCategoryProcessingStatus {
-  Component?: CostCategoryStatusComponent;
-  Status?: CostCategoryStatus;
+  Component?: CostCategoryStatusComponent | undefined;
+  Status?: CostCategoryStatus | undefined;
 }
 export type CostCategoryProcessingStatusList = CostCategoryProcessingStatus[];
 export interface CostCategory {
   CostCategoryArn: string;
   EffectiveStart: string;
-  EffectiveEnd?: string;
+  EffectiveEnd?: string | undefined;
   Name: string;
   RuleVersion: CostCategoryRuleVersion;
   Rules: CostCategoryRule[];
-  SplitChargeRules?: CostCategorySplitChargeRule[];
-  ProcessingStatus?: CostCategoryProcessingStatus[];
-  DefaultValue?: string;
+  SplitChargeRules?: CostCategorySplitChargeRule[] | undefined;
+  ProcessingStatus?: CostCategoryProcessingStatus[] | undefined;
+  DefaultValue?: string | undefined;
 }
 export interface DescribeCostCategoryDefinitionResponse {
-  CostCategory?: CostCategory;
+  CostCategory?: CostCategory | undefined;
 }
 export interface AnomalyDateInterval {
   StartDate: string;
-  EndDate?: string;
+  EndDate?: string | undefined;
 }
 export type AnomalyFeedbackType = "YES" | "NO" | "PLANNED_ACTIVITY" | (string & {});
 export type NumericOperator =
@@ -558,28 +572,28 @@ export type NumericOperator =
 export interface TotalImpactFilter {
   NumericOperator: NumericOperator;
   StartValue: number;
-  EndValue?: number;
+  EndValue?: number | undefined;
 }
 export type NextPageToken = string;
 export type PageSize = number;
 export interface GetAnomaliesRequest {
-  MonitorArn?: string;
+  MonitorArn?: string | undefined;
   DateInterval: AnomalyDateInterval;
-  Feedback?: AnomalyFeedbackType;
-  TotalImpact?: TotalImpactFilter;
-  NextPageToken?: string;
-  MaxResults?: number;
+  Feedback?: AnomalyFeedbackType | undefined;
+  TotalImpact?: TotalImpactFilter | undefined;
+  NextPageToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface RootCauseImpact {
   Contribution: number;
 }
 export interface RootCause {
-  Service?: string;
-  Region?: string;
-  LinkedAccount?: string;
-  LinkedAccountName?: string;
-  UsageType?: string;
-  Impact?: RootCauseImpact;
+  Service?: string | undefined;
+  Region?: string | undefined;
+  LinkedAccount?: string | undefined;
+  LinkedAccountName?: string | undefined;
+  UsageType?: string | undefined;
+  Impact?: RootCauseImpact | undefined;
 }
 export type RootCauses = RootCause[];
 export interface AnomalyScore {
@@ -588,54 +602,54 @@ export interface AnomalyScore {
 }
 export interface Impact {
   MaxImpact: number;
-  TotalImpact?: number;
-  TotalActualSpend?: number;
-  TotalExpectedSpend?: number;
-  TotalImpactPercentage?: number;
+  TotalImpact?: number | undefined;
+  TotalActualSpend?: number | undefined;
+  TotalExpectedSpend?: number | undefined;
+  TotalImpactPercentage?: number | undefined;
 }
 export interface Anomaly {
   AnomalyId: string;
-  AnomalyStartDate?: string;
-  AnomalyEndDate?: string;
-  DimensionValue?: string;
-  RootCauses?: RootCause[];
+  AnomalyStartDate?: string | undefined;
+  AnomalyEndDate?: string | undefined;
+  DimensionValue?: string | undefined;
+  RootCauses?: RootCause[] | undefined;
   AnomalyScore: AnomalyScore;
   Impact: Impact;
   MonitorArn: string;
-  Feedback?: AnomalyFeedbackType;
+  Feedback?: AnomalyFeedbackType | undefined;
 }
 export type Anomalies = Anomaly[];
 export interface GetAnomaliesResponse {
   Anomalies: Anomaly[];
-  NextPageToken?: string;
+  NextPageToken?: string | undefined;
 }
 export interface GetAnomalyMonitorsRequest {
-  MonitorArnList?: string[];
-  NextPageToken?: string;
-  MaxResults?: number;
+  MonitorArnList?: string[] | undefined;
+  NextPageToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type AnomalyMonitors = AnomalyMonitor[];
 export interface GetAnomalyMonitorsResponse {
   AnomalyMonitors: AnomalyMonitor[];
-  NextPageToken?: string;
+  NextPageToken?: string | undefined;
 }
 export interface GetAnomalySubscriptionsRequest {
-  SubscriptionArnList?: string[];
-  MonitorArn?: string;
-  NextPageToken?: string;
-  MaxResults?: number;
+  SubscriptionArnList?: string[] | undefined;
+  MonitorArn?: string | undefined;
+  NextPageToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type AnomalySubscriptions = AnomalySubscription[];
 export interface GetAnomalySubscriptionsResponse {
   AnomalySubscriptions: AnomalySubscription[];
-  NextPageToken?: string;
+  NextPageToken?: string | undefined;
 }
 export type Granularity = "DAILY" | "MONTHLY" | "HOURLY" | (string & {});
 export type UsageServices = string[];
 export type ApproximationDimension = "SERVICE" | "RESOURCE" | (string & {});
 export interface GetApproximateUsageRecordsRequest {
   Granularity: Granularity;
-  Services?: string[];
+  Services?: string[] | undefined;
   ApproximationDimension: ApproximationDimension;
 }
 export type NonNegativeLong = number;
@@ -645,9 +659,9 @@ export interface DateInterval {
   End: string;
 }
 export interface GetApproximateUsageRecordsResponse {
-  Services?: { [key: string]: number | undefined };
-  TotalRecords?: number;
-  LookbackPeriod?: DateInterval;
+  Services?: { [key: string]: number | undefined } | undefined;
+  TotalRecords?: number | undefined;
+  LookbackPeriod?: DateInterval | undefined;
 }
 export type AnalysisId = string;
 export interface GetCommitmentPurchaseAnalysisRequest {
@@ -662,39 +676,39 @@ export type ErrorCode =
   | "INVALID_ACCOUNT_ID"
   | (string & {});
 export interface RecommendationDetailHourlyMetrics {
-  StartTime?: string;
-  EstimatedOnDemandCost?: string;
-  CurrentCoverage?: string;
-  EstimatedCoverage?: string;
-  EstimatedNewCommitmentUtilization?: string;
+  StartTime?: string | undefined;
+  EstimatedOnDemandCost?: string | undefined;
+  CurrentCoverage?: string | undefined;
+  EstimatedCoverage?: string | undefined;
+  EstimatedNewCommitmentUtilization?: string | undefined;
 }
 export type MetricsOverLookbackPeriod = RecommendationDetailHourlyMetrics[];
 export interface SavingsPlansPurchaseAnalysisDetails {
-  CurrencyCode?: string;
-  LookbackPeriodInHours?: string;
-  CurrentAverageCoverage?: string;
-  CurrentAverageHourlyOnDemandSpend?: string;
-  CurrentMaximumHourlyOnDemandSpend?: string;
-  CurrentMinimumHourlyOnDemandSpend?: string;
-  CurrentOnDemandSpend?: string;
-  ExistingHourlyCommitment?: string;
-  HourlyCommitmentToPurchase?: string;
-  EstimatedAverageCoverage?: string;
-  EstimatedAverageUtilization?: string;
-  EstimatedMonthlySavingsAmount?: string;
-  EstimatedOnDemandCost?: string;
-  EstimatedOnDemandCostWithCurrentCommitment?: string;
-  EstimatedROI?: string;
-  EstimatedSavingsAmount?: string;
-  EstimatedSavingsPercentage?: string;
-  EstimatedCommitmentCost?: string;
-  LatestUsageTimestamp?: string;
-  UpfrontCost?: string;
-  AdditionalMetadata?: string;
-  MetricsOverLookbackPeriod?: RecommendationDetailHourlyMetrics[];
+  CurrencyCode?: string | undefined;
+  LookbackPeriodInHours?: string | undefined;
+  CurrentAverageCoverage?: string | undefined;
+  CurrentAverageHourlyOnDemandSpend?: string | undefined;
+  CurrentMaximumHourlyOnDemandSpend?: string | undefined;
+  CurrentMinimumHourlyOnDemandSpend?: string | undefined;
+  CurrentOnDemandSpend?: string | undefined;
+  ExistingHourlyCommitment?: string | undefined;
+  HourlyCommitmentToPurchase?: string | undefined;
+  EstimatedAverageCoverage?: string | undefined;
+  EstimatedAverageUtilization?: string | undefined;
+  EstimatedMonthlySavingsAmount?: string | undefined;
+  EstimatedOnDemandCost?: string | undefined;
+  EstimatedOnDemandCostWithCurrentCommitment?: string | undefined;
+  EstimatedROI?: string | undefined;
+  EstimatedSavingsAmount?: string | undefined;
+  EstimatedSavingsPercentage?: string | undefined;
+  EstimatedCommitmentCost?: string | undefined;
+  LatestUsageTimestamp?: string | undefined;
+  UpfrontCost?: string | undefined;
+  AdditionalMetadata?: string | undefined;
+  MetricsOverLookbackPeriod?: RecommendationDetailHourlyMetrics[] | undefined;
 }
 export interface AnalysisDetails {
-  SavingsPlansPurchaseAnalysisDetails?: SavingsPlansPurchaseAnalysisDetails;
+  SavingsPlansPurchaseAnalysisDetails?: SavingsPlansPurchaseAnalysisDetails | undefined;
 }
 export type AccountScope = "PAYER" | "LINKED" | (string & {});
 export type AccountId = string;
@@ -720,192 +734,197 @@ export type SupportedSavingsPlansType =
 export type TermInYears = "ONE_YEAR" | "THREE_YEARS" | (string & {});
 export type SavingsPlansCommitment = number;
 export interface SavingsPlans {
-  PaymentOption?: PaymentOption;
-  SavingsPlansType?: SupportedSavingsPlansType;
-  Region?: string;
-  InstanceFamily?: string;
-  TermInYears?: TermInYears;
-  SavingsPlansCommitment?: number;
-  OfferingId?: string;
+  PaymentOption?: PaymentOption | undefined;
+  SavingsPlansType?: SupportedSavingsPlansType | undefined;
+  Region?: string | undefined;
+  InstanceFamily?: string | undefined;
+  TermInYears?: TermInYears | undefined;
+  SavingsPlansCommitment?: number | undefined;
+  OfferingId?: string | undefined;
 }
 export type SavingsPlansToAdd = SavingsPlans[];
 export type SavingsPlansId = string;
 export type SavingsPlansToExclude = string[];
 export type SavingsPlansTargetCoverage = number;
 export interface SavingsPlansPurchaseAnalysisConfiguration {
-  AccountScope?: AccountScope;
-  AccountId?: string;
+  AccountScope?: AccountScope | undefined;
+  AccountId?: string | undefined;
   AnalysisType: AnalysisType;
   SavingsPlansToAdd: SavingsPlans[];
-  SavingsPlansToExclude?: string[];
+  SavingsPlansToExclude?: string[] | undefined;
   LookBackTimePeriod: DateInterval;
-  SavingsPlansTargetCoverage?: number;
+  SavingsPlansTargetCoverage?: number | undefined;
 }
 export interface CommitmentPurchaseAnalysisConfiguration {
-  SavingsPlansPurchaseAnalysisConfiguration?: SavingsPlansPurchaseAnalysisConfiguration;
+  SavingsPlansPurchaseAnalysisConfiguration?: SavingsPlansPurchaseAnalysisConfiguration | undefined;
 }
 export interface GetCommitmentPurchaseAnalysisResponse {
   EstimatedCompletionTime: string;
-  AnalysisCompletionTime?: string;
+  AnalysisCompletionTime?: string | undefined;
   AnalysisStartedTime: string;
   AnalysisId: string;
   AnalysisStatus: AnalysisStatus;
-  ErrorCode?: ErrorCode;
-  AnalysisDetails?: AnalysisDetails;
+  ErrorCode?: ErrorCode | undefined;
+  AnalysisDetails?: AnalysisDetails | undefined;
   CommitmentPurchaseAnalysisConfiguration: CommitmentPurchaseAnalysisConfiguration;
 }
 export type MetricName = string;
 export type MetricNames = string[];
-export type GroupDefinitionType = "DIMENSION" | "TAG" | "COST_CATEGORY" | (string & {});
+export type GroupDefinitionType =
+  | "DIMENSION"
+  | "TAG"
+  | "COST_CATEGORY"
+  | "PRODUCT_ATTRIBUTE"
+  | (string & {});
 export type GroupDefinitionKey = string;
 export interface GroupDefinition {
-  Type?: GroupDefinitionType;
-  Key?: string;
+  Type?: GroupDefinitionType | undefined;
+  Key?: string | undefined;
 }
 export type GroupDefinitions = GroupDefinition[];
 export type BillingViewArn = string;
 export interface GetCostAndUsageRequest {
   TimePeriod: DateInterval;
   Granularity: Granularity;
-  Filter?: Expression;
+  Filter?: Expression | undefined;
   Metrics: string[];
-  GroupBy?: GroupDefinition[];
-  BillingViewArn?: string;
-  NextPageToken?: string;
+  GroupBy?: GroupDefinition[] | undefined;
+  BillingViewArn?: string | undefined;
+  NextPageToken?: string | undefined;
 }
 export type MetricAmount = string;
 export type MetricUnit = string;
 export interface MetricValue {
-  Amount?: string;
-  Unit?: string;
+  Amount?: string | undefined;
+  Unit?: string | undefined;
 }
 export type Metrics = { [key: string]: MetricValue | undefined };
 export type Key = string;
 export type Keys = string[];
 export interface Group {
-  Keys?: string[];
-  Metrics?: { [key: string]: MetricValue | undefined };
+  Keys?: string[] | undefined;
+  Metrics?: { [key: string]: MetricValue | undefined } | undefined;
 }
 export type Groups = Group[];
 export type Estimated = boolean;
 export interface ResultByTime {
-  TimePeriod?: DateInterval;
-  Total?: { [key: string]: MetricValue | undefined };
-  Groups?: Group[];
-  Estimated?: boolean;
+  TimePeriod?: DateInterval | undefined;
+  Total?: { [key: string]: MetricValue | undefined } | undefined;
+  Groups?: Group[] | undefined;
+  Estimated?: boolean | undefined;
 }
 export type ResultsByTime = ResultByTime[];
 export type AttributeType = string;
 export type AttributeValue = string;
 export type Attributes = { [key: string]: string | undefined };
 export interface DimensionValuesWithAttributes {
-  Value?: string;
-  Attributes?: { [key: string]: string | undefined };
+  Value?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
 }
 export type DimensionValuesWithAttributesList = DimensionValuesWithAttributes[];
 export interface GetCostAndUsageResponse {
-  NextPageToken?: string;
-  GroupDefinitions?: GroupDefinition[];
-  ResultsByTime?: ResultByTime[];
-  DimensionValueAttributes?: DimensionValuesWithAttributes[];
+  NextPageToken?: string | undefined;
+  GroupDefinitions?: GroupDefinition[] | undefined;
+  ResultsByTime?: ResultByTime[] | undefined;
+  DimensionValueAttributes?: DimensionValuesWithAttributes[] | undefined;
 }
 export type CostAndUsageComparisonsMaxResults = number;
 export interface GetCostAndUsageComparisonsRequest {
-  BillingViewArn?: string;
+  BillingViewArn?: string | undefined;
   BaselineTimePeriod: DateInterval;
   ComparisonTimePeriod: DateInterval;
   MetricForComparison: string;
-  Filter?: Expression;
-  GroupBy?: GroupDefinition[];
-  MaxResults?: number;
-  NextPageToken?: string;
+  Filter?: Expression | undefined;
+  GroupBy?: GroupDefinition[] | undefined;
+  MaxResults?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface ComparisonMetricValue {
-  BaselineTimePeriodAmount?: string;
-  ComparisonTimePeriodAmount?: string;
-  Difference?: string;
-  Unit?: string;
+  BaselineTimePeriodAmount?: string | undefined;
+  ComparisonTimePeriodAmount?: string | undefined;
+  Difference?: string | undefined;
+  Unit?: string | undefined;
 }
 export type ComparisonMetrics = { [key: string]: ComparisonMetricValue | undefined };
 export interface CostAndUsageComparison {
-  CostAndUsageSelector?: Expression;
-  Metrics?: { [key: string]: ComparisonMetricValue | undefined };
+  CostAndUsageSelector?: Expression | undefined;
+  Metrics?: { [key: string]: ComparisonMetricValue | undefined } | undefined;
 }
 export type CostAndUsageComparisons = CostAndUsageComparison[];
 export interface GetCostAndUsageComparisonsResponse {
-  CostAndUsageComparisons?: CostAndUsageComparison[];
-  TotalCostAndUsage?: { [key: string]: ComparisonMetricValue | undefined };
-  NextPageToken?: string;
+  CostAndUsageComparisons?: CostAndUsageComparison[] | undefined;
+  TotalCostAndUsage?: { [key: string]: ComparisonMetricValue | undefined } | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface GetCostAndUsageWithResourcesRequest {
   TimePeriod: DateInterval;
   Granularity: Granularity;
   Filter: Expression;
-  Metrics?: string[];
-  GroupBy?: GroupDefinition[];
-  BillingViewArn?: string;
-  NextPageToken?: string;
+  Metrics?: string[] | undefined;
+  GroupBy?: GroupDefinition[] | undefined;
+  BillingViewArn?: string | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface GetCostAndUsageWithResourcesResponse {
-  NextPageToken?: string;
-  GroupDefinitions?: GroupDefinition[];
-  ResultsByTime?: ResultByTime[];
-  DimensionValueAttributes?: DimensionValuesWithAttributes[];
+  NextPageToken?: string | undefined;
+  GroupDefinitions?: GroupDefinition[] | undefined;
+  ResultsByTime?: ResultByTime[] | undefined;
+  DimensionValueAttributes?: DimensionValuesWithAttributes[] | undefined;
 }
 export type SearchString = string;
 export type SortDefinitionKey = string;
 export type SortOrder = "ASCENDING" | "DESCENDING" | (string & {});
 export interface SortDefinition {
   Key: string;
-  SortOrder?: SortOrder;
+  SortOrder?: SortOrder | undefined;
 }
 export type SortDefinitions = SortDefinition[];
 export type MaxResults = number;
 export interface GetCostCategoriesRequest {
-  SearchString?: string;
+  SearchString?: string | undefined;
   TimePeriod: DateInterval;
-  CostCategoryName?: string;
-  Filter?: Expression;
-  SortBy?: SortDefinition[];
-  BillingViewArn?: string;
-  MaxResults?: number;
-  NextPageToken?: string;
+  CostCategoryName?: string | undefined;
+  Filter?: Expression | undefined;
+  SortBy?: SortDefinition[] | undefined;
+  BillingViewArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export type CostCategoryNamesList = string[];
 export type CostCategoryValuesList = string[];
 export interface GetCostCategoriesResponse {
-  NextPageToken?: string;
-  CostCategoryNames?: string[];
-  CostCategoryValues?: string[];
+  NextPageToken?: string | undefined;
+  CostCategoryNames?: string[] | undefined;
+  CostCategoryValues?: string[] | undefined;
   ReturnSize: number;
   TotalSize: number;
 }
 export type CostComparisonDriversMaxResults = number;
 export interface GetCostComparisonDriversRequest {
-  BillingViewArn?: string;
+  BillingViewArn?: string | undefined;
   BaselineTimePeriod: DateInterval;
   ComparisonTimePeriod: DateInterval;
   MetricForComparison: string;
-  Filter?: Expression;
-  GroupBy?: GroupDefinition[];
-  MaxResults?: number;
-  NextPageToken?: string;
+  Filter?: Expression | undefined;
+  GroupBy?: GroupDefinition[] | undefined;
+  MaxResults?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface CostDriver {
-  Type?: string;
-  Name?: string;
-  Metrics?: { [key: string]: ComparisonMetricValue | undefined };
+  Type?: string | undefined;
+  Name?: string | undefined;
+  Metrics?: { [key: string]: ComparisonMetricValue | undefined } | undefined;
 }
 export type CostDrivers = CostDriver[];
 export interface CostComparisonDriver {
-  CostSelector?: Expression;
-  Metrics?: { [key: string]: ComparisonMetricValue | undefined };
-  CostDrivers?: CostDriver[];
+  CostSelector?: Expression | undefined;
+  Metrics?: { [key: string]: ComparisonMetricValue | undefined } | undefined;
+  CostDrivers?: CostDriver[] | undefined;
 }
 export type CostComparisonDrivers = CostComparisonDriver[];
 export interface GetCostComparisonDriversResponse {
-  CostComparisonDrivers?: CostComparisonDriver[];
-  NextPageToken?: string;
+  CostComparisonDrivers?: CostComparisonDriver[] | undefined;
+  NextPageToken?: string | undefined;
 }
 export type Metric =
   | "BLENDED_COST"
@@ -915,247 +934,255 @@ export type Metric =
   | "NET_AMORTIZED_COST"
   | "USAGE_QUANTITY"
   | "NORMALIZED_USAGE_AMOUNT"
+  | "LIST_COST"
+  | "CONTRACTED_COST"
+  | "BILLED_COST"
+  | "PUBLIC_EQUIVALENT_BILLED_COST"
+  | "PUBLIC_ON_DEMAND_COST"
+  | "ESTIMATED_CONTRACTED_COST"
   | (string & {});
 export type PredictionIntervalLevel = number;
 export interface GetCostForecastRequest {
   TimePeriod: DateInterval;
   Metric: Metric;
   Granularity: Granularity;
-  Filter?: Expression;
-  BillingViewArn?: string;
-  PredictionIntervalLevel?: number;
+  Filter?: Expression | undefined;
+  BillingViewArn?: string | undefined;
+  PredictionIntervalLevel?: number | undefined;
 }
 export interface ForecastResult {
-  TimePeriod?: DateInterval;
-  MeanValue?: string;
-  PredictionIntervalLowerBound?: string;
-  PredictionIntervalUpperBound?: string;
+  TimePeriod?: DateInterval | undefined;
+  MeanValue?: string | undefined;
+  PredictionIntervalLowerBound?: string | undefined;
+  PredictionIntervalUpperBound?: string | undefined;
 }
 export type ForecastResultsByTime = ForecastResult[];
 export interface GetCostForecastResponse {
-  Total?: MetricValue;
-  ForecastResultsByTime?: ForecastResult[];
+  Total?: MetricValue | undefined;
+  ForecastResultsByTime?: ForecastResult[] | undefined;
 }
+export type DimensionKey = string;
 export type Context = "COST_AND_USAGE" | "RESERVATIONS" | "SAVINGS_PLANS" | (string & {});
 export interface GetDimensionValuesRequest {
-  SearchString?: string;
+  SearchString?: string | undefined;
   TimePeriod: DateInterval;
   Dimension: Dimension;
-  Context?: Context;
-  Filter?: Expression;
-  SortBy?: SortDefinition[];
-  BillingViewArn?: string;
-  MaxResults?: number;
-  NextPageToken?: string;
+  DimensionKey?: string | undefined;
+  Context?: Context | undefined;
+  Filter?: Expression | undefined;
+  SortBy?: SortDefinition[] | undefined;
+  BillingViewArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface GetDimensionValuesResponse {
   DimensionValues: DimensionValuesWithAttributes[];
   ReturnSize: number;
   TotalSize: number;
-  NextPageToken?: string;
+  NextPageToken?: string | undefined;
 }
 export interface GetReservationCoverageRequest {
   TimePeriod: DateInterval;
-  GroupBy?: GroupDefinition[];
-  Granularity?: Granularity;
-  Filter?: Expression;
-  Metrics?: string[];
-  NextPageToken?: string;
-  SortBy?: SortDefinition;
-  MaxResults?: number;
+  GroupBy?: GroupDefinition[] | undefined;
+  Granularity?: Granularity | undefined;
+  Filter?: Expression | undefined;
+  Metrics?: string[] | undefined;
+  NextPageToken?: string | undefined;
+  SortBy?: SortDefinition | undefined;
+  MaxResults?: number | undefined;
 }
 export type OnDemandHours = string;
 export type ReservedHours = string;
 export type TotalRunningHours = string;
 export type CoverageHoursPercentage = string;
 export interface CoverageHours {
-  OnDemandHours?: string;
-  ReservedHours?: string;
-  TotalRunningHours?: string;
-  CoverageHoursPercentage?: string;
+  OnDemandHours?: string | undefined;
+  ReservedHours?: string | undefined;
+  TotalRunningHours?: string | undefined;
+  CoverageHoursPercentage?: string | undefined;
 }
 export type OnDemandNormalizedUnits = string;
 export type ReservedNormalizedUnits = string;
 export type TotalRunningNormalizedUnits = string;
 export type CoverageNormalizedUnitsPercentage = string;
 export interface CoverageNormalizedUnits {
-  OnDemandNormalizedUnits?: string;
-  ReservedNormalizedUnits?: string;
-  TotalRunningNormalizedUnits?: string;
-  CoverageNormalizedUnitsPercentage?: string;
+  OnDemandNormalizedUnits?: string | undefined;
+  ReservedNormalizedUnits?: string | undefined;
+  TotalRunningNormalizedUnits?: string | undefined;
+  CoverageNormalizedUnitsPercentage?: string | undefined;
 }
 export type OnDemandCost = string;
 export interface CoverageCost {
-  OnDemandCost?: string;
+  OnDemandCost?: string | undefined;
 }
 export interface Coverage {
-  CoverageHours?: CoverageHours;
-  CoverageNormalizedUnits?: CoverageNormalizedUnits;
-  CoverageCost?: CoverageCost;
+  CoverageHours?: CoverageHours | undefined;
+  CoverageNormalizedUnits?: CoverageNormalizedUnits | undefined;
+  CoverageCost?: CoverageCost | undefined;
 }
 export interface ReservationCoverageGroup {
-  Attributes?: { [key: string]: string | undefined };
-  Coverage?: Coverage;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  Coverage?: Coverage | undefined;
 }
 export type ReservationCoverageGroups = ReservationCoverageGroup[];
 export interface CoverageByTime {
-  TimePeriod?: DateInterval;
-  Groups?: ReservationCoverageGroup[];
-  Total?: Coverage;
+  TimePeriod?: DateInterval | undefined;
+  Groups?: ReservationCoverageGroup[] | undefined;
+  Total?: Coverage | undefined;
 }
 export type CoveragesByTime = CoverageByTime[];
 export interface GetReservationCoverageResponse {
   CoveragesByTime: CoverageByTime[];
-  Total?: Coverage;
-  NextPageToken?: string;
+  Total?: Coverage | undefined;
+  NextPageToken?: string | undefined;
 }
 export type LookbackPeriodInDays = "SEVEN_DAYS" | "THIRTY_DAYS" | "SIXTY_DAYS" | (string & {});
 export type OfferingClass = "STANDARD" | "CONVERTIBLE" | (string & {});
 export interface EC2Specification {
-  OfferingClass?: OfferingClass;
+  OfferingClass?: OfferingClass | undefined;
 }
 export interface ServiceSpecification {
-  EC2Specification?: EC2Specification;
+  EC2Specification?: EC2Specification | undefined;
 }
 export type RecommendationsPageSize = number;
 export interface GetReservationPurchaseRecommendationRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
   Service: string;
-  Filter?: Expression;
-  AccountScope?: AccountScope;
-  LookbackPeriodInDays?: LookbackPeriodInDays;
-  TermInYears?: TermInYears;
-  PaymentOption?: PaymentOption;
-  ServiceSpecification?: ServiceSpecification;
-  PageSize?: number;
-  NextPageToken?: string;
+  Filter?: Expression | undefined;
+  AccountScope?: AccountScope | undefined;
+  LookbackPeriodInDays?: LookbackPeriodInDays | undefined;
+  TermInYears?: TermInYears | undefined;
+  PaymentOption?: PaymentOption | undefined;
+  ServiceSpecification?: ServiceSpecification | undefined;
+  PageSize?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface ReservationPurchaseRecommendationMetadata {
-  RecommendationId?: string;
-  GenerationTimestamp?: string;
-  AdditionalMetadata?: string;
+  RecommendationId?: string | undefined;
+  GenerationTimestamp?: string | undefined;
+  AdditionalMetadata?: string | undefined;
 }
 export interface EC2InstanceDetails {
-  Family?: string;
-  InstanceType?: string;
-  Region?: string;
-  AvailabilityZone?: string;
-  Platform?: string;
-  Tenancy?: string;
-  CurrentGeneration?: boolean;
-  SizeFlexEligible?: boolean;
+  Family?: string | undefined;
+  InstanceType?: string | undefined;
+  Region?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  Platform?: string | undefined;
+  Tenancy?: string | undefined;
+  CurrentGeneration?: boolean | undefined;
+  SizeFlexEligible?: boolean | undefined;
 }
 export interface RDSInstanceDetails {
-  Family?: string;
-  InstanceType?: string;
-  Region?: string;
-  DatabaseEngine?: string;
-  DatabaseEdition?: string;
-  DeploymentOption?: string;
-  LicenseModel?: string;
-  CurrentGeneration?: boolean;
-  SizeFlexEligible?: boolean;
-  DeploymentModel?: string;
+  Family?: string | undefined;
+  InstanceType?: string | undefined;
+  Region?: string | undefined;
+  DatabaseEngine?: string | undefined;
+  DatabaseEdition?: string | undefined;
+  DeploymentOption?: string | undefined;
+  LicenseModel?: string | undefined;
+  CurrentGeneration?: boolean | undefined;
+  SizeFlexEligible?: boolean | undefined;
+  DeploymentModel?: string | undefined;
 }
 export interface RedshiftInstanceDetails {
-  Family?: string;
-  NodeType?: string;
-  Region?: string;
-  CurrentGeneration?: boolean;
-  SizeFlexEligible?: boolean;
+  Family?: string | undefined;
+  NodeType?: string | undefined;
+  Region?: string | undefined;
+  CurrentGeneration?: boolean | undefined;
+  SizeFlexEligible?: boolean | undefined;
 }
 export interface ElastiCacheInstanceDetails {
-  Family?: string;
-  NodeType?: string;
-  Region?: string;
-  ProductDescription?: string;
-  CurrentGeneration?: boolean;
-  SizeFlexEligible?: boolean;
+  Family?: string | undefined;
+  NodeType?: string | undefined;
+  Region?: string | undefined;
+  ProductDescription?: string | undefined;
+  CurrentGeneration?: boolean | undefined;
+  SizeFlexEligible?: boolean | undefined;
 }
 export interface ESInstanceDetails {
-  InstanceClass?: string;
-  InstanceSize?: string;
-  Region?: string;
-  CurrentGeneration?: boolean;
-  SizeFlexEligible?: boolean;
+  InstanceClass?: string | undefined;
+  InstanceSize?: string | undefined;
+  Region?: string | undefined;
+  CurrentGeneration?: boolean | undefined;
+  SizeFlexEligible?: boolean | undefined;
 }
 export interface MemoryDBInstanceDetails {
-  Family?: string;
-  NodeType?: string;
-  Region?: string;
-  CurrentGeneration?: boolean;
-  SizeFlexEligible?: boolean;
+  Family?: string | undefined;
+  NodeType?: string | undefined;
+  Region?: string | undefined;
+  CurrentGeneration?: boolean | undefined;
+  SizeFlexEligible?: boolean | undefined;
 }
 export interface InstanceDetails {
-  EC2InstanceDetails?: EC2InstanceDetails;
-  RDSInstanceDetails?: RDSInstanceDetails;
-  RedshiftInstanceDetails?: RedshiftInstanceDetails;
-  ElastiCacheInstanceDetails?: ElastiCacheInstanceDetails;
-  ESInstanceDetails?: ESInstanceDetails;
-  MemoryDBInstanceDetails?: MemoryDBInstanceDetails;
+  EC2InstanceDetails?: EC2InstanceDetails | undefined;
+  RDSInstanceDetails?: RDSInstanceDetails | undefined;
+  RedshiftInstanceDetails?: RedshiftInstanceDetails | undefined;
+  ElastiCacheInstanceDetails?: ElastiCacheInstanceDetails | undefined;
+  ESInstanceDetails?: ESInstanceDetails | undefined;
+  MemoryDBInstanceDetails?: MemoryDBInstanceDetails | undefined;
 }
 export interface DynamoDBCapacityDetails {
-  CapacityUnits?: string;
-  Region?: string;
+  CapacityUnits?: string | undefined;
+  Region?: string | undefined;
 }
 export interface ReservedCapacityDetails {
-  DynamoDBCapacityDetails?: DynamoDBCapacityDetails;
+  DynamoDBCapacityDetails?: DynamoDBCapacityDetails | undefined;
 }
 export interface ReservationPurchaseRecommendationDetail {
-  AccountId?: string;
-  InstanceDetails?: InstanceDetails;
-  RecommendedNumberOfInstancesToPurchase?: string;
-  RecommendedNormalizedUnitsToPurchase?: string;
-  MinimumNumberOfInstancesUsedPerHour?: string;
-  MinimumNormalizedUnitsUsedPerHour?: string;
-  MaximumNumberOfInstancesUsedPerHour?: string;
-  MaximumNormalizedUnitsUsedPerHour?: string;
-  AverageNumberOfInstancesUsedPerHour?: string;
-  AverageNormalizedUnitsUsedPerHour?: string;
-  AverageUtilization?: string;
-  EstimatedBreakEvenInMonths?: string;
-  CurrencyCode?: string;
-  EstimatedMonthlySavingsAmount?: string;
-  EstimatedMonthlySavingsPercentage?: string;
-  EstimatedMonthlyOnDemandCost?: string;
-  EstimatedReservationCostForLookbackPeriod?: string;
-  UpfrontCost?: string;
-  RecurringStandardMonthlyCost?: string;
-  ReservedCapacityDetails?: ReservedCapacityDetails;
-  RecommendedNumberOfCapacityUnitsToPurchase?: string;
-  MinimumNumberOfCapacityUnitsUsedPerHour?: string;
-  MaximumNumberOfCapacityUnitsUsedPerHour?: string;
-  AverageNumberOfCapacityUnitsUsedPerHour?: string;
+  AccountId?: string | undefined;
+  InstanceDetails?: InstanceDetails | undefined;
+  RecommendedNumberOfInstancesToPurchase?: string | undefined;
+  RecommendedNormalizedUnitsToPurchase?: string | undefined;
+  MinimumNumberOfInstancesUsedPerHour?: string | undefined;
+  MinimumNormalizedUnitsUsedPerHour?: string | undefined;
+  MaximumNumberOfInstancesUsedPerHour?: string | undefined;
+  MaximumNormalizedUnitsUsedPerHour?: string | undefined;
+  AverageNumberOfInstancesUsedPerHour?: string | undefined;
+  AverageNormalizedUnitsUsedPerHour?: string | undefined;
+  AverageUtilization?: string | undefined;
+  EstimatedBreakEvenInMonths?: string | undefined;
+  CurrencyCode?: string | undefined;
+  EstimatedMonthlySavingsAmount?: string | undefined;
+  EstimatedMonthlySavingsPercentage?: string | undefined;
+  EstimatedMonthlyOnDemandCost?: string | undefined;
+  EstimatedReservationCostForLookbackPeriod?: string | undefined;
+  UpfrontCost?: string | undefined;
+  RecurringStandardMonthlyCost?: string | undefined;
+  ReservedCapacityDetails?: ReservedCapacityDetails | undefined;
+  RecommendedNumberOfCapacityUnitsToPurchase?: string | undefined;
+  MinimumNumberOfCapacityUnitsUsedPerHour?: string | undefined;
+  MaximumNumberOfCapacityUnitsUsedPerHour?: string | undefined;
+  AverageNumberOfCapacityUnitsUsedPerHour?: string | undefined;
 }
 export type ReservationPurchaseRecommendationDetails = ReservationPurchaseRecommendationDetail[];
 export interface ReservationPurchaseRecommendationSummary {
-  TotalEstimatedMonthlySavingsAmount?: string;
-  TotalEstimatedMonthlySavingsPercentage?: string;
-  CurrencyCode?: string;
+  TotalEstimatedMonthlySavingsAmount?: string | undefined;
+  TotalEstimatedMonthlySavingsPercentage?: string | undefined;
+  CurrencyCode?: string | undefined;
 }
 export interface ReservationPurchaseRecommendation {
-  AccountScope?: AccountScope;
-  LookbackPeriodInDays?: LookbackPeriodInDays;
-  TermInYears?: TermInYears;
-  PaymentOption?: PaymentOption;
-  ServiceSpecification?: ServiceSpecification;
-  RecommendationDetails?: ReservationPurchaseRecommendationDetail[];
-  RecommendationSummary?: ReservationPurchaseRecommendationSummary;
+  AccountScope?: AccountScope | undefined;
+  LookbackPeriodInDays?: LookbackPeriodInDays | undefined;
+  TermInYears?: TermInYears | undefined;
+  PaymentOption?: PaymentOption | undefined;
+  ServiceSpecification?: ServiceSpecification | undefined;
+  RecommendationDetails?: ReservationPurchaseRecommendationDetail[] | undefined;
+  RecommendationSummary?: ReservationPurchaseRecommendationSummary | undefined;
 }
 export type ReservationPurchaseRecommendations = ReservationPurchaseRecommendation[];
 export interface GetReservationPurchaseRecommendationResponse {
-  Metadata?: ReservationPurchaseRecommendationMetadata;
-  Recommendations?: ReservationPurchaseRecommendation[];
-  NextPageToken?: string;
+  Metadata?: ReservationPurchaseRecommendationMetadata | undefined;
+  Recommendations?: ReservationPurchaseRecommendation[] | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface GetReservationUtilizationRequest {
   TimePeriod: DateInterval;
-  GroupBy?: GroupDefinition[];
-  Granularity?: Granularity;
-  Filter?: Expression;
-  SortBy?: SortDefinition;
-  NextPageToken?: string;
-  MaxResults?: number;
+  GroupBy?: GroupDefinition[] | undefined;
+  Granularity?: Granularity | undefined;
+  Filter?: Expression | undefined;
+  SortBy?: SortDefinition | undefined;
+  NextPageToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type ReservationGroupKey = string;
 export type ReservationGroupValue = string;
@@ -1177,41 +1204,41 @@ export type RICostForUnusedHours = string;
 export type RealizedSavings = string;
 export type UnrealizedSavings = string;
 export interface ReservationAggregates {
-  UtilizationPercentage?: string;
-  UtilizationPercentageInUnits?: string;
-  PurchasedHours?: string;
-  PurchasedUnits?: string;
-  TotalActualHours?: string;
-  TotalActualUnits?: string;
-  UnusedHours?: string;
-  UnusedUnits?: string;
-  OnDemandCostOfRIHoursUsed?: string;
-  NetRISavings?: string;
-  TotalPotentialRISavings?: string;
-  AmortizedUpfrontFee?: string;
-  AmortizedRecurringFee?: string;
-  TotalAmortizedFee?: string;
-  RICostForUnusedHours?: string;
-  RealizedSavings?: string;
-  UnrealizedSavings?: string;
+  UtilizationPercentage?: string | undefined;
+  UtilizationPercentageInUnits?: string | undefined;
+  PurchasedHours?: string | undefined;
+  PurchasedUnits?: string | undefined;
+  TotalActualHours?: string | undefined;
+  TotalActualUnits?: string | undefined;
+  UnusedHours?: string | undefined;
+  UnusedUnits?: string | undefined;
+  OnDemandCostOfRIHoursUsed?: string | undefined;
+  NetRISavings?: string | undefined;
+  TotalPotentialRISavings?: string | undefined;
+  AmortizedUpfrontFee?: string | undefined;
+  AmortizedRecurringFee?: string | undefined;
+  TotalAmortizedFee?: string | undefined;
+  RICostForUnusedHours?: string | undefined;
+  RealizedSavings?: string | undefined;
+  UnrealizedSavings?: string | undefined;
 }
 export interface ReservationUtilizationGroup {
-  Key?: string;
-  Value?: string;
-  Attributes?: { [key: string]: string | undefined };
-  Utilization?: ReservationAggregates;
+  Key?: string | undefined;
+  Value?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  Utilization?: ReservationAggregates | undefined;
 }
 export type ReservationUtilizationGroups = ReservationUtilizationGroup[];
 export interface UtilizationByTime {
-  TimePeriod?: DateInterval;
-  Groups?: ReservationUtilizationGroup[];
-  Total?: ReservationAggregates;
+  TimePeriod?: DateInterval | undefined;
+  Groups?: ReservationUtilizationGroup[] | undefined;
+  Total?: ReservationAggregates | undefined;
 }
 export type UtilizationsByTime = UtilizationByTime[];
 export interface GetReservationUtilizationResponse {
   UtilizationsByTime: UtilizationByTime[];
-  Total?: ReservationAggregates;
-  NextPageToken?: string;
+  Total?: ReservationAggregates | undefined;
+  NextPageToken?: string | undefined;
 }
 export type RecommendationTarget = "SAME_INSTANCE_FAMILY" | "CROSS_INSTANCE_FAMILY" | (string & {});
 export interface RightsizingRecommendationConfiguration {
@@ -1219,80 +1246,80 @@ export interface RightsizingRecommendationConfiguration {
   BenefitsConsidered: boolean;
 }
 export interface GetRightsizingRecommendationRequest {
-  Filter?: Expression;
-  Configuration?: RightsizingRecommendationConfiguration;
+  Filter?: Expression | undefined;
+  Configuration?: RightsizingRecommendationConfiguration | undefined;
   Service: string;
-  PageSize?: number;
-  NextPageToken?: string;
+  PageSize?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface RightsizingRecommendationMetadata {
-  RecommendationId?: string;
-  GenerationTimestamp?: string;
-  LookbackPeriodInDays?: LookbackPeriodInDays;
-  AdditionalMetadata?: string;
+  RecommendationId?: string | undefined;
+  GenerationTimestamp?: string | undefined;
+  LookbackPeriodInDays?: LookbackPeriodInDays | undefined;
+  AdditionalMetadata?: string | undefined;
 }
 export interface RightsizingRecommendationSummary {
-  TotalRecommendationCount?: string;
-  EstimatedTotalMonthlySavingsAmount?: string;
-  SavingsCurrencyCode?: string;
-  SavingsPercentage?: string;
+  TotalRecommendationCount?: string | undefined;
+  EstimatedTotalMonthlySavingsAmount?: string | undefined;
+  SavingsCurrencyCode?: string | undefined;
+  SavingsPercentage?: string | undefined;
 }
 export type TagValuesList = TagValues[];
 export interface EC2ResourceDetails {
-  HourlyOnDemandRate?: string;
-  InstanceType?: string;
-  Platform?: string;
-  Region?: string;
-  Sku?: string;
-  Memory?: string;
-  NetworkPerformance?: string;
-  Storage?: string;
-  Vcpu?: string;
+  HourlyOnDemandRate?: string | undefined;
+  InstanceType?: string | undefined;
+  Platform?: string | undefined;
+  Region?: string | undefined;
+  Sku?: string | undefined;
+  Memory?: string | undefined;
+  NetworkPerformance?: string | undefined;
+  Storage?: string | undefined;
+  Vcpu?: string | undefined;
 }
 export interface ResourceDetails {
-  EC2ResourceDetails?: EC2ResourceDetails;
+  EC2ResourceDetails?: EC2ResourceDetails | undefined;
 }
 export interface EBSResourceUtilization {
-  EbsReadOpsPerSecond?: string;
-  EbsWriteOpsPerSecond?: string;
-  EbsReadBytesPerSecond?: string;
-  EbsWriteBytesPerSecond?: string;
+  EbsReadOpsPerSecond?: string | undefined;
+  EbsWriteOpsPerSecond?: string | undefined;
+  EbsReadBytesPerSecond?: string | undefined;
+  EbsWriteBytesPerSecond?: string | undefined;
 }
 export interface DiskResourceUtilization {
-  DiskReadOpsPerSecond?: string;
-  DiskWriteOpsPerSecond?: string;
-  DiskReadBytesPerSecond?: string;
-  DiskWriteBytesPerSecond?: string;
+  DiskReadOpsPerSecond?: string | undefined;
+  DiskWriteOpsPerSecond?: string | undefined;
+  DiskReadBytesPerSecond?: string | undefined;
+  DiskWriteBytesPerSecond?: string | undefined;
 }
 export interface NetworkResourceUtilization {
-  NetworkInBytesPerSecond?: string;
-  NetworkOutBytesPerSecond?: string;
-  NetworkPacketsInPerSecond?: string;
-  NetworkPacketsOutPerSecond?: string;
+  NetworkInBytesPerSecond?: string | undefined;
+  NetworkOutBytesPerSecond?: string | undefined;
+  NetworkPacketsInPerSecond?: string | undefined;
+  NetworkPacketsOutPerSecond?: string | undefined;
 }
 export interface EC2ResourceUtilization {
-  MaxCpuUtilizationPercentage?: string;
-  MaxMemoryUtilizationPercentage?: string;
-  MaxStorageUtilizationPercentage?: string;
-  EBSResourceUtilization?: EBSResourceUtilization;
-  DiskResourceUtilization?: DiskResourceUtilization;
-  NetworkResourceUtilization?: NetworkResourceUtilization;
+  MaxCpuUtilizationPercentage?: string | undefined;
+  MaxMemoryUtilizationPercentage?: string | undefined;
+  MaxStorageUtilizationPercentage?: string | undefined;
+  EBSResourceUtilization?: EBSResourceUtilization | undefined;
+  DiskResourceUtilization?: DiskResourceUtilization | undefined;
+  NetworkResourceUtilization?: NetworkResourceUtilization | undefined;
 }
 export interface ResourceUtilization {
-  EC2ResourceUtilization?: EC2ResourceUtilization;
+  EC2ResourceUtilization?: EC2ResourceUtilization | undefined;
 }
 export interface CurrentInstance {
-  ResourceId?: string;
-  InstanceName?: string;
-  Tags?: TagValues[];
-  ResourceDetails?: ResourceDetails;
-  ResourceUtilization?: ResourceUtilization;
-  ReservationCoveredHoursInLookbackPeriod?: string;
-  SavingsPlansCoveredHoursInLookbackPeriod?: string;
-  OnDemandHoursInLookbackPeriod?: string;
-  TotalRunningHoursInLookbackPeriod?: string;
-  MonthlyCost?: string;
-  CurrencyCode?: string;
+  ResourceId?: string | undefined;
+  InstanceName?: string | undefined;
+  Tags?: TagValues[] | undefined;
+  ResourceDetails?: ResourceDetails | undefined;
+  ResourceUtilization?: ResourceUtilization | undefined;
+  ReservationCoveredHoursInLookbackPeriod?: string | undefined;
+  SavingsPlansCoveredHoursInLookbackPeriod?: string | undefined;
+  OnDemandHoursInLookbackPeriod?: string | undefined;
+  TotalRunningHoursInLookbackPeriod?: string | undefined;
+  MonthlyCost?: string | undefined;
+  CurrencyCode?: string | undefined;
 }
 export type RightsizingType = "TERMINATE" | "MODIFY" | (string & {});
 export type PlatformDifference =
@@ -1304,21 +1331,21 @@ export type PlatformDifference =
   | (string & {});
 export type PlatformDifferences = PlatformDifference[];
 export interface TargetInstance {
-  EstimatedMonthlyCost?: string;
-  EstimatedMonthlySavings?: string;
-  CurrencyCode?: string;
-  DefaultTargetInstance?: boolean;
-  ResourceDetails?: ResourceDetails;
-  ExpectedResourceUtilization?: ResourceUtilization;
-  PlatformDifferences?: PlatformDifference[];
+  EstimatedMonthlyCost?: string | undefined;
+  EstimatedMonthlySavings?: string | undefined;
+  CurrencyCode?: string | undefined;
+  DefaultTargetInstance?: boolean | undefined;
+  ResourceDetails?: ResourceDetails | undefined;
+  ExpectedResourceUtilization?: ResourceUtilization | undefined;
+  PlatformDifferences?: PlatformDifference[] | undefined;
 }
 export type TargetInstancesList = TargetInstance[];
 export interface ModifyRecommendationDetail {
-  TargetInstances?: TargetInstance[];
+  TargetInstances?: TargetInstance[] | undefined;
 }
 export interface TerminateRecommendationDetail {
-  EstimatedMonthlySavings?: string;
-  CurrencyCode?: string;
+  EstimatedMonthlySavings?: string | undefined;
+  CurrencyCode?: string | undefined;
 }
 export type FindingReasonCode =
   | "CPU_OVER_PROVISIONED"
@@ -1340,189 +1367,191 @@ export type FindingReasonCode =
   | (string & {});
 export type FindingReasonCodes = FindingReasonCode[];
 export interface RightsizingRecommendation {
-  AccountId?: string;
-  CurrentInstance?: CurrentInstance;
-  RightsizingType?: RightsizingType;
-  ModifyRecommendationDetail?: ModifyRecommendationDetail;
-  TerminateRecommendationDetail?: TerminateRecommendationDetail;
-  FindingReasonCodes?: FindingReasonCode[];
+  AccountId?: string | undefined;
+  CurrentInstance?: CurrentInstance | undefined;
+  RightsizingType?: RightsizingType | undefined;
+  ModifyRecommendationDetail?: ModifyRecommendationDetail | undefined;
+  TerminateRecommendationDetail?: TerminateRecommendationDetail | undefined;
+  FindingReasonCodes?: FindingReasonCode[] | undefined;
 }
 export type RightsizingRecommendationList = RightsizingRecommendation[];
 export interface GetRightsizingRecommendationResponse {
-  Metadata?: RightsizingRecommendationMetadata;
-  Summary?: RightsizingRecommendationSummary;
-  RightsizingRecommendations?: RightsizingRecommendation[];
-  NextPageToken?: string;
-  Configuration?: RightsizingRecommendationConfiguration;
+  Metadata?: RightsizingRecommendationMetadata | undefined;
+  Summary?: RightsizingRecommendationSummary | undefined;
+  RightsizingRecommendations?: RightsizingRecommendation[] | undefined;
+  NextPageToken?: string | undefined;
+  Configuration?: RightsizingRecommendationConfiguration | undefined;
 }
 export type RecommendationDetailId = string;
 export interface GetSavingsPlanPurchaseRecommendationDetailsRequest {
   RecommendationDetailId: string;
 }
 export interface RecommendationDetailData {
-  AccountScope?: AccountScope;
-  LookbackPeriodInDays?: LookbackPeriodInDays;
-  SavingsPlansType?: SupportedSavingsPlansType;
-  TermInYears?: TermInYears;
-  PaymentOption?: PaymentOption;
-  AccountId?: string;
-  CurrencyCode?: string;
-  InstanceFamily?: string;
-  Region?: string;
-  OfferingId?: string;
-  GenerationTimestamp?: string;
-  LatestUsageTimestamp?: string;
-  CurrentAverageHourlyOnDemandSpend?: string;
-  CurrentMaximumHourlyOnDemandSpend?: string;
-  CurrentMinimumHourlyOnDemandSpend?: string;
-  EstimatedAverageUtilization?: string;
-  EstimatedMonthlySavingsAmount?: string;
-  EstimatedOnDemandCost?: string;
-  EstimatedOnDemandCostWithCurrentCommitment?: string;
-  EstimatedROI?: string;
-  EstimatedSPCost?: string;
-  EstimatedSavingsAmount?: string;
-  EstimatedSavingsPercentage?: string;
-  ExistingHourlyCommitment?: string;
-  HourlyCommitmentToPurchase?: string;
-  UpfrontCost?: string;
-  CurrentAverageCoverage?: string;
-  EstimatedAverageCoverage?: string;
-  MetricsOverLookbackPeriod?: RecommendationDetailHourlyMetrics[];
+  AccountScope?: AccountScope | undefined;
+  LookbackPeriodInDays?: LookbackPeriodInDays | undefined;
+  SavingsPlansType?: SupportedSavingsPlansType | undefined;
+  TermInYears?: TermInYears | undefined;
+  PaymentOption?: PaymentOption | undefined;
+  AccountId?: string | undefined;
+  CurrencyCode?: string | undefined;
+  InstanceFamily?: string | undefined;
+  Region?: string | undefined;
+  OfferingId?: string | undefined;
+  GenerationTimestamp?: string | undefined;
+  LatestUsageTimestamp?: string | undefined;
+  CurrentAverageHourlyOnDemandSpend?: string | undefined;
+  CurrentMaximumHourlyOnDemandSpend?: string | undefined;
+  CurrentMinimumHourlyOnDemandSpend?: string | undefined;
+  EstimatedAverageUtilization?: string | undefined;
+  EstimatedMonthlySavingsAmount?: string | undefined;
+  EstimatedOnDemandCost?: string | undefined;
+  EstimatedOnDemandCostWithCurrentCommitment?: string | undefined;
+  EstimatedROI?: string | undefined;
+  EstimatedSPCost?: string | undefined;
+  EstimatedSavingsAmount?: string | undefined;
+  EstimatedSavingsPercentage?: string | undefined;
+  ExistingHourlyCommitment?: string | undefined;
+  HourlyCommitmentToPurchase?: string | undefined;
+  UpfrontCost?: string | undefined;
+  CurrentAverageCoverage?: string | undefined;
+  EstimatedAverageCoverage?: string | undefined;
+  MetricsOverLookbackPeriod?: RecommendationDetailHourlyMetrics[] | undefined;
 }
 export interface GetSavingsPlanPurchaseRecommendationDetailsResponse {
-  RecommendationDetailId?: string;
-  RecommendationDetailData?: RecommendationDetailData;
+  RecommendationDetailId?: string | undefined;
+  RecommendationDetailData?: RecommendationDetailData | undefined;
 }
 export interface GetSavingsPlansCoverageRequest {
   TimePeriod: DateInterval;
-  GroupBy?: GroupDefinition[];
-  Granularity?: Granularity;
-  Filter?: Expression;
-  Metrics?: string[];
-  NextToken?: string;
-  MaxResults?: number;
-  SortBy?: SortDefinition;
+  GroupBy?: GroupDefinition[] | undefined;
+  Granularity?: Granularity | undefined;
+  Filter?: Expression | undefined;
+  Metrics?: string[] | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  SortBy?: SortDefinition | undefined;
 }
 export interface SavingsPlansCoverageData {
-  SpendCoveredBySavingsPlans?: string;
-  OnDemandCost?: string;
-  TotalCost?: string;
-  CoveragePercentage?: string;
+  SpendCoveredBySavingsPlans?: string | undefined;
+  OnDemandCost?: string | undefined;
+  TotalCost?: string | undefined;
+  CoveragePercentage?: string | undefined;
 }
 export interface SavingsPlansCoverage {
-  Attributes?: { [key: string]: string | undefined };
-  Coverage?: SavingsPlansCoverageData;
-  TimePeriod?: DateInterval;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  Coverage?: SavingsPlansCoverageData | undefined;
+  TimePeriod?: DateInterval | undefined;
 }
 export type SavingsPlansCoverages = SavingsPlansCoverage[];
 export interface GetSavingsPlansCoverageResponse {
   SavingsPlansCoverages: SavingsPlansCoverage[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GetSavingsPlansPurchaseRecommendationRequest {
   SavingsPlansType: SupportedSavingsPlansType;
   TermInYears: TermInYears;
   PaymentOption: PaymentOption;
-  AccountScope?: AccountScope;
-  NextPageToken?: string;
-  PageSize?: number;
+  AccountScope?: AccountScope | undefined;
+  NextPageToken?: string | undefined;
+  PageSize?: number | undefined;
   LookbackPeriodInDays: LookbackPeriodInDays;
-  Filter?: Expression;
+  Filter?: Expression | undefined;
 }
 export interface SavingsPlansPurchaseRecommendationMetadata {
-  RecommendationId?: string;
-  GenerationTimestamp?: string;
-  AdditionalMetadata?: string;
+  RecommendationId?: string | undefined;
+  GenerationTimestamp?: string | undefined;
+  AdditionalMetadata?: string | undefined;
 }
 export interface SavingsPlansDetails {
-  Region?: string;
-  InstanceFamily?: string;
-  OfferingId?: string;
+  Region?: string | undefined;
+  InstanceFamily?: string | undefined;
+  OfferingId?: string | undefined;
 }
 export interface SavingsPlansPurchaseRecommendationDetail {
-  SavingsPlansDetails?: SavingsPlansDetails;
-  AccountId?: string;
-  UpfrontCost?: string;
-  EstimatedROI?: string;
-  CurrencyCode?: string;
-  EstimatedSPCost?: string;
-  EstimatedOnDemandCost?: string;
-  EstimatedOnDemandCostWithCurrentCommitment?: string;
-  EstimatedSavingsAmount?: string;
-  EstimatedSavingsPercentage?: string;
-  HourlyCommitmentToPurchase?: string;
-  EstimatedAverageUtilization?: string;
-  EstimatedMonthlySavingsAmount?: string;
-  CurrentMinimumHourlyOnDemandSpend?: string;
-  CurrentMaximumHourlyOnDemandSpend?: string;
-  CurrentAverageHourlyOnDemandSpend?: string;
-  RecommendationDetailId?: string;
+  SavingsPlansDetails?: SavingsPlansDetails | undefined;
+  AccountId?: string | undefined;
+  UpfrontCost?: string | undefined;
+  EstimatedROI?: string | undefined;
+  CurrencyCode?: string | undefined;
+  EstimatedSPCost?: string | undefined;
+  EstimatedOnDemandCost?: string | undefined;
+  EstimatedOnDemandCostWithCurrentCommitment?: string | undefined;
+  EstimatedSavingsAmount?: string | undefined;
+  EstimatedSavingsPercentage?: string | undefined;
+  HourlyCommitmentToPurchase?: string | undefined;
+  EstimatedAverageUtilization?: string | undefined;
+  EstimatedMonthlySavingsAmount?: string | undefined;
+  CurrentMinimumHourlyOnDemandSpend?: string | undefined;
+  CurrentMaximumHourlyOnDemandSpend?: string | undefined;
+  CurrentAverageHourlyOnDemandSpend?: string | undefined;
+  RecommendationDetailId?: string | undefined;
 }
 export type SavingsPlansPurchaseRecommendationDetailList =
   SavingsPlansPurchaseRecommendationDetail[];
 export interface SavingsPlansPurchaseRecommendationSummary {
-  EstimatedROI?: string;
-  CurrencyCode?: string;
-  EstimatedTotalCost?: string;
-  CurrentOnDemandSpend?: string;
-  EstimatedSavingsAmount?: string;
-  TotalRecommendationCount?: string;
-  DailyCommitmentToPurchase?: string;
-  HourlyCommitmentToPurchase?: string;
-  EstimatedSavingsPercentage?: string;
-  EstimatedMonthlySavingsAmount?: string;
-  EstimatedOnDemandCostWithCurrentCommitment?: string;
+  EstimatedROI?: string | undefined;
+  CurrencyCode?: string | undefined;
+  EstimatedTotalCost?: string | undefined;
+  CurrentOnDemandSpend?: string | undefined;
+  EstimatedSavingsAmount?: string | undefined;
+  TotalRecommendationCount?: string | undefined;
+  DailyCommitmentToPurchase?: string | undefined;
+  HourlyCommitmentToPurchase?: string | undefined;
+  EstimatedSavingsPercentage?: string | undefined;
+  EstimatedMonthlySavingsAmount?: string | undefined;
+  EstimatedOnDemandCostWithCurrentCommitment?: string | undefined;
 }
 export interface SavingsPlansPurchaseRecommendation {
-  AccountScope?: AccountScope;
-  SavingsPlansType?: SupportedSavingsPlansType;
-  TermInYears?: TermInYears;
-  PaymentOption?: PaymentOption;
-  LookbackPeriodInDays?: LookbackPeriodInDays;
-  SavingsPlansPurchaseRecommendationDetails?: SavingsPlansPurchaseRecommendationDetail[];
-  SavingsPlansPurchaseRecommendationSummary?: SavingsPlansPurchaseRecommendationSummary;
+  AccountScope?: AccountScope | undefined;
+  SavingsPlansType?: SupportedSavingsPlansType | undefined;
+  TermInYears?: TermInYears | undefined;
+  PaymentOption?: PaymentOption | undefined;
+  LookbackPeriodInDays?: LookbackPeriodInDays | undefined;
+  SavingsPlansPurchaseRecommendationDetails?:
+    | SavingsPlansPurchaseRecommendationDetail[]
+    | undefined;
+  SavingsPlansPurchaseRecommendationSummary?: SavingsPlansPurchaseRecommendationSummary | undefined;
 }
 export interface GetSavingsPlansPurchaseRecommendationResponse {
-  Metadata?: SavingsPlansPurchaseRecommendationMetadata;
-  SavingsPlansPurchaseRecommendation?: SavingsPlansPurchaseRecommendation;
-  NextPageToken?: string;
+  Metadata?: SavingsPlansPurchaseRecommendationMetadata | undefined;
+  SavingsPlansPurchaseRecommendation?: SavingsPlansPurchaseRecommendation | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface GetSavingsPlansUtilizationRequest {
   TimePeriod: DateInterval;
-  Granularity?: Granularity;
-  Filter?: Expression;
-  SortBy?: SortDefinition;
+  Granularity?: Granularity | undefined;
+  Filter?: Expression | undefined;
+  SortBy?: SortDefinition | undefined;
 }
 export interface SavingsPlansUtilization {
-  TotalCommitment?: string;
-  UsedCommitment?: string;
-  UnusedCommitment?: string;
-  UtilizationPercentage?: string;
+  TotalCommitment?: string | undefined;
+  UsedCommitment?: string | undefined;
+  UnusedCommitment?: string | undefined;
+  UtilizationPercentage?: string | undefined;
 }
 export interface SavingsPlansSavings {
-  NetSavings?: string;
-  OnDemandCostEquivalent?: string;
+  NetSavings?: string | undefined;
+  OnDemandCostEquivalent?: string | undefined;
 }
 export interface SavingsPlansAmortizedCommitment {
-  AmortizedRecurringCommitment?: string;
-  AmortizedUpfrontCommitment?: string;
-  TotalAmortizedCommitment?: string;
+  AmortizedRecurringCommitment?: string | undefined;
+  AmortizedUpfrontCommitment?: string | undefined;
+  TotalAmortizedCommitment?: string | undefined;
 }
 export interface SavingsPlansUtilizationByTime {
   TimePeriod: DateInterval;
   Utilization: SavingsPlansUtilization;
-  Savings?: SavingsPlansSavings;
-  AmortizedCommitment?: SavingsPlansAmortizedCommitment;
+  Savings?: SavingsPlansSavings | undefined;
+  AmortizedCommitment?: SavingsPlansAmortizedCommitment | undefined;
 }
 export type SavingsPlansUtilizationsByTime = SavingsPlansUtilizationByTime[];
 export interface SavingsPlansUtilizationAggregates {
   Utilization: SavingsPlansUtilization;
-  Savings?: SavingsPlansSavings;
-  AmortizedCommitment?: SavingsPlansAmortizedCommitment;
+  Savings?: SavingsPlansSavings | undefined;
+  AmortizedCommitment?: SavingsPlansAmortizedCommitment | undefined;
 }
 export interface GetSavingsPlansUtilizationResponse {
-  SavingsPlansUtilizationsByTime?: SavingsPlansUtilizationByTime[];
+  SavingsPlansUtilizationsByTime?: SavingsPlansUtilizationByTime[] | undefined;
   Total: SavingsPlansUtilizationAggregates;
 }
 export type SavingsPlansDataType =
@@ -1534,41 +1563,41 @@ export type SavingsPlansDataType =
 export type SavingsPlansDataTypes = SavingsPlansDataType[];
 export interface GetSavingsPlansUtilizationDetailsRequest {
   TimePeriod: DateInterval;
-  Filter?: Expression;
-  DataType?: SavingsPlansDataType[];
-  NextToken?: string;
-  MaxResults?: number;
-  SortBy?: SortDefinition;
+  Filter?: Expression | undefined;
+  DataType?: SavingsPlansDataType[] | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  SortBy?: SortDefinition | undefined;
 }
 export type SavingsPlanArn = string;
 export interface SavingsPlansUtilizationDetail {
-  SavingsPlanArn?: string;
-  Attributes?: { [key: string]: string | undefined };
-  Utilization?: SavingsPlansUtilization;
-  Savings?: SavingsPlansSavings;
-  AmortizedCommitment?: SavingsPlansAmortizedCommitment;
+  SavingsPlanArn?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  Utilization?: SavingsPlansUtilization | undefined;
+  Savings?: SavingsPlansSavings | undefined;
+  AmortizedCommitment?: SavingsPlansAmortizedCommitment | undefined;
 }
 export type SavingsPlansUtilizationDetails = SavingsPlansUtilizationDetail[];
 export interface GetSavingsPlansUtilizationDetailsResponse {
   SavingsPlansUtilizationDetails: SavingsPlansUtilizationDetail[];
-  Total?: SavingsPlansUtilizationAggregates;
+  Total?: SavingsPlansUtilizationAggregates | undefined;
   TimePeriod: DateInterval;
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface GetTagsRequest {
-  SearchString?: string;
+  SearchString?: string | undefined;
   TimePeriod: DateInterval;
-  TagKey?: string;
-  Filter?: Expression;
-  SortBy?: SortDefinition[];
-  BillingViewArn?: string;
-  MaxResults?: number;
-  NextPageToken?: string;
+  TagKey?: string | undefined;
+  Filter?: Expression | undefined;
+  SortBy?: SortDefinition[] | undefined;
+  BillingViewArn?: string | undefined;
+  MaxResults?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export type Entity = string;
 export type TagList = string[];
 export interface GetTagsResponse {
-  NextPageToken?: string;
+  NextPageToken?: string | undefined;
   Tags: string[];
   ReturnSize: number;
   TotalSize: number;
@@ -1577,144 +1606,144 @@ export interface GetUsageForecastRequest {
   TimePeriod: DateInterval;
   Metric: Metric;
   Granularity: Granularity;
-  Filter?: Expression;
-  BillingViewArn?: string;
-  PredictionIntervalLevel?: number;
+  Filter?: Expression | undefined;
+  BillingViewArn?: string | undefined;
+  PredictionIntervalLevel?: number | undefined;
 }
 export interface GetUsageForecastResponse {
-  Total?: MetricValue;
-  ForecastResultsByTime?: ForecastResult[];
+  Total?: MetricValue | undefined;
+  ForecastResultsByTime?: ForecastResult[] | undefined;
 }
 export type AnalysesPageSize = number;
 export type AnalysisIds = string[];
 export interface ListCommitmentPurchaseAnalysesRequest {
-  AnalysisStatus?: AnalysisStatus;
-  NextPageToken?: string;
-  PageSize?: number;
-  AnalysisIds?: string[];
+  AnalysisStatus?: AnalysisStatus | undefined;
+  NextPageToken?: string | undefined;
+  PageSize?: number | undefined;
+  AnalysisIds?: string[] | undefined;
 }
 export interface AnalysisSummary {
-  EstimatedCompletionTime?: string;
-  AnalysisCompletionTime?: string;
-  AnalysisStartedTime?: string;
-  AnalysisStatus?: AnalysisStatus;
-  ErrorCode?: ErrorCode;
-  AnalysisId?: string;
-  CommitmentPurchaseAnalysisConfiguration?: CommitmentPurchaseAnalysisConfiguration;
+  EstimatedCompletionTime?: string | undefined;
+  AnalysisCompletionTime?: string | undefined;
+  AnalysisStartedTime?: string | undefined;
+  AnalysisStatus?: AnalysisStatus | undefined;
+  ErrorCode?: ErrorCode | undefined;
+  AnalysisId?: string | undefined;
+  CommitmentPurchaseAnalysisConfiguration?: CommitmentPurchaseAnalysisConfiguration | undefined;
 }
 export type AnalysisSummaryList = AnalysisSummary[];
 export interface ListCommitmentPurchaseAnalysesResponse {
-  AnalysisSummaryList?: AnalysisSummary[];
-  NextPageToken?: string;
+  AnalysisSummaryList?: AnalysisSummary[] | undefined;
+  NextPageToken?: string | undefined;
 }
 export type CostAllocationTagsMaxResults = number;
 export interface ListCostAllocationTagBackfillHistoryRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type CostAllocationTagBackfillStatus = "SUCCEEDED" | "PROCESSING" | "FAILED" | (string & {});
 export interface CostAllocationTagBackfillRequest {
-  BackfillFrom?: string;
-  RequestedAt?: string;
-  CompletedAt?: string;
-  BackfillStatus?: CostAllocationTagBackfillStatus;
-  LastUpdatedAt?: string;
+  BackfillFrom?: string | undefined;
+  RequestedAt?: string | undefined;
+  CompletedAt?: string | undefined;
+  BackfillStatus?: CostAllocationTagBackfillStatus | undefined;
+  LastUpdatedAt?: string | undefined;
 }
 export type CostAllocationTagBackfillRequestList = CostAllocationTagBackfillRequest[];
 export interface ListCostAllocationTagBackfillHistoryResponse {
-  BackfillRequests?: CostAllocationTagBackfillRequest[];
-  NextToken?: string;
+  BackfillRequests?: CostAllocationTagBackfillRequest[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CostAllocationTagStatus = "Active" | "Inactive" | (string & {});
 export type CostAllocationTagKeyList = string[];
 export type CostAllocationTagType = "AWSGenerated" | "UserDefined" | (string & {});
 export interface ListCostAllocationTagsRequest {
-  Status?: CostAllocationTagStatus;
-  TagKeys?: string[];
-  Type?: CostAllocationTagType;
-  NextToken?: string;
-  MaxResults?: number;
+  Status?: CostAllocationTagStatus | undefined;
+  TagKeys?: string[] | undefined;
+  Type?: CostAllocationTagType | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface CostAllocationTag {
   TagKey: string;
   Type: CostAllocationTagType;
   Status: CostAllocationTagStatus;
-  LastUpdatedDate?: string;
-  LastUsedDate?: string;
+  LastUpdatedDate?: string | undefined;
+  LastUsedDate?: string | undefined;
 }
 export type CostAllocationTagList = CostAllocationTag[];
 export interface ListCostAllocationTagsResponse {
-  CostAllocationTags?: CostAllocationTag[];
-  NextToken?: string;
+  CostAllocationTags?: CostAllocationTag[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CostCategoryMaxResults = number;
 export type ResourceType = string;
 export type ResourceTypesFilterInput = string[];
 export interface ListCostCategoryDefinitionsRequest {
-  EffectiveOn?: string;
-  NextToken?: string;
-  MaxResults?: number;
-  SupportedResourceTypes?: string[];
+  EffectiveOn?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  SupportedResourceTypes?: string[] | undefined;
 }
 export type ResourceTypes = string[];
 export interface CostCategoryReference {
-  CostCategoryArn?: string;
-  Name?: string;
-  EffectiveStart?: string;
-  EffectiveEnd?: string;
-  NumberOfRules?: number;
-  ProcessingStatus?: CostCategoryProcessingStatus[];
-  Values?: string[];
-  DefaultValue?: string;
-  SupportedResourceTypes?: string[];
+  CostCategoryArn?: string | undefined;
+  Name?: string | undefined;
+  EffectiveStart?: string | undefined;
+  EffectiveEnd?: string | undefined;
+  NumberOfRules?: number | undefined;
+  ProcessingStatus?: CostCategoryProcessingStatus[] | undefined;
+  Values?: string[] | undefined;
+  DefaultValue?: string | undefined;
+  SupportedResourceTypes?: string[] | undefined;
 }
 export type CostCategoryReferencesList = CostCategoryReference[];
 export interface ListCostCategoryDefinitionsResponse {
-  CostCategoryReferences?: CostCategoryReference[];
-  NextToken?: string;
+  CostCategoryReferences?: CostCategoryReference[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCostCategoryResourceAssociationsRequest {
-  CostCategoryArn?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  CostCategoryArn?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type GenericArn = string;
 export interface CostCategoryResourceAssociation {
-  ResourceArn?: string;
-  CostCategoryName?: string;
-  CostCategoryArn?: string;
+  ResourceArn?: string | undefined;
+  CostCategoryName?: string | undefined;
+  CostCategoryArn?: string | undefined;
 }
 export type CostCategoryResourceAssociations = CostCategoryResourceAssociation[];
 export interface ListCostCategoryResourceAssociationsResponse {
-  CostCategoryResourceAssociations?: CostCategoryResourceAssociation[];
-  NextToken?: string;
+  CostCategoryResourceAssociations?: CostCategoryResourceAssociation[] | undefined;
+  NextToken?: string | undefined;
 }
 export type GenerationStatus = "SUCCEEDED" | "PROCESSING" | "FAILED" | (string & {});
 export type RecommendationId = string;
 export type RecommendationIdList = string[];
 export interface ListSavingsPlansPurchaseRecommendationGenerationRequest {
-  GenerationStatus?: GenerationStatus;
-  RecommendationIds?: string[];
-  PageSize?: number;
-  NextPageToken?: string;
+  GenerationStatus?: GenerationStatus | undefined;
+  RecommendationIds?: string[] | undefined;
+  PageSize?: number | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface GenerationSummary {
-  RecommendationId?: string;
-  GenerationStatus?: GenerationStatus;
-  GenerationStartedTime?: string;
-  GenerationCompletionTime?: string;
-  EstimatedCompletionTime?: string;
+  RecommendationId?: string | undefined;
+  GenerationStatus?: GenerationStatus | undefined;
+  GenerationStartedTime?: string | undefined;
+  GenerationCompletionTime?: string | undefined;
+  EstimatedCompletionTime?: string | undefined;
 }
 export type GenerationSummaryList = GenerationSummary[];
 export interface ListSavingsPlansPurchaseRecommendationGenerationResponse {
-  GenerationSummaryList?: GenerationSummary[];
-  NextPageToken?: string;
+  GenerationSummaryList?: GenerationSummary[] | undefined;
+  NextPageToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  ResourceTags?: ResourceTag[];
+  ResourceTags?: ResourceTag[] | undefined;
 }
 export interface ProvideAnomalyFeedbackRequest {
   AnomalyId: string;
@@ -1735,13 +1764,13 @@ export interface StartCostAllocationTagBackfillRequest {
   BackfillFrom: string;
 }
 export interface StartCostAllocationTagBackfillResponse {
-  BackfillRequest?: CostAllocationTagBackfillRequest;
+  BackfillRequest?: CostAllocationTagBackfillRequest | undefined;
 }
 export interface StartSavingsPlansPurchaseRecommendationGenerationRequest {}
 export interface StartSavingsPlansPurchaseRecommendationGenerationResponse {
-  RecommendationId?: string;
-  GenerationStartedTime?: string;
-  EstimatedCompletionTime?: string;
+  RecommendationId?: string | undefined;
+  GenerationStartedTime?: string | undefined;
+  EstimatedCompletionTime?: string | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -1756,19 +1785,19 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateAnomalyMonitorRequest {
   MonitorArn: string;
-  MonitorName?: string;
+  MonitorName?: string | undefined;
 }
 export interface UpdateAnomalyMonitorResponse {
   MonitorArn: string;
 }
 export interface UpdateAnomalySubscriptionRequest {
   SubscriptionArn: string;
-  Threshold?: number;
-  Frequency?: AnomalySubscriptionFrequency;
-  MonitorArnList?: string[];
-  Subscribers?: Subscriber[];
-  SubscriptionName?: string;
-  ThresholdExpression?: Expression;
+  Threshold?: number | undefined;
+  Frequency?: AnomalySubscriptionFrequency | undefined;
+  MonitorArnList?: string[] | undefined;
+  Subscribers?: Subscriber[] | undefined;
+  SubscriptionName?: string | undefined;
+  ThresholdExpression?: Expression | undefined;
 }
 export interface UpdateAnomalySubscriptionResponse {
   SubscriptionArn: string;
@@ -1783,25 +1812,25 @@ export interface UpdateCostAllocationTagsStatusRequest {
 }
 export type ErrorMessage = string;
 export interface UpdateCostAllocationTagsStatusError_ {
-  TagKey?: string;
-  Code?: string;
-  Message?: string;
+  TagKey?: string | undefined;
+  Code?: string | undefined;
+  Message?: string | undefined;
 }
 export type UpdateCostAllocationTagsStatusErrors = UpdateCostAllocationTagsStatusError_[];
 export interface UpdateCostAllocationTagsStatusResponse {
-  Errors?: UpdateCostAllocationTagsStatusError_[];
+  Errors?: UpdateCostAllocationTagsStatusError_[] | undefined;
 }
 export interface UpdateCostCategoryDefinitionRequest {
   CostCategoryArn: string;
-  EffectiveStart?: string;
+  EffectiveStart?: string | undefined;
   RuleVersion: CostCategoryRuleVersion;
   Rules: CostCategoryRule[];
-  DefaultValue?: string;
-  SplitChargeRules?: CostCategorySplitChargeRule[];
+  DefaultValue?: string | undefined;
+  SplitChargeRules?: CostCategorySplitChargeRule[] | undefined;
 }
 export interface UpdateCostCategoryDefinitionResponse {
-  CostCategoryArn?: string;
-  EffectiveStart?: string;
+  CostCategoryArn?: string | undefined;
+  EffectiveStart?: string | undefined;
 }
 export type CreateAnomalyMonitorError =
   | LimitExceededException
@@ -1812,7 +1841,7 @@ export type CreateAnomalyMonitorError =
  * specification.
  */
 export const createAnomalyMonitor: API.OperationMethod<
-  CreateAnomalyMonitorRequest,
+  CreateAnomalyMonitorRequest & RegionInput,
   CreateAnomalyMonitorResponse,
   CreateAnomalyMonitorError,
   Credentials | HttpClient.HttpClient
@@ -1820,6 +1849,7 @@ export const createAnomalyMonitor: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<CreateAnomalyMonitorRequest>,
   output: __S(160, __c5, 0) as any as S.Schema<CreateAnomalyMonitorResponse>,
   errors: [LimitExceededException, AnomalyMonitorAlreadyExists],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAnomalyMonitor",
@@ -1838,7 +1868,7 @@ export type CreateAnomalySubscriptionError =
  * an absolute or percentage threshold and a time frequency for receiving notifications.
  */
 export const createAnomalySubscription: API.OperationMethod<
-  CreateAnomalySubscriptionRequest,
+  CreateAnomalySubscriptionRequest & RegionInput,
   CreateAnomalySubscriptionResponse,
   CreateAnomalySubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -1846,6 +1876,7 @@ export const createAnomalySubscription: API.OperationMethod<
   input: __S(192, __c6, 0) as any as S.Schema<CreateAnomalySubscriptionRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<CreateAnomalySubscriptionResponse>,
   errors: [LimitExceededException, UnknownMonitorException, AnomalySubscriptionAlreadyExists],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAnomalySubscription",
@@ -1861,7 +1892,7 @@ export type CreateCostCategoryDefinitionError =
  * Creates a new cost category with the requested name and rules.
  */
 export const createCostCategoryDefinition: API.OperationMethod<
-  CreateCostCategoryDefinitionRequest,
+  CreateCostCategoryDefinitionRequest & RegionInput,
   CreateCostCategoryDefinitionResponse,
   CreateCostCategoryDefinitionError,
   Credentials | HttpClient.HttpClient
@@ -1869,6 +1900,7 @@ export const createCostCategoryDefinition: API.OperationMethod<
   input: __S(320, __c10, 0) as any as S.Schema<CreateCostCategoryDefinitionRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<CreateCostCategoryDefinitionResponse>,
   errors: [LimitExceededException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCostCategoryDefinition",
@@ -1884,7 +1916,7 @@ export type DeleteAnomalyMonitorError =
  * Deletes a cost anomaly monitor.
  */
 export const deleteAnomalyMonitor: API.OperationMethod<
-  DeleteAnomalyMonitorRequest,
+  DeleteAnomalyMonitorRequest & RegionInput,
   DeleteAnomalyMonitorResponse,
   DeleteAnomalyMonitorError,
   Credentials | HttpClient.HttpClient
@@ -1892,6 +1924,7 @@ export const deleteAnomalyMonitor: API.OperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<DeleteAnomalyMonitorRequest>,
   output: __S(448, __c14, 0) as any as S.Schema<DeleteAnomalyMonitorResponse>,
   errors: [LimitExceededException, UnknownMonitorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAnomalyMonitor",
@@ -1907,7 +1940,7 @@ export type DeleteAnomalySubscriptionError =
  * Deletes a cost anomaly subscription.
  */
 export const deleteAnomalySubscription: API.OperationMethod<
-  DeleteAnomalySubscriptionRequest,
+  DeleteAnomalySubscriptionRequest & RegionInput,
   DeleteAnomalySubscriptionResponse,
   DeleteAnomalySubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -1915,6 +1948,7 @@ export const deleteAnomalySubscription: API.OperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<DeleteAnomalySubscriptionRequest>,
   output: __S(448, __c14, 0) as any as S.Schema<DeleteAnomalySubscriptionResponse>,
   errors: [LimitExceededException, UnknownSubscriptionException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAnomalySubscription",
@@ -1931,7 +1965,7 @@ export type DeleteCostCategoryDefinitionError =
  * categorized with this cost category.
  */
 export const deleteCostCategoryDefinition: API.OperationMethod<
-  DeleteCostCategoryDefinitionRequest,
+  DeleteCostCategoryDefinitionRequest & RegionInput,
   DeleteCostCategoryDefinitionResponse,
   DeleteCostCategoryDefinitionError,
   Credentials | HttpClient.HttpClient
@@ -1939,6 +1973,7 @@ export const deleteCostCategoryDefinition: API.OperationMethod<
   input: __S(512, __c16, 0) as any as S.Schema<DeleteCostCategoryDefinitionRequest>,
   output: __S(513, __c16, 1) as any as S.Schema<DeleteCostCategoryDefinitionResponse>,
   errors: [LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCostCategoryDefinition",
@@ -1960,7 +1995,7 @@ export type DescribeCostCategoryDefinitionError =
  * `EffectiveEnd` is omitted in the response.
  */
 export const describeCostCategoryDefinition: API.OperationMethod<
-  DescribeCostCategoryDefinitionRequest,
+  DescribeCostCategoryDefinitionRequest & RegionInput,
   DescribeCostCategoryDefinitionResponse,
   DescribeCostCategoryDefinitionError,
   Credentials | HttpClient.HttpClient
@@ -1968,6 +2003,7 @@ export const describeCostCategoryDefinition: API.OperationMethod<
   input: __S(544, __c17, 0) as any as S.Schema<DescribeCostCategoryDefinitionRequest>,
   output: __S(546, __c17, 2) as any as S.Schema<DescribeCostCategoryDefinitionResponse>,
   errors: [LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCostCategoryDefinition",
@@ -1982,7 +2018,7 @@ export type GetAnomaliesError = InvalidNextTokenException | LimitExceededExcepti
  * days.
  */
 export const getAnomalies: API.PaginatedOperationMethod<
-  GetAnomaliesRequest,
+  GetAnomaliesRequest & RegionInput,
   GetAnomaliesResponse,
   GetAnomaliesError,
   Credentials | HttpClient.HttpClient,
@@ -1991,6 +2027,7 @@ export const getAnomalies: API.PaginatedOperationMethod<
   input: __S(610, __c19, 2) as any as S.Schema<GetAnomaliesRequest>,
   output: __S(618, __c19, 10) as any as S.Schema<GetAnomaliesResponse>,
   errors: [InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAnomalies",
@@ -2014,7 +2051,7 @@ export type GetAnomalyMonitorsError =
  * list of cost anomaly monitor Amazon Resource Names (ARNs).
  */
 export const getAnomalyMonitors: API.PaginatedOperationMethod<
-  GetAnomalyMonitorsRequest,
+  GetAnomalyMonitorsRequest & RegionInput,
   GetAnomalyMonitorsResponse,
   GetAnomalyMonitorsError,
   Credentials | HttpClient.HttpClient,
@@ -2023,6 +2060,7 @@ export const getAnomalyMonitors: API.PaginatedOperationMethod<
   input: __S(640, __c20, 0) as any as S.Schema<GetAnomalyMonitorsRequest>,
   output: __S(642, __c20, 2) as any as S.Schema<GetAnomalyMonitorsResponse>,
   errors: [InvalidNextTokenException, LimitExceededException, UnknownMonitorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAnomalyMonitors",
@@ -2046,7 +2084,7 @@ export type GetAnomalySubscriptionsError =
  * list of cost anomaly monitor Amazon Resource Names (ARNs).
  */
 export const getAnomalySubscriptions: API.PaginatedOperationMethod<
-  GetAnomalySubscriptionsRequest,
+  GetAnomalySubscriptionsRequest & RegionInput,
   GetAnomalySubscriptionsResponse,
   GetAnomalySubscriptionsError,
   Credentials | HttpClient.HttpClient,
@@ -2055,6 +2093,7 @@ export const getAnomalySubscriptions: API.PaginatedOperationMethod<
   input: __S(672, __c21, 0) as any as S.Schema<GetAnomalySubscriptionsRequest>,
   output: __S(674, __c21, 2) as any as S.Schema<GetAnomalySubscriptionsResponse>,
   errors: [InvalidNextTokenException, LimitExceededException, UnknownSubscriptionException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAnomalySubscriptions",
@@ -2077,7 +2116,7 @@ export type GetApproximateUsageRecordsError =
  * granularity.
  */
 export const getApproximateUsageRecords: API.OperationMethod<
-  GetApproximateUsageRecordsRequest,
+  GetApproximateUsageRecordsRequest & RegionInput,
   GetApproximateUsageRecordsResponse,
   GetApproximateUsageRecordsError,
   Credentials | HttpClient.HttpClient
@@ -2085,6 +2124,7 @@ export const getApproximateUsageRecords: API.OperationMethod<
   input: __S(704, __c22, 0) as any as S.Schema<GetApproximateUsageRecordsRequest>,
   output: __S(706, __c22, 2) as any as S.Schema<GetApproximateUsageRecordsResponse>,
   errors: [DataUnavailableException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetApproximateUsageRecords",
@@ -2102,7 +2142,7 @@ export type GetCommitmentPurchaseAnalysisError =
  * `AnalysisId`.
  */
 export const getCommitmentPurchaseAnalysis: API.OperationMethod<
-  GetCommitmentPurchaseAnalysisRequest,
+  GetCommitmentPurchaseAnalysisRequest & RegionInput,
   GetCommitmentPurchaseAnalysisResponse,
   GetCommitmentPurchaseAnalysisError,
   Credentials | HttpClient.HttpClient
@@ -2110,6 +2150,7 @@ export const getCommitmentPurchaseAnalysis: API.OperationMethod<
   input: __S(768, __c24, 0) as any as S.Schema<GetCommitmentPurchaseAnalysisRequest>,
   output: __S(771, __c24, 3) as any as S.Schema<GetCommitmentPurchaseAnalysisResponse>,
   errors: [AnalysisNotFoundException, DataUnavailableException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCommitmentPurchaseAnalysis",
@@ -2137,7 +2178,7 @@ export type GetCostAndUsageError =
  * in the *Billing and Cost Management User Guide*.
  */
 export const getCostAndUsage: API.OperationMethod<
-  GetCostAndUsageRequest,
+  GetCostAndUsageRequest & RegionInput,
   GetCostAndUsageResponse,
   GetCostAndUsageError,
   Credentials | HttpClient.HttpClient
@@ -2153,6 +2194,7 @@ export const getCostAndUsage: API.OperationMethod<
     RequestChangedException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCostAndUsage",
@@ -2173,7 +2215,7 @@ export type GetCostAndUsageComparisonsError =
  * 38 months.
  */
 export const getCostAndUsageComparisons: API.PaginatedOperationMethod<
-  GetCostAndUsageComparisonsRequest,
+  GetCostAndUsageComparisonsRequest & RegionInput,
   GetCostAndUsageComparisonsResponse,
   GetCostAndUsageComparisonsError,
   Credentials | HttpClient.HttpClient,
@@ -2188,6 +2230,7 @@ export const getCostAndUsageComparisons: API.PaginatedOperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCostAndUsageComparisons",
@@ -2227,7 +2270,7 @@ export type GetCostAndUsageWithResourcesError =
  * Guide.
  */
 export const getCostAndUsageWithResources: API.OperationMethod<
-  GetCostAndUsageWithResourcesRequest,
+  GetCostAndUsageWithResourcesRequest & RegionInput,
   GetCostAndUsageWithResourcesResponse,
   GetCostAndUsageWithResourcesError,
   Credentials | HttpClient.HttpClient
@@ -2243,6 +2286,7 @@ export const getCostAndUsageWithResources: API.OperationMethod<
     RequestChangedException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCostAndUsageWithResources",
@@ -2266,7 +2310,7 @@ export type GetCostCategoriesError =
  * be returned by this API.
  */
 export const getCostCategories: API.OperationMethod<
-  GetCostCategoriesRequest,
+  GetCostCategoriesRequest & RegionInput,
   GetCostCategoriesResponse,
   GetCostCategoriesError,
   Credentials | HttpClient.HttpClient
@@ -2282,6 +2326,7 @@ export const getCostCategories: API.OperationMethod<
     RequestChangedException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCostCategories",
@@ -2302,7 +2347,7 @@ export type GetCostComparisonDriversError =
  * enabled multi-year data at monthly granularity, you can go back up to 38 months.
  */
 export const getCostComparisonDrivers: API.PaginatedOperationMethod<
-  GetCostComparisonDriversRequest,
+  GetCostComparisonDriversRequest & RegionInput,
   GetCostComparisonDriversResponse,
   GetCostComparisonDriversError,
   Credentials | HttpClient.HttpClient,
@@ -2317,6 +2362,7 @@ export const getCostComparisonDrivers: API.PaginatedOperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCostComparisonDrivers",
@@ -2341,7 +2387,7 @@ export type GetCostForecastError =
  * the forecast time period that you select, based on your past costs.
  */
 export const getCostForecast: API.OperationMethod<
-  GetCostForecastRequest,
+  GetCostForecastRequest & RegionInput,
   GetCostForecastResponse,
   GetCostForecastError,
   Credentials | HttpClient.HttpClient
@@ -2354,6 +2400,7 @@ export const getCostForecast: API.OperationMethod<
     LimitExceededException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCostForecast",
@@ -2375,7 +2422,7 @@ export type GetDimensionValuesError =
  * can search the dimension values for an arbitrary string.
  */
 export const getDimensionValues: API.OperationMethod<
-  GetDimensionValuesRequest,
+  GetDimensionValuesRequest & RegionInput,
   GetDimensionValuesResponse,
   GetDimensionValuesError,
   Credentials | HttpClient.HttpClient
@@ -2391,6 +2438,7 @@ export const getDimensionValues: API.OperationMethod<
     RequestChangedException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDimensionValues",
@@ -2405,11 +2453,12 @@ export type GetReservationCoverageError =
   | CommonErrors;
 /**
  * Retrieves the reservation coverage for your account, which you can use to see how much
- * of your Amazon Elastic Compute Cloud, Amazon ElastiCache, Amazon Relational Database Service,
- * or Amazon Redshift usage is covered by a reservation. An organization's management account can
- * see the coverage of the associated member accounts. This supports dimensions, cost categories,
- * and nested expressions. For any time period, you can filter data about reservation usage by
- * the following dimensions:
+ * of your Amazon Elastic Compute Cloud, Amazon Relational Database Service, Amazon ElastiCache,
+ * Amazon MemoryDB, Amazon Redshift, Amazon Elasticsearch Service, or Amazon OpenSearch Service
+ * usage a reservation covers. An organization's management account can see the coverage
+ * of the associated member accounts. The filter supports dimensions, tags, and cost
+ * categories, combined with one level of `And` or `Not`. For any time period, you can filter data about reservation usage by the following
+ * dimensions:
  *
  * - AZ
  *
@@ -2421,9 +2470,9 @@ export type GetReservationCoverageError =
  *
  * - INSTANCE_TYPE
  *
- * - LINKED_ACCOUNT
+ * - INSTANCE_TYPE_FAMILY
  *
- * - OPERATING_SYSTEM
+ * - LINKED_ACCOUNT
  *
  * - PLATFORM
  *
@@ -2435,11 +2484,17 @@ export type GetReservationCoverageError =
  *
  * - TENANCY
  *
+ * The dimensions that you can use depend on the service in the `SERVICE` filter.
+ * For details, see `Filter`.
+ *
  * To determine valid values for a dimension, use the `GetDimensionValues`
- * operation.
+ * operation with `Context` set to `COST_AND_USAGE`. Coverage filters
+ * apply to cost and usage data, so `RESERVATIONS` values such as `Windows`
+ * or `Aurora` don't match any coverage data. Use the `COST_AND_USAGE` spelling, such as
+ * `Windows (Amazon VPC)` or `Aurora MySQL`.
  */
 export const getReservationCoverage: API.OperationMethod<
-  GetReservationCoverageRequest,
+  GetReservationCoverageRequest & RegionInput,
   GetReservationCoverageResponse,
   GetReservationCoverageError,
   Credentials | HttpClient.HttpClient
@@ -2447,6 +2502,7 @@ export const getReservationCoverage: API.OperationMethod<
   input: __S(1376, __c43, 0) as any as S.Schema<GetReservationCoverageRequest>,
   output: __S(1385, __c43, 9) as any as S.Schema<GetReservationCoverageResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservationCoverage",
@@ -2480,7 +2536,7 @@ export type GetReservationPurchaseRecommendationError =
  * instance in the c4 instance family.
  */
 export const getReservationPurchaseRecommendation: API.PaginatedOperationMethod<
-  GetReservationPurchaseRecommendationRequest,
+  GetReservationPurchaseRecommendationRequest & RegionInput,
   GetReservationPurchaseRecommendationResponse,
   GetReservationPurchaseRecommendationError,
   Credentials | HttpClient.HttpClient,
@@ -2489,6 +2545,7 @@ export const getReservationPurchaseRecommendation: API.PaginatedOperationMethod<
   input: __S(1410, __c44, 2) as any as S.Schema<GetReservationPurchaseRecommendationRequest>,
   output: __S(1424, __c44, 16) as any as S.Schema<GetReservationPurchaseRecommendationResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservationPurchaseRecommendation",
@@ -2514,7 +2571,7 @@ export type GetReservationUtilizationError =
  * values. Currently, you can group only by `SUBSCRIPTION_ID`.
  */
 export const getReservationUtilization: API.OperationMethod<
-  GetReservationUtilizationRequest,
+  GetReservationUtilizationRequest & RegionInput,
   GetReservationUtilizationResponse,
   GetReservationUtilizationError,
   Credentials | HttpClient.HttpClient
@@ -2522,6 +2579,7 @@ export const getReservationUtilization: API.OperationMethod<
   input: __S(1472, __c46, 0) as any as S.Schema<GetReservationUtilizationRequest>,
   output: __S(1478, __c46, 6) as any as S.Schema<GetReservationUtilizationResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservationUtilization",
@@ -2543,7 +2601,7 @@ export type GetRightsizingRecommendationError =
  * Optimizing Your Cost with Rightsizing Recommendations in the *Billing and Cost Management User Guide*.
  */
 export const getRightsizingRecommendation: API.PaginatedOperationMethod<
-  GetRightsizingRecommendationRequest,
+  GetRightsizingRecommendationRequest & RegionInput,
   GetRightsizingRecommendationResponse,
   GetRightsizingRecommendationError,
   Credentials | HttpClient.HttpClient,
@@ -2552,6 +2610,7 @@ export const getRightsizingRecommendation: API.PaginatedOperationMethod<
   input: __S(1505, __c47, 1) as any as S.Schema<GetRightsizingRecommendationRequest>,
   output: __S(1523, __c47, 19) as any as S.Schema<GetRightsizingRecommendationResponse>,
   errors: [InvalidNextTokenException, LimitExceededException, RightsizingRecommendationNotEnabled],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRightsizingRecommendation",
@@ -2574,7 +2633,7 @@ export type GetSavingsPlanPurchaseRecommendationDetailsError =
  * data-points that construct the cost, coverage, and utilization charts.
  */
 export const getSavingsPlanPurchaseRecommendationDetails: API.OperationMethod<
-  GetSavingsPlanPurchaseRecommendationDetailsRequest,
+  GetSavingsPlanPurchaseRecommendationDetailsRequest & RegionInput,
   GetSavingsPlanPurchaseRecommendationDetailsResponse,
   GetSavingsPlanPurchaseRecommendationDetailsError,
   Credentials | HttpClient.HttpClient
@@ -2586,6 +2645,7 @@ export const getSavingsPlanPurchaseRecommendationDetails: API.OperationMethod<
     2,
   ) as any as S.Schema<GetSavingsPlanPurchaseRecommendationDetailsResponse>,
   errors: [DataUnavailableException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSavingsPlanPurchaseRecommendationDetails",
@@ -2601,9 +2661,10 @@ export type GetSavingsPlansCoverageError =
 /**
  * Retrieves the Savings Plans covered for your account. This enables you to see how much of
  * your cost is covered by a Savings Plan. An organization's management account can see the
- * coverage of the associated member accounts. This supports dimensions, cost categories, and
- * nested expressions. For any time period, you can filter data for Savings Plans usage with the
- * following dimensions:
+ * coverage of the associated member accounts. The filter supports dimensions and cost
+ * categories, combined with one level of `And` or `Not`. For details, see
+ * `Filter`. For any time period, you can filter data for Savings Plans usage with
+ * the following dimensions:
  *
  * - `LINKED_ACCOUNT`
  *
@@ -2611,13 +2672,13 @@ export type GetSavingsPlansCoverageError =
  *
  * - `SERVICE`
  *
- * - `INSTANCE_FAMILY`
+ * - `INSTANCE_TYPE_FAMILY`
  *
  * To determine valid values for a dimension, use the `GetDimensionValues`
  * operation.
  */
 export const getSavingsPlansCoverage: API.PaginatedOperationMethod<
-  GetSavingsPlansCoverageRequest,
+  GetSavingsPlansCoverageRequest & RegionInput,
   GetSavingsPlansCoverageResponse,
   GetSavingsPlansCoverageError,
   Credentials | HttpClient.HttpClient,
@@ -2626,6 +2687,7 @@ export const getSavingsPlansCoverage: API.PaginatedOperationMethod<
   input: __S(1568, __c49, 0) as any as S.Schema<GetSavingsPlansCoverageRequest>,
   output: __S(1572, __c49, 4) as any as S.Schema<GetSavingsPlansCoverageResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSavingsPlansCoverage",
@@ -2649,7 +2711,7 @@ export type GetSavingsPlansPurchaseRecommendationError =
  * them.
  */
 export const getSavingsPlansPurchaseRecommendation: API.OperationMethod<
-  GetSavingsPlansPurchaseRecommendationRequest,
+  GetSavingsPlansPurchaseRecommendationRequest & RegionInput,
   GetSavingsPlansPurchaseRecommendationResponse,
   GetSavingsPlansPurchaseRecommendationError,
   Credentials | HttpClient.HttpClient
@@ -2657,6 +2719,7 @@ export const getSavingsPlansPurchaseRecommendation: API.OperationMethod<
   input: __S(1600, __c50, 0) as any as S.Schema<GetSavingsPlansPurchaseRecommendationRequest>,
   output: __S(1606, __c50, 6) as any as S.Schema<GetSavingsPlansPurchaseRecommendationResponse>,
   errors: [InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSavingsPlansPurchaseRecommendation",
@@ -2678,7 +2741,7 @@ export type GetSavingsPlansUtilizationError =
  * `GetSavingsPlansUtilization`.
  */
 export const getSavingsPlansUtilization: API.OperationMethod<
-  GetSavingsPlansUtilizationRequest,
+  GetSavingsPlansUtilizationRequest & RegionInput,
   GetSavingsPlansUtilizationResponse,
   GetSavingsPlansUtilizationError,
   Credentials | HttpClient.HttpClient
@@ -2686,6 +2749,7 @@ export const getSavingsPlansUtilization: API.OperationMethod<
   input: __S(1632, __c51, 0) as any as S.Schema<GetSavingsPlansUtilizationRequest>,
   output: __S(1635, __c51, 3) as any as S.Schema<GetSavingsPlansUtilizationResponse>,
   errors: [DataUnavailableException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSavingsPlansUtilization",
@@ -2711,7 +2775,7 @@ export type GetSavingsPlansUtilizationDetailsError =
  * `SavingsPlansArn`.
  */
 export const getSavingsPlansUtilizationDetails: API.PaginatedOperationMethod<
-  GetSavingsPlansUtilizationDetailsRequest,
+  GetSavingsPlansUtilizationDetailsRequest & RegionInput,
   GetSavingsPlansUtilizationDetailsResponse,
   GetSavingsPlansUtilizationDetailsError,
   Credentials | HttpClient.HttpClient,
@@ -2720,6 +2784,7 @@ export const getSavingsPlansUtilizationDetails: API.PaginatedOperationMethod<
   input: __S(1696, __c53, 0) as any as S.Schema<GetSavingsPlansUtilizationDetailsRequest>,
   output: __S(1699, __c53, 3) as any as S.Schema<GetSavingsPlansUtilizationDetailsResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSavingsPlansUtilizationDetails",
@@ -2746,7 +2811,7 @@ export type GetTagsError =
  * the tag values for an arbitrary string.
  */
 export const getTags: API.OperationMethod<
-  GetTagsRequest,
+  GetTagsRequest & RegionInput,
   GetTagsResponse,
   GetTagsError,
   Credentials | HttpClient.HttpClient
@@ -2762,6 +2827,7 @@ export const getTags: API.OperationMethod<
     RequestChangedException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTags",
@@ -2781,7 +2847,7 @@ export type GetUsageForecastError =
  * over the forecast time period that you select, based on your past usage.
  */
 export const getUsageForecast: API.OperationMethod<
-  GetUsageForecastRequest,
+  GetUsageForecastRequest & RegionInput,
   GetUsageForecastResponse,
   GetUsageForecastError,
   Credentials | HttpClient.HttpClient
@@ -2795,6 +2861,7 @@ export const getUsageForecast: API.OperationMethod<
     ResourceNotFoundException,
     UnresolvableUsageUnitException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsageForecast",
@@ -2811,7 +2878,7 @@ export type ListCommitmentPurchaseAnalysesError =
  * Lists the commitment purchase analyses for your account.
  */
 export const listCommitmentPurchaseAnalyses: API.PaginatedOperationMethod<
-  ListCommitmentPurchaseAnalysesRequest,
+  ListCommitmentPurchaseAnalysesRequest & RegionInput,
   ListCommitmentPurchaseAnalysesResponse,
   ListCommitmentPurchaseAnalysesError,
   Credentials | HttpClient.HttpClient,
@@ -2820,6 +2887,7 @@ export const listCommitmentPurchaseAnalyses: API.PaginatedOperationMethod<
   input: __S(1792, __c56, 0) as any as S.Schema<ListCommitmentPurchaseAnalysesRequest>,
   output: __S(1795, __c56, 3) as any as S.Schema<ListCommitmentPurchaseAnalysesResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCommitmentPurchaseAnalyses",
@@ -2841,7 +2909,7 @@ export type ListCostAllocationTagBackfillHistoryError =
  * Retrieves a list of your historical cost allocation tag backfill requests.
  */
 export const listCostAllocationTagBackfillHistory: API.PaginatedOperationMethod<
-  ListCostAllocationTagBackfillHistoryRequest,
+  ListCostAllocationTagBackfillHistoryRequest & RegionInput,
   ListCostAllocationTagBackfillHistoryResponse,
   ListCostAllocationTagBackfillHistoryError,
   Credentials | HttpClient.HttpClient,
@@ -2850,6 +2918,7 @@ export const listCostAllocationTagBackfillHistory: API.PaginatedOperationMethod<
   input: __S(1824, __c57, 0) as any as S.Schema<ListCostAllocationTagBackfillHistoryRequest>,
   output: __S(1826, __c57, 2) as any as S.Schema<ListCostAllocationTagBackfillHistoryResponse>,
   errors: [InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCostAllocationTagBackfillHistory",
@@ -2872,7 +2941,7 @@ export type ListCostAllocationTagsError =
  * filters. By default, all cost allocation tags are returned.
  */
 export const listCostAllocationTags: API.PaginatedOperationMethod<
-  ListCostAllocationTagsRequest,
+  ListCostAllocationTagsRequest & RegionInput,
   ListCostAllocationTagsResponse,
   ListCostAllocationTagsError,
   Credentials | HttpClient.HttpClient,
@@ -2881,6 +2950,7 @@ export const listCostAllocationTags: API.PaginatedOperationMethod<
   input: __S(1888, __c59, 0) as any as S.Schema<ListCostAllocationTagsRequest>,
   output: __S(1891, __c59, 3) as any as S.Schema<ListCostAllocationTagsResponse>,
   errors: [InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCostAllocationTags",
@@ -2905,7 +2975,7 @@ export type ListCostCategoryDefinitionsError = LimitExceededException | CommonEr
  * request can have a `MaxResults` range up to 100.
  */
 export const listCostCategoryDefinitions: API.PaginatedOperationMethod<
-  ListCostCategoryDefinitionsRequest,
+  ListCostCategoryDefinitionsRequest & RegionInput,
   ListCostCategoryDefinitionsResponse,
   ListCostCategoryDefinitionsError,
   Credentials | HttpClient.HttpClient,
@@ -2914,6 +2984,7 @@ export const listCostCategoryDefinitions: API.PaginatedOperationMethod<
   input: __S(1920, __c60, 0) as any as S.Schema<ListCostCategoryDefinitionsRequest>,
   output: __S(1923, __c60, 3) as any as S.Schema<ListCostCategoryDefinitionsResponse>,
   errors: [LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCostCategoryDefinitions",
@@ -2932,10 +3003,10 @@ export type ListCostCategoryResourceAssociationsError =
   | ResourceNotFoundException
   | CommonErrors;
 /**
- * Returns resource associations of all cost categories defined in the account. You have the option to use `CostCategoryArn` to get the association for a specific cost category. `ListCostCategoryResourceAssociations` supports pagination. The request can have a `MaxResults` range up to 100.
+ * Returns resource associations of all cost categories defined in the account. You have the option to use `CostCategoryArn` to get the association for a specific cost category. For benefit level sharing, the resource ARN is `arn:aws:billing:::benefitlevelsharing///` or `arn:aws:billing:::benefitlevelsharing/credit/`. For a Reserved Instance, `` is the management account. For a Savings Plan, it's the account that owns the Savings Plan. For benefit group sharing, the resource ARN is `arn:aws:billing:::benefitgroupsharing//`. `ListCostCategoryResourceAssociations` supports pagination. The request can have a `MaxResults` range up to 100.
  */
 export const listCostCategoryResourceAssociations: API.PaginatedOperationMethod<
-  ListCostCategoryResourceAssociationsRequest,
+  ListCostCategoryResourceAssociationsRequest & RegionInput,
   ListCostCategoryResourceAssociationsResponse,
   ListCostCategoryResourceAssociationsError,
   Credentials | HttpClient.HttpClient,
@@ -2944,6 +3015,7 @@ export const listCostCategoryResourceAssociations: API.PaginatedOperationMethod<
   input: __S(1952, __c61, 0) as any as S.Schema<ListCostCategoryResourceAssociationsRequest>,
   output: __S(1955, __c61, 3) as any as S.Schema<ListCostCategoryResourceAssociationsResponse>,
   errors: [LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCostCategoryResourceAssociations",
@@ -2967,7 +3039,7 @@ export type ListSavingsPlansPurchaseRecommendationGenerationError =
  * days.
  */
 export const listSavingsPlansPurchaseRecommendationGeneration: API.PaginatedOperationMethod<
-  ListSavingsPlansPurchaseRecommendationGenerationRequest,
+  ListSavingsPlansPurchaseRecommendationGenerationRequest & RegionInput,
   ListSavingsPlansPurchaseRecommendationGenerationResponse,
   ListSavingsPlansPurchaseRecommendationGenerationError,
   Credentials | HttpClient.HttpClient,
@@ -2984,6 +3056,7 @@ export const listSavingsPlansPurchaseRecommendationGeneration: API.PaginatedOper
     3,
   ) as any as S.Schema<ListSavingsPlansPurchaseRecommendationGenerationResponse>,
   errors: [DataUnavailableException, InvalidNextTokenException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSavingsPlansPurchaseRecommendationGeneration",
@@ -3006,7 +3079,7 @@ export type ListTagsForResourceError =
  * Resource Name (ARN).
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -3014,6 +3087,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(2016, __c63, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(2017, __c63, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3026,7 +3100,7 @@ export type ProvideAnomalyFeedbackError = LimitExceededException | CommonErrors;
  * Modifies the feedback property of a given cost anomaly.
  */
 export const provideAnomalyFeedback: API.OperationMethod<
-  ProvideAnomalyFeedbackRequest,
+  ProvideAnomalyFeedbackRequest & RegionInput,
   ProvideAnomalyFeedbackResponse,
   ProvideAnomalyFeedbackError,
   Credentials | HttpClient.HttpClient
@@ -3034,6 +3108,7 @@ export const provideAnomalyFeedback: API.OperationMethod<
   input: __S(2048, __c64, 0) as any as S.Schema<ProvideAnomalyFeedbackRequest>,
   output: __S(2049, __c64, 1) as any as S.Schema<ProvideAnomalyFeedbackResponse>,
   errors: [LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ProvideAnomalyFeedback",
@@ -3053,7 +3128,7 @@ export type StartCommitmentPurchaseAnalysisError =
  * planned commitment purchases.
  */
 export const startCommitmentPurchaseAnalysis: API.OperationMethod<
-  StartCommitmentPurchaseAnalysisRequest,
+  StartCommitmentPurchaseAnalysisRequest & RegionInput,
   StartCommitmentPurchaseAnalysisResponse,
   StartCommitmentPurchaseAnalysisError,
   Credentials | HttpClient.HttpClient
@@ -3066,6 +3141,7 @@ export const startCommitmentPurchaseAnalysis: API.OperationMethod<
     LimitExceededException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartCommitmentPurchaseAnalysis",
@@ -3083,7 +3159,7 @@ export type StartCostAllocationTagBackfillError =
  * You can request a backfill once every 24 hours.
  */
 export const startCostAllocationTagBackfill: API.OperationMethod<
-  StartCostAllocationTagBackfillRequest,
+  StartCostAllocationTagBackfillRequest & RegionInput,
   StartCostAllocationTagBackfillResponse,
   StartCostAllocationTagBackfillError,
   Credentials | HttpClient.HttpClient
@@ -3091,6 +3167,7 @@ export const startCostAllocationTagBackfill: API.OperationMethod<
   input: __S(2112, __c66, 0) as any as S.Schema<StartCostAllocationTagBackfillRequest>,
   output: __S(2113, __c66, 1) as any as S.Schema<StartCostAllocationTagBackfillResponse>,
   errors: [BackfillLimitExceededException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartCostAllocationTagBackfill",
@@ -3114,7 +3191,7 @@ export type StartSavingsPlansPurchaseRecommendationGenerationError =
  * because no input parameters are needed to support this operation.
  */
 export const startSavingsPlansPurchaseRecommendationGeneration: API.OperationMethod<
-  StartSavingsPlansPurchaseRecommendationGenerationRequest,
+  StartSavingsPlansPurchaseRecommendationGenerationRequest & RegionInput,
   StartSavingsPlansPurchaseRecommendationGenerationResponse,
   StartSavingsPlansPurchaseRecommendationGenerationError,
   Credentials | HttpClient.HttpClient
@@ -3135,6 +3212,7 @@ export const startSavingsPlansPurchaseRecommendationGeneration: API.OperationMet
     LimitExceededException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartSavingsPlansPurchaseRecommendationGeneration",
@@ -3159,7 +3237,7 @@ export type TagResourceError =
  * are reserved for Amazon Web Services use.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3167,6 +3245,7 @@ export const tagResource: API.OperationMethod<
   input: __S(2176, __c68, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(448, __c14, 0) as any as S.Schema<TagResourceResponse>,
   errors: [LimitExceededException, ResourceNotFoundException, TooManyTagsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3180,7 +3259,7 @@ export type UntagResourceError = LimitExceededException | ResourceNotFoundExcept
  * specify the value.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3188,6 +3267,7 @@ export const untagResource: API.OperationMethod<
   input: __S(2208, __c69, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(448, __c14, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [LimitExceededException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3204,7 +3284,7 @@ export type UpdateAnomalyMonitorError =
  * doesn't change anomalies detected in the past.
  */
 export const updateAnomalyMonitor: API.OperationMethod<
-  UpdateAnomalyMonitorRequest,
+  UpdateAnomalyMonitorRequest & RegionInput,
   UpdateAnomalyMonitorResponse,
   UpdateAnomalyMonitorError,
   Credentials | HttpClient.HttpClient
@@ -3212,6 +3292,7 @@ export const updateAnomalyMonitor: API.OperationMethod<
   input: __S(2240, __c70, 0) as any as S.Schema<UpdateAnomalyMonitorRequest>,
   output: __S(160, __c5, 0) as any as S.Schema<UpdateAnomalyMonitorResponse>,
   errors: [LimitExceededException, UnknownMonitorException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAnomalyMonitor",
@@ -3232,7 +3313,7 @@ export type UpdateAnomalySubscriptionError =
  * `AnomalySubscription`.
  */
 export const updateAnomalySubscription: API.OperationMethod<
-  UpdateAnomalySubscriptionRequest,
+  UpdateAnomalySubscriptionRequest & RegionInput,
   UpdateAnomalySubscriptionResponse,
   UpdateAnomalySubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -3240,6 +3321,7 @@ export const updateAnomalySubscription: API.OperationMethod<
   input: __S(2272, __c71, 0) as any as S.Schema<UpdateAnomalySubscriptionRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<UpdateAnomalySubscriptionResponse>,
   errors: [LimitExceededException, UnknownMonitorException, UnknownSubscriptionException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAnomalySubscription",
@@ -3255,7 +3337,7 @@ export type UpdateCostAllocationTagsStatusError = LimitExceededException | Commo
  * tag).
  */
 export const updateCostAllocationTagsStatus: API.OperationMethod<
-  UpdateCostAllocationTagsStatusRequest,
+  UpdateCostAllocationTagsStatusRequest & RegionInput,
   UpdateCostAllocationTagsStatusResponse,
   UpdateCostAllocationTagsStatusError,
   Credentials | HttpClient.HttpClient
@@ -3263,6 +3345,7 @@ export const updateCostAllocationTagsStatus: API.OperationMethod<
   input: __S(2306, __c72, 2) as any as S.Schema<UpdateCostAllocationTagsStatusRequest>,
   output: __S(2309, __c72, 5) as any as S.Schema<UpdateCostAllocationTagsStatusResponse>,
   errors: [LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCostAllocationTagsStatus",
@@ -3281,7 +3364,7 @@ export type UpdateCostCategoryDefinitionError =
  * for the previous months.
  */
 export const updateCostCategoryDefinition: API.OperationMethod<
-  UpdateCostCategoryDefinitionRequest,
+  UpdateCostCategoryDefinitionRequest & RegionInput,
   UpdateCostCategoryDefinitionResponse,
   UpdateCostCategoryDefinitionError,
   Credentials | HttpClient.HttpClient
@@ -3289,6 +3372,7 @@ export const updateCostCategoryDefinition: API.OperationMethod<
   input: __S(2336, __c73, 0) as any as S.Schema<UpdateCostCategoryDefinitionRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<UpdateCostCategoryDefinitionResponse>,
   errors: [LimitExceededException, ResourceNotFoundException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCostCategoryDefinition",
@@ -3318,7 +3402,7 @@ function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
-        /*@__PURE__*/ S.suspend((): S.Schema<Expression> => __S(68, __c2, 4)).annotate({
+        /*@__PURE__*/ S.suspend((): S.Schema<Expression> => __S(69, __c2, 5)).annotate({
           identifier: "Expression",
         }),
       );
@@ -3343,18 +3427,27 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
+          Key: S.String,
+          Values: S.optional(__S(32, __c1, 0)),
+          MatchOptions: S.optional(__S(65, __c2, 1)),
+        }),
+      ).annotate({ identifier: "ProductAttributeValues" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
           Or: S.optional(S.suspend(() => __S(64, __c2, 0)).annotate({ identifier: "Expressions" })),
           And: S.optional(
             S.suspend(() => __S(64, __c2, 0)).annotate({ identifier: "Expressions" }),
           ),
           Not: S.optional(
-            S.suspend((): S.Schema<Expression> => __S(68, __c2, 4)).annotate({
+            S.suspend((): S.Schema<Expression> => __S(69, __c2, 5)).annotate({
               identifier: "Expression",
             }),
           ),
           Dimensions: S.optional(__S(66, __c2, 2)),
           Tags: S.optional(__S(67, __c2, 3)),
           CostCategories: S.optional(__S(67, __c2, 3)),
+          ProductAttributes: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "Expression" });
   }
@@ -3381,7 +3474,7 @@ function __c4(j: number): any {
           LastEvaluatedDate: S.optional(S.String),
           MonitorType: S.String,
           MonitorDimension: S.optional(S.String),
-          MonitorSpecification: S.optional(__S(68, __c2, 4)),
+          MonitorSpecification: S.optional(__S(69, __c2, 5)),
           DimensionalValueCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "AnomalyMonitor" });
@@ -3418,7 +3511,7 @@ function __c7(j: number): any {
           Threshold: S.optional(S.Number),
           Frequency: S.String,
           SubscriptionName: S.String,
-          ThresholdExpression: S.optional(__S(68, __c2, 4)),
+          ThresholdExpression: S.optional(__S(69, __c2, 5)),
         }),
       ).annotate({ identifier: "AnomalySubscription" });
   }
@@ -3471,7 +3564,7 @@ function __c11(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Value: S.optional(S.String),
-          Rule: S.optional(__S(68, __c2, 4)),
+          Rule: S.optional(__S(69, __c2, 5)),
           InheritedValue: S.optional(__S(352, __c11, 0)),
           Type: S.optional(S.String),
         }),
@@ -3839,7 +3932,7 @@ function __c27(j: number): any {
         S.Struct({
           TimePeriod: __S(736, __c23, 0),
           Granularity: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           Metrics: __S(32, __c1, 0),
           GroupBy: S.optional(__S(897, __c28, 1)),
           BillingViewArn: S.optional(S.String),
@@ -3923,7 +4016,7 @@ function __c33(j: number): any {
           BaselineTimePeriod: __S(736, __c23, 0),
           ComparisonTimePeriod: __S(736, __c23, 0),
           MetricForComparison: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           GroupBy: S.optional(__S(897, __c28, 1)),
           MaxResults: S.optional(S.Number),
           NextPageToken: S.optional(S.String),
@@ -3932,7 +4025,7 @@ function __c33(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          CostAndUsageSelector: S.optional(__S(68, __c2, 4)),
+          CostAndUsageSelector: S.optional(__S(69, __c2, 5)),
           Metrics: S.optional(__S(1089, __c34, 1)),
         }),
       ).annotate({ identifier: "CostAndUsageComparison" });
@@ -3970,7 +4063,7 @@ function __c35(j: number): any {
         S.Struct({
           TimePeriod: __S(736, __c23, 0),
           Granularity: S.String,
-          Filter: __S(68, __c2, 4),
+          Filter: __S(69, __c2, 5),
           Metrics: S.optional(__S(32, __c1, 0)),
           GroupBy: S.optional(__S(897, __c28, 1)),
           BillingViewArn: S.optional(S.String),
@@ -3987,7 +4080,7 @@ function __c36(j: number): any {
           SearchString: S.optional(S.String),
           TimePeriod: __S(736, __c23, 0),
           CostCategoryName: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           SortBy: S.optional(__S(1216, __c38, 0)),
           BillingViewArn: S.optional(S.String),
           MaxResults: S.optional(S.Number),
@@ -4029,7 +4122,7 @@ function __c39(j: number): any {
           BaselineTimePeriod: __S(736, __c23, 0),
           ComparisonTimePeriod: __S(736, __c23, 0),
           MetricForComparison: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           GroupBy: S.optional(__S(897, __c28, 1)),
           MaxResults: S.optional(S.Number),
           NextPageToken: S.optional(S.String),
@@ -4048,7 +4141,7 @@ function __c39(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          CostSelector: S.optional(__S(68, __c2, 4)),
+          CostSelector: S.optional(__S(69, __c2, 5)),
           Metrics: S.optional(__S(1089, __c34, 1)),
           CostDrivers: S.optional(__S(1250, __c39, 2)),
         }),
@@ -4072,7 +4165,7 @@ function __c40(j: number): any {
           TimePeriod: __S(736, __c23, 0),
           Metric: S.String,
           Granularity: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           BillingViewArn: S.optional(S.String),
           PredictionIntervalLevel: S.optional(S.Number),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -4109,8 +4202,9 @@ function __c42(j: number): any {
           SearchString: S.optional(S.String),
           TimePeriod: __S(736, __c23, 0),
           Dimension: S.String,
+          DimensionKey: S.optional(S.String),
           Context: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           SortBy: S.optional(__S(1216, __c38, 0)),
           BillingViewArn: S.optional(S.String),
           MaxResults: S.optional(S.Number),
@@ -4136,7 +4230,7 @@ function __c43(j: number): any {
           TimePeriod: __S(736, __c23, 0),
           GroupBy: S.optional(__S(897, __c28, 1)),
           Granularity: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           Metrics: S.optional(__S(32, __c1, 0)),
           NextPageToken: S.optional(S.String),
           SortBy: S.optional(__S(1184, __c37, 0)),
@@ -4217,7 +4311,7 @@ function __c44(j: number): any {
         S.Struct({
           AccountId: S.optional(S.String),
           Service: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           AccountScope: S.optional(S.String),
           LookbackPeriodInDays: S.optional(S.String),
           TermInYears: S.optional(S.String),
@@ -4388,7 +4482,7 @@ function __c46(j: number): any {
           TimePeriod: __S(736, __c23, 0),
           GroupBy: S.optional(__S(897, __c28, 1)),
           Granularity: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           SortBy: S.optional(__S(1184, __c37, 0)),
           NextPageToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
@@ -4456,7 +4550,7 @@ function __c47(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           Configuration: S.optional(__S(1504, __c47, 0)),
           Service: S.String,
           PageSize: S.optional(S.Number),
@@ -4668,7 +4762,7 @@ function __c49(j: number): any {
           TimePeriod: __S(736, __c23, 0),
           GroupBy: S.optional(__S(897, __c28, 1)),
           Granularity: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           Metrics: S.optional(__S(32, __c1, 0)),
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
@@ -4712,7 +4806,7 @@ function __c50(j: number): any {
           NextPageToken: S.optional(S.String),
           PageSize: S.optional(S.Number),
           LookbackPeriodInDays: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetSavingsPlansPurchaseRecommendationRequest" });
     case 1:
@@ -4792,7 +4886,7 @@ function __c51(j: number): any {
         S.Struct({
           TimePeriod: __S(736, __c23, 0),
           Granularity: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           SortBy: S.optional(__S(1184, __c37, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetSavingsPlansUtilizationRequest" });
@@ -4858,7 +4952,7 @@ function __c53(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TimePeriod: __S(736, __c23, 0),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           DataType: S.optional(__S(65, __c2, 1)),
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
@@ -4896,7 +4990,7 @@ function __c54(j: number): any {
           SearchString: S.optional(S.String),
           TimePeriod: __S(736, __c23, 0),
           TagKey: S.optional(S.String),
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           SortBy: S.optional(__S(1216, __c38, 0)),
           BillingViewArn: S.optional(S.String),
           MaxResults: S.optional(S.Number),
@@ -4922,7 +5016,7 @@ function __c55(j: number): any {
           TimePeriod: __S(736, __c23, 0),
           Metric: S.String,
           Granularity: S.String,
-          Filter: S.optional(__S(68, __c2, 4)),
+          Filter: S.optional(__S(69, __c2, 5)),
           BillingViewArn: S.optional(S.String),
           PredictionIntervalLevel: S.optional(S.Number),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -5245,7 +5339,7 @@ function __c71(j: number): any {
           MonitorArnList: S.optional(__S(32, __c1, 0)),
           Subscribers: S.optional(__S(257, __c8, 1)),
           SubscriptionName: S.optional(S.String),
-          ThresholdExpression: S.optional(__S(68, __c2, 4)),
+          ThresholdExpression: S.optional(__S(69, __c2, 5)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateAnomalySubscriptionRequest" });
   }

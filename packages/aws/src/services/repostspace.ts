@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -231,7 +233,7 @@ export type ChannelDescription = string | redacted.Redacted<string>;
 export interface CreateChannelInput {
   spaceId: string;
   channelName: string | redacted.Redacted<string>;
-  channelDescription?: string | redacted.Redacted<string>;
+  channelDescription?: string | redacted.Redacted<string> | undefined;
 }
 export interface CreateChannelOutput {
   channelId: string;
@@ -249,18 +251,18 @@ export type FeatureEnableParameter = "ENABLED" | "DISABLED" | (string & {});
 export type EmailDomain = string | redacted.Redacted<string>;
 export type AllowedDomainsList = (string | redacted.Redacted<string>)[];
 export interface SupportedEmailDomainsParameters {
-  enabled?: FeatureEnableParameter;
-  allowedDomains?: (string | redacted.Redacted<string>)[];
+  enabled?: FeatureEnableParameter | undefined;
+  allowedDomains?: (string | redacted.Redacted<string>)[] | undefined;
 }
 export interface CreateSpaceInput {
   name: string | redacted.Redacted<string>;
   subdomain: string;
   tier: TierLevel;
-  description?: string | redacted.Redacted<string>;
-  userKMSKey?: string;
-  tags?: { [key: string]: string | undefined };
-  roleArn?: string;
-  supportedEmailDomains?: SupportedEmailDomainsParameters;
+  description?: string | redacted.Redacted<string> | undefined;
+  userKMSKey?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  roleArn?: string | undefined;
+  supportedEmailDomains?: SupportedEmailDomainsParameters | undefined;
 }
 export interface CreateSpaceOutput {
   spaceId: string;
@@ -293,10 +295,10 @@ export interface GetChannelOutput {
   spaceId: string;
   channelId: string;
   channelName: string | redacted.Redacted<string>;
-  channelDescription?: string | redacted.Redacted<string>;
+  channelDescription?: string | redacted.Redacted<string> | undefined;
   createDateTime: Date;
-  deleteDateTime?: Date;
-  channelRoles?: { [key: string]: ChannelRole[] | undefined };
+  deleteDateTime?: Date | undefined;
+  channelRoles?: { [key: string]: ChannelRole[] | undefined } | undefined;
   channelStatus: ChannelStatus;
 }
 export interface GetSpaceInput {
@@ -317,8 +319,8 @@ export type UserCount = number;
 export type ContentSize = number;
 export type FeatureEnableStatus = "ENABLED" | "DISABLED" | "NOT_ALLOWED" | (string & {});
 export interface SupportedEmailDomainsStatus {
-  enabled?: FeatureEnableStatus;
-  allowedDomains?: (string | redacted.Redacted<string>)[];
+  enabled?: FeatureEnableStatus | undefined;
+  allowedDomains?: (string | redacted.Redacted<string>)[] | undefined;
 }
 export interface GetSpaceOutput {
   spaceId: string;
@@ -327,39 +329,39 @@ export interface GetSpaceOutput {
   status: string;
   configurationStatus: ConfigurationStatus;
   clientId: string;
-  identityStoreId?: string;
-  applicationArn?: string;
-  description?: string | redacted.Redacted<string>;
+  identityStoreId?: string | undefined;
+  applicationArn?: string | undefined;
+  description?: string | redacted.Redacted<string> | undefined;
   vanityDomainStatus: VanityDomainStatus;
   vanityDomain: string;
   randomDomain: string;
-  customerRoleArn?: string;
+  customerRoleArn?: string | undefined;
   createDateTime: Date;
-  deleteDateTime?: Date;
+  deleteDateTime?: Date | undefined;
   tier: TierLevel;
   storageLimit: number;
-  userAdmins?: string[];
-  groupAdmins?: string[];
-  roles?: { [key: string]: Role[] | undefined };
-  userKMSKey?: string;
-  userCount?: number;
-  contentSize?: number;
-  supportedEmailDomains?: SupportedEmailDomainsStatus;
+  userAdmins?: string[] | undefined;
+  groupAdmins?: string[] | undefined;
+  roles?: { [key: string]: Role[] | undefined } | undefined;
+  userKMSKey?: string | undefined;
+  userCount?: number | undefined;
+  contentSize?: number | undefined;
+  supportedEmailDomains?: SupportedEmailDomainsStatus | undefined;
 }
 export type ListChannelsLimit = number;
 export interface ListChannelsInput {
   spaceId: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type GroupCount = number;
 export interface ChannelData {
   spaceId: string;
   channelId: string;
   channelName: string | redacted.Redacted<string>;
-  channelDescription?: string | redacted.Redacted<string>;
+  channelDescription?: string | redacted.Redacted<string> | undefined;
   createDateTime: Date;
-  deleteDateTime?: Date;
+  deleteDateTime?: Date | undefined;
   channelStatus: ChannelStatus;
   userCount: number;
   groupCount: number;
@@ -367,18 +369,18 @@ export interface ChannelData {
 export type ChannelsList = ChannelData[];
 export interface ListChannelsOutput {
   channels: ChannelData[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ListSpacesLimit = number;
 export interface ListSpacesInput {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface SpaceData {
   spaceId: string;
   arn: string;
   name: string | redacted.Redacted<string>;
-  description?: string | redacted.Redacted<string>;
+  description?: string | redacted.Redacted<string> | undefined;
   status: string;
   configurationStatus: ConfigurationStatus;
   vanityDomainStatus: VanityDomainStatus;
@@ -387,22 +389,22 @@ export interface SpaceData {
   tier: TierLevel;
   storageLimit: number;
   createDateTime: Date;
-  deleteDateTime?: Date;
-  userKMSKey?: string;
-  userCount?: number;
-  contentSize?: number;
-  supportedEmailDomains?: SupportedEmailDomainsStatus;
+  deleteDateTime?: Date | undefined;
+  userKMSKey?: string | undefined;
+  userCount?: number | undefined;
+  contentSize?: number | undefined;
+  supportedEmailDomains?: SupportedEmailDomainsStatus | undefined;
 }
 export type SpacesList = SpaceData[];
 export interface ListSpacesOutput {
   spaces: SpaceData[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface RegisterAdminInput {
   spaceId: string;
@@ -433,15 +435,15 @@ export interface UpdateChannelInput {
   spaceId: string;
   channelId: string;
   channelName: string | redacted.Redacted<string>;
-  channelDescription?: string | redacted.Redacted<string>;
+  channelDescription?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateChannelOutput {}
 export interface UpdateSpaceInput {
   spaceId: string;
-  description?: string | redacted.Redacted<string>;
-  tier?: TierLevel;
-  roleArn?: string;
-  supportedEmailDomains?: SupportedEmailDomainsParameters;
+  description?: string | redacted.Redacted<string> | undefined;
+  tier?: TierLevel | undefined;
+  roleArn?: string | undefined;
+  supportedEmailDomains?: SupportedEmailDomainsParameters | undefined;
 }
 export interface UpdateSpaceResponse {}
 export type ValidationExceptionReason =
@@ -466,7 +468,7 @@ export type BatchAddChannelRoleToAccessorsError =
  * Add role to multiple users or groups in a private re:Post channel.
  */
 export const batchAddChannelRoleToAccessors: API.OperationMethod<
-  BatchAddChannelRoleToAccessorsInput,
+  BatchAddChannelRoleToAccessorsInput & RegionInput,
   BatchAddChannelRoleToAccessorsOutput,
   BatchAddChannelRoleToAccessorsError,
   Credentials | HttpClient.HttpClient
@@ -480,6 +482,7 @@ export const batchAddChannelRoleToAccessors: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchAddChannelRoleToAccessors",
@@ -498,7 +501,7 @@ export type BatchAddRoleError =
  * Add a role to multiple users or groups in a private re:Post.
  */
 export const batchAddRole: API.OperationMethod<
-  BatchAddRoleInput,
+  BatchAddRoleInput & RegionInput,
   BatchAddRoleOutput,
   BatchAddRoleError,
   Credentials | HttpClient.HttpClient
@@ -512,6 +515,7 @@ export const batchAddRole: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchAddRole",
@@ -530,7 +534,7 @@ export type BatchRemoveChannelRoleFromAccessorsError =
  * Remove a role from multiple users or groups in a private re:Post channel.
  */
 export const batchRemoveChannelRoleFromAccessors: API.OperationMethod<
-  BatchRemoveChannelRoleFromAccessorsInput,
+  BatchRemoveChannelRoleFromAccessorsInput & RegionInput,
   BatchRemoveChannelRoleFromAccessorsOutput,
   BatchRemoveChannelRoleFromAccessorsError,
   Credentials | HttpClient.HttpClient
@@ -544,6 +548,7 @@ export const batchRemoveChannelRoleFromAccessors: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchRemoveChannelRoleFromAccessors",
@@ -562,7 +567,7 @@ export type BatchRemoveRoleError =
  * Remove a role from multiple users or groups in a private re:Post.
  */
 export const batchRemoveRole: API.OperationMethod<
-  BatchRemoveRoleInput,
+  BatchRemoveRoleInput & RegionInput,
   BatchRemoveRoleOutput,
   BatchRemoveRoleError,
   Credentials | HttpClient.HttpClient
@@ -576,6 +581,7 @@ export const batchRemoveRole: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchRemoveRole",
@@ -596,7 +602,7 @@ export type CreateChannelError =
  * Creates a channel in an AWS re:Post Private private re:Post.
  */
 export const createChannel: API.OperationMethod<
-  CreateChannelInput,
+  CreateChannelInput & RegionInput,
   CreateChannelOutput,
   CreateChannelError,
   Credentials | HttpClient.HttpClient
@@ -612,6 +618,7 @@ export const createChannel: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateChannel",
@@ -632,7 +639,7 @@ export type CreateSpaceError =
  * Creates an AWS re:Post Private private re:Post.
  */
 export const createSpace: API.OperationMethod<
-  CreateSpaceInput,
+  CreateSpaceInput & RegionInput,
   CreateSpaceOutput,
   CreateSpaceError,
   Credentials | HttpClient.HttpClient
@@ -648,6 +655,7 @@ export const createSpace: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSpace",
@@ -666,7 +674,7 @@ export type DeleteSpaceError =
  * Deletes an AWS re:Post Private private re:Post.
  */
 export const deleteSpace: API.OperationMethod<
-  DeleteSpaceInput,
+  DeleteSpaceInput & RegionInput,
   DeleteSpaceResponse,
   DeleteSpaceError,
   Credentials | HttpClient.HttpClient
@@ -680,6 +688,7 @@ export const deleteSpace: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSpace",
@@ -698,7 +707,7 @@ export type DeregisterAdminError =
  * Removes the user or group from the list of administrators of the private re:Post.
  */
 export const deregisterAdmin: API.OperationMethod<
-  DeregisterAdminInput,
+  DeregisterAdminInput & RegionInput,
   DeregisterAdminResponse,
   DeregisterAdminError,
   Credentials | HttpClient.HttpClient
@@ -712,6 +721,7 @@ export const deregisterAdmin: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterAdmin",
@@ -730,7 +740,7 @@ export type GetChannelError =
  * Displays information about a channel in a private re:Post.
  */
 export const getChannel: API.OperationMethod<
-  GetChannelInput,
+  GetChannelInput & RegionInput,
   GetChannelOutput,
   GetChannelError,
   Credentials | HttpClient.HttpClient
@@ -744,6 +754,7 @@ export const getChannel: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetChannel",
@@ -762,7 +773,7 @@ export type GetSpaceError =
  * Displays information about the AWS re:Post Private private re:Post.
  */
 export const getSpace: API.OperationMethod<
-  GetSpaceInput,
+  GetSpaceInput & RegionInput,
   GetSpaceOutput,
   GetSpaceError,
   Credentials | HttpClient.HttpClient
@@ -776,6 +787,7 @@ export const getSpace: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSpace",
@@ -794,7 +806,7 @@ export type ListChannelsError =
  * Returns the list of channel within a private re:Post with some information about each channel.
  */
 export const listChannels: API.PaginatedOperationMethod<
-  ListChannelsInput,
+  ListChannelsInput & RegionInput,
   ListChannelsOutput,
   ListChannelsError,
   Credentials | HttpClient.HttpClient,
@@ -809,6 +821,7 @@ export const listChannels: API.PaginatedOperationMethod<
     ValidationException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListChannels",
@@ -832,7 +845,7 @@ export type ListSpacesError =
  * Returns a list of AWS re:Post Private private re:Posts in the account with some information about each private re:Post.
  */
 export const listSpaces: API.PaginatedOperationMethod<
-  ListSpacesInput,
+  ListSpacesInput & RegionInput,
   ListSpacesOutput,
   ListSpacesError,
   Credentials | HttpClient.HttpClient,
@@ -846,6 +859,7 @@ export const listSpaces: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSpaces",
@@ -870,7 +884,7 @@ export type ListTagsForResourceError =
  * Returns the tags that are associated with the AWS re:Post Private resource specified by the resourceArn. The only resource that can be tagged is a private re:Post.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -884,6 +898,7 @@ export const listTagsForResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -902,7 +917,7 @@ export type RegisterAdminError =
  * Adds a user or group to the list of administrators of the private re:Post.
  */
 export const registerAdmin: API.OperationMethod<
-  RegisterAdminInput,
+  RegisterAdminInput & RegionInput,
   RegisterAdminResponse,
   RegisterAdminError,
   Credentials | HttpClient.HttpClient
@@ -916,6 +931,7 @@ export const registerAdmin: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterAdmin",
@@ -934,7 +950,7 @@ export type SendInvitesError =
  * Sends an invitation email to selected users and groups.
  */
 export const sendInvites: API.OperationMethod<
-  SendInvitesInput,
+  SendInvitesInput & RegionInput,
   SendInvitesResponse,
   SendInvitesError,
   Credentials | HttpClient.HttpClient
@@ -948,6 +964,7 @@ export const sendInvites: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendInvites",
@@ -966,7 +983,7 @@ export type TagResourceError =
  * Associates tags with an AWS re:Post Private resource. Currently, the only resource that can be tagged is the private re:Post. If you specify a new tag key for the resource, the tag is appended to the list of tags that are associated with the resource. If you specify a tag key that's already associated with the resource, the new tag value that you specify replaces the previous value for that tag.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -980,6 +997,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -998,7 +1016,7 @@ export type UntagResourceError =
  * Removes the association of the tag with the AWS re:Post Private resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1012,6 +1030,7 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1031,7 +1050,7 @@ export type UpdateChannelError =
  * Modifies an existing channel.
  */
 export const updateChannel: API.OperationMethod<
-  UpdateChannelInput,
+  UpdateChannelInput & RegionInput,
   UpdateChannelOutput,
   UpdateChannelError,
   Credentials | HttpClient.HttpClient
@@ -1046,6 +1065,7 @@ export const updateChannel: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateChannel",
@@ -1065,7 +1085,7 @@ export type UpdateSpaceError =
  * Modifies an existing AWS re:Post Private private re:Post.
  */
 export const updateSpace: API.OperationMethod<
-  UpdateSpaceInput,
+  UpdateSpaceInput & RegionInput,
   UpdateSpaceResponse,
   UpdateSpaceError,
   Credentials | HttpClient.HttpClient
@@ -1080,6 +1100,7 @@ export const updateSpace: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSpace",

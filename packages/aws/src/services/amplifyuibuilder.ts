@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -98,7 +100,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidParameterException
   extends /*@__PURE__*/ S.TaggedError<InvalidParameterException>()(
     "InvalidParameterException",
@@ -128,7 +130,7 @@ export class ThrottlingException
     "ThrottlingException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class UnauthorizedException
   extends /*@__PURE__*/ S.TaggedError<UnauthorizedException>()(
     "UnauthorizedException",
@@ -139,7 +141,7 @@ export type ComponentName = string;
 export type ComponentType = string;
 export interface ComponentPropertyBindingProperties {
   property: string;
-  field?: string;
+  field?: string | undefined;
 }
 export interface FormBindingElement {
   element: string;
@@ -148,30 +150,30 @@ export interface FormBindingElement {
 export type FormBindings = { [key: string]: FormBindingElement | undefined };
 export type ComponentPropertyList = ComponentProperty[];
 export interface ComponentConditionProperty {
-  property?: string;
-  field?: string;
-  operator?: string;
-  operand?: string;
-  then?: ComponentProperty;
-  else?: ComponentProperty;
-  operandType?: string;
+  property?: string | undefined;
+  field?: string | undefined;
+  operator?: string | undefined;
+  operand?: string | undefined;
+  then?: ComponentProperty | undefined;
+  else?: ComponentProperty | undefined;
+  operandType?: string | undefined;
 }
 export interface ComponentProperty {
-  value?: string;
-  bindingProperties?: ComponentPropertyBindingProperties;
-  collectionBindingProperties?: ComponentPropertyBindingProperties;
-  defaultValue?: string;
-  model?: string;
-  bindings?: { [key: string]: FormBindingElement | undefined };
-  event?: string;
-  userAttribute?: string;
-  concat?: ComponentProperty[];
-  condition?: ComponentConditionProperty;
-  configured?: boolean;
-  type?: string;
-  importedValue?: string;
-  componentName?: string;
-  property?: string;
+  value?: string | undefined;
+  bindingProperties?: ComponentPropertyBindingProperties | undefined;
+  collectionBindingProperties?: ComponentPropertyBindingProperties | undefined;
+  defaultValue?: string | undefined;
+  model?: string | undefined;
+  bindings?: { [key: string]: FormBindingElement | undefined } | undefined;
+  event?: string | undefined;
+  userAttribute?: string | undefined;
+  concat?: ComponentProperty[] | undefined;
+  condition?: ComponentConditionProperty | undefined;
+  configured?: boolean | undefined;
+  type?: string | undefined;
+  importedValue?: string | undefined;
+  componentName?: string | undefined;
+  property?: string | undefined;
 }
 export type ComponentProperties = { [key: string]: ComponentProperty | undefined };
 export interface MutationActionSetStateParameter {
@@ -180,29 +182,29 @@ export interface MutationActionSetStateParameter {
   set: ComponentProperty;
 }
 export interface ActionParameters {
-  type?: ComponentProperty;
-  url?: ComponentProperty;
-  anchor?: ComponentProperty;
-  target?: ComponentProperty;
-  global?: ComponentProperty;
-  model?: string;
-  id?: ComponentProperty;
-  fields?: { [key: string]: ComponentProperty | undefined };
-  state?: MutationActionSetStateParameter;
+  type?: ComponentProperty | undefined;
+  url?: ComponentProperty | undefined;
+  anchor?: ComponentProperty | undefined;
+  target?: ComponentProperty | undefined;
+  global?: ComponentProperty | undefined;
+  model?: string | undefined;
+  id?: ComponentProperty | undefined;
+  fields?: { [key: string]: ComponentProperty | undefined } | undefined;
+  state?: MutationActionSetStateParameter | undefined;
 }
 export interface ComponentEvent {
-  action?: string;
-  parameters?: ActionParameters;
-  bindingEvent?: string;
+  action?: string | undefined;
+  parameters?: ActionParameters | undefined;
+  bindingEvent?: string | undefined;
 }
 export type ComponentEvents = { [key: string]: ComponentEvent | undefined };
 export interface ComponentChild {
   componentType: string;
   name: string;
   properties: { [key: string]: ComponentProperty | undefined };
-  children?: ComponentChild[];
-  events?: { [key: string]: ComponentEvent | undefined };
-  sourceId?: string;
+  children?: ComponentChild[] | undefined;
+  events?: { [key: string]: ComponentEvent | undefined } | undefined;
+  sourceId?: string | undefined;
 }
 export type ComponentChildList = ComponentChild[];
 export type ComponentVariantValues = { [key: string]: string | undefined };
@@ -211,34 +213,34 @@ export type ComponentOverrides = {
   [key: string]: { [key: string]: string | undefined } | undefined;
 };
 export interface ComponentVariant {
-  variantValues?: { [key: string]: string | undefined };
-  overrides?: { [key: string]: { [key: string]: string | undefined } | undefined };
+  variantValues?: { [key: string]: string | undefined } | undefined;
+  overrides?: { [key: string]: { [key: string]: string | undefined } | undefined } | undefined;
 }
 export type ComponentVariants = ComponentVariant[];
 export type OperandType = string;
 export interface Predicate {
-  or?: Predicate[];
-  and?: Predicate[];
-  field?: string;
-  operator?: string;
-  operand?: string;
-  operandType?: string;
+  or?: Predicate[] | undefined;
+  and?: Predicate[] | undefined;
+  field?: string | undefined;
+  operator?: string | undefined;
+  operand?: string | undefined;
+  operandType?: string | undefined;
 }
 export type PredicateList = Predicate[];
 export interface ComponentBindingPropertiesValueProperties {
-  model?: string;
-  field?: string;
-  predicates?: Predicate[];
-  userAttribute?: string;
-  bucket?: string;
-  key?: string;
-  defaultValue?: string;
-  slotName?: string;
+  model?: string | undefined;
+  field?: string | undefined;
+  predicates?: Predicate[] | undefined;
+  userAttribute?: string | undefined;
+  bucket?: string | undefined;
+  key?: string | undefined;
+  defaultValue?: string | undefined;
+  slotName?: string | undefined;
 }
 export interface ComponentBindingPropertiesValue {
-  type?: string;
-  bindingProperties?: ComponentBindingPropertiesValueProperties;
-  defaultValue?: string;
+  type?: string | undefined;
+  bindingProperties?: ComponentBindingPropertiesValueProperties | undefined;
+  defaultValue?: string | undefined;
 }
 export type ComponentBindingProperties = {
   [key: string]: ComponentBindingPropertiesValue | undefined;
@@ -252,9 +254,9 @@ export type SortPropertyList = SortProperty[];
 export type IdentifierList = string[];
 export interface ComponentDataConfiguration {
   model: string;
-  sort?: SortProperty[];
-  predicate?: Predicate;
-  identifiers?: string[];
+  sort?: SortProperty[] | undefined;
+  predicate?: Predicate | undefined;
+  identifiers?: string[] | undefined;
 }
 export type ComponentCollectionProperties = {
   [key: string]: ComponentDataConfiguration | undefined;
@@ -264,46 +266,46 @@ export type TagValue = string;
 export type Tags = { [key: string]: string | undefined };
 export interface CreateComponentData {
   name: string;
-  sourceId?: string;
+  sourceId?: string | undefined;
   componentType: string;
   properties: { [key: string]: ComponentProperty | undefined };
-  children?: ComponentChild[];
+  children?: ComponentChild[] | undefined;
   variants: ComponentVariant[];
   overrides: { [key: string]: { [key: string]: string | undefined } | undefined };
   bindingProperties: { [key: string]: ComponentBindingPropertiesValue | undefined };
-  collectionProperties?: { [key: string]: ComponentDataConfiguration | undefined };
-  tags?: { [key: string]: string | undefined };
-  events?: { [key: string]: ComponentEvent | undefined };
-  schemaVersion?: string;
+  collectionProperties?: { [key: string]: ComponentDataConfiguration | undefined } | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  events?: { [key: string]: ComponentEvent | undefined } | undefined;
+  schemaVersion?: string | undefined;
 }
 export interface CreateComponentRequest {
   appId: string;
   environmentName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   componentToCreate: CreateComponentData;
 }
 export type Uuid = string;
 export interface Component {
   appId: string;
   environmentName: string;
-  sourceId?: string;
+  sourceId?: string | undefined;
   id: string;
   name: string;
   componentType: string;
   properties: { [key: string]: ComponentProperty | undefined };
-  children?: ComponentChild[];
+  children?: ComponentChild[] | undefined;
   variants: ComponentVariant[];
   overrides: { [key: string]: { [key: string]: string | undefined } | undefined };
   bindingProperties: { [key: string]: ComponentBindingPropertiesValue | undefined };
-  collectionProperties?: { [key: string]: ComponentDataConfiguration | undefined };
+  collectionProperties?: { [key: string]: ComponentDataConfiguration | undefined } | undefined;
   createdAt: Date;
-  modifiedAt?: Date;
-  tags?: { [key: string]: string | undefined };
-  events?: { [key: string]: ComponentEvent | undefined };
-  schemaVersion?: string;
+  modifiedAt?: Date | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  events?: { [key: string]: ComponentEvent | undefined } | undefined;
+  schemaVersion?: string | undefined;
 }
 export interface CreateComponentResponse {
-  entity?: Component;
+  entity?: Component | undefined;
 }
 export type FormName = string;
 export type FormDataSourceType = string;
@@ -314,110 +316,110 @@ export interface FormDataTypeConfig {
 export type FormActionType = "create" | "update" | (string & {});
 export type FixedPosition = "first" | (string & {});
 export type FieldPosition =
-  | { fixed: FixedPosition; rightOf?: never; below?: never }
-  | { fixed?: never; rightOf: string; below?: never }
-  | { fixed?: never; rightOf?: never; below: string };
+  | { fixed: FixedPosition; rightOf?: undefined; below?: undefined }
+  | { fixed?: undefined; rightOf: string; below?: undefined }
+  | { fixed?: undefined; rightOf?: undefined; below: string };
 export interface FormInputValuePropertyBindingProperties {
   property: string;
-  field?: string;
+  field?: string | undefined;
 }
 export type FormInputValuePropertyList = FormInputValueProperty[];
 export interface FormInputValueProperty {
-  value?: string;
-  bindingProperties?: FormInputValuePropertyBindingProperties;
-  concat?: FormInputValueProperty[];
+  value?: string | undefined;
+  bindingProperties?: FormInputValuePropertyBindingProperties | undefined;
+  concat?: FormInputValueProperty[] | undefined;
 }
 export interface ValueMapping {
-  displayValue?: FormInputValueProperty;
+  displayValue?: FormInputValueProperty | undefined;
   value: FormInputValueProperty;
 }
 export type ValueMappingList = ValueMapping[];
 export interface FormInputBindingPropertiesValueProperties {
-  model?: string;
+  model?: string | undefined;
 }
 export interface FormInputBindingPropertiesValue {
-  type?: string;
-  bindingProperties?: FormInputBindingPropertiesValueProperties;
+  type?: string | undefined;
+  bindingProperties?: FormInputBindingPropertiesValueProperties | undefined;
 }
 export type FormInputBindingProperties = {
   [key: string]: FormInputBindingPropertiesValue | undefined;
 };
 export interface ValueMappings {
   values: ValueMapping[];
-  bindingProperties?: { [key: string]: FormInputBindingPropertiesValue | undefined };
+  bindingProperties?: { [key: string]: FormInputBindingPropertiesValue | undefined } | undefined;
 }
 export type StorageAccessLevel = "public" | "protected" | "private" | (string & {});
 export type StrValues = string[];
 export interface FileUploaderFieldConfig {
   accessLevel: StorageAccessLevel;
   acceptedFileTypes: string[];
-  showThumbnails?: boolean;
-  isResumable?: boolean;
-  maxFileCount?: number;
-  maxSize?: number;
+  showThumbnails?: boolean | undefined;
+  isResumable?: boolean | undefined;
+  maxFileCount?: number | undefined;
+  maxSize?: number | undefined;
 }
 export interface FieldInputConfig {
   type: string;
-  required?: boolean;
-  readOnly?: boolean;
-  placeholder?: string;
-  defaultValue?: string;
-  descriptiveText?: string;
-  defaultChecked?: boolean;
-  defaultCountryCode?: string;
-  valueMappings?: ValueMappings;
-  name?: string;
-  minValue?: number;
-  maxValue?: number;
-  step?: number;
-  value?: string;
-  isArray?: boolean;
-  fileUploaderConfig?: FileUploaderFieldConfig;
+  required?: boolean | undefined;
+  readOnly?: boolean | undefined;
+  placeholder?: string | undefined;
+  defaultValue?: string | undefined;
+  descriptiveText?: string | undefined;
+  defaultChecked?: boolean | undefined;
+  defaultCountryCode?: string | undefined;
+  valueMappings?: ValueMappings | undefined;
+  name?: string | undefined;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
+  step?: number | undefined;
+  value?: string | undefined;
+  isArray?: boolean | undefined;
+  fileUploaderConfig?: FileUploaderFieldConfig | undefined;
 }
 export type NumValues = number[];
 export interface FieldValidationConfiguration {
   type: string;
-  strValues?: string[];
-  numValues?: number[];
-  validationMessage?: string;
+  strValues?: string[] | undefined;
+  numValues?: number[] | undefined;
+  validationMessage?: string | undefined;
 }
 export type ValidationsList = FieldValidationConfiguration[];
 export interface FieldConfig {
-  label?: string;
-  position?: FieldPosition;
-  excluded?: boolean;
-  inputType?: FieldInputConfig;
-  validations?: FieldValidationConfiguration[];
+  label?: string | undefined;
+  position?: FieldPosition | undefined;
+  excluded?: boolean | undefined;
+  inputType?: FieldInputConfig | undefined;
+  validations?: FieldValidationConfiguration[] | undefined;
 }
 export type FieldsMap = { [key: string]: FieldConfig | undefined };
 export type FormStyleConfig =
-  | { tokenReference: string; value?: never }
-  | { tokenReference?: never; value: string };
+  | { tokenReference: string; value?: undefined }
+  | { tokenReference?: undefined; value: string };
 export interface FormStyle {
-  horizontalGap?: FormStyleConfig;
-  verticalGap?: FormStyleConfig;
-  outerPadding?: FormStyleConfig;
+  horizontalGap?: FormStyleConfig | undefined;
+  verticalGap?: FormStyleConfig | undefined;
+  outerPadding?: FormStyleConfig | undefined;
 }
 export interface SectionalElement {
   type: string;
-  position?: FieldPosition;
-  text?: string;
-  level?: number;
-  orientation?: string;
-  excluded?: boolean;
+  position?: FieldPosition | undefined;
+  text?: string | undefined;
+  level?: number | undefined;
+  orientation?: string | undefined;
+  excluded?: boolean | undefined;
 }
 export type SectionalElementMap = { [key: string]: SectionalElement | undefined };
 export type FormButtonsPosition = "top" | "bottom" | "top_and_bottom" | (string & {});
 export interface FormButton {
-  excluded?: boolean;
-  children?: string;
-  position?: FieldPosition;
+  excluded?: boolean | undefined;
+  children?: string | undefined;
+  position?: FieldPosition | undefined;
 }
 export interface FormCTA {
-  position?: FormButtonsPosition;
-  clear?: FormButton;
-  cancel?: FormButton;
-  submit?: FormButton;
+  position?: FormButtonsPosition | undefined;
+  clear?: FormButton | undefined;
+  cancel?: FormButton | undefined;
+  submit?: FormButton | undefined;
 }
 export type LabelDecorator = string;
 export interface CreateFormData {
@@ -428,14 +430,14 @@ export interface CreateFormData {
   style: FormStyle;
   sectionalElements: { [key: string]: SectionalElement | undefined };
   schemaVersion: string;
-  cta?: FormCTA;
-  tags?: { [key: string]: string | undefined };
-  labelDecorator?: string;
+  cta?: FormCTA | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  labelDecorator?: string | undefined;
 }
 export interface CreateFormRequest {
   appId: string;
   environmentName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   formToCreate: CreateFormData;
 }
 export interface Form {
@@ -449,33 +451,33 @@ export interface Form {
   fields: { [key: string]: FieldConfig | undefined };
   sectionalElements: { [key: string]: SectionalElement | undefined };
   schemaVersion: string;
-  tags?: { [key: string]: string | undefined };
-  cta?: FormCTA;
-  labelDecorator?: string;
+  tags?: { [key: string]: string | undefined } | undefined;
+  cta?: FormCTA | undefined;
+  labelDecorator?: string | undefined;
 }
 export interface CreateFormResponse {
-  entity?: Form;
+  entity?: Form | undefined;
 }
 export type ThemeName = string;
 export interface ThemeValue {
-  value?: string;
-  children?: ThemeValues[];
+  value?: string | undefined;
+  children?: ThemeValues[] | undefined;
 }
 export interface ThemeValues {
-  key?: string;
-  value?: ThemeValue;
+  key?: string | undefined;
+  value?: ThemeValue | undefined;
 }
 export type ThemeValuesList = ThemeValues[];
 export interface CreateThemeData {
   name: string;
   values: ThemeValues[];
-  overrides?: ThemeValues[];
-  tags?: { [key: string]: string | undefined };
+  overrides?: ThemeValues[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateThemeRequest {
   appId: string;
   environmentName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   themeToCreate: CreateThemeData;
 }
 export interface Theme {
@@ -484,13 +486,13 @@ export interface Theme {
   id: string;
   name: string;
   createdAt: Date;
-  modifiedAt?: Date;
+  modifiedAt?: Date | undefined;
   values: ThemeValues[];
-  overrides?: ThemeValues[];
-  tags?: { [key: string]: string | undefined };
+  overrides?: ThemeValues[] | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateThemeResponse {
-  entity?: Theme;
+  entity?: Theme | undefined;
 }
 export interface DeleteComponentRequest {
   appId: string;
@@ -515,7 +517,7 @@ export type SensitiveString = string | redacted.Redacted<string>;
 export interface ExchangeCodeForTokenRequestBody {
   code: string | redacted.Redacted<string>;
   redirectUri: string;
-  clientId?: string | redacted.Redacted<string>;
+  clientId?: string | redacted.Redacted<string> | undefined;
 }
 export interface ExchangeCodeForTokenRequest {
   provider: string;
@@ -529,32 +531,32 @@ export interface ExchangeCodeForTokenResponse {
 export interface ExportComponentsRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ComponentList = Component[];
 export interface ExportComponentsResponse {
   entities: Component[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ExportFormsRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type FormList = Form[];
 export interface ExportFormsResponse {
   entities: Form[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ExportThemesRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ThemeList = Theme[];
 export interface ExportThemesResponse {
   entities: Theme[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type AppId = string;
 export interface GetCodegenJobRequest {
@@ -575,18 +577,18 @@ export interface GraphQLRenderConfig {
 export interface DataStoreRenderConfig {}
 export interface NoApiRenderConfig {}
 export type ApiConfiguration =
-  | { graphQLConfig: GraphQLRenderConfig; dataStoreConfig?: never; noApiConfig?: never }
-  | { graphQLConfig?: never; dataStoreConfig: DataStoreRenderConfig; noApiConfig?: never }
-  | { graphQLConfig?: never; dataStoreConfig?: never; noApiConfig: NoApiRenderConfig };
+  | { graphQLConfig: GraphQLRenderConfig; dataStoreConfig?: undefined; noApiConfig?: undefined }
+  | { graphQLConfig?: undefined; dataStoreConfig: DataStoreRenderConfig; noApiConfig?: undefined }
+  | { graphQLConfig?: undefined; dataStoreConfig?: undefined; noApiConfig: NoApiRenderConfig };
 export type ReactCodegenDependencies = { [key: string]: string | undefined };
 export interface ReactStartCodegenJobData {
-  module?: JSModule;
-  target?: JSTarget;
-  script?: JSScript;
-  renderTypeDeclarations?: boolean;
-  inlineSourceMap?: boolean;
-  apiConfiguration?: ApiConfiguration;
-  dependencies?: { [key: string]: string | undefined };
+  module?: JSModule | undefined;
+  target?: JSTarget | undefined;
+  script?: JSScript | undefined;
+  renderTypeDeclarations?: boolean | undefined;
+  inlineSourceMap?: boolean | undefined;
+  apiConfiguration?: ApiConfiguration | undefined;
+  dependencies?: { [key: string]: string | undefined } | undefined;
 }
 export type CodegenJobRenderConfig = { react: ReactStartCodegenJobData };
 export type CodegenJobGenericDataSourceType = "DataStore" | (string & {});
@@ -615,13 +617,13 @@ export type AssociatedFieldsList = string[];
 export interface CodegenGenericDataRelationshipType {
   type: GenericDataRelationshipType;
   relatedModelName: string;
-  relatedModelFields?: string[];
-  canUnlinkAssociatedModel?: boolean;
-  relatedJoinFieldName?: string;
-  relatedJoinTableName?: string;
-  belongsToFieldOnRelatedModel?: string;
-  associatedFields?: string[];
-  isHasManyIndex?: boolean;
+  relatedModelFields?: string[] | undefined;
+  canUnlinkAssociatedModel?: boolean | undefined;
+  relatedJoinFieldName?: string | undefined;
+  relatedJoinTableName?: string | undefined;
+  belongsToFieldOnRelatedModel?: string | undefined;
+  associatedFields?: string[] | undefined;
+  isHasManyIndex?: boolean | undefined;
 }
 export interface CodegenGenericDataField {
   dataType: CodegenGenericDataFieldDataType;
@@ -629,13 +631,13 @@ export interface CodegenGenericDataField {
   required: boolean;
   readOnly: boolean;
   isArray: boolean;
-  relationship?: CodegenGenericDataRelationshipType;
+  relationship?: CodegenGenericDataRelationshipType | undefined;
 }
 export type CodegenGenericDataFields = { [key: string]: CodegenGenericDataField | undefined };
 export type CodegenPrimaryKeysList = string[];
 export interface CodegenGenericDataModel {
   fields: { [key: string]: CodegenGenericDataField | undefined };
-  isJoinTable?: boolean;
+  isJoinTable?: boolean | undefined;
   primaryKeys: string[];
 }
 export type CodegenGenericDataModels = { [key: string]: CodegenGenericDataModel | undefined };
@@ -658,38 +660,38 @@ export interface CodegenJobGenericDataSchema {
   nonModels: { [key: string]: CodegenGenericDataNonModel | undefined };
 }
 export interface CodegenFeatureFlags {
-  isRelationshipSupported?: boolean;
-  isNonModelSupported?: boolean;
+  isRelationshipSupported?: boolean | undefined;
+  isNonModelSupported?: boolean | undefined;
 }
 export type CodegenJobStatus = "in_progress" | "failed" | "succeeded" | (string & {});
 export interface CodegenJobAsset {
-  downloadUrl?: string;
+  downloadUrl?: string | undefined;
 }
 export interface CodegenDependency {
-  name?: string;
-  supportedVersion?: string;
-  isSemVer?: boolean;
-  reason?: string;
+  name?: string | undefined;
+  supportedVersion?: string | undefined;
+  isSemVer?: boolean | undefined;
+  reason?: string | undefined;
 }
 export type CodegenDependencies = CodegenDependency[];
 export interface CodegenJob {
   id: string;
   appId: string;
   environmentName: string;
-  renderConfig?: CodegenJobRenderConfig;
-  genericDataSchema?: CodegenJobGenericDataSchema;
-  autoGenerateForms?: boolean;
-  features?: CodegenFeatureFlags;
-  status?: CodegenJobStatus;
-  statusMessage?: string;
-  asset?: CodegenJobAsset;
-  tags?: { [key: string]: string | undefined };
-  createdAt?: Date;
-  modifiedAt?: Date;
-  dependencies?: CodegenDependency[];
+  renderConfig?: CodegenJobRenderConfig | undefined;
+  genericDataSchema?: CodegenJobGenericDataSchema | undefined;
+  autoGenerateForms?: boolean | undefined;
+  features?: CodegenFeatureFlags | undefined;
+  status?: CodegenJobStatus | undefined;
+  statusMessage?: string | undefined;
+  asset?: CodegenJobAsset | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  createdAt?: Date | undefined;
+  modifiedAt?: Date | undefined;
+  dependencies?: CodegenDependency[] | undefined;
 }
 export interface GetCodegenJobResponse {
-  job?: CodegenJob;
+  job?: CodegenJob | undefined;
 }
 export interface GetComponentRequest {
   appId: string;
@@ -697,7 +699,7 @@ export interface GetComponentRequest {
   id: string;
 }
 export interface GetComponentResponse {
-  component?: Component;
+  component?: Component | undefined;
 }
 export interface GetFormRequest {
   appId: string;
@@ -705,7 +707,7 @@ export interface GetFormRequest {
   id: string;
 }
 export interface GetFormResponse {
-  form?: Form;
+  form?: Form | undefined;
 }
 export interface GetMetadataRequest {
   appId: string;
@@ -721,33 +723,33 @@ export interface GetThemeRequest {
   id: string;
 }
 export interface GetThemeResponse {
-  theme?: Theme;
+  theme?: Theme | undefined;
 }
 export type ListCodegenJobsLimit = number;
 export interface ListCodegenJobsRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface CodegenJobSummary {
   appId: string;
   environmentName: string;
   id: string;
-  createdAt?: Date;
-  modifiedAt?: Date;
+  createdAt?: Date | undefined;
+  modifiedAt?: Date | undefined;
 }
 export type CodegenJobSummaryList = CodegenJobSummary[];
 export interface ListCodegenJobsResponse {
   entities: CodegenJobSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ListEntityLimit = number;
 export interface ListComponentsRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ComponentSummary {
   appId: string;
@@ -759,13 +761,13 @@ export interface ComponentSummary {
 export type ComponentSummaryList = ComponentSummary[];
 export interface ListComponentsResponse {
   entities: ComponentSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListFormsRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface FormSummary {
   appId: string;
@@ -778,7 +780,7 @@ export interface FormSummary {
 export type FormSummaryList = FormSummary[];
 export interface ListFormsResponse {
   entities: FormSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
@@ -789,8 +791,8 @@ export interface ListTagsForResourceResponse {
 export interface ListThemesRequest {
   appId: string;
   environmentName: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ThemeSummary {
   appId: string;
@@ -801,7 +803,7 @@ export interface ThemeSummary {
 export type ThemeSummaryList = ThemeSummary[];
 export interface ListThemesResponse {
   entities: ThemeSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface PutMetadataFlagBody {
   newValue: string;
@@ -815,7 +817,7 @@ export interface PutMetadataFlagRequest {
 export interface PutMetadataFlagResponse {}
 export interface RefreshTokenRequestBody {
   token: string | redacted.Redacted<string>;
-  clientId?: string | redacted.Redacted<string>;
+  clientId?: string | redacted.Redacted<string> | undefined;
 }
 export interface RefreshTokenRequest {
   provider: string;
@@ -827,19 +829,19 @@ export interface RefreshTokenResponse {
 }
 export interface StartCodegenJobData {
   renderConfig: CodegenJobRenderConfig;
-  genericDataSchema?: CodegenJobGenericDataSchema;
-  autoGenerateForms?: boolean;
-  features?: CodegenFeatureFlags;
-  tags?: { [key: string]: string | undefined };
+  genericDataSchema?: CodegenJobGenericDataSchema | undefined;
+  autoGenerateForms?: boolean | undefined;
+  features?: CodegenFeatureFlags | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface StartCodegenJobRequest {
   appId: string;
   environmentName: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   codegenJobToCreate: StartCodegenJobData;
 }
 export interface StartCodegenJobResponse {
-  entity?: CodegenJob;
+  entity?: CodegenJob | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -853,65 +855,65 @@ export interface UntagResourceRequest {
 }
 export interface UntagResourceResponse {}
 export interface UpdateComponentData {
-  id?: string;
-  name?: string;
-  sourceId?: string;
-  componentType?: string;
-  properties?: { [key: string]: ComponentProperty | undefined };
-  children?: ComponentChild[];
-  variants?: ComponentVariant[];
-  overrides?: { [key: string]: { [key: string]: string | undefined } | undefined };
-  bindingProperties?: { [key: string]: ComponentBindingPropertiesValue | undefined };
-  collectionProperties?: { [key: string]: ComponentDataConfiguration | undefined };
-  events?: { [key: string]: ComponentEvent | undefined };
-  schemaVersion?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  sourceId?: string | undefined;
+  componentType?: string | undefined;
+  properties?: { [key: string]: ComponentProperty | undefined } | undefined;
+  children?: ComponentChild[] | undefined;
+  variants?: ComponentVariant[] | undefined;
+  overrides?: { [key: string]: { [key: string]: string | undefined } | undefined } | undefined;
+  bindingProperties?: { [key: string]: ComponentBindingPropertiesValue | undefined } | undefined;
+  collectionProperties?: { [key: string]: ComponentDataConfiguration | undefined } | undefined;
+  events?: { [key: string]: ComponentEvent | undefined } | undefined;
+  schemaVersion?: string | undefined;
 }
 export interface UpdateComponentRequest {
   appId: string;
   environmentName: string;
   id: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   updatedComponent: UpdateComponentData;
 }
 export interface UpdateComponentResponse {
-  entity?: Component;
+  entity?: Component | undefined;
 }
 export interface UpdateFormData {
-  name?: string;
-  dataType?: FormDataTypeConfig;
-  formActionType?: FormActionType;
-  fields?: { [key: string]: FieldConfig | undefined };
-  style?: FormStyle;
-  sectionalElements?: { [key: string]: SectionalElement | undefined };
-  schemaVersion?: string;
-  cta?: FormCTA;
-  labelDecorator?: string;
+  name?: string | undefined;
+  dataType?: FormDataTypeConfig | undefined;
+  formActionType?: FormActionType | undefined;
+  fields?: { [key: string]: FieldConfig | undefined } | undefined;
+  style?: FormStyle | undefined;
+  sectionalElements?: { [key: string]: SectionalElement | undefined } | undefined;
+  schemaVersion?: string | undefined;
+  cta?: FormCTA | undefined;
+  labelDecorator?: string | undefined;
 }
 export interface UpdateFormRequest {
   appId: string;
   environmentName: string;
   id: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   updatedForm: UpdateFormData;
 }
 export interface UpdateFormResponse {
-  entity?: Form;
+  entity?: Form | undefined;
 }
 export interface UpdateThemeData {
-  id?: string;
-  name?: string;
+  id?: string | undefined;
+  name?: string | undefined;
   values: ThemeValues[];
-  overrides?: ThemeValues[];
+  overrides?: ThemeValues[] | undefined;
 }
 export interface UpdateThemeRequest {
   appId: string;
   environmentName: string;
   id: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
   updatedTheme: UpdateThemeData;
 }
 export interface UpdateThemeResponse {
-  entity?: Theme;
+  entity?: Theme | undefined;
 }
 export type CreateComponentError =
   | InternalServerException
@@ -923,7 +925,7 @@ export type CreateComponentError =
  * Creates a new component for an Amplify app.
  */
 export const createComponent: API.OperationMethod<
-  CreateComponentRequest,
+  CreateComponentRequest & RegionInput,
   CreateComponentResponse,
   CreateComponentError,
   Credentials | HttpClient.HttpClient
@@ -936,6 +938,7 @@ export const createComponent: API.OperationMethod<
     ResourceConflictException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateComponent",
@@ -953,7 +956,7 @@ export type CreateFormError =
  * Creates a new form for an Amplify app.
  */
 export const createForm: API.OperationMethod<
-  CreateFormRequest,
+  CreateFormRequest & RegionInput,
   CreateFormResponse,
   CreateFormError,
   Credentials | HttpClient.HttpClient
@@ -966,6 +969,7 @@ export const createForm: API.OperationMethod<
     ResourceConflictException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateForm",
@@ -983,7 +987,7 @@ export type CreateThemeError =
  * Creates a theme to apply to the components in an Amplify app.
  */
 export const createTheme: API.OperationMethod<
-  CreateThemeRequest,
+  CreateThemeRequest & RegionInput,
   CreateThemeResponse,
   CreateThemeError,
   Credentials | HttpClient.HttpClient
@@ -996,6 +1000,7 @@ export const createTheme: API.OperationMethod<
     ResourceConflictException,
     ServiceQuotaExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTheme",
@@ -1012,7 +1017,7 @@ export type DeleteComponentError =
  * Deletes a component from an Amplify app.
  */
 export const deleteComponent: API.OperationMethod<
-  DeleteComponentRequest,
+  DeleteComponentRequest & RegionInput,
   DeleteComponentResponse,
   DeleteComponentError,
   Credentials | HttpClient.HttpClient
@@ -1020,6 +1025,7 @@ export const deleteComponent: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<DeleteComponentRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteComponentResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteComponent",
@@ -1036,7 +1042,7 @@ export type DeleteFormError =
  * Deletes a form from an Amplify app.
  */
 export const deleteForm: API.OperationMethod<
-  DeleteFormRequest,
+  DeleteFormRequest & RegionInput,
   DeleteFormResponse,
   DeleteFormError,
   Credentials | HttpClient.HttpClient
@@ -1044,6 +1050,7 @@ export const deleteForm: API.OperationMethod<
   input: __S(64, __c2, 0) as any as S.Schema<DeleteFormRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteFormResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteForm",
@@ -1060,7 +1067,7 @@ export type DeleteThemeError =
  * Deletes a theme from an Amplify app.
  */
 export const deleteTheme: API.OperationMethod<
-  DeleteThemeRequest,
+  DeleteThemeRequest & RegionInput,
   DeleteThemeResponse,
   DeleteThemeError,
   Credentials | HttpClient.HttpClient
@@ -1068,6 +1075,7 @@ export const deleteTheme: API.OperationMethod<
   input: __S(96, __c3, 0) as any as S.Schema<DeleteThemeRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteThemeResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTheme",
@@ -1082,7 +1090,7 @@ export type ExchangeCodeForTokenError = InvalidParameterException | CommonErrors
  * Amplify uses this action to exchange an access code for a token.
  */
 export const exchangeCodeForToken: API.OperationMethod<
-  ExchangeCodeForTokenRequest,
+  ExchangeCodeForTokenRequest & RegionInput,
   ExchangeCodeForTokenResponse,
   ExchangeCodeForTokenError,
   Credentials | HttpClient.HttpClient
@@ -1090,6 +1098,7 @@ export const exchangeCodeForToken: API.OperationMethod<
   input: __S(129, __c4, 1) as any as S.Schema<ExchangeCodeForTokenRequest>,
   output: __S(130, __c4, 2) as any as S.Schema<ExchangeCodeForTokenResponse>,
   errors: [InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExchangeCodeForToken",
@@ -1105,7 +1114,7 @@ export type ExportComponentsError =
  * Exports component configurations to code that is ready to integrate into an Amplify app.
  */
 export const exportComponents: API.PaginatedOperationMethod<
-  ExportComponentsRequest,
+  ExportComponentsRequest & RegionInput,
   ExportComponentsResponse,
   ExportComponentsError,
   Credentials | HttpClient.HttpClient,
@@ -1114,6 +1123,7 @@ export const exportComponents: API.PaginatedOperationMethod<
   input: __S(160, __c5, 0) as any as S.Schema<ExportComponentsRequest>,
   output: __S(162, __c5, 2) as any as S.Schema<ExportComponentsResponse>,
   errors: [InternalServerException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExportComponents",
@@ -1127,7 +1137,7 @@ export type ExportFormsError = InternalServerException | InvalidParameterExcepti
  * Exports form configurations to code that is ready to integrate into an Amplify app.
  */
 export const exportForms: API.PaginatedOperationMethod<
-  ExportFormsRequest,
+  ExportFormsRequest & RegionInput,
   ExportFormsResponse,
   ExportFormsError,
   Credentials | HttpClient.HttpClient,
@@ -1136,6 +1146,7 @@ export const exportForms: API.PaginatedOperationMethod<
   input: __S(192, __c6, 0) as any as S.Schema<ExportFormsRequest>,
   output: __S(194, __c6, 2) as any as S.Schema<ExportFormsResponse>,
   errors: [InternalServerException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExportForms",
@@ -1149,7 +1160,7 @@ export type ExportThemesError = InternalServerException | InvalidParameterExcept
  * Exports theme configurations to code that is ready to integrate into an Amplify app.
  */
 export const exportThemes: API.PaginatedOperationMethod<
-  ExportThemesRequest,
+  ExportThemesRequest & RegionInput,
   ExportThemesResponse,
   ExportThemesError,
   Credentials | HttpClient.HttpClient,
@@ -1158,6 +1169,7 @@ export const exportThemes: API.PaginatedOperationMethod<
   input: __S(224, __c7, 0) as any as S.Schema<ExportThemesRequest>,
   output: __S(226, __c7, 2) as any as S.Schema<ExportThemesResponse>,
   errors: [InternalServerException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExportThemes",
@@ -1176,7 +1188,7 @@ export type GetCodegenJobError =
  * Returns an existing code generation job.
  */
 export const getCodegenJob: API.OperationMethod<
-  GetCodegenJobRequest,
+  GetCodegenJobRequest & RegionInput,
   GetCodegenJobResponse,
   GetCodegenJobError,
   Credentials | HttpClient.HttpClient
@@ -1189,6 +1201,7 @@ export const getCodegenJob: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCodegenJob",
@@ -1205,7 +1218,7 @@ export type GetComponentError =
  * Returns an existing component for an Amplify app.
  */
 export const getComponent: API.OperationMethod<
-  GetComponentRequest,
+  GetComponentRequest & RegionInput,
   GetComponentResponse,
   GetComponentError,
   Credentials | HttpClient.HttpClient
@@ -1213,6 +1226,7 @@ export const getComponent: API.OperationMethod<
   input: __S(320, __c10, 0) as any as S.Schema<GetComponentRequest>,
   output: __S(321, __c10, 1) as any as S.Schema<GetComponentResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComponent",
@@ -1229,7 +1243,7 @@ export type GetFormError =
  * Returns an existing form for an Amplify app.
  */
 export const getForm: API.OperationMethod<
-  GetFormRequest,
+  GetFormRequest & RegionInput,
   GetFormResponse,
   GetFormError,
   Credentials | HttpClient.HttpClient
@@ -1237,6 +1251,7 @@ export const getForm: API.OperationMethod<
   input: __S(352, __c11, 0) as any as S.Schema<GetFormRequest>,
   output: __S(353, __c11, 1) as any as S.Schema<GetFormResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetForm",
@@ -1249,7 +1264,7 @@ export type GetMetadataError = InvalidParameterException | UnauthorizedException
  * Returns existing metadata for an Amplify app.
  */
 export const getMetadata: API.OperationMethod<
-  GetMetadataRequest,
+  GetMetadataRequest & RegionInput,
   GetMetadataResponse,
   GetMetadataError,
   Credentials | HttpClient.HttpClient
@@ -1257,6 +1272,7 @@ export const getMetadata: API.OperationMethod<
   input: __S(384, __c12, 0) as any as S.Schema<GetMetadataRequest>,
   output: __S(385, __c12, 1) as any as S.Schema<GetMetadataResponse>,
   errors: [InvalidParameterException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMetadata",
@@ -1273,7 +1289,7 @@ export type GetThemeError =
  * Returns an existing theme for an Amplify app.
  */
 export const getTheme: API.OperationMethod<
-  GetThemeRequest,
+  GetThemeRequest & RegionInput,
   GetThemeResponse,
   GetThemeError,
   Credentials | HttpClient.HttpClient
@@ -1281,6 +1297,7 @@ export const getTheme: API.OperationMethod<
   input: __S(416, __c13, 0) as any as S.Schema<GetThemeRequest>,
   output: __S(417, __c13, 1) as any as S.Schema<GetThemeResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTheme",
@@ -1297,7 +1314,7 @@ export type ListCodegenJobsError =
  * Retrieves a list of code generation jobs for a specified Amplify app and backend environment.
  */
 export const listCodegenJobs: API.PaginatedOperationMethod<
-  ListCodegenJobsRequest,
+  ListCodegenJobsRequest & RegionInput,
   ListCodegenJobsResponse,
   ListCodegenJobsError,
   Credentials | HttpClient.HttpClient,
@@ -1306,6 +1323,7 @@ export const listCodegenJobs: API.PaginatedOperationMethod<
   input: __S(448, __c14, 0) as any as S.Schema<ListCodegenJobsRequest>,
   output: __S(451, __c14, 3) as any as S.Schema<ListCodegenJobsResponse>,
   errors: [InternalServerException, InvalidParameterException, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCodegenJobs",
@@ -1328,7 +1346,7 @@ export type ListComponentsError =
  * environment.
  */
 export const listComponents: API.PaginatedOperationMethod<
-  ListComponentsRequest,
+  ListComponentsRequest & RegionInput,
   ListComponentsResponse,
   ListComponentsError,
   Credentials | HttpClient.HttpClient,
@@ -1337,6 +1355,7 @@ export const listComponents: API.PaginatedOperationMethod<
   input: __S(480, __c15, 0) as any as S.Schema<ListComponentsRequest>,
   output: __S(483, __c15, 3) as any as S.Schema<ListComponentsResponse>,
   errors: [InternalServerException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListComponents",
@@ -1355,7 +1374,7 @@ export type ListFormsError = InternalServerException | InvalidParameterException
  * Retrieves a list of forms for a specified Amplify app and backend environment.
  */
 export const listForms: API.PaginatedOperationMethod<
-  ListFormsRequest,
+  ListFormsRequest & RegionInput,
   ListFormsResponse,
   ListFormsError,
   Credentials | HttpClient.HttpClient,
@@ -1364,6 +1383,7 @@ export const listForms: API.PaginatedOperationMethod<
   input: __S(512, __c16, 0) as any as S.Schema<ListFormsRequest>,
   output: __S(515, __c16, 3) as any as S.Schema<ListFormsResponse>,
   errors: [InternalServerException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListForms",
@@ -1388,7 +1408,7 @@ export type ListTagsForResourceError =
  * Returns a list of tags for a specified Amazon Resource Name (ARN).
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1402,6 +1422,7 @@ export const listTagsForResource: API.OperationMethod<
     ThrottlingException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1415,7 +1436,7 @@ export type ListThemesError = InternalServerException | InvalidParameterExceptio
  * environment.
  */
 export const listThemes: API.PaginatedOperationMethod<
-  ListThemesRequest,
+  ListThemesRequest & RegionInput,
   ListThemesResponse,
   ListThemesError,
   Credentials | HttpClient.HttpClient,
@@ -1424,6 +1445,7 @@ export const listThemes: API.PaginatedOperationMethod<
   input: __S(576, __c18, 0) as any as S.Schema<ListThemesRequest>,
   output: __S(579, __c18, 3) as any as S.Schema<ListThemesResponse>,
   errors: [InternalServerException, InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListThemes",
@@ -1442,7 +1464,7 @@ export type PutMetadataFlagError = InvalidParameterException | UnauthorizedExcep
  * Stores the metadata information about a feature on a form.
  */
 export const putMetadataFlag: API.OperationMethod<
-  PutMetadataFlagRequest,
+  PutMetadataFlagRequest & RegionInput,
   PutMetadataFlagResponse,
   PutMetadataFlagError,
   Credentials | HttpClient.HttpClient
@@ -1450,6 +1472,7 @@ export const putMetadataFlag: API.OperationMethod<
   input: __S(609, __c19, 1) as any as S.Schema<PutMetadataFlagRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<PutMetadataFlagResponse>,
   errors: [InvalidParameterException, UnauthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutMetadataFlag",
@@ -1464,7 +1487,7 @@ export type RefreshTokenError = InvalidParameterException | CommonErrors;
  * Amplify uses this action to refresh a previously issued access token that might have expired.
  */
 export const refreshToken: API.OperationMethod<
-  RefreshTokenRequest,
+  RefreshTokenRequest & RegionInput,
   RefreshTokenResponse,
   RefreshTokenError,
   Credentials | HttpClient.HttpClient
@@ -1472,6 +1495,7 @@ export const refreshToken: API.OperationMethod<
   input: __S(641, __c20, 1) as any as S.Schema<RefreshTokenRequest>,
   output: __S(642, __c20, 2) as any as S.Schema<RefreshTokenResponse>,
   errors: [InvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RefreshToken",
@@ -1488,7 +1512,7 @@ export type StartCodegenJobError =
  * Starts a code generation job for a specified Amplify app and backend environment.
  */
 export const startCodegenJob: API.OperationMethod<
-  StartCodegenJobRequest,
+  StartCodegenJobRequest & RegionInput,
   StartCodegenJobResponse,
   StartCodegenJobError,
   Credentials | HttpClient.HttpClient
@@ -1496,6 +1520,7 @@ export const startCodegenJob: API.OperationMethod<
   input: __S(673, __c21, 1) as any as S.Schema<StartCodegenJobRequest>,
   output: __S(674, __c21, 2) as any as S.Schema<StartCodegenJobResponse>,
   errors: [InternalServerException, InvalidParameterException, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartCodegenJob",
@@ -1514,7 +1539,7 @@ export type TagResourceError =
  * Tags the resource with a tag key and value.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1528,6 +1553,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1546,7 +1572,7 @@ export type UntagResourceError =
  * Untags a resource with a specified Amazon Resource Name (ARN).
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1560,6 +1586,7 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     UnauthorizedException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1576,7 +1603,7 @@ export type UpdateComponentError =
  * Updates an existing component.
  */
 export const updateComponent: API.OperationMethod<
-  UpdateComponentRequest,
+  UpdateComponentRequest & RegionInput,
   UpdateComponentResponse,
   UpdateComponentError,
   Credentials | HttpClient.HttpClient
@@ -1584,6 +1611,7 @@ export const updateComponent: API.OperationMethod<
   input: __S(769, __c24, 1) as any as S.Schema<UpdateComponentRequest>,
   output: __S(928, __c29, 0) as any as S.Schema<UpdateComponentResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceConflictException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateComponent",
@@ -1600,7 +1628,7 @@ export type UpdateFormError =
  * Updates an existing form.
  */
 export const updateForm: API.OperationMethod<
-  UpdateFormRequest,
+  UpdateFormRequest & RegionInput,
   UpdateFormResponse,
   UpdateFormError,
   Credentials | HttpClient.HttpClient
@@ -1608,6 +1636,7 @@ export const updateForm: API.OperationMethod<
   input: __S(801, __c25, 1) as any as S.Schema<UpdateFormRequest>,
   output: __S(1152, __c36, 0) as any as S.Schema<UpdateFormResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceConflictException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateForm",
@@ -1624,7 +1653,7 @@ export type UpdateThemeError =
  * Updates an existing theme.
  */
 export const updateTheme: API.OperationMethod<
-  UpdateThemeRequest,
+  UpdateThemeRequest & RegionInput,
   UpdateThemeResponse,
   UpdateThemeError,
   Credentials | HttpClient.HttpClient
@@ -1632,6 +1661,7 @@ export const updateTheme: API.OperationMethod<
   input: __S(833, __c26, 1) as any as S.Schema<UpdateThemeRequest>,
   output: __S(1248, __c39, 0) as any as S.Schema<UpdateThemeResponse>,
   errors: [InternalServerException, InvalidParameterException, ResourceConflictException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTheme",

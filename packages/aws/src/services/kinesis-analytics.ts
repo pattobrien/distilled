@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -115,7 +117,7 @@ export class InvalidArgumentException
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()("LimitExceededException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceInUseException
   extends /*@__PURE__*/ S.TaggedError<ResourceInUseException>()("ResourceInUseException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -134,7 +136,7 @@ export class ServiceUnavailableException
     "ServiceUnavailableException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TooManyTagsException
   extends /*@__PURE__*/ S.TaggedError<TooManyTagsException>()("TooManyTagsException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -192,7 +194,7 @@ export interface KinesisFirehoseInput {
 }
 export type InputParallelismCount = number;
 export interface InputParallelism {
-  Count?: number;
+  Count?: number | undefined;
 }
 export type RecordFormatType = "JSON" | "CSV" | (string & {});
 export type RecordRowPath = string;
@@ -206,12 +208,12 @@ export interface CSVMappingParameters {
   RecordColumnDelimiter: string;
 }
 export interface MappingParameters {
-  JSONMappingParameters?: JSONMappingParameters;
-  CSVMappingParameters?: CSVMappingParameters;
+  JSONMappingParameters?: JSONMappingParameters | undefined;
+  CSVMappingParameters?: CSVMappingParameters | undefined;
 }
 export interface RecordFormat {
   RecordFormatType: RecordFormatType;
-  MappingParameters?: MappingParameters;
+  MappingParameters?: MappingParameters | undefined;
 }
 export type RecordEncoding = string;
 export type RecordColumnName = string;
@@ -219,21 +221,21 @@ export type RecordColumnMapping = string;
 export type RecordColumnSqlType = string;
 export interface RecordColumn {
   Name: string;
-  Mapping?: string;
+  Mapping?: string | undefined;
   SqlType: string;
 }
 export type RecordColumns = RecordColumn[];
 export interface SourceSchema {
   RecordFormat: RecordFormat;
-  RecordEncoding?: string;
+  RecordEncoding?: string | undefined;
   RecordColumns: RecordColumn[];
 }
 export interface Input {
   NamePrefix: string;
-  InputProcessingConfiguration?: InputProcessingConfiguration;
-  KinesisStreamsInput?: KinesisStreamsInput;
-  KinesisFirehoseInput?: KinesisFirehoseInput;
-  InputParallelism?: InputParallelism;
+  InputProcessingConfiguration?: InputProcessingConfiguration | undefined;
+  KinesisStreamsInput?: KinesisStreamsInput | undefined;
+  KinesisFirehoseInput?: KinesisFirehoseInput | undefined;
+  InputParallelism?: InputParallelism | undefined;
   InputSchema: SourceSchema;
 }
 export interface AddApplicationInputRequest {
@@ -267,9 +269,9 @@ export interface DestinationSchema {
 }
 export interface Output {
   Name: string;
-  KinesisStreamsOutput?: KinesisStreamsOutput;
-  KinesisFirehoseOutput?: KinesisFirehoseOutput;
-  LambdaOutput?: LambdaOutput;
+  KinesisStreamsOutput?: KinesisStreamsOutput | undefined;
+  KinesisFirehoseOutput?: KinesisFirehoseOutput | undefined;
+  LambdaOutput?: LambdaOutput | undefined;
   DestinationSchema: DestinationSchema;
 }
 export interface AddApplicationOutputRequest {
@@ -288,7 +290,7 @@ export interface S3ReferenceDataSource {
 }
 export interface ReferenceDataSource {
   TableName: string;
-  S3ReferenceDataSource?: S3ReferenceDataSource;
+  S3ReferenceDataSource?: S3ReferenceDataSource | undefined;
   ReferenceSchema: SourceSchema;
 }
 export interface AddApplicationReferenceDataSourceRequest {
@@ -306,17 +308,17 @@ export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
   Key: string;
-  Value?: string;
+  Value?: string | undefined;
 }
 export type Tags = Tag[];
 export interface CreateApplicationRequest {
   ApplicationName: string;
-  ApplicationDescription?: string;
-  Inputs?: Input[];
-  Outputs?: Output[];
-  CloudWatchLoggingOptions?: CloudWatchLoggingOption[];
-  ApplicationCode?: string;
-  Tags?: Tag[];
+  ApplicationDescription?: string | undefined;
+  Inputs?: Input[] | undefined;
+  Outputs?: Output[] | undefined;
+  CloudWatchLoggingOptions?: CloudWatchLoggingOption[] | undefined;
+  ApplicationCode?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ApplicationStatus =
   | "DELETING"
@@ -368,55 +370,55 @@ export interface DescribeApplicationRequest {
 }
 export type InAppStreamNames = string[];
 export interface InputLambdaProcessorDescription {
-  ResourceARN?: string;
-  RoleARN?: string;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
 }
 export interface InputProcessingConfigurationDescription {
-  InputLambdaProcessorDescription?: InputLambdaProcessorDescription;
+  InputLambdaProcessorDescription?: InputLambdaProcessorDescription | undefined;
 }
 export interface KinesisStreamsInputDescription {
-  ResourceARN?: string;
-  RoleARN?: string;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
 }
 export interface KinesisFirehoseInputDescription {
-  ResourceARN?: string;
-  RoleARN?: string;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
 }
 export type InputStartingPosition = "NOW" | "TRIM_HORIZON" | "LAST_STOPPED_POINT" | (string & {});
 export interface InputStartingPositionConfiguration {
-  InputStartingPosition?: InputStartingPosition;
+  InputStartingPosition?: InputStartingPosition | undefined;
 }
 export interface InputDescription {
-  InputId?: string;
-  NamePrefix?: string;
-  InAppStreamNames?: string[];
-  InputProcessingConfigurationDescription?: InputProcessingConfigurationDescription;
-  KinesisStreamsInputDescription?: KinesisStreamsInputDescription;
-  KinesisFirehoseInputDescription?: KinesisFirehoseInputDescription;
-  InputSchema?: SourceSchema;
-  InputParallelism?: InputParallelism;
-  InputStartingPositionConfiguration?: InputStartingPositionConfiguration;
+  InputId?: string | undefined;
+  NamePrefix?: string | undefined;
+  InAppStreamNames?: string[] | undefined;
+  InputProcessingConfigurationDescription?: InputProcessingConfigurationDescription | undefined;
+  KinesisStreamsInputDescription?: KinesisStreamsInputDescription | undefined;
+  KinesisFirehoseInputDescription?: KinesisFirehoseInputDescription | undefined;
+  InputSchema?: SourceSchema | undefined;
+  InputParallelism?: InputParallelism | undefined;
+  InputStartingPositionConfiguration?: InputStartingPositionConfiguration | undefined;
 }
 export type InputDescriptions = InputDescription[];
 export interface KinesisStreamsOutputDescription {
-  ResourceARN?: string;
-  RoleARN?: string;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
 }
 export interface KinesisFirehoseOutputDescription {
-  ResourceARN?: string;
-  RoleARN?: string;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
 }
 export interface LambdaOutputDescription {
-  ResourceARN?: string;
-  RoleARN?: string;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
 }
 export interface OutputDescription {
-  OutputId?: string;
-  Name?: string;
-  KinesisStreamsOutputDescription?: KinesisStreamsOutputDescription;
-  KinesisFirehoseOutputDescription?: KinesisFirehoseOutputDescription;
-  LambdaOutputDescription?: LambdaOutputDescription;
-  DestinationSchema?: DestinationSchema;
+  OutputId?: string | undefined;
+  Name?: string | undefined;
+  KinesisStreamsOutputDescription?: KinesisStreamsOutputDescription | undefined;
+  KinesisFirehoseOutputDescription?: KinesisFirehoseOutputDescription | undefined;
+  LambdaOutputDescription?: LambdaOutputDescription | undefined;
+  DestinationSchema?: DestinationSchema | undefined;
 }
 export type OutputDescriptions = OutputDescription[];
 export interface S3ReferenceDataSourceDescription {
@@ -428,27 +430,27 @@ export interface ReferenceDataSourceDescription {
   ReferenceId: string;
   TableName: string;
   S3ReferenceDataSourceDescription: S3ReferenceDataSourceDescription;
-  ReferenceSchema?: SourceSchema;
+  ReferenceSchema?: SourceSchema | undefined;
 }
 export type ReferenceDataSourceDescriptions = ReferenceDataSourceDescription[];
 export interface CloudWatchLoggingOptionDescription {
-  CloudWatchLoggingOptionId?: string;
+  CloudWatchLoggingOptionId?: string | undefined;
   LogStreamARN: string;
   RoleARN: string;
 }
 export type CloudWatchLoggingOptionDescriptions = CloudWatchLoggingOptionDescription[];
 export interface ApplicationDetail {
   ApplicationName: string;
-  ApplicationDescription?: string;
+  ApplicationDescription?: string | undefined;
   ApplicationARN: string;
   ApplicationStatus: ApplicationStatus;
-  CreateTimestamp?: Date;
-  LastUpdateTimestamp?: Date;
-  InputDescriptions?: InputDescription[];
-  OutputDescriptions?: OutputDescription[];
-  ReferenceDataSourceDescriptions?: ReferenceDataSourceDescription[];
-  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[];
-  ApplicationCode?: string;
+  CreateTimestamp?: Date | undefined;
+  LastUpdateTimestamp?: Date | undefined;
+  InputDescriptions?: InputDescription[] | undefined;
+  OutputDescriptions?: OutputDescription[] | undefined;
+  ReferenceDataSourceDescriptions?: ReferenceDataSourceDescription[] | undefined;
+  CloudWatchLoggingOptionDescriptions?: CloudWatchLoggingOptionDescription[] | undefined;
+  ApplicationCode?: string | undefined;
   ApplicationVersionId: number;
 }
 export interface DescribeApplicationResponse {
@@ -460,11 +462,11 @@ export interface S3Configuration {
   FileKey: string;
 }
 export interface DiscoverInputSchemaRequest {
-  ResourceARN?: string;
-  RoleARN?: string;
-  InputStartingPositionConfiguration?: InputStartingPositionConfiguration;
-  S3Configuration?: S3Configuration;
-  InputProcessingConfiguration?: InputProcessingConfiguration;
+  ResourceARN?: string | undefined;
+  RoleARN?: string | undefined;
+  InputStartingPositionConfiguration?: InputStartingPositionConfiguration | undefined;
+  S3Configuration?: S3Configuration | undefined;
+  InputProcessingConfiguration?: InputProcessingConfiguration | undefined;
 }
 export type ParsedInputRecordField = string;
 export type ParsedInputRecord = string[];
@@ -474,15 +476,15 @@ export type ProcessedInputRecords = string[];
 export type RawInputRecord = string;
 export type RawInputRecords = string[];
 export interface DiscoverInputSchemaResponse {
-  InputSchema?: SourceSchema;
-  ParsedInputRecords?: string[][];
-  ProcessedInputRecords?: string[];
-  RawInputRecords?: string[];
+  InputSchema?: SourceSchema | undefined;
+  ParsedInputRecords?: string[][] | undefined;
+  ProcessedInputRecords?: string[] | undefined;
+  RawInputRecords?: string[] | undefined;
 }
 export type ListApplicationsInputLimit = number;
 export interface ListApplicationsRequest {
-  Limit?: number;
-  ExclusiveStartApplicationName?: string;
+  Limit?: number | undefined;
+  ExclusiveStartApplicationName?: string | undefined;
 }
 export type ApplicationSummaries = ApplicationSummary[];
 export interface ListApplicationsResponse {
@@ -494,7 +496,7 @@ export interface ListTagsForResourceRequest {
   ResourceARN: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface InputConfiguration {
   Id: string;
@@ -522,83 +524,83 @@ export interface UntagResourceRequest {
 }
 export interface UntagResourceResponse {}
 export interface InputLambdaProcessorUpdate {
-  ResourceARNUpdate?: string;
-  RoleARNUpdate?: string;
+  ResourceARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export interface InputProcessingConfigurationUpdate {
   InputLambdaProcessorUpdate: InputLambdaProcessorUpdate;
 }
 export interface KinesisStreamsInputUpdate {
-  ResourceARNUpdate?: string;
-  RoleARNUpdate?: string;
+  ResourceARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export interface KinesisFirehoseInputUpdate {
-  ResourceARNUpdate?: string;
-  RoleARNUpdate?: string;
+  ResourceARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export interface InputSchemaUpdate {
-  RecordFormatUpdate?: RecordFormat;
-  RecordEncodingUpdate?: string;
-  RecordColumnUpdates?: RecordColumn[];
+  RecordFormatUpdate?: RecordFormat | undefined;
+  RecordEncodingUpdate?: string | undefined;
+  RecordColumnUpdates?: RecordColumn[] | undefined;
 }
 export interface InputParallelismUpdate {
-  CountUpdate?: number;
+  CountUpdate?: number | undefined;
 }
 export interface InputUpdate {
   InputId: string;
-  NamePrefixUpdate?: string;
-  InputProcessingConfigurationUpdate?: InputProcessingConfigurationUpdate;
-  KinesisStreamsInputUpdate?: KinesisStreamsInputUpdate;
-  KinesisFirehoseInputUpdate?: KinesisFirehoseInputUpdate;
-  InputSchemaUpdate?: InputSchemaUpdate;
-  InputParallelismUpdate?: InputParallelismUpdate;
+  NamePrefixUpdate?: string | undefined;
+  InputProcessingConfigurationUpdate?: InputProcessingConfigurationUpdate | undefined;
+  KinesisStreamsInputUpdate?: KinesisStreamsInputUpdate | undefined;
+  KinesisFirehoseInputUpdate?: KinesisFirehoseInputUpdate | undefined;
+  InputSchemaUpdate?: InputSchemaUpdate | undefined;
+  InputParallelismUpdate?: InputParallelismUpdate | undefined;
 }
 export type InputUpdates = InputUpdate[];
 export interface KinesisStreamsOutputUpdate {
-  ResourceARNUpdate?: string;
-  RoleARNUpdate?: string;
+  ResourceARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export interface KinesisFirehoseOutputUpdate {
-  ResourceARNUpdate?: string;
-  RoleARNUpdate?: string;
+  ResourceARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export interface LambdaOutputUpdate {
-  ResourceARNUpdate?: string;
-  RoleARNUpdate?: string;
+  ResourceARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export interface OutputUpdate {
   OutputId: string;
-  NameUpdate?: string;
-  KinesisStreamsOutputUpdate?: KinesisStreamsOutputUpdate;
-  KinesisFirehoseOutputUpdate?: KinesisFirehoseOutputUpdate;
-  LambdaOutputUpdate?: LambdaOutputUpdate;
-  DestinationSchemaUpdate?: DestinationSchema;
+  NameUpdate?: string | undefined;
+  KinesisStreamsOutputUpdate?: KinesisStreamsOutputUpdate | undefined;
+  KinesisFirehoseOutputUpdate?: KinesisFirehoseOutputUpdate | undefined;
+  LambdaOutputUpdate?: LambdaOutputUpdate | undefined;
+  DestinationSchemaUpdate?: DestinationSchema | undefined;
 }
 export type OutputUpdates = OutputUpdate[];
 export interface S3ReferenceDataSourceUpdate {
-  BucketARNUpdate?: string;
-  FileKeyUpdate?: string;
-  ReferenceRoleARNUpdate?: string;
+  BucketARNUpdate?: string | undefined;
+  FileKeyUpdate?: string | undefined;
+  ReferenceRoleARNUpdate?: string | undefined;
 }
 export interface ReferenceDataSourceUpdate {
   ReferenceId: string;
-  TableNameUpdate?: string;
-  S3ReferenceDataSourceUpdate?: S3ReferenceDataSourceUpdate;
-  ReferenceSchemaUpdate?: SourceSchema;
+  TableNameUpdate?: string | undefined;
+  S3ReferenceDataSourceUpdate?: S3ReferenceDataSourceUpdate | undefined;
+  ReferenceSchemaUpdate?: SourceSchema | undefined;
 }
 export type ReferenceDataSourceUpdates = ReferenceDataSourceUpdate[];
 export interface CloudWatchLoggingOptionUpdate {
   CloudWatchLoggingOptionId: string;
-  LogStreamARNUpdate?: string;
-  RoleARNUpdate?: string;
+  LogStreamARNUpdate?: string | undefined;
+  RoleARNUpdate?: string | undefined;
 }
 export type CloudWatchLoggingOptionUpdates = CloudWatchLoggingOptionUpdate[];
 export interface ApplicationUpdate {
-  InputUpdates?: InputUpdate[];
-  ApplicationCodeUpdate?: string;
-  OutputUpdates?: OutputUpdate[];
-  ReferenceDataSourceUpdates?: ReferenceDataSourceUpdate[];
-  CloudWatchLoggingOptionUpdates?: CloudWatchLoggingOptionUpdate[];
+  InputUpdates?: InputUpdate[] | undefined;
+  ApplicationCodeUpdate?: string | undefined;
+  OutputUpdates?: OutputUpdate[] | undefined;
+  ReferenceDataSourceUpdates?: ReferenceDataSourceUpdate[] | undefined;
+  CloudWatchLoggingOptionUpdates?: CloudWatchLoggingOptionUpdate[] | undefined;
 }
 export interface UpdateApplicationRequest {
   ApplicationName: string;
@@ -623,7 +625,7 @@ export type AddApplicationCloudWatchLoggingOptionError =
  * CloudWatch Logs.
  */
 export const addApplicationCloudWatchLoggingOption: API.OperationMethod<
-  AddApplicationCloudWatchLoggingOptionRequest,
+  AddApplicationCloudWatchLoggingOptionRequest & RegionInput,
   AddApplicationCloudWatchLoggingOptionResponse,
   AddApplicationCloudWatchLoggingOptionError,
   Credentials | HttpClient.HttpClient
@@ -637,6 +639,7 @@ export const addApplicationCloudWatchLoggingOption: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationCloudWatchLoggingOption",
@@ -671,7 +674,7 @@ export type AddApplicationInputError =
  * `kinesisanalytics:AddApplicationInput` action.
  */
 export const addApplicationInput: API.OperationMethod<
-  AddApplicationInputRequest,
+  AddApplicationInputRequest & RegionInput,
   AddApplicationInputResponse,
   AddApplicationInputError,
   Credentials | HttpClient.HttpClient
@@ -686,6 +689,7 @@ export const addApplicationInput: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationInput",
@@ -708,7 +712,7 @@ export type AddApplicationInputProcessingConfigurationError =
  * AWS Lambda.
  */
 export const addApplicationInputProcessingConfiguration: API.OperationMethod<
-  AddApplicationInputProcessingConfigurationRequest,
+  AddApplicationInputProcessingConfigurationRequest & RegionInput,
   AddApplicationInputProcessingConfigurationResponse,
   AddApplicationInputProcessingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -722,6 +726,7 @@ export const addApplicationInputProcessingConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationInputProcessingConfiguration",
@@ -763,7 +768,7 @@ export type AddApplicationOutputError =
  * This operation requires permissions to perform the `kinesisanalytics:AddApplicationOutput` action.
  */
 export const addApplicationOutput: API.OperationMethod<
-  AddApplicationOutputRequest,
+  AddApplicationOutputRequest & RegionInput,
   AddApplicationOutputResponse,
   AddApplicationOutputError,
   Credentials | HttpClient.HttpClient
@@ -777,6 +782,7 @@ export const addApplicationOutput: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationOutput",
@@ -806,7 +812,7 @@ export type AddApplicationReferenceDataSourceError =
  * This operation requires permissions to perform the `kinesisanalytics:AddApplicationOutput` action.
  */
 export const addApplicationReferenceDataSource: API.OperationMethod<
-  AddApplicationReferenceDataSourceRequest,
+  AddApplicationReferenceDataSourceRequest & RegionInput,
   AddApplicationReferenceDataSourceResponse,
   AddApplicationReferenceDataSourceError,
   Credentials | HttpClient.HttpClient
@@ -820,6 +826,7 @@ export const addApplicationReferenceDataSource: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddApplicationReferenceDataSource",
@@ -861,7 +868,7 @@ export type CreateApplicationError =
  * Getting Started.
  */
 export const createApplication: API.OperationMethod<
-  CreateApplicationRequest,
+  CreateApplicationRequest & RegionInput,
   CreateApplicationResponse,
   CreateApplicationError,
   Credentials | HttpClient.HttpClient
@@ -876,6 +883,7 @@ export const createApplication: API.OperationMethod<
     ResourceInUseException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateApplication",
@@ -897,7 +905,7 @@ export type DeleteApplicationError =
  * This operation requires permissions to perform the `kinesisanalytics:DeleteApplication` action.
  */
 export const deleteApplication: API.OperationMethod<
-  DeleteApplicationRequest,
+  DeleteApplicationRequest & RegionInput,
   DeleteApplicationResponse,
   DeleteApplicationError,
   Credentials | HttpClient.HttpClient
@@ -910,6 +918,7 @@ export const deleteApplication: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplication",
@@ -932,7 +941,7 @@ export type DeleteApplicationCloudWatchLoggingOptionError =
  * Working with Amazon CloudWatch Logs.
  */
 export const deleteApplicationCloudWatchLoggingOption: API.OperationMethod<
-  DeleteApplicationCloudWatchLoggingOptionRequest,
+  DeleteApplicationCloudWatchLoggingOptionRequest & RegionInput,
   DeleteApplicationCloudWatchLoggingOptionResponse,
   DeleteApplicationCloudWatchLoggingOptionError,
   Credentials | HttpClient.HttpClient
@@ -946,6 +955,7 @@ export const deleteApplicationCloudWatchLoggingOption: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationCloudWatchLoggingOption",
@@ -966,7 +976,7 @@ export type DeleteApplicationInputProcessingConfigurationError =
  * Deletes an InputProcessingConfiguration from an input.
  */
 export const deleteApplicationInputProcessingConfiguration: API.OperationMethod<
-  DeleteApplicationInputProcessingConfigurationRequest,
+  DeleteApplicationInputProcessingConfigurationRequest & RegionInput,
   DeleteApplicationInputProcessingConfigurationResponse,
   DeleteApplicationInputProcessingConfigurationError,
   Credentials | HttpClient.HttpClient
@@ -988,6 +998,7 @@ export const deleteApplicationInputProcessingConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationInputProcessingConfiguration",
@@ -1011,7 +1022,7 @@ export type DeleteApplicationOutputError =
  * `kinesisanalytics:DeleteApplicationOutput` action.
  */
 export const deleteApplicationOutput: API.OperationMethod<
-  DeleteApplicationOutputRequest,
+  DeleteApplicationOutputRequest & RegionInput,
   DeleteApplicationOutputResponse,
   DeleteApplicationOutputError,
   Credentials | HttpClient.HttpClient
@@ -1025,6 +1036,7 @@ export const deleteApplicationOutput: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationOutput",
@@ -1051,7 +1063,7 @@ export type DeleteApplicationReferenceDataSourceError =
  * action.
  */
 export const deleteApplicationReferenceDataSource: API.OperationMethod<
-  DeleteApplicationReferenceDataSourceRequest,
+  DeleteApplicationReferenceDataSourceRequest & RegionInput,
   DeleteApplicationReferenceDataSourceResponse,
   DeleteApplicationReferenceDataSourceError,
   Credentials | HttpClient.HttpClient
@@ -1065,6 +1077,7 @@ export const deleteApplicationReferenceDataSource: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteApplicationReferenceDataSource",
@@ -1089,7 +1102,7 @@ export type DescribeApplicationError =
  * operations such as `Update`.
  */
 export const describeApplication: API.OperationMethod<
-  DescribeApplicationRequest,
+  DescribeApplicationRequest & RegionInput,
   DescribeApplicationResponse,
   DescribeApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1097,6 +1110,7 @@ export const describeApplication: API.OperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<DescribeApplicationRequest>,
   output: __S(396, __c24, 12) as any as S.Schema<DescribeApplicationResponse>,
   errors: [ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeApplication",
@@ -1125,7 +1139,7 @@ export type DiscoverInputSchemaError =
  * `kinesisanalytics:DiscoverInputSchema` action.
  */
 export const discoverInputSchema: API.OperationMethod<
-  DiscoverInputSchemaRequest,
+  DiscoverInputSchemaRequest & RegionInput,
   DiscoverInputSchemaResponse,
   DiscoverInputSchemaError,
   Credentials | HttpClient.HttpClient
@@ -1138,6 +1152,7 @@ export const discoverInputSchema: API.OperationMethod<
     ServiceUnavailableException,
     UnableToDetectSchemaException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DiscoverInputSchema",
@@ -1166,7 +1181,7 @@ export type ListApplicationsError = CommonErrors;
  * `kinesisanalytics:ListApplications` action.
  */
 export const listApplications: API.OperationMethod<
-  ListApplicationsRequest,
+  ListApplicationsRequest & RegionInput,
   ListApplicationsResponse,
   ListApplicationsError,
   Credentials | HttpClient.HttpClient
@@ -1174,6 +1189,7 @@ export const listApplications: API.OperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<ListApplicationsRequest>,
   output: __S(434, __c27, 2) as any as S.Schema<ListApplicationsResponse>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListApplications",
@@ -1190,7 +1206,7 @@ export type ListTagsForResourceError =
  * Retrieves the list of key-value tags assigned to the application. For more information, see Using Tagging.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1198,6 +1214,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(448, __c28, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(449, __c28, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [ConcurrentModificationException, InvalidArgumentException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1229,7 +1246,7 @@ export type StartApplicationError =
  * `kinesisanalytics:StartApplication` action.
  */
 export const startApplication: API.OperationMethod<
-  StartApplicationRequest,
+  StartApplicationRequest & RegionInput,
   StartApplicationResponse,
   StartApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1243,6 +1260,7 @@ export const startApplication: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartApplication",
@@ -1269,7 +1287,7 @@ export type StopApplicationError =
  * `kinesisanalytics:StopApplication` action.
  */
 export const stopApplication: API.OperationMethod<
-  StopApplicationRequest,
+  StopApplicationRequest & RegionInput,
   StopApplicationResponse,
   StopApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1277,6 +1295,7 @@ export const stopApplication: API.OperationMethod<
   input: __S(480, __c30, 0) as any as S.Schema<StopApplicationRequest>,
   output: __S(32, __c2, 0) as any as S.Schema<StopApplicationResponse>,
   errors: [ResourceInUseException, ResourceNotFoundException, UnsupportedOperationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopApplication",
@@ -1296,7 +1315,7 @@ export type TagResourceError =
  * For more information, see Using Tagging.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1310,6 +1329,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1328,7 +1348,7 @@ export type UntagResourceError =
  * Removes one or more tags from a Kinesis Analytics application. For more information, see Using Tagging.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1342,6 +1362,7 @@ export const untagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1371,7 +1392,7 @@ export type UpdateApplicationError =
  * `kinesisanalytics:UpdateApplication` action.
  */
 export const updateApplication: API.OperationMethod<
-  UpdateApplicationRequest,
+  UpdateApplicationRequest & RegionInput,
   UpdateApplicationResponse,
   UpdateApplicationError,
   Credentials | HttpClient.HttpClient
@@ -1386,6 +1407,7 @@ export const updateApplication: API.OperationMethod<
     ResourceNotFoundException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateApplication",

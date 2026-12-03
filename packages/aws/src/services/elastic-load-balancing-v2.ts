@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -248,7 +250,7 @@ export class HealthUnavailableException
       /*@__PURE__*/ T.AwsQueryError({ code: "HealthUnavailable", httpResponseCode: 500 }),
       /*@__PURE__*/ T.HttpError(500),
     ),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class IncompatibleProtocolsException
   extends /*@__PURE__*/ S.TaggedError<IncompatibleProtocolsException>()(
     "IncompatibleProtocolsException",
@@ -266,7 +268,7 @@ export class InsufficientCapacityException
       /*@__PURE__*/ T.AwsQueryError({ code: "InsufficientCapacity", httpResponseCode: 500 }),
       /*@__PURE__*/ T.HttpError(500),
     ),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class InvalidCaCertificatesBundleException
   extends /*@__PURE__*/ S.TaggedError<InvalidCaCertificatesBundleException>()(
     "InvalidCaCertificatesBundleException",
@@ -383,7 +385,7 @@ export class PriorRequestNotCompleteException
       /*@__PURE__*/ T.AwsQueryError({ code: "PriorRequestNotComplete", httpResponseCode: 429 }),
       /*@__PURE__*/ T.HttpError(429),
     ),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ResourceInUseException
   extends /*@__PURE__*/ S.TaggedError<ResourceInUseException>()(
     "ResourceInUseException",
@@ -631,29 +633,29 @@ export type ListenerArn = string;
 export type CertificateArn = string;
 export type Default = boolean;
 export interface Certificate {
-  CertificateArn?: string;
-  IsDefault?: boolean;
+  CertificateArn?: string | undefined;
+  IsDefault?: boolean | undefined;
 }
 export type CertificateList = Certificate[];
 export interface AddListenerCertificatesInput {
-  ListenerArn?: string;
-  Certificates?: Certificate[];
+  ListenerArn?: string | undefined;
+  Certificates?: Certificate[] | undefined;
 }
 export interface AddListenerCertificatesOutput {
-  Certificates?: Certificate[];
+  Certificates?: Certificate[] | undefined;
 }
 export type ResourceArn = string;
 export type ResourceArns = string[];
 export type TagKey = string;
 export type TagValue = string;
 export interface Tag {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TagList = Tag[];
 export interface AddTagsInput {
-  ResourceArns?: string[];
-  Tags?: Tag[];
+  ResourceArns?: string[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface AddTagsOutput {}
 export type TrustStoreArn = string;
@@ -662,27 +664,27 @@ export type S3Key = string;
 export type S3ObjectVersion = string;
 export type RevocationType = "CRL" | (string & {});
 export interface RevocationContent {
-  S3Bucket?: string;
-  S3Key?: string;
-  S3ObjectVersion?: string;
-  RevocationType?: RevocationType;
+  S3Bucket?: string | undefined;
+  S3Key?: string | undefined;
+  S3ObjectVersion?: string | undefined;
+  RevocationType?: RevocationType | undefined;
 }
 export type RevocationContents = RevocationContent[];
 export interface AddTrustStoreRevocationsInput {
-  TrustStoreArn?: string;
-  RevocationContents?: RevocationContent[];
+  TrustStoreArn?: string | undefined;
+  RevocationContents?: RevocationContent[] | undefined;
 }
 export type RevocationId = number;
 export type NumberOfRevokedEntries = number;
 export interface TrustStoreRevocation {
-  TrustStoreArn?: string;
-  RevocationId?: number;
-  RevocationType?: RevocationType;
-  NumberOfRevokedEntries?: number;
+  TrustStoreArn?: string | undefined;
+  RevocationId?: number | undefined;
+  RevocationType?: RevocationType | undefined;
+  NumberOfRevokedEntries?: number | undefined;
 }
 export type TrustStoreRevocations = TrustStoreRevocation[];
 export interface AddTrustStoreRevocationsOutput {
-  TrustStoreRevocations?: TrustStoreRevocation[];
+  TrustStoreRevocations?: TrustStoreRevocation[] | undefined;
 }
 export type LoadBalancerArn = string;
 export type ProtocolEnum =
@@ -728,18 +730,18 @@ export type AuthenticateOidcActionConditionalBehaviorEnum =
   | (string & {});
 export type AuthenticateOidcActionUseExistingClientSecret = boolean;
 export interface AuthenticateOidcActionConfig {
-  Issuer?: string;
-  AuthorizationEndpoint?: string;
-  TokenEndpoint?: string;
-  UserInfoEndpoint?: string;
-  ClientId?: string;
-  ClientSecret?: string | redacted.Redacted<string>;
-  SessionCookieName?: string;
-  Scope?: string;
-  SessionTimeout?: number;
-  AuthenticationRequestExtraParams?: { [key: string]: string | undefined };
-  OnUnauthenticatedRequest?: AuthenticateOidcActionConditionalBehaviorEnum;
-  UseExistingClientSecret?: boolean;
+  Issuer?: string | undefined;
+  AuthorizationEndpoint?: string | undefined;
+  TokenEndpoint?: string | undefined;
+  UserInfoEndpoint?: string | undefined;
+  ClientId?: string | undefined;
+  ClientSecret?: string | redacted.Redacted<string> | undefined;
+  SessionCookieName?: string | undefined;
+  Scope?: string | undefined;
+  SessionTimeout?: number | undefined;
+  AuthenticationRequestExtraParams?: { [key: string]: string | undefined } | undefined;
+  OnUnauthenticatedRequest?: AuthenticateOidcActionConditionalBehaviorEnum | undefined;
+  UseExistingClientSecret?: boolean | undefined;
 }
 export type AuthenticateCognitoActionUserPoolArn = string;
 export type AuthenticateCognitoActionUserPoolClientId = string;
@@ -758,14 +760,14 @@ export type AuthenticateCognitoActionConditionalBehaviorEnum =
   | "authenticate"
   | (string & {});
 export interface AuthenticateCognitoActionConfig {
-  UserPoolArn?: string;
-  UserPoolClientId?: string;
-  UserPoolDomain?: string;
-  SessionCookieName?: string;
-  Scope?: string;
-  SessionTimeout?: number;
-  AuthenticationRequestExtraParams?: { [key: string]: string | undefined };
-  OnUnauthenticatedRequest?: AuthenticateCognitoActionConditionalBehaviorEnum;
+  UserPoolArn?: string | undefined;
+  UserPoolClientId?: string | undefined;
+  UserPoolDomain?: string | undefined;
+  SessionCookieName?: string | undefined;
+  Scope?: string | undefined;
+  SessionTimeout?: number | undefined;
+  AuthenticationRequestExtraParams?: { [key: string]: string | undefined } | undefined;
+  OnUnauthenticatedRequest?: AuthenticateCognitoActionConditionalBehaviorEnum | undefined;
 }
 export type ActionOrder = number;
 export type RedirectActionProtocol = string;
@@ -775,36 +777,36 @@ export type RedirectActionPath = string;
 export type RedirectActionQuery = string;
 export type RedirectActionStatusCodeEnum = "HTTP_301" | "HTTP_302" | (string & {});
 export interface RedirectActionConfig {
-  Protocol?: string;
-  Port?: string;
-  Host?: string;
-  Path?: string;
-  Query?: string;
-  StatusCode?: RedirectActionStatusCodeEnum;
+  Protocol?: string | undefined;
+  Port?: string | undefined;
+  Host?: string | undefined;
+  Path?: string | undefined;
+  Query?: string | undefined;
+  StatusCode?: RedirectActionStatusCodeEnum | undefined;
 }
 export type FixedResponseActionMessage = string;
 export type FixedResponseActionStatusCode = string;
 export type FixedResponseActionContentType = string;
 export interface FixedResponseActionConfig {
-  MessageBody?: string;
-  StatusCode?: string;
-  ContentType?: string;
+  MessageBody?: string | undefined;
+  StatusCode?: string | undefined;
+  ContentType?: string | undefined;
 }
 export type TargetGroupWeight = number;
 export interface TargetGroupTuple {
-  TargetGroupArn?: string;
-  Weight?: number;
+  TargetGroupArn?: string | undefined;
+  Weight?: number | undefined;
 }
 export type TargetGroupList = TargetGroupTuple[];
 export type TargetGroupStickinessEnabled = boolean;
 export type TargetGroupStickinessDurationSeconds = number;
 export interface TargetGroupStickinessConfig {
-  Enabled?: boolean;
-  DurationSeconds?: number;
+  Enabled?: boolean | undefined;
+  DurationSeconds?: number | undefined;
 }
 export interface ForwardActionConfig {
-  TargetGroups?: TargetGroupTuple[];
-  TargetGroupStickinessConfig?: TargetGroupStickinessConfig;
+  TargetGroups?: TargetGroupTuple[] | undefined;
+  TargetGroupStickinessConfig?: TargetGroupStickinessConfig | undefined;
 }
 export type JwtValidationActionJwksEndpoint = string;
 export type JwtValidationActionIssuer = string;
@@ -817,26 +819,26 @@ export type JwtValidationActionAdditionalClaimName = string;
 export type JwtValidationActionAdditionalClaimValue = string;
 export type JwtValidationActionAdditionalClaimValues = string[];
 export interface JwtValidationActionAdditionalClaim {
-  Format?: JwtValidationActionAdditionalClaimFormatEnum;
-  Name?: string;
-  Values?: string[];
+  Format?: JwtValidationActionAdditionalClaimFormatEnum | undefined;
+  Name?: string | undefined;
+  Values?: string[] | undefined;
 }
 export type JwtValidationActionAdditionalClaims = JwtValidationActionAdditionalClaim[];
 export interface JwtValidationActionConfig {
-  JwksEndpoint?: string;
-  Issuer?: string;
-  AdditionalClaims?: JwtValidationActionAdditionalClaim[];
+  JwksEndpoint?: string | undefined;
+  Issuer?: string | undefined;
+  AdditionalClaims?: JwtValidationActionAdditionalClaim[] | undefined;
 }
 export interface Action {
-  Type?: ActionTypeEnum;
-  TargetGroupArn?: string;
-  AuthenticateOidcConfig?: AuthenticateOidcActionConfig;
-  AuthenticateCognitoConfig?: AuthenticateCognitoActionConfig;
-  Order?: number;
-  RedirectConfig?: RedirectActionConfig;
-  FixedResponseConfig?: FixedResponseActionConfig;
-  ForwardConfig?: ForwardActionConfig;
-  JwtValidationConfig?: JwtValidationActionConfig;
+  Type?: ActionTypeEnum | undefined;
+  TargetGroupArn?: string | undefined;
+  AuthenticateOidcConfig?: AuthenticateOidcActionConfig | undefined;
+  AuthenticateCognitoConfig?: AuthenticateCognitoActionConfig | undefined;
+  Order?: number | undefined;
+  RedirectConfig?: RedirectActionConfig | undefined;
+  FixedResponseConfig?: FixedResponseActionConfig | undefined;
+  ForwardConfig?: ForwardActionConfig | undefined;
+  JwtValidationConfig?: JwtValidationActionConfig | undefined;
 }
 export type Actions = Action[];
 export type AlpnPolicyValue = string;
@@ -845,67 +847,94 @@ export type Mode = string;
 export type IgnoreClientCertificateExpiry = boolean;
 export type TrustStoreAssociationStatusEnum = "active" | "removed" | (string & {});
 export type AdvertiseTrustStoreCaNamesEnum = "on" | "off" | (string & {});
+export type ClientCertificateIdentityFilterField =
+  | "subject-cn"
+  | "subject-ou"
+  | "san-dns"
+  | "san-uri"
+  | (string & {});
+export type ClientCertificateIdentityFilterAction = "accept" | (string & {});
+export type ClientCertificateIdentityFilterMatchType = "exact" | "prefix" | (string & {});
+export type ClientCertificateIdentityFilterValue = string;
+export interface ClientCertificateIdentityFilter {
+  Field?: ClientCertificateIdentityFilterField | undefined;
+  Action?: ClientCertificateIdentityFilterAction | undefined;
+  MatchType?: ClientCertificateIdentityFilterMatchType | undefined;
+  Value?: string | undefined;
+}
+export type ClientCertificateIdentityFilters = ClientCertificateIdentityFilter[];
 export interface MutualAuthenticationAttributes {
-  Mode?: string;
-  TrustStoreArn?: string;
-  IgnoreClientCertificateExpiry?: boolean;
-  TrustStoreAssociationStatus?: TrustStoreAssociationStatusEnum;
-  AdvertiseTrustStoreCaNames?: AdvertiseTrustStoreCaNamesEnum;
+  Mode?: string | undefined;
+  TrustStoreArn?: string | undefined;
+  IgnoreClientCertificateExpiry?: boolean | undefined;
+  TrustStoreAssociationStatus?: TrustStoreAssociationStatusEnum | undefined;
+  AdvertiseTrustStoreCaNames?: AdvertiseTrustStoreCaNamesEnum | undefined;
+  ClientCertificateIdentityFilters?: ClientCertificateIdentityFilter[] | undefined;
 }
 export interface CreateListenerInput {
-  LoadBalancerArn?: string;
-  Protocol?: ProtocolEnum;
-  Port?: number;
-  SslPolicy?: string;
-  Certificates?: Certificate[];
-  DefaultActions?: Action[];
-  AlpnPolicy?: string[];
-  Tags?: Tag[];
-  MutualAuthentication?: MutualAuthenticationAttributes;
+  LoadBalancerArn?: string | undefined;
+  Protocol?: ProtocolEnum | undefined;
+  Port?: number | undefined;
+  SslPolicy?: string | undefined;
+  Certificates?: Certificate[] | undefined;
+  DefaultActions?: Action[] | undefined;
+  AlpnPolicy?: string[] | undefined;
+  Tags?: Tag[] | undefined;
+  MutualAuthentication?: MutualAuthenticationAttributes | undefined;
 }
 export interface Listener {
-  ListenerArn?: string;
-  LoadBalancerArn?: string;
-  Port?: number;
-  Protocol?: ProtocolEnum;
-  Certificates?: Certificate[];
-  SslPolicy?: string;
-  DefaultActions?: Action[];
-  AlpnPolicy?: string[];
-  MutualAuthentication?: MutualAuthenticationAttributes;
+  ListenerArn?: string | undefined;
+  LoadBalancerArn?: string | undefined;
+  Port?: number | undefined;
+  Protocol?: ProtocolEnum | undefined;
+  Certificates?: Certificate[] | undefined;
+  SslPolicy?: string | undefined;
+  DefaultActions?: Action[] | undefined;
+  AlpnPolicy?: string[] | undefined;
+  MutualAuthentication?: MutualAuthenticationAttributes | undefined;
 }
 export type Listeners = Listener[];
 export interface CreateListenerOutput {
-  Listeners?: (Listener & {
-    DefaultActions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Listeners?:
+    | (Listener & {
+        DefaultActions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-  })[];
+        MutualAuthentication: MutualAuthenticationAttributes & {
+          ClientCertificateIdentityFilters: (ClientCertificateIdentityFilter & {
+            Field: ClientCertificateIdentityFilterField;
+            Action: ClientCertificateIdentityFilterAction;
+            MatchType: ClientCertificateIdentityFilterMatchType;
+            Value: ClientCertificateIdentityFilterValue;
+          })[];
+        };
+      })[]
+    | undefined;
 }
 export type LoadBalancerName = string;
 export type SubnetId = string;
@@ -915,11 +944,11 @@ export type PrivateIPv4Address = string;
 export type IPv6Address = string;
 export type SourceNatIpv6Prefix = string;
 export interface SubnetMapping {
-  SubnetId?: string;
-  AllocationId?: string;
-  PrivateIPv4Address?: string;
-  IPv6Address?: string;
-  SourceNatIpv6Prefix?: string;
+  SubnetId?: string | undefined;
+  AllocationId?: string | undefined;
+  PrivateIPv4Address?: string | undefined;
+  IPv6Address?: string | undefined;
+  SourceNatIpv6Prefix?: string | undefined;
 }
 export type SubnetMappings = SubnetMapping[];
 export type SecurityGroupId = string;
@@ -931,20 +960,20 @@ export type CustomerOwnedIpv4Pool = string;
 export type EnablePrefixForIpv6SourceNatEnum = "on" | "off" | (string & {});
 export type IpamPoolId = string;
 export interface IpamPools {
-  Ipv4IpamPoolId?: string;
+  Ipv4IpamPoolId?: string | undefined;
 }
 export interface CreateLoadBalancerInput {
-  Name?: string;
-  Subnets?: string[];
-  SubnetMappings?: SubnetMapping[];
-  SecurityGroups?: string[];
-  Scheme?: LoadBalancerSchemeEnum;
-  Tags?: Tag[];
-  Type?: LoadBalancerTypeEnum;
-  IpAddressType?: IpAddressType;
-  CustomerOwnedIpv4Pool?: string;
-  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum;
-  IpamPools?: IpamPools;
+  Name?: string | undefined;
+  Subnets?: string[] | undefined;
+  SubnetMappings?: SubnetMapping[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  Scheme?: LoadBalancerSchemeEnum | undefined;
+  Tags?: Tag[] | undefined;
+  Type?: LoadBalancerTypeEnum | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  CustomerOwnedIpv4Pool?: string | undefined;
+  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum | undefined;
+  IpamPools?: IpamPools | undefined;
 }
 export type DNSName = string;
 export type CanonicalHostedZoneId = string;
@@ -958,174 +987,176 @@ export type LoadBalancerStateEnum =
   | (string & {});
 export type StateReason = string;
 export interface LoadBalancerState {
-  Code?: LoadBalancerStateEnum;
-  Reason?: string;
+  Code?: LoadBalancerStateEnum | undefined;
+  Reason?: string | undefined;
 }
 export type ZoneName = string;
 export type OutpostId = string;
 export type IpAddress = string;
 export interface LoadBalancerAddress {
-  IpAddress?: string;
-  AllocationId?: string;
-  PrivateIPv4Address?: string;
-  IPv6Address?: string;
+  IpAddress?: string | undefined;
+  AllocationId?: string | undefined;
+  PrivateIPv4Address?: string | undefined;
+  IPv6Address?: string | undefined;
 }
 export type LoadBalancerAddresses = LoadBalancerAddress[];
 export type SourceNatIpv6Prefixes = string[];
 export interface AvailabilityZone {
-  ZoneName?: string;
-  SubnetId?: string;
-  OutpostId?: string;
-  LoadBalancerAddresses?: LoadBalancerAddress[];
-  SourceNatIpv6Prefixes?: string[];
+  ZoneName?: string | undefined;
+  SubnetId?: string | undefined;
+  OutpostId?: string | undefined;
+  LoadBalancerAddresses?: LoadBalancerAddress[] | undefined;
+  SourceNatIpv6Prefixes?: string[] | undefined;
 }
 export type AvailabilityZones = AvailabilityZone[];
 export type EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic = string;
 export interface LoadBalancer {
-  LoadBalancerArn?: string;
-  DNSName?: string;
-  CanonicalHostedZoneId?: string;
-  CreatedTime?: Date;
-  LoadBalancerName?: string;
-  Scheme?: LoadBalancerSchemeEnum;
-  VpcId?: string;
-  State?: LoadBalancerState;
-  Type?: LoadBalancerTypeEnum;
-  AvailabilityZones?: AvailabilityZone[];
-  SecurityGroups?: string[];
-  IpAddressType?: IpAddressType;
-  CustomerOwnedIpv4Pool?: string;
-  EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic?: string;
-  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum;
-  IpamPools?: IpamPools;
+  LoadBalancerArn?: string | undefined;
+  DNSName?: string | undefined;
+  CanonicalHostedZoneId?: string | undefined;
+  CreatedTime?: Date | undefined;
+  LoadBalancerName?: string | undefined;
+  Scheme?: LoadBalancerSchemeEnum | undefined;
+  VpcId?: string | undefined;
+  State?: LoadBalancerState | undefined;
+  Type?: LoadBalancerTypeEnum | undefined;
+  AvailabilityZones?: AvailabilityZone[] | undefined;
+  SecurityGroups?: string[] | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  CustomerOwnedIpv4Pool?: string | undefined;
+  EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic?: string | undefined;
+  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum | undefined;
+  IpamPools?: IpamPools | undefined;
 }
 export type LoadBalancers = LoadBalancer[];
 export interface CreateLoadBalancerOutput {
-  LoadBalancers?: LoadBalancer[];
+  LoadBalancers?: LoadBalancer[] | undefined;
 }
 export type ConditionFieldName = string;
 export type StringValue = string;
 export type ListOfString = string[];
 export interface HostHeaderConditionConfig {
-  Values?: string[];
-  RegexValues?: string[];
+  Values?: string[] | undefined;
+  RegexValues?: string[] | undefined;
 }
 export interface PathPatternConditionConfig {
-  Values?: string[];
-  RegexValues?: string[];
+  Values?: string[] | undefined;
+  RegexValues?: string[] | undefined;
 }
 export type HttpHeaderConditionName = string;
 export interface HttpHeaderConditionConfig {
-  HttpHeaderName?: string;
-  Values?: string[];
-  RegexValues?: string[];
+  HttpHeaderName?: string | undefined;
+  Values?: string[] | undefined;
+  RegexValues?: string[] | undefined;
 }
 export interface QueryStringKeyValuePair {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type QueryStringKeyValuePairList = QueryStringKeyValuePair[];
 export interface QueryStringConditionConfig {
-  Values?: QueryStringKeyValuePair[];
+  Values?: QueryStringKeyValuePair[] | undefined;
 }
 export interface HttpRequestMethodConditionConfig {
-  Values?: string[];
+  Values?: string[] | undefined;
 }
 export type SourceIpAddressTypeEnum = "ipv4" | "ipv6" | (string & {});
 export interface SourceIpConditionConfig {
-  Values?: string[];
-  IpAddressType?: SourceIpAddressTypeEnum;
+  Values?: string[] | undefined;
+  IpAddressType?: SourceIpAddressTypeEnum | undefined;
 }
 export interface RuleCondition {
-  Field?: string;
-  Values?: string[];
-  HostHeaderConfig?: HostHeaderConditionConfig;
-  PathPatternConfig?: PathPatternConditionConfig;
-  HttpHeaderConfig?: HttpHeaderConditionConfig;
-  QueryStringConfig?: QueryStringConditionConfig;
-  HttpRequestMethodConfig?: HttpRequestMethodConditionConfig;
-  SourceIpConfig?: SourceIpConditionConfig;
-  RegexValues?: string[];
+  Field?: string | undefined;
+  Values?: string[] | undefined;
+  HostHeaderConfig?: HostHeaderConditionConfig | undefined;
+  PathPatternConfig?: PathPatternConditionConfig | undefined;
+  HttpHeaderConfig?: HttpHeaderConditionConfig | undefined;
+  QueryStringConfig?: QueryStringConditionConfig | undefined;
+  HttpRequestMethodConfig?: HttpRequestMethodConditionConfig | undefined;
+  SourceIpConfig?: SourceIpConditionConfig | undefined;
+  RegexValues?: string[] | undefined;
 }
 export type RuleConditionList = RuleCondition[];
 export type RulePriority = number;
 export type TransformTypeEnum = "host-header-rewrite" | "url-rewrite" | (string & {});
 export interface RewriteConfig {
-  Regex?: string;
-  Replace?: string;
+  Regex?: string | undefined;
+  Replace?: string | undefined;
 }
 export type RewriteConfigList = RewriteConfig[];
 export interface HostHeaderRewriteConfig {
-  Rewrites?: RewriteConfig[];
+  Rewrites?: RewriteConfig[] | undefined;
 }
 export interface UrlRewriteConfig {
-  Rewrites?: RewriteConfig[];
+  Rewrites?: RewriteConfig[] | undefined;
 }
 export interface RuleTransform {
-  Type?: TransformTypeEnum;
-  HostHeaderRewriteConfig?: HostHeaderRewriteConfig;
-  UrlRewriteConfig?: UrlRewriteConfig;
+  Type?: TransformTypeEnum | undefined;
+  HostHeaderRewriteConfig?: HostHeaderRewriteConfig | undefined;
+  UrlRewriteConfig?: UrlRewriteConfig | undefined;
 }
 export type RuleTransformList = RuleTransform[];
 export interface CreateRuleInput {
-  ListenerArn?: string;
-  Conditions?: RuleCondition[];
-  Priority?: number;
-  Actions?: Action[];
-  Tags?: Tag[];
-  Transforms?: RuleTransform[];
+  ListenerArn?: string | undefined;
+  Conditions?: RuleCondition[] | undefined;
+  Priority?: number | undefined;
+  Actions?: Action[] | undefined;
+  Tags?: Tag[] | undefined;
+  Transforms?: RuleTransform[] | undefined;
 }
 export type RuleArn = string;
 export type IsDefault = boolean;
 export interface Rule {
-  RuleArn?: string;
-  Priority?: string;
-  Conditions?: RuleCondition[];
-  Actions?: Action[];
-  IsDefault?: boolean;
-  Transforms?: RuleTransform[];
+  RuleArn?: string | undefined;
+  Priority?: string | undefined;
+  Conditions?: RuleCondition[] | undefined;
+  Actions?: Action[] | undefined;
+  IsDefault?: boolean | undefined;
+  Transforms?: RuleTransform[] | undefined;
 }
 export type Rules = Rule[];
 export interface CreateRuleOutput {
-  Rules?: (Rule & {
-    Actions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Rules?:
+    | (Rule & {
+        Actions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-    Transforms: (RuleTransform & {
-      Type: TransformTypeEnum;
-      HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-      UrlRewriteConfig: UrlRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-    })[];
-  })[];
+        Transforms: (RuleTransform & {
+          Type: TransformTypeEnum;
+          HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+          UrlRewriteConfig: UrlRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+        })[];
+      })[]
+    | undefined;
 }
 export type TargetGroupName = string;
 export type ProtocolVersion = string;
@@ -1138,144 +1169,144 @@ export type HealthCheckThresholdCount = number;
 export type HttpCode = string;
 export type GrpcCode = string;
 export interface Matcher {
-  HttpCode?: string;
-  GrpcCode?: string;
+  HttpCode?: string | undefined;
+  GrpcCode?: string | undefined;
 }
 export type TargetTypeEnum = "instance" | "ip" | "lambda" | "alb" | (string & {});
 export type TargetGroupIpAddressTypeEnum = "ipv4" | "ipv6" | (string & {});
 export type TargetControlPort = number;
 export interface CreateTargetGroupInput {
-  Name?: string;
-  Protocol?: ProtocolEnum;
-  ProtocolVersion?: string;
-  Port?: number;
-  VpcId?: string;
-  HealthCheckProtocol?: ProtocolEnum;
-  HealthCheckPort?: string;
-  HealthCheckEnabled?: boolean;
-  HealthCheckPath?: string;
-  HealthCheckIntervalSeconds?: number;
-  HealthCheckTimeoutSeconds?: number;
-  HealthyThresholdCount?: number;
-  UnhealthyThresholdCount?: number;
-  Matcher?: Matcher;
-  TargetType?: TargetTypeEnum;
-  Tags?: Tag[];
-  IpAddressType?: TargetGroupIpAddressTypeEnum;
-  TargetControlPort?: number;
+  Name?: string | undefined;
+  Protocol?: ProtocolEnum | undefined;
+  ProtocolVersion?: string | undefined;
+  Port?: number | undefined;
+  VpcId?: string | undefined;
+  HealthCheckProtocol?: ProtocolEnum | undefined;
+  HealthCheckPort?: string | undefined;
+  HealthCheckEnabled?: boolean | undefined;
+  HealthCheckPath?: string | undefined;
+  HealthCheckIntervalSeconds?: number | undefined;
+  HealthCheckTimeoutSeconds?: number | undefined;
+  HealthyThresholdCount?: number | undefined;
+  UnhealthyThresholdCount?: number | undefined;
+  Matcher?: Matcher | undefined;
+  TargetType?: TargetTypeEnum | undefined;
+  Tags?: Tag[] | undefined;
+  IpAddressType?: TargetGroupIpAddressTypeEnum | undefined;
+  TargetControlPort?: number | undefined;
 }
 export type LoadBalancerArns = string[];
 export interface TargetGroup {
-  TargetGroupArn?: string;
-  TargetGroupName?: string;
-  Protocol?: ProtocolEnum;
-  Port?: number;
-  VpcId?: string;
-  HealthCheckProtocol?: ProtocolEnum;
-  HealthCheckPort?: string;
-  HealthCheckEnabled?: boolean;
-  HealthCheckIntervalSeconds?: number;
-  HealthCheckTimeoutSeconds?: number;
-  HealthyThresholdCount?: number;
-  UnhealthyThresholdCount?: number;
-  HealthCheckPath?: string;
-  Matcher?: Matcher;
-  LoadBalancerArns?: string[];
-  TargetType?: TargetTypeEnum;
-  ProtocolVersion?: string;
-  IpAddressType?: TargetGroupIpAddressTypeEnum;
-  TargetControlPort?: number;
+  TargetGroupArn?: string | undefined;
+  TargetGroupName?: string | undefined;
+  Protocol?: ProtocolEnum | undefined;
+  Port?: number | undefined;
+  VpcId?: string | undefined;
+  HealthCheckProtocol?: ProtocolEnum | undefined;
+  HealthCheckPort?: string | undefined;
+  HealthCheckEnabled?: boolean | undefined;
+  HealthCheckIntervalSeconds?: number | undefined;
+  HealthCheckTimeoutSeconds?: number | undefined;
+  HealthyThresholdCount?: number | undefined;
+  UnhealthyThresholdCount?: number | undefined;
+  HealthCheckPath?: string | undefined;
+  Matcher?: Matcher | undefined;
+  LoadBalancerArns?: string[] | undefined;
+  TargetType?: TargetTypeEnum | undefined;
+  ProtocolVersion?: string | undefined;
+  IpAddressType?: TargetGroupIpAddressTypeEnum | undefined;
+  TargetControlPort?: number | undefined;
 }
 export type TargetGroups = TargetGroup[];
 export interface CreateTargetGroupOutput {
-  TargetGroups?: TargetGroup[];
+  TargetGroups?: TargetGroup[] | undefined;
 }
 export type TrustStoreName = string;
 export interface CreateTrustStoreInput {
-  Name?: string;
-  CaCertificatesBundleS3Bucket?: string;
-  CaCertificatesBundleS3Key?: string;
-  CaCertificatesBundleS3ObjectVersion?: string;
-  Tags?: Tag[];
+  Name?: string | undefined;
+  CaCertificatesBundleS3Bucket?: string | undefined;
+  CaCertificatesBundleS3Key?: string | undefined;
+  CaCertificatesBundleS3ObjectVersion?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type TrustStoreStatus = "ACTIVE" | "CREATING" | (string & {});
 export type NumberOfCaCertificates = number;
 export type TotalRevokedEntries = number;
 export interface TrustStore {
-  Name?: string;
-  TrustStoreArn?: string;
-  Status?: TrustStoreStatus;
-  NumberOfCaCertificates?: number;
-  TotalRevokedEntries?: number;
+  Name?: string | undefined;
+  TrustStoreArn?: string | undefined;
+  Status?: TrustStoreStatus | undefined;
+  NumberOfCaCertificates?: number | undefined;
+  TotalRevokedEntries?: number | undefined;
 }
 export type TrustStores = TrustStore[];
 export interface CreateTrustStoreOutput {
-  TrustStores?: TrustStore[];
+  TrustStores?: TrustStore[] | undefined;
 }
 export interface DeleteListenerInput {
-  ListenerArn?: string;
+  ListenerArn?: string | undefined;
 }
 export interface DeleteListenerOutput {}
 export interface DeleteLoadBalancerInput {
-  LoadBalancerArn?: string;
+  LoadBalancerArn?: string | undefined;
 }
 export interface DeleteLoadBalancerOutput {}
 export interface DeleteRuleInput {
-  RuleArn?: string;
+  RuleArn?: string | undefined;
 }
 export interface DeleteRuleOutput {}
 export interface DeleteSharedTrustStoreAssociationInput {
-  TrustStoreArn?: string;
-  ResourceArn?: string;
+  TrustStoreArn?: string | undefined;
+  ResourceArn?: string | undefined;
 }
 export interface DeleteSharedTrustStoreAssociationOutput {}
 export interface DeleteTargetGroupInput {
-  TargetGroupArn?: string;
+  TargetGroupArn?: string | undefined;
 }
 export interface DeleteTargetGroupOutput {}
 export interface DeleteTrustStoreInput {
-  TrustStoreArn?: string;
+  TrustStoreArn?: string | undefined;
 }
 export interface DeleteTrustStoreOutput {}
 export type TargetId = string;
 export type QuicServerId = string;
 export interface TargetDescription {
-  Id?: string;
-  Port?: number;
-  AvailabilityZone?: string;
-  QuicServerId?: string;
+  Id?: string | undefined;
+  Port?: number | undefined;
+  AvailabilityZone?: string | undefined;
+  QuicServerId?: string | undefined;
 }
 export type TargetDescriptions = TargetDescription[];
 export interface DeregisterTargetsInput {
-  TargetGroupArn?: string;
-  Targets?: TargetDescription[];
+  TargetGroupArn?: string | undefined;
+  Targets?: TargetDescription[] | undefined;
 }
 export interface DeregisterTargetsOutput {}
 export type Marker = string;
 export type PageSize = number;
 export interface DescribeAccountLimitsInput {
-  Marker?: string;
-  PageSize?: number;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export type Name = string;
 export type Max = string;
 export interface Limit {
-  Name?: string;
-  Max?: string;
+  Name?: string | undefined;
+  Max?: string | undefined;
 }
 export type Limits = Limit[];
 export interface DescribeAccountLimitsOutput {
-  Limits?: Limit[];
-  NextMarker?: string;
+  Limits?: Limit[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface DescribeCapacityReservationInput {
-  LoadBalancerArn?: string;
+  LoadBalancerArn?: string | undefined;
 }
 export type LastModifiedTime = Date;
 export type DecreaseRequestsRemaining = number;
 export type CapacityUnits = number;
 export interface MinimumLoadBalancerCapacity {
-  CapacityUnits?: number;
+  CapacityUnits?: number | undefined;
 }
 export type CapacityReservationStateEnum =
   | "provisioned"
@@ -1284,227 +1315,239 @@ export type CapacityReservationStateEnum =
   | "failed"
   | (string & {});
 export interface CapacityReservationStatus {
-  Code?: CapacityReservationStateEnum;
-  Reason?: string;
+  Code?: CapacityReservationStateEnum | undefined;
+  Reason?: string | undefined;
 }
 export type CapacityUnitsDouble = number;
 export interface ZonalCapacityReservationState {
-  State?: CapacityReservationStatus;
-  AvailabilityZone?: string;
-  EffectiveCapacityUnits?: number;
+  State?: CapacityReservationStatus | undefined;
+  AvailabilityZone?: string | undefined;
+  EffectiveCapacityUnits?: number | undefined;
 }
 export type ZonalCapacityReservationStates = ZonalCapacityReservationState[];
 export interface DescribeCapacityReservationOutput {
-  LastModifiedTime?: Date;
-  DecreaseRequestsRemaining?: number;
-  MinimumLoadBalancerCapacity?: MinimumLoadBalancerCapacity;
-  CapacityReservationState?: ZonalCapacityReservationState[];
+  LastModifiedTime?: Date | undefined;
+  DecreaseRequestsRemaining?: number | undefined;
+  MinimumLoadBalancerCapacity?: MinimumLoadBalancerCapacity | undefined;
+  CapacityReservationState?: ZonalCapacityReservationState[] | undefined;
 }
 export interface DescribeListenerAttributesInput {
-  ListenerArn?: string;
+  ListenerArn?: string | undefined;
 }
 export type ListenerAttributeKey = string;
 export type ListenerAttributeValue = string;
 export interface ListenerAttribute {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type ListenerAttributes = ListenerAttribute[];
 export interface DescribeListenerAttributesOutput {
-  Attributes?: ListenerAttribute[];
+  Attributes?: ListenerAttribute[] | undefined;
 }
 export interface DescribeListenerCertificatesInput {
-  ListenerArn?: string;
-  Marker?: string;
-  PageSize?: number;
+  ListenerArn?: string | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeListenerCertificatesOutput {
-  Certificates?: Certificate[];
-  NextMarker?: string;
+  Certificates?: Certificate[] | undefined;
+  NextMarker?: string | undefined;
 }
 export type ListenerArns = string[];
 export interface DescribeListenersInput {
-  LoadBalancerArn?: string;
-  ListenerArns?: string[];
-  Marker?: string;
-  PageSize?: number;
+  LoadBalancerArn?: string | undefined;
+  ListenerArns?: string[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeListenersOutput {
-  Listeners?: (Listener & {
-    DefaultActions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Listeners?:
+    | (Listener & {
+        DefaultActions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-  })[];
-  NextMarker?: string;
+        MutualAuthentication: MutualAuthenticationAttributes & {
+          ClientCertificateIdentityFilters: (ClientCertificateIdentityFilter & {
+            Field: ClientCertificateIdentityFilterField;
+            Action: ClientCertificateIdentityFilterAction;
+            MatchType: ClientCertificateIdentityFilterMatchType;
+            Value: ClientCertificateIdentityFilterValue;
+          })[];
+        };
+      })[]
+    | undefined;
+  NextMarker?: string | undefined;
 }
 export interface DescribeLoadBalancerAttributesInput {
-  LoadBalancerArn?: string;
+  LoadBalancerArn?: string | undefined;
 }
 export type LoadBalancerAttributeKey = string;
 export type LoadBalancerAttributeValue = string;
 export interface LoadBalancerAttribute {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type LoadBalancerAttributes = LoadBalancerAttribute[];
 export interface DescribeLoadBalancerAttributesOutput {
-  Attributes?: LoadBalancerAttribute[];
+  Attributes?: LoadBalancerAttribute[] | undefined;
 }
 export type LoadBalancerNames = string[];
 export interface DescribeLoadBalancersInput {
-  LoadBalancerArns?: string[];
-  Names?: string[];
-  Marker?: string;
-  PageSize?: number;
+  LoadBalancerArns?: string[] | undefined;
+  Names?: string[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeLoadBalancersOutput {
-  LoadBalancers?: LoadBalancer[];
-  NextMarker?: string;
+  LoadBalancers?: LoadBalancer[] | undefined;
+  NextMarker?: string | undefined;
 }
 export type RuleArns = string[];
 export interface DescribeRulesInput {
-  ListenerArn?: string;
-  RuleArns?: string[];
-  Marker?: string;
-  PageSize?: number;
+  ListenerArn?: string | undefined;
+  RuleArns?: string[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeRulesOutput {
-  Rules?: (Rule & {
-    Actions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Rules?:
+    | (Rule & {
+        Actions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-    Transforms: (RuleTransform & {
-      Type: TransformTypeEnum;
-      HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-      UrlRewriteConfig: UrlRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-    })[];
-  })[];
-  NextMarker?: string;
+        Transforms: (RuleTransform & {
+          Type: TransformTypeEnum;
+          HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+          UrlRewriteConfig: UrlRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+        })[];
+      })[]
+    | undefined;
+  NextMarker?: string | undefined;
 }
 export type SslPolicyNames = string[];
 export interface DescribeSSLPoliciesInput {
-  Names?: string[];
-  Marker?: string;
-  PageSize?: number;
-  LoadBalancerType?: LoadBalancerTypeEnum;
+  Names?: string[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
+  LoadBalancerType?: LoadBalancerTypeEnum | undefined;
 }
 export type SslProtocol = string;
 export type SslProtocols = string[];
 export type CipherName = string;
 export type CipherPriority = number;
 export interface Cipher {
-  Name?: string;
-  Priority?: number;
+  Name?: string | undefined;
+  Priority?: number | undefined;
 }
 export type Ciphers = Cipher[];
 export interface SslPolicy {
-  SslProtocols?: string[];
-  Ciphers?: Cipher[];
-  Name?: string;
-  SupportedLoadBalancerTypes?: string[];
+  SslProtocols?: string[] | undefined;
+  Ciphers?: Cipher[] | undefined;
+  Name?: string | undefined;
+  SupportedLoadBalancerTypes?: string[] | undefined;
 }
 export type SslPolicies = SslPolicy[];
 export interface DescribeSSLPoliciesOutput {
-  SslPolicies?: SslPolicy[];
-  NextMarker?: string;
+  SslPolicies?: SslPolicy[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface DescribeTagsInput {
-  ResourceArns?: string[];
+  ResourceArns?: string[] | undefined;
 }
 export interface TagDescription {
-  ResourceArn?: string;
-  Tags?: Tag[];
+  ResourceArn?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type TagDescriptions = TagDescription[];
 export interface DescribeTagsOutput {
-  TagDescriptions?: (TagDescription & { Tags: (Tag & { Key: TagKey })[] })[];
+  TagDescriptions?: (TagDescription & { Tags: (Tag & { Key: TagKey })[] })[] | undefined;
 }
 export interface DescribeTargetGroupAttributesInput {
-  TargetGroupArn?: string;
+  TargetGroupArn?: string | undefined;
 }
 export type TargetGroupAttributeKey = string;
 export type TargetGroupAttributeValue = string;
 export interface TargetGroupAttribute {
-  Key?: string;
-  Value?: string;
+  Key?: string | undefined;
+  Value?: string | undefined;
 }
 export type TargetGroupAttributes = TargetGroupAttribute[];
 export interface DescribeTargetGroupAttributesOutput {
-  Attributes?: TargetGroupAttribute[];
+  Attributes?: TargetGroupAttribute[] | undefined;
 }
 export type TargetGroupArns = string[];
 export type TargetGroupNames = string[];
 export interface DescribeTargetGroupsInput {
-  LoadBalancerArn?: string;
-  TargetGroupArns?: string[];
-  Names?: string[];
-  Marker?: string;
-  PageSize?: number;
+  LoadBalancerArn?: string | undefined;
+  TargetGroupArns?: string[] | undefined;
+  Names?: string[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeTargetGroupsOutput {
-  TargetGroups?: TargetGroup[];
-  NextMarker?: string;
+  TargetGroups?: TargetGroup[] | undefined;
+  NextMarker?: string | undefined;
 }
 export type DescribeTargetHealthInputIncludeEnum = "AnomalyDetection" | "All" | (string & {});
 export type ListOfDescribeTargetHealthIncludeOptions = DescribeTargetHealthInputIncludeEnum[];
 export interface DescribeTargetHealthInput {
-  TargetGroupArn?: string;
-  Targets?: TargetDescription[];
-  Include?: DescribeTargetHealthInputIncludeEnum[];
+  TargetGroupArn?: string | undefined;
+  Targets?: TargetDescription[] | undefined;
+  Include?: DescribeTargetHealthInputIncludeEnum[] | undefined;
 }
 export type TargetHealthStateEnum =
   | "initial"
@@ -1531,15 +1574,15 @@ export type TargetHealthReasonEnum =
   | (string & {});
 export type Description = string;
 export interface TargetHealth {
-  State?: TargetHealthStateEnum;
-  Reason?: TargetHealthReasonEnum;
-  Description?: string;
+  State?: TargetHealthStateEnum | undefined;
+  Reason?: TargetHealthReasonEnum | undefined;
+  Description?: string | undefined;
 }
 export type AnomalyResultEnum = "anomalous" | "normal" | (string & {});
 export type MitigationInEffectEnum = "yes" | "no" | (string & {});
 export interface AnomalyDetection {
-  Result?: AnomalyResultEnum;
-  MitigationInEffect?: MitigationInEffectEnum;
+  Result?: AnomalyResultEnum | undefined;
+  MitigationInEffect?: MitigationInEffectEnum | undefined;
 }
 export type TargetAdministrativeOverrideStateEnum =
   | "unknown"
@@ -1554,344 +1597,362 @@ export type TargetAdministrativeOverrideReasonEnum =
   | "AdministrativeOverride.ZonalShiftDelegatedToDns"
   | (string & {});
 export interface AdministrativeOverride {
-  State?: TargetAdministrativeOverrideStateEnum;
-  Reason?: TargetAdministrativeOverrideReasonEnum;
-  Description?: string;
+  State?: TargetAdministrativeOverrideStateEnum | undefined;
+  Reason?: TargetAdministrativeOverrideReasonEnum | undefined;
+  Description?: string | undefined;
 }
 export interface TargetHealthDescription {
-  Target?: TargetDescription;
-  HealthCheckPort?: string;
-  TargetHealth?: TargetHealth;
-  AnomalyDetection?: AnomalyDetection;
-  AdministrativeOverride?: AdministrativeOverride;
+  Target?: TargetDescription | undefined;
+  HealthCheckPort?: string | undefined;
+  TargetHealth?: TargetHealth | undefined;
+  AnomalyDetection?: AnomalyDetection | undefined;
+  AdministrativeOverride?: AdministrativeOverride | undefined;
 }
 export type TargetHealthDescriptions = TargetHealthDescription[];
 export interface DescribeTargetHealthOutput {
-  TargetHealthDescriptions?: (TargetHealthDescription & {
-    Target: TargetDescription & { Id: TargetId };
-  })[];
+  TargetHealthDescriptions?:
+    | (TargetHealthDescription & { Target: TargetDescription & { Id: TargetId } })[]
+    | undefined;
 }
 export interface DescribeTrustStoreAssociationsInput {
-  TrustStoreArn?: string;
-  Marker?: string;
-  PageSize?: number;
+  TrustStoreArn?: string | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export type TrustStoreAssociationResourceArn = string;
 export interface TrustStoreAssociation {
-  ResourceArn?: string;
+  ResourceArn?: string | undefined;
 }
 export type TrustStoreAssociations = TrustStoreAssociation[];
 export interface DescribeTrustStoreAssociationsOutput {
-  TrustStoreAssociations?: TrustStoreAssociation[];
-  NextMarker?: string;
+  TrustStoreAssociations?: TrustStoreAssociation[] | undefined;
+  NextMarker?: string | undefined;
 }
 export type RevocationIds = number[];
 export interface DescribeTrustStoreRevocationsInput {
-  TrustStoreArn?: string;
-  RevocationIds?: number[];
-  Marker?: string;
-  PageSize?: number;
+  TrustStoreArn?: string | undefined;
+  RevocationIds?: number[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeTrustStoreRevocation {
-  TrustStoreArn?: string;
-  RevocationId?: number;
-  RevocationType?: RevocationType;
-  NumberOfRevokedEntries?: number;
+  TrustStoreArn?: string | undefined;
+  RevocationId?: number | undefined;
+  RevocationType?: RevocationType | undefined;
+  NumberOfRevokedEntries?: number | undefined;
 }
 export type DescribeTrustStoreRevocationResponse = DescribeTrustStoreRevocation[];
 export interface DescribeTrustStoreRevocationsOutput {
-  TrustStoreRevocations?: DescribeTrustStoreRevocation[];
-  NextMarker?: string;
+  TrustStoreRevocations?: DescribeTrustStoreRevocation[] | undefined;
+  NextMarker?: string | undefined;
 }
 export type TrustStoreArns = string[];
 export type TrustStoreNames = string[];
 export interface DescribeTrustStoresInput {
-  TrustStoreArns?: string[];
-  Names?: string[];
-  Marker?: string;
-  PageSize?: number;
+  TrustStoreArns?: string[] | undefined;
+  Names?: string[] | undefined;
+  Marker?: string | undefined;
+  PageSize?: number | undefined;
 }
 export interface DescribeTrustStoresOutput {
-  TrustStores?: TrustStore[];
-  NextMarker?: string;
+  TrustStores?: TrustStore[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface GetResourcePolicyInput {
-  ResourceArn?: string;
+  ResourceArn?: string | undefined;
 }
 export type Policy = string;
 export interface GetResourcePolicyOutput {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface GetTrustStoreCaCertificatesBundleInput {
-  TrustStoreArn?: string;
+  TrustStoreArn?: string | undefined;
 }
 export type Location = string;
 export interface GetTrustStoreCaCertificatesBundleOutput {
-  Location?: string;
+  Location?: string | undefined;
 }
 export interface GetTrustStoreRevocationContentInput {
-  TrustStoreArn?: string;
-  RevocationId?: number;
+  TrustStoreArn?: string | undefined;
+  RevocationId?: number | undefined;
 }
 export interface GetTrustStoreRevocationContentOutput {
-  Location?: string;
+  Location?: string | undefined;
 }
 export type ResetCapacityReservation = boolean;
 export interface ModifyCapacityReservationInput {
-  LoadBalancerArn?: string;
-  MinimumLoadBalancerCapacity?: MinimumLoadBalancerCapacity;
-  ResetCapacityReservation?: boolean;
+  LoadBalancerArn?: string | undefined;
+  MinimumLoadBalancerCapacity?: MinimumLoadBalancerCapacity | undefined;
+  ResetCapacityReservation?: boolean | undefined;
 }
 export interface ModifyCapacityReservationOutput {
-  LastModifiedTime?: Date;
-  DecreaseRequestsRemaining?: number;
-  MinimumLoadBalancerCapacity?: MinimumLoadBalancerCapacity;
-  CapacityReservationState?: ZonalCapacityReservationState[];
+  LastModifiedTime?: Date | undefined;
+  DecreaseRequestsRemaining?: number | undefined;
+  MinimumLoadBalancerCapacity?: MinimumLoadBalancerCapacity | undefined;
+  CapacityReservationState?: ZonalCapacityReservationState[] | undefined;
 }
 export type RemoveIpamPoolEnum = "ipv4" | (string & {});
 export type RemoveIpamPools = RemoveIpamPoolEnum[];
 export interface ModifyIpPoolsInput {
-  LoadBalancerArn?: string;
-  IpamPools?: IpamPools;
-  RemoveIpamPools?: RemoveIpamPoolEnum[];
+  LoadBalancerArn?: string | undefined;
+  IpamPools?: IpamPools | undefined;
+  RemoveIpamPools?: RemoveIpamPoolEnum[] | undefined;
 }
 export interface ModifyIpPoolsOutput {
-  IpamPools?: IpamPools;
+  IpamPools?: IpamPools | undefined;
 }
 export interface ModifyListenerInput {
-  ListenerArn?: string;
-  Port?: number;
-  Protocol?: ProtocolEnum;
-  SslPolicy?: string;
-  Certificates?: Certificate[];
-  DefaultActions?: Action[];
-  AlpnPolicy?: string[];
-  MutualAuthentication?: MutualAuthenticationAttributes;
+  ListenerArn?: string | undefined;
+  Port?: number | undefined;
+  Protocol?: ProtocolEnum | undefined;
+  SslPolicy?: string | undefined;
+  Certificates?: Certificate[] | undefined;
+  DefaultActions?: Action[] | undefined;
+  AlpnPolicy?: string[] | undefined;
+  MutualAuthentication?: MutualAuthenticationAttributes | undefined;
 }
 export interface ModifyListenerOutput {
-  Listeners?: (Listener & {
-    DefaultActions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Listeners?:
+    | (Listener & {
+        DefaultActions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-  })[];
+        MutualAuthentication: MutualAuthenticationAttributes & {
+          ClientCertificateIdentityFilters: (ClientCertificateIdentityFilter & {
+            Field: ClientCertificateIdentityFilterField;
+            Action: ClientCertificateIdentityFilterAction;
+            MatchType: ClientCertificateIdentityFilterMatchType;
+            Value: ClientCertificateIdentityFilterValue;
+          })[];
+        };
+      })[]
+    | undefined;
 }
 export interface ModifyListenerAttributesInput {
-  ListenerArn?: string;
-  Attributes?: ListenerAttribute[];
+  ListenerArn?: string | undefined;
+  Attributes?: ListenerAttribute[] | undefined;
 }
 export interface ModifyListenerAttributesOutput {
-  Attributes?: ListenerAttribute[];
+  Attributes?: ListenerAttribute[] | undefined;
 }
 export interface ModifyLoadBalancerAttributesInput {
-  LoadBalancerArn?: string;
-  Attributes?: LoadBalancerAttribute[];
+  LoadBalancerArn?: string | undefined;
+  Attributes?: LoadBalancerAttribute[] | undefined;
 }
 export interface ModifyLoadBalancerAttributesOutput {
-  Attributes?: LoadBalancerAttribute[];
+  Attributes?: LoadBalancerAttribute[] | undefined;
 }
 export type ResetTransforms = boolean;
 export interface ModifyRuleInput {
-  RuleArn?: string;
-  Conditions?: RuleCondition[];
-  Actions?: Action[];
-  Transforms?: RuleTransform[];
-  ResetTransforms?: boolean;
+  RuleArn?: string | undefined;
+  Conditions?: RuleCondition[] | undefined;
+  Actions?: Action[] | undefined;
+  Transforms?: RuleTransform[] | undefined;
+  ResetTransforms?: boolean | undefined;
 }
 export interface ModifyRuleOutput {
-  Rules?: (Rule & {
-    Actions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Rules?:
+    | (Rule & {
+        Actions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-    Transforms: (RuleTransform & {
-      Type: TransformTypeEnum;
-      HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-      UrlRewriteConfig: UrlRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-    })[];
-  })[];
+        Transforms: (RuleTransform & {
+          Type: TransformTypeEnum;
+          HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+          UrlRewriteConfig: UrlRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+        })[];
+      })[]
+    | undefined;
 }
 export interface ModifyTargetGroupInput {
-  TargetGroupArn?: string;
-  HealthCheckProtocol?: ProtocolEnum;
-  HealthCheckPort?: string;
-  HealthCheckPath?: string;
-  HealthCheckEnabled?: boolean;
-  HealthCheckIntervalSeconds?: number;
-  HealthCheckTimeoutSeconds?: number;
-  HealthyThresholdCount?: number;
-  UnhealthyThresholdCount?: number;
-  Matcher?: Matcher;
+  TargetGroupArn?: string | undefined;
+  HealthCheckProtocol?: ProtocolEnum | undefined;
+  HealthCheckPort?: string | undefined;
+  HealthCheckPath?: string | undefined;
+  HealthCheckEnabled?: boolean | undefined;
+  HealthCheckIntervalSeconds?: number | undefined;
+  HealthCheckTimeoutSeconds?: number | undefined;
+  HealthyThresholdCount?: number | undefined;
+  UnhealthyThresholdCount?: number | undefined;
+  Matcher?: Matcher | undefined;
 }
 export interface ModifyTargetGroupOutput {
-  TargetGroups?: TargetGroup[];
+  TargetGroups?: TargetGroup[] | undefined;
 }
 export interface ModifyTargetGroupAttributesInput {
-  TargetGroupArn?: string;
-  Attributes?: TargetGroupAttribute[];
+  TargetGroupArn?: string | undefined;
+  Attributes?: TargetGroupAttribute[] | undefined;
 }
 export interface ModifyTargetGroupAttributesOutput {
-  Attributes?: TargetGroupAttribute[];
+  Attributes?: TargetGroupAttribute[] | undefined;
 }
 export interface ModifyTrustStoreInput {
-  TrustStoreArn?: string;
-  CaCertificatesBundleS3Bucket?: string;
-  CaCertificatesBundleS3Key?: string;
-  CaCertificatesBundleS3ObjectVersion?: string;
+  TrustStoreArn?: string | undefined;
+  CaCertificatesBundleS3Bucket?: string | undefined;
+  CaCertificatesBundleS3Key?: string | undefined;
+  CaCertificatesBundleS3ObjectVersion?: string | undefined;
 }
 export interface ModifyTrustStoreOutput {
-  TrustStores?: TrustStore[];
+  TrustStores?: TrustStore[] | undefined;
 }
 export interface RegisterTargetsInput {
-  TargetGroupArn?: string;
-  Targets?: TargetDescription[];
+  TargetGroupArn?: string | undefined;
+  Targets?: TargetDescription[] | undefined;
 }
 export interface RegisterTargetsOutput {}
 export interface RemoveListenerCertificatesInput {
-  ListenerArn?: string;
-  Certificates?: Certificate[];
+  ListenerArn?: string | undefined;
+  Certificates?: Certificate[] | undefined;
 }
 export interface RemoveListenerCertificatesOutput {}
 export type TagKeys = string[];
 export interface RemoveTagsInput {
-  ResourceArns?: string[];
-  TagKeys?: string[];
+  ResourceArns?: string[] | undefined;
+  TagKeys?: string[] | undefined;
 }
 export interface RemoveTagsOutput {}
 export interface RemoveTrustStoreRevocationsInput {
-  TrustStoreArn?: string;
-  RevocationIds?: number[];
+  TrustStoreArn?: string | undefined;
+  RevocationIds?: number[] | undefined;
 }
 export interface RemoveTrustStoreRevocationsOutput {}
 export interface SetIpAddressTypeInput {
-  LoadBalancerArn?: string;
-  IpAddressType?: IpAddressType;
+  LoadBalancerArn?: string | undefined;
+  IpAddressType?: IpAddressType | undefined;
 }
 export interface SetIpAddressTypeOutput {
-  IpAddressType?: IpAddressType;
+  IpAddressType?: IpAddressType | undefined;
 }
 export interface RulePriorityPair {
-  RuleArn?: string;
-  Priority?: number;
+  RuleArn?: string | undefined;
+  Priority?: number | undefined;
 }
 export type RulePriorityList = RulePriorityPair[];
 export interface SetRulePrioritiesInput {
-  RulePriorities?: RulePriorityPair[];
+  RulePriorities?: RulePriorityPair[] | undefined;
 }
 export interface SetRulePrioritiesOutput {
-  Rules?: (Rule & {
-    Actions: (Action & {
-      Type: ActionTypeEnum;
-      AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
-        Issuer: AuthenticateOidcActionIssuer;
-        AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
-        TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
-        UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
-        ClientId: AuthenticateOidcActionClientId;
-      };
-      AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
-        UserPoolArn: AuthenticateCognitoActionUserPoolArn;
-        UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
-        UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
-      };
-      RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
-      FixedResponseConfig: FixedResponseActionConfig & {
-        StatusCode: FixedResponseActionStatusCode;
-      };
-      JwtValidationConfig: JwtValidationActionConfig & {
-        JwksEndpoint: JwtValidationActionJwksEndpoint;
-        Issuer: JwtValidationActionIssuer;
-        AdditionalClaims: (JwtValidationActionAdditionalClaim & {
-          Format: JwtValidationActionAdditionalClaimFormatEnum;
-          Name: JwtValidationActionAdditionalClaimName;
-          Values: JwtValidationActionAdditionalClaimValues;
+  Rules?:
+    | (Rule & {
+        Actions: (Action & {
+          Type: ActionTypeEnum;
+          AuthenticateOidcConfig: AuthenticateOidcActionConfig & {
+            Issuer: AuthenticateOidcActionIssuer;
+            AuthorizationEndpoint: AuthenticateOidcActionAuthorizationEndpoint;
+            TokenEndpoint: AuthenticateOidcActionTokenEndpoint;
+            UserInfoEndpoint: AuthenticateOidcActionUserInfoEndpoint;
+            ClientId: AuthenticateOidcActionClientId;
+          };
+          AuthenticateCognitoConfig: AuthenticateCognitoActionConfig & {
+            UserPoolArn: AuthenticateCognitoActionUserPoolArn;
+            UserPoolClientId: AuthenticateCognitoActionUserPoolClientId;
+            UserPoolDomain: AuthenticateCognitoActionUserPoolDomain;
+          };
+          RedirectConfig: RedirectActionConfig & { StatusCode: RedirectActionStatusCodeEnum };
+          FixedResponseConfig: FixedResponseActionConfig & {
+            StatusCode: FixedResponseActionStatusCode;
+          };
+          JwtValidationConfig: JwtValidationActionConfig & {
+            JwksEndpoint: JwtValidationActionJwksEndpoint;
+            Issuer: JwtValidationActionIssuer;
+            AdditionalClaims: (JwtValidationActionAdditionalClaim & {
+              Format: JwtValidationActionAdditionalClaimFormatEnum;
+              Name: JwtValidationActionAdditionalClaimName;
+              Values: JwtValidationActionAdditionalClaimValues;
+            })[];
+          };
         })[];
-      };
-    })[];
-    Transforms: (RuleTransform & {
-      Type: TransformTypeEnum;
-      HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-      UrlRewriteConfig: UrlRewriteConfig & {
-        Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
-      };
-    })[];
-  })[];
+        Transforms: (RuleTransform & {
+          Type: TransformTypeEnum;
+          HostHeaderRewriteConfig: HostHeaderRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+          UrlRewriteConfig: UrlRewriteConfig & {
+            Rewrites: (RewriteConfig & { Regex: StringValue; Replace: StringValue })[];
+          };
+        })[];
+      })[]
+    | undefined;
 }
 export type EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum = "on" | "off" | (string & {});
 export interface SetSecurityGroupsInput {
-  LoadBalancerArn?: string;
-  SecurityGroups?: string[];
-  EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic?: EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum;
+  LoadBalancerArn?: string | undefined;
+  SecurityGroups?: string[] | undefined;
+  EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic?:
+    | EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum
+    | undefined;
 }
 export interface SetSecurityGroupsOutput {
-  SecurityGroupIds?: string[];
-  EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic?: EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum;
+  SecurityGroupIds?: string[] | undefined;
+  EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic?:
+    | EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum
+    | undefined;
 }
 export interface SetSubnetsInput {
-  LoadBalancerArn?: string;
-  Subnets?: string[];
-  SubnetMappings?: SubnetMapping[];
-  IpAddressType?: IpAddressType;
-  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum;
+  LoadBalancerArn?: string | undefined;
+  Subnets?: string[] | undefined;
+  SubnetMappings?: SubnetMapping[] | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum | undefined;
 }
 export interface SetSubnetsOutput {
-  AvailabilityZones?: AvailabilityZone[];
-  IpAddressType?: IpAddressType;
-  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum;
+  AvailabilityZones?: AvailabilityZone[] | undefined;
+  IpAddressType?: IpAddressType | undefined;
+  EnablePrefixForIpv6SourceNat?: EnablePrefixForIpv6SourceNatEnum | undefined;
 }
 export type ErrorDescription = string;
 export type AddListenerCertificatesError =
@@ -1911,7 +1972,7 @@ export type AddListenerCertificatesError =
  * certificates in the *Network Load Balancers Guide*.
  */
 export const addListenerCertificates: API.OperationMethod<
-  AddListenerCertificatesInput,
+  AddListenerCertificatesInput & RegionInput,
   AddListenerCertificatesOutput,
   AddListenerCertificatesError,
   Credentials | HttpClient.HttpClient
@@ -1919,6 +1980,7 @@ export const addListenerCertificates: API.OperationMethod<
   input: __S(224, __c7, 0) as any as S.Schema<AddListenerCertificatesInput>,
   output: __S(225, __c7, 1) as any as S.Schema<AddListenerCertificatesOutput>,
   errors: [CertificateNotFoundException, ListenerNotFoundException, TooManyCertificatesException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddListenerCertificates",
@@ -1944,7 +2006,7 @@ export type AddTagsError =
  * same key, `AddTags` updates its value.
  */
 export const addTags: API.OperationMethod<
-  AddTagsInput,
+  AddTagsInput & RegionInput,
   AddTagsOutput,
   AddTagsError,
   Credentials | HttpClient.HttpClient
@@ -1960,6 +2022,7 @@ export const addTags: API.OperationMethod<
     TooManyTagsException,
     TrustStoreNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddTags",
@@ -1977,7 +2040,7 @@ export type AddTrustStoreRevocationsError =
  * Adds the specified revocation file to the specified trust store.
  */
 export const addTrustStoreRevocations: API.OperationMethod<
-  AddTrustStoreRevocationsInput,
+  AddTrustStoreRevocationsInput & RegionInput,
   AddTrustStoreRevocationsOutput,
   AddTrustStoreRevocationsError,
   Credentials | HttpClient.HttpClient
@@ -1990,6 +2053,7 @@ export const addTrustStoreRevocations: API.OperationMethod<
     TooManyTrustStoreRevocationEntriesException,
     TrustStoreNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddTrustStoreRevocations",
@@ -2038,7 +2102,7 @@ export type CreateListenerError =
  * attempt to create multiple listeners with the same settings, each call succeeds.
  */
 export const createListener: API.OperationMethod<
-  CreateListenerInput,
+  CreateListenerInput & RegionInput,
   CreateListenerOutput,
   CreateListenerError,
   Credentials | HttpClient.HttpClient
@@ -2067,6 +2131,7 @@ export const createListener: API.OperationMethod<
     TrustStoreNotReadyException,
     UnsupportedProtocolException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateListener",
@@ -2107,7 +2172,7 @@ export type CreateLoadBalancerError =
  * attempt to create multiple load balancers with the same settings, each call succeeds.
  */
 export const createLoadBalancer: API.OperationMethod<
-  CreateLoadBalancerInput,
+  CreateLoadBalancerInput & RegionInput,
   CreateLoadBalancerOutput,
   CreateLoadBalancerError,
   Credentials | HttpClient.HttpClient
@@ -2129,6 +2194,7 @@ export const createLoadBalancer: API.OperationMethod<
     TooManyLoadBalancersException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLoadBalancer",
@@ -2164,7 +2230,7 @@ export type CreateRuleError =
  * Listener rules in the *Network Load Balancers Guide*.
  */
 export const createRule: API.OperationMethod<
-  CreateRuleInput,
+  CreateRuleInput & RegionInput,
   CreateRuleOutput,
   CreateRuleError,
   Credentials | HttpClient.HttpClient
@@ -2188,6 +2254,7 @@ export const createRule: API.OperationMethod<
     TooManyUniqueTargetGroupsPerLoadBalancerException,
     UnsupportedProtocolException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRule",
@@ -2219,7 +2286,7 @@ export type CreateTargetGroupError =
  * attempt to create multiple target groups with the same settings, each call succeeds.
  */
 export const createTargetGroup: API.OperationMethod<
-  CreateTargetGroupInput,
+  CreateTargetGroupInput & RegionInput,
   CreateTargetGroupOutput,
   CreateTargetGroupError,
   Credentials | HttpClient.HttpClient
@@ -2232,6 +2299,7 @@ export const createTargetGroup: API.OperationMethod<
     TooManyTagsException,
     TooManyTargetGroupsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTargetGroup",
@@ -2250,10 +2318,11 @@ export type CreateTrustStoreError =
 /**
  * Creates a trust store.
  *
- * For more information, see Mutual TLS for Application Load Balancers.
+ * For more information, see Mutual TLS for Application Load Balancers
+ * or Mutual TLS for Network Load Balancers.
  */
 export const createTrustStore: API.OperationMethod<
-  CreateTrustStoreInput,
+  CreateTrustStoreInput & RegionInput,
   CreateTrustStoreOutput,
   CreateTrustStoreError,
   Credentials | HttpClient.HttpClient
@@ -2268,6 +2337,7 @@ export const createTrustStore: API.OperationMethod<
     TooManyTagsException,
     TooManyTrustStoresException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrustStore",
@@ -2283,7 +2353,7 @@ export type DeleteListenerError = ListenerNotFoundException | ResourceInUseExcep
  * attached.
  */
 export const deleteListener: API.OperationMethod<
-  DeleteListenerInput,
+  DeleteListenerInput & RegionInput,
   DeleteListenerOutput,
   DeleteListenerError,
   Credentials | HttpClient.HttpClient
@@ -2291,6 +2361,7 @@ export const deleteListener: API.OperationMethod<
   input: __S(960, __c30, 0) as any as S.Schema<DeleteListenerInput>,
   output: __S(961, __c30, 1) as any as S.Schema<DeleteListenerOutput>,
   errors: [ListenerNotFoundException, ResourceInUseException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteListener",
@@ -2315,7 +2386,7 @@ export type DeleteLoadBalancerError =
  * need these EC2 instances, you can stop or terminate them.
  */
 export const deleteLoadBalancer: API.OperationMethod<
-  DeleteLoadBalancerInput,
+  DeleteLoadBalancerInput & RegionInput,
   DeleteLoadBalancerOutput,
   DeleteLoadBalancerError,
   Credentials | HttpClient.HttpClient
@@ -2323,6 +2394,7 @@ export const deleteLoadBalancer: API.OperationMethod<
   input: __S(992, __c31, 0) as any as S.Schema<DeleteLoadBalancerInput>,
   output: __S(993, __c31, 1) as any as S.Schema<DeleteLoadBalancerOutput>,
   errors: [LoadBalancerNotFoundException, OperationNotPermittedException, ResourceInUseException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLoadBalancer",
@@ -2337,7 +2409,7 @@ export type DeleteRuleError = OperationNotPermittedException | RuleNotFoundExcep
  * You can't delete the default rule.
  */
 export const deleteRule: API.OperationMethod<
-  DeleteRuleInput,
+  DeleteRuleInput & RegionInput,
   DeleteRuleOutput,
   DeleteRuleError,
   Credentials | HttpClient.HttpClient
@@ -2345,6 +2417,7 @@ export const deleteRule: API.OperationMethod<
   input: __S(1024, __c32, 0) as any as S.Schema<DeleteRuleInput>,
   output: __S(1025, __c32, 1) as any as S.Schema<DeleteRuleOutput>,
   errors: [OperationNotPermittedException, RuleNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRule",
@@ -2361,7 +2434,7 @@ export type DeleteSharedTrustStoreAssociationError =
  * Deletes a shared trust store association.
  */
 export const deleteSharedTrustStoreAssociation: API.OperationMethod<
-  DeleteSharedTrustStoreAssociationInput,
+  DeleteSharedTrustStoreAssociationInput & RegionInput,
   DeleteSharedTrustStoreAssociationOutput,
   DeleteSharedTrustStoreAssociationError,
   Credentials | HttpClient.HttpClient
@@ -2373,6 +2446,7 @@ export const deleteSharedTrustStoreAssociation: API.OperationMethod<
     TrustStoreAssociationNotFoundException,
     TrustStoreNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSharedTrustStoreAssociation",
@@ -2390,7 +2464,7 @@ export type DeleteTargetGroupError = ResourceInUseException | CommonErrors;
  * them.
  */
 export const deleteTargetGroup: API.OperationMethod<
-  DeleteTargetGroupInput,
+  DeleteTargetGroupInput & RegionInput,
   DeleteTargetGroupOutput,
   DeleteTargetGroupError,
   Credentials | HttpClient.HttpClient
@@ -2398,6 +2472,7 @@ export const deleteTargetGroup: API.OperationMethod<
   input: __S(1088, __c34, 0) as any as S.Schema<DeleteTargetGroupInput>,
   output: __S(1089, __c34, 1) as any as S.Schema<DeleteTargetGroupOutput>,
   errors: [ResourceInUseException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTargetGroup",
@@ -2413,7 +2488,7 @@ export type DeleteTrustStoreError =
  * Deletes a trust store.
  */
 export const deleteTrustStore: API.OperationMethod<
-  DeleteTrustStoreInput,
+  DeleteTrustStoreInput & RegionInput,
   DeleteTrustStoreOutput,
   DeleteTrustStoreError,
   Credentials | HttpClient.HttpClient
@@ -2421,6 +2496,7 @@ export const deleteTrustStore: API.OperationMethod<
   input: __S(1120, __c35, 0) as any as S.Schema<DeleteTrustStoreInput>,
   output: __S(1121, __c35, 1) as any as S.Schema<DeleteTrustStoreOutput>,
   errors: [TrustStoreInUseException, TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrustStore",
@@ -2454,7 +2530,7 @@ export type DeregisterTargetsError =
  * Note: If the specified target does not exist, the action returns successfully.
  */
 export const deregisterTargets: API.OperationMethod<
-  DeregisterTargetsInput,
+  DeregisterTargetsInput & RegionInput,
   DeregisterTargetsOutput,
   DeregisterTargetsError,
   Credentials | HttpClient.HttpClient
@@ -2462,6 +2538,7 @@ export const deregisterTargets: API.OperationMethod<
   input: __S(1152, __c36, 0) as any as S.Schema<DeregisterTargetsInput>,
   output: __S(1153, __c36, 1) as any as S.Schema<DeregisterTargetsOutput>,
   errors: [InvalidTargetException, TargetGroupNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterTargets",
@@ -2486,7 +2563,7 @@ export type DescribeAccountLimitsError = CommonErrors;
  * Load Balancers
  */
 export const describeAccountLimits: API.PaginatedOperationMethod<
-  DescribeAccountLimitsInput,
+  DescribeAccountLimitsInput & RegionInput,
   DescribeAccountLimitsOutput,
   DescribeAccountLimitsError,
   Credentials | HttpClient.HttpClient,
@@ -2495,6 +2572,7 @@ export const describeAccountLimits: API.PaginatedOperationMethod<
   input: __S(1216, __c38, 0) as any as S.Schema<DescribeAccountLimitsInput>,
   output: __S(1219, __c38, 3) as any as S.Schema<DescribeAccountLimitsOutput>,
   errors: [],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAccountLimits",
@@ -2508,7 +2586,7 @@ export type DescribeCapacityReservationError = LoadBalancerNotFoundException | C
  * Describes the capacity reservation status for the specified load balancer.
  */
 export const describeCapacityReservation: API.OperationMethod<
-  DescribeCapacityReservationInput,
+  DescribeCapacityReservationInput & RegionInput,
   DescribeCapacityReservationOutput,
   DescribeCapacityReservationError,
   Credentials | HttpClient.HttpClient
@@ -2516,6 +2594,7 @@ export const describeCapacityReservation: API.OperationMethod<
   input: __S(1248, __c39, 0) as any as S.Schema<DescribeCapacityReservationInput>,
   output: __S(1249, __c39, 1) as any as S.Schema<DescribeCapacityReservationOutput>,
   errors: [LoadBalancerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCapacityReservation",
@@ -2528,7 +2607,7 @@ export type DescribeListenerAttributesError = ListenerNotFoundException | Common
  * Describes the attributes for the specified listener.
  */
 export const describeListenerAttributes: API.OperationMethod<
-  DescribeListenerAttributesInput,
+  DescribeListenerAttributesInput & RegionInput,
   DescribeListenerAttributesOutput,
   DescribeListenerAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2536,6 +2615,7 @@ export const describeListenerAttributes: API.OperationMethod<
   input: __S(1312, __c41, 0) as any as S.Schema<DescribeListenerAttributesInput>,
   output: __S(1313, __c41, 1) as any as S.Schema<DescribeListenerAttributesOutput>,
   errors: [ListenerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeListenerAttributes",
@@ -2557,7 +2637,7 @@ export type DescribeListenerCertificatesError = ListenerNotFoundException | Comm
  * Guide.
  */
 export const describeListenerCertificates: API.PaginatedOperationMethod<
-  DescribeListenerCertificatesInput,
+  DescribeListenerCertificatesInput & RegionInput,
   DescribeListenerCertificatesOutput,
   DescribeListenerCertificatesError,
   Credentials | HttpClient.HttpClient,
@@ -2566,6 +2646,7 @@ export const describeListenerCertificates: API.PaginatedOperationMethod<
   input: __S(1376, __c43, 0) as any as S.Schema<DescribeListenerCertificatesInput>,
   output: __S(1377, __c43, 1) as any as S.Schema<DescribeListenerCertificatesOutput>,
   errors: [ListenerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeListenerCertificates",
@@ -2585,7 +2666,7 @@ export type DescribeListenersError =
  * balancer or one or more listeners.
  */
 export const describeListeners: API.PaginatedOperationMethod<
-  DescribeListenersInput,
+  DescribeListenersInput & RegionInput,
   DescribeListenersOutput,
   DescribeListenersError,
   Credentials | HttpClient.HttpClient,
@@ -2594,6 +2675,7 @@ export const describeListeners: API.PaginatedOperationMethod<
   input: __S(1409, __c44, 1) as any as S.Schema<DescribeListenersInput>,
   output: __S(1410, __c44, 2) as any as S.Schema<DescribeListenersOutput>,
   errors: [ListenerNotFoundException, LoadBalancerNotFoundException, UnsupportedProtocolException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeListeners",
@@ -2619,7 +2701,7 @@ export type DescribeLoadBalancerAttributesError = LoadBalancerNotFoundException 
  * Guide
  */
 export const describeLoadBalancerAttributes: API.OperationMethod<
-  DescribeLoadBalancerAttributesInput,
+  DescribeLoadBalancerAttributesInput & RegionInput,
   DescribeLoadBalancerAttributesOutput,
   DescribeLoadBalancerAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2627,6 +2709,7 @@ export const describeLoadBalancerAttributes: API.OperationMethod<
   input: __S(1440, __c45, 0) as any as S.Schema<DescribeLoadBalancerAttributesInput>,
   output: __S(1441, __c45, 1) as any as S.Schema<DescribeLoadBalancerAttributesOutput>,
   errors: [LoadBalancerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLoadBalancerAttributes",
@@ -2639,7 +2722,7 @@ export type DescribeLoadBalancersError = LoadBalancerNotFoundException | CommonE
  * Describes the specified load balancers or all of your load balancers.
  */
 export const describeLoadBalancers: API.PaginatedOperationMethod<
-  DescribeLoadBalancersInput,
+  DescribeLoadBalancersInput & RegionInput,
   DescribeLoadBalancersOutput,
   DescribeLoadBalancersError,
   Credentials | HttpClient.HttpClient,
@@ -2648,6 +2731,7 @@ export const describeLoadBalancers: API.PaginatedOperationMethod<
   input: __S(1505, __c47, 1) as any as S.Schema<DescribeLoadBalancersInput>,
   output: __S(1506, __c47, 2) as any as S.Schema<DescribeLoadBalancersOutput>,
   errors: [LoadBalancerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLoadBalancers",
@@ -2666,7 +2750,7 @@ export type DescribeRulesError =
  * either a listener or rules.
  */
 export const describeRules: API.PaginatedOperationMethod<
-  DescribeRulesInput,
+  DescribeRulesInput & RegionInput,
   DescribeRulesOutput,
   DescribeRulesError,
   Credentials | HttpClient.HttpClient,
@@ -2675,6 +2759,7 @@ export const describeRules: API.PaginatedOperationMethod<
   input: __S(1537, __c48, 1) as any as S.Schema<DescribeRulesInput>,
   output: __S(1538, __c48, 2) as any as S.Schema<DescribeRulesOutput>,
   errors: [ListenerNotFoundException, RuleNotFoundException, UnsupportedProtocolException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRules",
@@ -2691,7 +2776,7 @@ export type DescribeSSLPoliciesError = SSLPolicyNotFoundException | CommonErrors
  * Security policies in the *Network Load Balancers Guide*.
  */
 export const describeSSLPolicies: API.OperationMethod<
-  DescribeSSLPoliciesInput,
+  DescribeSSLPoliciesInput & RegionInput,
   DescribeSSLPoliciesOutput,
   DescribeSSLPoliciesError,
   Credentials | HttpClient.HttpClient
@@ -2699,6 +2784,7 @@ export const describeSSLPolicies: API.OperationMethod<
   input: __S(1569, __c49, 1) as any as S.Schema<DescribeSSLPoliciesInput>,
   output: __S(1575, __c49, 7) as any as S.Schema<DescribeSSLPoliciesOutput>,
   errors: [SSLPolicyNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSSLPolicies",
@@ -2719,7 +2805,7 @@ export type DescribeTagsError =
  * Balancers, target groups, listeners, or rules.
  */
 export const describeTags: API.OperationMethod<
-  DescribeTagsInput,
+  DescribeTagsInput & RegionInput,
   DescribeTagsOutput,
   DescribeTagsError,
   Credentials | HttpClient.HttpClient
@@ -2733,6 +2819,7 @@ export const describeTags: API.OperationMethod<
     TargetGroupNotFoundException,
     TrustStoreNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTags",
@@ -2756,7 +2843,7 @@ export type DescribeTargetGroupAttributesError = TargetGroupNotFoundException | 
  * Guide
  */
 export const describeTargetGroupAttributes: API.OperationMethod<
-  DescribeTargetGroupAttributesInput,
+  DescribeTargetGroupAttributesInput & RegionInput,
   DescribeTargetGroupAttributesOutput,
   DescribeTargetGroupAttributesError,
   Credentials | HttpClient.HttpClient
@@ -2764,6 +2851,7 @@ export const describeTargetGroupAttributes: API.OperationMethod<
   input: __S(1632, __c51, 0) as any as S.Schema<DescribeTargetGroupAttributesInput>,
   output: __S(1633, __c51, 1) as any as S.Schema<DescribeTargetGroupAttributesOutput>,
   errors: [TargetGroupNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTargetGroupAttributes",
@@ -2782,7 +2870,7 @@ export type DescribeTargetGroupsError =
  * one or more target groups.
  */
 export const describeTargetGroups: API.PaginatedOperationMethod<
-  DescribeTargetGroupsInput,
+  DescribeTargetGroupsInput & RegionInput,
   DescribeTargetGroupsOutput,
   DescribeTargetGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -2791,6 +2879,7 @@ export const describeTargetGroups: API.PaginatedOperationMethod<
   input: __S(1698, __c53, 2) as any as S.Schema<DescribeTargetGroupsInput>,
   output: __S(1699, __c53, 3) as any as S.Schema<DescribeTargetGroupsOutput>,
   errors: [LoadBalancerNotFoundException, TargetGroupNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTargetGroups",
@@ -2808,7 +2897,7 @@ export type DescribeTargetHealthError =
  * Describes the health of the specified targets or all of your targets.
  */
 export const describeTargetHealth: API.OperationMethod<
-  DescribeTargetHealthInput,
+  DescribeTargetHealthInput & RegionInput,
   DescribeTargetHealthOutput,
   DescribeTargetHealthError,
   Credentials | HttpClient.HttpClient
@@ -2816,6 +2905,7 @@ export const describeTargetHealth: API.OperationMethod<
   input: __S(1729, __c54, 1) as any as S.Schema<DescribeTargetHealthInput>,
   output: __S(1735, __c54, 7) as any as S.Schema<DescribeTargetHealthOutput>,
   errors: [HealthUnavailableException, InvalidTargetException, TargetGroupNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTargetHealth",
@@ -2828,7 +2918,7 @@ export type DescribeTrustStoreAssociationsError = TrustStoreNotFoundException | 
  * Describes all resources associated with the specified trust store.
  */
 export const describeTrustStoreAssociations: API.PaginatedOperationMethod<
-  DescribeTrustStoreAssociationsInput,
+  DescribeTrustStoreAssociationsInput & RegionInput,
   DescribeTrustStoreAssociationsOutput,
   DescribeTrustStoreAssociationsError,
   Credentials | HttpClient.HttpClient,
@@ -2837,6 +2927,7 @@ export const describeTrustStoreAssociations: API.PaginatedOperationMethod<
   input: __S(1760, __c55, 0) as any as S.Schema<DescribeTrustStoreAssociationsInput>,
   output: __S(1763, __c55, 3) as any as S.Schema<DescribeTrustStoreAssociationsOutput>,
   errors: [TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustStoreAssociations",
@@ -2859,7 +2950,7 @@ export type DescribeTrustStoreRevocationsError =
  * files.
  */
 export const describeTrustStoreRevocations: API.PaginatedOperationMethod<
-  DescribeTrustStoreRevocationsInput,
+  DescribeTrustStoreRevocationsInput & RegionInput,
   DescribeTrustStoreRevocationsOutput,
   DescribeTrustStoreRevocationsError,
   Credentials | HttpClient.HttpClient,
@@ -2868,6 +2959,7 @@ export const describeTrustStoreRevocations: API.PaginatedOperationMethod<
   input: __S(1792, __c56, 0) as any as S.Schema<DescribeTrustStoreRevocationsInput>,
   output: __S(1795, __c56, 3) as any as S.Schema<DescribeTrustStoreRevocationsOutput>,
   errors: [RevocationIdNotFoundException, TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustStoreRevocations",
@@ -2886,7 +2978,7 @@ export type DescribeTrustStoresError = TrustStoreNotFoundException | CommonError
  * Describes all trust stores for the specified account.
  */
 export const describeTrustStores: API.PaginatedOperationMethod<
-  DescribeTrustStoresInput,
+  DescribeTrustStoresInput & RegionInput,
   DescribeTrustStoresOutput,
   DescribeTrustStoresError,
   Credentials | HttpClient.HttpClient,
@@ -2895,6 +2987,7 @@ export const describeTrustStores: API.PaginatedOperationMethod<
   input: __S(1858, __c58, 2) as any as S.Schema<DescribeTrustStoresInput>,
   output: __S(1859, __c58, 3) as any as S.Schema<DescribeTrustStoresOutput>,
   errors: [TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustStores",
@@ -2913,7 +3006,7 @@ export type GetResourcePolicyError = ResourceNotFoundException | CommonErrors;
  * Retrieves the resource policy for a specified resource.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyInput,
+  GetResourcePolicyInput & RegionInput,
   GetResourcePolicyOutput,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -2921,6 +3014,7 @@ export const getResourcePolicy: API.OperationMethod<
   input: __S(1888, __c59, 0) as any as S.Schema<GetResourcePolicyInput>,
   output: __S(1889, __c59, 1) as any as S.Schema<GetResourcePolicyOutput>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -2936,7 +3030,7 @@ export type GetTrustStoreCaCertificatesBundleError = TrustStoreNotFoundException
  * active for ten minutes.
  */
 export const getTrustStoreCaCertificatesBundle: API.OperationMethod<
-  GetTrustStoreCaCertificatesBundleInput,
+  GetTrustStoreCaCertificatesBundleInput & RegionInput,
   GetTrustStoreCaCertificatesBundleOutput,
   GetTrustStoreCaCertificatesBundleError,
   Credentials | HttpClient.HttpClient
@@ -2944,6 +3038,7 @@ export const getTrustStoreCaCertificatesBundle: API.OperationMethod<
   input: __S(1920, __c60, 0) as any as S.Schema<GetTrustStoreCaCertificatesBundleInput>,
   output: __S(1921, __c60, 1) as any as S.Schema<GetTrustStoreCaCertificatesBundleOutput>,
   errors: [TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrustStoreCaCertificatesBundle",
@@ -2962,7 +3057,7 @@ export type GetTrustStoreRevocationContentError =
  * active for ten minutes.
  */
 export const getTrustStoreRevocationContent: API.OperationMethod<
-  GetTrustStoreRevocationContentInput,
+  GetTrustStoreRevocationContentInput & RegionInput,
   GetTrustStoreRevocationContentOutput,
   GetTrustStoreRevocationContentError,
   Credentials | HttpClient.HttpClient
@@ -2970,6 +3065,7 @@ export const getTrustStoreRevocationContent: API.OperationMethod<
   input: __S(1952, __c61, 0) as any as S.Schema<GetTrustStoreRevocationContentInput>,
   output: __S(1953, __c61, 1) as any as S.Schema<GetTrustStoreRevocationContentOutput>,
   errors: [RevocationIdNotFoundException, TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrustStoreRevocationContent",
@@ -2994,7 +3090,7 @@ export type ModifyCapacityReservationError =
  * or `ResetCapacityReservation`.
  */
 export const modifyCapacityReservation: API.OperationMethod<
-  ModifyCapacityReservationInput,
+  ModifyCapacityReservationInput & RegionInput,
   ModifyCapacityReservationOutput,
   ModifyCapacityReservationError,
   Credentials | HttpClient.HttpClient
@@ -3011,6 +3107,7 @@ export const modifyCapacityReservation: API.OperationMethod<
     OperationNotPermittedException,
     PriorRequestNotCompleteException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyCapacityReservation",
@@ -3023,7 +3120,7 @@ export type ModifyIpPoolsError = LoadBalancerNotFoundException | CommonErrors;
  * [Application Load Balancers] Modify the IP pool associated to a load balancer.
  */
 export const modifyIpPools: API.OperationMethod<
-  ModifyIpPoolsInput,
+  ModifyIpPoolsInput & RegionInput,
   ModifyIpPoolsOutput,
   ModifyIpPoolsError,
   Credentials | HttpClient.HttpClient
@@ -3031,6 +3128,7 @@ export const modifyIpPools: API.OperationMethod<
   input: __S(2017, __c63, 1) as any as S.Schema<ModifyIpPoolsInput>,
   output: __S(2018, __c63, 2) as any as S.Schema<ModifyIpPoolsOutput>,
   errors: [LoadBalancerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyIpPools",
@@ -3072,7 +3170,7 @@ export type ModifyListenerError =
  * actions plus the new action.
  */
 export const modifyListener: API.OperationMethod<
-  ModifyListenerInput,
+  ModifyListenerInput & RegionInput,
   ModifyListenerOutput,
   ModifyListenerError,
   Credentials | HttpClient.HttpClient
@@ -3100,6 +3198,7 @@ export const modifyListener: API.OperationMethod<
     TrustStoreNotReadyException,
     UnsupportedProtocolException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyListener",
@@ -3115,7 +3214,7 @@ export type ModifyListenerAttributesError =
  * Modifies the specified attributes of the specified listener.
  */
 export const modifyListenerAttributes: API.OperationMethod<
-  ModifyListenerAttributesInput,
+  ModifyListenerAttributesInput & RegionInput,
   ModifyListenerAttributesOutput,
   ModifyListenerAttributesError,
   Credentials | HttpClient.HttpClient
@@ -3123,6 +3222,7 @@ export const modifyListenerAttributes: API.OperationMethod<
   input: __S(2080, __c65, 0) as any as S.Schema<ModifyListenerAttributesInput>,
   output: __S(2081, __c65, 1) as any as S.Schema<ModifyListenerAttributesOutput>,
   errors: [InvalidConfigurationRequestException, ListenerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyListenerAttributes",
@@ -3142,7 +3242,7 @@ export type ModifyLoadBalancerAttributesError =
  * existing attributes that you do not modify retain their current values.
  */
 export const modifyLoadBalancerAttributes: API.OperationMethod<
-  ModifyLoadBalancerAttributesInput,
+  ModifyLoadBalancerAttributesInput & RegionInput,
   ModifyLoadBalancerAttributesOutput,
   ModifyLoadBalancerAttributesError,
   Credentials | HttpClient.HttpClient
@@ -3150,6 +3250,7 @@ export const modifyLoadBalancerAttributes: API.OperationMethod<
   input: __S(2112, __c66, 0) as any as S.Schema<ModifyLoadBalancerAttributesInput>,
   output: __S(2113, __c66, 1) as any as S.Schema<ModifyLoadBalancerAttributesOutput>,
   errors: [InvalidConfigurationRequestException, LoadBalancerNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyLoadBalancerAttributes",
@@ -3179,7 +3280,7 @@ export type ModifyRuleError =
  * actions plus the new action.
  */
 export const modifyRule: API.OperationMethod<
-  ModifyRuleInput,
+  ModifyRuleInput & RegionInput,
   ModifyRuleOutput,
   ModifyRuleError,
   Credentials | HttpClient.HttpClient
@@ -3199,6 +3300,7 @@ export const modifyRule: API.OperationMethod<
     TooManyUniqueTargetGroupsPerLoadBalancerException,
     UnsupportedProtocolException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyRule",
@@ -3215,7 +3317,7 @@ export type ModifyTargetGroupError =
  * specified target group.
  */
 export const modifyTargetGroup: API.OperationMethod<
-  ModifyTargetGroupInput,
+  ModifyTargetGroupInput & RegionInput,
   ModifyTargetGroupOutput,
   ModifyTargetGroupError,
   Credentials | HttpClient.HttpClient
@@ -3223,6 +3325,7 @@ export const modifyTargetGroup: API.OperationMethod<
   input: __S(2176, __c68, 0) as any as S.Schema<ModifyTargetGroupInput>,
   output: __S(2177, __c68, 1) as any as S.Schema<ModifyTargetGroupOutput>,
   errors: [InvalidConfigurationRequestException, TargetGroupNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyTargetGroup",
@@ -3238,7 +3341,7 @@ export type ModifyTargetGroupAttributesError =
  * Modifies the specified attributes of the specified target group.
  */
 export const modifyTargetGroupAttributes: API.OperationMethod<
-  ModifyTargetGroupAttributesInput,
+  ModifyTargetGroupAttributesInput & RegionInput,
   ModifyTargetGroupAttributesOutput,
   ModifyTargetGroupAttributesError,
   Credentials | HttpClient.HttpClient
@@ -3246,6 +3349,7 @@ export const modifyTargetGroupAttributes: API.OperationMethod<
   input: __S(2208, __c69, 0) as any as S.Schema<ModifyTargetGroupAttributesInput>,
   output: __S(2209, __c69, 1) as any as S.Schema<ModifyTargetGroupAttributesOutput>,
   errors: [InvalidConfigurationRequestException, TargetGroupNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyTargetGroupAttributes",
@@ -3262,7 +3366,7 @@ export type ModifyTrustStoreError =
  * Update the ca certificate bundle for the specified trust store.
  */
 export const modifyTrustStore: API.OperationMethod<
-  ModifyTrustStoreInput,
+  ModifyTrustStoreInput & RegionInput,
   ModifyTrustStoreOutput,
   ModifyTrustStoreError,
   Credentials | HttpClient.HttpClient
@@ -3274,6 +3378,7 @@ export const modifyTrustStore: API.OperationMethod<
     InvalidCaCertificatesBundleException,
     TrustStoreNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ModifyTrustStore",
@@ -3310,7 +3415,7 @@ export type RegisterTargetsError =
  * Gateway Load Balancer
  */
 export const registerTargets: API.OperationMethod<
-  RegisterTargetsInput,
+  RegisterTargetsInput & RegionInput,
   RegisterTargetsOutput,
   RegisterTargetsError,
   Credentials | HttpClient.HttpClient
@@ -3323,6 +3428,7 @@ export const registerTargets: API.OperationMethod<
     TooManyRegistrationsForTargetIdException,
     TooManyTargetsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterTargets",
@@ -3339,7 +3445,7 @@ export type RemoveListenerCertificatesError =
  * listener.
  */
 export const removeListenerCertificates: API.OperationMethod<
-  RemoveListenerCertificatesInput,
+  RemoveListenerCertificatesInput & RegionInput,
   RemoveListenerCertificatesOutput,
   RemoveListenerCertificatesError,
   Credentials | HttpClient.HttpClient
@@ -3347,6 +3453,7 @@ export const removeListenerCertificates: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<RemoveListenerCertificatesInput>,
   output: __S(1, __c0, 1) as any as S.Schema<RemoveListenerCertificatesOutput>,
   errors: [ListenerNotFoundException, OperationNotPermittedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveListenerCertificates",
@@ -3368,7 +3475,7 @@ export type RemoveTagsError =
  * Load Balancers, target groups, listeners, or rules.
  */
 export const removeTags: API.OperationMethod<
-  RemoveTagsInput,
+  RemoveTagsInput & RegionInput,
   RemoveTagsOutput,
   RemoveTagsError,
   Credentials | HttpClient.HttpClient
@@ -3383,6 +3490,7 @@ export const removeTags: API.OperationMethod<
     TooManyTagsException,
     TrustStoreNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveTags",
@@ -3398,7 +3506,7 @@ export type RemoveTrustStoreRevocationsError =
  * Removes the specified revocation file from the specified trust store.
  */
 export const removeTrustStoreRevocations: API.OperationMethod<
-  RemoveTrustStoreRevocationsInput,
+  RemoveTrustStoreRevocationsInput & RegionInput,
   RemoveTrustStoreRevocationsOutput,
   RemoveTrustStoreRevocationsError,
   Credentials | HttpClient.HttpClient
@@ -3406,6 +3514,7 @@ export const removeTrustStoreRevocations: API.OperationMethod<
   input: __S(64, __c2, 0) as any as S.Schema<RemoveTrustStoreRevocationsInput>,
   output: __S(65, __c2, 1) as any as S.Schema<RemoveTrustStoreRevocationsOutput>,
   errors: [RevocationIdNotFoundException, TrustStoreNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveTrustStoreRevocations",
@@ -3422,7 +3531,7 @@ export type SetIpAddressTypeError =
  * Sets the type of IP addresses used by the subnets of the specified load balancer.
  */
 export const setIpAddressType: API.OperationMethod<
-  SetIpAddressTypeInput,
+  SetIpAddressTypeInput & RegionInput,
   SetIpAddressTypeOutput,
   SetIpAddressTypeError,
   Credentials | HttpClient.HttpClient
@@ -3434,6 +3543,7 @@ export const setIpAddressType: API.OperationMethod<
     InvalidSubnetException,
     LoadBalancerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetIpAddressType",
@@ -3453,7 +3563,7 @@ export type SetRulePrioritiesError =
  * existing rules that you do not specify retain their current priority.
  */
 export const setRulePriorities: API.OperationMethod<
-  SetRulePrioritiesInput,
+  SetRulePrioritiesInput & RegionInput,
   SetRulePrioritiesOutput,
   SetRulePrioritiesError,
   Credentials | HttpClient.HttpClient
@@ -3461,6 +3571,7 @@ export const setRulePriorities: API.OperationMethod<
   input: __S(130, __c4, 2) as any as S.Schema<SetRulePrioritiesInput>,
   output: __S(131, __c4, 3) as any as S.Schema<SetRulePrioritiesOutput>,
   errors: [OperationNotPermittedException, PriorityInUseException, RuleNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetRulePriorities",
@@ -3484,7 +3595,7 @@ export type SetSecurityGroupsError =
  * You can't associate a security group with a Gateway Load Balancer.
  */
 export const setSecurityGroups: API.OperationMethod<
-  SetSecurityGroupsInput,
+  SetSecurityGroupsInput & RegionInput,
   SetSecurityGroupsOutput,
   SetSecurityGroupsError,
   Credentials | HttpClient.HttpClient
@@ -3496,6 +3607,7 @@ export const setSecurityGroups: API.OperationMethod<
     InvalidSecurityGroupException,
     LoadBalancerNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetSecurityGroups",
@@ -3518,7 +3630,7 @@ export type SetSubnetsError =
  * replace the previously enabled subnets.
  */
 export const setSubnets: API.OperationMethod<
-  SetSubnetsInput,
+  SetSubnetsInput & RegionInput,
   SetSubnetsOutput,
   SetSubnetsError,
   Credentials | HttpClient.HttpClient
@@ -3534,6 +3646,7 @@ export const setSubnets: API.OperationMethod<
     LoadBalancerNotFoundException,
     SubnetNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetSubnets",
@@ -3767,12 +3880,12 @@ function __c13(j: number): any {
           DefaultActions: S.optional(__S(463, __c14, 15)),
           AlpnPolicy: S.optional(__S(480, __c15, 0)),
           Tags: S.optional(__S(321, __c10, 1)),
-          MutualAuthentication: S.optional(__S(481, __c15, 1)),
+          MutualAuthentication: S.optional(__S(483, __c15, 3)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateListenerInput" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Listeners: S.optional(__S(483, __c15, 3)) }).pipe(ns),
+        S.Struct({ Listeners: S.optional(__S(485, __c15, 5)) }).pipe(ns),
       ).annotate({ identifier: "CreateListenerOutput" });
   }
 }
@@ -3893,14 +4006,26 @@ function __c15(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
+          Field: S.optional(S.String),
+          Action: S.optional(S.String),
+          MatchType: S.optional(S.String),
+          Value: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ClientCertificateIdentityFilter" });
+    case 2:
+      return S.Array(__S(481, __c15, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
           Mode: S.optional(S.String),
           TrustStoreArn: S.optional(S.String),
           IgnoreClientCertificateExpiry: S.optional(S.Boolean),
           TrustStoreAssociationStatus: S.optional(S.String),
           AdvertiseTrustStoreCaNames: S.optional(S.String),
+          ClientCertificateIdentityFilters: S.optional(__S(482, __c15, 2)),
         }),
       ).annotate({ identifier: "MutualAuthenticationAttributes" });
-    case 2:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           ListenerArn: S.optional(S.String),
@@ -3911,11 +4036,11 @@ function __c15(j: number): any {
           SslPolicy: S.optional(S.String),
           DefaultActions: S.optional(__S(463, __c14, 15)),
           AlpnPolicy: S.optional(__S(480, __c15, 0)),
-          MutualAuthentication: S.optional(__S(481, __c15, 1)),
+          MutualAuthentication: S.optional(__S(483, __c15, 3)),
         }),
       ).annotate({ identifier: "Listener" });
-    case 3:
-      return S.Array(__S(482, __c15, 2));
+    case 5:
+      return S.Array(__S(484, __c15, 4));
   }
 }
 function __c16(j: number): any {
@@ -4496,7 +4621,7 @@ function __c44(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Listeners: S.optional(__S(483, __c15, 3)),
+          Listeners: S.optional(__S(485, __c15, 5)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeListenersOutput" });
@@ -4908,12 +5033,12 @@ function __c64(j: number): any {
           Certificates: S.optional(__S(257, __c8, 1)),
           DefaultActions: S.optional(__S(463, __c14, 15)),
           AlpnPolicy: S.optional(__S(480, __c15, 0)),
-          MutualAuthentication: S.optional(__S(481, __c15, 1)),
+          MutualAuthentication: S.optional(__S(483, __c15, 3)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ModifyListenerInput" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ Listeners: S.optional(__S(483, __c15, 3)) }).pipe(ns),
+        S.Struct({ Listeners: S.optional(__S(485, __c15, 5)) }).pipe(ns),
       ).annotate({ identifier: "ModifyListenerOutput" });
   }
 }

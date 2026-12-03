@@ -3,6 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
+import { PosthogServiceErrors } from "../errors.ts";
 import { PosthogProtocol, type PosthogOpError, type PosthogOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -24,6 +25,23 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
+export interface CreateLlmAnalyticsClusteringConfigSetEnabledRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  /** Enable or disable automated clustering for this project. */
+  enabled: boolean;
+}
+export type ClusteringConfigEventFiltersItemMap = { [key: string]: unknown | undefined };
+/** PostHog property filters that scope automated clustering jobs. Empty array means no saved filters. */
+export type ClusteringConfigEventFiltersList = Array<ClusteringConfigEventFiltersItemMap>;
+export interface ClusteringConfig {
+  /** Whether this project has opted in to automated clustering. */
+  enabled: boolean;
+  /** PostHog property filters that scope automated clustering jobs. Empty array means no saved filters. */
+  event_filters: ClusteringConfigEventFiltersList;
+  created_at: string;
+  updated_at: string;
+}
 export type CreateLlmAnalyticsClusteringConfigSetEventFilterRequestEventFiltersItemMap = {
   [key: string]: unknown | undefined;
 };
@@ -36,17 +54,8 @@ export interface CreateLlmAnalyticsClusteringConfigSetEventFilterRequest {
   /** PostHog property filters to save for automated clustering jobs. Pass an empty array to clear filters. */
   event_filters: CreateLlmAnalyticsClusteringConfigSetEventFilterRequestEventFiltersList;
 }
-export type ClusteringConfigEventFiltersItemMap = { [key: string]: unknown | undefined };
-/** PostHog property filters that scope automated clustering jobs. Empty array means no saved filters. */
-export type ClusteringConfigEventFiltersList = Array<ClusteringConfigEventFiltersItemMap>;
-export interface ClusteringConfig {
-  /** PostHog property filters that scope automated clustering jobs. Empty array means no saved filters. */
-  event_filters: ClusteringConfigEventFiltersList;
-  created_at: string;
-  updated_at: string;
-}
 /** * `trace` - trace * `generation` - generation * `evaluation` - evaluation */
-export type AnalysisLevelEnum = "trace" | "generation" | "evaluation";
+export type ClusteringAnalysisLevelEnum = "trace" | "generation" | "evaluation";
 export type CreateLlmAnalyticsClusteringJobRequestEventFiltersItemMap = {
   [key: string]: unknown | undefined;
 };
@@ -56,24 +65,24 @@ export type CreateLlmAnalyticsClusteringJobRequestEventFiltersList =
 export interface CreateLlmAnalyticsClusteringJobRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
-  name?: string;
-  analysis_level?: AnalysisLevelEnum | (string & {});
+  name?: string | undefined;
+  analysis_level?: ClusteringAnalysisLevelEnum | (string & {}) | undefined;
   /** PostHog property filters that scope this clustering job. Empty array means no filters. */
-  event_filters?: CreateLlmAnalyticsClusteringJobRequestEventFiltersList;
-  enabled?: boolean;
+  event_filters?: CreateLlmAnalyticsClusteringJobRequestEventFiltersList | undefined;
+  enabled?: boolean | undefined;
 }
 export type ClusteringJobEventFiltersItemMap = { [key: string]: unknown | undefined };
 /** PostHog property filters that scope this clustering job. Empty array means no filters. */
 export type ClusteringJobEventFiltersList = Array<ClusteringJobEventFiltersItemMap>;
 export interface ClusteringJob {
-  id?: string;
-  name?: string;
-  analysis_level?: AnalysisLevelEnum;
+  id?: string | undefined;
+  name?: string | undefined;
+  analysis_level?: ClusteringAnalysisLevelEnum | undefined;
   /** PostHog property filters that scope this clustering job. Empty array means no filters. */
-  event_filters?: ClusteringJobEventFiltersList;
-  enabled?: boolean;
-  created_at?: string;
-  updated_at?: string;
+  event_filters?: ClusteringJobEventFiltersList | undefined;
+  enabled?: boolean | undefined;
+  created_at?: string | undefined;
+  updated_at?: string | undefined;
 }
 /** * `none` - none * `l2` - l2 */
 export type EmbeddingNormalizationEnum = "none" | "l2";
@@ -93,33 +102,33 @@ export interface CreateLlmAnalyticsClusteringRunRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Number of days to look back for traces */
-  lookback_days?: number;
+  lookback_days?: number | undefined;
   /** Maximum number of traces to sample for clustering */
-  max_samples?: number;
+  max_samples?: number | undefined;
   /** Embedding normalization method: 'none' (raw embeddings) or 'l2' (L2 normalize before clustering) * `none` - none * `l2` - l2 */
-  embedding_normalization?: EmbeddingNormalizationEnum | (string & {});
+  embedding_normalization?: EmbeddingNormalizationEnum | (string & {}) | undefined;
   /** Dimensionality reduction method: 'none' (cluster on raw), 'umap', or 'pca' * `none` - none * `umap` - umap * `pca` - pca */
-  dimensionality_reduction_method?: DimensionalityReductionMethodEnum | (string & {});
+  dimensionality_reduction_method?: DimensionalityReductionMethodEnum | (string & {}) | undefined;
   /** Target dimensions for dimensionality reduction (ignored if method is 'none') */
-  dimensionality_reduction_ndims?: number;
+  dimensionality_reduction_ndims?: number | undefined;
   /** Clustering algorithm: 'hdbscan' (density-based, auto-determines k) or 'kmeans' (centroid-based) * `hdbscan` - hdbscan * `kmeans` - kmeans */
-  clustering_method?: ClusteringMethodEnum | (string & {});
+  clustering_method?: ClusteringMethodEnum | (string & {}) | undefined;
   /** Minimum cluster size as fraction of total samples (e.g., 0.02 = 2%) */
-  min_cluster_size_fraction?: number;
+  min_cluster_size_fraction?: number | undefined;
   /** HDBSCAN min_samples parameter (higher = more conservative clustering) */
-  hdbscan_min_samples?: number;
+  hdbscan_min_samples?: number | undefined;
   /** Minimum number of clusters to try for k-means */
-  kmeans_min_k?: number;
+  kmeans_min_k?: number | undefined;
   /** Maximum number of clusters to try for k-means */
-  kmeans_max_k?: number;
+  kmeans_max_k?: number | undefined;
   /** Optional label/tag for the clustering run (used as suffix in run_id for tracking experiments) */
-  run_label?: string;
+  run_label?: string | undefined;
   /** Method for 2D scatter plot visualization: 'umap', 'pca', or 'tsne' * `umap` - umap * `pca` - pca * `tsne` - tsne */
-  visualization_method?: VisualizationMethodEnum | (string & {});
+  visualization_method?: VisualizationMethodEnum | (string & {}) | undefined;
   /** Property filters to scope which traces are included in clustering (PostHog standard format) */
-  event_filters?: CreateLlmAnalyticsClusteringRunRequestEventFiltersList;
+  event_filters?: CreateLlmAnalyticsClusteringRunRequestEventFiltersList | undefined;
   /** If provided, use this clustering job's analysis_level and event_filters instead of request params */
-  clustering_job_id?: string | null;
+  clustering_job_id?: string | null | undefined;
 }
 export type ClusteringRunRequestEventFiltersItemMap = { [key: string]: unknown | undefined };
 /** Property filters to scope which traces are included in clustering (PostHog standard format) */
@@ -127,33 +136,33 @@ export type ClusteringRunRequestEventFiltersList = Array<ClusteringRunRequestEve
 /** Serializer for clustering workflow request parameters. */
 export interface ClusteringRunRequest {
   /** Number of days to look back for traces */
-  lookback_days?: number;
+  lookback_days?: number | undefined;
   /** Maximum number of traces to sample for clustering */
-  max_samples?: number;
+  max_samples?: number | undefined;
   /** Embedding normalization method: 'none' (raw embeddings) or 'l2' (L2 normalize before clustering) * `none` - none * `l2` - l2 */
-  embedding_normalization?: EmbeddingNormalizationEnum;
+  embedding_normalization?: EmbeddingNormalizationEnum | undefined;
   /** Dimensionality reduction method: 'none' (cluster on raw), 'umap', or 'pca' * `none` - none * `umap` - umap * `pca` - pca */
-  dimensionality_reduction_method?: DimensionalityReductionMethodEnum;
+  dimensionality_reduction_method?: DimensionalityReductionMethodEnum | undefined;
   /** Target dimensions for dimensionality reduction (ignored if method is 'none') */
-  dimensionality_reduction_ndims?: number;
+  dimensionality_reduction_ndims?: number | undefined;
   /** Clustering algorithm: 'hdbscan' (density-based, auto-determines k) or 'kmeans' (centroid-based) * `hdbscan` - hdbscan * `kmeans` - kmeans */
-  clustering_method?: ClusteringMethodEnum;
+  clustering_method?: ClusteringMethodEnum | undefined;
   /** Minimum cluster size as fraction of total samples (e.g., 0.02 = 2%) */
-  min_cluster_size_fraction?: number;
+  min_cluster_size_fraction?: number | undefined;
   /** HDBSCAN min_samples parameter (higher = more conservative clustering) */
-  hdbscan_min_samples?: number;
+  hdbscan_min_samples?: number | undefined;
   /** Minimum number of clusters to try for k-means */
-  kmeans_min_k?: number;
+  kmeans_min_k?: number | undefined;
   /** Maximum number of clusters to try for k-means */
-  kmeans_max_k?: number;
+  kmeans_max_k?: number | undefined;
   /** Optional label/tag for the clustering run (used as suffix in run_id for tracking experiments) */
-  run_label?: string;
+  run_label?: string | undefined;
   /** Method for 2D scatter plot visualization: 'umap', 'pca', or 'tsne' * `umap` - umap * `pca` - pca * `tsne` - tsne */
-  visualization_method?: VisualizationMethodEnum;
+  visualization_method?: VisualizationMethodEnum | undefined;
   /** Property filters to scope which traces are included in clustering (PostHog standard format) */
-  event_filters?: ClusteringRunRequestEventFiltersList;
+  event_filters?: ClusteringRunRequestEventFiltersList | undefined;
   /** If provided, use this clustering job's analysis_level and event_filters instead of request params */
-  clustering_job_id?: string | null;
+  clustering_job_id?: string | null | undefined;
 }
 export interface CreateLlmAnalyticsEvaluationConfigSetActiveKeyRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -161,7 +170,7 @@ export interface CreateLlmAnalyticsEvaluationConfigSetActiveKeyRequest {
   /** UUID of an existing LLM provider key (state must be 'ok') to mark as the active key for running llm_judge evaluations team-wide. */
   key_id: string;
 }
-/** * `openai` - Openai * `anthropic` - Anthropic * `gemini` - Gemini * `openrouter` - Openrouter * `fireworks` - Fireworks * `azure_openai` - Azure OpenAI * `together_ai` - Together AI * `minimax` - MiniMax * `zeabur` - Zeabur AI Hub * `system_one` - System One * `openai_compatible` - OpenAI-compatible */
+/** * `openai` - Openai * `anthropic` - Anthropic * `gemini` - Gemini * `openrouter` - Openrouter * `fireworks` - Fireworks * `azure_openai` - Azure OpenAI * `together_ai` - Together AI * `minimax` - MiniMax * `system_one` - System One * `openai_compatible` - OpenAI-compatible */
 export type LLMProviderEnum =
   | "openai"
   | "anthropic"
@@ -171,11 +180,12 @@ export type LLMProviderEnum =
   | "azure_openai"
   | "together_ai"
   | "minimax"
-  | "zeabur"
   | "system_one"
   | "openai_compatible";
 /** * `unknown` - Unknown * `ok` - Ok * `invalid` - Invalid * `error` - Error */
 export type LLMProviderKeyStateEnum = "unknown" | "ok" | "invalid" | "error";
+/** * `human` - Human * `service_account` - Service account */
+export type UserTypeEnum = "human" | "service_account";
 export type UserBasicHedgehogConfigMap = { [key: string]: unknown | undefined };
 /** * `engineering` - Engineering * `data` - Data * `product` - Product Management * `founder` - Founder * `leadership` - Leadership * `marketing` - Marketing * `sales` - Sales / Success * `student` - Student * `other` - Other */
 export type RoleAtOrganizationEnum =
@@ -191,34 +201,36 @@ export type RoleAtOrganizationEnum =
 export type BlankEnum = "";
 export type UserBasicRoleAtOrganization = RoleAtOrganizationEnum | BlankEnum;
 export interface UserBasic {
-  id?: number;
-  uuid?: string;
-  distinct_id?: string | null;
-  first_name?: string;
-  last_name?: string;
-  email?: string;
-  is_email_verified?: boolean | null;
-  hedgehog_config?: UserBasicHedgehogConfigMap | null;
-  role_at_organization?: UserBasicRoleAtOrganization | null;
+  id?: number | undefined;
+  uuid?: string | undefined;
+  distinct_id?: string | null | undefined;
+  /** Whether this user is a human or a service account. * `human` - Human * `service_account` - Service account */
+  type: UserTypeEnum;
+  first_name?: string | undefined;
+  last_name?: string | undefined;
+  email?: string | undefined;
+  is_email_verified?: boolean | null | undefined;
+  hedgehog_config?: UserBasicHedgehogConfigMap | null | undefined;
+  role_at_organization?: UserBasicRoleAtOrganization | null | undefined;
 }
 export interface LLMProviderKeyOutput {
-  id?: string;
-  provider?: LLMProviderEnum;
-  name?: string;
-  state?: LLMProviderKeyStateEnum;
-  error_message?: string | null;
-  api_key_masked?: string;
+  id?: string | undefined;
+  provider?: LLMProviderEnum | undefined;
+  name?: string | undefined;
+  state?: LLMProviderKeyStateEnum | undefined;
+  error_message?: string | null | undefined;
+  api_key_masked?: string | undefined;
   /** Configured provider base URL (read-only, for display) */
-  base_url_display?: string | null;
+  base_url_display?: string | null | undefined;
   /** Configured System One model ID. */
-  system_one_model_display?: string | null;
+  system_one_model_display?: string | null | undefined;
   /** Azure endpoint (read-only, for display) */
-  azure_endpoint_display?: string | null;
+  azure_endpoint_display?: string | null | undefined;
   /** Azure API version (read-only, for display) */
-  api_version_display?: string | null;
-  created_at?: string;
-  created_by?: UserBasic | null;
-  last_used_at?: string | null;
+  api_version_display?: string | null | undefined;
+  created_at?: string | undefined;
+  created_by?: UserBasic | null | undefined;
+  last_used_at?: string | null | undefined;
 }
 export interface EvaluationConfigOutput {
   /** Provider key used to run llm_judge evals; null if none configured yet. */
@@ -234,76 +246,76 @@ export interface CreateLlmAnalyticsEvaluationReportRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** UUID of the evaluation this report config belongs to. */
-  evaluation?: string;
+  evaluation?: string | undefined;
   /** How report generation is triggered. 'every_n' fires once N new evaluation results have accumulated (subject to cooldown_minutes and daily_run_cap). 'scheduled' fires on the cadence defined by rrule. * `scheduled` - Scheduled * `every_n` - Every N */
-  frequency?: EvaluationReportFrequencyEnum | (string & {});
+  frequency?: EvaluationReportFrequencyEnum | (string & {}) | undefined;
   /** RFC 5545 recurrence rule string for scheduled reports. Only daily and weekly cadences are supported: use 'FREQ=DAILY' or 'FREQ=WEEKLY;BYDAY=MO,FR'. Required when frequency is 'scheduled'; ignored otherwise. */
-  rrule?: string;
+  rrule?: string | undefined;
   /** List of delivery targets. Each entry is either {type: 'email', value: 'user@example.com'} or {type: 'slack', integration_id: <int>, channel: '<channel>'}. Slack integration_id must belong to this team. */
-  delivery_targets?: unknown;
+  delivery_targets?: unknown | undefined;
   /** Maximum number of evaluation runs included in each report. Defaults to 200. */
-  max_sample_size?: number;
+  max_sample_size?: number | undefined;
   /** Whether report delivery is active. Disabled configs do not fire. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Optional custom instructions appended to the AI report prompt to steer focus, scope, or section choices without modifying the base prompt. */
-  report_prompt_guidance?: string;
+  report_prompt_guidance?: string | undefined;
   /** Number of new evaluation results that triggers a report (every_n mode only). Min 100, max 10000. Defaults to 100. Required when frequency is 'every_n'. */
-  trigger_threshold?: number | null;
-  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 60. */
-  cooldown_minutes?: number;
+  trigger_threshold?: number | null | undefined;
+  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 1440. */
+  cooldown_minutes?: number | undefined;
   /** Maximum count-triggered report runs per calendar day (UTC). Min 1, max 24 (one per cooldown window). Defaults to 10. */
-  daily_run_cap?: number;
+  daily_run_cap?: number | undefined;
 }
 export interface EvaluationReport {
-  id?: string;
+  id?: string | undefined;
   /** UUID of the evaluation this report config belongs to. */
-  evaluation?: string;
+  evaluation?: string | undefined;
   /** How report generation is triggered. 'every_n' fires once N new evaluation results have accumulated (subject to cooldown_minutes and daily_run_cap). 'scheduled' fires on the cadence defined by rrule. * `scheduled` - Scheduled * `every_n` - Every N */
-  frequency?: EvaluationReportFrequencyEnum;
+  frequency?: EvaluationReportFrequencyEnum | undefined;
   /** RFC 5545 recurrence rule string for scheduled reports. Only daily and weekly cadences are supported: use 'FREQ=DAILY' or 'FREQ=WEEKLY;BYDAY=MO,FR'. Required when frequency is 'scheduled'; ignored otherwise. */
-  rrule?: string;
+  rrule?: string | undefined;
   /** Read-only anchor datetime used to expand scheduled reports. The server sets this automatically when a report is switched to scheduled mode. */
-  starts_at?: string | null;
+  starts_at?: string | null | undefined;
   /** Read-only timezone used for scheduled reports. Evaluation reports use UTC. */
-  timezone_name?: string;
-  next_delivery_date?: string | null;
+  timezone_name?: string | undefined;
+  next_delivery_date?: string | null | undefined;
   /** List of delivery targets. Each entry is either {type: 'email', value: 'user@example.com'} or {type: 'slack', integration_id: <int>, channel: '<channel>'}. Slack integration_id must belong to this team. */
-  delivery_targets?: unknown;
+  delivery_targets?: unknown | undefined;
   /** Maximum number of evaluation runs included in each report. Defaults to 200. */
-  max_sample_size?: number;
+  max_sample_size?: number | undefined;
   /** Whether report delivery is active. Disabled configs do not fire. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Read-only. Report configs are soft-deleted only when their evaluation is deleted. Use enabled=false to stop deliveries. */
-  deleted?: boolean;
-  last_delivered_at?: string | null;
+  deleted?: boolean | undefined;
+  last_delivered_at?: string | null | undefined;
   /** Number of reports generated from this evaluation report config. */
-  generated_report_count?: number;
+  generated_report_count?: number | undefined;
   /** When the most recent report was generated, or null if no reports have been generated. */
-  last_generated_at?: string | null;
+  last_generated_at?: string | null | undefined;
   /** Optional custom instructions appended to the AI report prompt to steer focus, scope, or section choices without modifying the base prompt. */
-  report_prompt_guidance?: string;
+  report_prompt_guidance?: string | undefined;
   /** Number of new evaluation results that triggers a report (every_n mode only). Min 100, max 10000. Defaults to 100. Required when frequency is 'every_n'. */
-  trigger_threshold?: number | null;
-  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 60. */
-  cooldown_minutes?: number;
+  trigger_threshold?: number | null | undefined;
+  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 1440. */
+  cooldown_minutes?: number | undefined;
   /** Maximum count-triggered report runs per calendar day (UTC). Min 1, max 24 (one per cooldown window). Defaults to 10. */
-  daily_run_cap?: number;
-  created_by?: number | null;
-  created_at?: string;
+  daily_run_cap?: number | undefined;
+  created_by?: number | null | undefined;
+  created_at?: string | undefined;
 }
 export interface CreateLlmAnalyticsParserRecipeRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Human-readable recipe name shown in the editor. */
   name: string;
-  /** Raw YAML recipe source. Must parse as YAML; recipe semantics are compiled and validated client-side. */
+  /** Raw YAML recipe source. Must compile as a parser recipe; a 400 response names the first problem found. */
   source: string;
 }
 export interface ParserRecipe {
   id: string;
   /** Human-readable recipe name shown in the editor. */
   name: string;
-  /** Raw YAML recipe source. Must parse as YAML; recipe semantics are compiled and validated client-side. */
+  /** Raw YAML recipe source. Must compile as a parser recipe; a 400 response names the first problem found. */
   source: string;
   /** User who created the recipe. */
   created_by: UserBasic | null;
@@ -313,18 +325,18 @@ export interface ParserRecipe {
 export interface CreateLlmAnalyticsProviderKeyRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
-  provider?: LLMProviderEnum | (string & {});
-  name?: string;
-  api_key?: string | Redacted.Redacted<string>;
+  provider?: LLMProviderEnum | (string & {}) | undefined;
+  name?: string | undefined;
+  api_key?: string | Redacted.Redacted<string> | undefined;
   /** Public HTTPS base URL of an OpenAI-compatible or System One API. For System One, end before /systemone. */
-  base_url?: string;
+  base_url?: string | undefined;
   /** Model ID served by the System One endpoint. */
-  system_one_model?: string;
-  /** Azure OpenAI endpoint URL */
-  azure_endpoint?: string;
+  system_one_model?: string | undefined;
+  /** Azure OpenAI endpoint URL. For an Anthropic key, the endpoint of the Microsoft Foundry resource that serves Claude, e.g. https://my-resource.services.ai.azure.com/. Omit it for a key from the Anthropic API. */
+  azure_endpoint?: string | undefined;
   /** Azure OpenAI API version */
-  api_version?: string;
-  set_as_active?: boolean;
+  api_version?: string | undefined;
+  set_as_active?: boolean | undefined;
 }
 export interface CreateLlmAnalyticsProviderKeyValidationRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -339,49 +351,78 @@ export interface CreateLlmAnalyticsReviewQueueRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Human-readable queue name. */
-  name?: string;
+  name?: string | undefined;
 }
 export interface ReviewQueue {
-  id?: string;
+  id?: string | undefined;
   /** Human-readable queue name. */
-  name?: string;
+  name?: string | undefined;
   /** Number of pending traces currently assigned to this queue. */
-  pending_item_count?: number;
-  created_at?: string;
-  updated_at?: string | null;
+  pending_item_count?: number | undefined;
+  created_at?: string | undefined;
+  updated_at?: string | null | undefined;
   /** User who created this review queue. */
-  created_by?: UserBasic | null;
-  team?: number;
+  created_by?: UserBasic | null | undefined;
+  team?: number | undefined;
 }
 export interface CreateLlmAnalyticsReviewQueueItemRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Review queue ID that should own this pending trace. */
-  queue_id?: string;
+  queue_id?: string | undefined;
   /** Trace ID to add to the selected review queue. */
-  trace_id?: string;
+  trace_id?: string | undefined;
 }
 export interface ReviewQueueItem {
-  id?: string;
+  id?: string | undefined;
   /** Review queue ID that currently owns this pending trace. */
-  queue_id?: string;
+  queue_id?: string | undefined;
   /** Human-readable name of the queue that currently owns this pending trace. */
-  queue_name?: string;
+  queue_name?: string | undefined;
   /** Trace ID currently pending review. */
-  trace_id?: string;
-  created_at?: string;
-  updated_at?: string | null;
+  trace_id?: string | undefined;
+  created_at?: string | undefined;
+  updated_at?: string | null | undefined;
   /** User who queued this trace. */
-  created_by?: UserBasic | null;
-  team?: number;
+  created_by?: UserBasic | null | undefined;
+  team?: number | undefined;
+}
+/** Tag names. Replaces existing tags; send [] to remove all tags. Names are trimmed and lowercased. */
+export type CreateLlmAnalyticsScoreDefinitionRequestTagsList = Array<string>;
+/** Apply this version to these suites for future runs. Omit to preserve existing assignments. */
+export type CreateLlmAnalyticsScoreDefinitionRequestApplyToSuiteKeysList = Array<string>;
+/** * `item` - Item * `experiment` - Experiment */
+export type ScoreDefinitionScopeEnum = "item" | "experiment";
+/** * `reported` - Reported * `composite` - Composite */
+export type ScoreDefinitionCalculationEnum = "reported" | "composite";
+/** * `pass_rate` - pass_rate * `mean` - mean * `true_rate` - true_rate * `category_rate` - category_rate */
+export type ExperimentScoreStatisticEnum = "pass_rate" | "mean" | "true_rate" | "category_rate";
+/** * `run` - run * `exact` - exact * `combine` - combine */
+export type ExperimentScoreVersionPolicyEnum = "run" | "exact" | "combine";
+export interface CompositeInput {
+  /** Input name used in the formula. Start with a lowercase letter; use letters, digits, and underscores. */
+  alias: string;
+  /** Version of the input item scorer. Experiment formulas use its definition to find the run's results unless the version policy is exact. */
+  scorer_version_id: string;
+  statistic?: ExperimentScoreStatisticEnum | (string & {}) | undefined;
+  version_policy?: ExperimentScoreVersionPolicyEnum | (string & {}) | undefined;
+  category?: string | undefined;
+}
+/** Named inputs. Item formulas use reported results from exact versions. Experiment formulas use statistics from item scorers. */
+export type CompositeConfigInputsList = Array<CompositeInput>;
+export interface CompositeConfig {
+  /** Formula using the declared input aliases. Supports +, -, *, /, comparisons, and/or/not, conditional expressions, and number(), min(), max(), abs(). Boolean inputs are raw values: number(True) is 1 and number(False) is 0, regardless of passing rules. Categorical inputs are lists of keys: use "good" in relevance. Examples: (2 * precision + recall) / 3; safe and correct; "good" if correct else "bad". Every input alias must appear. Line breaks are allowed. Arithmetic results use 12 significant digits. Up to 1,024 characters and 16 input scorers. */
+  expression: string;
+  /** Named inputs. Item formulas use reported results from exact versions. Experiment formulas use statistics from item scorers. */
+  inputs: CompositeConfigInputsList;
 }
 /** * `categorical` - categorical * `numeric` - numeric * `boolean` - boolean */
 export type ScoreDefinitionKindEnum = "categorical" | "numeric" | "boolean";
 export interface CategoricalScoreOption {
   /** Stable option key. Use lowercase letters, numbers, underscores, or hyphens. */
-  key?: string;
+  key?: string | undefined;
   /** Human-readable option label. */
-  label?: string;
+  label?: string | undefined;
 }
 /** Ordered categorical options available to the scorer. */
 export type CategoricalScoreDefinitionConfigOptionsList = Array<CategoricalScoreOption>;
@@ -395,15 +436,15 @@ export interface CategoricalScorePassingRule {
 }
 export interface CategoricalScoreDefinitionConfig {
   /** Ordered categorical options available to the scorer. */
-  options?: CategoricalScoreDefinitionConfigOptionsList;
+  options?: CategoricalScoreDefinitionConfigOptionsList | undefined;
   /** Whether reviewers can select one option or multiple options. Defaults to `single`. * `single` - single * `multiple` - multiple */
-  selection_mode?: SelectionModeEnum | (string & {});
+  selection_mode?: SelectionModeEnum | (string & {}) | undefined;
   /** Optional minimum number of options that can be selected when `selection_mode` is `multiple`. */
-  min_selections?: number | null;
+  min_selections?: number | null | undefined;
   /** Optional maximum number of options that can be selected when `selection_mode` is `multiple`. */
-  max_selections?: number | null;
+  max_selections?: number | null | undefined;
   /** Optional passing categories. Omit or set null for neutral scores. Each scorer version keeps its own rule. */
-  passing_rule?: CategoricalScorePassingRule | null;
+  passing_rule?: CategoricalScorePassingRule | null | undefined;
 }
 /** * `gte` - At or above * `lte` - At or below */
 export type NumericScorePassingRuleSerializerOperatorEnum = "gte" | "lte";
@@ -415,21 +456,21 @@ export interface NumericScorePassingRule {
 }
 export interface NumericScoreDefinitionConfig {
   /** Optional inclusive minimum score. */
-  min?: number | null;
+  min?: number | null | undefined;
   /** Optional inclusive maximum score. */
-  max?: number | null;
+  max?: number | null | undefined;
   /** Optional increment step for numeric input, for example 1 or 0.5. */
-  step?: number | null;
+  step?: number | null | undefined;
   /** Optional passing rule. Omit or set null for neutral scores. Each scorer version keeps its own rule. */
-  passing_rule?: NumericScorePassingRule | null;
+  passing_rule?: NumericScorePassingRule | null | undefined;
 }
 export interface BooleanScoreDefinitionConfig {
   /** Whether true means failure. False, omitted, or null means true passes in offline evaluations. */
-  true_is_failure?: boolean | null;
+  true_is_failure?: boolean | null | undefined;
   /** Optional label for a true value. */
-  true_label?: string;
+  true_label?: string | undefined;
   /** Optional label for a false value. */
-  false_label?: string;
+  false_label?: string | undefined;
 }
 export type ScoreDefinitionConfig =
   | CategoricalScoreDefinitionConfig
@@ -438,62 +479,132 @@ export type ScoreDefinitionConfig =
 export interface CreateLlmAnalyticsScoreDefinitionRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
+  /** Tag names. Replaces existing tags; send [] to remove all tags. Names are trimmed and lowercased. */
+  tags?: CreateLlmAnalyticsScoreDefinitionRequestTagsList | undefined;
+  /** Apply this version to these suites for future runs. Omit to preserve existing assignments. */
+  apply_to_suite_keys?: CreateLlmAnalyticsScoreDefinitionRequestApplyToSuiteKeysList | undefined;
+  scope?: ScoreDefinitionScopeEnum | (string & {}) | undefined;
+  /** Reported or composite. This cannot be changed after creation. * `reported` - Reported * `composite` - Composite */
+  calculation?: ScoreDefinitionCalculationEnum | (string & {}) | undefined;
+  /** Required for composite scorers: expression and exact input versions. */
+  composition?: CompositeConfig | null | undefined;
   /** Human-readable scorer name. */
-  name?: string;
+  name?: string | undefined;
+  /** Optional compact label. Blank uses the full name. */
+  short_name?: string | undefined;
   /** Optional human-readable description. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Scorer kind. This cannot be changed after creation. * `categorical` - categorical * `numeric` - numeric * `boolean` - boolean */
-  kind?: ScoreDefinitionKindEnum | (string & {});
+  kind?: ScoreDefinitionKindEnum | (string & {}) | undefined;
   /** New scorers are always created as active. */
-  archived?: boolean;
+  archived?: boolean | undefined;
   /** Initial immutable scorer configuration. */
-  config?: ScoreDefinitionConfig;
+  config?: ScoreDefinitionConfig | undefined;
 }
+/** Project tag names assigned to this resource. */
+export type ScoreDefinitionTagsList = Array<string>;
+/** Suites that currently use this exact version for new experiments. */
+export type ScoreDefinitionSuiteKeysList = Array<string>;
+/** Suite defaults across all visible versions. Included on retrieve. */
+export type ScoreDefinitionAssignedSuiteKeysList = Array<string>;
+export interface CompositeInputRead {
+  /** Input name in the formula. */
+  alias: string;
+  /** Pinned immutable input version. */
+  scorer_version_id: string;
+  /** Input scorer definition. */
+  definition_id: string;
+  /** Input scorer name. */
+  name: string;
+  /** Input value kind. * `categorical` - categorical * `numeric` - numeric * `boolean` - boolean */
+  kind: ScoreDefinitionKindEnum;
+  /** Pinned input version number. */
+  version: number;
+  /** Scoring rules of the pinned input version. */
+  config: ScoreDefinitionConfig;
+  /** Current input version. Updating requires a new composite version. */
+  latest_version_id: string | null;
+  /** Current input version number. */
+  latest_version: number | null;
+}
+/** Pinned inputs and their latest versions. Empty for reported scorers. */
+export type ScoreDefinitionInputScorersList = Array<CompositeInputRead>;
 export interface ScoreDefinition {
-  id?: string;
-  name?: string;
-  description?: string;
-  kind?: ScoreDefinitionKindEnum;
-  archived?: boolean;
+  id?: string | undefined;
+  name?: string | undefined;
+  /** Optional compact label for table headers and other compact views. */
+  short_name: string;
+  description?: string | undefined;
+  /** Project tag names assigned to this resource. */
+  tags: ScoreDefinitionTagsList;
+  kind?: ScoreDefinitionKindEnum | undefined;
+  scope: ScoreDefinitionScopeEnum;
+  /** Suites that currently use this exact version for new experiments. */
+  suite_keys: ScoreDefinitionSuiteKeysList;
+  /** Suite defaults across all visible versions. Included on retrieve. */
+  assigned_suite_keys?: ScoreDefinitionAssignedSuiteKeysList | undefined;
+  /** Whether results are reported by the caller or calculated with a formula. * `reported` - Reported * `composite` - Composite */
+  calculation: ScoreDefinitionCalculationEnum;
+  /** Formula and input selections for an item or experiment scorer. */
+  composition: CompositeConfig | null;
+  /** Pinned inputs and their latest versions. Empty for reported scorers. */
+  input_scorers: ScoreDefinitionInputScorersList;
+  /** Accessible active composite scorers whose current version depends on a version of this scorer. */
+  dependent_composite_count: number;
+  archived?: boolean | undefined;
   /** Current immutable configuration version number. */
-  current_version?: number;
+  current_version?: number | undefined;
   /** UUID of the current version row. Matches `system.score_definitions.current_version_id` in HogQL. */
-  current_version_id?: string | null;
+  current_version_id?: string | null | undefined;
   /** Current immutable scorer configuration. */
-  config?: ScoreDefinitionConfig;
+  config?: ScoreDefinitionConfig | undefined;
   /** User who created the scorer. */
-  created_by?: UserBasic | null;
-  created_at?: string;
-  updated_at?: string | null;
-  team?: number;
+  created_by?: UserBasic | null | undefined;
+  created_by_project_key_id: string | null;
+  created_at?: string | undefined;
+  updated_at?: string | null | undefined;
+  /** User who last updated the scorer or created a version. */
+  updated_by: UserBasic | null;
+  updated_by_project_key_id: string | null;
+  team?: number | undefined;
 }
+/** Apply this version to these suites for future runs. Omit to preserve existing assignments. */
+export type CreateLlmAnalyticsScoreDefinitionsNewVersionRequestApplyToSuiteKeysList = Array<string>;
 export interface CreateLlmAnalyticsScoreDefinitionsNewVersionRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** A UUID string identifying this score definition. */
   id: string;
+  /** Apply this version to these suites for future runs. Omit to preserve existing assignments. */
+  apply_to_suite_keys?:
+    | CreateLlmAnalyticsScoreDefinitionsNewVersionRequestApplyToSuiteKeysList
+    | undefined;
+  /** Required for a composite scorer. Creates a new immutable formula and input selection. */
+  composition?: CompositeConfig | null | undefined;
+  /** Updated compact label, saved with this version. */
+  short_name?: string | undefined;
   /** Updated scorer name, saved with this version. */
-  name?: string;
+  name?: string | undefined;
   /** Updated scorer description, saved with this version. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Next immutable scorer configuration. */
-  config?: ScoreDefinitionConfig;
+  config?: ScoreDefinitionConfig | undefined;
   /** Version number the caller observed before requesting this bump. If provided and it does not match the scorer's current version, the request fails with 409. Omit to skip the optimistic-concurrency check. */
-  base_version?: number;
+  base_version?: number | undefined;
 }
 /** Categorical option keys selected for this score. */
 export type TraceReviewScoreWriteCategoricalValuesList = Array<string>;
 export interface TraceReviewScoreWrite {
   /** Stable scorer definition ID. */
-  definition_id?: string;
+  definition_id?: string | undefined;
   /** Optional immutable scorer version ID. Defaults to the scorer's current version. */
-  definition_version_id?: string | null;
+  definition_version_id?: string | null | undefined;
   /** Categorical option keys selected for this score. */
-  categorical_values?: TraceReviewScoreWriteCategoricalValuesList | null;
+  categorical_values?: TraceReviewScoreWriteCategoricalValuesList | null | undefined;
   /** Numeric value selected for this score. */
-  numeric_value?: string | null;
+  numeric_value?: string | null | undefined;
   /** Boolean value selected for this score. */
-  boolean_value?: boolean | null;
+  boolean_value?: boolean | null | undefined;
 }
 /** Full desired score set for this review. Omit scorers you want to leave blank. */
 export type CreateLlmAnalyticsTraceReviewRequestScoresList = Array<TraceReviewScoreWrite>;
@@ -501,65 +612,67 @@ export interface CreateLlmAnalyticsTraceReviewRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Trace ID for the review. Only one active review can exist per trace and team. */
-  trace_id?: string;
+  trace_id?: string | undefined;
   /** Optional comment or reasoning for the review. */
-  comment?: string | null;
+  comment?: string | null | undefined;
   /** Full desired score set for this review. Omit scorers you want to leave blank. */
-  scores?: CreateLlmAnalyticsTraceReviewRequestScoresList;
+  scores?: CreateLlmAnalyticsTraceReviewRequestScoresList | undefined;
   /** Optional review queue ID for queue-context saves. When provided, the matching pending queue item is cleared after the review is saved. If omitted, any pending queue item for the same trace is cleared. */
-  queue_id?: string | null;
+  queue_id?: string | null | undefined;
 }
 /** Categorical option keys selected for this score. */
 export type TraceReviewScoreCategoricalValuesList = Array<string>;
 export interface TraceReviewScore {
-  id?: string;
+  id?: string | undefined;
   /** Stable scorer definition ID. */
-  definition_id?: string;
+  definition_id?: string | undefined;
   /** Human-readable scorer name. */
-  definition_name?: string;
+  definition_name?: string | undefined;
   /** Scorer kind for this saved score. */
-  definition_kind?: string;
+  definition_kind?: string | undefined;
   /** Whether the scorer is currently archived. */
-  definition_archived?: boolean;
+  definition_archived?: boolean | undefined;
   /** Immutable scorer version ID used to validate this score. */
-  definition_version_id?: string;
+  definition_version_id?: string | undefined;
   /** Immutable scorer version number used to validate this score. */
-  definition_version?: number;
+  definition_version?: number | undefined;
   /** Immutable scorer configuration snapshot used to validate this score. */
-  definition_config?: ScoreDefinitionConfig;
+  definition_config?: ScoreDefinitionConfig | undefined;
   /** Categorical option keys selected for this score. */
-  categorical_values?: TraceReviewScoreCategoricalValuesList | null;
-  numeric_value?: string | null;
-  boolean_value?: boolean | null;
-  created_at?: string;
-  updated_at?: string | null;
+  categorical_values?: TraceReviewScoreCategoricalValuesList | null | undefined;
+  numeric_value?: string | null | undefined;
+  boolean_value?: boolean | null | undefined;
+  created_at?: string | undefined;
+  updated_at?: string | null | undefined;
 }
 /** Saved scorer values for this review. */
 export type TraceReviewScoresList = Array<TraceReviewScore>;
 export interface TraceReview {
-  id?: string;
+  id?: string | undefined;
   /** Trace ID for the review. */
-  trace_id?: string;
+  trace_id?: string | undefined;
   /** Absolute URL to the trace this review is attached to. */
-  trace_url?: string;
+  trace_url?: string | undefined;
   /** Optional comment or reasoning for the review. */
-  comment?: string | null;
-  created_at?: string;
-  updated_at?: string | null;
-  created_by?: UserBasic | null;
+  comment?: string | null | undefined;
+  created_at?: string | undefined;
+  updated_at?: string | null | undefined;
+  created_by?: UserBasic | null | undefined;
   /** User who last saved this review. */
-  reviewed_by?: UserBasic | null;
+  reviewed_by?: UserBasic | null | undefined;
+  /** Public ID of the project key that last saved this review. */
+  reviewed_by_project_key_id: string | null;
   /** Saved scorer values for this review. */
-  scores?: TraceReviewScoresList;
-  team?: number;
+  scores?: TraceReviewScoresList | undefined;
+  team?: number | undefined;
 }
 export interface CreateLlmAnalyticsTranslateRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** The text to translate */
-  text?: string;
+  text?: string | undefined;
   /** Target language code (default: 'en' for English) */
-  target_language?: string;
+  target_language?: string | undefined;
 }
 export type CreateLlmAnalyticsTranslateResponseBodyMap = { [key: string]: unknown | undefined };
 export type CreateLlmAnalyticsTranslateResponse = CreateLlmAnalyticsTranslateResponseBodyMap;
@@ -589,15 +702,14 @@ export type GetLlmAnalyticsModelRequestProvider =
   | "openai_compatible"
   | "openrouter"
   | "system_one"
-  | "together_ai"
-  | "zeabur";
+  | "together_ai";
 export interface GetLlmAnalyticsModelRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Optional provider key UUID. When supplied, models reachable with that specific key are returned (useful for Azure OpenAI, where the deployment list depends on the configured endpoint). A key belongs to exactly one provider, so `provider` may be omitted alongside it; when both are given they must agree. */
-  key_id?: string;
+  key_id?: string | undefined;
   /** LLM provider to list models for. Omit it to list every supported provider and its models in one call. */
-  provider?: GetLlmAnalyticsModelRequestProvider | (string & {});
+  provider?: GetLlmAnalyticsModelRequestProvider | (string & {}) | undefined;
 }
 export interface LLMModelInfo {
   /** Provider-specific model identifier (e.g. 'gpt-4o-mini', 'claude-3-5-sonnet-20241022'). */
@@ -612,7 +724,7 @@ export interface LLMProviderModelsSummary {
   provider: string;
   /** How many of this provider's models appear in `models`. */
   model_count: number;
-  /** True when this provider's models can only be listed by passing `key_id` for one of the team's provider keys. PostHog funds no models for it, so `model_count` is 0 until a key is supplied. */
+  /** True when this provider's models can only be listed by passing `key_id` for one of the team's provider keys, so `model_count` is 0 until a key is supplied. False means PostHog funds some of the provider's models in the playground. LLM-judge evaluations always run on one of the team's own provider keys, whatever this value is. */
   requires_provider_key: boolean;
 }
 /** One entry per provider covered by this response. Read it to tell an unsupported provider apart from a provider whose models need a team key before they can be listed. */
@@ -641,6 +753,41 @@ export interface GetLlmAnalyticsProviderKeysDependentConfigRequest {
   /** A UUID string identifying this llm provider key. */
   id: string;
 }
+export interface ProviderKeyDependentEvaluation {
+  /** Evaluation ID. */
+  id: string;
+  /** Evaluation name. */
+  name: string;
+  /** Model configuration that pins this key. Absent for evaluations on the active key. */
+  model_configuration_id?: string | undefined;
+  /** Whether the evaluation is running. */
+  enabled: boolean;
+  /** Why the system turned the evaluation off, such as provider_key_quota_exceeded. */
+  status_reason: string | null;
+}
+/** Evaluations whose model configuration pins this key. */
+export type ProviderKeyDependentConfigsEvaluationsList = Array<ProviderKeyDependentEvaluation>;
+export interface ProviderKeyAlternative {
+  /** Provider key ID. */
+  id: string;
+  /** Provider key name. */
+  name: string;
+  /** Provider of the key. */
+  provider: string;
+}
+/** Working keys for the same provider that could replace this one. */
+export type ProviderKeyDependentConfigsAlternativeKeysList = Array<ProviderKeyAlternative>;
+/** Errored evaluations with no pinned key, which run on this key while it is the project's active key. */
+export type ProviderKeyDependentConfigsActiveKeyEvaluationsList =
+  Array<ProviderKeyDependentEvaluation>;
+export interface ProviderKeyDependentConfigs {
+  /** Evaluations whose model configuration pins this key. */
+  evaluations: ProviderKeyDependentConfigsEvaluationsList;
+  /** Working keys for the same provider that could replace this one. */
+  alternative_keys: ProviderKeyDependentConfigsAlternativeKeysList;
+  /** Errored evaluations with no pinned key, which run on this key while it is the project's active key. */
+  active_key_evaluations: ProviderKeyDependentConfigsActiveKeyEvaluationsList;
+}
 export interface GetLlmAnalyticsReviewQueueRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
@@ -667,6 +814,8 @@ export interface GetLlmAnalyticsScoreDefinitionsVersionRequest {
   /** Immutable version UUID. */
   version_id: string;
 }
+/** Suites currently assigned to this exact version. */
+export type ScoreDefinitionVersionSuiteKeysList = Array<string>;
 export interface ScoreDefinitionVersion {
   /** UUID identifying this exact immutable version. */
   id: string;
@@ -674,14 +823,22 @@ export interface ScoreDefinitionVersion {
   definition_id: string;
   /** Immutable version number within this scorer. */
   version: number;
+  /** Suites currently assigned to this exact version. */
+  suite_keys: ScoreDefinitionVersionSuiteKeysList;
   /** Scorer value kind. * `categorical` - categorical * `numeric` - numeric * `boolean` - boolean */
   kind: ScoreDefinitionKindEnum;
+  scope: ScoreDefinitionScopeEnum;
+  /** How this scorer's results are produced. * `reported` - Reported * `composite` - Composite */
+  calculation: ScoreDefinitionCalculationEnum;
+  /** Immutable formula and input versions, or null for reported scores. */
+  composition: CompositeConfig | null;
   /** Immutable configuration for this exact version. */
   config: ScoreDefinitionConfig;
   /** Time this version was created. */
   created_at: string;
   /** User who created this version. */
   created_by: UserBasic | null;
+  created_by_project_key_id: string | null;
 }
 export interface GetLlmAnalyticsTraceReviewRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -697,33 +854,33 @@ export interface ListLlmAnalyticsClusteringJobsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
 }
 export type PaginatedClusteringJobListResultsList = Array<ClusteringJob>;
 export interface PaginatedClusteringJobList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedClusteringJobListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedClusteringJobListResultsList | undefined;
 }
 export interface ListLlmAnalyticsEvaluationReportsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Only return report configs for this evaluation UUID. */
-  evaluation?: string;
+  evaluation?: string | undefined;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
 }
 export type PaginatedEvaluationReportListResultsList = Array<EvaluationReport>;
 export interface PaginatedEvaluationReportList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedEvaluationReportListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedEvaluationReportListResultsList | undefined;
 }
 export interface ListLlmAnalyticsEvaluationReportsRunsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -731,29 +888,29 @@ export interface ListLlmAnalyticsEvaluationReportsRunsRequest {
   /** A UUID string identifying this evaluation report. */
   id: string;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
 }
 /** * `generation` - Generation * `trace` - Trace * `session` - Session */
 export type EvaluationTargetEnum = "generation" | "trace" | "session";
 export interface EvaluationReportSection {
   /** Agent-generated section heading. */
-  title?: string;
+  title?: string | undefined;
   /** Markdown narrative for this section. */
-  content?: string;
+  content?: string | undefined;
 }
 /** Ordered narrative sections in the report. */
 export type EvaluationReportRunContentSectionsList = Array<EvaluationReportSection>;
 export interface EvaluationReportCitation {
   /** Optional generation UUID for generation-target report citations. */
-  generation_id?: string;
+  generation_id?: string | undefined;
   /** Identifier of the trace cited by this report. */
-  trace_id?: string;
+  trace_id?: string | undefined;
   /** Optional session identifier for session-target report citations. */
-  session_id?: string;
+  session_id?: string | undefined;
   /** Short explanation of why this example is cited. */
-  reason?: string;
+  reason?: string | undefined;
 }
 /** References grounding findings in the report. */
 export type EvaluationReportRunContentCitationsList = Array<EvaluationReportCitation>;
@@ -791,21 +948,23 @@ export type EvaluationReportMetricsOutputConfigPassingRule =
 /** Output configuration and passing rule used for both report periods. */
 export interface EvaluationReportMetricsOutputConfig {
   /** Whether the evaluation can return N/A for non-applicable generations. */
-  allows_na?: boolean;
+  allows_na?: boolean | undefined;
   /** Boolean output only. Omit for numeric, categorical, and sentiment output. Whether a true result means the evaluation found a problem. False (the default) suits pass/fail evaluations, where a true result satisfied the criteria. Set it to true for detector-style evaluations, so a true result is counted and labeled as a fail. */
-  true_is_failure?: boolean;
-  /** Inclusive minimum numeric score. Omit for no lower bound. Required for System One numeric judges. */
-  min?: number | null;
-  /** Inclusive maximum numeric score. Omit for no upper bound. Required for System One numeric judges and must exceed min. */
-  max?: number | null;
+  true_is_failure?: boolean | undefined;
+  /** Boolean decision-model judges only. Minimum probability of true required for a true result, inclusive. Omit or set null to use 0.5. Applies to new runs; historical results are unchanged. */
+  decision_threshold?: number | null | undefined;
+  /** Inclusive minimum numeric score. Omit for no lower bound. Required for numeric decision models. */
+  min?: number | null | undefined;
+  /** Inclusive maximum numeric score. Omit for no upper bound. Required for numeric decision models and must exceed min. */
+  max?: number | null | undefined;
   /** Optional positive input increment. Does not round evaluation results. */
-  step?: number | null;
+  step?: number | null | undefined;
   /** Categorical output options. Keys identify stored results; labels are displayed to users. */
-  options?: EvaluationReportMetricsOutputConfigOptionsList;
+  options?: EvaluationReportMetricsOutputConfigOptionsList | undefined;
   /** Select one category or multiple categories. Multiple selection allows an empty result. Defaults to single. */
-  selection_mode?: EvaluationReportMetricsOutputConfigSelectionMode;
+  selection_mode?: EvaluationReportMetricsOutputConfigSelectionMode | undefined;
   /** Optional numeric or categorical passing rule. Null removes the rule; historical results use the current rule. */
-  passing_rule?: EvaluationReportMetricsOutputConfigPassingRule | null;
+  passing_rule?: EvaluationReportMetricsOutputConfigPassingRule | null | undefined;
 }
 /** * `boolean` - Boolean (Pass/Fail) * `numeric` - Numeric * `categorical` - Categorical * `sentiment` - Sentiment */
 export type OutputTypeEnum = "boolean" | "numeric" | "categorical" | "sentiment";
@@ -819,43 +978,43 @@ export type EvaluationReportMetricsPreviousResultCountsMap = { [key: string]: nu
 export type EvaluationReportMetricsPreviousResultRatesMap = { [key: string]: number | undefined };
 export interface EvaluationReportMetrics {
   /** Output configuration and passing rule used for both report periods. */
-  output_config?: EvaluationReportMetricsOutputConfig;
+  output_config?: EvaluationReportMetricsOutputConfig | undefined;
   /** Evaluation result type. Stored metrics without this field represent boolean evaluations. * `boolean` - Boolean (Pass/Fail) * `numeric` - Numeric * `categorical` - Categorical * `sentiment` - Sentiment */
-  output_type?: OutputTypeEnum;
+  output_type?: OutputTypeEnum | undefined;
   /** Number of evaluation results in the report period. */
-  total_runs?: number;
+  total_runs?: number | undefined;
   /** Count by output-specific result label, such as pass/fail/N/A or positive/neutral/negative. */
-  result_counts?: EvaluationReportMetricsResultCountsMap;
+  result_counts?: EvaluationReportMetricsResultCountsMap | undefined;
   /** Percentage by output-specific result label, from 0 to 100. */
-  result_rates?: EvaluationReportMetricsResultRatesMap;
+  result_rates?: EvaluationReportMetricsResultRatesMap | undefined;
   /** ISO 8601 start of the evaluation window represented by these metrics. */
-  period_start?: string;
+  period_start?: string | undefined;
   /** ISO 8601 end of the evaluation window represented by these metrics. */
-  period_end?: string;
+  period_end?: string | undefined;
   /** Number of evaluation results in the previous comparison period, or null when unavailable. */
-  previous_total_runs?: number | null;
+  previous_total_runs?: number | null | undefined;
   /** Count by result label for the previous period, or null when unavailable. */
-  previous_result_counts?: EvaluationReportMetricsPreviousResultCountsMap | null;
+  previous_result_counts?: EvaluationReportMetricsPreviousResultCountsMap | null | undefined;
   /** Percentage by result label for the previous period, or null when unavailable. */
-  previous_result_rates?: EvaluationReportMetricsPreviousResultRatesMap | null;
-  /** Pass percentage excluding N/A. With no applicable results, numeric and categorical reports return null; boolean reports return 0. */
-  pass_rate?: number | null;
+  previous_result_rates?: EvaluationReportMetricsPreviousResultRatesMap | null | undefined;
+  /** Pass percentage excluding N/A. Null when no results passed or failed. */
+  pass_rate?: number | null | undefined;
   /** Pass percentage for boolean, numeric, or categorical results in the previous period, or null when unavailable. */
-  previous_pass_rate?: number | null;
+  previous_pass_rate?: number | null | undefined;
 }
 export interface EvaluationReportRunContent {
   /** Evaluation target analyzed by this report run. Legacy runs without this field targeted generations. * `generation` - Generation * `trace` - Trace * `session` - Session */
-  evaluation_target?: EvaluationTargetEnum;
+  evaluation_target?: EvaluationTargetEnum | undefined;
   /** Agent-generated report headline. */
-  title?: string;
+  title?: string | undefined;
   /** Ordered narrative sections in the report. */
-  sections?: EvaluationReportRunContentSectionsList;
+  sections?: EvaluationReportRunContentSectionsList | undefined;
   /** References grounding findings in the report. */
-  citations?: EvaluationReportRunContentCitationsList;
+  citations?: EvaluationReportRunContentCitationsList | undefined;
   /** Whether report generation completed or metrics were temporarily unavailable. Legacy runs without this field completed normally. * `completed` - completed * `metrics_unavailable` - metrics_unavailable */
-  generation_status?: GenerationStatusEnum;
+  generation_status?: GenerationStatusEnum | undefined;
   /** Structured metrics for completed reports, or null when metrics were temporarily unavailable. */
-  metrics?: EvaluationReportMetrics | null;
+  metrics?: EvaluationReportMetrics | null | undefined;
 }
 /** * `pending` - Pending * `generated` - Generated * `delivered` - Delivered * `partial_failure` - Partial Failure * `failed` - Failed */
 export type EvaluationReportRunDeliveryStatusEnum =
@@ -866,130 +1025,184 @@ export type EvaluationReportRunDeliveryStatusEnum =
   | "failed";
 /** Delivery error messages. Empty when all configured deliveries succeeded. */
 export type EvaluationReportRunDeliveryErrorsList = Array<string>;
+/** * `slack` - Slack * `email` - Email */
+export type EvaluationReportRunDestinationTypeEnum = "slack" | "email";
+export interface EvaluationReportDestination {
+  /** Destination kind: 'slack' or 'email'. * `slack` - Slack * `email` - Email */
+  type: EvaluationReportRunDestinationTypeEnum;
+  /** Slack channel name or email address. */
+  name: string;
+}
+/** Slack channels and email addresses this report was addressed to, including any that failed (see delivery_errors). Empty for reports sent before this was recorded. */
+export type EvaluationReportRunDeliveryDestinationsList = Array<EvaluationReportDestination>;
 export interface EvaluationReportRun {
   /** UUID of this report run. */
-  id?: string;
+  id?: string | undefined;
   /** UUID of the report config that generated this run. */
-  report?: string;
+  report?: string | undefined;
   /** Structured report narrative, citations, and metrics. Legacy runs may contain only some fields. */
-  content?: EvaluationReportRunContent;
+  content?: EvaluationReportRunContent | undefined;
   /** Legacy mirror of content.metrics. May contain partial boolean metrics on older runs. */
-  metadata?: EvaluationReportMetrics | null;
+  metadata?: EvaluationReportMetrics | null | undefined;
   /** Start of the evaluation window covered by this report. */
-  period_start?: string;
+  period_start?: string | undefined;
   /** End of the evaluation window covered by this report. */
-  period_end?: string;
+  period_end?: string | undefined;
   /** Delivery result: 'pending', 'generated', 'delivered', 'partial_failure', or 'failed'. * `pending` - Pending * `generated` - Generated * `delivered` - Delivered * `partial_failure` - Partial Failure * `failed` - Failed */
-  delivery_status?: EvaluationReportRunDeliveryStatusEnum;
+  delivery_status?: EvaluationReportRunDeliveryStatusEnum | undefined;
   /** Delivery error messages. Empty when all configured deliveries succeeded. */
-  delivery_errors?: EvaluationReportRunDeliveryErrorsList;
+  delivery_errors?: EvaluationReportRunDeliveryErrorsList | undefined;
+  /** Slack channels and email addresses this report was addressed to, including any that failed (see delivery_errors). Empty for reports sent before this was recorded. */
+  delivery_destinations: EvaluationReportRunDeliveryDestinationsList;
   /** When this report run was created. */
-  created_at?: string;
+  created_at?: string | undefined;
 }
 export type PaginatedEvaluationReportRunListResultsList = Array<EvaluationReportRun>;
 export interface PaginatedEvaluationReportRunList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedEvaluationReportRunListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedEvaluationReportRunListResultsList | undefined;
 }
 export interface ListLlmAnalyticsParserRecipesRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
 }
 export type PaginatedParserRecipeListResultsList = Array<ParserRecipe>;
 export interface PaginatedParserRecipeList {
   count: number;
-  next?: string | null;
-  previous?: string | null;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
   results: PaginatedParserRecipeListResultsList;
 }
 export interface ListLlmAnalyticsProviderKeysRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
 }
 export type PaginatedLLMProviderKeyListOutputResultsList = Array<LLMProviderKeyOutput>;
 export interface PaginatedLLMProviderKeyListOutput {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedLLMProviderKeyListOutputResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedLLMProviderKeyListOutputResultsList | undefined;
 }
+export interface ListLlmAnalyticsProviderKeysModelsRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  /** A UUID string identifying this llm provider key. */
+  id: string;
+}
+export interface LLMProxyModelInfo {
+  /** Provider-specific model identifier. */
+  id: string;
+  /** Model display name. */
+  name: string;
+  /** Provider display name. */
+  provider: string;
+  /** Description of the model. */
+  description: string;
+  /** Whether the provider recommends this model. */
+  is_recommended: boolean;
+  /** Whether this model supports decision questions. */
+  supports_decisions?: boolean | undefined;
+  /** Whether this model supports chat completions with written reasoning. */
+  supports_chat?: boolean | undefined;
+  /** Whether an evaluation judge can set a reasoning level for this model. */
+  supports_reasoning?: boolean | undefined;
+}
+export type ListLlmAnalyticsProviderKeysModelsResponseBodyList = Array<LLMProxyModelInfo>;
+export type ListLlmAnalyticsProviderKeysModelsResponse =
+  ListLlmAnalyticsProviderKeysModelsResponseBodyList;
 export interface ListLlmAnalyticsReviewQueueItemsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
   /** Order by `created_at` or `updated_at`. */
-  order_by?: string;
+  order_by?: string | undefined;
   /** Filter by a specific review queue ID. */
-  queue_id?: string;
+  queue_id?: string | undefined;
   /** Search pending trace IDs. */
-  search?: string;
+  search?: string | undefined;
   /** Filter by an exact trace ID. */
-  trace_id?: string;
+  trace_id?: string | undefined;
   /** Filter by multiple trace IDs separated by commas. */
-  trace_id__in?: string;
+  trace_id__in?: string | undefined;
 }
 export type PaginatedReviewQueueItemListResultsList = Array<ReviewQueueItem>;
 export interface PaginatedReviewQueueItemList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedReviewQueueItemListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedReviewQueueItemListResultsList | undefined;
 }
 export interface ListLlmAnalyticsReviewQueuesRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Number of results to return per page. */
-  limit?: number;
-  name?: string;
+  limit?: number | undefined;
+  name?: string | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
   /** Order by `name`, `updated_at`, or `created_at`. */
-  order_by?: string;
+  order_by?: string | undefined;
   /** Search review queue names. */
-  search?: string;
+  search?: string | undefined;
 }
 export type PaginatedReviewQueueListResultsList = Array<ReviewQueue>;
 export interface PaginatedReviewQueueList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedReviewQueueListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedReviewQueueListResultsList | undefined;
 }
+export type ListLlmAnalyticsScoreDefinitionsRequestCalculation = "composite" | "reported";
+export type ListLlmAnalyticsScoreDefinitionsRequestScope = "experiment" | "item";
+export type ListLlmAnalyticsScoreDefinitionsRequestTagMatch = "any" | "all";
 export interface ListLlmAnalyticsScoreDefinitionsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Filter by archived state. */
-  archived?: boolean;
+  archived?: boolean | undefined;
+  /** Filter reported or composite scorers. * `reported` - Reported * `composite` - Composite */
+  calculation?: ListLlmAnalyticsScoreDefinitionsRequestCalculation | (string & {}) | undefined;
+  /** Filter by the creator's user ID. */
+  created_by?: number | undefined;
+  /** Find current composite scorers that depend on this input scorer. */
+  input_definition_id?: string | undefined;
   /** Filter by scorer kind. */
-  kind?: string;
+  kind?: string | undefined;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
   /** Sort by name, kind, created_at, updated_at, or current_version. */
-  order_by?: string;
-  /** Search scorers by name or description. */
-  search?: string;
+  order_by?: string | undefined;
+  /** * `item` - Item * `experiment` - Experiment */
+  scope?: ListLlmAnalyticsScoreDefinitionsRequestScope | (string & {}) | undefined;
+  /** Search scorers by name, short name, or description. */
+  search?: string | undefined;
+  /** Match any selected tag (OR) or all selected tags (AND). Additional tags are allowed. * `any` - Any * `all` - All */
+  tag_match?: ListLlmAnalyticsScoreDefinitionsRequestTagMatch | (string & {}) | undefined;
+  /** JSON array of tag names, for example ["quality","production"]. Up to 20 tags. An empty array disables tag filtering. */
+  tags?: string | undefined;
 }
 export type PaginatedScoreDefinitionListResultsList = Array<ScoreDefinition>;
 export interface PaginatedScoreDefinitionList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedScoreDefinitionListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedScoreDefinitionListResultsList | undefined;
 }
 export interface ListLlmAnalyticsScoreDefinitionsVersionsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -997,13 +1210,18 @@ export interface ListLlmAnalyticsScoreDefinitionsVersionsRequest {
   /** A UUID string identifying this score definition. */
   id: string;
   /** Continuation cursor from the prior page. */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Maximum versions to return. */
-  limit?: number;
+  limit?: number | undefined;
 }
 /** Versions on this page, newest first. */
 export type ScoreDefinitionVersionPageResultsList = Array<ScoreDefinitionVersion>;
+/** Declares the `next` and `previous` links of a page response that the view fills with `page_link`. */
 export interface ScoreDefinitionVersionPage {
+  /** URL of the next page, or null on the last page. */
+  next: string | null;
+  /** URL of the previous page, or null on the first page and on lists that page forward only. */
+  previous: string | null;
   /** Total immutable versions for this scorer. */
   count: number;
   /** Continuation cursor, or null on the last page. */
@@ -1015,28 +1233,28 @@ export interface ListLlmAnalyticsTraceReviewsRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** Filter by a stable scorer definition ID. */
-  definition_id?: string;
+  definition_id?: string | undefined;
   /** Filter by multiple scorer definition IDs separated by commas. */
-  definition_id__in?: string;
+  definition_id__in?: string | undefined;
   /** Number of results to return per page. */
-  limit?: number;
+  limit?: number | undefined;
   /** The initial index from which to return the results. */
-  offset?: number;
+  offset?: number | undefined;
   /** Order by `updated_at` or `created_at`. */
-  order_by?: string;
+  order_by?: string | undefined;
   /** Search trace IDs and comments. */
-  search?: string;
+  search?: string | undefined;
   /** Filter by an exact trace ID. */
-  trace_id?: string;
+  trace_id?: string | undefined;
   /** Filter by multiple trace IDs separated by commas. */
-  trace_id__in?: string;
+  trace_id__in?: string | undefined;
 }
 export type PaginatedTraceReviewListResultsList = Array<TraceReview>;
 export interface PaginatedTraceReviewList {
-  count?: number;
-  next?: string | null;
-  previous?: string | null;
-  results?: PaginatedTraceReviewListResultsList;
+  count?: number | undefined;
+  next?: string | null | undefined;
+  previous?: string | null | undefined;
+  results?: PaginatedTraceReviewListResultsList | undefined;
 }
 export interface LlmAnalyticsClusteringJobsDestroyRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1078,18 +1296,33 @@ export interface LlmAnalyticsProviderKeysValidateCreateRequest {
   project_id: string;
   /** A UUID string identifying this llm provider key. */
   id: string;
-  provider?: LLMProviderEnum | (string & {});
-  name?: string;
-  api_key?: string | Redacted.Redacted<string>;
+  provider?: LLMProviderEnum | (string & {}) | undefined;
+  name?: string | undefined;
+  api_key?: string | Redacted.Redacted<string> | undefined;
   /** Public HTTPS base URL of an OpenAI-compatible or System One API. For System One, end before /systemone. */
-  base_url?: string;
+  base_url?: string | undefined;
   /** Model ID served by the System One endpoint. */
-  system_one_model?: string;
-  /** Azure OpenAI endpoint URL */
-  azure_endpoint?: string;
+  system_one_model?: string | undefined;
+  /** Azure OpenAI endpoint URL. For an Anthropic key, the endpoint of the Microsoft Foundry resource that serves Claude, e.g. https://my-resource.services.ai.azure.com/. Omit it for a key from the Anthropic API. */
+  azure_endpoint?: string | undefined;
   /** Azure OpenAI API version */
-  api_version?: string;
-  set_as_active?: boolean;
+  api_version?: string | undefined;
+  set_as_active?: boolean | undefined;
+}
+export interface LlmAnalyticsScoreDefinitionsValidateCompositionCreateRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+  scope?: ScoreDefinitionScopeEnum | (string & {}) | undefined;
+  /** Expected formula output kind. * `categorical` - categorical * `numeric` - numeric * `boolean` - boolean */
+  kind: ScoreDefinitionKindEnum | (string & {});
+  /** Formula and pinned input versions to validate without saving. */
+  composition: CompositeConfig;
+  /** Output configuration to check literal categories and composite scoring rules. */
+  config?: ScoreDefinitionConfig | undefined;
+}
+export interface CompositeValidationResponse {
+  /** Whether the formula and any supplied output configuration are valid. */
+  valid: boolean;
 }
 export interface LlmAnalyticsTraceReviewsDestroyRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1123,11 +1356,11 @@ export interface UpdateLlmAnalyticsClusteringJobRequest {
   project_id: string;
   /** A UUID string identifying this clustering job. */
   id: string;
-  name?: string;
-  analysis_level?: AnalysisLevelEnum | (string & {});
+  name?: string | undefined;
+  analysis_level?: ClusteringAnalysisLevelEnum | (string & {}) | undefined;
   /** PostHog property filters that scope this clustering job. Empty array means no filters. */
-  event_filters?: UpdateLlmAnalyticsClusteringJobRequestEventFiltersList;
-  enabled?: boolean;
+  event_filters?: UpdateLlmAnalyticsClusteringJobRequestEventFiltersList | undefined;
+  enabled?: boolean | undefined;
 }
 export type UpdateLlmAnalyticsClusteringJobsPartialRequestEventFiltersItemMap = {
   [key: string]: unknown | undefined;
@@ -1140,11 +1373,11 @@ export interface UpdateLlmAnalyticsClusteringJobsPartialRequest {
   project_id: string;
   /** A UUID string identifying this clustering job. */
   id: string;
-  name?: string;
-  analysis_level?: AnalysisLevelEnum | (string & {});
+  name?: string | undefined;
+  analysis_level?: ClusteringAnalysisLevelEnum | (string & {}) | undefined;
   /** PostHog property filters that scope this clustering job. Empty array means no filters. */
-  event_filters?: UpdateLlmAnalyticsClusteringJobsPartialRequestEventFiltersList;
-  enabled?: boolean;
+  event_filters?: UpdateLlmAnalyticsClusteringJobsPartialRequestEventFiltersList | undefined;
+  enabled?: boolean | undefined;
 }
 export interface UpdateLlmAnalyticsEvaluationReportRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1152,43 +1385,43 @@ export interface UpdateLlmAnalyticsEvaluationReportRequest {
   /** A UUID string identifying this evaluation report. */
   id: string;
   /** How report generation is triggered. 'every_n' fires once N new evaluation results have accumulated (subject to cooldown_minutes and daily_run_cap). 'scheduled' fires on the cadence defined by rrule. * `scheduled` - Scheduled * `every_n` - Every N */
-  frequency?: EvaluationReportFrequencyEnum | (string & {});
+  frequency?: EvaluationReportFrequencyEnum | (string & {}) | undefined;
   /** RFC 5545 recurrence rule string for scheduled reports. Only daily and weekly cadences are supported: use 'FREQ=DAILY' or 'FREQ=WEEKLY;BYDAY=MO,FR'. Required when frequency is 'scheduled'; ignored otherwise. */
-  rrule?: string;
+  rrule?: string | undefined;
   /** List of delivery targets. Each entry is either {type: 'email', value: 'user@example.com'} or {type: 'slack', integration_id: <int>, channel: '<channel>'}. Slack integration_id must belong to this team. */
-  delivery_targets?: unknown;
+  delivery_targets?: unknown | undefined;
   /** Maximum number of evaluation runs included in each report. Defaults to 200. */
-  max_sample_size?: number;
+  max_sample_size?: number | undefined;
   /** Whether report delivery is active. Disabled configs do not fire. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Optional custom instructions appended to the AI report prompt to steer focus, scope, or section choices without modifying the base prompt. */
-  report_prompt_guidance?: string;
+  report_prompt_guidance?: string | undefined;
   /** Number of new evaluation results that triggers a report (every_n mode only). Min 100, max 10000. Defaults to 100. Required when frequency is 'every_n'. */
-  trigger_threshold?: number | null;
-  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 60. */
-  cooldown_minutes?: number;
+  trigger_threshold?: number | null | undefined;
+  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 1440. */
+  cooldown_minutes?: number | undefined;
   /** Maximum count-triggered report runs per calendar day (UTC). Min 1, max 24 (one per cooldown window). Defaults to 10. */
-  daily_run_cap?: number;
+  daily_run_cap?: number | undefined;
 }
 export interface EvaluationReportUpdate {
   id: string;
   /** UUID of the evaluation this report config belongs to. */
   evaluation: string;
   /** How report generation is triggered. 'every_n' fires once N new evaluation results have accumulated (subject to cooldown_minutes and daily_run_cap). 'scheduled' fires on the cadence defined by rrule. * `scheduled` - Scheduled * `every_n` - Every N */
-  frequency?: EvaluationReportFrequencyEnum;
+  frequency?: EvaluationReportFrequencyEnum | undefined;
   /** RFC 5545 recurrence rule string for scheduled reports. Only daily and weekly cadences are supported: use 'FREQ=DAILY' or 'FREQ=WEEKLY;BYDAY=MO,FR'. Required when frequency is 'scheduled'; ignored otherwise. */
-  rrule?: string;
+  rrule?: string | undefined;
   /** Read-only anchor datetime used to expand scheduled reports. The server sets this automatically when a report is switched to scheduled mode. */
   starts_at: string | null;
   /** Read-only timezone used for scheduled reports. Evaluation reports use UTC. */
   timezone_name: string;
   next_delivery_date: string | null;
   /** List of delivery targets. Each entry is either {type: 'email', value: 'user@example.com'} or {type: 'slack', integration_id: <int>, channel: '<channel>'}. Slack integration_id must belong to this team. */
-  delivery_targets?: unknown;
+  delivery_targets?: unknown | undefined;
   /** Maximum number of evaluation runs included in each report. Defaults to 200. */
-  max_sample_size?: number;
+  max_sample_size?: number | undefined;
   /** Whether report delivery is active. Disabled configs do not fire. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Read-only. Report configs are soft-deleted only when their evaluation is deleted. Use enabled=false to stop deliveries. */
   deleted: boolean;
   last_delivered_at: string | null;
@@ -1197,13 +1430,13 @@ export interface EvaluationReportUpdate {
   /** When the most recent report was generated, or null if no reports have been generated. */
   last_generated_at: string | null;
   /** Optional custom instructions appended to the AI report prompt to steer focus, scope, or section choices without modifying the base prompt. */
-  report_prompt_guidance?: string;
+  report_prompt_guidance?: string | undefined;
   /** Number of new evaluation results that triggers a report (every_n mode only). Min 100, max 10000. Defaults to 100. Required when frequency is 'every_n'. */
-  trigger_threshold?: number | null;
-  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 60. */
-  cooldown_minutes?: number;
+  trigger_threshold?: number | null | undefined;
+  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 1440. */
+  cooldown_minutes?: number | undefined;
   /** Maximum count-triggered report runs per calendar day (UTC). Min 1, max 24 (one per cooldown window). Defaults to 10. */
-  daily_run_cap?: number;
+  daily_run_cap?: number | undefined;
   created_by: number | null;
   created_at: string;
 }
@@ -1213,23 +1446,23 @@ export interface UpdateLlmAnalyticsEvaluationReportsPartialRequest {
   /** A UUID string identifying this evaluation report. */
   id: string;
   /** How report generation is triggered. 'every_n' fires once N new evaluation results have accumulated (subject to cooldown_minutes and daily_run_cap). 'scheduled' fires on the cadence defined by rrule. * `scheduled` - Scheduled * `every_n` - Every N */
-  frequency?: EvaluationReportFrequencyEnum | (string & {});
+  frequency?: EvaluationReportFrequencyEnum | (string & {}) | undefined;
   /** RFC 5545 recurrence rule string for scheduled reports. Only daily and weekly cadences are supported: use 'FREQ=DAILY' or 'FREQ=WEEKLY;BYDAY=MO,FR'. Required when frequency is 'scheduled'; ignored otherwise. */
-  rrule?: string;
+  rrule?: string | undefined;
   /** List of delivery targets. Each entry is either {type: 'email', value: 'user@example.com'} or {type: 'slack', integration_id: <int>, channel: '<channel>'}. Slack integration_id must belong to this team. */
-  delivery_targets?: unknown;
+  delivery_targets?: unknown | undefined;
   /** Maximum number of evaluation runs included in each report. Defaults to 200. */
-  max_sample_size?: number;
+  max_sample_size?: number | undefined;
   /** Whether report delivery is active. Disabled configs do not fire. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Optional custom instructions appended to the AI report prompt to steer focus, scope, or section choices without modifying the base prompt. */
-  report_prompt_guidance?: string;
+  report_prompt_guidance?: string | undefined;
   /** Number of new evaluation results that triggers a report (every_n mode only). Min 100, max 10000. Defaults to 100. Required when frequency is 'every_n'. */
-  trigger_threshold?: number | null;
-  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 60. */
-  cooldown_minutes?: number;
+  trigger_threshold?: number | null | undefined;
+  /** Minimum minutes between count-triggered reports to prevent spam (every_n mode only). Min 60, max 1440 (24 hours). Defaults to 1440. */
+  cooldown_minutes?: number | undefined;
   /** Maximum count-triggered report runs per calendar day (UTC). Min 1, max 24 (one per cooldown window). Defaults to 10. */
-  daily_run_cap?: number;
+  daily_run_cap?: number | undefined;
 }
 export interface UpdateLlmAnalyticsParserRecipesPartialRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1237,45 +1470,45 @@ export interface UpdateLlmAnalyticsParserRecipesPartialRequest {
   /** A UUID string identifying this parser recipe. */
   id: string;
   /** Human-readable recipe name shown in the editor. */
-  name?: string;
-  /** Raw YAML recipe source. Must parse as YAML; recipe semantics are compiled and validated client-side. */
-  source?: string;
+  name?: string | undefined;
+  /** Raw YAML recipe source. Must compile as a parser recipe; a 400 response names the first problem found. */
+  source?: string | undefined;
 }
 export interface UpdateLlmAnalyticsProviderKeyRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** A UUID string identifying this llm provider key. */
   id: string;
-  provider?: LLMProviderEnum | (string & {});
-  name?: string;
-  api_key?: string | Redacted.Redacted<string>;
+  provider?: LLMProviderEnum | (string & {}) | undefined;
+  name?: string | undefined;
+  api_key?: string | Redacted.Redacted<string> | undefined;
   /** Public HTTPS base URL of an OpenAI-compatible or System One API. For System One, end before /systemone. */
-  base_url?: string;
+  base_url?: string | undefined;
   /** Model ID served by the System One endpoint. */
-  system_one_model?: string;
-  /** Azure OpenAI endpoint URL */
-  azure_endpoint?: string;
+  system_one_model?: string | undefined;
+  /** Azure OpenAI endpoint URL. For an Anthropic key, the endpoint of the Microsoft Foundry resource that serves Claude, e.g. https://my-resource.services.ai.azure.com/. Omit it for a key from the Anthropic API. */
+  azure_endpoint?: string | undefined;
   /** Azure OpenAI API version */
-  api_version?: string;
-  set_as_active?: boolean;
+  api_version?: string | undefined;
+  set_as_active?: boolean | undefined;
 }
 export interface UpdateLlmAnalyticsProviderKeysPartialRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** A UUID string identifying this llm provider key. */
   id: string;
-  provider?: LLMProviderEnum | (string & {});
-  name?: string;
-  api_key?: string | Redacted.Redacted<string>;
+  provider?: LLMProviderEnum | (string & {}) | undefined;
+  name?: string | undefined;
+  api_key?: string | Redacted.Redacted<string> | undefined;
   /** Public HTTPS base URL of an OpenAI-compatible or System One API. For System One, end before /systemone. */
-  base_url?: string;
+  base_url?: string | undefined;
   /** Model ID served by the System One endpoint. */
-  system_one_model?: string;
-  /** Azure OpenAI endpoint URL */
-  azure_endpoint?: string;
+  system_one_model?: string | undefined;
+  /** Azure OpenAI endpoint URL. For an Anthropic key, the endpoint of the Microsoft Foundry resource that serves Claude, e.g. https://my-resource.services.ai.azure.com/. Omit it for a key from the Anthropic API. */
+  azure_endpoint?: string | undefined;
   /** Azure OpenAI API version */
-  api_version?: string;
-  set_as_active?: boolean;
+  api_version?: string | undefined;
+  set_as_active?: boolean | undefined;
 }
 export interface UpdateLlmAnalyticsReviewQueueItemPartialRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1283,7 +1516,7 @@ export interface UpdateLlmAnalyticsReviewQueueItemPartialRequest {
   /** A UUID string identifying this review queue item. */
   id: string;
   /** Review queue ID that should own this pending trace. */
-  queue_id?: string;
+  queue_id?: string | undefined;
 }
 export interface UpdateLlmAnalyticsReviewQueuePartialRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -1291,19 +1524,33 @@ export interface UpdateLlmAnalyticsReviewQueuePartialRequest {
   /** A UUID string identifying this review queue. */
   id: string;
   /** Human-readable queue name. */
-  name?: string;
+  name?: string | undefined;
 }
+/** Tag names. Replaces existing tags; send [] to remove all tags. Names are trimmed and lowercased. */
+export type UpdateLlmAnalyticsScoreDefinitionsPartialRequestTagsList = Array<string>;
+/** Apply this version to these suites for future runs. Omit to preserve existing assignments. */
+export type UpdateLlmAnalyticsScoreDefinitionsPartialRequestApplyToSuiteKeysList = Array<string>;
 export interface UpdateLlmAnalyticsScoreDefinitionsPartialRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
   /** A UUID string identifying this score definition. */
   id: string;
+  /** Tag names. Replaces existing tags; send [] to remove all tags. Names are trimmed and lowercased. */
+  tags?: UpdateLlmAnalyticsScoreDefinitionsPartialRequestTagsList | undefined;
+  /** Apply this version to these suites for future runs. Omit to preserve existing assignments. */
+  apply_to_suite_keys?:
+    | UpdateLlmAnalyticsScoreDefinitionsPartialRequestApplyToSuiteKeysList
+    | undefined;
+  /** Exact version to assign to the selected suites. Defaults to the current version. */
+  suite_version_id?: string | undefined;
   /** Updated scorer name. */
-  name?: string;
+  name?: string | undefined;
+  /** Updated compact label. Blank uses the full name. */
+  short_name?: string | undefined;
   /** Updated scorer description. */
-  description?: string | null;
+  description?: string | null | undefined;
   /** Whether the scorer is archived. */
-  archived?: boolean;
+  archived?: boolean | undefined;
 }
 /** Full desired score set for this review. Omit scorers you want to leave blank. */
 export type UpdateLlmAnalyticsTraceReviewsPartialRequestScoresList = Array<TraceReviewScoreWrite>;
@@ -1313,14 +1560,32 @@ export interface UpdateLlmAnalyticsTraceReviewsPartialRequest {
   /** A UUID string identifying this trace review. */
   id: string;
   /** Trace ID for the review. Only one active review can exist per trace and team. */
-  trace_id?: string;
+  trace_id?: string | undefined;
   /** Optional comment or reasoning for the review. */
-  comment?: string | null;
+  comment?: string | null | undefined;
   /** Full desired score set for this review. Omit scorers you want to leave blank. */
-  scores?: UpdateLlmAnalyticsTraceReviewsPartialRequestScoresList;
+  scores?: UpdateLlmAnalyticsTraceReviewsPartialRequestScoresList | undefined;
   /** Optional review queue ID for queue-context saves. When provided, the matching pending queue item is cleared after the review is saved. If omitted, any pending queue item for the same trace is cleared. */
-  queue_id?: string | null;
+  queue_id?: string | null | undefined;
 }
+export type CreateLlmAnalyticsClusteringConfigSetEnabledError = PosthogOpError;
+/** Team-level clustering configuration (event filters for automated pipelines). */
+export const createLlmAnalyticsClusteringConfigSetEnabled: API.OperationMethod<
+  CreateLlmAnalyticsClusteringConfigSetEnabledRequest,
+  ClusteringConfig,
+  CreateLlmAnalyticsClusteringConfigSetEnabledError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(0, __c0, 0) as any as S.Schema<CreateLlmAnalyticsClusteringConfigSetEnabledRequest>,
+  output: __S(48, __c3, 0) as any as S.Schema<ClusteringConfig>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateLlmAnalyticsClusteringConfigSetEnabled",
+}));
+
 export type CreateLlmAnalyticsClusteringConfigSetEventFilterError = PosthogOpError;
 /** Team-level clustering configuration (event filters for automated pipelines). */
 export const createLlmAnalyticsClusteringConfigSetEventFilter: API.OperationMethod<
@@ -1330,12 +1595,13 @@ export const createLlmAnalyticsClusteringConfigSetEventFilter: API.OperationMeth
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    0,
-    __c0,
+    64,
+    __c4,
     0,
   ) as any as S.Schema<CreateLlmAnalyticsClusteringConfigSetEventFilterRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<ClusteringConfig>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1350,9 +1616,10 @@ export const createLlmAnalyticsClusteringJob: API.OperationMethod<
   CreateLlmAnalyticsClusteringJobError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<CreateLlmAnalyticsClusteringJobRequest>,
-  output: __S(80, __c5, 0) as any as S.Schema<ClusteringJob>,
+  input: __S(336, __c21, 0) as any as S.Schema<CreateLlmAnalyticsClusteringJobRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<ClusteringJob>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1367,9 +1634,10 @@ export const createLlmAnalyticsClusteringRun: API.OperationMethod<
   CreateLlmAnalyticsClusteringRunError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<CreateLlmAnalyticsClusteringRunRequest>,
-  output: __S(321, __c20, 1) as any as S.Schema<ClusteringRunRequest>,
+  input: __S(544, __c34, 0) as any as S.Schema<CreateLlmAnalyticsClusteringRunRequest>,
+  output: __S(545, __c34, 1) as any as S.Schema<ClusteringRunRequest>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1385,12 +1653,13 @@ export const createLlmAnalyticsEvaluationConfigSetActiveKey: API.OperationMethod
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    512,
-    __c32,
+    736,
+    __c46,
     0,
   ) as any as S.Schema<CreateLlmAnalyticsEvaluationConfigSetActiveKeyRequest>,
-  output: __S(528, __c33, 0) as any as S.Schema<EvaluationConfigOutput>,
+  output: __S(752, __c47, 0) as any as S.Schema<EvaluationConfigOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1405,9 +1674,10 @@ export const createLlmAnalyticsEvaluationReport: API.OperationMethod<
   CreateLlmAnalyticsEvaluationReportError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c47, 0) as any as S.Schema<CreateLlmAnalyticsEvaluationReportRequest>,
-  output: __S(768, __c48, 0) as any as S.Schema<EvaluationReport>,
+  input: __S(960, __c60, 0) as any as S.Schema<CreateLlmAnalyticsEvaluationReportRequest>,
+  output: __S(976, __c61, 0) as any as S.Schema<EvaluationReport>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1421,9 +1691,10 @@ export const createLlmAnalyticsParserRecipe: API.OperationMethod<
   CreateLlmAnalyticsParserRecipeError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c60, 0) as any as S.Schema<CreateLlmAnalyticsParserRecipeRequest>,
-  output: __S(976, __c61, 0) as any as S.Schema<ParserRecipe>,
+  input: __S(1168, __c73, 0) as any as S.Schema<CreateLlmAnalyticsParserRecipeRequest>,
+  output: __S(1184, __c74, 0) as any as S.Schema<ParserRecipe>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1437,9 +1708,10 @@ export const createLlmAnalyticsProviderKey: API.OperationMethod<
   CreateLlmAnalyticsProviderKeyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1104, __c69, 0) as any as S.Schema<CreateLlmAnalyticsProviderKeyRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<LLMProviderKeyOutput>,
+  input: __S(1200, __c75, 0) as any as S.Schema<CreateLlmAnalyticsProviderKeyRequest>,
+  output: __S(784, __c49, 0) as any as S.Schema<LLMProviderKeyOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1454,9 +1726,10 @@ export const createLlmAnalyticsProviderKeyValidation: API.OperationMethod<
   CreateLlmAnalyticsProviderKeyValidationError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c70, 0) as any as S.Schema<CreateLlmAnalyticsProviderKeyValidationRequest>,
-  output: __S(1136, __c71, 0) as any as S.Schema<CreateLlmAnalyticsProviderKeyValidationResponse>,
+  input: __S(1216, __c76, 0) as any as S.Schema<CreateLlmAnalyticsProviderKeyValidationRequest>,
+  output: __S(1232, __c77, 0) as any as S.Schema<CreateLlmAnalyticsProviderKeyValidationResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1470,9 +1743,10 @@ export const createLlmAnalyticsReviewQueue: API.OperationMethod<
   CreateLlmAnalyticsReviewQueueError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c72, 0) as any as S.Schema<CreateLlmAnalyticsReviewQueueRequest>,
-  output: __S(1168, __c73, 0) as any as S.Schema<ReviewQueue>,
+  input: __S(1248, __c78, 0) as any as S.Schema<CreateLlmAnalyticsReviewQueueRequest>,
+  output: __S(1264, __c79, 0) as any as S.Schema<ReviewQueue>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1486,9 +1760,10 @@ export const createLlmAnalyticsReviewQueueItem: API.OperationMethod<
   CreateLlmAnalyticsReviewQueueItemError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<CreateLlmAnalyticsReviewQueueItemRequest>,
-  output: __S(1200, __c75, 0) as any as S.Schema<ReviewQueueItem>,
+  input: __S(80, __c5, 0) as any as S.Schema<CreateLlmAnalyticsReviewQueueItemRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<ReviewQueueItem>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1502,9 +1777,10 @@ export const createLlmAnalyticsScoreDefinition: API.OperationMethod<
   CreateLlmAnalyticsScoreDefinitionError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<CreateLlmAnalyticsScoreDefinitionRequest>,
-  output: __S(112, __c7, 0) as any as S.Schema<ScoreDefinition>,
+  input: __S(112, __c7, 0) as any as S.Schema<CreateLlmAnalyticsScoreDefinitionRequest>,
+  output: __S(162, __c10, 2) as any as S.Schema<ScoreDefinition>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1518,9 +1794,10 @@ export const createLlmAnalyticsScoreDefinitionsNewVersion: API.OperationMethod<
   CreateLlmAnalyticsScoreDefinitionsNewVersionError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<CreateLlmAnalyticsScoreDefinitionsNewVersionRequest>,
-  output: __S(112, __c7, 0) as any as S.Schema<ScoreDefinition>,
+  input: __S(176, __c11, 0) as any as S.Schema<CreateLlmAnalyticsScoreDefinitionsNewVersionRequest>,
+  output: __S(162, __c10, 2) as any as S.Schema<ScoreDefinition>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1534,9 +1811,10 @@ export const createLlmAnalyticsTraceReview: API.OperationMethod<
   CreateLlmAnalyticsTraceReviewError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<CreateLlmAnalyticsTraceReviewRequest>,
-  output: __S(178, __c11, 2) as any as S.Schema<TraceReview>,
+  input: __S(192, __c12, 0) as any as S.Schema<CreateLlmAnalyticsTraceReviewRequest>,
+  output: __S(210, __c13, 2) as any as S.Schema<TraceReview>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1551,9 +1829,10 @@ export const createLlmAnalyticsTranslate: API.OperationMethod<
   CreateLlmAnalyticsTranslateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<CreateLlmAnalyticsTranslateRequest>,
-  output: __S(1136, __c71, 0) as any as S.Schema<CreateLlmAnalyticsTranslateResponse>,
+  input: __S(240, __c15, 0) as any as S.Schema<CreateLlmAnalyticsTranslateRequest>,
+  output: __S(1232, __c77, 0) as any as S.Schema<CreateLlmAnalyticsTranslateResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1568,9 +1847,10 @@ export const getLlmAnalyticsClusteringJob: API.OperationMethod<
   GetLlmAnalyticsClusteringJobError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<GetLlmAnalyticsClusteringJobRequest>,
-  output: __S(80, __c5, 0) as any as S.Schema<ClusteringJob>,
+  input: __S(256, __c16, 0) as any as S.Schema<GetLlmAnalyticsClusteringJobRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<ClusteringJob>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1585,9 +1865,10 @@ export const getLlmAnalyticsEvaluationConfig: API.OperationMethod<
   GetLlmAnalyticsEvaluationConfigError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<GetLlmAnalyticsEvaluationConfigRequest>,
-  output: __S(528, __c33, 0) as any as S.Schema<EvaluationConfigOutput>,
+  input: __S(272, __c17, 0) as any as S.Schema<GetLlmAnalyticsEvaluationConfigRequest>,
+  output: __S(752, __c47, 0) as any as S.Schema<EvaluationConfigOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1602,9 +1883,10 @@ export const getLlmAnalyticsEvaluationReport: API.OperationMethod<
   GetLlmAnalyticsEvaluationReportError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<GetLlmAnalyticsEvaluationReportRequest>,
-  output: __S(768, __c48, 0) as any as S.Schema<EvaluationReport>,
+  input: __S(288, __c18, 0) as any as S.Schema<GetLlmAnalyticsEvaluationReportRequest>,
+  output: __S(976, __c61, 0) as any as S.Schema<EvaluationReport>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1619,9 +1901,10 @@ export const getLlmAnalyticsModel: API.OperationMethod<
   GetLlmAnalyticsModelError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c17, 0) as any as S.Schema<GetLlmAnalyticsModelRequest>,
-  output: __S(277, __c17, 5) as any as S.Schema<LLMModelsListResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<GetLlmAnalyticsModelRequest>,
+  output: __S(309, __c19, 5) as any as S.Schema<LLMModelsListResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1635,9 +1918,10 @@ export const getLlmAnalyticsParserRecipe: API.OperationMethod<
   GetLlmAnalyticsParserRecipeError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c18, 0) as any as S.Schema<GetLlmAnalyticsParserRecipeRequest>,
-  output: __S(976, __c61, 0) as any as S.Schema<ParserRecipe>,
+  input: __S(320, __c20, 0) as any as S.Schema<GetLlmAnalyticsParserRecipeRequest>,
+  output: __S(1184, __c74, 0) as any as S.Schema<ParserRecipe>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1651,9 +1935,10 @@ export const getLlmAnalyticsProviderKey: API.OperationMethod<
   GetLlmAnalyticsProviderKeyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<GetLlmAnalyticsProviderKeyRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<LLMProviderKeyOutput>,
+  input: __S(368, __c23, 0) as any as S.Schema<GetLlmAnalyticsProviderKeyRequest>,
+  output: __S(784, __c49, 0) as any as S.Schema<LLMProviderKeyOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1664,13 +1949,14 @@ export type GetLlmAnalyticsProviderKeysDependentConfigError = PosthogOpError;
 /** Get evaluations using this key and alternative keys for replacement. */
 export const getLlmAnalyticsProviderKeysDependentConfig: API.OperationMethod<
   GetLlmAnalyticsProviderKeysDependentConfigRequest,
-  LLMProviderKeyOutput,
+  ProviderKeyDependentConfigs,
   GetLlmAnalyticsProviderKeysDependentConfigError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<GetLlmAnalyticsProviderKeysDependentConfigRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<LLMProviderKeyOutput>,
+  input: __S(384, __c24, 0) as any as S.Schema<GetLlmAnalyticsProviderKeysDependentConfigRequest>,
+  output: __S(389, __c24, 5) as any as S.Schema<ProviderKeyDependentConfigs>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1684,9 +1970,10 @@ export const getLlmAnalyticsReviewQueue: API.OperationMethod<
   GetLlmAnalyticsReviewQueueError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<GetLlmAnalyticsReviewQueueRequest>,
-  output: __S(1168, __c73, 0) as any as S.Schema<ReviewQueue>,
+  input: __S(400, __c25, 0) as any as S.Schema<GetLlmAnalyticsReviewQueueRequest>,
+  output: __S(1264, __c79, 0) as any as S.Schema<ReviewQueue>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1700,9 +1987,10 @@ export const getLlmAnalyticsReviewQueueItem: API.OperationMethod<
   GetLlmAnalyticsReviewQueueItemError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<GetLlmAnalyticsReviewQueueItemRequest>,
-  output: __S(1200, __c75, 0) as any as S.Schema<ReviewQueueItem>,
+  input: __S(416, __c26, 0) as any as S.Schema<GetLlmAnalyticsReviewQueueItemRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<ReviewQueueItem>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1716,9 +2004,10 @@ export const getLlmAnalyticsScoreDefinition: API.OperationMethod<
   GetLlmAnalyticsScoreDefinitionError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<GetLlmAnalyticsScoreDefinitionRequest>,
-  output: __S(112, __c7, 0) as any as S.Schema<ScoreDefinition>,
+  input: __S(432, __c27, 0) as any as S.Schema<GetLlmAnalyticsScoreDefinitionRequest>,
+  output: __S(162, __c10, 2) as any as S.Schema<ScoreDefinition>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1732,9 +2021,10 @@ export const getLlmAnalyticsScoreDefinitionsVersion: API.OperationMethod<
   GetLlmAnalyticsScoreDefinitionsVersionError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<GetLlmAnalyticsScoreDefinitionsVersionRequest>,
-  output: __S(416, __c26, 0) as any as S.Schema<ScoreDefinitionVersion>,
+  input: __S(448, __c28, 0) as any as S.Schema<GetLlmAnalyticsScoreDefinitionsVersionRequest>,
+  output: __S(464, __c29, 0) as any as S.Schema<ScoreDefinitionVersion>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1748,9 +2038,10 @@ export const getLlmAnalyticsTraceReview: API.OperationMethod<
   GetLlmAnalyticsTraceReviewError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<GetLlmAnalyticsTraceReviewRequest>,
-  output: __S(178, __c11, 2) as any as S.Schema<TraceReview>,
+  input: __S(480, __c30, 0) as any as S.Schema<GetLlmAnalyticsTraceReviewRequest>,
+  output: __S(210, __c13, 2) as any as S.Schema<TraceReview>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1765,9 +2056,10 @@ export const listLlmAnalyticsClusteringConfig: API.OperationMethod<
   ListLlmAnalyticsClusteringConfigError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<ListLlmAnalyticsClusteringConfigRequest>,
+  input: __S(496, __c31, 0) as any as S.Schema<ListLlmAnalyticsClusteringConfigRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<ClusteringConfig>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1782,9 +2074,10 @@ export const listLlmAnalyticsClusteringJobs: API.OperationMethod<
   ListLlmAnalyticsClusteringJobsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<ListLlmAnalyticsClusteringJobsRequest>,
-  output: __S(466, __c29, 2) as any as S.Schema<PaginatedClusteringJobList>,
+  input: __S(512, __c32, 0) as any as S.Schema<ListLlmAnalyticsClusteringJobsRequest>,
+  output: __S(514, __c32, 2) as any as S.Schema<PaginatedClusteringJobList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1799,9 +2092,10 @@ export const listLlmAnalyticsEvaluationReports: API.OperationMethod<
   ListLlmAnalyticsEvaluationReportsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<ListLlmAnalyticsEvaluationReportsRequest>,
-  output: __S(482, __c30, 2) as any as S.Schema<PaginatedEvaluationReportList>,
+  input: __S(528, __c33, 0) as any as S.Schema<ListLlmAnalyticsEvaluationReportsRequest>,
+  output: __S(530, __c33, 2) as any as S.Schema<PaginatedEvaluationReportList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1816,9 +2110,10 @@ export const listLlmAnalyticsEvaluationReportsRuns: API.OperationMethod<
   ListLlmAnalyticsEvaluationReportsRunsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<ListLlmAnalyticsEvaluationReportsRunsRequest>,
-  output: __S(509, __c31, 13) as any as S.Schema<PaginatedEvaluationReportRunList>,
+  input: __S(560, __c35, 0) as any as S.Schema<ListLlmAnalyticsEvaluationReportsRunsRequest>,
+  output: __S(575, __c35, 15) as any as S.Schema<PaginatedEvaluationReportRunList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1835,6 +2130,7 @@ export const listLlmAnalyticsParserRecipes: API.OperationMethod<
   input: __S(576, __c36, 0) as any as S.Schema<ListLlmAnalyticsParserRecipesRequest>,
   output: __S(578, __c36, 2) as any as S.Schema<PaginatedParserRecipeList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1851,10 +2147,29 @@ export const listLlmAnalyticsProviderKeys: API.OperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<ListLlmAnalyticsProviderKeysRequest>,
   output: __S(594, __c37, 2) as any as S.Schema<PaginatedLLMProviderKeyListOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListLlmAnalyticsProviderKeys",
+}));
+
+export type ListLlmAnalyticsProviderKeysModelsError = PosthogOpError;
+/** Models this provider key can run, as the model pickers list them. Scoped to the project in the URL, so a page on a project other than the user's current one still lists its own keys' models. */
+export const listLlmAnalyticsProviderKeysModels: API.OperationMethod<
+  ListLlmAnalyticsProviderKeysModelsRequest,
+  ListLlmAnalyticsProviderKeysModelsResponse,
+  ListLlmAnalyticsProviderKeysModelsError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(608, __c38, 0) as any as S.Schema<ListLlmAnalyticsProviderKeysModelsRequest>,
+  output: __S(611, __c38, 3) as any as S.Schema<ListLlmAnalyticsProviderKeysModelsResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListLlmAnalyticsProviderKeysModels",
 }));
 
 export type ListLlmAnalyticsReviewQueueItemsError = PosthogOpError;
@@ -1864,9 +2179,10 @@ export const listLlmAnalyticsReviewQueueItems: API.OperationMethod<
   ListLlmAnalyticsReviewQueueItemsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<ListLlmAnalyticsReviewQueueItemsRequest>,
-  output: __S(610, __c38, 2) as any as S.Schema<PaginatedReviewQueueItemList>,
+  input: __S(624, __c39, 0) as any as S.Schema<ListLlmAnalyticsReviewQueueItemsRequest>,
+  output: __S(626, __c39, 2) as any as S.Schema<PaginatedReviewQueueItemList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1880,9 +2196,10 @@ export const listLlmAnalyticsReviewQueues: API.OperationMethod<
   ListLlmAnalyticsReviewQueuesError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<ListLlmAnalyticsReviewQueuesRequest>,
-  output: __S(626, __c39, 2) as any as S.Schema<PaginatedReviewQueueList>,
+  input: __S(640, __c40, 0) as any as S.Schema<ListLlmAnalyticsReviewQueuesRequest>,
+  output: __S(642, __c40, 2) as any as S.Schema<PaginatedReviewQueueList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1896,9 +2213,10 @@ export const listLlmAnalyticsScoreDefinitions: API.OperationMethod<
   ListLlmAnalyticsScoreDefinitionsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<ListLlmAnalyticsScoreDefinitionsRequest>,
-  output: __S(642, __c40, 2) as any as S.Schema<PaginatedScoreDefinitionList>,
+  input: __S(656, __c41, 0) as any as S.Schema<ListLlmAnalyticsScoreDefinitionsRequest>,
+  output: __S(658, __c41, 2) as any as S.Schema<PaginatedScoreDefinitionList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1912,9 +2230,10 @@ export const listLlmAnalyticsScoreDefinitionsVersions: API.OperationMethod<
   ListLlmAnalyticsScoreDefinitionsVersionsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<ListLlmAnalyticsScoreDefinitionsVersionsRequest>,
-  output: __S(658, __c41, 2) as any as S.Schema<ScoreDefinitionVersionPage>,
+  input: __S(672, __c42, 0) as any as S.Schema<ListLlmAnalyticsScoreDefinitionsVersionsRequest>,
+  output: __S(674, __c42, 2) as any as S.Schema<ScoreDefinitionVersionPage>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1928,9 +2247,10 @@ export const listLlmAnalyticsTraceReviews: API.OperationMethod<
   ListLlmAnalyticsTraceReviewsError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<ListLlmAnalyticsTraceReviewsRequest>,
-  output: __S(674, __c42, 2) as any as S.Schema<PaginatedTraceReviewList>,
+  input: __S(688, __c43, 0) as any as S.Schema<ListLlmAnalyticsTraceReviewsRequest>,
+  output: __S(690, __c43, 2) as any as S.Schema<PaginatedTraceReviewList>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1945,9 +2265,10 @@ export const llmAnalyticsClusteringJobsDestroy: API.OperationMethod<
   LlmAnalyticsClusteringJobsDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<LlmAnalyticsClusteringJobsDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<LlmAnalyticsClusteringJobsDestroyResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<LlmAnalyticsClusteringJobsDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<LlmAnalyticsClusteringJobsDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1962,9 +2283,10 @@ export const llmAnalyticsEvaluationReportsDestroy: API.OperationMethod<
   LlmAnalyticsEvaluationReportsDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<LlmAnalyticsEvaluationReportsDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<LlmAnalyticsEvaluationReportsDestroyResponse>,
+  input: __S(800, __c50, 0) as any as S.Schema<LlmAnalyticsEvaluationReportsDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<LlmAnalyticsEvaluationReportsDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1979,13 +2301,14 @@ export const llmAnalyticsEvaluationReportsGenerateCreate: API.OperationMethod<
   LlmAnalyticsEvaluationReportsGenerateCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c46, 0) as any as S.Schema<LlmAnalyticsEvaluationReportsGenerateCreateRequest>,
+  input: __S(816, __c51, 0) as any as S.Schema<LlmAnalyticsEvaluationReportsGenerateCreateRequest>,
   output: __S(
-    704,
-    __c44,
+    720,
+    __c45,
     0,
   ) as any as S.Schema<LlmAnalyticsEvaluationReportsGenerateCreateResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1999,9 +2322,10 @@ export const llmAnalyticsParserRecipesDestroy: API.OperationMethod<
   LlmAnalyticsParserRecipesDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<LlmAnalyticsParserRecipesDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<LlmAnalyticsParserRecipesDestroyResponse>,
+  input: __S(832, __c52, 0) as any as S.Schema<LlmAnalyticsParserRecipesDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<LlmAnalyticsParserRecipesDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2015,9 +2339,10 @@ export const llmAnalyticsProviderKeysDestroy: API.OperationMethod<
   LlmAnalyticsProviderKeysDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c50, 0) as any as S.Schema<LlmAnalyticsProviderKeysDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<LlmAnalyticsProviderKeysDestroyResponse>,
+  input: __S(848, __c53, 0) as any as S.Schema<LlmAnalyticsProviderKeysDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<LlmAnalyticsProviderKeysDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2031,13 +2356,35 @@ export const llmAnalyticsProviderKeysValidateCreate: API.OperationMethod<
   LlmAnalyticsProviderKeysValidateCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<LlmAnalyticsProviderKeysValidateCreateRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<LLMProviderKeyOutput>,
+  input: __S(864, __c54, 0) as any as S.Schema<LlmAnalyticsProviderKeysValidateCreateRequest>,
+  output: __S(784, __c49, 0) as any as S.Schema<LLMProviderKeyOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "LlmAnalyticsProviderKeysValidateCreate",
+}));
+
+export type LlmAnalyticsScoreDefinitionsValidateCompositionCreateError = PosthogOpError;
+export const llmAnalyticsScoreDefinitionsValidateCompositionCreate: API.OperationMethod<
+  LlmAnalyticsScoreDefinitionsValidateCompositionCreateRequest,
+  CompositeValidationResponse,
+  LlmAnalyticsScoreDefinitionsValidateCompositionCreateError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(
+    880,
+    __c55,
+    0,
+  ) as any as S.Schema<LlmAnalyticsScoreDefinitionsValidateCompositionCreateRequest>,
+  output: __S(881, __c55, 1) as any as S.Schema<CompositeValidationResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "LlmAnalyticsScoreDefinitionsValidateCompositionCreate",
 }));
 
 export type LlmAnalyticsTraceReviewsDestroyError = PosthogOpError;
@@ -2047,9 +2394,10 @@ export const llmAnalyticsTraceReviewsDestroy: API.OperationMethod<
   LlmAnalyticsTraceReviewsDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<LlmAnalyticsTraceReviewsDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<LlmAnalyticsTraceReviewsDestroyResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<LlmAnalyticsTraceReviewsDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<LlmAnalyticsTraceReviewsDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2063,9 +2411,10 @@ export const reviewLlmAnalyticsQueueItemsDestroy: API.OperationMethod<
   ReviewLlmAnalyticsQueueItemsDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<ReviewLlmAnalyticsQueueItemsDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<ReviewLlmAnalyticsQueueItemsDestroyResponse>,
+  input: __S(912, __c57, 0) as any as S.Schema<ReviewLlmAnalyticsQueueItemsDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<ReviewLlmAnalyticsQueueItemsDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2079,9 +2428,10 @@ export const reviewLlmAnalyticsQueuesDestroy: API.OperationMethod<
   ReviewLlmAnalyticsQueuesDestroyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c54, 0) as any as S.Schema<ReviewLlmAnalyticsQueuesDestroyRequest>,
-  output: __S(704, __c44, 0) as any as S.Schema<ReviewLlmAnalyticsQueuesDestroyResponse>,
+  input: __S(928, __c58, 0) as any as S.Schema<ReviewLlmAnalyticsQueuesDestroyRequest>,
+  output: __S(720, __c45, 0) as any as S.Schema<ReviewLlmAnalyticsQueuesDestroyResponse>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2096,9 +2446,10 @@ export const updateLlmAnalyticsClusteringJob: API.OperationMethod<
   UpdateLlmAnalyticsClusteringJobError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<UpdateLlmAnalyticsClusteringJobRequest>,
-  output: __S(80, __c5, 0) as any as S.Schema<ClusteringJob>,
+  input: __S(944, __c59, 0) as any as S.Schema<UpdateLlmAnalyticsClusteringJobRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<ClusteringJob>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2113,9 +2464,10 @@ export const updateLlmAnalyticsClusteringJobsPartial: API.OperationMethod<
   UpdateLlmAnalyticsClusteringJobsPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<UpdateLlmAnalyticsClusteringJobsPartialRequest>,
-  output: __S(80, __c5, 0) as any as S.Schema<ClusteringJob>,
+  input: __S(992, __c62, 0) as any as S.Schema<UpdateLlmAnalyticsClusteringJobsPartialRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<ClusteringJob>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2130,9 +2482,10 @@ export const updateLlmAnalyticsEvaluationReport: API.OperationMethod<
   UpdateLlmAnalyticsEvaluationReportError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(912, __c57, 0) as any as S.Schema<UpdateLlmAnalyticsEvaluationReportRequest>,
-  output: __S(928, __c58, 0) as any as S.Schema<EvaluationReportUpdate>,
+  input: __S(1008, __c63, 0) as any as S.Schema<UpdateLlmAnalyticsEvaluationReportRequest>,
+  output: __S(1024, __c64, 0) as any as S.Schema<EvaluationReportUpdate>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2147,9 +2500,10 @@ export const updateLlmAnalyticsEvaluationReportsPartial: API.OperationMethod<
   UpdateLlmAnalyticsEvaluationReportsPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<UpdateLlmAnalyticsEvaluationReportsPartialRequest>,
-  output: __S(928, __c58, 0) as any as S.Schema<EvaluationReportUpdate>,
+  input: __S(1040, __c65, 0) as any as S.Schema<UpdateLlmAnalyticsEvaluationReportsPartialRequest>,
+  output: __S(1024, __c64, 0) as any as S.Schema<EvaluationReportUpdate>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2163,9 +2517,10 @@ export const updateLlmAnalyticsParserRecipesPartial: API.OperationMethod<
   UpdateLlmAnalyticsParserRecipesPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<UpdateLlmAnalyticsParserRecipesPartialRequest>,
-  output: __S(976, __c61, 0) as any as S.Schema<ParserRecipe>,
+  input: __S(1056, __c66, 0) as any as S.Schema<UpdateLlmAnalyticsParserRecipesPartialRequest>,
+  output: __S(1184, __c74, 0) as any as S.Schema<ParserRecipe>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2179,9 +2534,10 @@ export const updateLlmAnalyticsProviderKey: API.OperationMethod<
   UpdateLlmAnalyticsProviderKeyError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1008, __c63, 0) as any as S.Schema<UpdateLlmAnalyticsProviderKeyRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<LLMProviderKeyOutput>,
+  input: __S(1072, __c67, 0) as any as S.Schema<UpdateLlmAnalyticsProviderKeyRequest>,
+  output: __S(784, __c49, 0) as any as S.Schema<LLMProviderKeyOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2195,9 +2551,10 @@ export const updateLlmAnalyticsProviderKeysPartial: API.OperationMethod<
   UpdateLlmAnalyticsProviderKeysPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<UpdateLlmAnalyticsProviderKeysPartialRequest>,
-  output: __S(560, __c35, 0) as any as S.Schema<LLMProviderKeyOutput>,
+  input: __S(1088, __c68, 0) as any as S.Schema<UpdateLlmAnalyticsProviderKeysPartialRequest>,
+  output: __S(784, __c49, 0) as any as S.Schema<LLMProviderKeyOutput>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2211,9 +2568,10 @@ export const updateLlmAnalyticsReviewQueueItemPartial: API.OperationMethod<
   UpdateLlmAnalyticsReviewQueueItemPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<UpdateLlmAnalyticsReviewQueueItemPartialRequest>,
-  output: __S(1200, __c75, 0) as any as S.Schema<ReviewQueueItem>,
+  input: __S(1104, __c69, 0) as any as S.Schema<UpdateLlmAnalyticsReviewQueueItemPartialRequest>,
+  output: __S(96, __c6, 0) as any as S.Schema<ReviewQueueItem>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2227,9 +2585,10 @@ export const updateLlmAnalyticsReviewQueuePartial: API.OperationMethod<
   UpdateLlmAnalyticsReviewQueuePartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c66, 0) as any as S.Schema<UpdateLlmAnalyticsReviewQueuePartialRequest>,
-  output: __S(1168, __c73, 0) as any as S.Schema<ReviewQueue>,
+  input: __S(1120, __c70, 0) as any as S.Schema<UpdateLlmAnalyticsReviewQueuePartialRequest>,
+  output: __S(1264, __c79, 0) as any as S.Schema<ReviewQueue>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2243,9 +2602,10 @@ export const updateLlmAnalyticsScoreDefinitionsPartial: API.OperationMethod<
   UpdateLlmAnalyticsScoreDefinitionsPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<UpdateLlmAnalyticsScoreDefinitionsPartialRequest>,
-  output: __S(112, __c7, 0) as any as S.Schema<ScoreDefinition>,
+  input: __S(1136, __c71, 0) as any as S.Schema<UpdateLlmAnalyticsScoreDefinitionsPartialRequest>,
+  output: __S(162, __c10, 2) as any as S.Schema<ScoreDefinition>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2259,9 +2619,10 @@ export const updateLlmAnalyticsTraceReviewsPartial: API.OperationMethod<
   UpdateLlmAnalyticsTraceReviewsPartialError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<UpdateLlmAnalyticsTraceReviewsPartialRequest>,
-  output: __S(178, __c11, 2) as any as S.Schema<TraceReview>,
+  input: __S(1152, __c72, 0) as any as S.Schema<UpdateLlmAnalyticsTraceReviewsPartialRequest>,
+  output: __S(210, __c13, 2) as any as S.Schema<TraceReview>,
   errors: [],
+  serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2275,15 +2636,15 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           project_id: S.String.pipe(T.Label()),
-          event_filters: __S(16, __c1, 0),
+          enabled: S.Boolean,
         }).pipe(
           T.Http({
             method: "POST",
-            uri: "/api/projects/{project_id}/llm_analytics/clustering_config/set_event_filters/",
+            uri: "/api/projects/{project_id}/llm_analytics/clustering_config/set_enabled/",
             code: 200,
           }),
         ),
-      ).annotate({ identifier: "CreateLlmAnalyticsClusteringConfigSetEventFilterRequest" });
+      ).annotate({ identifier: "CreateLlmAnalyticsClusteringConfigSetEnabledRequest" });
   }
 }
 function __c1(j: number): any {
@@ -2303,6 +2664,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          enabled: S.Boolean,
           event_filters: __S(16, __c1, 0),
           created_at: S.String,
           updated_at: S.String,
@@ -2316,18 +2678,15 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           project_id: S.String.pipe(T.Label()),
-          name: S.optional(S.String),
-          analysis_level: S.optional(S.String),
-          event_filters: S.optional(__S(16, __c1, 0)),
-          enabled: S.optional(S.Boolean),
+          event_filters: __S(16, __c1, 0),
         }).pipe(
           T.Http({
             method: "POST",
-            uri: "/api/projects/{project_id}/llm_analytics/clustering_jobs/",
+            uri: "/api/projects/{project_id}/llm_analytics/clustering_config/set_event_filters/",
             code: 200,
           }),
         ),
-      ).annotate({ identifier: "CreateLlmAnalyticsClusteringJobRequest" });
+      ).annotate({ identifier: "CreateLlmAnalyticsClusteringConfigSetEventFilterRequest" });
   }
 }
 function __c5(j: number): any {
@@ -2335,15 +2694,17 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String),
-          name: S.optional(S.String),
-          analysis_level: S.optional(S.String),
-          event_filters: S.optional(__S(16, __c1, 0)),
-          enabled: S.optional(S.Boolean),
-          created_at: S.optional(S.String),
-          updated_at: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ClusteringJob" });
+          project_id: S.String.pipe(T.Label()),
+          queue_id: S.optional(S.String),
+          trace_id: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/llm_analytics/review_queue_items/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateLlmAnalyticsReviewQueueItemRequest" });
   }
 }
 function __c6(j: number): any {
@@ -2351,8 +2712,31 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          id: S.optional(S.String),
+          queue_id: S.optional(S.String),
+          queue_name: S.optional(S.String),
+          trace_id: S.optional(S.String),
+          created_at: S.optional(S.String),
+          updated_at: S.optional(S.NullOr(S.String)),
+          created_by: S.optional(S.NullOr(__S(768, __c48, 0))),
+          team: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "ReviewQueueItem" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           project_id: S.String.pipe(T.Label()),
+          tags: S.optional(__S(128, __c8, 0)),
+          apply_to_suite_keys: S.optional(__S(128, __c8, 0)),
+          scope: S.optional(S.String),
+          calculation: S.optional(S.String),
+          composition: S.optional(S.NullOr(__S(146, __c9, 2))),
           name: S.optional(S.String),
+          short_name: S.optional(S.String),
           description: S.optional(S.NullOr(S.String)),
           kind: S.optional(S.String),
           archived: S.optional(S.Boolean),
@@ -2367,34 +2751,94 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsScoreDefinitionRequest" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          alias: S.String,
+          scorer_version_id: S.String,
+          statistic: S.optional(S.String),
+          version_policy: S.optional(S.String),
+          category: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CompositeInput" });
+    case 1:
+      return S.Array(__S(144, __c9, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          expression: S.String,
+          inputs: __S(145, __c9, 1),
+        }),
+      ).annotate({ identifier: "CompositeConfig" });
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          alias: S.String,
+          scorer_version_id: S.String,
+          definition_id: S.String,
+          name: S.String,
+          kind: S.String,
+          version: S.Number,
+          config: S.Unknown,
+          latest_version_id: S.NullOr(S.String),
+          latest_version: S.NullOr(S.Number),
+        }),
+      ).annotate({ identifier: "CompositeInputRead" });
+    case 1:
+      return S.Array(__S(160, __c10, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
+          short_name: S.String,
           description: S.optional(S.String),
+          tags: __S(128, __c8, 0),
           kind: S.optional(S.String),
+          scope: S.String,
+          suite_keys: __S(128, __c8, 0),
+          assigned_suite_keys: S.optional(__S(128, __c8, 0)),
+          calculation: S.String,
+          composition: S.NullOr(__S(146, __c9, 2)),
+          input_scorers: __S(161, __c10, 1),
+          dependent_composite_count: S.Number,
           archived: S.optional(S.Boolean),
           current_version: S.optional(S.Number),
           current_version_id: S.optional(S.NullOr(S.String)),
           config: S.optional(S.Unknown),
-          created_by: S.optional(S.NullOr(__S(544, __c34, 0))),
+          created_by: S.optional(S.NullOr(__S(768, __c48, 0))),
+          created_by_project_key_id: S.NullOr(S.String),
           created_at: S.optional(S.String),
           updated_at: S.optional(S.NullOr(S.String)),
+          updated_by: S.NullOr(__S(768, __c48, 0)),
+          updated_by_project_key_id: S.NullOr(S.String),
           team: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ScoreDefinition" });
   }
 }
-function __c8(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           project_id: S.String.pipe(T.Label()),
           id: S.String.pipe(T.Label()),
+          apply_to_suite_keys: S.optional(__S(128, __c8, 0)),
+          composition: S.optional(S.NullOr(__S(146, __c9, 2))),
+          short_name: S.optional(S.String),
           name: S.optional(S.String),
           description: S.optional(S.NullOr(S.String)),
           config: S.optional(S.Unknown),
@@ -2409,7 +2853,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsScoreDefinitionsNewVersionRequest" });
   }
 }
-function __c9(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2417,7 +2861,7 @@ function __c9(j: number): any {
           project_id: S.String.pipe(T.Label()),
           trace_id: S.optional(S.String),
           comment: S.optional(S.NullOr(S.String)),
-          scores: S.optional(__S(193, __c12, 1)),
+          scores: S.optional(__S(225, __c14, 1)),
           queue_id: S.optional(S.NullOr(S.String)),
         }).pipe(
           T.Http({
@@ -2429,13 +2873,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsTraceReviewRequest" });
   }
 }
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c11(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2448,7 +2886,7 @@ function __c11(j: number): any {
           definition_version_id: S.optional(S.String),
           definition_version: S.optional(S.Number),
           definition_config: S.optional(S.Unknown),
-          categorical_values: S.optional(S.NullOr(__S(160, __c10, 0))),
+          categorical_values: S.optional(S.NullOr(__S(128, __c8, 0))),
           numeric_value: S.optional(S.NullOr(S.String)),
           boolean_value: S.optional(S.NullOr(S.Boolean)),
           created_at: S.optional(S.String),
@@ -2456,7 +2894,7 @@ function __c11(j: number): any {
         }),
       ).annotate({ identifier: "TraceReviewScore" });
     case 1:
-      return S.Array(__S(176, __c11, 0));
+      return S.Array(__S(208, __c13, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -2466,31 +2904,32 @@ function __c11(j: number): any {
           comment: S.optional(S.NullOr(S.String)),
           created_at: S.optional(S.String),
           updated_at: S.optional(S.NullOr(S.String)),
-          created_by: S.optional(S.NullOr(__S(544, __c34, 0))),
-          reviewed_by: S.optional(S.NullOr(__S(544, __c34, 0))),
-          scores: S.optional(__S(177, __c11, 1)),
+          created_by: S.optional(S.NullOr(__S(768, __c48, 0))),
+          reviewed_by: S.optional(S.NullOr(__S(768, __c48, 0))),
+          reviewed_by_project_key_id: S.NullOr(S.String),
+          scores: S.optional(__S(209, __c13, 1)),
           team: S.optional(S.Number),
         }),
       ).annotate({ identifier: "TraceReview" });
   }
 }
-function __c12(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           definition_id: S.optional(S.String),
           definition_version_id: S.optional(S.NullOr(S.String)),
-          categorical_values: S.optional(S.NullOr(__S(160, __c10, 0))),
+          categorical_values: S.optional(S.NullOr(__S(128, __c8, 0))),
           numeric_value: S.optional(S.NullOr(S.String)),
           boolean_value: S.optional(S.NullOr(S.Boolean)),
         }),
       ).annotate({ identifier: "TraceReviewScoreWrite" });
     case 1:
-      return S.Array(__S(192, __c12, 0));
+      return S.Array(__S(224, __c14, 0));
   }
 }
-function __c13(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2508,7 +2947,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsTranslateRequest" });
   }
 }
-function __c14(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2525,7 +2964,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "GetLlmAnalyticsClusteringJobRequest" });
   }
 }
-function __c15(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2541,7 +2980,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "GetLlmAnalyticsEvaluationConfigRequest" });
   }
 }
-function __c16(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2558,7 +2997,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "GetLlmAnalyticsEvaluationReportRequest" });
   }
 }
-function __c17(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2582,7 +3021,7 @@ function __c17(j: number): any {
         }),
       ).annotate({ identifier: "LLMModelInfo" });
     case 2:
-      return S.Array(__S(273, __c17, 1));
+      return S.Array(__S(305, __c19, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -2592,17 +3031,17 @@ function __c17(j: number): any {
         }),
       ).annotate({ identifier: "LLMProviderModelsSummary" });
     case 4:
-      return S.Array(__S(275, __c17, 3));
+      return S.Array(__S(307, __c19, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          models: __S(274, __c17, 2),
-          providers: __S(276, __c17, 4),
+          models: __S(306, __c19, 2),
+          providers: __S(308, __c19, 4),
         }),
       ).annotate({ identifier: "LLMModelsListResponse" });
   }
 }
-function __c18(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2619,7 +3058,43 @@ function __c18(j: number): any {
       ).annotate({ identifier: "GetLlmAnalyticsParserRecipeRequest" });
   }
 }
-function __c19(j: number): any {
+function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          analysis_level: S.optional(S.String),
+          event_filters: S.optional(__S(16, __c1, 0)),
+          enabled: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/llm_analytics/clustering_jobs/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateLlmAnalyticsClusteringJobRequest" });
+  }
+}
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          name: S.optional(S.String),
+          analysis_level: S.optional(S.String),
+          event_filters: S.optional(__S(16, __c1, 0)),
+          enabled: S.optional(S.Boolean),
+          created_at: S.optional(S.String),
+          updated_at: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ClusteringJob" });
+  }
+}
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2636,7 +3111,236 @@ function __c19(j: number): any {
       ).annotate({ identifier: "GetLlmAnalyticsProviderKeyRequest" });
   }
 }
-function __c20(j: number): any {
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/dependent_configs/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetLlmAnalyticsProviderKeysDependentConfigRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          name: S.String,
+          model_configuration_id: S.optional(S.String),
+          enabled: S.Boolean,
+          status_reason: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "ProviderKeyDependentEvaluation" });
+    case 2:
+      return S.Array(__S(385, __c24, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          name: S.String,
+          provider: S.String,
+        }),
+      ).annotate({ identifier: "ProviderKeyAlternative" });
+    case 4:
+      return S.Array(__S(387, __c24, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          evaluations: __S(386, __c24, 2),
+          alternative_keys: __S(388, __c24, 4),
+          active_key_evaluations: __S(386, __c24, 2),
+        }),
+      ).annotate({ identifier: "ProviderKeyDependentConfigs" });
+  }
+}
+function __c25(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/review_queues/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetLlmAnalyticsReviewQueueRequest" });
+  }
+}
+function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/review_queue_items/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetLlmAnalyticsReviewQueueItemRequest" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/score_definitions/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetLlmAnalyticsScoreDefinitionRequest" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+          version_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/score_definitions/{id}/versions/{version_id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetLlmAnalyticsScoreDefinitionsVersionRequest" });
+  }
+}
+function __c29(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          definition_id: S.String,
+          version: S.Number,
+          suite_keys: __S(128, __c8, 0),
+          kind: S.String,
+          scope: S.String,
+          calculation: S.String,
+          composition: S.NullOr(__S(146, __c9, 2)),
+          config: S.Unknown,
+          created_at: S.String,
+          created_by: S.NullOr(__S(768, __c48, 0)),
+          created_by_project_key_id: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "ScoreDefinitionVersion" });
+  }
+}
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/trace_reviews/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetLlmAnalyticsTraceReviewRequest" });
+  }
+}
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/clustering_config/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListLlmAnalyticsClusteringConfigRequest" });
+  }
+}
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          limit: S.optional(S.Number.pipe(T.Query())),
+          offset: S.optional(S.Number.pipe(T.Query())),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/clustering_jobs/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListLlmAnalyticsClusteringJobsRequest" });
+    case 1:
+      return S.Array(__S(352, __c22, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          count: S.optional(S.Number),
+          next: S.optional(S.NullOr(S.String)),
+          previous: S.optional(S.NullOr(S.String)),
+          results: S.optional(__S(513, __c32, 1)),
+        }),
+      ).annotate({ identifier: "PaginatedClusteringJobList" });
+  }
+}
+function __c33(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          evaluation: S.optional(S.String.pipe(T.Query())),
+          limit: S.optional(S.Number.pipe(T.Query())),
+          offset: S.optional(S.Number.pipe(T.Query())),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/evaluation_reports/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListLlmAnalyticsEvaluationReportsRequest" });
+    case 1:
+      return S.Array(__S(976, __c61, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          count: S.optional(S.Number),
+          next: S.optional(S.NullOr(S.String)),
+          previous: S.optional(S.NullOr(S.String)),
+          results: S.optional(__S(529, __c33, 1)),
+        }),
+      ).annotate({ identifier: "PaginatedEvaluationReportList" });
+  }
+}
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2685,201 +3389,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "ClusteringRunRequest" });
   }
 }
-function __c21(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/dependent_configs/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetLlmAnalyticsProviderKeysDependentConfigRequest" });
-  }
-}
-function __c22(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/review_queues/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetLlmAnalyticsReviewQueueRequest" });
-  }
-}
-function __c23(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/review_queue_items/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetLlmAnalyticsReviewQueueItemRequest" });
-  }
-}
-function __c24(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/score_definitions/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetLlmAnalyticsScoreDefinitionRequest" });
-  }
-}
-function __c25(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-          version_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/score_definitions/{id}/versions/{version_id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetLlmAnalyticsScoreDefinitionsVersionRequest" });
-  }
-}
-function __c26(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          definition_id: S.String,
-          version: S.Number,
-          kind: S.String,
-          config: S.Unknown,
-          created_at: S.String,
-          created_by: S.NullOr(__S(544, __c34, 0)),
-        }),
-      ).annotate({ identifier: "ScoreDefinitionVersion" });
-  }
-}
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/trace_reviews/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetLlmAnalyticsTraceReviewRequest" });
-  }
-}
-function __c28(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/clustering_config/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListLlmAnalyticsClusteringConfigRequest" });
-  }
-}
-function __c29(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          offset: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/clustering_jobs/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListLlmAnalyticsClusteringJobsRequest" });
-    case 1:
-      return S.Array(__S(80, __c5, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          count: S.optional(S.Number),
-          next: S.optional(S.NullOr(S.String)),
-          previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(465, __c29, 1)),
-        }),
-      ).annotate({ identifier: "PaginatedClusteringJobList" });
-  }
-}
-function __c30(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          evaluation: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          offset: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/projects/{project_id}/llm_analytics/evaluation_reports/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListLlmAnalyticsEvaluationReportsRequest" });
-    case 1:
-      return S.Array(__S(768, __c48, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          count: S.optional(S.Number),
-          next: S.optional(S.NullOr(S.String)),
-          previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(481, __c30, 1)),
-        }),
-      ).annotate({ identifier: "PaginatedEvaluationReportList" });
-  }
-}
-function __c31(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2904,7 +3414,7 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "EvaluationReportSection" });
     case 2:
-      return S.Array(__S(497, __c31, 1));
+      return S.Array(__S(561, __c35, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -2915,7 +3425,7 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "EvaluationReportCitation" });
     case 4:
-      return S.Array(__S(499, __c31, 3));
+      return S.Array(__S(563, __c35, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -2924,16 +3434,17 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "EvaluationReportMetricsOutputConfigOptionsItem" });
     case 6:
-      return S.Array(__S(501, __c31, 5));
+      return S.Array(__S(565, __c35, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           allows_na: S.optional(S.Boolean),
           true_is_failure: S.optional(S.Boolean),
+          decision_threshold: S.optional(S.NullOr(S.Number)),
           min: S.optional(S.NullOr(S.Number)),
           max: S.optional(S.NullOr(S.Number)),
           step: S.optional(S.NullOr(S.Number)),
-          options: S.optional(__S(502, __c31, 6)),
+          options: S.optional(__S(566, __c35, 6)),
           selection_mode: S.optional(S.String),
           passing_rule: S.optional(S.NullOr(S.Unknown)),
         }),
@@ -2943,16 +3454,16 @@ function __c31(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          output_config: S.optional(__S(503, __c31, 7)),
+          output_config: S.optional(__S(567, __c35, 7)),
           output_type: S.optional(S.String),
           total_runs: S.optional(S.Number),
-          result_counts: S.optional(__S(504, __c31, 8)),
-          result_rates: S.optional(__S(504, __c31, 8)),
+          result_counts: S.optional(__S(568, __c35, 8)),
+          result_rates: S.optional(__S(568, __c35, 8)),
           period_start: S.optional(S.String),
           period_end: S.optional(S.String),
           previous_total_runs: S.optional(S.NullOr(S.Number)),
-          previous_result_counts: S.optional(S.NullOr(__S(504, __c31, 8))),
-          previous_result_rates: S.optional(S.NullOr(__S(504, __c31, 8))),
+          previous_result_counts: S.optional(S.NullOr(__S(568, __c35, 8))),
+          previous_result_rates: S.optional(S.NullOr(__S(568, __c35, 8))),
           pass_rate: S.optional(S.NullOr(S.Number)),
           previous_pass_rate: S.optional(S.NullOr(S.Number)),
         }),
@@ -2962,106 +3473,47 @@ function __c31(j: number): any {
         S.Struct({
           evaluation_target: S.optional(S.String),
           title: S.optional(S.String),
-          sections: S.optional(__S(498, __c31, 2)),
-          citations: S.optional(__S(500, __c31, 4)),
+          sections: S.optional(__S(562, __c35, 2)),
+          citations: S.optional(__S(564, __c35, 4)),
           generation_status: S.optional(S.String),
-          metrics: S.optional(S.NullOr(__S(505, __c31, 9))),
+          metrics: S.optional(S.NullOr(__S(569, __c35, 9))),
         }),
       ).annotate({ identifier: "EvaluationReportRunContent" });
     case 11:
       return S.suspend(() =>
         S.Struct({
+          type: S.String,
+          name: S.String,
+        }),
+      ).annotate({ identifier: "EvaluationReportDestination" });
+    case 12:
+      return S.Array(__S(571, __c35, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
           id: S.optional(S.String),
           report: S.optional(S.String),
-          content: S.optional(__S(506, __c31, 10)),
-          metadata: S.optional(S.NullOr(__S(505, __c31, 9))),
+          content: S.optional(__S(570, __c35, 10)),
+          metadata: S.optional(S.NullOr(__S(569, __c35, 9))),
           period_start: S.optional(S.String),
           period_end: S.optional(S.String),
           delivery_status: S.optional(S.String),
-          delivery_errors: S.optional(__S(160, __c10, 0)),
+          delivery_errors: S.optional(__S(128, __c8, 0)),
+          delivery_destinations: __S(572, __c35, 12),
           created_at: S.optional(S.String),
         }),
       ).annotate({ identifier: "EvaluationReportRun" });
-    case 12:
-      return S.Array(__S(507, __c31, 11));
-    case 13:
+    case 14:
+      return S.Array(__S(573, __c35, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
           next: S.optional(S.NullOr(S.String)),
           previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(508, __c31, 12)),
+          results: S.optional(__S(574, __c35, 14)),
         }),
       ).annotate({ identifier: "PaginatedEvaluationReportRunList" });
-  }
-}
-function __c32(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          key_id: S.String,
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/llm_analytics/evaluation_config/set_active_key/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateLlmAnalyticsEvaluationConfigSetActiveKeyRequest" });
-  }
-}
-function __c33(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          active_provider_key: S.NullOr(__S(560, __c35, 0)),
-          created_at: S.String,
-          updated_at: S.String,
-        }),
-      ).annotate({ identifier: "EvaluationConfigOutput" });
-  }
-}
-function __c34(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.Number),
-          uuid: S.optional(S.String),
-          distinct_id: S.optional(S.NullOr(S.String)),
-          first_name: S.optional(S.String),
-          last_name: S.optional(S.String),
-          email: S.optional(S.String),
-          is_email_verified: S.optional(S.NullOr(S.Boolean)),
-          hedgehog_config: S.optional(S.NullOr(__S(32, __c2, 0))),
-          role_at_organization: S.optional(S.NullOr(S.Unknown)),
-        }),
-      ).annotate({ identifier: "UserBasic" });
-  }
-}
-function __c35(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.String),
-          provider: S.optional(S.String),
-          name: S.optional(S.String),
-          state: S.optional(S.String),
-          error_message: S.optional(S.NullOr(S.String)),
-          api_key_masked: S.optional(S.String),
-          base_url_display: S.optional(S.NullOr(S.String)),
-          system_one_model_display: S.optional(S.NullOr(S.String)),
-          azure_endpoint_display: S.optional(S.NullOr(S.String)),
-          api_version_display: S.optional(S.NullOr(S.String)),
-          created_at: S.optional(S.String),
-          created_by: S.optional(S.NullOr(__S(544, __c34, 0))),
-          last_used_at: S.optional(S.NullOr(S.String)),
-        }),
-      ).annotate({ identifier: "LLMProviderKeyOutput" });
   }
 }
 function __c36(j: number): any {
@@ -3081,7 +3533,7 @@ function __c36(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsParserRecipesRequest" });
     case 1:
-      return S.Array(__S(976, __c61, 0));
+      return S.Array(__S(1184, __c74, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -3110,7 +3562,7 @@ function __c37(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsProviderKeysRequest" });
     case 1:
-      return S.Array(__S(560, __c35, 0));
+      return S.Array(__S(784, __c49, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -3123,6 +3575,42 @@ function __c37(j: number): any {
   }
 }
 function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/models/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListLlmAnalyticsProviderKeysModelsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          name: S.String,
+          provider: S.String,
+          description: S.String,
+          is_recommended: S.Boolean,
+          supports_decisions: S.optional(S.Boolean),
+          supports_chat: S.optional(S.Boolean),
+          supports_reasoning: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "LLMProxyModelInfo" });
+    case 2:
+      return S.Array(__S(609, __c38, 1));
+    case 3:
+      return S.suspend(() => __S(610, __c38, 2).pipe(T.RawResponseRoot())).annotate({
+        identifier: "ListLlmAnalyticsProviderKeysModelsResponse",
+      });
+  }
+}
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3144,19 +3632,19 @@ function __c38(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsReviewQueueItemsRequest" });
     case 1:
-      return S.Array(__S(1200, __c75, 0));
+      return S.Array(__S(96, __c6, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
           next: S.optional(S.NullOr(S.String)),
           previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(609, __c38, 1)),
+          results: S.optional(__S(625, __c39, 1)),
         }),
       ).annotate({ identifier: "PaginatedReviewQueueItemList" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3176,30 +3664,36 @@ function __c39(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsReviewQueuesRequest" });
     case 1:
-      return S.Array(__S(1168, __c73, 0));
+      return S.Array(__S(1264, __c79, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
           next: S.optional(S.NullOr(S.String)),
           previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(625, __c39, 1)),
+          results: S.optional(__S(641, __c40, 1)),
         }),
       ).annotate({ identifier: "PaginatedReviewQueueList" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           project_id: S.String.pipe(T.Label()),
           archived: S.optional(S.Boolean.pipe(T.Query())),
+          calculation: S.optional(S.String.pipe(T.Query())),
+          created_by: S.optional(S.Number.pipe(T.Query())),
+          input_definition_id: S.optional(S.String.pipe(T.Query())),
           kind: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           offset: S.optional(S.Number.pipe(T.Query())),
           order_by: S.optional(S.String.pipe(T.Query())),
+          scope: S.optional(S.String.pipe(T.Query())),
           search: S.optional(S.String.pipe(T.Query())),
+          tag_match: S.optional(S.String.pipe(T.Query())),
+          tags: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -3209,19 +3703,19 @@ function __c40(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsScoreDefinitionsRequest" });
     case 1:
-      return S.Array(__S(112, __c7, 0));
+      return S.Array(__S(162, __c10, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
           next: S.optional(S.NullOr(S.String)),
           previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(641, __c40, 1)),
+          results: S.optional(__S(657, __c41, 1)),
         }),
       ).annotate({ identifier: "PaginatedScoreDefinitionList" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3239,18 +3733,20 @@ function __c41(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsScoreDefinitionsVersionsRequest" });
     case 1:
-      return S.Array(__S(416, __c26, 0));
+      return S.Array(__S(464, __c29, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
+          next: S.NullOr(S.String),
+          previous: S.NullOr(S.String),
           count: S.Number,
           next_cursor: S.NullOr(S.String),
-          results: __S(657, __c41, 1),
+          results: __S(673, __c42, 1),
         }),
       ).annotate({ identifier: "ScoreDefinitionVersionPage" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3273,19 +3769,19 @@ function __c42(j: number): any {
         ),
       ).annotate({ identifier: "ListLlmAnalyticsTraceReviewsRequest" });
     case 1:
-      return S.Array(__S(178, __c11, 2));
+      return S.Array(__S(210, __c13, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
           count: S.optional(S.Number),
           next: S.optional(S.NullOr(S.String)),
           previous: S.optional(S.NullOr(S.String)),
-          results: S.optional(__S(673, __c42, 1)),
+          results: S.optional(__S(689, __c43, 1)),
         }),
       ).annotate({ identifier: "PaginatedTraceReviewList" });
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3302,7 +3798,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "LlmAnalyticsClusteringJobsDestroyRequest" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({
@@ -3310,7 +3806,77 @@ function __c44(j: number): any {
       });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          key_id: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/llm_analytics/evaluation_config/set_active_key/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateLlmAnalyticsEvaluationConfigSetActiveKeyRequest" });
+  }
+}
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          active_provider_key: S.NullOr(__S(784, __c49, 0)),
+          created_at: S.String,
+          updated_at: S.String,
+        }),
+      ).annotate({ identifier: "EvaluationConfigOutput" });
+  }
+}
+function __c48(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.Number),
+          uuid: S.optional(S.String),
+          distinct_id: S.optional(S.NullOr(S.String)),
+          type: S.String,
+          first_name: S.optional(S.String),
+          last_name: S.optional(S.String),
+          email: S.optional(S.String),
+          is_email_verified: S.optional(S.NullOr(S.Boolean)),
+          hedgehog_config: S.optional(S.NullOr(__S(32, __c2, 0))),
+          role_at_organization: S.optional(S.NullOr(S.Unknown)),
+        }),
+      ).annotate({ identifier: "UserBasic" });
+  }
+}
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          provider: S.optional(S.String),
+          name: S.optional(S.String),
+          state: S.optional(S.String),
+          error_message: S.optional(S.NullOr(S.String)),
+          api_key_masked: S.optional(S.String),
+          base_url_display: S.optional(S.NullOr(S.String)),
+          system_one_model_display: S.optional(S.NullOr(S.String)),
+          azure_endpoint_display: S.optional(S.NullOr(S.String)),
+          api_version_display: S.optional(S.NullOr(S.String)),
+          created_at: S.optional(S.String),
+          created_by: S.optional(S.NullOr(__S(768, __c48, 0))),
+          last_used_at: S.optional(S.NullOr(S.String)),
+        }),
+      ).annotate({ identifier: "LLMProviderKeyOutput" });
+  }
+}
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3327,7 +3893,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "LlmAnalyticsEvaluationReportsDestroyRequest" });
   }
 }
-function __c46(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3344,7 +3910,164 @@ function __c46(j: number): any {
       ).annotate({ identifier: "LlmAnalyticsEvaluationReportsGenerateCreateRequest" });
   }
 }
-function __c47(j: number): any {
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/llm_analytics/parser_recipes/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "LlmAnalyticsParserRecipesDestroyRequest" });
+  }
+}
+function __c53(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "LlmAnalyticsProviderKeysDestroyRequest" });
+  }
+}
+function __c54(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+          provider: S.optional(S.String),
+          name: S.optional(S.String),
+          api_key: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          base_url: S.optional(S.String),
+          system_one_model: S.optional(S.String),
+          azure_endpoint: S.optional(S.String),
+          api_version: S.optional(S.String),
+          set_as_active: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/validate/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "LlmAnalyticsProviderKeysValidateCreateRequest" });
+  }
+}
+function __c55(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          scope: S.optional(S.String),
+          kind: S.String,
+          composition: __S(146, __c9, 2),
+          config: S.optional(S.Unknown),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/llm_analytics/score_definitions/validate_composition/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "LlmAnalyticsScoreDefinitionsValidateCompositionCreateRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          valid: S.Boolean,
+        }),
+      ).annotate({ identifier: "CompositeValidationResponse" });
+  }
+}
+function __c56(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/llm_analytics/trace_reviews/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "LlmAnalyticsTraceReviewsDestroyRequest" });
+  }
+}
+function __c57(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/llm_analytics/review_queue_items/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ReviewLlmAnalyticsQueueItemsDestroyRequest" });
+  }
+}
+function __c58(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/projects/{project_id}/llm_analytics/review_queues/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ReviewLlmAnalyticsQueuesDestroyRequest" });
+  }
+}
+function __c59(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          id: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          analysis_level: S.optional(S.String),
+          event_filters: S.optional(__S(16, __c1, 0)),
+          enabled: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({
+            method: "PUT",
+            uri: "/api/projects/{project_id}/llm_analytics/clustering_jobs/{id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdateLlmAnalyticsClusteringJobRequest" });
+  }
+}
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3370,7 +4093,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsEvaluationReportRequest" });
   }
 }
-function __c48(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3399,138 +4122,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "EvaluationReport" });
   }
 }
-function __c49(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/llm_analytics/parser_recipes/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "LlmAnalyticsParserRecipesDestroyRequest" });
-  }
-}
-function __c50(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "LlmAnalyticsProviderKeysDestroyRequest" });
-  }
-}
-function __c51(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-          provider: S.optional(S.String),
-          name: S.optional(S.String),
-          api_key: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          base_url: S.optional(S.String),
-          system_one_model: S.optional(S.String),
-          azure_endpoint: S.optional(S.String),
-          api_version: S.optional(S.String),
-          set_as_active: S.optional(S.Boolean),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/llm_analytics/provider_keys/{id}/validate/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "LlmAnalyticsProviderKeysValidateCreateRequest" });
-  }
-}
-function __c52(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/llm_analytics/trace_reviews/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "LlmAnalyticsTraceReviewsDestroyRequest" });
-  }
-}
-function __c53(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/llm_analytics/review_queue_items/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ReviewLlmAnalyticsQueueItemsDestroyRequest" });
-  }
-}
-function __c54(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/api/projects/{project_id}/llm_analytics/review_queues/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ReviewLlmAnalyticsQueuesDestroyRequest" });
-  }
-}
-function __c55(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          id: S.String.pipe(T.Label()),
-          name: S.optional(S.String),
-          analysis_level: S.optional(S.String),
-          event_filters: S.optional(__S(16, __c1, 0)),
-          enabled: S.optional(S.Boolean),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/api/projects/{project_id}/llm_analytics/clustering_jobs/{id}/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "UpdateLlmAnalyticsClusteringJobRequest" });
-  }
-}
-function __c56(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3551,7 +4143,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsClusteringJobsPartialRequest" });
   }
 }
-function __c57(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3577,7 +4169,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsEvaluationReportRequest" });
   }
 }
-function __c58(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3606,7 +4198,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "EvaluationReportUpdate" });
   }
 }
-function __c59(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3632,40 +4224,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsEvaluationReportsPartialRequest" });
   }
 }
-function __c60(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          name: S.String,
-          source: S.String,
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/llm_analytics/parser_recipes/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateLlmAnalyticsParserRecipeRequest" });
-  }
-}
-function __c61(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          name: S.String,
-          source: S.String,
-          created_by: S.NullOr(__S(544, __c34, 0)),
-          created_at: S.String,
-          updated_at: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "ParserRecipe" });
-  }
-}
-function __c62(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3684,7 +4243,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsParserRecipesPartialRequest" });
   }
 }
-function __c63(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3709,7 +4268,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsProviderKeyRequest" });
   }
 }
-function __c64(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3734,7 +4293,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsProviderKeysPartialRequest" });
   }
 }
-function __c65(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3752,7 +4311,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsReviewQueueItemPartialRequest" });
   }
 }
-function __c66(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3770,14 +4329,18 @@ function __c66(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsReviewQueuePartialRequest" });
   }
 }
-function __c67(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           project_id: S.String.pipe(T.Label()),
           id: S.String.pipe(T.Label()),
+          tags: S.optional(__S(128, __c8, 0)),
+          apply_to_suite_keys: S.optional(__S(128, __c8, 0)),
+          suite_version_id: S.optional(S.String),
           name: S.optional(S.String),
+          short_name: S.optional(S.String),
           description: S.optional(S.NullOr(S.String)),
           archived: S.optional(S.Boolean),
         }).pipe(
@@ -3790,7 +4353,7 @@ function __c67(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsScoreDefinitionsPartialRequest" });
   }
 }
-function __c68(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3799,7 +4362,7 @@ function __c68(j: number): any {
           id: S.String.pipe(T.Label()),
           trace_id: S.optional(S.String),
           comment: S.optional(S.NullOr(S.String)),
-          scores: S.optional(__S(193, __c12, 1)),
+          scores: S.optional(__S(225, __c14, 1)),
           queue_id: S.optional(S.NullOr(S.String)),
         }).pipe(
           T.Http({
@@ -3811,7 +4374,40 @@ function __c68(j: number): any {
       ).annotate({ identifier: "UpdateLlmAnalyticsTraceReviewsPartialRequest" });
   }
 }
-function __c69(j: number): any {
+function __c73(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+          name: S.String,
+          source: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/projects/{project_id}/llm_analytics/parser_recipes/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateLlmAnalyticsParserRecipeRequest" });
+  }
+}
+function __c74(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          name: S.String,
+          source: S.String,
+          created_by: S.NullOr(__S(768, __c48, 0)),
+          created_at: S.String,
+          updated_at: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "ParserRecipe" });
+  }
+}
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3835,7 +4431,7 @@ function __c69(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsProviderKeyRequest" });
   }
 }
-function __c70(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3851,7 +4447,7 @@ function __c70(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsProviderKeyValidationRequest" });
   }
 }
-function __c71(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => __S(32, __c2, 0).pipe(T.RawResponseRoot())).annotate({
@@ -3859,7 +4455,7 @@ function __c71(j: number): any {
       });
   }
 }
-function __c72(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3876,7 +4472,7 @@ function __c72(j: number): any {
       ).annotate({ identifier: "CreateLlmAnalyticsReviewQueueRequest" });
   }
 }
-function __c73(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3886,45 +4482,10 @@ function __c73(j: number): any {
           pending_item_count: S.optional(S.Number),
           created_at: S.optional(S.String),
           updated_at: S.optional(S.NullOr(S.String)),
-          created_by: S.optional(S.NullOr(__S(544, __c34, 0))),
+          created_by: S.optional(S.NullOr(__S(768, __c48, 0))),
           team: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ReviewQueue" });
-  }
-}
-function __c74(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          project_id: S.String.pipe(T.Label()),
-          queue_id: S.optional(S.String),
-          trace_id: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/projects/{project_id}/llm_analytics/review_queue_items/",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateLlmAnalyticsReviewQueueItemRequest" });
-  }
-}
-function __c75(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.String),
-          queue_id: S.optional(S.String),
-          queue_name: S.optional(S.String),
-          trace_id: S.optional(S.String),
-          created_at: S.optional(S.String),
-          updated_at: S.optional(S.NullOr(S.String)),
-          created_by: S.optional(S.NullOr(__S(544, __c34, 0))),
-          team: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "ReviewQueueItem" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -109,7 +111,7 @@ export class InternalServiceException
     "InternalServiceException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceInUseException
   extends /*@__PURE__*/ S.TaggedError<ResourceInUseException>()(
     "ResourceInUseException",
@@ -139,14 +141,14 @@ export class ThrottlingException
     "ThrottlingException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()(
     "ValidationException",
     {
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
       ValidationExceptionFieldList: /*@__PURE__*/ S.optional(
-        /*@__PURE__*/ S.suspend(() => __S(609, __c19, 1)).annotate({
+        /*@__PURE__*/ S.suspend(() => __S(673, __c21, 1)).annotate({
           identifier: "ValidationExceptionFieldList",
         }),
       ),
@@ -169,23 +171,23 @@ export type Identifier = string;
 export type DateTimeISO8601 = string;
 export type JsonDocumentType = unknown;
 export interface EntityDetail {
-  EntityType?: string;
-  EntityArn?: string;
-  EntityIdentifier?: string;
-  LastModifiedDate?: string;
-  DetailsDocument?: any;
+  EntityType?: string | undefined;
+  EntityArn?: string | undefined;
+  EntityIdentifier?: string | undefined;
+  LastModifiedDate?: string | undefined;
+  DetailsDocument?: any | undefined;
 }
 export type EntityDetails = { [key: string]: EntityDetail | undefined };
 export type BatchDescribeErrorCodeString = string;
 export type BatchDescribeErrorMessageContent = string;
 export interface BatchDescribeErrorDetail {
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type Errors = { [key: string]: BatchDescribeErrorDetail | undefined };
 export interface BatchDescribeEntitiesResponse {
-  EntityDetails?: { [key: string]: EntityDetail | undefined };
-  Errors?: { [key: string]: BatchDescribeErrorDetail | undefined };
+  EntityDetails?: { [key: string]: EntityDetail | undefined } | undefined;
+  Errors?: { [key: string]: BatchDescribeErrorDetail | undefined } | undefined;
 }
 export type ResourceId = string;
 export interface CancelChangeSetRequest {
@@ -193,8 +195,8 @@ export interface CancelChangeSetRequest {
   ChangeSetId: string;
 }
 export interface CancelChangeSetResponse {
-  ChangeSetId?: string;
-  ChangeSetArn?: string;
+  ChangeSetId?: string | undefined;
+  ChangeSetArn?: string | undefined;
 }
 export type ResourceARN = string;
 export interface DeleteResourcePolicyRequest {
@@ -207,23 +209,60 @@ export type NextToken = string;
 export interface DescribeAssessmentRequest {
   Catalog: string;
   AssessmentIdentifier: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type VersionedFrameworkId = string;
 export interface AssessmentTargetSummary {
-  EntityId?: string;
-  ChangeSetId?: string;
+  EntityId?: string | undefined;
+  ChangeSetId?: string | undefined;
 }
 export interface AMISecuritySummary {
-  DeliveryOptionId?: string;
+  DeliveryOptionId?: string | undefined;
 }
 export interface ContainerSecuritySummary {
-  DeliveryOptionId?: string;
+  DeliveryOptionId?: string | undefined;
+}
+export type ListingQualityTier =
+  | "NEEDS_IMPROVEMENT"
+  | "BASIC"
+  | "STRONG"
+  | "EXCELLENT"
+  | (string & {});
+export type EntityRevision = string;
+export interface ListingQualitySummary {
+  Tier: ListingQualityTier;
+  EntityRevision?: string | undefined;
+}
+export interface ListingRecommendationsSummary {
+  Tier: ListingQualityTier;
+  EntityRevision?: string | undefined;
 }
 export type FrameworkSummary =
-  | { AMISecuritySummary: AMISecuritySummary; ContainerSecuritySummary?: never }
-  | { AMISecuritySummary?: never; ContainerSecuritySummary: ContainerSecuritySummary };
+  | {
+      AMISecuritySummary: AMISecuritySummary;
+      ContainerSecuritySummary?: undefined;
+      ListingQualitySummary?: undefined;
+      ListingRecommendationsSummary?: undefined;
+    }
+  | {
+      AMISecuritySummary?: undefined;
+      ContainerSecuritySummary: ContainerSecuritySummary;
+      ListingQualitySummary?: undefined;
+      ListingRecommendationsSummary?: undefined;
+    }
+  | {
+      AMISecuritySummary?: undefined;
+      ContainerSecuritySummary?: undefined;
+      ListingQualitySummary: ListingQualitySummary;
+      ListingRecommendationsSummary?: undefined;
+    }
+  | {
+      AMISecuritySummary?: undefined;
+      ContainerSecuritySummary?: undefined;
+      ListingQualitySummary?: undefined;
+      ListingRecommendationsSummary: ListingRecommendationsSummary;
+    };
 export type AssessmentResult = "PASS" | "FAIL" | (string & {});
 export type ControlAssessmentResult =
   | "PASS"
@@ -231,38 +270,223 @@ export type ControlAssessmentResult =
   | "NOT_EXECUTED"
   | "EXEMPTION_PASS"
   | (string & {});
+export type VerificationSource = "AWS_VERIFIED" | "SELF_ATTESTED" | (string & {});
 export type ErrorCode = string;
 export type ErrorMessage = string;
 export type ScopeName = string;
 export type ScopeValue = string;
 export interface ErrorScope {
-  Name?: string;
-  Value?: string;
+  Name?: string | undefined;
+  Value?: string | undefined;
 }
 export type ErrorScopeList = ErrorScope[];
 export interface ControlError {
-  Code?: string;
-  Message?: string;
-  Scope?: ErrorScope[];
+  Code?: string | undefined;
+  Message?: string | undefined;
+  Scope?: ErrorScope[] | undefined;
 }
 export type ControlErrorList = ControlError[];
+export type ContentRecommendationStatus = "GENERATED" | "INSUFFICIENT_CONTEXT" | (string & {});
+export type FieldText = string;
+export type Rationale = string;
+export interface TextAlternative {
+  Value: string;
+  Rationale: string;
+}
+export type TextAlternativeList = TextAlternative[];
+export type FieldTextItem = string;
+export type FieldTextList = string[];
+export interface TextListAlternative {
+  Value: string[];
+  Rationale: string;
+}
+export type TextListAlternativeList = TextListAlternative[];
+export type ResourceType = string;
+export type ResourceText = string;
+export type ResourceUrl = string;
+export interface AdditionalResource {
+  Type: string;
+  Text: string;
+  Url: string;
+}
+export type AdditionalResourceList = AdditionalResource[];
+export interface AdditionalResourcesAlternative {
+  Value: AdditionalResource[];
+  Rationale: string;
+}
+export type AdditionalResourcesAlternativeList = AdditionalResourcesAlternative[];
+export type UseCaseId = string;
+export type UseCaseRank = number;
+export type UseCaseTaxonomyValue = string;
+export type UseCaseDetails = string;
+export interface ListingUseCase {
+  Id: string;
+  Rank: number;
+  Name: string;
+  Group: string;
+  Subgroup: string;
+  UseCaseDetails?: string | undefined;
+  Rationale: string;
+}
+export type UseCaseList = ListingUseCase[];
+export interface UseCasesAlternative {
+  Value: ListingUseCase[];
+  Rationale: string;
+}
+export type UseCasesAlternativeList = UseCasesAlternative[];
+export type CaseStudyTitle = string;
+export interface ListingCaseStudy {
+  Id: string;
+  Title: string;
+  Rationale: string;
+}
+export type CaseStudyList = ListingCaseStudy[];
+export interface CaseStudiesAlternative {
+  Value: ListingCaseStudy[];
+  Rationale: string;
+}
+export type CaseStudiesAlternativeList = CaseStudiesAlternative[];
+export type ContentAlternatives =
+  | {
+      Text: TextAlternative[];
+      TextList?: undefined;
+      AdditionalResources?: undefined;
+      UseCases?: undefined;
+      CaseStudies?: undefined;
+    }
+  | {
+      Text?: undefined;
+      TextList: TextListAlternative[];
+      AdditionalResources?: undefined;
+      UseCases?: undefined;
+      CaseStudies?: undefined;
+    }
+  | {
+      Text?: undefined;
+      TextList?: undefined;
+      AdditionalResources: AdditionalResourcesAlternative[];
+      UseCases?: undefined;
+      CaseStudies?: undefined;
+    }
+  | {
+      Text?: undefined;
+      TextList?: undefined;
+      AdditionalResources?: undefined;
+      UseCases: UseCasesAlternative[];
+      CaseStudies?: undefined;
+    }
+  | {
+      Text?: undefined;
+      TextList?: undefined;
+      AdditionalResources?: undefined;
+      UseCases?: undefined;
+      CaseStudies: CaseStudiesAlternative[];
+    };
+export type FollowUpQuestionText = string;
+export type FollowUpQuestionJustification = string;
+export interface FollowUpQuestion {
+  Question: string;
+  Justification: string;
+}
+export type FollowUpQuestionList = FollowUpQuestion[];
+export type RecommendedAction = string;
+export type FindingDescription = string;
+export type RecommendationSeverity = "BLOCKING" | "ADVISORY" | (string & {});
+export type ListingFindingStatus = "PASS" | "FAIL" | (string & {});
+export interface ListingFinding {
+  Action: string;
+  Description: string;
+  Severity: RecommendationSeverity;
+  Status: ListingFindingStatus;
+}
+export type FindingList = ListingFinding[];
+export interface ContentRecommendation {
+  Status: ContentRecommendationStatus;
+  Alternatives: ContentAlternatives;
+  FollowUpQuestions: FollowUpQuestion[];
+  Findings: ListingFinding[];
+}
+export type CitationUrl = string;
+export interface RecommendationCitation {
+  Url: string;
+}
+export type CitationList = RecommendationCitation[];
+export interface ProductContentRecommendations {
+  ProductTitle?: ContentRecommendation | undefined;
+  ShortDescription?: ContentRecommendation | undefined;
+  LongDescription?: ContentRecommendation | undefined;
+  SupportDescription?: ContentRecommendation | undefined;
+  Highlights?: ContentRecommendation | undefined;
+  SearchKeywords?: ContentRecommendation | undefined;
+  Categories?: ContentRecommendation | undefined;
+  AdditionalResources?: ContentRecommendation | undefined;
+  Citations: RecommendationCitation[];
+}
+export interface SolutionContentRecommendations {
+  Title?: ContentRecommendation | undefined;
+  ShortDescription?: ContentRecommendation | undefined;
+  LongDescription?: ContentRecommendation | undefined;
+  IntegrationDetails?: ContentRecommendation | undefined;
+  AdditionalResources?: ContentRecommendation | undefined;
+  UseCases?: ContentRecommendation | undefined;
+  CaseStudies?: ContentRecommendation | undefined;
+  Citations: RecommendationCitation[];
+}
+export type RecommendedFeatureId =
+  | "REQUEST_PRIVATE_OFFER"
+  | "REQUEST_A_DEMO"
+  | "PROMOTIONAL_MEDIA"
+  | "FREE_TRIAL"
+  | "QUICK_LAUNCH"
+  | (string & {});
+export type RecommendedFeatureStatus = "PASS" | "FAIL" | (string & {});
+export interface FeatureRecommendation {
+  FeatureId: RecommendedFeatureId;
+  Action: string;
+  Rationale: string;
+  Severity: RecommendationSeverity;
+  Status: RecommendedFeatureStatus;
+}
+export type FeatureRecommendationList = FeatureRecommendation[];
+export interface FeatureRecommendations {
+  Recommendations: FeatureRecommendation[];
+}
+export type ListingRecommendations =
+  | {
+      ProductContentRecommendations: ProductContentRecommendations;
+      SolutionContentRecommendations?: undefined;
+      FeatureRecommendations?: undefined;
+    }
+  | {
+      ProductContentRecommendations?: undefined;
+      SolutionContentRecommendations: SolutionContentRecommendations;
+      FeatureRecommendations?: undefined;
+    }
+  | {
+      ProductContentRecommendations?: undefined;
+      SolutionContentRecommendations?: undefined;
+      FeatureRecommendations: FeatureRecommendations;
+    };
+export type ControlSummary = { ListingRecommendations: ListingRecommendations };
 export interface ControlAssessment {
-  ControlId?: string;
-  ControlAssessmentResult?: ControlAssessmentResult;
-  Errors?: ControlError[];
+  ControlId?: string | undefined;
+  ControlAssessmentResult?: ControlAssessmentResult | undefined;
+  VerificationSource?: VerificationSource | undefined;
+  Errors?: ControlError[] | undefined;
+  ControlSummary?: ControlSummary | undefined;
 }
 export type ControlAssessmentList = ControlAssessment[];
 export interface DescribeAssessmentResponse {
-  AssessmentArn?: string;
-  AssessmentId?: string;
-  FrameworkId?: string;
-  AssessmentTargetSummary?: AssessmentTargetSummary;
-  FrameworkSummary?: FrameworkSummary;
-  AssessmentResult?: AssessmentResult;
-  CreatedAt?: string;
-  ExpiresAt?: string;
-  ControlAssessments?: ControlAssessment[];
-  NextToken?: string;
+  AssessmentArn?: string | undefined;
+  AssessmentId?: string | undefined;
+  FrameworkId?: string | undefined;
+  AssessmentTargetSummary?: AssessmentTargetSummary | undefined;
+  FrameworkSummary?: FrameworkSummary | undefined;
+  AssessmentResult?: AssessmentResult | undefined;
+  CreatedAt?: string | undefined;
+  ExpiresAt?: string | undefined;
+  ControlAssessments?: ControlAssessment[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeChangeSetRequest {
   Catalog: string;
@@ -282,144 +506,146 @@ export type ExceptionMessageContent = string;
 export type ChangeType = string;
 export interface Entity {
   Type: string;
-  Identifier?: string;
+  Identifier?: string | undefined;
 }
 export type Json = string;
 export type ErrorCodeString = string;
 export interface ErrorDetail {
-  ErrorCode?: string;
-  ErrorMessage?: string;
+  ErrorCode?: string | undefined;
+  ErrorMessage?: string | undefined;
 }
 export type ErrorDetailList = ErrorDetail[];
 export type ChangeName = string;
 export interface ChangeSummary {
-  ChangeType?: string;
-  Entity?: Entity;
-  Details?: string;
-  DetailsDocument?: any;
-  ErrorDetailList?: ErrorDetail[];
-  ChangeName?: string;
+  ChangeType?: string | undefined;
+  Entity?: Entity | undefined;
+  Details?: string | undefined;
+  DetailsDocument?: any | undefined;
+  ErrorDetailList?: ErrorDetail[] | undefined;
+  ChangeName?: string | undefined;
 }
 export type ChangeSetDescription = ChangeSummary[];
 export interface DescribeChangeSetResponse {
-  ChangeSetId?: string;
-  ChangeSetArn?: string;
-  ChangeSetName?: string;
-  Intent?: Intent;
-  StartTime?: string;
-  EndTime?: string;
-  Status?: ChangeStatus;
-  FailureCode?: FailureCode;
-  FailureDescription?: string;
-  ChangeSet?: ChangeSummary[];
+  ChangeSetId?: string | undefined;
+  ChangeSetArn?: string | undefined;
+  ChangeSetName?: string | undefined;
+  Intent?: Intent | undefined;
+  StartTime?: string | undefined;
+  EndTime?: string | undefined;
+  Status?: ChangeStatus | undefined;
+  FailureCode?: FailureCode | undefined;
+  FailureDescription?: string | undefined;
+  ChangeSet?: ChangeSummary[] | undefined;
 }
 export interface DescribeEntityRequest {
   Catalog: string;
   EntityId: string;
 }
 export interface DescribeEntityResponse {
-  EntityType?: string;
-  EntityIdentifier?: string;
-  EntityArn?: string;
-  LastModifiedDate?: string;
-  Details?: string;
-  DetailsDocument?: any;
+  EntityType?: string | undefined;
+  EntityIdentifier?: string | undefined;
+  EntityArn?: string | undefined;
+  LastModifiedDate?: string | undefined;
+  Details?: string | undefined;
+  DetailsDocument?: any | undefined;
 }
 export interface GetResourcePolicyRequest {
   ResourceArn: string;
 }
 export type ResourcePolicyJson = string;
 export interface GetResourcePolicyResponse {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export type FrameworkId = string;
+export type EntityIdList = string[];
 export interface AssessmentTargetFilter {
-  EntityId?: string;
-  ChangeSetId?: string;
+  EntityId?: string | undefined;
+  ChangeSetId?: string | undefined;
+  EntityIds?: string[] | undefined;
 }
 export interface AMISecurityFilters {
-  DeliveryOptionId?: string;
+  DeliveryOptionId?: string | undefined;
 }
 export interface ContainerSecurityFilters {
-  DeliveryOptionId?: string;
+  DeliveryOptionId?: string | undefined;
 }
 export type FrameworkFilters =
-  | { AMISecurityFilters: AMISecurityFilters; ContainerSecurityFilters?: never }
-  | { AMISecurityFilters?: never; ContainerSecurityFilters: ContainerSecurityFilters };
+  | { AMISecurityFilters: AMISecurityFilters; ContainerSecurityFilters?: undefined }
+  | { AMISecurityFilters?: undefined; ContainerSecurityFilters: ContainerSecurityFilters };
 export type ListAssessmentsMaxResultInteger = number;
 export interface ListAssessmentsRequest {
   Catalog: string;
-  FrameworkId?: string;
-  AssessmentTargetFilter?: AssessmentTargetFilter;
-  FrameworkFilters?: FrameworkFilters;
-  MaxResults?: number;
-  NextToken?: string;
+  FrameworkId?: string | undefined;
+  AssessmentTargetFilter?: AssessmentTargetFilter | undefined;
+  FrameworkFilters?: FrameworkFilters | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface AssessmentSummary {
-  AssessmentArn?: string;
-  AssessmentId?: string;
-  FrameworkId?: string;
-  AssessmentTargetSummary?: AssessmentTargetSummary;
-  FrameworkSummary?: FrameworkSummary;
-  AssessmentResult?: AssessmentResult;
-  CreatedAt?: string;
-  ExpiresAt?: string;
+  AssessmentArn?: string | undefined;
+  AssessmentId?: string | undefined;
+  FrameworkId?: string | undefined;
+  AssessmentTargetSummary?: AssessmentTargetSummary | undefined;
+  FrameworkSummary?: FrameworkSummary | undefined;
+  AssessmentResult?: AssessmentResult | undefined;
+  CreatedAt?: string | undefined;
+  ExpiresAt?: string | undefined;
 }
 export type AssessmentSummaryList = AssessmentSummary[];
 export interface ListAssessmentsResponse {
-  AssessmentSummaryList?: AssessmentSummary[];
-  NextToken?: string;
+  AssessmentSummaryList?: AssessmentSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type FilterName = string;
 export type FilterValueContent = string;
 export type ValueList = string[];
 export interface Filter {
-  Name?: string;
-  ValueList?: string[];
+  Name?: string | undefined;
+  ValueList?: string[] | undefined;
 }
 export type FilterList = Filter[];
 export type SortBy = string;
 export type SortOrder = "ASCENDING" | "DESCENDING" | (string & {});
 export interface Sort {
-  SortBy?: string;
-  SortOrder?: SortOrder;
+  SortBy?: string | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type ListChangeSetsMaxResultInteger = number;
 export interface ListChangeSetsRequest {
   Catalog: string;
-  FilterList?: Filter[];
-  Sort?: Sort;
-  MaxResults?: number;
-  NextToken?: string;
+  FilterList?: Filter[] | undefined;
+  Sort?: Sort | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ResourceIdList = string[];
 export interface ChangeSetSummaryListItem {
-  ChangeSetId?: string;
-  ChangeSetArn?: string;
-  ChangeSetName?: string;
-  StartTime?: string;
-  EndTime?: string;
-  Status?: ChangeStatus;
-  EntityIdList?: string[];
-  FailureCode?: FailureCode;
+  ChangeSetId?: string | undefined;
+  ChangeSetArn?: string | undefined;
+  ChangeSetName?: string | undefined;
+  StartTime?: string | undefined;
+  EndTime?: string | undefined;
+  Status?: ChangeStatus | undefined;
+  EntityIdList?: string[] | undefined;
+  FailureCode?: FailureCode | undefined;
 }
 export type ChangeSetSummaryList = ChangeSetSummaryListItem[];
 export interface ListChangeSetsResponse {
-  ChangeSetSummaryList?: ChangeSetSummaryListItem[];
-  NextToken?: string;
+  ChangeSetSummaryList?: ChangeSetSummaryListItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ListEntitiesMaxResultInteger = number;
 export type OwnershipType = "SELF" | "SHARED" | (string & {});
 export type DataProductEntityIdString = string;
 export type DataProductEntityIdFilterValueList = string[];
 export interface DataProductEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type DataProductTitleString = string;
 export type DataProductTitleFilterValueList = string[];
 export interface DataProductTitleFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type DataProductVisibilityString =
   | "Limited"
@@ -430,31 +656,31 @@ export type DataProductVisibilityString =
   | (string & {});
 export type DataProductVisibilityFilterValueList = DataProductVisibilityString[];
 export interface DataProductVisibilityFilter {
-  ValueList?: DataProductVisibilityString[];
+  ValueList?: DataProductVisibilityString[] | undefined;
 }
 export interface DataProductLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface DataProductLastModifiedDateFilter {
-  DateRange?: DataProductLastModifiedDateFilterDateRange;
+  DateRange?: DataProductLastModifiedDateFilterDateRange | undefined;
 }
 export interface DataProductFilters {
-  EntityId?: DataProductEntityIdFilter;
-  ProductTitle?: DataProductTitleFilter;
-  Visibility?: DataProductVisibilityFilter;
-  LastModifiedDate?: DataProductLastModifiedDateFilter;
+  EntityId?: DataProductEntityIdFilter | undefined;
+  ProductTitle?: DataProductTitleFilter | undefined;
+  Visibility?: DataProductVisibilityFilter | undefined;
+  LastModifiedDate?: DataProductLastModifiedDateFilter | undefined;
 }
 export type SaaSProductEntityIdString = string;
 export type SaaSProductEntityIdFilterValueList = string[];
 export interface SaaSProductEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type SaaSProductTitleString = string;
 export type SaaSProductTitleFilterValueList = string[];
 export interface SaaSProductTitleFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type SaaSProductVisibilityString =
   | "Limited"
@@ -464,38 +690,38 @@ export type SaaSProductVisibilityString =
   | (string & {});
 export type SaaSProductVisibilityFilterValueList = SaaSProductVisibilityString[];
 export interface SaaSProductVisibilityFilter {
-  ValueList?: SaaSProductVisibilityString[];
+  ValueList?: SaaSProductVisibilityString[] | undefined;
 }
 export interface SaaSProductLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface SaaSProductLastModifiedDateFilter {
-  DateRange?: SaaSProductLastModifiedDateFilterDateRange;
+  DateRange?: SaaSProductLastModifiedDateFilterDateRange | undefined;
 }
 export interface SaaSProductFilters {
-  EntityId?: SaaSProductEntityIdFilter;
-  ProductTitle?: SaaSProductTitleFilter;
-  Visibility?: SaaSProductVisibilityFilter;
-  LastModifiedDate?: SaaSProductLastModifiedDateFilter;
+  EntityId?: SaaSProductEntityIdFilter | undefined;
+  ProductTitle?: SaaSProductTitleFilter | undefined;
+  Visibility?: SaaSProductVisibilityFilter | undefined;
+  LastModifiedDate?: SaaSProductLastModifiedDateFilter | undefined;
 }
 export type AmiProductEntityIdString = string;
 export type AmiProductEntityIdFilterValueList = string[];
 export interface AmiProductEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export interface AmiProductLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface AmiProductLastModifiedDateFilter {
-  DateRange?: AmiProductLastModifiedDateFilterDateRange;
+  DateRange?: AmiProductLastModifiedDateFilterDateRange | undefined;
 }
 export type AmiProductTitleString = string;
 export type AmiProductTitleFilterValueList = string[];
 export interface AmiProductTitleFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type AmiProductVisibilityString =
   | "Limited"
@@ -505,57 +731,62 @@ export type AmiProductVisibilityString =
   | (string & {});
 export type AmiProductVisibilityFilterValueList = AmiProductVisibilityString[];
 export interface AmiProductVisibilityFilter {
-  ValueList?: AmiProductVisibilityString[];
+  ValueList?: AmiProductVisibilityString[] | undefined;
 }
 export interface AmiProductFilters {
-  EntityId?: AmiProductEntityIdFilter;
-  LastModifiedDate?: AmiProductLastModifiedDateFilter;
-  ProductTitle?: AmiProductTitleFilter;
-  Visibility?: AmiProductVisibilityFilter;
+  EntityId?: AmiProductEntityIdFilter | undefined;
+  LastModifiedDate?: AmiProductLastModifiedDateFilter | undefined;
+  ProductTitle?: AmiProductTitleFilter | undefined;
+  Visibility?: AmiProductVisibilityFilter | undefined;
 }
 export type OfferEntityIdString = string;
 export type OfferEntityIdFilterValueList = string[];
 export interface OfferEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferNameString = string;
 export type OfferNameFilterValueList = string[];
 export interface OfferNameFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type OfferProductIdString = string;
 export type OfferProductIdFilterValueList = string[];
 export interface OfferProductIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferResaleAuthorizationIdString = string;
 export type OfferResaleAuthorizationIdFilterValueList = string[];
 export interface OfferResaleAuthorizationIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
+}
+export type OfferSubsidiaryAuthorizationIdString = string;
+export type OfferSubsidiaryAuthorizationIdFilterValueList = string[];
+export interface OfferSubsidiaryAuthorizationIdFilter {
+  ValueList?: string[] | undefined;
 }
 export interface OfferReleaseDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface OfferReleaseDateFilter {
-  DateRange?: OfferReleaseDateFilterDateRange;
+  DateRange?: OfferReleaseDateFilterDateRange | undefined;
 }
 export interface OfferAvailabilityEndDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface OfferAvailabilityEndDateFilter {
-  DateRange?: OfferAvailabilityEndDateFilterDateRange;
+  DateRange?: OfferAvailabilityEndDateFilterDateRange | undefined;
 }
 export type OfferBuyerAccountsFilterWildcard = string;
 export interface OfferBuyerAccountsFilter {
-  WildCardValue?: string;
+  WildCardValue?: string | undefined;
 }
 export type OfferStateString = "Draft" | "Released" | (string & {});
 export type OfferStateFilterValueList = OfferStateString[];
 export interface OfferStateFilter {
-  ValueList?: OfferStateString[];
+  ValueList?: OfferStateString[] | undefined;
 }
 export type OfferTargetingString =
   | "BuyerAccounts"
@@ -565,68 +796,69 @@ export type OfferTargetingString =
   | (string & {});
 export type OfferTargetingFilterValueList = OfferTargetingString[];
 export interface OfferTargetingFilter {
-  ValueList?: OfferTargetingString[];
+  ValueList?: OfferTargetingString[] | undefined;
 }
 export interface OfferLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface OfferLastModifiedDateFilter {
-  DateRange?: OfferLastModifiedDateFilterDateRange;
+  DateRange?: OfferLastModifiedDateFilterDateRange | undefined;
 }
 export type OfferSetIdString = string;
 export type OfferSetIdFilterValueList = string[];
 export interface OfferSetIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferTargetAgreementIdString = string;
 export type OfferTargetAgreementIdFilterValueList = string[];
 export interface OfferTargetAgreementIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferTargetAgreementIntentString = "Renew" | (string & {});
 export type OfferTargetAgreementIntentFilterValueList = OfferTargetAgreementIntentString[];
 export interface OfferTargetAgreementIntentFilter {
-  ValueList?: OfferTargetAgreementIntentString[];
+  ValueList?: OfferTargetAgreementIntentString[] | undefined;
 }
 export type OfferCreatedBySourceString = "Seller" | "AwsMarketplace" | (string & {});
 export type OfferCreatedBySourceFilterValueList = OfferCreatedBySourceString[];
 export interface OfferCreatedBySourceFilter {
-  ValueList?: OfferCreatedBySourceString[];
+  ValueList?: OfferCreatedBySourceString[] | undefined;
 }
 export interface OfferFilters {
-  EntityId?: OfferEntityIdFilter;
-  Name?: OfferNameFilter;
-  ProductId?: OfferProductIdFilter;
-  ResaleAuthorizationId?: OfferResaleAuthorizationIdFilter;
-  ReleaseDate?: OfferReleaseDateFilter;
-  AvailabilityEndDate?: OfferAvailabilityEndDateFilter;
-  BuyerAccounts?: OfferBuyerAccountsFilter;
-  State?: OfferStateFilter;
-  Targeting?: OfferTargetingFilter;
-  LastModifiedDate?: OfferLastModifiedDateFilter;
-  OfferSetId?: OfferSetIdFilter;
-  TargetAgreementId?: OfferTargetAgreementIdFilter;
-  TargetAgreementIntent?: OfferTargetAgreementIntentFilter;
-  CreatedBySource?: OfferCreatedBySourceFilter;
+  EntityId?: OfferEntityIdFilter | undefined;
+  Name?: OfferNameFilter | undefined;
+  ProductId?: OfferProductIdFilter | undefined;
+  ResaleAuthorizationId?: OfferResaleAuthorizationIdFilter | undefined;
+  SubsidiaryAuthorizationId?: OfferSubsidiaryAuthorizationIdFilter | undefined;
+  ReleaseDate?: OfferReleaseDateFilter | undefined;
+  AvailabilityEndDate?: OfferAvailabilityEndDateFilter | undefined;
+  BuyerAccounts?: OfferBuyerAccountsFilter | undefined;
+  State?: OfferStateFilter | undefined;
+  Targeting?: OfferTargetingFilter | undefined;
+  LastModifiedDate?: OfferLastModifiedDateFilter | undefined;
+  OfferSetId?: OfferSetIdFilter | undefined;
+  TargetAgreementId?: OfferTargetAgreementIdFilter | undefined;
+  TargetAgreementIntent?: OfferTargetAgreementIntentFilter | undefined;
+  CreatedBySource?: OfferCreatedBySourceFilter | undefined;
 }
 export type ContainerProductEntityIdString = string;
 export type ContainerProductEntityIdFilterValueList = string[];
 export interface ContainerProductEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export interface ContainerProductLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface ContainerProductLastModifiedDateFilter {
-  DateRange?: ContainerProductLastModifiedDateFilterDateRange;
+  DateRange?: ContainerProductLastModifiedDateFilterDateRange | undefined;
 }
 export type ContainerProductTitleString = string;
 export type ContainerProductTitleFilterValueList = string[];
 export interface ContainerProductTitleFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ContainerProductVisibilityString =
   | "Limited"
@@ -636,102 +868,102 @@ export type ContainerProductVisibilityString =
   | (string & {});
 export type ContainerProductVisibilityFilterValueList = ContainerProductVisibilityString[];
 export interface ContainerProductVisibilityFilter {
-  ValueList?: ContainerProductVisibilityString[];
+  ValueList?: ContainerProductVisibilityString[] | undefined;
 }
 export interface ContainerProductFilters {
-  EntityId?: ContainerProductEntityIdFilter;
-  LastModifiedDate?: ContainerProductLastModifiedDateFilter;
-  ProductTitle?: ContainerProductTitleFilter;
-  Visibility?: ContainerProductVisibilityFilter;
+  EntityId?: ContainerProductEntityIdFilter | undefined;
+  LastModifiedDate?: ContainerProductLastModifiedDateFilter | undefined;
+  ProductTitle?: ContainerProductTitleFilter | undefined;
+  Visibility?: ContainerProductVisibilityFilter | undefined;
 }
 export type ResaleAuthorizationEntityIdString = string;
 export type ResaleAuthorizationEntityIdFilterValueList = string[];
 export interface ResaleAuthorizationEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type ResaleAuthorizationNameString = string;
 export type ResaleAuthorizationNameFilterValueList = string[];
 export type ResaleAuthorizationNameFilterWildcard = string;
 export interface ResaleAuthorizationNameFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ResaleAuthorizationProductIdString = string;
 export type ResaleAuthorizationProductIdFilterValueList = string[];
 export type ResaleAuthorizationProductIdFilterWildcard = string;
 export interface ResaleAuthorizationProductIdFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export interface ResaleAuthorizationCreatedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export type ResaleAuthorizationCreatedDateFilterValueList = string[];
 export interface ResaleAuthorizationCreatedDateFilter {
-  DateRange?: ResaleAuthorizationCreatedDateFilterDateRange;
-  ValueList?: string[];
+  DateRange?: ResaleAuthorizationCreatedDateFilterDateRange | undefined;
+  ValueList?: string[] | undefined;
 }
 export interface ResaleAuthorizationAvailabilityEndDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export type ResaleAuthorizationAvailabilityEndDateFilterValueList = string[];
 export interface ResaleAuthorizationAvailabilityEndDateFilter {
-  DateRange?: ResaleAuthorizationAvailabilityEndDateFilterDateRange;
-  ValueList?: string[];
+  DateRange?: ResaleAuthorizationAvailabilityEndDateFilterDateRange | undefined;
+  ValueList?: string[] | undefined;
 }
 export type ResaleAuthorizationManufacturerAccountIdString = string;
 export type ResaleAuthorizationManufacturerAccountIdFilterValueList = string[];
 export type ResaleAuthorizationManufacturerAccountIdFilterWildcard = string;
 export interface ResaleAuthorizationManufacturerAccountIdFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ResaleAuthorizationProductNameString = string;
 export type ResaleAuthorizationProductNameFilterValueList = string[];
 export type ResaleAuthorizationProductNameFilterWildcard = string;
 export interface ResaleAuthorizationProductNameFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ResaleAuthorizationManufacturerLegalNameString = string;
 export type ResaleAuthorizationManufacturerLegalNameFilterValueList = string[];
 export type ResaleAuthorizationManufacturerLegalNameFilterWildcard = string;
 export interface ResaleAuthorizationManufacturerLegalNameFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ResaleAuthorizationResellerAccountIDString = string;
 export type ResaleAuthorizationResellerAccountIDFilterValueList = string[];
 export type ResaleAuthorizationResellerAccountIDFilterWildcard = string;
 export interface ResaleAuthorizationResellerAccountIDFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ResaleAuthorizationResellerLegalNameString = string;
 export type ResaleAuthorizationResellerLegalNameFilterValueList = string[];
 export type ResaleAuthorizationResellerLegalNameFilterWildcard = string;
 export interface ResaleAuthorizationResellerLegalNameFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type ResaleAuthorizationStatusString = "Draft" | "Active" | "Restricted" | (string & {});
 export type ResaleAuthorizationStatusFilterValueList = ResaleAuthorizationStatusString[];
 export interface ResaleAuthorizationStatusFilter {
-  ValueList?: ResaleAuthorizationStatusString[];
+  ValueList?: ResaleAuthorizationStatusString[] | undefined;
 }
 export type ResaleAuthorizationOfferExtendedStatusString = string;
 export type ResaleAuthorizationOfferExtendedStatusFilterValueList = string[];
 export interface ResaleAuthorizationOfferExtendedStatusFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export interface ResaleAuthorizationLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface ResaleAuthorizationLastModifiedDateFilter {
-  DateRange?: ResaleAuthorizationLastModifiedDateFilterDateRange;
+  DateRange?: ResaleAuthorizationLastModifiedDateFilterDateRange | undefined;
 }
 export type ResaleAuthorizationResellerRoleString =
   | "ChannelPartner"
@@ -740,53 +972,53 @@ export type ResaleAuthorizationResellerRoleString =
 export type ResaleAuthorizationResellerRoleFilterValueList =
   ResaleAuthorizationResellerRoleString[];
 export interface ResaleAuthorizationResellerRoleFilter {
-  ValueList?: ResaleAuthorizationResellerRoleString[];
+  ValueList?: ResaleAuthorizationResellerRoleString[] | undefined;
 }
 export type ResaleAuthorizationSourceAuthorizationString = string;
 export type ResaleAuthorizationSourceAuthorizationFilterValueList = string[];
 export interface ResaleAuthorizationSourceAuthorizationFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type ResaleAuthorizationIssuerAccountIdString = string;
 export type ResaleAuthorizationIssuerAccountIdFilterValueList = string[];
 export interface ResaleAuthorizationIssuerAccountIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export interface ResaleAuthorizationFilters {
-  EntityId?: ResaleAuthorizationEntityIdFilter;
-  Name?: ResaleAuthorizationNameFilter;
-  ProductId?: ResaleAuthorizationProductIdFilter;
-  CreatedDate?: ResaleAuthorizationCreatedDateFilter;
-  AvailabilityEndDate?: ResaleAuthorizationAvailabilityEndDateFilter;
-  ManufacturerAccountId?: ResaleAuthorizationManufacturerAccountIdFilter;
-  ProductName?: ResaleAuthorizationProductNameFilter;
-  ManufacturerLegalName?: ResaleAuthorizationManufacturerLegalNameFilter;
-  ResellerAccountID?: ResaleAuthorizationResellerAccountIDFilter;
-  ResellerLegalName?: ResaleAuthorizationResellerLegalNameFilter;
-  Status?: ResaleAuthorizationStatusFilter;
-  OfferExtendedStatus?: ResaleAuthorizationOfferExtendedStatusFilter;
-  LastModifiedDate?: ResaleAuthorizationLastModifiedDateFilter;
-  ResellerRole?: ResaleAuthorizationResellerRoleFilter;
-  SourceAuthorization?: ResaleAuthorizationSourceAuthorizationFilter;
-  IssuerAccountId?: ResaleAuthorizationIssuerAccountIdFilter;
+  EntityId?: ResaleAuthorizationEntityIdFilter | undefined;
+  Name?: ResaleAuthorizationNameFilter | undefined;
+  ProductId?: ResaleAuthorizationProductIdFilter | undefined;
+  CreatedDate?: ResaleAuthorizationCreatedDateFilter | undefined;
+  AvailabilityEndDate?: ResaleAuthorizationAvailabilityEndDateFilter | undefined;
+  ManufacturerAccountId?: ResaleAuthorizationManufacturerAccountIdFilter | undefined;
+  ProductName?: ResaleAuthorizationProductNameFilter | undefined;
+  ManufacturerLegalName?: ResaleAuthorizationManufacturerLegalNameFilter | undefined;
+  ResellerAccountID?: ResaleAuthorizationResellerAccountIDFilter | undefined;
+  ResellerLegalName?: ResaleAuthorizationResellerLegalNameFilter | undefined;
+  Status?: ResaleAuthorizationStatusFilter | undefined;
+  OfferExtendedStatus?: ResaleAuthorizationOfferExtendedStatusFilter | undefined;
+  LastModifiedDate?: ResaleAuthorizationLastModifiedDateFilter | undefined;
+  ResellerRole?: ResaleAuthorizationResellerRoleFilter | undefined;
+  SourceAuthorization?: ResaleAuthorizationSourceAuthorizationFilter | undefined;
+  IssuerAccountId?: ResaleAuthorizationIssuerAccountIdFilter | undefined;
 }
 export type MachineLearningProductEntityIdString = string;
 export type MachineLearningProductEntityIdFilterValueList = string[];
 export interface MachineLearningProductEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export interface MachineLearningProductLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface MachineLearningProductLastModifiedDateFilter {
-  DateRange?: MachineLearningProductLastModifiedDateFilterDateRange;
+  DateRange?: MachineLearningProductLastModifiedDateFilterDateRange | undefined;
 }
 export type MachineLearningProductTitleString = string;
 export type MachineLearningProductTitleFilterValueList = string[];
 export interface MachineLearningProductTitleFilter {
-  ValueList?: string[];
-  WildCardValue?: string;
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
 }
 export type MachineLearningProductVisibilityString =
   | "Limited"
@@ -797,142 +1029,261 @@ export type MachineLearningProductVisibilityString =
 export type MachineLearningProductVisibilityFilterValueList =
   MachineLearningProductVisibilityString[];
 export interface MachineLearningProductVisibilityFilter {
-  ValueList?: MachineLearningProductVisibilityString[];
+  ValueList?: MachineLearningProductVisibilityString[] | undefined;
 }
 export interface MachineLearningProductFilters {
-  EntityId?: MachineLearningProductEntityIdFilter;
-  LastModifiedDate?: MachineLearningProductLastModifiedDateFilter;
-  ProductTitle?: MachineLearningProductTitleFilter;
-  Visibility?: MachineLearningProductVisibilityFilter;
+  EntityId?: MachineLearningProductEntityIdFilter | undefined;
+  LastModifiedDate?: MachineLearningProductLastModifiedDateFilter | undefined;
+  ProductTitle?: MachineLearningProductTitleFilter | undefined;
+  Visibility?: MachineLearningProductVisibilityFilter | undefined;
 }
 export type OfferSetEntityIdString = string;
 export type OfferSetEntityIdFilterValueList = string[];
 export interface OfferSetEntityIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferSetNameString = string;
 export type OfferSetNameFilterValueList = string[];
 export interface OfferSetNameFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferSetStateString = "Draft" | "Released" | (string & {});
 export type OfferSetStateFilterValueList = OfferSetStateString[];
 export interface OfferSetStateFilter {
-  ValueList?: OfferSetStateString[];
+  ValueList?: OfferSetStateString[] | undefined;
 }
 export interface OfferSetReleaseDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface OfferSetReleaseDateFilter {
-  DateRange?: OfferSetReleaseDateFilterDateRange;
+  DateRange?: OfferSetReleaseDateFilterDateRange | undefined;
 }
 export type OfferSetAssociatedOfferIdsString = string;
 export type OfferSetAssociatedOfferIdsFilterValueList = string[];
 export interface OfferSetAssociatedOfferIdsFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export type OfferSetSolutionIdString = string;
 export type OfferSetSolutionIdFilterValueList = string[];
 export interface OfferSetSolutionIdFilter {
-  ValueList?: string[];
+  ValueList?: string[] | undefined;
 }
 export interface OfferSetLastModifiedDateFilterDateRange {
-  AfterValue?: string;
-  BeforeValue?: string;
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
 }
 export interface OfferSetLastModifiedDateFilter {
-  DateRange?: OfferSetLastModifiedDateFilterDateRange;
+  DateRange?: OfferSetLastModifiedDateFilterDateRange | undefined;
 }
 export interface OfferSetFilters {
-  EntityId?: OfferSetEntityIdFilter;
-  Name?: OfferSetNameFilter;
-  State?: OfferSetStateFilter;
-  ReleaseDate?: OfferSetReleaseDateFilter;
-  AssociatedOfferIds?: OfferSetAssociatedOfferIdsFilter;
-  SolutionId?: OfferSetSolutionIdFilter;
-  LastModifiedDate?: OfferSetLastModifiedDateFilter;
+  EntityId?: OfferSetEntityIdFilter | undefined;
+  Name?: OfferSetNameFilter | undefined;
+  State?: OfferSetStateFilter | undefined;
+  ReleaseDate?: OfferSetReleaseDateFilter | undefined;
+  AssociatedOfferIds?: OfferSetAssociatedOfferIdsFilter | undefined;
+  SolutionId?: OfferSetSolutionIdFilter | undefined;
+  LastModifiedDate?: OfferSetLastModifiedDateFilter | undefined;
+}
+export type ExpressPrivateOfferConfigurationEntityIdString = string;
+export type ExpressPrivateOfferConfigurationEntityIdFilterValueList = string[];
+export interface ExpressPrivateOfferConfigurationEntityIdFilter {
+  ValueList?: string[] | undefined;
+}
+export type ExpressPrivateOfferConfigurationProductIdString = string;
+export type ExpressPrivateOfferConfigurationProductIdFilterValueList = string[];
+export interface ExpressPrivateOfferConfigurationProductIdFilter {
+  ValueList?: string[] | undefined;
+}
+export type ExpressPrivateOfferConfigurationStateString = "ACTIVE" | "INACTIVE" | (string & {});
+export type ExpressPrivateOfferConfigurationStateFilterValueList =
+  ExpressPrivateOfferConfigurationStateString[];
+export interface ExpressPrivateOfferConfigurationStateFilter {
+  ValueList?: ExpressPrivateOfferConfigurationStateString[] | undefined;
+}
+export interface ExpressPrivateOfferConfigurationFilters {
+  EntityId?: ExpressPrivateOfferConfigurationEntityIdFilter | undefined;
+  ProductId?: ExpressPrivateOfferConfigurationProductIdFilter | undefined;
+  State?: ExpressPrivateOfferConfigurationStateFilter | undefined;
+}
+export type SubsidiaryAuthorizationEntityIdString = string;
+export type SubsidiaryAuthorizationEntityIdFilterValueList = string[];
+export interface SubsidiaryAuthorizationEntityIdFilter {
+  ValueList?: string[] | undefined;
+}
+export type SubsidiaryAuthorizationStatusString = "Draft" | "Active" | "Restricted" | (string & {});
+export type SubsidiaryAuthorizationStatusFilterValueList = SubsidiaryAuthorizationStatusString[];
+export interface SubsidiaryAuthorizationStatusFilter {
+  ValueList?: SubsidiaryAuthorizationStatusString[] | undefined;
+}
+export type SubsidiaryAuthorizationResourceIdString = string;
+export type SubsidiaryAuthorizationResourceIdFilterValueList = string[];
+export interface SubsidiaryAuthorizationResourceIdFilter {
+  ValueList?: string[] | undefined;
+}
+export type SubsidiaryAuthorizationResourceNameString = string;
+export type SubsidiaryAuthorizationResourceNameFilterValueList = string[];
+export type SubsidiaryAuthorizationResourceNameFilterWildcard = string;
+export interface SubsidiaryAuthorizationResourceNameFilter {
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
+}
+export type SubsidiaryAuthorizationNameString = string;
+export type SubsidiaryAuthorizationNameFilterValueList = string[];
+export type SubsidiaryAuthorizationNameFilterWildcard = string;
+export interface SubsidiaryAuthorizationNameFilter {
+  ValueList?: string[] | undefined;
+  WildCardValue?: string | undefined;
+}
+export type SubsidiaryAuthorizationSubsidiaryAccountIdString = string;
+export type SubsidiaryAuthorizationSubsidiaryAccountIdFilterValueList = string[];
+export interface SubsidiaryAuthorizationSubsidiaryAccountIdFilter {
+  ValueList?: string[] | undefined;
+}
+export interface SubsidiaryAuthorizationCreatedDateFilterDateRange {
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
+}
+export interface SubsidiaryAuthorizationCreatedDateFilter {
+  DateRange?: SubsidiaryAuthorizationCreatedDateFilterDateRange | undefined;
+}
+export interface SubsidiaryAuthorizationLastModifiedDateFilterDateRange {
+  AfterValue?: string | undefined;
+  BeforeValue?: string | undefined;
+}
+export interface SubsidiaryAuthorizationLastModifiedDateFilter {
+  DateRange?: SubsidiaryAuthorizationLastModifiedDateFilterDateRange | undefined;
+}
+export interface SubsidiaryAuthorizationFilters {
+  EntityId?: SubsidiaryAuthorizationEntityIdFilter | undefined;
+  Status?: SubsidiaryAuthorizationStatusFilter | undefined;
+  ResourceId?: SubsidiaryAuthorizationResourceIdFilter | undefined;
+  ResourceName?: SubsidiaryAuthorizationResourceNameFilter | undefined;
+  Name?: SubsidiaryAuthorizationNameFilter | undefined;
+  SubsidiaryAccountId?: SubsidiaryAuthorizationSubsidiaryAccountIdFilter | undefined;
+  CreatedDate?: SubsidiaryAuthorizationCreatedDateFilter | undefined;
+  LastModifiedDate?: SubsidiaryAuthorizationLastModifiedDateFilter | undefined;
 }
 export type EntityTypeFilters =
   | {
       DataProductFilters: DataProductFilters;
-      SaaSProductFilters?: never;
-      AmiProductFilters?: never;
-      OfferFilters?: never;
-      ContainerProductFilters?: never;
-      ResaleAuthorizationFilters?: never;
-      MachineLearningProductFilters?: never;
-      OfferSetFilters?: never;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
+      DataProductFilters?: undefined;
       SaaSProductFilters: SaaSProductFilters;
-      AmiProductFilters?: never;
-      OfferFilters?: never;
-      ContainerProductFilters?: never;
-      ResaleAuthorizationFilters?: never;
-      MachineLearningProductFilters?: never;
-      OfferSetFilters?: never;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
-      SaaSProductFilters?: never;
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
       AmiProductFilters: AmiProductFilters;
-      OfferFilters?: never;
-      ContainerProductFilters?: never;
-      ResaleAuthorizationFilters?: never;
-      MachineLearningProductFilters?: never;
-      OfferSetFilters?: never;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
-      SaaSProductFilters?: never;
-      AmiProductFilters?: never;
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
       OfferFilters: OfferFilters;
-      ContainerProductFilters?: never;
-      ResaleAuthorizationFilters?: never;
-      MachineLearningProductFilters?: never;
-      OfferSetFilters?: never;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
-      SaaSProductFilters?: never;
-      AmiProductFilters?: never;
-      OfferFilters?: never;
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
       ContainerProductFilters: ContainerProductFilters;
-      ResaleAuthorizationFilters?: never;
-      MachineLearningProductFilters?: never;
-      OfferSetFilters?: never;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
-      SaaSProductFilters?: never;
-      AmiProductFilters?: never;
-      OfferFilters?: never;
-      ContainerProductFilters?: never;
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
       ResaleAuthorizationFilters: ResaleAuthorizationFilters;
-      MachineLearningProductFilters?: never;
-      OfferSetFilters?: never;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
-      SaaSProductFilters?: never;
-      AmiProductFilters?: never;
-      OfferFilters?: never;
-      ContainerProductFilters?: never;
-      ResaleAuthorizationFilters?: never;
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
       MachineLearningProductFilters: MachineLearningProductFilters;
-      OfferSetFilters?: never;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
     }
   | {
-      DataProductFilters?: never;
-      SaaSProductFilters?: never;
-      AmiProductFilters?: never;
-      OfferFilters?: never;
-      ContainerProductFilters?: never;
-      ResaleAuthorizationFilters?: never;
-      MachineLearningProductFilters?: never;
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
       OfferSetFilters: OfferSetFilters;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters?: undefined;
+    }
+  | {
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters: ExpressPrivateOfferConfigurationFilters;
+      SubsidiaryAuthorizationFilters?: undefined;
+    }
+  | {
+      DataProductFilters?: undefined;
+      SaaSProductFilters?: undefined;
+      AmiProductFilters?: undefined;
+      OfferFilters?: undefined;
+      ContainerProductFilters?: undefined;
+      ResaleAuthorizationFilters?: undefined;
+      MachineLearningProductFilters?: undefined;
+      OfferSetFilters?: undefined;
+      ExpressPrivateOfferConfigurationFilters?: undefined;
+      SubsidiaryAuthorizationFilters: SubsidiaryAuthorizationFilters;
     };
 export type DataProductSortBy =
   | "EntityId"
@@ -941,8 +1292,8 @@ export type DataProductSortBy =
   | "LastModifiedDate"
   | (string & {});
 export interface DataProductSort {
-  SortBy?: DataProductSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: DataProductSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type SaaSProductSortBy =
   | "EntityId"
@@ -952,8 +1303,8 @@ export type SaaSProductSortBy =
   | "DeliveryOptionTypes"
   | (string & {});
 export interface SaaSProductSort {
-  SortBy?: SaaSProductSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: SaaSProductSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type AmiProductSortBy =
   | "EntityId"
@@ -962,14 +1313,15 @@ export type AmiProductSortBy =
   | "Visibility"
   | (string & {});
 export interface AmiProductSort {
-  SortBy?: AmiProductSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: AmiProductSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type OfferSortBy =
   | "EntityId"
   | "Name"
   | "ProductId"
   | "ResaleAuthorizationId"
+  | "SubsidiaryAuthorizationId"
   | "ReleaseDate"
   | "AvailabilityEndDate"
   | "BuyerAccounts"
@@ -982,8 +1334,8 @@ export type OfferSortBy =
   | "CreatedBySource"
   | (string & {});
 export interface OfferSort {
-  SortBy?: OfferSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: OfferSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type ContainerProductSortBy =
   | "EntityId"
@@ -993,8 +1345,8 @@ export type ContainerProductSortBy =
   | "CompatibleAWSServices"
   | (string & {});
 export interface ContainerProductSort {
-  SortBy?: ContainerProductSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: ContainerProductSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type ResaleAuthorizationSortBy =
   | "EntityId"
@@ -1015,8 +1367,8 @@ export type ResaleAuthorizationSortBy =
   | "IssuerAccountId"
   | (string & {});
 export interface ResaleAuthorizationSort {
-  SortBy?: ResaleAuthorizationSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: ResaleAuthorizationSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type MachineLearningProductSortBy =
   | "EntityId"
@@ -1025,8 +1377,8 @@ export type MachineLearningProductSortBy =
   | "Visibility"
   | (string & {});
 export interface MachineLearningProductSort {
-  SortBy?: MachineLearningProductSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: MachineLearningProductSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type OfferSetSortBy =
   | "Name"
@@ -1037,184 +1389,266 @@ export type OfferSetSortBy =
   | "LastModifiedDate"
   | (string & {});
 export interface OfferSetSort {
-  SortBy?: OfferSetSortBy;
-  SortOrder?: SortOrder;
+  SortBy?: OfferSetSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
+}
+export type ExpressPrivateOfferConfigurationSortBy =
+  | "EntityId"
+  | "LastModifiedDate"
+  | "ProductId"
+  | "State"
+  | (string & {});
+export interface ExpressPrivateOfferConfigurationSort {
+  SortBy?: ExpressPrivateOfferConfigurationSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
+}
+export type SubsidiaryAuthorizationSortBy =
+  | "EntityId"
+  | "Status"
+  | "ResourceId"
+  | "SubsidiaryAccountId"
+  | "CreatedDate"
+  | "LastModifiedDate"
+  | (string & {});
+export interface SubsidiaryAuthorizationSort {
+  SortBy?: SubsidiaryAuthorizationSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type EntityTypeSort =
   | {
       DataProductSort: DataProductSort;
-      SaaSProductSort?: never;
-      AmiProductSort?: never;
-      OfferSort?: never;
-      ContainerProductSort?: never;
-      ResaleAuthorizationSort?: never;
-      MachineLearningProductSort?: never;
-      OfferSetSort?: never;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
+      DataProductSort?: undefined;
       SaaSProductSort: SaaSProductSort;
-      AmiProductSort?: never;
-      OfferSort?: never;
-      ContainerProductSort?: never;
-      ResaleAuthorizationSort?: never;
-      MachineLearningProductSort?: never;
-      OfferSetSort?: never;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
-      SaaSProductSort?: never;
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
       AmiProductSort: AmiProductSort;
-      OfferSort?: never;
-      ContainerProductSort?: never;
-      ResaleAuthorizationSort?: never;
-      MachineLearningProductSort?: never;
-      OfferSetSort?: never;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
-      SaaSProductSort?: never;
-      AmiProductSort?: never;
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
       OfferSort: OfferSort;
-      ContainerProductSort?: never;
-      ResaleAuthorizationSort?: never;
-      MachineLearningProductSort?: never;
-      OfferSetSort?: never;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
-      SaaSProductSort?: never;
-      AmiProductSort?: never;
-      OfferSort?: never;
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
       ContainerProductSort: ContainerProductSort;
-      ResaleAuthorizationSort?: never;
-      MachineLearningProductSort?: never;
-      OfferSetSort?: never;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
-      SaaSProductSort?: never;
-      AmiProductSort?: never;
-      OfferSort?: never;
-      ContainerProductSort?: never;
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
       ResaleAuthorizationSort: ResaleAuthorizationSort;
-      MachineLearningProductSort?: never;
-      OfferSetSort?: never;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
-      SaaSProductSort?: never;
-      AmiProductSort?: never;
-      OfferSort?: never;
-      ContainerProductSort?: never;
-      ResaleAuthorizationSort?: never;
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
       MachineLearningProductSort: MachineLearningProductSort;
-      OfferSetSort?: never;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
     }
   | {
-      DataProductSort?: never;
-      SaaSProductSort?: never;
-      AmiProductSort?: never;
-      OfferSort?: never;
-      ContainerProductSort?: never;
-      ResaleAuthorizationSort?: never;
-      MachineLearningProductSort?: never;
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
       OfferSetSort: OfferSetSort;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort?: undefined;
+    }
+  | {
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort: ExpressPrivateOfferConfigurationSort;
+      SubsidiaryAuthorizationSort?: undefined;
+    }
+  | {
+      DataProductSort?: undefined;
+      SaaSProductSort?: undefined;
+      AmiProductSort?: undefined;
+      OfferSort?: undefined;
+      ContainerProductSort?: undefined;
+      ResaleAuthorizationSort?: undefined;
+      MachineLearningProductSort?: undefined;
+      OfferSetSort?: undefined;
+      ExpressPrivateOfferConfigurationSort?: undefined;
+      SubsidiaryAuthorizationSort: SubsidiaryAuthorizationSort;
     };
 export interface ListEntitiesRequest {
   Catalog: string;
   EntityType: string;
-  FilterList?: Filter[];
-  Sort?: Sort;
-  NextToken?: string;
-  MaxResults?: number;
-  OwnershipType?: OwnershipType;
-  EntityTypeFilters?: EntityTypeFilters;
-  EntityTypeSort?: EntityTypeSort;
+  FilterList?: Filter[] | undefined;
+  Sort?: Sort | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  OwnershipType?: OwnershipType | undefined;
+  EntityTypeFilters?: EntityTypeFilters | undefined;
+  EntityTypeSort?: EntityTypeSort | undefined;
 }
 export type EntityNameString = string;
 export type VisibilityValue = string;
 export interface AmiProductSummary {
-  ProductTitle?: string;
-  Visibility?: AmiProductVisibilityString;
+  ProductTitle?: string | undefined;
+  Visibility?: AmiProductVisibilityString | undefined;
 }
 export interface ContainerProductSummary {
-  ProductTitle?: string;
-  Visibility?: ContainerProductVisibilityString;
+  ProductTitle?: string | undefined;
+  Visibility?: ContainerProductVisibilityString | undefined;
 }
 export interface DataProductSummary {
-  ProductTitle?: string;
-  Visibility?: DataProductVisibilityString;
+  ProductTitle?: string | undefined;
+  Visibility?: DataProductVisibilityString | undefined;
 }
 export interface SaaSProductSummary {
-  ProductTitle?: string;
-  Visibility?: SaaSProductVisibilityString;
+  ProductTitle?: string | undefined;
+  Visibility?: SaaSProductVisibilityString | undefined;
 }
 export type OfferBuyerAccountsString = string;
 export type OfferBuyerAccountsList = string[];
 export type OfferTargetingList = OfferTargetingString[];
 export interface OfferSummary {
-  Name?: string;
-  ProductId?: string;
-  ResaleAuthorizationId?: string;
-  ReleaseDate?: string;
-  AvailabilityEndDate?: string;
-  BuyerAccounts?: string[];
-  State?: OfferStateString;
-  Targeting?: OfferTargetingString[];
-  OfferSetId?: string;
-  TargetAgreementId?: string;
-  TargetAgreementIntent?: OfferTargetAgreementIntentString;
-  CreatedBySource?: OfferCreatedBySourceString;
+  Name?: string | undefined;
+  ProductId?: string | undefined;
+  ResaleAuthorizationId?: string | undefined;
+  SubsidiaryAuthorizationId?: string | undefined;
+  ReleaseDate?: string | undefined;
+  AvailabilityEndDate?: string | undefined;
+  BuyerAccounts?: string[] | undefined;
+  State?: OfferStateString | undefined;
+  Targeting?: OfferTargetingString[] | undefined;
+  OfferSetId?: string | undefined;
+  TargetAgreementId?: string | undefined;
+  TargetAgreementIntent?: OfferTargetAgreementIntentString | undefined;
+  CreatedBySource?: OfferCreatedBySourceString | undefined;
 }
 export interface ResaleAuthorizationSummary {
-  Name?: string;
-  ProductId?: string;
-  ProductName?: string;
-  ManufacturerAccountId?: string;
-  ManufacturerLegalName?: string;
-  ResellerAccountID?: string;
-  ResellerLegalName?: string;
-  Status?: ResaleAuthorizationStatusString;
-  OfferExtendedStatus?: string;
-  CreatedDate?: string;
-  AvailabilityEndDate?: string;
-  ResellerRole?: ResaleAuthorizationResellerRoleString;
-  SourceAuthorization?: string;
-  IssuerAccountId?: string;
+  Name?: string | undefined;
+  ProductId?: string | undefined;
+  ProductName?: string | undefined;
+  ManufacturerAccountId?: string | undefined;
+  ManufacturerLegalName?: string | undefined;
+  ResellerAccountID?: string | undefined;
+  ResellerLegalName?: string | undefined;
+  Status?: ResaleAuthorizationStatusString | undefined;
+  OfferExtendedStatus?: string | undefined;
+  CreatedDate?: string | undefined;
+  AvailabilityEndDate?: string | undefined;
+  ResellerRole?: ResaleAuthorizationResellerRoleString | undefined;
+  SourceAuthorization?: string | undefined;
+  IssuerAccountId?: string | undefined;
 }
 export interface MachineLearningProductSummary {
-  ProductTitle?: string;
-  Visibility?: MachineLearningProductVisibilityString;
+  ProductTitle?: string | undefined;
+  Visibility?: MachineLearningProductVisibilityString | undefined;
 }
 export type OfferSetAssociatedOfferIdsList = string[];
 export interface OfferSetSummary {
-  Name?: string;
-  State?: OfferSetStateString;
-  ReleaseDate?: string;
-  AssociatedOfferIds?: string[];
-  SolutionId?: string;
+  Name?: string | undefined;
+  State?: OfferSetStateString | undefined;
+  ReleaseDate?: string | undefined;
+  AssociatedOfferIds?: string[] | undefined;
+  SolutionId?: string | undefined;
+}
+export interface ExpressPrivateOfferConfigurationSummary {
+  ProductId?: string | undefined;
+  State?: ExpressPrivateOfferConfigurationStateString | undefined;
+}
+export type SubsidiaryAuthorizationSummaryNameString = string;
+export type SubsidiaryAuthorizationSummaryStatusString = string;
+export type SubsidiaryAuthorizationSummaryResourceIdString = string;
+export type SubsidiaryAuthorizationSummaryResourceNameString = string;
+export type SubsidiaryAuthorizationSummarySubsidiaryAccountIdString = string;
+export interface SubsidiaryAuthorizationSummary {
+  Name?: string | undefined;
+  Status?: string | undefined;
+  ResourceId?: string | undefined;
+  ResourceName?: string | undefined;
+  SubsidiaryAccountId?: string | undefined;
+  CreatedDate?: string | undefined;
 }
 export interface EntitySummary {
-  Name?: string;
-  EntityType?: string;
-  EntityId?: string;
-  EntityArn?: string;
-  LastModifiedDate?: string;
-  Visibility?: string;
-  AmiProductSummary?: AmiProductSummary;
-  ContainerProductSummary?: ContainerProductSummary;
-  DataProductSummary?: DataProductSummary;
-  SaaSProductSummary?: SaaSProductSummary;
-  OfferSummary?: OfferSummary;
-  ResaleAuthorizationSummary?: ResaleAuthorizationSummary;
-  MachineLearningProductSummary?: MachineLearningProductSummary;
-  OfferSetSummary?: OfferSetSummary;
+  Name?: string | undefined;
+  EntityType?: string | undefined;
+  EntityId?: string | undefined;
+  EntityArn?: string | undefined;
+  LastModifiedDate?: string | undefined;
+  Visibility?: string | undefined;
+  AmiProductSummary?: AmiProductSummary | undefined;
+  ContainerProductSummary?: ContainerProductSummary | undefined;
+  DataProductSummary?: DataProductSummary | undefined;
+  SaaSProductSummary?: SaaSProductSummary | undefined;
+  OfferSummary?: OfferSummary | undefined;
+  ResaleAuthorizationSummary?: ResaleAuthorizationSummary | undefined;
+  MachineLearningProductSummary?: MachineLearningProductSummary | undefined;
+  OfferSetSummary?: OfferSetSummary | undefined;
+  ExpressPrivateOfferConfigurationSummary?: ExpressPrivateOfferConfigurationSummary | undefined;
+  SubsidiaryAuthorizationSummary?: SubsidiaryAuthorizationSummary | undefined;
 }
 export type EntitySummaryList = EntitySummary[];
 export interface ListEntitiesResponse {
-  EntitySummaryList?: EntitySummary[];
-  NextToken?: string;
+  EntitySummaryList?: EntitySummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
@@ -1227,35 +1661,52 @@ export interface Tag {
 }
 export type TagList = Tag[];
 export interface ListTagsForResourceResponse {
-  ResourceArn?: string;
-  Tags?: Tag[];
+  ResourceArn?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface PutResourcePolicyRequest {
   ResourceArn: string;
   Policy: string;
 }
 export interface PutResourcePolicyResponse {}
+export type ClientRequestToken = string;
+export interface ControlInput {
+  ControlId: string;
+  Input?: any | undefined;
+}
+export type ControlInputList = ControlInput[];
+export type TagMap = { [key: string]: string | undefined };
+export interface StartAssessmentRequest {
+  Catalog: string;
+  ClientToken?: string | undefined;
+  FrameworkId: string;
+  EntityId: string;
+  Controls?: ControlInput[] | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+}
+export interface StartAssessmentResponse {
+  AssessmentId?: string | undefined;
+}
 export interface Change {
   ChangeType: string;
   Entity: Entity;
-  EntityTags?: Tag[];
-  Details?: string;
-  DetailsDocument?: any;
-  ChangeName?: string;
+  EntityTags?: Tag[] | undefined;
+  Details?: string | undefined;
+  DetailsDocument?: any | undefined;
+  ChangeName?: string | undefined;
 }
 export type RequestedChangeList = Change[];
-export type ClientRequestToken = string;
 export interface StartChangeSetRequest {
   Catalog: string;
   ChangeSet: Change[];
-  ChangeSetName?: string;
-  ClientRequestToken?: string;
-  ChangeSetTags?: Tag[];
-  Intent?: Intent;
+  ChangeSetName?: string | undefined;
+  ClientRequestToken?: string | undefined;
+  ChangeSetTags?: Tag[] | undefined;
+  Intent?: Intent | undefined;
 }
 export interface StartChangeSetResponse {
-  ChangeSetId?: string;
-  ChangeSetArn?: string;
+  ChangeSetId?: string | undefined;
+  ChangeSetArn?: string | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
@@ -1276,12 +1727,12 @@ export type ValidationExceptionReason =
   | (string & {});
 export type FieldName = string;
 export interface ValidationExceptionField {
-  Reason?: ValidationExceptionReason;
-  EntityType?: string;
-  EntityId?: string;
-  ChangeType?: string;
-  Field?: string;
-  Message?: string;
+  Reason?: ValidationExceptionReason | undefined;
+  EntityType?: string | undefined;
+  EntityId?: string | undefined;
+  ChangeType?: string | undefined;
+  Field?: string | undefined;
+  Message?: string | undefined;
 }
 export type ValidationExceptionFieldList = ValidationExceptionField[];
 export type BatchDescribeEntitiesError =
@@ -1294,19 +1745,20 @@ export type BatchDescribeEntitiesError =
  * Returns metadata and content for multiple entities. This is the Batch version of the `DescribeEntity` API and uses the same IAM permission action as `DescribeEntity` API.
  */
 export const batchDescribeEntities: API.OperationMethod<
-  BatchDescribeEntitiesRequest,
+  BatchDescribeEntitiesRequest & RegionInput,
   BatchDescribeEntitiesResponse,
   BatchDescribeEntitiesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(642, __c20, 2) as any as S.Schema<BatchDescribeEntitiesRequest>,
-  output: __S(646, __c20, 6) as any as S.Schema<BatchDescribeEntitiesResponse>,
+  input: __S(706, __c22, 2) as any as S.Schema<BatchDescribeEntitiesRequest>,
+  output: __S(710, __c22, 6) as any as S.Schema<BatchDescribeEntitiesResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchDescribeEntities",
@@ -1329,13 +1781,13 @@ export type CancelChangeSetError =
  * calls.
  */
 export const cancelChangeSet: API.OperationMethod<
-  CancelChangeSetRequest,
+  CancelChangeSetRequest & RegionInput,
   CancelChangeSetResponse,
   CancelChangeSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c22, 0) as any as S.Schema<CancelChangeSetRequest>,
-  output: __S(736, __c23, 0) as any as S.Schema<CancelChangeSetResponse>,
+  input: __S(768, __c24, 0) as any as S.Schema<CancelChangeSetRequest>,
+  output: __S(800, __c25, 0) as any as S.Schema<CancelChangeSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1344,6 +1796,7 @@ export const cancelChangeSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelChangeSet",
@@ -1363,7 +1816,7 @@ export type DeleteResourcePolicyError =
  * ARN.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
@@ -1377,6 +1830,7 @@ export const deleteResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
@@ -1400,14 +1854,14 @@ export type DescribeAssessmentError =
  * `ListAssessments` action.
  */
 export const describeAssessment: API.PaginatedOperationMethod<
-  DescribeAssessmentRequest,
+  DescribeAssessmentRequest & RegionInput,
   DescribeAssessmentResponse,
   DescribeAssessmentError,
   Credentials | HttpClient.HttpClient,
   ControlAssessment
 > = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(64, __c2, 0) as any as S.Schema<DescribeAssessmentRequest>,
-  output: __S(71, __c2, 7) as any as S.Schema<DescribeAssessmentResponse>,
+  output: __S(102, __c3, 6) as any as S.Schema<DescribeAssessmentResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1415,6 +1869,7 @@ export const describeAssessment: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAssessment",
@@ -1439,13 +1894,13 @@ export type DescribeChangeSetError =
  * Provides information about a given change set.
  */
 export const describeChangeSet: API.OperationMethod<
-  DescribeChangeSetRequest,
+  DescribeChangeSetRequest & RegionInput,
   DescribeChangeSetResponse,
   DescribeChangeSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c4, 0) as any as S.Schema<DescribeChangeSetRequest>,
-  output: __S(132, __c4, 4) as any as S.Schema<DescribeChangeSetResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<DescribeChangeSetRequest>,
+  output: __S(196, __c6, 4) as any as S.Schema<DescribeChangeSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1453,6 +1908,7 @@ export const describeChangeSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeChangeSet",
@@ -1472,13 +1928,13 @@ export type DescribeEntityError =
  * Returns the metadata and content of the entity.
  */
 export const describeEntity: API.OperationMethod<
-  DescribeEntityRequest,
+  DescribeEntityRequest & RegionInput,
   DescribeEntityResponse,
   DescribeEntityError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c6, 0) as any as S.Schema<DescribeEntityRequest>,
-  output: __S(193, __c6, 1) as any as S.Schema<DescribeEntityResponse>,
+  input: __S(256, __c8, 0) as any as S.Schema<DescribeEntityRequest>,
+  output: __S(257, __c8, 1) as any as S.Schema<DescribeEntityResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1487,6 +1943,7 @@ export const describeEntity: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEntity",
@@ -1506,13 +1963,13 @@ export type GetResourcePolicyError =
  * ARN.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyRequest,
+  GetResourcePolicyRequest & RegionInput,
   GetResourcePolicyResponse,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c7, 0) as any as S.Schema<GetResourcePolicyRequest>,
-  output: __S(225, __c7, 1) as any as S.Schema<GetResourcePolicyResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<GetResourcePolicyRequest>,
+  output: __S(289, __c9, 1) as any as S.Schema<GetResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1520,6 +1977,7 @@ export const getResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -1547,20 +2005,21 @@ export type ListAssessmentsError =
  * Results are sorted by assessment creation time in descending order.
  */
 export const listAssessments: API.PaginatedOperationMethod<
-  ListAssessmentsRequest,
+  ListAssessmentsRequest & RegionInput,
   ListAssessmentsResponse,
   ListAssessmentsError,
   Credentials | HttpClient.HttpClient,
   AssessmentSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(257, __c8, 1) as any as S.Schema<ListAssessmentsRequest>,
-  output: __S(260, __c8, 4) as any as S.Schema<ListAssessmentsResponse>,
+  input: __S(322, __c10, 2) as any as S.Schema<ListAssessmentsRequest>,
+  output: __S(325, __c10, 5) as any as S.Schema<ListAssessmentsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssessments",
@@ -1590,20 +2049,21 @@ export type ListChangeSetsError =
  * calls.
  */
 export const listChangeSets: API.PaginatedOperationMethod<
-  ListChangeSetsRequest,
+  ListChangeSetsRequest & RegionInput,
   ListChangeSetsResponse,
   ListChangeSetsError,
   Credentials | HttpClient.HttpClient,
   ChangeSetSummaryListItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(288, __c9, 0) as any as S.Schema<ListChangeSetsRequest>,
-  output: __S(291, __c9, 3) as any as S.Schema<ListChangeSetsResponse>,
+  input: __S(352, __c11, 0) as any as S.Schema<ListChangeSetsRequest>,
+  output: __S(355, __c11, 3) as any as S.Schema<ListChangeSetsResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListChangeSets",
@@ -1628,14 +2088,14 @@ export type ListEntitiesError =
  * Provides the list of entities of a given type.
  */
 export const listEntities: API.PaginatedOperationMethod<
-  ListEntitiesRequest,
+  ListEntitiesRequest & RegionInput,
   ListEntitiesResponse,
   ListEntitiesError,
   Credentials | HttpClient.HttpClient,
   EntitySummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(400, __c12, 16) as any as S.Schema<ListEntitiesRequest>,
-  output: __S(407, __c12, 23) as any as S.Schema<ListEntitiesResponse>,
+  input: __S(434, __c13, 18) as any as S.Schema<ListEntitiesRequest>,
+  output: __S(443, __c13, 27) as any as S.Schema<ListEntitiesResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1643,6 +2103,7 @@ export const listEntities: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEntities",
@@ -1667,13 +2128,13 @@ export type ListTagsForResourceError =
  * Lists all tags that have been added to a resource (either an entity or change set).
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c13, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(417, __c13, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(448, __c14, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(449, __c14, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1681,6 +2142,7 @@ export const listTagsForResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1700,12 +2162,12 @@ export type PutResourcePolicyError =
  * `AmiProduct` and `ContainerProduct`.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResponse,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c15, 0) as any as S.Schema<PutResourcePolicyRequest>,
+  input: __S(512, __c16, 0) as any as S.Schema<PutResourcePolicyRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<PutResourcePolicyResponse>,
   errors: [
     AccessDeniedException,
@@ -1714,11 +2176,57 @@ export const putResourcePolicy: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
   telemetry: TELEMETRY,
   span: "PutResourcePolicy",
+}));
+
+export type StartAssessmentError =
+  | AccessDeniedException
+  | InternalServiceException
+  | ResourceInUseException
+  | ResourceNotFoundException
+  | ServiceQuotaExceededException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Starts an assessment of a product entity against a framework. An
+ * *assessment* is the result of evaluating an entity against the
+ * controls of a framework. You choose the controls to run and provide the input that each
+ * control needs.
+ *
+ * The assessment runs asynchronously. This action returns the ID of the assessment
+ * immediately. To get its status and the results of each control, use the
+ * `DescribeAssessment` action. To find assessments that you started earlier,
+ * use the `ListAssessments` action.
+ */
+export const startAssessment: API.OperationMethod<
+  StartAssessmentRequest & RegionInput,
+  StartAssessmentResponse,
+  StartAssessmentError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(547, __c17, 3) as any as S.Schema<StartAssessmentRequest>,
+  output: __S(548, __c17, 4) as any as S.Schema<StartAssessmentResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServiceException,
+    ResourceInUseException,
+    ResourceNotFoundException,
+    ServiceQuotaExceededException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "StartAssessment",
+  telemetry: TELEMETRY,
+  span: "StartAssessment",
 }));
 
 export type StartChangeSetError =
@@ -1751,13 +2259,13 @@ export type StartChangeSetError =
  * and Java shapes on GitHub.
  */
 export const startChangeSet: API.OperationMethod<
-  StartChangeSetRequest,
+  StartChangeSetRequest & RegionInput,
   StartChangeSetResponse,
   StartChangeSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(514, __c16, 2) as any as S.Schema<StartChangeSetRequest>,
-  output: __S(736, __c23, 0) as any as S.Schema<StartChangeSetResponse>,
+  input: __S(578, __c18, 2) as any as S.Schema<StartChangeSetRequest>,
+  output: __S(800, __c25, 0) as any as S.Schema<StartChangeSetResponse>,
   errors: [
     AccessDeniedException,
     InternalServiceException,
@@ -1767,6 +2275,7 @@ export const startChangeSet: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartChangeSet",
@@ -1785,12 +2294,12 @@ export type TagResourceError =
  * Tags a resource (either an entity or change set).
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c17, 0) as any as S.Schema<TagResourceRequest>,
+  input: __S(608, __c19, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     AccessDeniedException,
@@ -1799,6 +2308,7 @@ export const tagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1817,12 +2327,12 @@ export type UntagResourceError =
  * Removes a tag or list of tags from a resource (either an entity or change set).
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c18, 0) as any as S.Schema<UntagResourceRequest>,
+  input: __S(640, __c20, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     AccessDeniedException,
@@ -1831,6 +2341,7 @@ export const untagResource: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1899,33 +2410,181 @@ function __c2(j: number): any {
     case 4:
       return S.Array(__S(67, __c2, 3));
     case 5:
+      return S.suspend(() => S.Struct({ Value: S.String, Rationale: S.String })).annotate({
+        identifier: "TextAlternative",
+      });
+    case 6:
+      return S.Array(__S(69, __c2, 5));
+    case 7:
+      return S.suspend(() => S.Struct({ Value: __S(160, __c5, 0), Rationale: S.String })).annotate({
+        identifier: "TextListAlternative",
+      });
+    case 8:
+      return S.Array(__S(71, __c2, 7));
+    case 9:
+      return S.suspend(() => S.Struct({ Type: S.String, Text: S.String, Url: S.String })).annotate({
+        identifier: "AdditionalResource",
+      });
+    case 10:
+      return S.Array(__S(73, __c2, 9));
+    case 11:
+      return S.suspend(() => S.Struct({ Value: __S(74, __c2, 10), Rationale: S.String })).annotate({
+        identifier: "AdditionalResourcesAlternative",
+      });
+    case 12:
+      return S.Array(__S(75, __c2, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          Id: S.String,
+          Rank: S.Number,
+          Name: S.String,
+          Group: S.String,
+          Subgroup: S.String,
+          UseCaseDetails: S.optional(S.String),
+          Rationale: S.String,
+        }),
+      ).annotate({ identifier: "ListingUseCase" });
+    case 14:
+      return S.Array(__S(77, __c2, 13));
+    case 15:
+      return S.suspend(() => S.Struct({ Value: __S(78, __c2, 14), Rationale: S.String })).annotate({
+        identifier: "UseCasesAlternative",
+      });
+    case 16:
+      return S.Array(__S(79, __c2, 15));
+    case 17:
+      return S.suspend(() =>
+        S.Struct({ Id: S.String, Title: S.String, Rationale: S.String }),
+      ).annotate({ identifier: "ListingCaseStudy" });
+    case 18:
+      return S.Array(__S(81, __c2, 17));
+    case 19:
+      return S.suspend(() => S.Struct({ Value: __S(82, __c2, 18), Rationale: S.String })).annotate({
+        identifier: "CaseStudiesAlternative",
+      });
+    case 20:
+      return S.Array(__S(83, __c2, 19));
+    case 21:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ Text: __S(70, __c2, 6) }),
+        /*@__PURE__*/ S.Struct({ TextList: __S(72, __c2, 8) }),
+        /*@__PURE__*/ S.Struct({ AdditionalResources: __S(76, __c2, 12) }),
+        /*@__PURE__*/ S.Struct({ UseCases: __S(80, __c2, 16) }),
+        /*@__PURE__*/ S.Struct({ CaseStudies: __S(84, __c2, 20) }),
+      ]);
+    case 22:
+      return S.suspend(() => S.Struct({ Question: S.String, Justification: S.String })).annotate({
+        identifier: "FollowUpQuestion",
+      });
+    case 23:
+      return S.Array(__S(86, __c2, 22));
+    case 24:
+      return S.suspend(() =>
+        S.Struct({ Action: S.String, Description: S.String, Severity: S.String, Status: S.String }),
+      ).annotate({ identifier: "ListingFinding" });
+    case 25:
+      return S.Array(__S(88, __c2, 24));
+    case 26:
+      return S.suspend(() =>
+        S.Struct({
+          Status: S.String,
+          Alternatives: __S(85, __c2, 21),
+          FollowUpQuestions: __S(87, __c2, 23),
+          Findings: __S(89, __c2, 25),
+        }),
+      ).annotate({ identifier: "ContentRecommendation" });
+    case 27:
+      return S.suspend(() => S.Struct({ Url: S.String })).annotate({
+        identifier: "RecommendationCitation",
+      });
+    case 28:
+      return S.Array(__S(91, __c2, 27));
+    case 29:
+      return S.suspend(() =>
+        S.Struct({
+          ProductTitle: S.optional(__S(90, __c2, 26)),
+          ShortDescription: S.optional(__S(90, __c2, 26)),
+          LongDescription: S.optional(__S(90, __c2, 26)),
+          SupportDescription: S.optional(__S(90, __c2, 26)),
+          Highlights: S.optional(__S(90, __c2, 26)),
+          SearchKeywords: S.optional(__S(90, __c2, 26)),
+          Categories: S.optional(__S(90, __c2, 26)),
+          AdditionalResources: S.optional(__S(90, __c2, 26)),
+          Citations: __S(92, __c2, 28),
+        }),
+      ).annotate({ identifier: "ProductContentRecommendations" });
+    case 30:
+      return S.suspend(() =>
+        S.Struct({
+          Title: S.optional(__S(90, __c2, 26)),
+          ShortDescription: S.optional(__S(90, __c2, 26)),
+          LongDescription: S.optional(__S(90, __c2, 26)),
+          IntegrationDetails: S.optional(__S(90, __c2, 26)),
+          AdditionalResources: S.optional(__S(90, __c2, 26)),
+          UseCases: S.optional(__S(90, __c2, 26)),
+          CaseStudies: S.optional(__S(90, __c2, 26)),
+          Citations: __S(92, __c2, 28),
+        }),
+      ).annotate({ identifier: "SolutionContentRecommendations" });
+    case 31:
+      return S.suspend(() =>
+        S.Struct({
+          FeatureId: S.String,
+          Action: S.String,
+          Rationale: S.String,
+          Severity: S.String,
+          Status: S.String,
+        }),
+      ).annotate({ identifier: "FeatureRecommendation" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(95, __c2, 31));
+    case 1:
+      return S.suspend(() => S.Struct({ Recommendations: __S(96, __c3, 0) })).annotate({
+        identifier: "FeatureRecommendations",
+      });
+    case 2:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ ProductContentRecommendations: __S(93, __c2, 29) }),
+        /*@__PURE__*/ S.Struct({ SolutionContentRecommendations: __S(94, __c2, 30) }),
+        /*@__PURE__*/ S.Struct({ FeatureRecommendations: __S(97, __c3, 1) }),
+      ]);
+    case 3:
+      return S.Union([/*@__PURE__*/ S.Struct({ ListingRecommendations: __S(98, __c3, 2) })]);
+    case 4:
       return S.suspend(() =>
         S.Struct({
           ControlId: S.optional(S.String),
           ControlAssessmentResult: S.optional(S.String),
+          VerificationSource: S.optional(S.String),
           Errors: S.optional(__S(68, __c2, 4)),
+          ControlSummary: S.optional(__S(99, __c3, 3)),
         }),
       ).annotate({ identifier: "ControlAssessment" });
+    case 5:
+      return S.Array(__S(100, __c3, 4));
     case 6:
-      return S.Array(__S(69, __c2, 5));
-    case 7:
       return S.suspend(() =>
         S.Struct({
           AssessmentArn: S.optional(S.String),
           AssessmentId: S.optional(S.String),
           FrameworkId: S.optional(S.String),
-          AssessmentTargetSummary: S.optional(__S(96, __c3, 0)),
-          FrameworkSummary: S.optional(__S(98, __c3, 2)),
+          AssessmentTargetSummary: S.optional(__S(128, __c4, 0)),
+          FrameworkSummary: S.optional(__S(131, __c4, 3)),
           AssessmentResult: S.optional(S.String),
           CreatedAt: S.optional(S.String),
           ExpiresAt: S.optional(S.String),
-          ControlAssessments: S.optional(__S(70, __c2, 6)),
+          ControlAssessments: S.optional(__S(101, __c3, 5)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAssessmentResponse" });
   }
 }
-function __c3(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1936,13 +2595,25 @@ function __c3(j: number): any {
         identifier: "AMISecuritySummary",
       });
     case 2:
+      return S.suspend(() =>
+        S.Struct({ Tier: S.String, EntityRevision: S.optional(S.String) }),
+      ).annotate({ identifier: "ListingQualitySummary" });
+    case 3:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ AMISecuritySummary: __S(97, __c3, 1) }),
-        /*@__PURE__*/ S.Struct({ ContainerSecuritySummary: __S(97, __c3, 1) }),
+        /*@__PURE__*/ S.Struct({ AMISecuritySummary: __S(129, __c4, 1) }),
+        /*@__PURE__*/ S.Struct({ ContainerSecuritySummary: __S(129, __c4, 1) }),
+        /*@__PURE__*/ S.Struct({ ListingQualitySummary: __S(130, __c4, 2) }),
+        /*@__PURE__*/ S.Struct({ ListingRecommendationsSummary: __S(130, __c4, 2) }),
       ]);
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1954,20 +2625,20 @@ function __c4(j: number): any {
         ),
       ).annotate({ identifier: "DescribeChangeSetRequest" });
     case 1:
-      return S.Array(__S(672, __c21, 0));
+      return S.Array(__S(736, __c23, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           ChangeType: S.optional(S.String),
-          Entity: S.optional(__S(160, __c5, 0)),
+          Entity: S.optional(__S(224, __c7, 0)),
           Details: S.optional(S.String),
           DetailsDocument: S.optional(S.Any),
-          ErrorDetailList: S.optional(__S(129, __c4, 1)),
+          ErrorDetailList: S.optional(__S(193, __c6, 1)),
           ChangeName: S.optional(S.String),
         }),
       ).annotate({ identifier: "ChangeSummary" });
     case 3:
-      return S.Array(__S(130, __c4, 2));
+      return S.Array(__S(194, __c6, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -1980,12 +2651,12 @@ function __c4(j: number): any {
           Status: S.optional(S.String),
           FailureCode: S.optional(S.String),
           FailureDescription: S.optional(S.String),
-          ChangeSet: S.optional(__S(131, __c4, 3)),
+          ChangeSet: S.optional(__S(195, __c6, 3)),
         }),
       ).annotate({ identifier: "DescribeChangeSetResponse" });
   }
 }
-function __c5(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1993,7 +2664,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "Entity" });
   }
 }
-function __c6(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2017,7 +2688,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "DescribeEntityResponse" });
   }
 }
-function __c7(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2031,58 +2702,66 @@ function __c7(j: number): any {
       });
   }
 }
-function __c8(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ AMISecurityFilters: __S(97, __c3, 1) }),
-        /*@__PURE__*/ S.Struct({ ContainerSecurityFilters: __S(97, __c3, 1) }),
-      ]);
+      return S.suspend(() =>
+        S.Struct({
+          EntityId: S.optional(S.String),
+          ChangeSetId: S.optional(S.String),
+          EntityIds: S.optional(__S(160, __c5, 0)),
+        }),
+      ).annotate({ identifier: "AssessmentTargetFilter" });
     case 1:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ AMISecurityFilters: __S(129, __c4, 1) }),
+        /*@__PURE__*/ S.Struct({ ContainerSecurityFilters: __S(129, __c4, 1) }),
+      ]);
+    case 2:
       return S.suspend(() =>
         S.Struct({
           Catalog: S.String,
           FrameworkId: S.optional(S.String),
-          AssessmentTargetFilter: S.optional(__S(96, __c3, 0)),
-          FrameworkFilters: S.optional(__S(256, __c8, 0)),
+          AssessmentTargetFilter: S.optional(__S(320, __c10, 0)),
+          FrameworkFilters: S.optional(__S(321, __c10, 1)),
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/ListAssessments" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "ListAssessmentsRequest" });
-    case 2:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           AssessmentArn: S.optional(S.String),
           AssessmentId: S.optional(S.String),
           FrameworkId: S.optional(S.String),
-          AssessmentTargetSummary: S.optional(__S(96, __c3, 0)),
-          FrameworkSummary: S.optional(__S(98, __c3, 2)),
+          AssessmentTargetSummary: S.optional(__S(128, __c4, 0)),
+          FrameworkSummary: S.optional(__S(131, __c4, 3)),
           AssessmentResult: S.optional(S.String),
           CreatedAt: S.optional(S.String),
           ExpiresAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "AssessmentSummary" });
-    case 3:
-      return S.Array(__S(258, __c8, 2));
     case 4:
+      return S.Array(__S(323, __c10, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
-          AssessmentSummaryList: S.optional(__S(259, __c8, 3)),
+          AssessmentSummaryList: S.optional(__S(324, __c10, 4)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListAssessmentsResponse" });
   }
 }
-function __c9(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Catalog: S.String,
-          FilterList: S.optional(__S(321, __c10, 1)),
-          Sort: S.optional(__S(322, __c10, 2)),
+          FilterList: S.optional(__S(385, __c12, 1)),
+          Sort: S.optional(__S(386, __c12, 2)),
           MaxResults: S.optional(S.Number),
           NextToken: S.optional(S.String),
         }).pipe(
@@ -2098,58 +2777,49 @@ function __c9(j: number): any {
           StartTime: S.optional(S.String),
           EndTime: S.optional(S.String),
           Status: S.optional(S.String),
-          EntityIdList: S.optional(__S(352, __c11, 0)),
+          EntityIdList: S.optional(__S(160, __c5, 0)),
           FailureCode: S.optional(S.String),
         }),
       ).annotate({ identifier: "ChangeSetSummaryListItem" });
     case 2:
-      return S.Array(__S(289, __c9, 1));
+      return S.Array(__S(353, __c11, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ChangeSetSummaryList: S.optional(__S(290, __c9, 2)),
+          ChangeSetSummaryList: S.optional(__S(354, __c11, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListChangeSetsResponse" });
   }
 }
-function __c10(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Name: S.optional(S.String), ValueList: S.optional(__S(352, __c11, 0)) }),
+        S.Struct({ Name: S.optional(S.String), ValueList: S.optional(__S(160, __c5, 0)) }),
       ).annotate({ identifier: "Filter" });
     case 1:
-      return S.Array(__S(320, __c10, 0));
+      return S.Array(__S(384, __c12, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({ SortBy: S.optional(S.String), SortOrder: S.optional(S.String) }),
       ).annotate({ identifier: "Sort" });
   }
 }
-function __c11(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
-  }
-}
-function __c12(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ ValueList: S.optional(__S(352, __c11, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ ValueList: S.optional(__S(160, __c5, 0)) })).annotate({
         identifier: "DataProductEntityIdFilter",
       });
     case 1:
       return S.suspend(() =>
-        S.Struct({
-          ValueList: S.optional(__S(352, __c11, 0)),
-          WildCardValue: S.optional(S.String),
-        }),
+        S.Struct({ ValueList: S.optional(__S(160, __c5, 0)), WildCardValue: S.optional(S.String) }),
       ).annotate({ identifier: "DataProductTitleFilter" });
     case 2:
       return S.Array(S.String);
     case 3:
-      return S.suspend(() => S.Struct({ ValueList: S.optional(__S(386, __c12, 2)) })).annotate({
+      return S.suspend(() => S.Struct({ ValueList: S.optional(__S(418, __c13, 2)) })).annotate({
         identifier: "DataProductVisibilityFilter",
       });
     case 4:
@@ -2157,25 +2827,25 @@ function __c12(j: number): any {
         S.Struct({ AfterValue: S.optional(S.String), BeforeValue: S.optional(S.String) }),
       ).annotate({ identifier: "DataProductLastModifiedDateFilterDateRange" });
     case 5:
-      return S.suspend(() => S.Struct({ DateRange: S.optional(__S(388, __c12, 4)) })).annotate({
+      return S.suspend(() => S.Struct({ DateRange: S.optional(__S(420, __c13, 4)) })).annotate({
         identifier: "DataProductLastModifiedDateFilter",
       });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          EntityId: S.optional(__S(384, __c12, 0)),
-          ProductTitle: S.optional(__S(385, __c12, 1)),
-          Visibility: S.optional(__S(387, __c12, 3)),
-          LastModifiedDate: S.optional(__S(389, __c12, 5)),
+          EntityId: S.optional(__S(416, __c13, 0)),
+          ProductTitle: S.optional(__S(417, __c13, 1)),
+          Visibility: S.optional(__S(419, __c13, 3)),
+          LastModifiedDate: S.optional(__S(421, __c13, 5)),
         }),
       ).annotate({ identifier: "DataProductFilters" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          EntityId: S.optional(__S(384, __c12, 0)),
-          LastModifiedDate: S.optional(__S(389, __c12, 5)),
-          ProductTitle: S.optional(__S(385, __c12, 1)),
-          Visibility: S.optional(__S(387, __c12, 3)),
+          EntityId: S.optional(__S(416, __c13, 0)),
+          LastModifiedDate: S.optional(__S(421, __c13, 5)),
+          ProductTitle: S.optional(__S(417, __c13, 1)),
+          Visibility: S.optional(__S(419, __c13, 3)),
         }),
       ).annotate({ identifier: "AmiProductFilters" });
     case 8:
@@ -2185,126 +2855,153 @@ function __c12(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          EntityId: S.optional(__S(384, __c12, 0)),
-          Name: S.optional(__S(385, __c12, 1)),
-          ProductId: S.optional(__S(384, __c12, 0)),
-          ResaleAuthorizationId: S.optional(__S(384, __c12, 0)),
-          ReleaseDate: S.optional(__S(389, __c12, 5)),
-          AvailabilityEndDate: S.optional(__S(389, __c12, 5)),
-          BuyerAccounts: S.optional(__S(392, __c12, 8)),
-          State: S.optional(__S(387, __c12, 3)),
-          Targeting: S.optional(__S(387, __c12, 3)),
-          LastModifiedDate: S.optional(__S(389, __c12, 5)),
-          OfferSetId: S.optional(__S(384, __c12, 0)),
-          TargetAgreementId: S.optional(__S(384, __c12, 0)),
-          TargetAgreementIntent: S.optional(__S(387, __c12, 3)),
-          CreatedBySource: S.optional(__S(387, __c12, 3)),
+          EntityId: S.optional(__S(416, __c13, 0)),
+          Name: S.optional(__S(417, __c13, 1)),
+          ProductId: S.optional(__S(416, __c13, 0)),
+          ResaleAuthorizationId: S.optional(__S(416, __c13, 0)),
+          SubsidiaryAuthorizationId: S.optional(__S(416, __c13, 0)),
+          ReleaseDate: S.optional(__S(421, __c13, 5)),
+          AvailabilityEndDate: S.optional(__S(421, __c13, 5)),
+          BuyerAccounts: S.optional(__S(424, __c13, 8)),
+          State: S.optional(__S(419, __c13, 3)),
+          Targeting: S.optional(__S(419, __c13, 3)),
+          LastModifiedDate: S.optional(__S(421, __c13, 5)),
+          OfferSetId: S.optional(__S(416, __c13, 0)),
+          TargetAgreementId: S.optional(__S(416, __c13, 0)),
+          TargetAgreementIntent: S.optional(__S(419, __c13, 3)),
+          CreatedBySource: S.optional(__S(419, __c13, 3)),
         }),
       ).annotate({ identifier: "OfferFilters" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          DateRange: S.optional(__S(388, __c12, 4)),
-          ValueList: S.optional(__S(352, __c11, 0)),
+          DateRange: S.optional(__S(420, __c13, 4)),
+          ValueList: S.optional(__S(160, __c5, 0)),
         }),
       ).annotate({ identifier: "ResaleAuthorizationCreatedDateFilter" });
     case 11:
       return S.suspend(() =>
         S.Struct({
-          EntityId: S.optional(__S(384, __c12, 0)),
-          Name: S.optional(__S(385, __c12, 1)),
-          ProductId: S.optional(__S(385, __c12, 1)),
-          CreatedDate: S.optional(__S(394, __c12, 10)),
-          AvailabilityEndDate: S.optional(__S(394, __c12, 10)),
-          ManufacturerAccountId: S.optional(__S(385, __c12, 1)),
-          ProductName: S.optional(__S(385, __c12, 1)),
-          ManufacturerLegalName: S.optional(__S(385, __c12, 1)),
-          ResellerAccountID: S.optional(__S(385, __c12, 1)),
-          ResellerLegalName: S.optional(__S(385, __c12, 1)),
-          Status: S.optional(__S(387, __c12, 3)),
-          OfferExtendedStatus: S.optional(__S(384, __c12, 0)),
-          LastModifiedDate: S.optional(__S(389, __c12, 5)),
-          ResellerRole: S.optional(__S(387, __c12, 3)),
-          SourceAuthorization: S.optional(__S(384, __c12, 0)),
-          IssuerAccountId: S.optional(__S(384, __c12, 0)),
+          EntityId: S.optional(__S(416, __c13, 0)),
+          Name: S.optional(__S(417, __c13, 1)),
+          ProductId: S.optional(__S(417, __c13, 1)),
+          CreatedDate: S.optional(__S(426, __c13, 10)),
+          AvailabilityEndDate: S.optional(__S(426, __c13, 10)),
+          ManufacturerAccountId: S.optional(__S(417, __c13, 1)),
+          ProductName: S.optional(__S(417, __c13, 1)),
+          ManufacturerLegalName: S.optional(__S(417, __c13, 1)),
+          ResellerAccountID: S.optional(__S(417, __c13, 1)),
+          ResellerLegalName: S.optional(__S(417, __c13, 1)),
+          Status: S.optional(__S(419, __c13, 3)),
+          OfferExtendedStatus: S.optional(__S(416, __c13, 0)),
+          LastModifiedDate: S.optional(__S(421, __c13, 5)),
+          ResellerRole: S.optional(__S(419, __c13, 3)),
+          SourceAuthorization: S.optional(__S(416, __c13, 0)),
+          IssuerAccountId: S.optional(__S(416, __c13, 0)),
         }),
       ).annotate({ identifier: "ResaleAuthorizationFilters" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          EntityId: S.optional(__S(384, __c12, 0)),
-          Name: S.optional(__S(384, __c12, 0)),
-          State: S.optional(__S(387, __c12, 3)),
-          ReleaseDate: S.optional(__S(389, __c12, 5)),
-          AssociatedOfferIds: S.optional(__S(384, __c12, 0)),
-          SolutionId: S.optional(__S(384, __c12, 0)),
-          LastModifiedDate: S.optional(__S(389, __c12, 5)),
+          EntityId: S.optional(__S(416, __c13, 0)),
+          Name: S.optional(__S(416, __c13, 0)),
+          State: S.optional(__S(419, __c13, 3)),
+          ReleaseDate: S.optional(__S(421, __c13, 5)),
+          AssociatedOfferIds: S.optional(__S(416, __c13, 0)),
+          SolutionId: S.optional(__S(416, __c13, 0)),
+          LastModifiedDate: S.optional(__S(421, __c13, 5)),
         }),
       ).annotate({ identifier: "OfferSetFilters" });
     case 13:
-      return S.Union([
-        /*@__PURE__*/ S.Struct({ DataProductFilters: __S(390, __c12, 6) }),
-        /*@__PURE__*/ S.Struct({ SaaSProductFilters: __S(390, __c12, 6) }),
-        /*@__PURE__*/ S.Struct({ AmiProductFilters: __S(391, __c12, 7) }),
-        /*@__PURE__*/ S.Struct({ OfferFilters: __S(393, __c12, 9) }),
-        /*@__PURE__*/ S.Struct({ ContainerProductFilters: __S(391, __c12, 7) }),
-        /*@__PURE__*/ S.Struct({ ResaleAuthorizationFilters: __S(395, __c12, 11) }),
-        /*@__PURE__*/ S.Struct({ MachineLearningProductFilters: __S(391, __c12, 7) }),
-        /*@__PURE__*/ S.Struct({ OfferSetFilters: __S(396, __c12, 12) }),
-      ]);
+      return S.suspend(() =>
+        S.Struct({
+          EntityId: S.optional(__S(416, __c13, 0)),
+          ProductId: S.optional(__S(416, __c13, 0)),
+          State: S.optional(__S(419, __c13, 3)),
+        }),
+      ).annotate({ identifier: "ExpressPrivateOfferConfigurationFilters" });
     case 14:
+      return S.suspend(() =>
+        S.Struct({
+          EntityId: S.optional(__S(416, __c13, 0)),
+          Status: S.optional(__S(419, __c13, 3)),
+          ResourceId: S.optional(__S(416, __c13, 0)),
+          ResourceName: S.optional(__S(417, __c13, 1)),
+          Name: S.optional(__S(417, __c13, 1)),
+          SubsidiaryAccountId: S.optional(__S(416, __c13, 0)),
+          CreatedDate: S.optional(__S(421, __c13, 5)),
+          LastModifiedDate: S.optional(__S(421, __c13, 5)),
+        }),
+      ).annotate({ identifier: "SubsidiaryAuthorizationFilters" });
+    case 15:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ DataProductFilters: __S(422, __c13, 6) }),
+        /*@__PURE__*/ S.Struct({ SaaSProductFilters: __S(422, __c13, 6) }),
+        /*@__PURE__*/ S.Struct({ AmiProductFilters: __S(423, __c13, 7) }),
+        /*@__PURE__*/ S.Struct({ OfferFilters: __S(425, __c13, 9) }),
+        /*@__PURE__*/ S.Struct({ ContainerProductFilters: __S(423, __c13, 7) }),
+        /*@__PURE__*/ S.Struct({ ResaleAuthorizationFilters: __S(427, __c13, 11) }),
+        /*@__PURE__*/ S.Struct({ MachineLearningProductFilters: __S(423, __c13, 7) }),
+        /*@__PURE__*/ S.Struct({ OfferSetFilters: __S(428, __c13, 12) }),
+        /*@__PURE__*/ S.Struct({ ExpressPrivateOfferConfigurationFilters: __S(429, __c13, 13) }),
+        /*@__PURE__*/ S.Struct({ SubsidiaryAuthorizationFilters: __S(430, __c13, 14) }),
+      ]);
+    case 16:
       return S.suspend(() =>
         S.Struct({ SortBy: S.optional(S.String), SortOrder: S.optional(S.String) }),
       ).annotate({ identifier: "DataProductSort" });
-    case 15:
+    case 17:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ DataProductSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ SaaSProductSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ AmiProductSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ OfferSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ ContainerProductSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ ResaleAuthorizationSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ MachineLearningProductSort: __S(398, __c12, 14) }),
-        /*@__PURE__*/ S.Struct({ OfferSetSort: __S(398, __c12, 14) }),
+        /*@__PURE__*/ S.Struct({ DataProductSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ SaaSProductSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ AmiProductSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ OfferSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ ContainerProductSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ ResaleAuthorizationSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ MachineLearningProductSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ OfferSetSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ ExpressPrivateOfferConfigurationSort: __S(432, __c13, 16) }),
+        /*@__PURE__*/ S.Struct({ SubsidiaryAuthorizationSort: __S(432, __c13, 16) }),
       ]);
-    case 16:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           Catalog: S.String,
           EntityType: S.String,
-          FilterList: S.optional(__S(321, __c10, 1)),
-          Sort: S.optional(__S(322, __c10, 2)),
+          FilterList: S.optional(__S(385, __c12, 1)),
+          Sort: S.optional(__S(386, __c12, 2)),
           NextToken: S.optional(S.String),
           MaxResults: S.optional(S.Number),
           OwnershipType: S.optional(S.String),
-          EntityTypeFilters: S.optional(__S(397, __c12, 13)),
-          EntityTypeSort: S.optional(__S(399, __c12, 15)),
+          EntityTypeFilters: S.optional(__S(431, __c13, 15)),
+          EntityTypeSort: S.optional(__S(433, __c13, 17)),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/ListEntities" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "ListEntitiesRequest" });
-    case 17:
+    case 19:
       return S.suspend(() =>
         S.Struct({ ProductTitle: S.optional(S.String), Visibility: S.optional(S.String) }),
       ).annotate({ identifier: "AmiProductSummary" });
-    case 18:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
           ProductId: S.optional(S.String),
           ResaleAuthorizationId: S.optional(S.String),
+          SubsidiaryAuthorizationId: S.optional(S.String),
           ReleaseDate: S.optional(S.String),
           AvailabilityEndDate: S.optional(S.String),
-          BuyerAccounts: S.optional(__S(352, __c11, 0)),
+          BuyerAccounts: S.optional(__S(160, __c5, 0)),
           State: S.optional(S.String),
-          Targeting: S.optional(__S(386, __c12, 2)),
+          Targeting: S.optional(__S(418, __c13, 2)),
           OfferSetId: S.optional(S.String),
           TargetAgreementId: S.optional(S.String),
           TargetAgreementIntent: S.optional(S.String),
           CreatedBySource: S.optional(S.String),
         }),
       ).annotate({ identifier: "OfferSummary" });
-    case 19:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
@@ -2323,17 +3020,32 @@ function __c12(j: number): any {
           IssuerAccountId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResaleAuthorizationSummary" });
-    case 20:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
           State: S.optional(S.String),
           ReleaseDate: S.optional(S.String),
-          AssociatedOfferIds: S.optional(__S(352, __c11, 0)),
+          AssociatedOfferIds: S.optional(__S(160, __c5, 0)),
           SolutionId: S.optional(S.String),
         }),
       ).annotate({ identifier: "OfferSetSummary" });
-    case 21:
+    case 23:
+      return S.suspend(() =>
+        S.Struct({ ProductId: S.optional(S.String), State: S.optional(S.String) }),
+      ).annotate({ identifier: "ExpressPrivateOfferConfigurationSummary" });
+    case 24:
+      return S.suspend(() =>
+        S.Struct({
+          Name: S.optional(S.String),
+          Status: S.optional(S.String),
+          ResourceId: S.optional(S.String),
+          ResourceName: S.optional(S.String),
+          SubsidiaryAccountId: S.optional(S.String),
+          CreatedDate: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SubsidiaryAuthorizationSummary" });
+    case 25:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
@@ -2342,28 +3054,30 @@ function __c12(j: number): any {
           EntityArn: S.optional(S.String),
           LastModifiedDate: S.optional(S.String),
           Visibility: S.optional(S.String),
-          AmiProductSummary: S.optional(__S(401, __c12, 17)),
-          ContainerProductSummary: S.optional(__S(401, __c12, 17)),
-          DataProductSummary: S.optional(__S(401, __c12, 17)),
-          SaaSProductSummary: S.optional(__S(401, __c12, 17)),
-          OfferSummary: S.optional(__S(402, __c12, 18)),
-          ResaleAuthorizationSummary: S.optional(__S(403, __c12, 19)),
-          MachineLearningProductSummary: S.optional(__S(401, __c12, 17)),
-          OfferSetSummary: S.optional(__S(404, __c12, 20)),
+          AmiProductSummary: S.optional(__S(435, __c13, 19)),
+          ContainerProductSummary: S.optional(__S(435, __c13, 19)),
+          DataProductSummary: S.optional(__S(435, __c13, 19)),
+          SaaSProductSummary: S.optional(__S(435, __c13, 19)),
+          OfferSummary: S.optional(__S(436, __c13, 20)),
+          ResaleAuthorizationSummary: S.optional(__S(437, __c13, 21)),
+          MachineLearningProductSummary: S.optional(__S(435, __c13, 19)),
+          OfferSetSummary: S.optional(__S(438, __c13, 22)),
+          ExpressPrivateOfferConfigurationSummary: S.optional(__S(439, __c13, 23)),
+          SubsidiaryAuthorizationSummary: S.optional(__S(440, __c13, 24)),
         }),
       ).annotate({ identifier: "EntitySummary" });
-    case 22:
-      return S.Array(__S(405, __c12, 21));
-    case 23:
+    case 26:
+      return S.Array(__S(441, __c13, 25));
+    case 27:
       return S.suspend(() =>
         S.Struct({
-          EntitySummaryList: S.optional(__S(406, __c12, 22)),
+          EntitySummaryList: S.optional(__S(442, __c13, 26)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListEntitiesResponse" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2380,21 +3094,21 @@ function __c13(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.optional(S.String), Tags: S.optional(__S(449, __c14, 1)) }),
+        S.Struct({ ResourceArn: S.optional(S.String), Tags: S.optional(__S(481, __c15, 1)) }),
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Key: S.String, Value: S.String })).annotate({
         identifier: "Tag",
       });
     case 1:
-      return S.Array(__S(448, __c14, 0));
+      return S.Array(__S(480, __c15, 0));
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2411,29 +3125,58 @@ function __c15(j: number): any {
       ).annotate({ identifier: "PutResourcePolicyRequest" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ ControlId: S.String, Input: S.optional(S.Any) })).annotate({
+        identifier: "ControlInput",
+      });
+    case 1:
+      return S.Array(__S(544, __c17, 0));
+    case 2:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Catalog: S.String,
+          ClientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+          FrameworkId: S.String,
+          EntityId: S.String,
+          Controls: S.optional(__S(545, __c17, 1)),
+          Tags: S.optional(__S(546, __c17, 2)),
+        }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/StartAssessment" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "StartAssessmentRequest" });
+    case 4:
+      return S.suspend(() => S.Struct({ AssessmentId: S.optional(S.String) })).annotate({
+        identifier: "StartAssessmentResponse",
+      });
+  }
+}
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ChangeType: S.String,
-          Entity: __S(160, __c5, 0),
-          EntityTags: S.optional(__S(449, __c14, 1)),
+          Entity: __S(224, __c7, 0),
+          EntityTags: S.optional(__S(481, __c15, 1)),
           Details: S.optional(S.String),
           DetailsDocument: S.optional(S.Any),
           ChangeName: S.optional(S.String),
         }),
       ).annotate({ identifier: "Change" });
     case 1:
-      return S.Array(__S(512, __c16, 0));
+      return S.Array(__S(576, __c18, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           Catalog: S.String,
-          ChangeSet: __S(513, __c16, 1),
+          ChangeSet: __S(577, __c18, 1),
           ChangeSetName: S.optional(S.String),
           ClientRequestToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          ChangeSetTags: S.optional(__S(449, __c14, 1)),
+          ChangeSetTags: S.optional(__S(481, __c15, 1)),
           Intent: S.optional(S.String),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/StartChangeSet" }), svc, auth, proto, ver, rules),
@@ -2441,27 +3184,27 @@ function __c16(j: number): any {
       ).annotate({ identifier: "StartChangeSetRequest" });
   }
 }
-function __c17(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.String, Tags: __S(449, __c14, 1) }).pipe(
+        S.Struct({ ResourceArn: S.String, Tags: __S(481, __c15, 1) }).pipe(
           T.all(T.Http({ method: "POST", uri: "/TagResource" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c18(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.String, TagKeys: __S(352, __c11, 0) }).pipe(
+        S.Struct({ ResourceArn: S.String, TagKeys: __S(160, __c5, 0) }).pipe(
           T.all(T.Http({ method: "POST", uri: "/UntagResource" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c19(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2475,20 +3218,20 @@ function __c19(j: number): any {
         }),
       ).annotate({ identifier: "ValidationExceptionField" });
     case 1:
-      return S.Array(__S(608, __c19, 0));
+      return S.Array(__S(672, __c21, 0));
   }
 }
-function __c20(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Catalog: S.String, EntityId: S.String })).annotate({
         identifier: "EntityRequest",
       });
     case 1:
-      return S.Array(__S(640, __c20, 0));
+      return S.Array(__S(704, __c22, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ EntityRequestList: __S(641, __c20, 1) }).pipe(
+        S.Struct({ EntityRequestList: __S(705, __c22, 1) }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/BatchDescribeEntities" }),
             svc,
@@ -2510,19 +3253,19 @@ function __c20(j: number): any {
         }),
       ).annotate({ identifier: "EntityDetail" });
     case 4:
-      return S.Record(S.String, /*@__PURE__*/ __S(643, __c20, 3).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(707, __c22, 3).pipe(S.optional));
     case 5:
-      return S.Record(S.String, /*@__PURE__*/ __S(672, __c21, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(736, __c23, 0).pipe(S.optional));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          EntityDetails: S.optional(__S(644, __c20, 4)),
-          Errors: S.optional(__S(645, __c20, 5)),
+          EntityDetails: S.optional(__S(708, __c22, 4)),
+          Errors: S.optional(__S(709, __c22, 5)),
         }),
       ).annotate({ identifier: "BatchDescribeEntitiesResponse" });
   }
 }
-function __c21(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2530,7 +3273,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "BatchDescribeErrorDetail" });
   }
 }
-function __c22(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2543,7 +3286,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CancelChangeSetRequest" });
   }
 }
-function __c23(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

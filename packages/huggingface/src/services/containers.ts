@@ -4,6 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
+import { HuggingFaceServiceErrors } from "../errors.ts";
 import {
   HuggingFaceProtocol,
   type HuggingFaceOpError,
@@ -34,37 +35,84 @@ export class BadRequest
     /*@__PURE__*/ S.TaggedError<BadRequest>()("BadRequest", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body | string;
+}
 
 export class Conflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Conflict>()("Conflict", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4, __c1, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body | string;
+}
 
 export class NotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body | string;
+}
 
 export class UnprocessableEntity
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<UnprocessableEntity>()("UnprocessableEntity", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(54, __c13, 2)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body | string;
+}
 
+export interface AssignResourceGroupRequest {
+  namespace: string;
+  repo: string;
+  /** The resource group to assign the repository to. If null, the repository is removed from any resource group. */
+  resourceGroupId: string | null;
+}
+export type AssignResourceGroupResponseType =
+  | "dataset"
+  | "model"
+  | "space"
+  | "bucket"
+  | "kernel"
+  | "container";
+export interface AssignResourceGroupResponse {
+  name: string;
+  type: AssignResourceGroupResponseType;
+  private: boolean;
+  addedBy: string;
+}
 export interface BatchFileOperationsRequest {
   namespace: string;
   repo: string;
@@ -103,16 +151,16 @@ export interface CreateBucketRequest {
   namespace: string;
   repo: string;
   /** Bucket visibility. Defaults to public. Cannot be specified along with visibility. */
-  private?: boolean | null;
+  private?: boolean | null | undefined;
   /** Bucket visibility. Cannot be specified along with private. */
-  visibility?: CreateBucketRequestVisibility | (string & {});
-  resourceGroupId?: string;
+  visibility?: CreateBucketRequestVisibility | (string & {}) | undefined;
+  resourceGroupId?: string | undefined;
   /** CDN pre-warming regions */
-  cdn?: CreateBucketRequestCdnList;
+  cdn?: CreateBucketRequestCdnList | undefined;
   /** The region where the bucket is hosted. */
-  region?: CreateBucketRequestRegion | (string & {});
+  region?: CreateBucketRequestRegion | (string & {}) | undefined;
   /** Free-text description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface CreateBucketResponse {
   url: string;
@@ -125,6 +173,12 @@ export interface DeleteBucketRequest {
   repo: string;
 }
 export interface DeleteBucketResponse {}
+export interface DeleteTagRequest {
+  namespace: string;
+  repo: string;
+  tag: string;
+}
+export interface DeleteTagResponse {}
 export interface GetBucketDetailsRequest {
   namespace: string;
   repo: string;
@@ -133,7 +187,7 @@ export type GetBucketDetailsResponseRepoType = "bucket" | "container";
 export type GetBucketDetailsResponseAdminTagsList = Array<string>;
 export interface GetBucketDetailsResponseDisabled {
   reason: string;
-  hideReadme?: boolean;
+  hideReadme?: boolean | undefined;
 }
 export type GetBucketDetailsResponseCdnRegionsItemProvider = "gcp" | "aws";
 export type GetBucketDetailsResponseCdnRegionsItemRegion = "us" | "eu";
@@ -146,16 +200,16 @@ export interface GetBucketDetailsResponseResourceGroup {
   /** A hex string of 24 characters representing an ObjectId. */
   id: string;
   name: string;
-  numUsers?: number;
+  numUsers?: number | undefined;
 }
 export interface GetBucketDetailsResponse {
   /** A hex string of 24 characters representing an ObjectId. */
   _id: string;
   author: string;
   id: string;
-  private?: boolean | null;
+  private?: boolean | null | undefined;
   /** Free-text description of the bucket / container image */
-  description?: string | null;
+  description?: string | null | undefined;
   createdAt: string;
   /** Moves on every successful change to the bucket's files. Poll it to know when to re-list instead of re-listing every path. */
   updatedAt: string;
@@ -164,18 +218,18 @@ export interface GetBucketDetailsResponse {
   /** The total number of files in the bucket */
   totalFiles: number;
   repoType: GetBucketDetailsResponseRepoType;
-  adminTags?: GetBucketDetailsResponseAdminTagsList;
-  disabled?: GetBucketDetailsResponseDisabled;
+  adminTags?: GetBucketDetailsResponseAdminTagsList | undefined;
+  disabled?: GetBucketDetailsResponseDisabled | undefined;
   cdnRegions: GetBucketDetailsResponseCdnRegionsList;
-  resourceGroup?: GetBucketDetailsResponseResourceGroup;
+  resourceGroup?: GetBucketDetailsResponseResourceGroup | undefined;
 }
 export interface GetFileMetadataRequest {
   namespace: string;
   repo: string;
   path: string;
-  noContentDisposition?: string;
-  download?: string;
-  accept?: string;
+  noContentDisposition?: string | undefined;
+  download?: string | undefined;
+  accept?: string | undefined;
 }
 export interface GetFileMetadataResponse {
   /** The XET hash of the file */
@@ -189,7 +243,25 @@ export interface GetFileMetadataResponse {
   /** The size of the file */
   size: number;
   /** The content type of the file */
-  contentType?: string;
+  contentType?: string | undefined;
+  /** ISO 8601 timestamp of when the file was added to the bucket */
+  uploadedAt: string;
+  /** ISO 8601 original file modification time, when set by the uploader */
+  mtime?: string | undefined;
+  /** Sub-millisecond remainder of mtime, in nanoseconds (0-999_999) */
+  mtimeNanos?: number | undefined;
+  /** POSIX st_mode of the file, when set by the uploader */
+  mode?: number | undefined;
+}
+export interface GetResourceGroupRequest {
+  namespace: string;
+  repo: string;
+}
+export interface GetResourceGroupResponse {
+  /** A hex string of 24 characters representing an ObjectId. */
+  id: string;
+  name: string;
+  numUsers?: number | undefined;
 }
 /** Sort order. `path` (default) sorts lexicographically; `uploadedAt` sorts by most recent upload first. In recursive mode `uploadedAt` is only supported at the bucket root (no path prefix). In non-recursive mode, only supported at root or exact folder prefixes. */
 export type ListFilesRequestSort = "path" | "uploadedAt";
@@ -199,30 +271,33 @@ export interface ListFilesRequest {
   namespace: string;
   repo: string;
   path: string;
-  limit?: number;
-  cursor?: string;
-  recursive?: string;
-  sort?: ListFilesRequestSort | (string & {});
-  direction?: ListFilesRequestDirection | (string & {});
+  limit?: number | undefined;
+  cursor?: string | undefined;
+  startAfter?: string | undefined;
+  recursive?: string | undefined;
+  sort?: ListFilesRequestSort | (string & {}) | undefined;
+  direction?: ListFilesRequestDirection | (string & {}) | undefined;
 }
 export type ListFilesResponseBodyItemType = "file" | "directory";
 export interface ListFilesResponseBodyItem {
   type: ListFilesResponseBodyItemType;
   path: string;
-  size?: number;
+  size?: number | undefined;
   /** Not defined for directories */
-  xetHash?: string;
-  mtime?: string;
+  xetHash?: string | undefined;
+  mtime?: string | undefined;
   /** Sub-millisecond remainder of mtime, in nanoseconds (0-999_999) */
-  mtimeNanos?: number;
+  mtimeNanos?: number | undefined;
   uploadedAt: string;
-  contentType?: string;
+  contentType?: string | undefined;
+  /** POSIX st_mode, when set by the uploader. With the S_IFLNK type bits (0o120000), the file is a symlink whose content is the target */
+  mode?: number | undefined;
 }
 export type ListFilesResponseBodyList = Array<ListFilesResponseBodyItem>;
 export type ListFilesResponse = ListFilesResponseBodyList;
 export interface ListNamespaceBucketsRequest {
   namespace: string;
-  search?: string;
+  search?: string | undefined;
 }
 export type ListNamespaceBucketsResponseBodyItemRepoType = "bucket" | "container";
 export type ListNamespaceBucketsResponseBodyItemAdminTagsList = Array<string>;
@@ -243,9 +318,9 @@ export interface ListNamespaceBucketsResponseBodyItem {
   _id: string;
   author: string;
   id: string;
-  private?: boolean | null;
+  private?: boolean | null | undefined;
   /** Free-text description of the bucket / container image */
-  description?: string | null;
+  description?: string | null | undefined;
   createdAt: string;
   /** Moves on every successful change to the bucket's files. Poll it to know when to re-list instead of re-listing every path. */
   updatedAt: string;
@@ -254,10 +329,10 @@ export interface ListNamespaceBucketsResponseBodyItem {
   /** The total number of files in the bucket */
   totalFiles: number;
   repoType: ListNamespaceBucketsResponseBodyItemRepoType;
-  adminTags?: ListNamespaceBucketsResponseBodyItemAdminTagsList;
-  disabled?: GetBucketDetailsResponseDisabled;
+  adminTags?: ListNamespaceBucketsResponseBodyItemAdminTagsList | undefined;
+  disabled?: GetBucketDetailsResponseDisabled | undefined;
   cdnRegions: ListNamespaceBucketsResponseBodyItemCdnRegionsList;
-  resourceGroup?: GetBucketDetailsResponseResourceGroup;
+  resourceGroup?: GetBucketDetailsResponseResourceGroup | undefined;
 }
 export type ListNamespaceBucketsResponseBodyList = Array<ListNamespaceBucketsResponseBodyItem>;
 export type ListNamespaceBucketsResponse = ListNamespaceBucketsResponseBodyList;
@@ -272,14 +347,16 @@ export type ListPathsInfoResponseBodyItemType = "file" | "directory";
 export interface ListPathsInfoResponseBodyItem {
   type: ListPathsInfoResponseBodyItemType;
   path: string;
-  size?: number;
+  size?: number | undefined;
   /** Not defined for directories */
-  xetHash?: string;
-  mtime?: string;
+  xetHash?: string | undefined;
+  mtime?: string | undefined;
   /** Sub-millisecond remainder of mtime, in nanoseconds (0-999_999) */
-  mtimeNanos?: number;
+  mtimeNanos?: number | undefined;
   uploadedAt: string;
-  contentType?: string;
+  contentType?: string | undefined;
+  /** POSIX st_mode, when set by the uploader. With the S_IFLNK type bits (0o120000), the file is a symlink whose content is the target */
+  mode?: number | undefined;
 }
 export type ListPathsInfoResponseBodyList = Array<ListPathsInfoResponseBodyItem>;
 export type ListPathsInfoResponse = ListPathsInfoResponseBodyList;
@@ -288,11 +365,11 @@ export type RegistryTokenRequestScopeCase1List = Array<string>;
 export type RegistryTokenRequestScope = string | RegistryTokenRequestScopeCase1List;
 export interface RegistryTokenRequest {
   service: string;
-  scope?: RegistryTokenRequestScope;
+  scope?: RegistryTokenRequestScope | undefined;
 }
 export interface RegistryTokenResponse {
   /** EdDSA JWT signed by the moon JWT key, carrying `access[]`. */
-  token: string;
+  token: string | Redacted.Redacted<string>;
   /** Identical to `token` -- Docker Distribution v2 accepts either field. */
   access_token: string | Redacted.Redacted<string>;
   /** JWT lifetime in seconds. */
@@ -311,8 +388,8 @@ export type UpdateBucketSettingsRequestCdnRegionsList =
 export interface UpdateBucketSettingsRequest {
   namespace: string;
   repo: string;
-  private?: unknown;
-  cdnRegions?: UpdateBucketSettingsRequestCdnRegionsList;
+  private?: unknown | undefined;
+  cdnRegions?: UpdateBucketSettingsRequestCdnRegionsList | undefined;
 }
 export type UpdateBucketSettingsResponseCdnRegionsItemProvider = "gcp" | "aws";
 export type UpdateBucketSettingsResponseCdnRegionsItemRegion = "us" | "eu";
@@ -323,8 +400,8 @@ export interface UpdateBucketSettingsResponseCdnRegionsItem {
 export type UpdateBucketSettingsResponseCdnRegionsList =
   Array<UpdateBucketSettingsResponseCdnRegionsItem>;
 export interface UpdateBucketSettingsResponse {
-  private?: boolean;
-  cdnRegions?: UpdateBucketSettingsResponseCdnRegionsList;
+  private?: boolean | undefined;
+  cdnRegions?: UpdateBucketSettingsResponseCdnRegionsList | undefined;
 }
 export interface XetReadTokenRequest {
   namespace: string;
@@ -344,17 +421,58 @@ export interface XetWriteTokenResponse {
   exp: number;
   accessToken: string | Redacted.Redacted<string>;
 }
+export interface Error400Body {
+  error: string;
+}
+export interface Error409Body {
+  error: string;
+  url: string;
+  /** A hex string of 24 characters representing an ObjectId. */
+  id: string;
+}
+export type Error422BodyFailedItem = BatchFileOperationsResponseFailedItem;
+/** List of failed operations */
+export type Error422BodyFailedList = Array<BatchFileOperationsResponseFailedItem>;
+export interface Error422Body {
+  /** True if all operations succeeded */
+  success: boolean;
+  /** Total number of operations attempted */
+  processed: number;
+  /** Number of successful operations */
+  succeeded: number;
+  /** List of failed operations */
+  failed: Error422BodyFailedList;
+}
+export type AssignResourceGroupError = HuggingFaceOpError;
+/** Assign resource group Assign, move, or unassign an organization-owned repository to a resource group. Pass null to unassign. User-owned repositories are not eligible. */
+export const assignResourceGroup: API.OperationMethod<
+  AssignResourceGroupRequest,
+  AssignResourceGroupResponse,
+  AssignResourceGroupError,
+  HuggingFaceOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(56, __c14, 0) as any as S.Schema<AssignResourceGroupRequest>,
+  output: __S(57, __c14, 1) as any as S.Schema<AssignResourceGroupResponse>,
+  errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
+  protocol: HuggingFaceProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "AssignResourceGroup",
+}));
+
 export type BatchFileOperationsError = UnprocessableEntity | HuggingFaceOpError;
-/** Batch file operations Accepts NDJSON (newline-delimited JSON) where each line is an addFile, copyFile, or deleteFile instruction. All add/copy operations must come before all delete operations. JSON-lines payload: ```json '{"type":"addFile","path":"...","xetHash":"...","mtime":...,"mtimeNanos":...,"contentType":"..."}' + '{"type":"copyFile","path":"...","xetHash":"...","sourceRepoType":"...","sourceRepoId":"...","mtime":...,"mtimeNanos":...,"contentType":"..."}' + '{"type":"deleteFile","path":"..."}' ``` */
+/** Batch file operations Accepts NDJSON (newline-delimited JSON) where each line is an addFile, copyFile, updateMetadata, or deleteFile instruction. All add/copy/update operations must come before all delete operations. addFile and copyFile set the whole state of the file: `mtime` and `mode` are cleared when omitted. updateMetadata only changes the metadata it is given, on an existing file, without touching its content or `uploadedAt`. `mode` is the POSIX st_mode (decimal integer); with the S_IFLNK file type bits, the file is a symlink whose content is the target. JSON-lines payload: ```json '{"type":"addFile","path":"...","xetHash":"...","mtime":...,"mtimeNanos":...,"contentType":"...","mode":...}' + '{"type":"copyFile","path":"...","xetHash":"...","sourceRepoType":"...","sourceRepoId":"...","mtime":...,"mtimeNanos":...,"contentType":"...","mode":...}' + '{"type":"updateMetadata","path":"...","mtime":...,"mtimeNanos":...,"contentType":"...","mode":...}' + '{"type":"deleteFile","path":"..."}' ``` */
 export const batchFileOperations: API.OperationMethod<
   BatchFileOperationsRequest,
   BatchFileOperationsResponse,
   BatchFileOperationsError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(28, __c7, 0) as any as S.Schema<BatchFileOperationsRequest>,
-  output: __S(31, __c7, 3) as any as S.Schema<BatchFileOperationsResponse>,
+  input: __S(60, __c15, 0) as any as S.Schema<BatchFileOperationsRequest>,
+  output: __S(54, __c13, 2) as any as S.Schema<BatchFileOperationsResponse>,
   errors: [UnprocessableEntity],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -369,9 +487,10 @@ export const createBucket: API.OperationMethod<
   CreateBucketError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c8, 0) as any as S.Schema<CreateBucketRequest>,
-  output: __S(33, __c8, 1) as any as S.Schema<CreateBucketResponse>,
+  input: __S(64, __c16, 0) as any as S.Schema<CreateBucketRequest>,
+  output: __S(65, __c16, 1) as any as S.Schema<CreateBucketResponse>,
   errors: [Conflict],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -386,13 +505,32 @@ export const deleteBucket: API.OperationMethod<
   DeleteBucketError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c10, 0) as any as S.Schema<DeleteBucketRequest>,
-  output: __S(41, __c10, 1) as any as S.Schema<DeleteBucketResponse>,
+  input: __S(72, __c18, 0) as any as S.Schema<DeleteBucketRequest>,
+  output: __S(76, __c19, 0) as any as S.Schema<DeleteBucketResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteBucket",
+}));
+
+export type DeleteTagError = HuggingFaceOpError;
+/** Delete tag Deletes a single tag from a container image. The underlying image data is untouched. */
+export const deleteTag: API.OperationMethod<
+  DeleteTagRequest,
+  DeleteTagResponse,
+  DeleteTagError,
+  HuggingFaceOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(80, __c20, 0) as any as S.Schema<DeleteTagRequest>,
+  output: __S(76, __c19, 0) as any as S.Schema<DeleteTagResponse>,
+  errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
+  protocol: HuggingFaceProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteTag",
 }));
 
 export type GetBucketDetailsError = HuggingFaceOpError;
@@ -403,9 +541,10 @@ export const getBucketDetails: API.OperationMethod<
   GetBucketDetailsError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(44, __c11, 0) as any as S.Schema<GetBucketDetailsRequest>,
-  output: __S(51, __c12, 3) as any as S.Schema<GetBucketDetailsResponse>,
+  input: __S(84, __c21, 0) as any as S.Schema<GetBucketDetailsRequest>,
+  output: __S(94, __c23, 2) as any as S.Schema<GetBucketDetailsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -420,13 +559,32 @@ export const getFileMetadata: API.OperationMethod<
   GetFileMetadataError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(52, __c13, 0) as any as S.Schema<GetFileMetadataRequest>,
-  output: __S(53, __c13, 1) as any as S.Schema<GetFileMetadataResponse>,
+  input: __S(8, __c2, 0) as any as S.Schema<GetFileMetadataRequest>,
+  output: __S(9, __c2, 1) as any as S.Schema<GetFileMetadataResponse>,
   errors: [BadRequest, NotFound],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetFileMetadata",
+}));
+
+export type GetResourceGroupError = HuggingFaceOpError;
+/** Get resource group */
+export const getResourceGroup: API.OperationMethod<
+  GetResourceGroupRequest,
+  GetResourceGroupResponse,
+  GetResourceGroupError,
+  HuggingFaceOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(12, __c3, 0) as any as S.Schema<GetResourceGroupRequest>,
+  output: __S(88, __c22, 0) as any as S.Schema<GetResourceGroupResponse>,
+  errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
+  protocol: HuggingFaceProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetResourceGroup",
 }));
 
 export type ListFilesError = HuggingFaceOpError;
@@ -437,9 +595,10 @@ export const listFiles: API.OperationMethod<
   ListFilesError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(56, __c14, 0) as any as S.Schema<ListFilesRequest>,
-  output: __S(62, __c15, 2) as any as S.Schema<ListFilesResponse>,
+  input: __S(16, __c4, 0) as any as S.Schema<ListFilesRequest>,
+  output: __S(22, __c5, 2) as any as S.Schema<ListFilesResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -454,9 +613,10 @@ export const listNamespaceBuckets: API.OperationMethod<
   ListNamespaceBucketsError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<ListNamespaceBucketsRequest>,
-  output: __S(2, __c0, 2) as any as S.Schema<ListNamespaceBucketsResponse>,
+  input: __S(24, __c6, 0) as any as S.Schema<ListNamespaceBucketsRequest>,
+  output: __S(26, __c6, 2) as any as S.Schema<ListNamespaceBucketsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -471,9 +631,10 @@ export const listPathsInfo: API.OperationMethod<
   ListPathsInfoError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4, __c1, 0) as any as S.Schema<ListPathsInfoRequest>,
-  output: __S(62, __c15, 2) as any as S.Schema<ListPathsInfoResponse>,
+  input: __S(28, __c7, 0) as any as S.Schema<ListPathsInfoRequest>,
+  output: __S(22, __c5, 2) as any as S.Schema<ListPathsInfoResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -488,9 +649,10 @@ export const registryToken: API.OperationMethod<
   RegistryTokenError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c2, 0) as any as S.Schema<RegistryTokenRequest>,
-  output: __S(9, __c2, 1) as any as S.Schema<RegistryTokenResponse>,
+  input: __S(32, __c8, 0) as any as S.Schema<RegistryTokenRequest>,
+  output: __S(33, __c8, 1) as any as S.Schema<RegistryTokenResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -505,9 +667,10 @@ export const updateBucketSettings: API.OperationMethod<
   UpdateBucketSettingsError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(12, __c3, 0) as any as S.Schema<UpdateBucketSettingsRequest>,
-  output: __S(13, __c3, 1) as any as S.Schema<UpdateBucketSettingsResponse>,
+  input: __S(36, __c9, 0) as any as S.Schema<UpdateBucketSettingsRequest>,
+  output: __S(37, __c9, 1) as any as S.Schema<UpdateBucketSettingsResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -522,9 +685,10 @@ export const xetReadToken: API.OperationMethod<
   XetReadTokenError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c4, 0) as any as S.Schema<XetReadTokenRequest>,
-  output: __S(20, __c5, 0) as any as S.Schema<XetReadTokenResponse>,
+  input: __S(40, __c10, 0) as any as S.Schema<XetReadTokenRequest>,
+  output: __S(44, __c11, 0) as any as S.Schema<XetReadTokenResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -539,9 +703,10 @@ export const xetWriteToken: API.OperationMethod<
   XetWriteTokenError,
   HuggingFaceOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c6, 0) as any as S.Schema<XetWriteTokenRequest>,
-  output: __S(20, __c5, 0) as any as S.Schema<XetWriteTokenResponse>,
+  input: __S(48, __c12, 0) as any as S.Schema<XetWriteTokenRequest>,
+  output: __S(44, __c11, 0) as any as S.Schema<XetWriteTokenResponse>,
   errors: [],
+  serviceErrors: HuggingFaceServiceErrors,
   protocol: HuggingFaceProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -554,16 +719,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          search: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/api/containers/{namespace}", code: 200 })),
-      ).annotate({ identifier: "ListNamespaceBucketsRequest" });
-    case 1:
-      return S.Array(__S(51, __c12, 3));
-    case 2:
-      return S.suspend(() => __S(1, __c0, 1).pipe(T.RawResponseRoot())).annotate({
-        identifier: "ListNamespaceBucketsResponse",
-      });
+          error: S.String,
+        }),
+      ).annotate({ identifier: "Error400Body" });
   }
 }
 function __c1(j: number): any {
@@ -571,241 +729,14 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-          paths: S.Unknown,
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/api/containers/{namespace}/{repo}/paths-info",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListPathsInfoRequest" });
+          error: S.String,
+          url: S.String,
+          id: S.String,
+        }),
+      ).annotate({ identifier: "Error409Body" });
   }
 }
 function __c2(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          service: S.String.pipe(T.Query()),
-          scope: S.optional(S.Unknown.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/api/registry/token", code: 200 })),
-      ).annotate({ identifier: "RegistryTokenRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          token: S.String,
-          access_token: S.String.pipe(T.SensitiveValue({})),
-          expires_in: S.Number,
-          issued_at: S.String,
-        }),
-      ).annotate({ identifier: "RegistryTokenResponse" });
-  }
-}
-function __c3(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-          private: S.optional(S.Unknown),
-          cdnRegions: S.optional(__S(37, __c9, 1)),
-        }).pipe(
-          T.Http({ method: "PUT", uri: "/api/containers/{namespace}/{repo}/settings", code: 200 }),
-        ),
-      ).annotate({ identifier: "UpdateBucketSettingsRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          private: S.optional(S.Boolean),
-          cdnRegions: S.optional(__S(37, __c9, 1)),
-        }),
-      ).annotate({ identifier: "UpdateBucketSettingsResponse" });
-  }
-}
-function __c4(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/containers/{namespace}/{repo}/xet-read-token",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "XetReadTokenRequest" });
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          casUrl: S.String,
-          exp: S.Number,
-          accessToken: S.String.pipe(T.SensitiveValue({})),
-        }),
-      ).annotate({ identifier: "XetReadTokenResponse" });
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/api/containers/{namespace}/{repo}/xet-write-token",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "XetWriteTokenRequest" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/api/containers/{namespace}/{repo}/batch", code: 200 }),
-        ),
-      ).annotate({ identifier: "BatchFileOperationsRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          path: S.String,
-          error: S.String,
-        }),
-      ).annotate({ identifier: "BatchFileOperationsResponseFailedItem" });
-    case 2:
-      return S.Array(__S(29, __c7, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          success: S.Boolean,
-          processed: S.Number,
-          succeeded: S.Number,
-          failed: __S(30, __c7, 2),
-        }),
-      ).annotate({ identifier: "BatchFileOperationsResponse" });
-  }
-}
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-          private: S.optional(S.NullOr(S.Boolean)),
-          visibility: S.optional(S.String),
-          resourceGroupId: S.optional(S.String),
-          cdn: S.optional(__S(37, __c9, 1)),
-          region: S.optional(S.String),
-          description: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/api/containers/{namespace}/{repo}", code: 200 })),
-      ).annotate({ identifier: "CreateBucketRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          url: S.String,
-          name: S.String,
-          id: S.String,
-        }),
-      ).annotate({ identifier: "CreateBucketResponse" });
-  }
-}
-function __c9(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          provider: S.String,
-          region: S.String,
-        }),
-      ).annotate({ identifier: "CreateBucketRequestCdnItem" });
-    case 1:
-      return S.Array(__S(36, __c9, 0));
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/api/containers/{namespace}/{repo}", code: 200 })),
-      ).annotate({ identifier: "DeleteBucketRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteBucketResponse" });
-  }
-}
-function __c11(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          namespace: S.String.pipe(T.Label()),
-          repo: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/api/containers/{namespace}/{repo}", code: 200 })),
-      ).annotate({ identifier: "GetBucketDetailsRequest" });
-  }
-}
-function __c12(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          reason: S.String,
-          hideReadme: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "GetBucketDetailsResponseDisabled" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          name: S.String,
-          numUsers: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "GetBucketDetailsResponseResourceGroup" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          _id: S.String,
-          author: S.String,
-          id: S.String,
-          private: S.optional(S.NullOr(S.Boolean)),
-          description: S.optional(S.NullOr(S.String)),
-          createdAt: S.String,
-          updatedAt: S.String,
-          size: S.Number,
-          totalFiles: S.Number,
-          repoType: S.String,
-          adminTags: S.optional(__S(48, __c12, 0)),
-          disabled: S.optional(__S(49, __c12, 1)),
-          cdnRegions: __S(37, __c9, 1),
-          resourceGroup: S.optional(__S(50, __c12, 2)),
-        }),
-      ).annotate({ identifier: "GetBucketDetailsResponse" });
-  }
-}
-function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -833,11 +764,32 @@ function __c13(j: number): any {
           etag: S.String,
           size: S.Number,
           contentType: S.optional(S.String),
+          uploadedAt: S.String,
+          mtime: S.optional(S.String),
+          mtimeNanos: S.optional(S.Number),
+          mode: S.optional(S.Number),
         }),
       ).annotate({ identifier: "GetFileMetadataResponse" });
   }
 }
-function __c14(j: number): any {
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/containers/{namespace}/{repo}/resource-group",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetResourceGroupRequest" });
+  }
+}
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -847,6 +799,7 @@ function __c14(j: number): any {
           path: S.String.pipe(T.Label()),
           limit: S.optional(S.Number.pipe(T.Query())),
           cursor: S.optional(S.String.pipe(T.Query())),
+          startAfter: S.optional(S.String.pipe(T.Query())),
           recursive: S.optional(S.String.pipe(T.Query())),
           sort: S.optional(S.String.pipe(T.Query())),
           direction: S.optional(S.String.pipe(T.Query())),
@@ -860,7 +813,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "ListFilesRequest" });
   }
 }
-function __c15(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -873,14 +826,328 @@ function __c15(j: number): any {
           mtimeNanos: S.optional(S.Number),
           uploadedAt: S.String,
           contentType: S.optional(S.String),
+          mode: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ListFilesResponseBodyItem" });
     case 1:
-      return S.Array(__S(60, __c15, 0));
+      return S.Array(__S(20, __c5, 0));
     case 2:
-      return S.suspend(() => __S(61, __c15, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(21, __c5, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListFilesResponse",
       });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          search: S.optional(S.String.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/api/containers/{namespace}", code: 200 })),
+      ).annotate({ identifier: "ListNamespaceBucketsRequest" });
+    case 1:
+      return S.Array(__S(94, __c23, 2));
+    case 2:
+      return S.suspend(() => __S(25, __c6, 1).pipe(T.RawResponseRoot())).annotate({
+        identifier: "ListNamespaceBucketsResponse",
+      });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+          paths: S.Unknown,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/containers/{namespace}/{repo}/paths-info",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListPathsInfoRequest" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          service: S.String.pipe(T.Query()),
+          scope: S.optional(S.Unknown.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/api/registry/token", code: 200 })),
+      ).annotate({ identifier: "RegistryTokenRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          token: S.String.pipe(T.SensitiveValue({})),
+          access_token: S.String.pipe(T.SensitiveValue({})),
+          expires_in: S.Number,
+          issued_at: S.String,
+        }),
+      ).annotate({ identifier: "RegistryTokenResponse" });
+  }
+}
+function __c9(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+          private: S.optional(S.Unknown),
+          cdnRegions: S.optional(__S(69, __c17, 1)),
+        }).pipe(
+          T.Http({ method: "PUT", uri: "/api/containers/{namespace}/{repo}/settings", code: 200 }),
+        ),
+      ).annotate({ identifier: "UpdateBucketSettingsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          private: S.optional(S.Boolean),
+          cdnRegions: S.optional(__S(69, __c17, 1)),
+        }),
+      ).annotate({ identifier: "UpdateBucketSettingsResponse" });
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/containers/{namespace}/{repo}/xet-read-token",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "XetReadTokenRequest" });
+  }
+}
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          casUrl: S.String,
+          exp: S.Number,
+          accessToken: S.String.pipe(T.SensitiveValue({})),
+        }),
+      ).annotate({ identifier: "XetReadTokenResponse" });
+  }
+}
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/containers/{namespace}/{repo}/xet-write-token",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "XetWriteTokenRequest" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+          error: S.String,
+        }),
+      ).annotate({ identifier: "BatchFileOperationsResponseFailedItem" });
+    case 1:
+      return S.Array(__S(52, __c13, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          success: S.Boolean,
+          processed: S.Number,
+          succeeded: S.Number,
+          failed: __S(53, __c13, 1),
+        }),
+      ).annotate({ identifier: "BatchFileOperationsResponse" });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+          resourceGroupId: S.NullOr(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/api/containers/{namespace}/{repo}/resource-group",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "AssignResourceGroupRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          type: S.String,
+          private: S.Boolean,
+          addedBy: S.String,
+        }),
+      ).annotate({ identifier: "AssignResourceGroupResponse" });
+  }
+}
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/api/containers/{namespace}/{repo}/batch", code: 200 }),
+        ),
+      ).annotate({ identifier: "BatchFileOperationsRequest" });
+  }
+}
+function __c16(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+          private: S.optional(S.NullOr(S.Boolean)),
+          visibility: S.optional(S.String),
+          resourceGroupId: S.optional(S.String),
+          cdn: S.optional(__S(69, __c17, 1)),
+          region: S.optional(S.String),
+          description: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/api/containers/{namespace}/{repo}", code: 200 })),
+      ).annotate({ identifier: "CreateBucketRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          url: S.String,
+          name: S.String,
+          id: S.String,
+        }),
+      ).annotate({ identifier: "CreateBucketResponse" });
+  }
+}
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          provider: S.String,
+          region: S.String,
+        }),
+      ).annotate({ identifier: "CreateBucketRequestCdnItem" });
+    case 1:
+      return S.Array(__S(68, __c17, 0));
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "DELETE", uri: "/api/containers/{namespace}/{repo}", code: 200 })),
+      ).annotate({ identifier: "DeleteBucketRequest" });
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteBucketResponse" });
+  }
+}
+function __c20(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+          tag: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/api/containers/{namespace}/{repo}/tags/{tag}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeleteTagRequest" });
+  }
+}
+function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          namespace: S.String.pipe(T.Label()),
+          repo: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "GET", uri: "/api/containers/{namespace}/{repo}", code: 200 })),
+      ).annotate({ identifier: "GetBucketDetailsRequest" });
+  }
+}
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          name: S.String,
+          numUsers: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "GetBucketDetailsResponseResourceGroup" });
+  }
+}
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          reason: S.String,
+          hideReadme: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "GetBucketDetailsResponseDisabled" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          _id: S.String,
+          author: S.String,
+          id: S.String,
+          private: S.optional(S.NullOr(S.Boolean)),
+          description: S.optional(S.NullOr(S.String)),
+          createdAt: S.String,
+          updatedAt: S.String,
+          size: S.Number,
+          totalFiles: S.Number,
+          repoType: S.String,
+          adminTags: S.optional(__S(92, __c23, 0)),
+          disabled: S.optional(__S(93, __c23, 1)),
+          cdnRegions: __S(69, __c17, 1),
+          resourceGroup: S.optional(__S(88, __c22, 0)),
+        }),
+      ).annotate({ identifier: "GetBucketDetailsResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

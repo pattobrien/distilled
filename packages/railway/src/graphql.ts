@@ -11,6 +11,7 @@ import {
   rootList,
   scalarField,
   type ErrorSpec,
+  type FieldWithArgs,
   type Query,
   type TypeMeta,
 } from "@distilled.cloud/core/graphql";
@@ -110,7 +111,10 @@ export class RailwayOperationInProgress extends S.TaggedError<RailwayOperationIn
 const RailwayOperationInProgressSpec: ErrorSpec<RailwayOperationInProgress> = errorSpec(
   RailwayOperationInProgress,
   "RailwayOperationInProgress",
-  [{ code: "INTERNAL_SERVER_ERROR", messageIncludes: "operation is already in progress" }],
+  [
+    { code: "INTERNAL_SERVER_ERROR", messageIncludes: "operation is already in progress" },
+    { messageIncludes: "an operation is already in progress" },
+  ],
   { retryable: true },
 );
 
@@ -144,6 +148,7 @@ const RailwayRateLimitedSpec: ErrorSpec<RailwayRateLimited> = errorSpec(
       code: "INTERNAL_SERVER_ERROR",
       messageIncludes: "one environment can be created per user every 30s",
     },
+    { code: "BAD_USER_INPUT", messageIncludes: "creating environments too quickly" },
   ],
   { retryable: true, global: true },
 );
@@ -322,39 +327,38 @@ export type RailwayError =
 export type AccessGroupSource = "MANUAL";
 
 export type ActiveFeatureFlag =
-  | "ACTIVITY_FEED_HISTORY"
-  | "AGENT_BOOTSTRAPS"
   | "AGENT_BYOK"
-  | "AGENT_BYOK_ANTHROPIC"
-  | "AGENT_BYOK_CHATGPT"
   | "AGENT_BYOK_FIREWORKS"
-  | "AGENT_BYOK_OPENAI"
-  | "AGENT_BYOK_OPENROUTER"
-  | "AGENT_CONNECTORS"
-  | "AGENT_TASKS"
   | "CHAT_SANDBOX"
   | "CLEARANCE"
   | "CLOUD_AGENTS"
   | "CLOUD_AGENT_BUILDER"
   | "CLOUD_AGENT_CHAT"
+  | "CLOUD_AGENT_ROOTFS_SIZE"
+  | "CONNECTOR_TUNNELS"
   | "CS_MCP_EXPRESS"
-  | "EMAIL_FORWARDING"
-  | "HA_FOR_MONGO"
-  | "IN_DASHBOARD_SUPPORT"
   | "MAGIC_CONFIG"
-  | "MYSQL_PITR"
+  | "MANAGED_DATABASE_EDIT_WARNING"
+  | "MANAGED_DATABASE_SETUP"
   | "PRIORITY_BOARDING"
+  | "RAILQL"
   | "RAILWAY_AGENT_DASHBOARD"
-  | "RAILWAY_AGENT_FEED"
+  | "RAILWAY_AUTOMATIONS"
   | "TRACING"
-  | "USAGE_INSIGHTS"
+  | "VERIFIERS"
   | "VM_STORAGE_TRACES";
 
 export type ActivePlatformFlag =
+  | "ACTIVITY_FEED_FILTERS_KILLSWITCH"
+  | "AGENT_BOOTSTRAPS_KILLSWITCH"
+  | "AGENT_BYOK_KILLSWITCH"
+  | "AGENT_CACHE_TOKEN_BILLING"
+  | "AGENT_DASHBOARD_NEW_ACCOUNTS"
   | "AGENT_USAGE_CH_INGEST"
+  | "AI_GATEWAY_AGENTS"
   | "ALERT_SUS_USERS_CRON_KILLSWITCH"
+  | "AUTOMATION_PR_TRIGGER_WEBHOOK"
   | "BLOCK_TRIAL_RESTRICTION_APPEALS"
-  | "BUILDER_V4_ROLLOUT"
   | "BUILD_DEPLOY_QUEUE_V2"
   | "CAC_T0_KILLSWITCH"
   | "CANVAS_CROSS_ENV_GUARD_ENFORCE"
@@ -364,14 +368,21 @@ export type ActivePlatformFlag =
   | "CS_MCP_EXPRESS"
   | "CTRD_IMAGE_STORE_ROLLOUT"
   | "DEFAULT_USAGE_ALERTS"
+  | "DEK_REGISTRY_CACHE"
+  | "DEK_REGISTRY_RECORD_ON_MISS"
   | "DEMO_PERCENTAGE_ROLLOUT"
+  | "DEPLOYMENT_ARCHIVE_PRODUCE"
   | "DEPLOYMENT_DIAGNOSIS_KILLSWITCH"
   | "DEPLOY_SUPERSEDE_ON_PUSH"
   | "DEV_STUDIO"
   | "DEV_STUDIO_ANON_PROVISIONS"
   | "DOMAIN_RECONCILE_KILLSWITCH"
   | "EMAIL_FORWARDING_KILLSWITCH"
-  | "IN_DASHBOARD_SUPPORT"
+  | "EMAIL_LOGIN_EIGHT_DIGIT_CODES"
+  | "EMAIL_LOGIN_UNANSWERED_PAUSE"
+  | "ENVIRONMENT_PATCH_ARCHIVE_PRODUCE"
+  | "ENVIRONMENT_PATCH_ARCHIVE_READ"
+  | "ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE"
   | "KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES"
   | "LOGS_LONG_WINDOW_CHUNKING"
   | "MCP_OAUTH_AUDIENCE_ENFORCE"
@@ -382,6 +393,7 @@ export type ActivePlatformFlag =
   | "NEW_STRIPE_WEBHOOK_VERSION_ROLLOUT"
   | "NUDGES"
   | "NUDGE_BACKUP_SCHEDULE_MISSING"
+  | "NUDGE_CONNECTOR_NEEDS_ATTENTION"
   | "NUDGE_FIRST_DEPLOY_FAILED"
   | "NUDGE_PUBLIC_DB_URL_WITHIN_PROJECT"
   | "NUDGE_RESUBSCRIBE_AFTER_DEAD_INVOICE"
@@ -389,12 +401,19 @@ export type ActivePlatformFlag =
   | "OAUTH_DCR_KILLSWITCH"
   | "PRE_DEPLOY_TIMEOUT_KILLSWITCH"
   | "PROJECT_HISTORY_DUAL_WRITE"
+  | "RADAR_DNS_ANON_ENFORCEMENT"
   | "RADAR_HTTP_PATTERN_DETECTION"
+  | "RADAR_SIGNUP_ENFORCE"
   | "RELAY_SPEND_RESERVATION_KILLSWITCH"
-  | "REMOVE_DEPLOYMENT_COMPACT"
+  | "RESTRICTION_ABUSE_QUEUE"
+  | "SECRETS_SHADOW_COMPARE_SAMPLE"
+  | "SECRET_SCANNING_EMAIL"
+  | "SECRET_SCANNING_REVOKE"
   | "SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL"
   | "SPLIT_USAGE_QUERIES"
   | "SSH_ANON_PROVISIONING"
+  | "SSH_ANON_REFUSE_NO_PTY"
+  | "SSH_ANON_REFUSE_ZERO_SIZE_PTY"
   | "SSH_TRIAL_GUEST_IDLE_SLEEP"
   | "STRIPE_INTERACTIVE_SUBSCRIPTION_ON_SESSION"
   | "STRIPE_METERS_NEW_ACCOUNTS"
@@ -403,18 +422,38 @@ export type ActivePlatformFlag =
   | "TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH"
   | "UPDATED_VM_QUERIES"
   | "USAGE_CH_READS"
+  | "VERIFIERS"
   | "VM_COUPON_MIGRATION"
+  | "VM_ROLLOUT_EVACUATE"
+  | "VM_ROLLOUT_PAUSE"
   | "VM_USAGE_CH_INGEST"
-  | "WORKSPACE_MCP_KILLSWITCH";
+  | "WORKSPACE_MCP_KILLSWITCH"
+  | "X_AGENT_BUILDS";
 
-export type ActiveProjectFeatureFlag = "PLACEHOLDER" | "RBS_VOLUMES";
+export type ActiveProjectFeatureFlag =
+  | "LEGACY_CONFIG_AS_CODE"
+  | "PLACEHOLDER"
+  | "RBS_VOLUMES"
+  | "TRACING_AUTO_INSTRUMENTATION"
+  | "VERIFIERS"
+  | "VM_CRON"
+  | "VM_NEW_SERVICES"
+  | "VM_PRE_DEPLOY"
+  | "VM_VOLUMES"
+  | "VOLUME_AUTO_GROW"
+  | "VULN_PATCH_VOLUME_GROW"
+  | "WEBSITES";
 
 export type ActiveServiceFeatureFlag =
-  | "BUILDER_V4"
   | "COPY_VOLUME_TO_ENVIRONMENT"
+  | "LIVENESS_CHECKS"
   | "PLACEHOLDER"
   | "SKIPPED_BUILDS"
   | "USE_DEPLOYMENT_VMS";
+
+export type AgentDashboardFeedbackKind = "feedback" | "problem";
+
+export type AgentDashboardFeedbackSentiment = "negative" | "neutral" | "positive";
 
 export type Builder = "HEROKU" | "NIXPACKS" | "PAKETO" | "RAILPACK";
 
@@ -457,6 +496,9 @@ export type CertificateStatusDetailed =
   | "CERTIFICATE_STATUS_TYPE_DETAILED_UNSPECIFIED"
   | "UNRECOGNIZED";
 
+/** What a BLOCKED session waits on: a tool call to approve, a question to answer, or a login or credential. */
+export type CloudAgentBlockedKind = "AUTH" | "PERMISSION" | "QUESTION";
+
 /** Capture progress of a cloud agent checkpoint. */
 export type CloudAgentCheckpointStatus = "FAILED" | "IN_PROGRESS" | "SUCCEEDED";
 
@@ -471,18 +513,30 @@ export type CloudAgentStatus =
   | "SLEEPING"
   | "STARTING";
 
-export type CloudAgentTaskInteractionAction = "ACCEPT" | "ALLOW" | "CANCEL" | "DECLINE" | "DENY";
+export type CloudAgentTaskInteractionAction =
+  | "ACCEPT"
+  | "ALLOW"
+  | "APPROVE"
+  | "CANCEL"
+  | "DECLINE"
+  | "DENY";
 
 export type CloudAgentTaskMode = "FOLLOW_UP" | "PROMPT" | "STEER";
 
+export type CloudAgentTaskPublishStatus = "FAILED" | "OFFERED" | "PUBLISHED" | "PUBLISHING";
+
 export type CloudAgentTaskStatus =
   | "AWAITING_INPUT"
+  | "CANCELLED"
   | "COMPLETED"
   | "FAILED"
   | "PENDING"
   | "RUNNING";
 
 export type CloudAgentTaskVia = "API" | "MCP";
+
+/** Where a cloud agent's work stands, named after the OSC 7501 program-status states. */
+export type CloudAgentWorkState = "BLOCKED" | "DONE" | "ERROR" | "IDLE" | "WORKING";
 
 export type CnameCheckStatus = "ERROR" | "INFO" | "INVALID" | "VALID" | "WAITING";
 
@@ -528,6 +582,8 @@ export type DeploymentEventStep =
   | "SNAPSHOT_CODE"
   | "WAIT_FOR_DEPENDENCIES";
 
+export type DeploymentInstanceExecutionTrigger = "MANUAL" | "SCHEDULED";
+
 export type DeploymentInstanceStatus =
   | "CRASHED"
   | "CREATED"
@@ -564,6 +620,11 @@ export type EventSeverity = "CRITICAL" | "INFO" | "NOTICE" | "WARNING";
 
 /** Supported function runtime environments */
 export type FunctionRuntimeName = "bun";
+
+export type HealthcheckType = "EXEC" | "HTTP" | "TCP";
+
+/** A named reading of history, not a peer of the filter's own fields: a mode expands into them. */
+export type HistoryFilterMode = "ACTIVITY_FEED";
 
 /** Which HTTP metric an HTTP_METRICS_ITEM widget renders. */
 export type HttpMetricKind = "LATENCY" | "REQUESTS" | "STATUS_RATIO";
@@ -625,6 +686,8 @@ export type MonitorStatus = "ALERT" | "OK";
 
 export type MonitorThresholdCondition = "above" | "below";
 
+export type MonitorType = "threshold";
+
 /** The direction of a network flow relative to the service */
 export type NetworkFlowDirection = "egress" | "ingress";
 
@@ -651,6 +714,7 @@ export type ObservabilityDashboardItemType =
   | "HTTP_METRICS_ITEM"
   | "NETWORK_LOGS_ITEM"
   | "PROJECT_USAGE_ITEM"
+  | "RAILQL_ITEM"
   | "SERVICE_LOGS_ITEM"
   | "SERVICE_METRICS_ITEM"
   | "VOLUME_METRICS_ITEM";
@@ -679,10 +743,16 @@ export type PitrHaWorkflowPhase =
 export type Plan = "FREE" | "HOBBY" | "PRO";
 
 export type PlatformFeatureFlag =
+  | "ACTIVITY_FEED_FILTERS_KILLSWITCH"
+  | "AGENT_BOOTSTRAPS_KILLSWITCH"
+  | "AGENT_BYOK_KILLSWITCH"
+  | "AGENT_CACHE_TOKEN_BILLING"
+  | "AGENT_DASHBOARD_NEW_ACCOUNTS"
   | "AGENT_USAGE_CH_INGEST"
+  | "AI_GATEWAY_AGENTS"
   | "ALERT_SUS_USERS_CRON_KILLSWITCH"
+  | "AUTOMATION_PR_TRIGGER_WEBHOOK"
   | "BLOCK_TRIAL_RESTRICTION_APPEALS"
-  | "BUILDER_V4_ROLLOUT"
   | "BUILD_DEPLOY_QUEUE_V2"
   | "CAC_T0_KILLSWITCH"
   | "CANVAS_CROSS_ENV_GUARD_ENFORCE"
@@ -692,14 +762,21 @@ export type PlatformFeatureFlag =
   | "CS_MCP_EXPRESS"
   | "CTRD_IMAGE_STORE_ROLLOUT"
   | "DEFAULT_USAGE_ALERTS"
+  | "DEK_REGISTRY_CACHE"
+  | "DEK_REGISTRY_RECORD_ON_MISS"
   | "DEMO_PERCENTAGE_ROLLOUT"
+  | "DEPLOYMENT_ARCHIVE_PRODUCE"
   | "DEPLOYMENT_DIAGNOSIS_KILLSWITCH"
   | "DEPLOY_SUPERSEDE_ON_PUSH"
   | "DEV_STUDIO"
   | "DEV_STUDIO_ANON_PROVISIONS"
   | "DOMAIN_RECONCILE_KILLSWITCH"
   | "EMAIL_FORWARDING_KILLSWITCH"
-  | "IN_DASHBOARD_SUPPORT"
+  | "EMAIL_LOGIN_EIGHT_DIGIT_CODES"
+  | "EMAIL_LOGIN_UNANSWERED_PAUSE"
+  | "ENVIRONMENT_PATCH_ARCHIVE_PRODUCE"
+  | "ENVIRONMENT_PATCH_ARCHIVE_READ"
+  | "ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE"
   | "KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES"
   | "LOGS_LONG_WINDOW_CHUNKING"
   | "MCP_OAUTH_AUDIENCE_ENFORCE"
@@ -710,6 +787,7 @@ export type PlatformFeatureFlag =
   | "NEW_STRIPE_WEBHOOK_VERSION_ROLLOUT"
   | "NUDGES"
   | "NUDGE_BACKUP_SCHEDULE_MISSING"
+  | "NUDGE_CONNECTOR_NEEDS_ATTENTION"
   | "NUDGE_FIRST_DEPLOY_FAILED"
   | "NUDGE_PUBLIC_DB_URL_WITHIN_PROJECT"
   | "NUDGE_RESUBSCRIBE_AFTER_DEAD_INVOICE"
@@ -717,12 +795,19 @@ export type PlatformFeatureFlag =
   | "OAUTH_DCR_KILLSWITCH"
   | "PRE_DEPLOY_TIMEOUT_KILLSWITCH"
   | "PROJECT_HISTORY_DUAL_WRITE"
+  | "RADAR_DNS_ANON_ENFORCEMENT"
   | "RADAR_HTTP_PATTERN_DETECTION"
+  | "RADAR_SIGNUP_ENFORCE"
   | "RELAY_SPEND_RESERVATION_KILLSWITCH"
-  | "REMOVE_DEPLOYMENT_COMPACT"
+  | "RESTRICTION_ABUSE_QUEUE"
+  | "SECRETS_SHADOW_COMPARE_SAMPLE"
+  | "SECRET_SCANNING_EMAIL"
+  | "SECRET_SCANNING_REVOKE"
   | "SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL"
   | "SPLIT_USAGE_QUERIES"
   | "SSH_ANON_PROVISIONING"
+  | "SSH_ANON_REFUSE_NO_PTY"
+  | "SSH_ANON_REFUSE_ZERO_SIZE_PTY"
   | "SSH_TRIAL_GUEST_IDLE_SLEEP"
   | "STRIPE_INTERACTIVE_SUBSCRIPTION_ON_SESSION"
   | "STRIPE_METERS_NEW_ACCOUNTS"
@@ -731,9 +816,13 @@ export type PlatformFeatureFlag =
   | "TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH"
   | "UPDATED_VM_QUERIES"
   | "USAGE_CH_READS"
+  | "VERIFIERS"
   | "VM_COUPON_MIGRATION"
+  | "VM_ROLLOUT_EVACUATE"
+  | "VM_ROLLOUT_PAUSE"
   | "VM_USAGE_CH_INGEST"
-  | "WORKSPACE_MCP_KILLSWITCH";
+  | "WORKSPACE_MCP_KILLSWITCH"
+  | "X_AGENT_BUILDS";
 
 export type PlatformFeatureFlagType = "BOOLEAN" | "PERCENTAGE";
 
@@ -827,6 +916,9 @@ export type ServiceDomainSyncStatus =
   | "UNSPECIFIED"
   | "UPDATING";
 
+/** What a service is, when it isn't an ordinary service. A Website's builds upload a release that the edge serves. */
+export type ServiceKind = "WEBSITE";
+
 export type SessionType = "BROWSER" | "CLI" | "FORUMS";
 
 export type SignalChangeKind = "default_changed" | "replaced" | "rollback" | "set" | "unset";
@@ -851,7 +943,14 @@ export type TCPProxySyncStatus =
   | "UNSPECIFIED"
   | "UPDATING";
 
+export type TakedownAcknowledgmentStatus = "ACKNOWLEDGED" | "CLEARED" | "REQUIRED";
+
+/** Which complaint a takedown answered. OTHER keeps generic wording rather than asserting a legal basis Railway did not record. */
+export type TakedownNoticeKind = "DMCA" | "OTHER" | "TRADEMARK";
+
 export type TeamRole = "ADMIN" | "MEMBER" | "VIEWER";
+
+export type TemplatePublishingStatus = "EXEMPT" | "LIMITED";
 
 export type TemplateStatus = "HIDDEN" | "PUBLISHED" | "UNPUBLISHED";
 
@@ -893,6 +992,8 @@ export type WorkspacePolicyName =
   | "RESTRICT_PUBLIC_TCP_PROXIES"
   | "RESTRICT_RAILWAY_DOMAIN_GENERATION";
 
+export type XAgentClaimStatus = "CLAIMABLE" | "CLAIMED" | "UNAVAILABLE" | "UNDER_REVIEW";
+
 export interface AccessGroupCreateInput {
   readonly name: string;
   readonly role: "ADMIN" | "MEMBER" | "VIEWER";
@@ -910,27 +1011,40 @@ export interface AccessGroupProjectInput {
 }
 
 export interface AccessGroupUpdateInput {
-  readonly name?: string | null;
-  readonly role?: "ADMIN" | "MEMBER" | "VIEWER" | null;
+  readonly name?: string | null | undefined;
+  readonly role?: "ADMIN" | "MEMBER" | "VIEWER" | null | undefined;
+}
+
+export interface AgentDashboardFeedbackInput {
+  readonly cloudAgentId?: string | null | undefined;
+  readonly error?: string | null | undefined;
+  readonly failure?: string | null | undefined;
+  readonly kind?: "feedback" | "problem" | null | undefined;
+  readonly message?: string | null | undefined;
+  readonly path?: string | null | undefined;
+  readonly replayUrl?: string | null | undefined;
+  readonly runId?: string | null | undefined;
+  readonly sentiment?: "negative" | "neutral" | "positive" | null | undefined;
+  readonly userAgent?: string | null | undefined;
 }
 
 export interface AgentUsageLimitSetInput {
   readonly hardLimitCents: number;
-  readonly softLimitCents?: number | null;
+  readonly softLimitCents?: number | null | undefined;
   readonly workspaceId: string;
 }
 
 export interface ApiTokenCreateInput {
   readonly name: string;
-  readonly workspaceId?: string | null;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface AuditLogFilterInput {
-  readonly endDate?: string | null;
-  readonly environmentId?: string | null;
-  readonly eventTypes?: ReadonlyArray<string> | null;
-  readonly projectId?: string | null;
-  readonly startDate?: string | null;
+  readonly endDate?: string | null | undefined;
+  readonly environmentId?: string | null | undefined;
+  readonly eventTypes?: ReadonlyArray<string> | null | undefined;
+  readonly projectId?: string | null | undefined;
+  readonly startDate?: string | null | undefined;
 }
 
 export interface AutoUpdateScheduleWindowInput {
@@ -940,12 +1054,12 @@ export interface AutoUpdateScheduleWindowInput {
 }
 
 export interface BaseEnvironmentOverrideInput {
-  readonly baseEnvironmentOverrideId?: string | null;
+  readonly baseEnvironmentOverrideId?: string | null | undefined;
 }
 
 export interface BucketCreateInput {
-  readonly environmentId?: string | null;
-  readonly name?: string | null;
+  readonly environmentId?: string | null | undefined;
+  readonly name?: string | null | undefined;
   readonly projectId: string;
 }
 
@@ -954,62 +1068,63 @@ export interface BucketUpdateInput {
 }
 
 export interface ClearanceTokenCreateInput {
-  readonly environmentId?: string | null;
-  readonly expiresInDays?: number | null;
+  readonly environmentId?: string | null | undefined;
+  readonly expiresInDays?: number | null | undefined;
   readonly name: string;
   readonly projectId: string;
 }
 
 export interface CliAuthEventTrackInput {
-  readonly agentSessionId?: string | null;
-  readonly arch?: string | null;
-  readonly caller?: string | null;
-  readonly cliVersion?: string | null;
-  readonly errorMessage?: string | null;
-  readonly installRequestId?: string | null;
-  readonly isCi?: boolean | null;
-  readonly os?: string | null;
+  readonly agentSessionId?: string | null | undefined;
+  readonly arch?: string | null | undefined;
+  readonly caller?: string | null | undefined;
+  readonly cliVersion?: string | null | undefined;
+  readonly errorMessage?: string | null | undefined;
+  readonly installRequestId?: string | null | undefined;
+  readonly isCi?: boolean | null | undefined;
+  readonly os?: string | null | undefined;
   readonly outcome: string;
-  readonly sessionId?: string | null;
+  readonly sessionId?: string | null | undefined;
   readonly success: boolean;
   readonly transport: string;
-  readonly transportReason?: string | null;
+  readonly transportReason?: string | null | undefined;
 }
 
 export interface CliEventTrackInput {
-  readonly agentSessionId?: string | null;
+  readonly agentSessionId?: string | null | undefined;
   readonly arch: string;
-  readonly caller?: string | null;
+  readonly caller?: string | null | undefined;
   readonly cliVersion: string;
   readonly command: string;
   readonly durationMs: number;
-  readonly environmentId?: string | null;
-  readonly errorClass?: string | null;
-  readonly errorMessage?: string | null;
-  readonly installRequestId?: string | null;
+  readonly environmentId?: string | null | undefined;
+  readonly errorClass?: string | null | undefined;
+  readonly errorMessage?: string | null | undefined;
+  readonly installRequestId?: string | null | undefined;
   readonly isCi: boolean;
   readonly os: string;
-  readonly projectId?: string | null;
-  readonly serviceId?: string | null;
-  readonly sessionId?: string | null;
-  readonly subCommand?: string | null;
+  readonly projectId?: string | null | undefined;
+  readonly serviceId?: string | null | undefined;
+  readonly sessionId?: string | null | undefined;
+  readonly subCommand?: string | null | undefined;
   readonly success: boolean;
-  readonly workspaceId?: string | null;
+  readonly ttyStreams?: string | null | undefined;
+  readonly workspaceId?: string | null | undefined;
 }
 
 /** Opt-in public code endpoint, provisioned only when creating a cloud agent. */
 export interface CloudAgentCodeEndpointInput {
-  readonly port?: number | null;
+  readonly port?: number | null | undefined;
 }
 
 export interface CloudAgentCreateInput {
-  readonly cloudAgentCheckpointId?: string | null;
-  readonly codeEndpoint?: CloudAgentCodeEndpointInput | null;
+  readonly cloudAgentCheckpointId?: string | null | undefined;
+  readonly codeEndpoint?: CloudAgentCodeEndpointInput | null | undefined;
   readonly environmentId: string;
-  readonly name?: string | null;
-  readonly region?: string | null;
-  readonly source?: CloudAgentSourceInput | null;
-  readonly variables?: unknown | null;
+  readonly name?: string | null | undefined;
+  readonly region?: string | null | undefined;
+  readonly source?: CloudAgentSourceInput | null | undefined;
+  readonly variables?: unknown | null | undefined;
 }
 
 export interface CloudAgentFeedbackInput {
@@ -1017,15 +1132,15 @@ export interface CloudAgentFeedbackInput {
   readonly agentVersion: string;
   readonly cloudAgentId: string;
   readonly description: string;
-  readonly elapsedMs?: number | null;
-  readonly lastProgressAgeMs?: number | null;
+  readonly elapsedMs?: number | null | undefined;
+  readonly lastProgressAgeMs?: number | null | undefined;
   readonly model: string;
   readonly reportId: string;
   readonly reportedAtMs: number;
-  readonly runId?: string | null;
-  readonly runStartedAtMs?: number | null;
+  readonly runId?: string | null | undefined;
+  readonly runStartedAtMs?: number | null | undefined;
   readonly sessionId: string;
-  readonly sessionName?: string | null;
+  readonly sessionName?: string | null | undefined;
   readonly state: string;
   readonly steps: number;
   readonly tuiVersion: string;
@@ -1034,21 +1149,21 @@ export interface CloudAgentFeedbackInput {
 export interface CloudAgentSnapshotInput {
   readonly harness: string;
   readonly lastEventKind: string;
-  readonly latestPrompt?: string | null;
-  readonly prompt?: string | null;
+  readonly latestPrompt?: string | null | undefined;
+  readonly prompt?: string | null | undefined;
   readonly sessionId: string;
-  readonly sessionName?: string | null;
+  readonly sessionName?: string | null | undefined;
   readonly state: string;
-  readonly taskId?: string | null;
+  readonly taskId?: string | null | undefined;
   readonly terminal: boolean;
   readonly updatedAt: string;
 }
 
 /** Repo to clone into the agent's workspace: exactly one of repo/serviceId. */
 export interface CloudAgentSourceInput {
-  readonly branch?: string | null;
-  readonly repo?: string | null;
-  readonly serviceId?: string | null;
+  readonly branch?: string | null | undefined;
+  readonly repo?: string | null | undefined;
+  readonly serviceId?: string | null | undefined;
 }
 
 /** State reported by a cloud agent. */
@@ -1059,38 +1174,57 @@ export interface CloudAgentStateReportInput {
 }
 
 export interface CloudAgentTaskDispatchInput {
-  readonly agentName?: string | null;
-  readonly cloudAgentId?: string | null;
+  readonly agentName?: string | null | undefined;
+  readonly allowCreate?: boolean | null | undefined;
+  readonly cloudAgentId?: string | null | undefined;
+  readonly context?: unknown | null | undefined;
+  readonly conversationKey?: string | null | undefined;
+  readonly dashboardHandoff?: boolean | null | undefined;
   readonly environmentId: string;
-  readonly externalRef?: string | null;
-  readonly idempotencyKey?: string | null;
-  readonly metadata?: unknown | null;
-  readonly mode?: "FOLLOW_UP" | "PROMPT" | "STEER" | null;
-  readonly outputSchema?: unknown | null;
+  readonly externalRef?: string | null | undefined;
+  readonly idempotencyKey?: string | null | undefined;
+  readonly images?: ReadonlyArray<CloudAgentTaskImageInput> | null | undefined;
+  readonly interactive?: boolean | null | undefined;
+  readonly metadata?: unknown | null | undefined;
+  readonly mode?: "FOLLOW_UP" | "PROMPT" | "STEER" | null | undefined;
+  readonly model?: string | null | undefined;
+  readonly outputSchema?: unknown | null | undefined;
   readonly projectId: string;
   readonly prompt: string;
-  readonly replyToTaskId?: string | null;
-  readonly sessionId?: string | null;
-  readonly source?: CloudAgentSourceInput | null;
-  readonly webhookProgress?: boolean | null;
-  readonly webhookSecret?: string | null;
-  readonly webhookUrl?: string | null;
+  readonly reasoningEffort?: string | null | undefined;
+  readonly replyToTaskId?: string | null | undefined;
+  readonly sessionId?: string | null | undefined;
+  readonly source?: CloudAgentSourceInput | null | undefined;
+  readonly webhookProgress?: boolean | null | undefined;
+  readonly webhookSecret?: string | Redacted.Redacted<string> | null | undefined;
+  readonly webhookUrl?: string | null | undefined;
+}
+
+/** An image the model sees with the prompt: PNG, JPEG, or WebP. Send data or url, not both. */
+export interface CloudAgentTaskImageInput {
+  readonly data?: string | null | undefined;
+  readonly filename?: string | null | undefined;
+  readonly mediaType?: string | null | undefined;
+  readonly url?: string | null | undefined;
 }
 
 export interface CloudAgentTaskRespondInput {
-  readonly action: "ACCEPT" | "ALLOW" | "CANCEL" | "DECLINE" | "DENY";
-  readonly answeredBy?: string | null;
-  readonly content?: unknown | null;
+  readonly action: "ACCEPT" | "ALLOW" | "APPROVE" | "CANCEL" | "DECLINE" | "DENY";
+  readonly answeredBy?: string | null | undefined;
+  readonly content?: unknown | null | undefined;
   readonly requestId: string;
   readonly taskId: string;
 }
 
 export interface CreateNotificationRuleInput {
   readonly channelConfigs: ReadonlyArray<unknown>;
-  readonly ephemeralEnvironments?: boolean | null;
+  readonly ephemeralEnvironments?: boolean | null | undefined;
   readonly eventTypes: ReadonlyArray<string>;
-  readonly projectId?: string | null;
-  readonly severities?: ReadonlyArray<"CRITICAL" | "INFO" | "NOTICE" | "WARNING"> | null;
+  readonly projectId?: string | null | undefined;
+  readonly severities?:
+    | ReadonlyArray<"CRITICAL" | "INFO" | "NOTICE" | "WARNING">
+    | null
+    | undefined;
   readonly workspaceId: string;
 }
 
@@ -1099,7 +1233,13 @@ export interface CustomDomainCreateInput {
   readonly environmentId: string;
   readonly projectId: string;
   readonly serviceId: string;
-  readonly targetPort?: number | null;
+  readonly targetPort?: number | null | undefined;
+}
+
+export interface DatabasePasswordResetInput {
+  readonly databaseType: string;
+  readonly environmentId: string;
+  readonly serviceId: string;
 }
 
 export interface DeploymentInstanceExecutionCreateInput {
@@ -1116,62 +1256,68 @@ export interface DeploymentInstanceExecutionListInput {
 }
 
 export interface DeploymentListInput {
-  readonly environmentId?: string | null;
-  readonly includeDeleted?: boolean | null;
-  readonly projectId?: string | null;
-  readonly serviceId?: string | null;
-  readonly status?: DeploymentStatusInput | null;
+  readonly environmentId?: string | null | undefined;
+  readonly includeDeleted?: boolean | null | undefined;
+  readonly projectId?: string | null | undefined;
+  readonly serviceId?: string | null | undefined;
+  readonly status?: DeploymentStatusInput | null | undefined;
 }
 
 export interface DeploymentStatusInput {
-  readonly in?: ReadonlyArray<
-    | "BUILDING"
-    | "CRASHED"
-    | "DEPLOYING"
-    | "FAILED"
-    | "INITIALIZING"
-    | "NEEDS_APPROVAL"
-    | "QUEUED"
-    | "REMOVED"
-    | "REMOVING"
-    | "SKIPPED"
-    | "SLEEPING"
-    | "SUCCESS"
-    | "WAITING"
-  > | null;
-  readonly notIn?: ReadonlyArray<
-    | "BUILDING"
-    | "CRASHED"
-    | "DEPLOYING"
-    | "FAILED"
-    | "INITIALIZING"
-    | "NEEDS_APPROVAL"
-    | "QUEUED"
-    | "REMOVED"
-    | "REMOVING"
-    | "SKIPPED"
-    | "SLEEPING"
-    | "SUCCESS"
-    | "WAITING"
-  > | null;
+  readonly in?:
+    | ReadonlyArray<
+        | "BUILDING"
+        | "CRASHED"
+        | "DEPLOYING"
+        | "FAILED"
+        | "INITIALIZING"
+        | "NEEDS_APPROVAL"
+        | "QUEUED"
+        | "REMOVED"
+        | "REMOVING"
+        | "SKIPPED"
+        | "SLEEPING"
+        | "SUCCESS"
+        | "WAITING"
+      >
+    | null
+    | undefined;
+  readonly notIn?:
+    | ReadonlyArray<
+        | "BUILDING"
+        | "CRASHED"
+        | "DEPLOYING"
+        | "FAILED"
+        | "INITIALIZING"
+        | "NEEDS_APPROVAL"
+        | "QUEUED"
+        | "REMOVED"
+        | "REMOVING"
+        | "SKIPPED"
+        | "SLEEPING"
+        | "SUCCESS"
+        | "WAITING"
+      >
+    | null
+    | undefined;
 }
 
 export interface DeploymentTriggerCreateInput {
   readonly branch: string;
-  readonly checkSuites?: boolean | null;
+  readonly checkSuites?: boolean | null | undefined;
   readonly environmentId: string;
   readonly projectId: string;
   readonly provider: string;
   readonly repository: string;
-  readonly rootDirectory?: string | null;
+  readonly rootDirectory?: string | null | undefined;
   readonly serviceId: string;
 }
 
 export interface DeploymentTriggerUpdateInput {
-  readonly branch?: string | null;
-  readonly checkSuites?: boolean | null;
-  readonly repository?: string | null;
-  readonly rootDirectory?: string | null;
+  readonly branch?: string | null | undefined;
+  readonly checkSuites?: boolean | null | undefined;
+  readonly repository?: string | null | undefined;
+  readonly rootDirectory?: string | null | undefined;
 }
 
 export interface DisablePitrForHaClusterInput {
@@ -1186,25 +1332,25 @@ export interface DisableServiceCdnInput {
 }
 
 export interface EdgeCachingConfigInput {
-  readonly defaultTtlSeconds?: number | null;
-  readonly htmlCaching?: string | null;
-  readonly mode?: string | null;
-  readonly purgeOnDeploy?: "ALL" | "HTML" | "OFF" | null;
-  readonly staleWhileRevalidate?: StaleWhileRevalidateInput | null;
+  readonly defaultTtlSeconds?: number | null | undefined;
+  readonly htmlCaching?: string | null | undefined;
+  readonly mode?: string | null | undefined;
+  readonly purgeOnDeploy?: "ALL" | "HTML" | "OFF" | null | undefined;
+  readonly staleWhileRevalidate?: StaleWhileRevalidateInput | null | undefined;
 }
 
 export interface EdgeConfigInput {
-  readonly caching?: EdgeCachingConfigInput | null;
+  readonly caching?: EdgeCachingConfigInput | null | undefined;
 }
 
 export interface EgressGatewayCreateInput {
   readonly environmentId: string;
-  readonly region?: string | null;
+  readonly region?: string | null | undefined;
   readonly serviceId: string;
 }
 
 export interface EgressGatewayServiceTargetInput {
-  readonly allEnvironments?: boolean | null;
+  readonly allEnvironments?: boolean | null | undefined;
   readonly environmentId: string;
   readonly serviceId: string;
 }
@@ -1216,7 +1362,7 @@ export interface EnablePitrForHaClusterInput {
 }
 
 export interface EnableServiceCdnInput {
-  readonly config?: EdgeConfigInput | null;
+  readonly config?: EdgeConfigInput | null | undefined;
   readonly environmentId: string;
   readonly serviceId: string;
 }
@@ -1229,19 +1375,19 @@ export interface EnvironmentClearanceDefaultUpdateInput {
 
 export interface EnvironmentConfigPlanCommentUpsertInput {
   readonly environmentId: string;
-  readonly githubOidcToken: string;
+  readonly githubOidcToken: string | Redacted.Redacted<string>;
   readonly plan: unknown;
   readonly prNumber: number;
 }
 
 export interface EnvironmentCreateInput {
-  readonly applyChangesInBackground?: boolean | null;
-  readonly ephemeral?: boolean | null;
+  readonly applyChangesInBackground?: boolean | null | undefined;
+  readonly ephemeral?: boolean | null | undefined;
   readonly name: string;
   readonly projectId: string;
-  readonly skipInitialDeploys?: boolean | null;
-  readonly sourceEnvironmentId?: string | null;
-  readonly stageInitialChanges?: boolean | null;
+  readonly skipInitialDeploys?: boolean | null | undefined;
+  readonly sourceEnvironmentId?: string | null | undefined;
+  readonly stageInitialChanges?: boolean | null | undefined;
 }
 
 export interface EnvironmentRenameInput {
@@ -1255,55 +1401,48 @@ export interface EnvironmentTriggersDeployInput {
 }
 
 export interface EventFilterInput {
-  readonly action?: EventStringListFilter | null;
-  readonly object?: EventStringListFilter | null;
-  readonly serviceId?: EventStringListFilter | null;
+  readonly action?: EventStringListFilter | null | undefined;
+  readonly object?: EventStringListFilter | null | undefined;
+  readonly serviceId?: EventStringListFilter | null | undefined;
 }
 
 export interface EventStringListFilter {
-  readonly in?: ReadonlyArray<string> | null;
-  readonly notIn?: ReadonlyArray<string> | null;
+  readonly in?: ReadonlyArray<string> | null | undefined;
+  readonly notIn?: ReadonlyArray<string> | null | undefined;
 }
 
 export interface ExplicitOwnerInput {
   readonly id: string;
-  readonly type?: "WORKSPACE" | null;
+  readonly type?: "WORKSPACE" | null | undefined;
 }
 
 export interface FeatureFlagToggleInput {
   readonly flag:
-    | "ACTIVITY_FEED_HISTORY"
-    | "AGENT_BOOTSTRAPS"
     | "AGENT_BYOK"
-    | "AGENT_BYOK_ANTHROPIC"
-    | "AGENT_BYOK_CHATGPT"
     | "AGENT_BYOK_FIREWORKS"
-    | "AGENT_BYOK_OPENAI"
-    | "AGENT_BYOK_OPENROUTER"
-    | "AGENT_CONNECTORS"
-    | "AGENT_TASKS"
     | "CHAT_SANDBOX"
     | "CLEARANCE"
     | "CLOUD_AGENTS"
     | "CLOUD_AGENT_BUILDER"
     | "CLOUD_AGENT_CHAT"
+    | "CLOUD_AGENT_ROOTFS_SIZE"
+    | "CONNECTOR_TUNNELS"
     | "CS_MCP_EXPRESS"
-    | "EMAIL_FORWARDING"
-    | "HA_FOR_MONGO"
-    | "IN_DASHBOARD_SUPPORT"
     | "MAGIC_CONFIG"
-    | "MYSQL_PITR"
+    | "MANAGED_DATABASE_EDIT_WARNING"
+    | "MANAGED_DATABASE_SETUP"
     | "PRIORITY_BOARDING"
+    | "RAILQL"
     | "RAILWAY_AGENT_DASHBOARD"
-    | "RAILWAY_AGENT_FEED"
+    | "RAILWAY_AUTOMATIONS"
     | "TRACING"
-    | "USAGE_INSIGHTS"
+    | "VERIFIERS"
     | "VM_STORAGE_TRACES";
 }
 
 export interface GitHubRepoDeployInput {
-  readonly branch?: string | null;
-  readonly environmentId?: string | null;
+  readonly branch?: string | null | undefined;
+  readonly environmentId?: string | null | undefined;
   readonly projectId: string;
   readonly repo: string;
 }
@@ -1314,97 +1453,97 @@ export interface GitHubRepoUpdateInput {
   readonly serviceId: string;
 }
 
-export interface HerokuImportVariablesInput {
-  readonly environmentId: string;
-  readonly herokuAppId: string;
-  readonly projectId: string;
-  readonly serviceId: string;
-}
-
 export interface HistoryFilterInput {
-  readonly actions?: ReadonlyArray<string> | null;
-  readonly objects?: ReadonlyArray<string> | null;
-  readonly outcomes?: ReadonlyArray<string> | null;
-  readonly serviceIds?: ReadonlyArray<string> | null;
-}
-
-export interface IntegrationCreateInput {
-  readonly config: unknown;
-  readonly integrationAuthId?: string | null;
-  readonly name: string;
-  readonly projectId: string;
-}
-
-export interface IntegrationUpdateInput {
-  readonly config: unknown;
-  readonly integrationAuthId?: string | null;
-  readonly name: string;
-  readonly projectId: string;
+  readonly actions?: ReadonlyArray<string> | null | undefined;
+  readonly mode?: "ACTIVITY_FEED" | null | undefined;
+  readonly objects?: ReadonlyArray<string> | null | undefined;
+  readonly outcomes?: ReadonlyArray<string> | null | undefined;
+  readonly serviceIds?: ReadonlyArray<string> | null | undefined;
+  readonly since?: string | null | undefined;
 }
 
 export interface JobApplicationCreateInput {
   readonly email: string;
   readonly jobId: string;
   readonly name: string;
+  readonly turnstileToken?: string | Redacted.Redacted<string> | null | undefined;
   readonly why: string;
 }
 
 export interface LoginSessionAuthInput {
   readonly code: string;
-  readonly hostname?: string | null;
+  readonly hostname?: string | null | undefined;
+}
+
+export interface MonitorConfigInput {
+  readonly threshold?: MonitorThresholdConfigInput | null | undefined;
+  readonly type: "threshold";
+}
+
+export interface MonitorThresholdConfigInput {
+  readonly condition: "above" | "below";
+  readonly threshold: number;
 }
 
 export interface NotificationDeliveryFilterInput {
-  readonly environmentId?: string | null;
-  readonly onlyUnread?: boolean | null;
-  readonly projectId?: string | null;
-  readonly status?: "ACTIVE" | "RESOLVED" | null;
-  readonly type?: "EMAIL" | "INAPP" | "WEBHOOK" | null;
-  readonly workspaceId?: string | null;
+  readonly environmentId?: string | null | undefined;
+  readonly onlyUnread?: boolean | null | undefined;
+  readonly projectId?: string | null | undefined;
+  readonly status?: "ACTIVE" | "RESOLVED" | null | undefined;
+  readonly type?: "EMAIL" | "INAPP" | "WEBHOOK" | null | undefined;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface ObservabilityDashboardCreateInput {
   readonly environmentId: string;
-  readonly items?: ReadonlyArray<ObservabilityDashboardUpdateInput> | null;
+  readonly items?: ReadonlyArray<ObservabilityDashboardUpdateInput> | null | undefined;
 }
 
 export interface ObservabilityDashboardItemConfigInput {
-  readonly httpMetric?: "LATENCY" | "REQUESTS" | "STATUS_RATIO" | null;
-  readonly logsFilter?: string | null;
-  readonly measurements?: ReadonlyArray<
-    | "AGENT_CACHE_READ_TOKENS"
-    | "AGENT_CACHE_WRITE_TOKENS"
-    | "AGENT_INPUT_TOKENS"
-    | "AGENT_OUTPUT_TOKENS"
-    | "AGENT_SPEND_USD"
-    | "BACKUP_USAGE_GB"
-    | "CPU_LIMIT"
-    | "CPU_USAGE"
-    | "CPU_USAGE_2"
-    | "DISK_USAGE_GB"
-    | "EPHEMERAL_DISK_USAGE_GB"
-    | "MEASUREMENT_UNSPECIFIED"
-    | "MEMORY_LIMIT_GB"
-    | "MEMORY_USAGE_GB"
-    | "NETWORK_RX_GB"
-    | "NETWORK_TX_GB"
-    | "UNRECOGNIZED"
-  > | null;
-  readonly projectUsageProperties?: ReadonlyArray<
-    | "BACKUP_USAGE"
-    | "CPU_USAGE"
-    | "CURRENT_USAGE"
-    | "DISK_USAGE"
-    | "ESTIMATED_USAGE"
-    | "MEMORY_USAGE"
-    | "NETWORK_USAGE"
-  > | null;
-  readonly resourceIds?: ReadonlyArray<string> | null;
+  readonly httpMetric?: "LATENCY" | "REQUESTS" | "STATUS_RATIO" | null | undefined;
+  readonly logsFilter?: string | null | undefined;
+  readonly measurements?:
+    | ReadonlyArray<
+        | "AGENT_CACHE_READ_TOKENS"
+        | "AGENT_CACHE_WRITE_TOKENS"
+        | "AGENT_INPUT_TOKENS"
+        | "AGENT_OUTPUT_TOKENS"
+        | "AGENT_SPEND_USD"
+        | "BACKUP_USAGE_GB"
+        | "CPU_LIMIT"
+        | "CPU_USAGE"
+        | "CPU_USAGE_2"
+        | "DISK_USAGE_GB"
+        | "EPHEMERAL_DISK_USAGE_GB"
+        | "MEASUREMENT_UNSPECIFIED"
+        | "MEMORY_LIMIT_GB"
+        | "MEMORY_USAGE_GB"
+        | "NETWORK_RX_GB"
+        | "NETWORK_TX_GB"
+        | "UNRECOGNIZED"
+      >
+    | null
+    | undefined;
+  readonly projectUsageProperties?:
+    | ReadonlyArray<
+        | "BACKUP_USAGE"
+        | "CPU_USAGE"
+        | "CURRENT_USAGE"
+        | "DISK_USAGE"
+        | "ESTIMATED_USAGE"
+        | "MEMORY_USAGE"
+        | "NETWORK_USAGE"
+      >
+    | null
+    | undefined;
+  readonly query?: string | null | undefined;
+  readonly resourceIds?: ReadonlyArray<string> | null | undefined;
+  readonly visualization?: string | null | undefined;
 }
 
 export interface ObservabilityDashboardItemCreateInput {
   readonly config: ObservabilityDashboardItemConfigInput;
-  readonly description?: string | null;
+  readonly description?: string | null | undefined;
   readonly id: string;
   readonly name: string;
   readonly type:
@@ -1413,9 +1552,18 @@ export interface ObservabilityDashboardItemCreateInput {
     | "HTTP_METRICS_ITEM"
     | "NETWORK_LOGS_ITEM"
     | "PROJECT_USAGE_ITEM"
+    | "RAILQL_ITEM"
     | "SERVICE_LOGS_ITEM"
     | "SERVICE_METRICS_ITEM"
     | "VOLUME_METRICS_ITEM";
+}
+
+export interface ObservabilityDashboardMonitorCreateInput {
+  readonly config: MonitorConfigInput;
+}
+
+export interface ObservabilityDashboardMonitorUpdateInput {
+  readonly config: MonitorConfigInput;
 }
 
 export interface ObservabilityDashboardUpdateInput {
@@ -1424,47 +1572,17 @@ export interface ObservabilityDashboardUpdateInput {
   readonly id: string;
 }
 
-export interface PluginCreateInput {
-  readonly environmentId?: string | null;
-  readonly friendlyName?: string | null;
-  readonly name: string;
-  readonly projectId: string;
-}
-
-export interface PluginRestartInput {
-  readonly environmentId?: string | null;
-}
-
-export interface PluginUpdateInput {
-  readonly friendlyName: string;
-}
-
 export interface PreferencesUpdateData {
-  readonly buildFailedEmail?: boolean | null;
-  readonly changelogEmail?: boolean | null;
-  readonly communityEmail?: boolean | null;
-  readonly deployCrashedEmail?: boolean | null;
-  readonly ephemeralEnvironmentEmail?: boolean | null;
-  readonly marketingEmail?: boolean | null;
-  readonly subprocessorUpdatesEmail?: boolean | null;
-  readonly templateQueueEmail?: boolean | null;
-  readonly token?: string | null;
-  readonly usageEmail?: boolean | null;
-}
-
-export interface PrivateNetworkCreateOrGetInput {
-  readonly environmentId: string;
-  readonly name: string;
-  readonly projectId: string;
-  readonly tags: ReadonlyArray<string>;
-}
-
-export interface PrivateNetworkEndpointCreateOrGetInput {
-  readonly environmentId: string;
-  readonly privateNetworkId: string;
-  readonly serviceId: string;
-  readonly serviceName: string;
-  readonly tags: ReadonlyArray<string>;
+  readonly buildFailedEmail?: boolean | null | undefined;
+  readonly changelogEmail?: boolean | null | undefined;
+  readonly communityEmail?: boolean | null | undefined;
+  readonly deployCrashedEmail?: boolean | null | undefined;
+  readonly ephemeralEnvironmentEmail?: boolean | null | undefined;
+  readonly marketingEmail?: boolean | null | undefined;
+  readonly subprocessorUpdatesEmail?: boolean | null | undefined;
+  readonly templateQueueEmail?: boolean | null | undefined;
+  readonly token?: string | Redacted.Redacted<string> | null | undefined;
+  readonly usageEmail?: boolean | null | undefined;
 }
 
 export interface ProjectClearanceDefaultUpdateInput {
@@ -1473,15 +1591,15 @@ export interface ProjectClearanceDefaultUpdateInput {
 }
 
 export interface ProjectCreateInput {
-  readonly defaultEnvironmentName?: string | null;
-  readonly description?: string | null;
-  readonly isMonorepo?: boolean | null;
-  readonly isPublic?: boolean | null;
-  readonly name?: string | null;
-  readonly prDeploys?: boolean | null;
-  readonly repo?: ProjectCreateRepo | null;
-  readonly runtime?: "LEGACY" | "UNSPECIFIED" | "V2" | null;
-  readonly workspaceId?: string | null;
+  readonly defaultEnvironmentName?: string | null | undefined;
+  readonly description?: string | null | undefined;
+  readonly isMonorepo?: boolean | null | undefined;
+  readonly isPublic?: boolean | null | undefined;
+  readonly name?: string | null | undefined;
+  readonly prDeploys?: boolean | null | undefined;
+  readonly repo?: ProjectCreateRepo | null | undefined;
+  readonly runtime?: "LEGACY" | "UNSPECIFIED" | "V2" | null | undefined;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface ProjectCreateRepo {
@@ -1490,13 +1608,20 @@ export interface ProjectCreateRepo {
 }
 
 export interface ProjectFeatureFlagToggleInput {
-  readonly flag: "PLACEHOLDER" | "RBS_VOLUMES";
+  readonly flag:
+    | "LEGACY_CONFIG_AS_CODE"
+    | "PLACEHOLDER"
+    | "RBS_VOLUMES"
+    | "TRACING_AUTO_INSTRUMENTATION"
+    | "VERIFIERS"
+    | "VM_CRON"
+    | "VM_NEW_SERVICES"
+    | "VM_PRE_DEPLOY"
+    | "VM_VOLUMES"
+    | "VOLUME_AUTO_GROW"
+    | "VULN_PATCH_VOLUME_GROW"
+    | "WEBSITES";
   readonly projectId: string;
-}
-
-export interface ProjectInviteUserInput {
-  readonly email: string;
-  readonly link: string;
 }
 
 export interface ProjectInvitee {
@@ -1528,7 +1653,7 @@ export interface ProjectTokenCreateInput {
 }
 
 export interface ProjectTransferConfirmInput {
-  readonly destinationWorkspaceId?: string | null;
+  readonly destinationWorkspaceId?: string | null | undefined;
   readonly ownershipTransferId: string;
   readonly projectId: string;
 }
@@ -1547,13 +1672,13 @@ export interface ProjectTransferToTeamInput {
 }
 
 export interface ProjectUpdateInput {
-  readonly baseEnvironmentId?: string | null;
-  readonly botPrEnvironments?: boolean | null;
-  readonly description?: string | null;
-  readonly focusedPrEnvironments?: boolean | null;
-  readonly isPublic?: boolean | null;
-  readonly name?: string | null;
-  readonly prDeploys?: boolean | null;
+  readonly baseEnvironmentId?: string | null | undefined;
+  readonly botPrEnvironments?: boolean | null | undefined;
+  readonly description?: string | null | undefined;
+  readonly focusedPrEnvironments?: boolean | null | undefined;
+  readonly isPublic?: boolean | null | undefined;
+  readonly name?: string | null | undefined;
+  readonly prDeploys?: boolean | null | undefined;
 }
 
 export interface PurgeServiceCacheInput {
@@ -1566,8 +1691,8 @@ export interface RailwayDomainDnsRecordCreateInput {
   readonly answer: string;
   readonly domain: string;
   readonly host: string;
-  readonly priority?: number | null;
-  readonly ttl?: number | null;
+  readonly priority?: number | null | undefined;
+  readonly ttl?: number | null | undefined;
   readonly type: "A" | "AAAA" | "ANAME" | "CNAME" | "MX" | "NS" | "SRV" | "TXT";
   readonly workspaceId: string;
 }
@@ -1575,7 +1700,7 @@ export interface RailwayDomainDnsRecordCreateInput {
 export interface RailwayDomainDnsRecordDeleteInput {
   readonly domain: string;
   readonly recordId: number;
-  readonly removeEmailForwarding?: boolean | null;
+  readonly removeEmailForwarding?: boolean | null | undefined;
   readonly workspaceId: string;
 }
 
@@ -1583,9 +1708,9 @@ export interface RailwayDomainDnsRecordUpdateInput {
   readonly answer: string;
   readonly domain: string;
   readonly host: string;
-  readonly priority?: number | null;
+  readonly priority?: number | null | undefined;
   readonly recordId: number;
-  readonly ttl?: number | null;
+  readonly ttl?: number | null | undefined;
   readonly type: "A" | "AAAA" | "ANAME" | "CNAME" | "MX" | "NS" | "SRV" | "TXT";
   readonly workspaceId: string;
 }
@@ -1627,13 +1752,13 @@ export interface RailwayDomainNameserversSetInput {
 }
 
 export interface RailwayDomainUpdateInput {
-  readonly autoRenewEnabled?: boolean | null;
+  readonly autoRenewEnabled?: boolean | null | undefined;
   readonly id: string;
 }
 
 export interface RecoveryCodeValidateInput {
   readonly code: string;
-  readonly twoFactorLinkingKey?: string | null;
+  readonly twoFactorLinkingKey?: string | null | undefined;
 }
 
 export interface ReferralInfoUpdateInput {
@@ -1643,70 +1768,63 @@ export interface ReferralInfoUpdateInput {
 
 /** Private Docker registry credentials. Only available for Pro plan deployments. */
 export interface RegistryCredentialsInput {
-  readonly password: string;
+  readonly password: string | Redacted.Redacted<string>;
   readonly username: string;
-}
-
-export interface ResetPluginCredentialsInput {
-  readonly environmentId: string;
-}
-
-export interface ResetPluginInput {
-  readonly environmentId: string;
 }
 
 export interface SandboxCreateInput {
   readonly environmentId: string;
-  readonly idleTimeoutMinutes?: number | null;
-  readonly networkIsolation?: "ISOLATED" | "PRIVATE" | null;
-  readonly publicDomains?: ReadonlyArray<SandboxDomainInput> | null;
-  readonly region?: string | null;
-  readonly resources?: SandboxResourcesInput | null;
-  readonly sourceSandboxId?: string | null;
-  readonly template?: SandboxTemplateInput | null;
-  readonly variables?: unknown | null;
+  readonly idleTimeoutMinutes?: number | null | undefined;
+  readonly networkIsolation?: "ISOLATED" | "PRIVATE" | null | undefined;
+  readonly publicDomains?: ReadonlyArray<SandboxDomainInput> | null | undefined;
+  readonly region?: string | null | undefined;
+  readonly resources?: SandboxResourcesInput | null | undefined;
+  readonly sourceSandboxId?: string | null | undefined;
+  readonly template?: SandboxTemplateInput | null | undefined;
+  readonly variables?: unknown | Redacted.Redacted<unknown> | null | undefined;
 }
 
 export interface SandboxDomainInput {
   readonly port: number;
-  readonly prefix?: string | null;
+  readonly prefix?: string | null | undefined;
 }
 
 export interface SandboxResourcesInput {
-  readonly cpu?: number | null;
-  readonly memoryGB?: number | null;
+  readonly cpu?: number | null | undefined;
+  readonly memoryGB?: number | null | undefined;
 }
 
 export interface SandboxTemplateInput {
-  readonly instructions?: ReadonlyArray<string> | null;
-  readonly name?: string | null;
-  readonly region?: string | null;
-  readonly variables?: unknown | null;
+  readonly instructions?: ReadonlyArray<string> | null | undefined;
+  readonly name?: string | null | undefined;
+  readonly region?: string | null | undefined;
+  readonly variables?: unknown | Redacted.Redacted<unknown> | null | undefined;
 }
 
 export interface ServiceConnectInput {
-  readonly branch?: string | null;
-  readonly image?: string | null;
-  readonly repo?: string | null;
+  readonly branch?: string | null | undefined;
+  readonly image?: string | null | undefined;
+  readonly repo?: string | null | undefined;
 }
 
 export interface ServiceCreateInput {
-  readonly branch?: string | null;
-  readonly environmentId?: string | null;
-  readonly icon?: string | null;
-  readonly name?: string | null;
+  readonly branch?: string | null | undefined;
+  readonly environmentId?: string | null | undefined;
+  readonly icon?: string | null | undefined;
+  readonly kind?: "WEBSITE" | null | undefined;
+  readonly name?: string | null | undefined;
   readonly projectId: string;
-  readonly registryCredentials?: RegistryCredentialsInput | null;
-  readonly source?: ServiceSourceInput | null;
-  readonly templateId?: string | null;
-  readonly templateServiceId?: string | null;
-  readonly variables?: unknown | null;
+  readonly registryCredentials?: RegistryCredentialsInput | null | undefined;
+  readonly source?: ServiceSourceInput | null | undefined;
+  readonly templateId?: string | null | undefined;
+  readonly templateServiceId?: string | null | undefined;
+  readonly variables?: unknown | Redacted.Redacted<unknown> | null | undefined;
 }
 
 export interface ServiceDomainCreateInput {
   readonly environmentId: string;
   readonly serviceId: string;
-  readonly targetPort?: number | null;
+  readonly targetPort?: number | null | undefined;
 }
 
 export interface ServiceDomainUpdateInput {
@@ -1714,13 +1832,13 @@ export interface ServiceDomainUpdateInput {
   readonly environmentId: string;
   readonly serviceDomainId: string;
   readonly serviceId: string;
-  readonly targetPort?: number | null;
+  readonly targetPort?: number | null | undefined;
 }
 
 export interface ServiceFeatureFlagToggleInput {
   readonly flag:
-    | "BUILDER_V4"
     | "COPY_VOLUME_TO_ENVIRONMENT"
+    | "LIVENESS_CHECKS"
     | "PLACEHOLDER"
     | "SKIPPED_BUILDS"
     | "USE_DEPLOYMENT_VMS";
@@ -1735,7 +1853,7 @@ export interface ServiceInstanceAutoDeployUpdateInput {
 }
 
 export interface ServiceInstanceClearanceUpdateInput {
-  readonly enabled?: boolean | null;
+  readonly enabled?: boolean | null | undefined;
   readonly environmentId: string;
   readonly projectId: string;
   readonly serviceId: string;
@@ -1743,70 +1861,78 @@ export interface ServiceInstanceClearanceUpdateInput {
 
 export interface ServiceInstanceLimitsUpdateInput {
   readonly environmentId: string;
-  readonly memoryGB?: number | null;
+  readonly memoryGB?: number | null | undefined;
   readonly serviceId: string;
-  readonly vCPUs?: number | null;
+  readonly vCPUs?: number | null | undefined;
 }
 
 export interface ServiceInstanceUpdateInput {
-  readonly autoInstrumentationEnabled?: boolean | null;
-  readonly buildCommand?: string | null;
-  readonly builder?: "HEROKU" | "NIXPACKS" | "PAKETO" | "RAILPACK" | null;
-  readonly cronSchedule?: string | null;
-  readonly dockerfilePath?: string | null;
-  readonly drainingSeconds?: number | null;
-  readonly healthcheckPath?: string | null;
-  readonly healthcheckTimeout?: number | null;
-  readonly ipv6EgressEnabled?: boolean | null;
-  readonly multiRegionConfig?: unknown | null;
-  readonly nixpacksPlan?: unknown | null;
-  readonly numReplicas?: number | null;
-  readonly overlapSeconds?: number | null;
-  readonly preDeployCommand?: ReadonlyArray<string> | null;
-  readonly preDeployTimeoutSeconds?: number | null;
-  readonly railwayConfigFile?: string | null;
-  readonly region?: string | null;
-  readonly registryCredentials?: RegistryCredentialsInput | null;
-  readonly restartPolicyMaxRetries?: number | null;
-  readonly restartPolicyType?: "ALWAYS" | "NEVER" | "ON_FAILURE" | null;
-  readonly rootDirectory?: string | null;
-  readonly sleepApplication?: boolean | null;
-  readonly source?: ServiceSourceInput | null;
-  readonly startCommand?: string | null;
-  readonly tracingEnabled?: boolean | null;
-  readonly watchPatterns?: ReadonlyArray<string> | null;
+  readonly autoInstrumentationEnabled?: boolean | null | undefined;
+  readonly buildCommand?: string | null | undefined;
+  readonly builder?: "HEROKU" | "NIXPACKS" | "PAKETO" | "RAILPACK" | null | undefined;
+  readonly cronSchedule?: string | null | undefined;
+  readonly dockerfilePath?: string | null | undefined;
+  readonly drainingSeconds?: number | null | undefined;
+  readonly healthcheckCommand?: string | null | undefined;
+  readonly healthcheckPath?: string | null | undefined;
+  readonly healthcheckTimeout?: number | null | undefined;
+  readonly healthcheckType?: "EXEC" | "HTTP" | "TCP" | null | undefined;
+  readonly hideUnhealthyReplicas?: boolean | null | undefined;
+  readonly ipv6EgressEnabled?: boolean | null | undefined;
+  readonly multiRegionConfig?: unknown | null | undefined;
+  readonly nixpacksPlan?: unknown | null | undefined;
+  readonly numReplicas?: number | null | undefined;
+  readonly overlapSeconds?: number | null | undefined;
+  readonly preDeployCommand?: ReadonlyArray<string> | null | undefined;
+  readonly preDeployTimeoutSeconds?: number | null | undefined;
+  readonly railwayConfigFile?: string | null | undefined;
+  readonly region?: string | null | undefined;
+  readonly registryCredentials?: RegistryCredentialsInput | null | undefined;
+  readonly restartPolicyMaxRetries?: number | null | undefined;
+  readonly restartPolicyType?: "ALWAYS" | "NEVER" | "ON_FAILURE" | null | undefined;
+  readonly rootDirectory?: string | null | undefined;
+  readonly sleepApplication?: boolean | null | undefined;
+  readonly source?: ServiceSourceInput | null | undefined;
+  readonly startCommand?: string | null | undefined;
+  readonly tracingEnabled?: boolean | null | undefined;
+  readonly watchPatterns?: ReadonlyArray<string> | null | undefined;
+}
+
+export interface ServiceKindUpdateInput {
+  readonly kind?: "WEBSITE" | null | undefined;
+  readonly serviceId: string;
 }
 
 export interface ServiceSourceInput {
-  readonly image?: string | null;
-  readonly repo?: string | null;
+  readonly image?: string | null | undefined;
+  readonly repo?: string | null | undefined;
 }
 
 export interface ServiceUpdateInput {
-  readonly icon?: string | null;
-  readonly name?: string | null;
+  readonly icon?: string | null | undefined;
+  readonly name?: string | null | undefined;
 }
 
 export interface SetServiceUnderAttackModeInput {
-  readonly durationSeconds?: number | null;
+  readonly durationSeconds?: number | null | undefined;
   readonly enabled: boolean;
   readonly environmentId: string;
   readonly serviceId: string;
 }
 
 export interface SetupAgentEventTrackInput {
-  readonly agentSessionId?: string | null;
-  readonly arch?: string | null;
-  readonly caller?: string | null;
-  readonly cliVersion?: string | null;
-  readonly configuredClients?: ReadonlyArray<string> | null;
-  readonly errorMessage?: string | null;
-  readonly installRequestId?: string | null;
-  readonly isCi?: boolean | null;
-  readonly os?: string | null;
+  readonly agentSessionId?: string | null | undefined;
+  readonly arch?: string | null | undefined;
+  readonly caller?: string | null | undefined;
+  readonly cliVersion?: string | null | undefined;
+  readonly configuredClients?: ReadonlyArray<string> | null | undefined;
+  readonly errorMessage?: string | null | undefined;
+  readonly installRequestId?: string | null | undefined;
+  readonly isCi?: boolean | null | undefined;
+  readonly os?: string | null | undefined;
   readonly phase: string;
-  readonly sessionId?: string | null;
-  readonly success?: boolean | null;
+  readonly sessionId?: string | null | undefined;
+  readonly success?: boolean | null | undefined;
 }
 
 export interface SharedVariableConfigureInput {
@@ -1820,10 +1946,10 @@ export interface SharedVariableConfigureInput {
 export interface ShellTokenInput {
   readonly environmentId: string;
   readonly instanceId: string;
-  readonly kind?: string | null;
-  readonly port?: number | null;
+  readonly kind?: string | null | undefined;
+  readonly port?: number | null | undefined;
   readonly scope: string;
-  readonly serviceId?: string | null;
+  readonly serviceId?: string | null | undefined;
 }
 
 export interface SignalCreateInput {
@@ -1831,7 +1957,7 @@ export interface SignalCreateInput {
   readonly name: string;
   readonly owner: string;
   readonly type: "bool" | "json" | "number" | "string";
-  readonly writableBy?: ReadonlyArray<string> | null;
+  readonly writableBy?: ReadonlyArray<string> | null | undefined;
 }
 
 export interface SignalDefaultSetInput {
@@ -1875,7 +2001,7 @@ export interface SignalRuleUnsetInput {
 export interface SshPublicKeyCreateInput {
   readonly name: string;
   readonly publicKey: string;
-  readonly workspaceId?: string | null;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface StaleWhileRevalidateInput {
@@ -1888,74 +2014,79 @@ export interface TCPProxyCreateInput {
   readonly serviceId: string;
 }
 
+export interface TakedownAcknowledgeInput {
+  readonly acknowledgmentId: string;
+  readonly statement: string;
+}
+
 export interface TemplateCloneInput {
   readonly code: string;
-  readonly workspaceId?: string | null;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface TemplateDeleteInput {
-  readonly workspaceId?: string | null;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface TemplateDeployInput {
-  readonly environmentId?: string | null;
-  readonly projectId?: string | null;
+  readonly environmentId?: string | null | undefined;
+  readonly projectId?: string | null | undefined;
   readonly services: ReadonlyArray<TemplateDeployService>;
-  readonly templateCode?: string | null;
-  readonly workspaceId?: string | null;
+  readonly templateCode?: string | null | undefined;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface TemplateDeployService {
-  readonly commit?: string | null;
-  readonly hasDomain?: boolean | null;
-  readonly healthcheckPath?: string | null;
+  readonly commit?: string | null | undefined;
+  readonly hasDomain?: boolean | null | undefined;
+  readonly healthcheckPath?: string | null | undefined;
   readonly id: string;
-  readonly isPrivate?: boolean | null;
-  readonly name?: string | null;
-  readonly owner?: string | null;
-  readonly preDeployCommand?: ReadonlyArray<string> | null;
-  readonly rootDirectory?: string | null;
-  readonly serviceDomainPorts?: ReadonlyArray<number> | null;
-  readonly serviceIcon?: string | null;
+  readonly isPrivate?: boolean | null | undefined;
+  readonly name?: string | null | undefined;
+  readonly owner?: string | null | undefined;
+  readonly preDeployCommand?: ReadonlyArray<string> | null | undefined;
+  readonly rootDirectory?: string | null | undefined;
+  readonly serviceDomainPorts?: ReadonlyArray<number> | null | undefined;
+  readonly serviceIcon?: string | null | undefined;
   readonly serviceName: string;
-  readonly startCommand?: string | null;
-  readonly tcpProxyApplicationPort?: number | null;
-  readonly tcpProxyApplicationPorts?: ReadonlyArray<number> | null;
+  readonly startCommand?: string | null | undefined;
+  readonly tcpProxyApplicationPort?: number | null | undefined;
+  readonly tcpProxyApplicationPorts?: ReadonlyArray<number> | null | undefined;
   readonly template: string;
-  readonly variables?: unknown | null;
-  readonly volumes?: ReadonlyArray<unknown> | null;
+  readonly variables?: unknown | Redacted.Redacted<unknown> | null | undefined;
+  readonly volumes?: ReadonlyArray<unknown> | null | undefined;
 }
 
 export interface TemplateDeployV2Input {
-  readonly environmentId?: string | null;
-  readonly existingRootServiceId?: string | null;
-  readonly projectId?: string | null;
+  readonly environmentId?: string | null | undefined;
+  readonly existingRootServiceId?: string | null | undefined;
+  readonly projectId?: string | null | undefined;
   readonly serializedConfig: unknown;
-  readonly stageOnly?: boolean | null;
+  readonly stageOnly?: boolean | null | undefined;
   readonly templateId: string;
-  readonly workspaceId?: string | null;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface TemplateGenerateInput {
-  readonly environmentId?: string | null;
+  readonly environmentId?: string | null | undefined;
   readonly projectId: string;
 }
 
 export interface TemplatePublishInput {
   readonly category: string;
-  readonly demoProjectId?: string | null;
+  readonly demoProjectId?: string | null | undefined;
   readonly description: string;
-  readonly image?: string | null;
+  readonly image?: string | null | undefined;
   readonly readme: string;
-  readonly workspaceId?: string | null;
+  readonly workspaceId?: string | null | undefined;
 }
 
 export interface TemplateRevertInput {
   readonly environmentId: string;
-  readonly groupId?: string | null;
+  readonly groupId?: string | null | undefined;
   readonly projectId: string;
   readonly rootServiceId: string;
-  readonly stageOnly?: boolean | null;
+  readonly stageOnly?: boolean | null | undefined;
   readonly templateCode: string;
 }
 
@@ -1968,19 +2099,22 @@ export interface TemplateServiceSourceEjectInput {
 }
 
 export interface TwoFactorInfoCreateInput {
-  readonly token: string;
+  readonly token: string | Redacted.Redacted<string>;
 }
 
 export interface TwoFactorInfoValidateInput {
-  readonly token: string;
-  readonly twoFactorLinkingKey?: string | null;
+  readonly token: string | Redacted.Redacted<string>;
+  readonly twoFactorLinkingKey?: string | null | undefined;
 }
 
 export interface UpdateNotificationRuleInput {
-  readonly channelConfigs?: ReadonlyArray<unknown> | null;
-  readonly ephemeralEnvironments?: boolean | null;
-  readonly eventTypes?: ReadonlyArray<string> | null;
-  readonly severities?: ReadonlyArray<"CRITICAL" | "INFO" | "NOTICE" | "WARNING"> | null;
+  readonly channelConfigs?: ReadonlyArray<unknown> | null | undefined;
+  readonly ephemeralEnvironments?: boolean | null | undefined;
+  readonly eventTypes?: ReadonlyArray<string> | null | undefined;
+  readonly severities?:
+    | ReadonlyArray<"CRITICAL" | "INFO" | "NOTICE" | "WARNING">
+    | null
+    | undefined;
 }
 
 export interface UpdateServiceEdgeConfigInput {
@@ -1990,7 +2124,7 @@ export interface UpdateServiceEdgeConfigInput {
 }
 
 export interface UpdateServiceEdgeRulesInput {
-  readonly edgeRules?: unknown | null;
+  readonly edgeRules?: unknown | null | undefined;
   readonly environmentId: string;
   readonly serviceId: string;
 }
@@ -2001,24 +2135,24 @@ export interface UsageLimitRemoveInput {
 
 export interface UsageLimitSetInput {
   readonly customerId: string;
-  readonly hardLimitDollars?: number | null;
+  readonly hardLimitDollars?: number | null | undefined;
   readonly softLimitDollars: number;
 }
 
 export interface UserFlagsRemoveInput {
   readonly flags: ReadonlyArray<"BETA">;
-  readonly userId?: string | null;
+  readonly userId?: string | null | undefined;
 }
 
 export interface UserFlagsSetInput {
   readonly flags: ReadonlyArray<"BETA">;
-  readonly userId?: string | null;
+  readonly userId?: string | null | undefined;
 }
 
 export interface UserProfileUpdateInput {
-  readonly bio?: string | null;
+  readonly bio?: string | null | undefined;
   readonly isPublic: boolean;
-  readonly website?: string | null;
+  readonly website?: string | null | undefined;
 }
 
 export interface ValidateServiceEdgeRulesInput {
@@ -2030,39 +2164,39 @@ export interface ValidateServiceEdgeRulesInput {
 export interface VariableCollectionUpsertInput {
   readonly environmentId: string;
   readonly projectId: string;
-  readonly replace?: boolean | null;
-  readonly serviceId?: string | null;
-  readonly skipDeploys?: boolean | null;
-  readonly variables: unknown;
+  readonly replace?: boolean | null | undefined;
+  readonly serviceId?: string | null | undefined;
+  readonly skipDeploys?: boolean | null | undefined;
+  readonly variables: unknown | Redacted.Redacted<unknown>;
 }
 
 export interface VariableDeleteInput {
   readonly environmentId: string;
   readonly name: string;
   readonly projectId: string;
-  readonly serviceId?: string | null;
+  readonly serviceId?: string | null | undefined;
 }
 
 export interface VariableUpsertInput {
   readonly environmentId: string;
   readonly name: string;
   readonly projectId: string;
-  readonly serviceId?: string | null;
-  readonly skipDeploys?: boolean | null;
-  readonly value: string;
+  readonly serviceId?: string | null | undefined;
+  readonly skipDeploys?: boolean | null | undefined;
+  readonly value: string | Redacted.Redacted<string>;
 }
 
 export interface VolumeCreateInput {
-  readonly environmentId?: string | null;
+  readonly environmentId?: string | null | undefined;
   readonly mountPath: string;
   readonly projectId: string;
-  readonly region?: string | null;
-  readonly serviceId?: string | null;
+  readonly region?: string | null | undefined;
+  readonly serviceId?: string | null | undefined;
 }
 
 export interface VolumeInstanceUpdateInput {
-  readonly mountPath?: string | null;
-  readonly serviceId?: string | null;
+  readonly mountPath?: string | null | undefined;
+  readonly serviceId?: string | null | undefined;
   readonly state?:
     | "DELETED"
     | "DELETING"
@@ -2072,11 +2206,12 @@ export interface VolumeInstanceUpdateInput {
     | "READY"
     | "RESTORING"
     | "UPDATING"
-    | null;
+    | null
+    | undefined;
 }
 
 export interface VolumeUpdateInput {
-  readonly name?: string | null;
+  readonly name?: string | null | undefined;
 }
 
 export interface WebhookHeaderInput {
@@ -2109,14 +2244,15 @@ export interface WorkspaceTrustedDomainCreateInput {
 }
 
 export interface WorkspaceTrustedDomainUpdateInput {
+  readonly autoJoinEnabled?: boolean | null | undefined;
   readonly id: string;
-  readonly role: string;
+  readonly role?: string | null | undefined;
 }
 
 export interface WorkspaceUpdateInput {
-  readonly avatar?: string | null;
-  readonly name?: string | null;
-  readonly preferredRegion?: string | null;
+  readonly avatar?: string | null | undefined;
+  readonly name?: string | null | undefined;
+  readonly preferredRegion?: string | null | undefined;
 }
 
 export interface WorkspaceUserInviteInput {
@@ -2157,7 +2293,7 @@ export interface AccessGroupMember {
   readonly createdAt: string;
   readonly id: string;
   readonly updatedAt: string;
-  readonly user: User;
+  readonly user: UserSummary;
   readonly userId: string;
 }
 
@@ -2262,6 +2398,8 @@ export interface AllDomains {
 }
 
 export interface ApiToken {
+  readonly createdAt: string;
+  readonly creator: UserSummary;
   readonly displayToken: string;
   readonly expiresAt: string | null;
   readonly id: string;
@@ -2422,6 +2560,7 @@ export interface ClearanceTokenCreator {
 /** A persistent cloud agent for running coding harnesses. */
 export interface CloudAgent {
   readonly agentWsUrl: string | null;
+  readonly archivedAt: string | null;
   readonly consoleTargetId: string | null;
   readonly createdAt: string;
   readonly domain: string | null;
@@ -2429,21 +2568,25 @@ export interface CloudAgent {
   readonly environmentId: string;
   readonly id: string;
   readonly name: string;
+  readonly previewDomain: string | null;
+  readonly privateDomain: string | null;
   readonly project: Project;
   readonly projectId: string;
   readonly region: string | null;
   readonly sessions: ReadonlyArray<CloudAgentSnapshot>;
   readonly source: CloudAgentSource | null;
   readonly status: "CRASHED" | "DELETING" | "FAILED" | "RUNNING" | "SLEEPING" | "STARTING";
+  readonly workStatus: CloudAgentWorkStatus;
 }
 
 /** A checkpoint of a cloud agent's disk. */
 export interface CloudAgentCheckpoint {
   readonly createdAt: string;
-  readonly environmentId: string;
+  readonly environmentId: string | null;
   readonly failureReason: string | null;
   readonly id: string;
   readonly name: string | null;
+  readonly projectId: string;
   readonly region: string;
   readonly status: "FAILED" | "IN_PROGRESS" | "SUCCEEDED";
 }
@@ -2478,6 +2621,7 @@ export interface CloudAgentSnapshot {
   readonly terminal: boolean;
   readonly title: string | null;
   readonly updatedAt: string;
+  readonly workStatus: CloudAgentWorkStatus;
 }
 
 /** Workspace provenance: the GitHub repo cloned into the agent's workspace at create time. */
@@ -2492,6 +2636,7 @@ export interface CloudAgentSource {
 
 /** Task lifecycle and correlation. Read cloudAgentTask for the latest session response. */
 export interface CloudAgentTask {
+  readonly attachments: ReadonlyArray<CloudAgentTaskAttachment>;
   readonly cloudAgentId: string | null;
   readonly completedAt: string | null;
   readonly createdAt: string;
@@ -2500,31 +2645,45 @@ export interface CloudAgentTask {
   readonly externalRef: string | null;
   readonly id: string;
   readonly metadata: unknown | null;
+  readonly model: string | null;
   readonly promptPreview: string | null;
+  readonly reasoningEffort: string | null;
   readonly requestedByUserId: string | null;
   readonly sessionId: string | null;
   readonly startedAt: string | null;
-  readonly status: "AWAITING_INPUT" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
+  readonly status: "AWAITING_INPUT" | "CANCELLED" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
   readonly structuredOutput: unknown | null;
   readonly text: string | null;
 }
 
+/** A file the agent published and linked in its result. The URL rechecks access on every request and stays valid until expiresAt. */
+export interface CloudAgentTaskAttachment {
+  readonly bytes: number | null;
+  readonly contentType: string;
+  readonly expiresAt: string;
+  readonly filename: string;
+  readonly id: string;
+  readonly url: string;
+}
+
 export interface CloudAgentTaskCancelResult {
-  readonly status: "AWAITING_INPUT" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
+  readonly status: "AWAITING_INPUT" | "CANCELLED" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
   readonly taskId: string;
 }
 
 export interface CloudAgentTaskHandle {
   readonly cloudAgentId: string;
+  readonly dashboardRunUrl: string | null;
+  readonly deliveredAsReply: boolean;
   readonly replayed: boolean;
   readonly sessionId: string;
-  readonly status: "AWAITING_INPUT" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
+  readonly status: "AWAITING_INPUT" | "CANCELLED" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
   readonly taskId: string;
 }
 
 /** A question the task's run is waiting on: a tool approval or an MCP server's form. */
 export interface CloudAgentTaskInteraction {
-  readonly actions: ReadonlyArray<"ACCEPT" | "ALLOW" | "CANCEL" | "DECLINE" | "DENY">;
+  readonly actions: ReadonlyArray<"ACCEPT" | "ALLOW" | "APPROVE" | "CANCEL" | "DECLINE" | "DENY">;
   readonly expiresAt: string | null;
   readonly fields: unknown | null;
   readonly kind: string;
@@ -2534,6 +2693,20 @@ export interface CloudAgentTaskInteraction {
   readonly server: string | null;
   readonly summary: unknown | null;
   readonly tool: string | null;
+}
+
+export interface CloudAgentTaskModel {
+  readonly displayName: string;
+  readonly id: string;
+  readonly isDefault: boolean;
+  readonly provider: string;
+  readonly reasoningEfforts: ReadonlyArray<string>;
+}
+
+export interface CloudAgentTaskModels {
+  readonly defaultModel: string;
+  readonly defaultReasoningEffort: string | null;
+  readonly models: ReadonlyArray<CloudAgentTaskModel>;
 }
 
 export interface CloudAgentTaskPage {
@@ -2549,25 +2722,49 @@ export interface CloudAgentTaskProgress {
   readonly updatedAt: string;
 }
 
+/** The agent's offer to publish its workspace as a GitHub repository and a Railway service, and how its publish went. */
+export interface CloudAgentTaskPublish {
+  readonly error: string | null;
+  readonly name: string | null;
+  readonly private: boolean;
+  readonly repo: string | null;
+  readonly serviceId: string | null;
+  readonly serviceName: string | null;
+  readonly status: "FAILED" | "OFFERED" | "PUBLISHED" | "PUBLISHING";
+}
+
 export interface CloudAgentTaskRespondResult {
   readonly outcome: string;
   readonly taskId: string;
 }
 
 export interface CloudAgentTaskResult {
+  readonly attachments: ReadonlyArray<CloudAgentTaskAttachment>;
   readonly cloudAgentId: string;
   readonly completedAt: string | null;
   readonly error: string | null;
   readonly externalRef: string | null;
   readonly metadata: unknown | null;
+  readonly model: string | null;
   readonly pendingInteractions: ReadonlyArray<CloudAgentTaskInteraction>;
   readonly progress: CloudAgentTaskProgress | null;
+  readonly publish: CloudAgentTaskPublish | null;
+  readonly reasoningEffort: string | null;
   readonly sessionId: string;
   readonly sessionState: string | null;
-  readonly status: "AWAITING_INPUT" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
+  readonly status: "AWAITING_INPUT" | "CANCELLED" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING";
   readonly structuredOutput: unknown | null;
   readonly taskId: string;
   readonly text: string | null;
+}
+
+/** Where work stands, computed on read from the native harness's run events, else the VM's session report. */
+export interface CloudAgentWorkStatus {
+  readonly at: string | null;
+  readonly kind: "AUTH" | "PERMISSION" | "QUESTION" | null;
+  readonly message: string | null;
+  readonly state: "BLOCKED" | "DONE" | "ERROR" | "IDLE" | "WORKING";
+  readonly unseen: boolean;
 }
 
 export interface CnameCheck {
@@ -2791,6 +2988,20 @@ export interface DNSRecords {
   readonly zone: string;
 }
 
+export interface DatabasePasswordResetResponse {
+  readonly newPassword: string;
+  readonly rotationInProgress: boolean | null;
+  readonly updatedVariables: unknown;
+}
+
+export interface DatabasePasswordRotationProgress {
+  readonly completedMembers: ReadonlyArray<string>;
+  readonly error: string | null;
+  readonly memberServiceId: string | null;
+  readonly memberServiceName: string | null;
+  readonly phase: string;
+}
+
 export interface Deployment {
   readonly canRedeploy: boolean;
   readonly canRollback: boolean;
@@ -2802,6 +3013,7 @@ export interface Deployment {
   readonly environmentId: string;
   readonly id: string;
   readonly instances: ReadonlyArray<DeploymentDeploymentInstance>;
+  readonly isArchived: boolean;
   readonly meta: unknown | null;
   readonly projectId: string;
   readonly service: Service;
@@ -2884,7 +3096,9 @@ export interface DeploymentInstanceExecution {
   readonly createdAt: string;
   readonly deploymentId: string;
   readonly deploymentMeta: unknown;
+  readonly exitCode: number | null;
   readonly id: string;
+  readonly scheduledFor: string | null;
   readonly status:
     | "CRASHED"
     | "CREATED"
@@ -2896,6 +3110,8 @@ export interface DeploymentInstanceExecution {
     | "RUNNING"
     | "SKIPPED"
     | "STOPPED";
+  readonly statusReason: string | null;
+  readonly trigger: "MANUAL" | "SCHEDULED" | null;
   readonly updatedAt: string;
 }
 
@@ -2903,7 +3119,8 @@ export interface DeploymentSnapshot {
   readonly createdAt: string;
   readonly id: string;
   readonly updatedAt: string;
-  readonly variables: unknown;
+  readonly variables: Redacted.Redacted<unknown>;
+  readonly variablesRedacted: boolean;
 }
 
 export interface DeploymentSocket {
@@ -3068,7 +3285,11 @@ export interface Environment {
   readonly clearancePropagatedAt: string | null;
   readonly clearancePropagationError: string | null;
   readonly clearanceServiceCounts: EnvironmentClearanceServiceCounts;
-  readonly config: unknown;
+  readonly config: FieldWithArgs<
+    unknown,
+    { readonly decryptVariables?: boolean | null | undefined },
+    false
+  >;
   readonly configEtag: string;
   readonly createdAt: string;
   readonly deletedAt: string | null;
@@ -3082,6 +3303,7 @@ export interface Environment {
   readonly projectId: string;
   readonly serviceInstances: ReadonlyArray<ServiceInstance>;
   readonly sourceEnvironment: Environment | null;
+  readonly sourceEnvironmentName: string | null;
   readonly unmergedChangesCount: number | null;
   readonly updatedAt: string;
   readonly variables: ReadonlyArray<Variable>;
@@ -3139,9 +3361,14 @@ export interface EnvironmentPatch {
   readonly id: string;
   readonly lastAppliedError: string | null;
   readonly message: string | null;
-  readonly patch: unknown;
+  readonly patch: FieldWithArgs<
+    unknown,
+    { readonly decryptVariables?: boolean | null | undefined },
+    false
+  >;
   readonly status: "APPLYING" | "COMMITTED" | "FAILED" | "STAGED";
   readonly updatedAt: string;
+  readonly variablesRedacted: boolean;
 }
 
 export interface EnvironmentServiceInstancesConnection {
@@ -3319,11 +3546,6 @@ export interface Group {
   readonly projectId: string;
 }
 
-export interface HerokuApp {
-  readonly id: string;
-  readonly name: string;
-}
-
 /** The result of an HTTP duration metrics query. */
 export interface HttpDurationMetricsResult {
   readonly samples: ReadonlyArray<HttpDurationMetricsSample>;
@@ -3392,34 +3614,12 @@ export interface Incident {
   readonly url: string;
 }
 
-export interface Integration {
-  readonly config: unknown;
-  readonly id: string;
-  readonly name: string;
-  readonly projectId: string;
-}
-
-export interface IntegrationAuth {
-  readonly id: string;
-  readonly integrations: ReadonlyArray<Integration>;
-  readonly provider: string;
-  readonly providerId: string;
-}
-
-export interface IntegrationAuthIntegrationsConnection {
-  readonly edges: ReadonlyArray<IntegrationAuthIntegrationsConnectionEdge>;
-  readonly pageInfo: PageInfo;
-}
-
-export interface IntegrationAuthIntegrationsConnectionEdge {
-  readonly cursor: string;
-  readonly node: Integration;
-}
-
 export interface InviteCode {
   readonly code: Redacted.Redacted<string>;
   readonly createdAt: string;
+  readonly expiresAt: string;
   readonly id: string;
+  readonly isExpired: boolean;
   readonly project: Project;
   readonly projectId: string;
   readonly role: "ADMIN" | "MEMBER" | "VIEWER";
@@ -3449,6 +3649,13 @@ export interface LogTags {
   readonly projectId: string | null;
   readonly serviceId: string | null;
   readonly snapshotId: string | null;
+}
+
+/** Where the CLI that started a login session connected from. */
+export interface LoginSessionOrigin {
+  readonly ip: string | null;
+  readonly requestedAt: string | null;
+  readonly sameNetwork: boolean;
 }
 
 export interface MaintainerWorkspace {
@@ -3638,6 +3845,7 @@ export interface NotificationRule {
 export interface ObservabilityDashboard {
   readonly id: string;
   readonly items: ReadonlyArray<ObservabilityDashboardItemInstance>;
+  readonly revision: string;
 }
 
 export interface ObservabilityDashboardAlert {
@@ -3661,6 +3869,7 @@ export interface ObservabilityDashboardItem {
     | "HTTP_METRICS_ITEM"
     | "NETWORK_LOGS_ITEM"
     | "PROJECT_USAGE_ITEM"
+    | "RAILQL_ITEM"
     | "SERVICE_LOGS_ITEM"
     | "SERVICE_METRICS_ITEM"
     | "VOLUME_METRICS_ITEM";
@@ -3697,7 +3906,9 @@ export interface ObservabilityDashboardItemConfig {
     | "MEMORY_USAGE"
     | "NETWORK_USAGE"
   > | null;
+  readonly query: string | null;
   readonly resourceIds: ReadonlyArray<string> | null;
+  readonly visualization: string | null;
 }
 
 export interface ObservabilityDashboardItemInstance {
@@ -3753,6 +3964,13 @@ export interface PaymentMethodCard {
   readonly brand: string;
   readonly country: string | null;
   readonly last4: string;
+}
+
+/** An email change the authenticated user requested and has not confirmed yet. */
+export interface PendingEmailChange {
+  readonly email: string;
+  readonly expiresAt: string;
+  readonly requestedAt: string;
 }
 
 /** Live replication health of an HA database cluster's members. Used to gate the Enable/Disable PITR buttons on the same 'caught up' definition the rollout enforces. */
@@ -3825,7 +4043,7 @@ export interface PitrHaWorkflowProgress {
   readonly workflowId: string;
 }
 
-/** Estimated destination-volume scratch a PITR restore to a target needs: the base backup's data plus every WAL segment replayed from that backup to the target (Postgres holds replayed WAL in pg_wal faster than restartpoints recycle it). A conservative over-estimate for a non-blocking pre-restore warning -- not a gate. */
+/** Estimated disk space a point-in-time restore to a target needs, and whether it fits your plan's largest volume. A conservative estimate for the restore dialog's warning. */
 export interface PitrRestoreScratchEstimate {
   readonly baseBackupLabel: string;
   readonly dataMB: number;
@@ -3842,10 +4060,16 @@ export interface PlanLimitOverride {
 
 export interface PlatformFeatureFlagStatus {
   readonly flag:
+    | "ACTIVITY_FEED_FILTERS_KILLSWITCH"
+    | "AGENT_BOOTSTRAPS_KILLSWITCH"
+    | "AGENT_BYOK_KILLSWITCH"
+    | "AGENT_CACHE_TOKEN_BILLING"
+    | "AGENT_DASHBOARD_NEW_ACCOUNTS"
     | "AGENT_USAGE_CH_INGEST"
+    | "AI_GATEWAY_AGENTS"
     | "ALERT_SUS_USERS_CRON_KILLSWITCH"
+    | "AUTOMATION_PR_TRIGGER_WEBHOOK"
     | "BLOCK_TRIAL_RESTRICTION_APPEALS"
-    | "BUILDER_V4_ROLLOUT"
     | "BUILD_DEPLOY_QUEUE_V2"
     | "CAC_T0_KILLSWITCH"
     | "CANVAS_CROSS_ENV_GUARD_ENFORCE"
@@ -3855,14 +4079,21 @@ export interface PlatformFeatureFlagStatus {
     | "CS_MCP_EXPRESS"
     | "CTRD_IMAGE_STORE_ROLLOUT"
     | "DEFAULT_USAGE_ALERTS"
+    | "DEK_REGISTRY_CACHE"
+    | "DEK_REGISTRY_RECORD_ON_MISS"
     | "DEMO_PERCENTAGE_ROLLOUT"
+    | "DEPLOYMENT_ARCHIVE_PRODUCE"
     | "DEPLOYMENT_DIAGNOSIS_KILLSWITCH"
     | "DEPLOY_SUPERSEDE_ON_PUSH"
     | "DEV_STUDIO"
     | "DEV_STUDIO_ANON_PROVISIONS"
     | "DOMAIN_RECONCILE_KILLSWITCH"
     | "EMAIL_FORWARDING_KILLSWITCH"
-    | "IN_DASHBOARD_SUPPORT"
+    | "EMAIL_LOGIN_EIGHT_DIGIT_CODES"
+    | "EMAIL_LOGIN_UNANSWERED_PAUSE"
+    | "ENVIRONMENT_PATCH_ARCHIVE_PRODUCE"
+    | "ENVIRONMENT_PATCH_ARCHIVE_READ"
+    | "ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE"
     | "KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES"
     | "LOGS_LONG_WINDOW_CHUNKING"
     | "MCP_OAUTH_AUDIENCE_ENFORCE"
@@ -3873,6 +4104,7 @@ export interface PlatformFeatureFlagStatus {
     | "NEW_STRIPE_WEBHOOK_VERSION_ROLLOUT"
     | "NUDGES"
     | "NUDGE_BACKUP_SCHEDULE_MISSING"
+    | "NUDGE_CONNECTOR_NEEDS_ATTENTION"
     | "NUDGE_FIRST_DEPLOY_FAILED"
     | "NUDGE_PUBLIC_DB_URL_WITHIN_PROJECT"
     | "NUDGE_RESUBSCRIBE_AFTER_DEAD_INVOICE"
@@ -3880,12 +4112,19 @@ export interface PlatformFeatureFlagStatus {
     | "OAUTH_DCR_KILLSWITCH"
     | "PRE_DEPLOY_TIMEOUT_KILLSWITCH"
     | "PROJECT_HISTORY_DUAL_WRITE"
+    | "RADAR_DNS_ANON_ENFORCEMENT"
     | "RADAR_HTTP_PATTERN_DETECTION"
+    | "RADAR_SIGNUP_ENFORCE"
     | "RELAY_SPEND_RESERVATION_KILLSWITCH"
-    | "REMOVE_DEPLOYMENT_COMPACT"
+    | "RESTRICTION_ABUSE_QUEUE"
+    | "SECRETS_SHADOW_COMPARE_SAMPLE"
+    | "SECRET_SCANNING_EMAIL"
+    | "SECRET_SCANNING_REVOKE"
     | "SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL"
     | "SPLIT_USAGE_QUERIES"
     | "SSH_ANON_PROVISIONING"
+    | "SSH_ANON_REFUSE_NO_PTY"
+    | "SSH_ANON_REFUSE_ZERO_SIZE_PTY"
     | "SSH_TRIAL_GUEST_IDLE_SLEEP"
     | "STRIPE_INTERACTIVE_SUBSCRIPTION_ON_SESSION"
     | "STRIPE_METERS_NEW_ACCOUNTS"
@@ -3894,9 +4133,13 @@ export interface PlatformFeatureFlagStatus {
     | "TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH"
     | "UPDATED_VM_QUERIES"
     | "USAGE_CH_READS"
+    | "VERIFIERS"
     | "VM_COUPON_MIGRATION"
+    | "VM_ROLLOUT_EVACUATE"
+    | "VM_ROLLOUT_PAUSE"
     | "VM_USAGE_CH_INGEST"
-    | "WORKSPACE_MCP_KILLSWITCH";
+    | "WORKSPACE_MCP_KILLSWITCH"
+    | "X_AGENT_BUILDS";
   readonly rolloutPercentage: number;
   readonly status: boolean;
   readonly type: "BOOLEAN" | "PERCENTAGE";
@@ -3941,6 +4184,72 @@ export interface PluginVariablesConnection {
 export interface PluginVariablesConnectionEdge {
   readonly cursor: string;
   readonly node: Variable;
+}
+
+export interface PostgresHaUptimeCluster {
+  readonly availability: number | null;
+  readonly degradedMinutes: number;
+  readonly downMinutes: number;
+  readonly environmentId: string;
+  readonly environmentName: string | null;
+  readonly excludedMinutes: number;
+  readonly lastRedundancyRound: string | null;
+  readonly measuredMinutes: number;
+  readonly openWindow: PostgresHaUptimeOpenWindow | null;
+  readonly platformDownMinutes: number;
+  readonly projectId: string;
+  readonly projectName: string | null;
+  readonly recent: string;
+  readonly redundancy: number | null;
+  readonly redundancyMeasuredMinutes: number;
+  readonly region: string | null;
+  readonly rootServiceId: string;
+  readonly rootServiceName: string | null;
+  readonly unknownMinutes: number;
+  readonly upMinutes: number;
+  readonly windows: number;
+  readonly workspaceName: string | null;
+}
+
+export interface PostgresHaUptimeClusterReport {
+  readonly cluster: PostgresHaUptimeCluster | null;
+  readonly daily: ReadonlyArray<PostgresHaUptimeDay>;
+  readonly windows: ReadonlyArray<PostgresHaUptimeWindow>;
+}
+
+export interface PostgresHaUptimeDay {
+  readonly day: string;
+  readonly degradedMinutes: number;
+  readonly downMinutes: number;
+  readonly excludedMinutes: number;
+  readonly measuredMinutes: number;
+  readonly redundancyMeasuredMinutes: number;
+  readonly unknownMinutes: number;
+  readonly upMinutes: number;
+}
+
+export interface PostgresHaUptimeOpenWindow {
+  readonly customerInitiated: boolean;
+  readonly failureClass: string | null;
+  readonly id: string;
+  readonly startedAt: string;
+}
+
+export interface PostgresHaUptimeWindow {
+  readonly customerInitiated: boolean;
+  readonly endedAt: string | null;
+  readonly environmentId: string;
+  readonly environmentName: string | null;
+  readonly evidence: string | null;
+  readonly failureClass: string | null;
+  readonly id: string;
+  readonly minutes: number;
+  readonly projectId: string;
+  readonly projectName: string | null;
+  readonly redundancyClass: string | null;
+  readonly rootServiceId: string;
+  readonly sli: string;
+  readonly startedAt: string;
 }
 
 export interface Preferences {
@@ -3994,7 +4303,20 @@ export interface Project {
   readonly description: string | null;
   readonly environments: ReadonlyArray<Environment>;
   readonly expiredAt: string | null;
-  readonly featureFlags: ReadonlyArray<"PLACEHOLDER" | "RBS_VOLUMES">;
+  readonly featureFlags: ReadonlyArray<
+    | "LEGACY_CONFIG_AS_CODE"
+    | "PLACEHOLDER"
+    | "RBS_VOLUMES"
+    | "TRACING_AUTO_INSTRUMENTATION"
+    | "VERIFIERS"
+    | "VM_CRON"
+    | "VM_NEW_SERVICES"
+    | "VM_PRE_DEPLOY"
+    | "VM_VOLUMES"
+    | "VOLUME_AUTO_GROW"
+    | "VULN_PATCH_VOLUME_GROW"
+    | "WEBSITES"
+  >;
   readonly focusedPrEnvironments: boolean;
   readonly groups: ReadonlyArray<Group>;
   readonly id: string;
@@ -4392,26 +4714,6 @@ export interface QueryEventsConnectionEdge {
   readonly node: Event;
 }
 
-export interface QueryIntegrationAuthsConnection {
-  readonly edges: ReadonlyArray<QueryIntegrationAuthsConnectionEdge>;
-  readonly pageInfo: PageInfo;
-}
-
-export interface QueryIntegrationAuthsConnectionEdge {
-  readonly cursor: string;
-  readonly node: IntegrationAuth;
-}
-
-export interface QueryIntegrationsConnection {
-  readonly edges: ReadonlyArray<QueryIntegrationsConnectionEdge>;
-  readonly pageInfo: PageInfo;
-}
-
-export interface QueryIntegrationsConnectionEdge {
-  readonly cursor: string;
-  readonly node: Integration;
-}
-
 export interface QueryNotificationDeliveriesConnection {
   readonly edges: ReadonlyArray<QueryNotificationDeliveriesConnectionEdge>;
   readonly pageInfo: PageInfo;
@@ -4552,6 +4854,16 @@ export interface QueryUserTemplatesConnectionEdge {
   readonly node: Template;
 }
 
+export interface QueryWorkspaceApiTokensConnection {
+  readonly edges: ReadonlyArray<QueryWorkspaceApiTokensConnectionEdge>;
+  readonly pageInfo: PageInfo;
+}
+
+export interface QueryWorkspaceApiTokensConnectionEdge {
+  readonly cursor: string;
+  readonly node: ApiToken;
+}
+
 export interface QueryWorkspaceIdentityProvidersConnection {
   readonly edges: ReadonlyArray<QueryWorkspaceIdentityProvidersConnectionEdge>;
   readonly pageInfo: PageInfo;
@@ -4684,7 +4996,15 @@ export interface SSHSignupClaimableWorkspace {
 export interface SSHSignupInfo {
   readonly claimableWorkspaces: ReadonlyArray<SSHSignupClaimableWorkspace>;
   readonly fingerprint: string;
+  readonly origin: SSHSignupOrigin;
   readonly trial: SSHSignupTrial | null;
+}
+
+/** Where the terminal that started an SSH signup connected from. */
+export interface SSHSignupOrigin {
+  readonly ip: string | null;
+  readonly requestedAt: string;
+  readonly sameNetwork: boolean;
 }
 
 /** The anonymous trial box the offered SSH key currently owns; approving the signup claims it. */
@@ -4702,6 +5022,7 @@ export interface Sandbox {
   readonly id: string;
   readonly idleTimeoutMinutes: number | null;
   readonly networkIsolation: "ISOLATED" | "PRIVATE";
+  readonly privateDomain: string | null;
   readonly region: string;
   readonly status: "CREATING" | "DESTROYED" | "DESTROYING" | "FAILED" | "RUNNING";
 }
@@ -4760,8 +5081,8 @@ export interface Service {
   readonly deletedAt: string | null;
   readonly deployments: ReadonlyArray<Deployment>;
   readonly featureFlags: ReadonlyArray<
-    | "BUILDER_V4"
     | "COPY_VOLUME_TO_ENVIRONMENT"
+    | "LIVENESS_CHECKS"
     | "PLACEHOLDER"
     | "SKIPPED_BUILDS"
     | "USE_DEPLOYMENT_VMS"
@@ -4771,11 +5092,14 @@ export interface Service {
   readonly icon: string | null;
   readonly id: string;
   readonly isRestricted: boolean;
+  readonly kind: "WEBSITE" | null;
   readonly name: string;
+  readonly pendingTakedownAcknowledgment: ServiceTakedownAcknowledgment | null;
   readonly project: Project;
   readonly projectId: string;
   readonly repoTriggers: ReadonlyArray<DeploymentTrigger>;
   readonly serviceInstances: ReadonlyArray<ServiceInstance>;
+  readonly takedownAcknowledgments: ReadonlyArray<ServiceTakedownAcknowledgment>;
   readonly templateId: string | null;
   readonly templateServiceId: string | null;
   readonly templateThreadSlug: string | null;
@@ -4833,8 +5157,11 @@ export interface ServiceInstance {
   readonly edgeConfig: EdgeConfig | null;
   readonly environmentId: string;
   readonly hasEverDeployed: boolean;
+  readonly healthcheckCommand: string | null;
   readonly healthcheckPath: string | null;
   readonly healthcheckTimeout: number | null;
+  readonly healthcheckType: "EXEC" | "HTTP" | "TCP" | null;
+  readonly hideUnhealthyReplicas: boolean;
   readonly id: string;
   readonly ipv6EgressEnabled: boolean | null;
   readonly isUpdatable: boolean;
@@ -4861,6 +5188,7 @@ export interface ServiceInstance {
   readonly tracingEnabled: boolean;
   readonly updatedAt: string;
   readonly upstreamUrl: string | null;
+  readonly vmCronPhaseSeconds: number | null;
   readonly watchPatterns: ReadonlyArray<string>;
 }
 
@@ -4897,6 +5225,26 @@ export interface ServiceServiceInstancesConnectionEdge {
 export interface ServiceSource {
   readonly image: string | null;
   readonly repo: string | null;
+}
+
+/** A takedown notice the customer must acknowledge before the service can deploy again. */
+export interface ServiceTakedownAcknowledgment {
+  readonly acknowledgedAt: string | null;
+  readonly acknowledgedBy: UserSummary | null;
+  readonly acknowledgedStatement: string | null;
+  readonly clearedAt: string | null;
+  readonly customerNotice: string | null;
+  readonly hasExternalNotice: boolean;
+  readonly headline: string;
+  readonly id: string;
+  readonly instruction: string;
+  readonly isApplying: boolean;
+  readonly noticeKind: "DMCA" | "OTHER" | "TRADEMARK";
+  readonly noticeUrl: string;
+  readonly restrictionId: string;
+  readonly statement: string;
+  readonly status: "ACKNOWLEDGED" | "CLEARED" | "REQUIRED";
+  readonly takenDownAt: string;
 }
 
 /** Whether a service's requests are producing spans, per exporting hop. The edge tracing a request says nothing about the app behind it. */
@@ -5030,32 +5378,25 @@ export interface TeamMember {
   readonly avatar: string | null;
   readonly email: string;
   readonly featureFlags: ReadonlyArray<
-    | "ACTIVITY_FEED_HISTORY"
-    | "AGENT_BOOTSTRAPS"
     | "AGENT_BYOK"
-    | "AGENT_BYOK_ANTHROPIC"
-    | "AGENT_BYOK_CHATGPT"
     | "AGENT_BYOK_FIREWORKS"
-    | "AGENT_BYOK_OPENAI"
-    | "AGENT_BYOK_OPENROUTER"
-    | "AGENT_CONNECTORS"
-    | "AGENT_TASKS"
     | "CHAT_SANDBOX"
     | "CLEARANCE"
     | "CLOUD_AGENTS"
     | "CLOUD_AGENT_BUILDER"
     | "CLOUD_AGENT_CHAT"
+    | "CLOUD_AGENT_ROOTFS_SIZE"
+    | "CONNECTOR_TUNNELS"
     | "CS_MCP_EXPRESS"
-    | "EMAIL_FORWARDING"
-    | "HA_FOR_MONGO"
-    | "IN_DASHBOARD_SUPPORT"
     | "MAGIC_CONFIG"
-    | "MYSQL_PITR"
+    | "MANAGED_DATABASE_EDIT_WARNING"
+    | "MANAGED_DATABASE_SETUP"
     | "PRIORITY_BOARDING"
+    | "RAILQL"
     | "RAILWAY_AGENT_DASHBOARD"
-    | "RAILWAY_AGENT_FEED"
+    | "RAILWAY_AUTOMATIONS"
     | "TRACING"
-    | "USAGE_INSIGHTS"
+    | "VERIFIERS"
     | "VM_STORAGE_TRACES"
   > | null;
   readonly id: string;
@@ -5098,6 +5439,7 @@ export interface Template {
   readonly id: string;
   readonly image: string | null;
   readonly isApproved: boolean;
+  readonly isOuterEdge: boolean;
   readonly isV2Template: boolean;
   readonly isVerified: boolean;
   readonly languages: ReadonlyArray<string> | null;
@@ -5105,6 +5447,7 @@ export interface Template {
   readonly metadata: unknown;
   readonly name: string;
   readonly projects: number;
+  readonly publishingAllowance: TemplatePublishingAllowance | null;
   readonly publishingRestrictionId: string | null;
   readonly readme: string | null;
   readonly recentProjects: number;
@@ -5148,6 +5491,17 @@ export interface TemplateMetrics {
   readonly templateHealth: number;
   readonly totalDeployments: number;
   readonly totalEarnings: number;
+}
+
+/** How many templates this template's workspace may have live, and how many it has. New publishes are also rate limited per day; that limit is not reported here and surfaces as an error when hit. See https://docs.railway.com/templates/publish-and-share#publishing-limits */
+export interface TemplatePublishingAllowance {
+  readonly blockedReason: string | null;
+  readonly deployingWorkspaces: number;
+  readonly deployingWorkspacesPerExtraLive: number;
+  readonly liveLimit: number | null;
+  readonly liveTemplates: number;
+  readonly status: "EXEMPT" | "LIMITED";
+  readonly workspaceAgeDays: number;
 }
 
 export interface TemplateSearchResult {
@@ -5233,6 +5587,7 @@ export interface TraceSummary {
 }
 
 export interface TrustedDomain {
+  readonly autoJoinEnabled: boolean;
   readonly domainName: string;
   readonly id: string;
   readonly role: string;
@@ -5277,32 +5632,25 @@ export interface User {
   readonly createdAt: string;
   readonly email: string;
   readonly featureFlags: ReadonlyArray<
-    | "ACTIVITY_FEED_HISTORY"
-    | "AGENT_BOOTSTRAPS"
     | "AGENT_BYOK"
-    | "AGENT_BYOK_ANTHROPIC"
-    | "AGENT_BYOK_CHATGPT"
     | "AGENT_BYOK_FIREWORKS"
-    | "AGENT_BYOK_OPENAI"
-    | "AGENT_BYOK_OPENROUTER"
-    | "AGENT_CONNECTORS"
-    | "AGENT_TASKS"
     | "CHAT_SANDBOX"
     | "CLEARANCE"
     | "CLOUD_AGENTS"
     | "CLOUD_AGENT_BUILDER"
     | "CLOUD_AGENT_CHAT"
+    | "CLOUD_AGENT_ROOTFS_SIZE"
+    | "CONNECTOR_TUNNELS"
     | "CS_MCP_EXPRESS"
-    | "EMAIL_FORWARDING"
-    | "HA_FOR_MONGO"
-    | "IN_DASHBOARD_SUPPORT"
     | "MAGIC_CONFIG"
-    | "MYSQL_PITR"
+    | "MANAGED_DATABASE_EDIT_WARNING"
+    | "MANAGED_DATABASE_SETUP"
     | "PRIORITY_BOARDING"
+    | "RAILQL"
     | "RAILWAY_AGENT_DASHBOARD"
-    | "RAILWAY_AGENT_FEED"
+    | "RAILWAY_AUTOMATIONS"
     | "TRACING"
-    | "USAGE_INSIGHTS"
+    | "VERIFIERS"
     | "VM_STORAGE_TRACES"
   >;
   readonly flags: ReadonlyArray<"BETA">;
@@ -5317,10 +5665,16 @@ export interface User {
   readonly lastLogin: string;
   readonly name: string | null;
   readonly platformFeatureFlags: ReadonlyArray<
+    | "ACTIVITY_FEED_FILTERS_KILLSWITCH"
+    | "AGENT_BOOTSTRAPS_KILLSWITCH"
+    | "AGENT_BYOK_KILLSWITCH"
+    | "AGENT_CACHE_TOKEN_BILLING"
+    | "AGENT_DASHBOARD_NEW_ACCOUNTS"
     | "AGENT_USAGE_CH_INGEST"
+    | "AI_GATEWAY_AGENTS"
     | "ALERT_SUS_USERS_CRON_KILLSWITCH"
+    | "AUTOMATION_PR_TRIGGER_WEBHOOK"
     | "BLOCK_TRIAL_RESTRICTION_APPEALS"
-    | "BUILDER_V4_ROLLOUT"
     | "BUILD_DEPLOY_QUEUE_V2"
     | "CAC_T0_KILLSWITCH"
     | "CANVAS_CROSS_ENV_GUARD_ENFORCE"
@@ -5330,14 +5684,21 @@ export interface User {
     | "CS_MCP_EXPRESS"
     | "CTRD_IMAGE_STORE_ROLLOUT"
     | "DEFAULT_USAGE_ALERTS"
+    | "DEK_REGISTRY_CACHE"
+    | "DEK_REGISTRY_RECORD_ON_MISS"
     | "DEMO_PERCENTAGE_ROLLOUT"
+    | "DEPLOYMENT_ARCHIVE_PRODUCE"
     | "DEPLOYMENT_DIAGNOSIS_KILLSWITCH"
     | "DEPLOY_SUPERSEDE_ON_PUSH"
     | "DEV_STUDIO"
     | "DEV_STUDIO_ANON_PROVISIONS"
     | "DOMAIN_RECONCILE_KILLSWITCH"
     | "EMAIL_FORWARDING_KILLSWITCH"
-    | "IN_DASHBOARD_SUPPORT"
+    | "EMAIL_LOGIN_EIGHT_DIGIT_CODES"
+    | "EMAIL_LOGIN_UNANSWERED_PAUSE"
+    | "ENVIRONMENT_PATCH_ARCHIVE_PRODUCE"
+    | "ENVIRONMENT_PATCH_ARCHIVE_READ"
+    | "ENVIRONMENT_PATCH_ARCHIVE_READ_SIMULATE"
     | "KAFKA_EPHEMERAL_ENVIRONMENT_UPDATES"
     | "LOGS_LONG_WINDOW_CHUNKING"
     | "MCP_OAUTH_AUDIENCE_ENFORCE"
@@ -5348,6 +5709,7 @@ export interface User {
     | "NEW_STRIPE_WEBHOOK_VERSION_ROLLOUT"
     | "NUDGES"
     | "NUDGE_BACKUP_SCHEDULE_MISSING"
+    | "NUDGE_CONNECTOR_NEEDS_ATTENTION"
     | "NUDGE_FIRST_DEPLOY_FAILED"
     | "NUDGE_PUBLIC_DB_URL_WITHIN_PROJECT"
     | "NUDGE_RESUBSCRIBE_AFTER_DEAD_INVOICE"
@@ -5355,12 +5717,19 @@ export interface User {
     | "OAUTH_DCR_KILLSWITCH"
     | "PRE_DEPLOY_TIMEOUT_KILLSWITCH"
     | "PROJECT_HISTORY_DUAL_WRITE"
+    | "RADAR_DNS_ANON_ENFORCEMENT"
     | "RADAR_HTTP_PATTERN_DETECTION"
+    | "RADAR_SIGNUP_ENFORCE"
     | "RELAY_SPEND_RESERVATION_KILLSWITCH"
-    | "REMOVE_DEPLOYMENT_COMPACT"
+    | "RESTRICTION_ABUSE_QUEUE"
+    | "SECRETS_SHADOW_COMPARE_SAMPLE"
+    | "SECRET_SCANNING_EMAIL"
+    | "SECRET_SCANNING_REVOKE"
     | "SERVICEINSTANCE_DATALOADER_FOR_STATIC_URL"
     | "SPLIT_USAGE_QUERIES"
     | "SSH_ANON_PROVISIONING"
+    | "SSH_ANON_REFUSE_NO_PTY"
+    | "SSH_ANON_REFUSE_ZERO_SIZE_PTY"
     | "SSH_TRIAL_GUEST_IDLE_SLEEP"
     | "STRIPE_INTERACTIVE_SUBSCRIPTION_ON_SESSION"
     | "STRIPE_METERS_NEW_ACCOUNTS"
@@ -5369,9 +5738,13 @@ export interface User {
     | "TRIAL_RELAY_MODEL_ALLOWLIST_KILLSWITCH"
     | "UPDATED_VM_QUERIES"
     | "USAGE_CH_READS"
+    | "VERIFIERS"
     | "VM_COUPON_MIGRATION"
+    | "VM_ROLLOUT_EVACUATE"
+    | "VM_ROLLOUT_PAUSE"
     | "VM_USAGE_CH_INGEST"
     | "WORKSPACE_MCP_KILLSWITCH"
+    | "X_AGENT_BUILDS"
   >;
   readonly profile: UserProfile | null;
   readonly projects: ReadonlyArray<Project>;
@@ -5436,6 +5809,14 @@ export interface UserProviderAuthsConnectionEdge {
   readonly node: ProviderAuth;
 }
 
+export interface UserSummary {
+  readonly avatar: string | null;
+  readonly email: string;
+  readonly id: string;
+  readonly name: string | null;
+  readonly username: string | null;
+}
+
 export interface Variable {
   readonly createdAt: string;
   readonly environment: Environment;
@@ -5449,25 +5830,6 @@ export interface Variable {
   readonly service: Service;
   readonly serviceId: string | null;
   readonly updatedAt: string;
-}
-
-export interface VercelAccount {
-  readonly id: string;
-  readonly integrationAuthId: string;
-  readonly isUser: boolean;
-  readonly name: string | null;
-  readonly projects: ReadonlyArray<VercelProject>;
-  readonly slug: string | null;
-}
-
-export interface VercelInfo {
-  readonly accounts: ReadonlyArray<VercelAccount>;
-}
-
-export interface VercelProject {
-  readonly accountId: string;
-  readonly id: string;
-  readonly name: string;
 }
 
 export interface Volume {
@@ -5622,7 +5984,11 @@ export interface Workspace {
   readonly partnerProfile: PartnerProfile | null;
   readonly plan: "FREE" | "HOBBY" | "PRO";
   readonly preferredRegion: string | null;
-  readonly projectCount: number;
+  readonly projectCount: FieldWithArgs<
+    number,
+    { readonly includeDeleted?: boolean | null | undefined },
+    false
+  >;
   readonly projects: ReadonlyArray<Project>;
   readonly redactedDueTo2FAPending: boolean;
   readonly referredUsers: ReadonlyArray<ReferralUser>;
@@ -5676,32 +6042,25 @@ export interface WorkspaceMember {
   readonly avatar: string | null;
   readonly email: string;
   readonly featureFlags: ReadonlyArray<
-    | "ACTIVITY_FEED_HISTORY"
-    | "AGENT_BOOTSTRAPS"
     | "AGENT_BYOK"
-    | "AGENT_BYOK_ANTHROPIC"
-    | "AGENT_BYOK_CHATGPT"
     | "AGENT_BYOK_FIREWORKS"
-    | "AGENT_BYOK_OPENAI"
-    | "AGENT_BYOK_OPENROUTER"
-    | "AGENT_CONNECTORS"
-    | "AGENT_TASKS"
     | "CHAT_SANDBOX"
     | "CLEARANCE"
     | "CLOUD_AGENTS"
     | "CLOUD_AGENT_BUILDER"
     | "CLOUD_AGENT_CHAT"
+    | "CLOUD_AGENT_ROOTFS_SIZE"
+    | "CONNECTOR_TUNNELS"
     | "CS_MCP_EXPRESS"
-    | "EMAIL_FORWARDING"
-    | "HA_FOR_MONGO"
-    | "IN_DASHBOARD_SUPPORT"
     | "MAGIC_CONFIG"
-    | "MYSQL_PITR"
+    | "MANAGED_DATABASE_EDIT_WARNING"
+    | "MANAGED_DATABASE_SETUP"
     | "PRIORITY_BOARDING"
+    | "RAILQL"
     | "RAILWAY_AGENT_DASHBOARD"
-    | "RAILWAY_AGENT_FEED"
+    | "RAILWAY_AUTOMATIONS"
     | "TRACING"
-    | "USAGE_INSIGHTS"
+    | "VERIFIERS"
     | "VM_STORAGE_TRACES"
   > | null;
   readonly id: string;
@@ -5719,7 +6078,7 @@ export interface WorkspacePolicy {
 }
 
 export interface WorkspacePolicyDeploySourceAllowlist {
-  readonly addedBy: User | null;
+  readonly addedBy: UserSummary | null;
   readonly createdAt: string;
   readonly id: string;
   readonly sourceIcon: string | null;
@@ -5753,6 +6112,30 @@ export interface WorkspaceProjectsConnection {
 export interface WorkspaceProjectsConnectionEdge {
   readonly cursor: string;
   readonly node: Project;
+}
+
+/** A build requested from @RailwayAgent on X, as its claim page shows it to the signed-in user. */
+export interface XAgentClaimInfo {
+  readonly buildId: string;
+  readonly claimableWorkspaces: ReadonlyArray<XAgentClaimWorkspace>;
+  readonly connectedXUsername: string | null;
+  readonly expiresAt: string | null;
+  readonly intent: string;
+  readonly matchesOwner: boolean;
+  readonly ownerUsername: string;
+  readonly previewUrl: string;
+  readonly status: "CLAIMABLE" | "CLAIMED" | "UNAVAILABLE" | "UNDER_REVIEW";
+}
+
+export interface XAgentClaimResult {
+  readonly projectId: string;
+  readonly projectUrl: string;
+  readonly workspaceId: string;
+}
+
+export interface XAgentClaimWorkspace {
+  readonly id: string;
+  readonly name: string;
 }
 
 export const AccessGroup: TypeMeta = {
@@ -5995,6 +6378,12 @@ export const CloudAgentTask: TypeMeta = {
     return CloudAgentTaskFields;
   },
 };
+export const CloudAgentTaskAttachment: TypeMeta = {
+  name: "CloudAgentTaskAttachment",
+  get fields() {
+    return CloudAgentTaskAttachmentFields;
+  },
+};
 export const CloudAgentTaskCancelResult: TypeMeta = {
   name: "CloudAgentTaskCancelResult",
   get fields() {
@@ -6013,6 +6402,18 @@ export const CloudAgentTaskInteraction: TypeMeta = {
     return CloudAgentTaskInteractionFields;
   },
 };
+export const CloudAgentTaskModel: TypeMeta = {
+  name: "CloudAgentTaskModel",
+  get fields() {
+    return CloudAgentTaskModelFields;
+  },
+};
+export const CloudAgentTaskModels: TypeMeta = {
+  name: "CloudAgentTaskModels",
+  get fields() {
+    return CloudAgentTaskModelsFields;
+  },
+};
 export const CloudAgentTaskPage: TypeMeta = {
   name: "CloudAgentTaskPage",
   get fields() {
@@ -6025,6 +6426,12 @@ export const CloudAgentTaskProgress: TypeMeta = {
     return CloudAgentTaskProgressFields;
   },
 };
+export const CloudAgentTaskPublish: TypeMeta = {
+  name: "CloudAgentTaskPublish",
+  get fields() {
+    return CloudAgentTaskPublishFields;
+  },
+};
 export const CloudAgentTaskRespondResult: TypeMeta = {
   name: "CloudAgentTaskRespondResult",
   get fields() {
@@ -6035,6 +6442,12 @@ export const CloudAgentTaskResult: TypeMeta = {
   name: "CloudAgentTaskResult",
   get fields() {
     return CloudAgentTaskResultFields;
+  },
+};
+export const CloudAgentWorkStatus: TypeMeta = {
+  name: "CloudAgentWorkStatus",
+  get fields() {
+    return CloudAgentWorkStatusFields;
   },
 };
 export const CnameCheck: TypeMeta = {
@@ -6125,6 +6538,18 @@ export const DNSRecords: TypeMeta = {
   name: "DNSRecords",
   get fields() {
     return DNSRecordsFields;
+  },
+};
+export const DatabasePasswordResetResponse: TypeMeta = {
+  name: "DatabasePasswordResetResponse",
+  get fields() {
+    return DatabasePasswordResetResponseFields;
+  },
+};
+export const DatabasePasswordRotationProgress: TypeMeta = {
+  name: "DatabasePasswordRotationProgress",
+  get fields() {
+    return DatabasePasswordRotationProgressFields;
   },
 };
 export const Deployment: TypeMeta = {
@@ -6427,12 +6852,6 @@ export const Group: TypeMeta = {
     return GroupFields;
   },
 };
-export const HerokuApp: TypeMeta = {
-  name: "HerokuApp",
-  get fields() {
-    return HerokuAppFields;
-  },
-};
 export const HttpDurationMetricsResult: TypeMeta = {
   name: "HttpDurationMetricsResult",
   get fields() {
@@ -6481,30 +6900,6 @@ export const Incident: TypeMeta = {
     return IncidentFields;
   },
 };
-export const Integration: TypeMeta = {
-  name: "Integration",
-  get fields() {
-    return IntegrationFields;
-  },
-};
-export const IntegrationAuth: TypeMeta = {
-  name: "IntegrationAuth",
-  get fields() {
-    return IntegrationAuthFields;
-  },
-};
-export const IntegrationAuthIntegrationsConnection: TypeMeta = {
-  name: "IntegrationAuthIntegrationsConnection",
-  get fields() {
-    return IntegrationAuthIntegrationsConnectionFields;
-  },
-};
-export const IntegrationAuthIntegrationsConnectionEdge: TypeMeta = {
-  name: "IntegrationAuthIntegrationsConnectionEdge",
-  get fields() {
-    return IntegrationAuthIntegrationsConnectionEdgeFields;
-  },
-};
 export const InviteCode: TypeMeta = {
   name: "InviteCode",
   get fields() {
@@ -6527,6 +6922,12 @@ export const LogTags: TypeMeta = {
   name: "LogTags",
   get fields() {
     return LogTagsFields;
+  },
+};
+export const LoginSessionOrigin: TypeMeta = {
+  name: "LoginSessionOrigin",
+  get fields() {
+    return LoginSessionOriginFields;
   },
 };
 export const MaintainerWorkspace: TypeMeta = {
@@ -6685,6 +7086,12 @@ export const PaymentMethodCard: TypeMeta = {
     return PaymentMethodCardFields;
   },
 };
+export const PendingEmailChange: TypeMeta = {
+  name: "PendingEmailChange",
+  get fields() {
+    return PendingEmailChangeFields;
+  },
+};
 export const PitrHaClusterReplicationHealth: TypeMeta = {
   name: "PitrHaClusterReplicationHealth",
   get fields() {
@@ -6761,6 +7168,36 @@ export const PluginVariablesConnectionEdge: TypeMeta = {
   name: "PluginVariablesConnectionEdge",
   get fields() {
     return PluginVariablesConnectionEdgeFields;
+  },
+};
+export const PostgresHaUptimeCluster: TypeMeta = {
+  name: "PostgresHaUptimeCluster",
+  get fields() {
+    return PostgresHaUptimeClusterFields;
+  },
+};
+export const PostgresHaUptimeClusterReport: TypeMeta = {
+  name: "PostgresHaUptimeClusterReport",
+  get fields() {
+    return PostgresHaUptimeClusterReportFields;
+  },
+};
+export const PostgresHaUptimeDay: TypeMeta = {
+  name: "PostgresHaUptimeDay",
+  get fields() {
+    return PostgresHaUptimeDayFields;
+  },
+};
+export const PostgresHaUptimeOpenWindow: TypeMeta = {
+  name: "PostgresHaUptimeOpenWindow",
+  get fields() {
+    return PostgresHaUptimeOpenWindowFields;
+  },
+};
+export const PostgresHaUptimeWindow: TypeMeta = {
+  name: "PostgresHaUptimeWindow",
+  get fields() {
+    return PostgresHaUptimeWindowFields;
   },
 };
 export const Preferences: TypeMeta = {
@@ -7159,30 +7596,6 @@ export const QueryEventsConnectionEdge: TypeMeta = {
     return QueryEventsConnectionEdgeFields;
   },
 };
-export const QueryIntegrationAuthsConnection: TypeMeta = {
-  name: "QueryIntegrationAuthsConnection",
-  get fields() {
-    return QueryIntegrationAuthsConnectionFields;
-  },
-};
-export const QueryIntegrationAuthsConnectionEdge: TypeMeta = {
-  name: "QueryIntegrationAuthsConnectionEdge",
-  get fields() {
-    return QueryIntegrationAuthsConnectionEdgeFields;
-  },
-};
-export const QueryIntegrationsConnection: TypeMeta = {
-  name: "QueryIntegrationsConnection",
-  get fields() {
-    return QueryIntegrationsConnectionFields;
-  },
-};
-export const QueryIntegrationsConnectionEdge: TypeMeta = {
-  name: "QueryIntegrationsConnectionEdge",
-  get fields() {
-    return QueryIntegrationsConnectionEdgeFields;
-  },
-};
 export const QueryNotificationDeliveriesConnection: TypeMeta = {
   name: "QueryNotificationDeliveriesConnection",
   get fields() {
@@ -7351,6 +7764,18 @@ export const QueryUserTemplatesConnectionEdge: TypeMeta = {
     return QueryUserTemplatesConnectionEdgeFields;
   },
 };
+export const QueryWorkspaceApiTokensConnection: TypeMeta = {
+  name: "QueryWorkspaceApiTokensConnection",
+  get fields() {
+    return QueryWorkspaceApiTokensConnectionFields;
+  },
+};
+export const QueryWorkspaceApiTokensConnectionEdge: TypeMeta = {
+  name: "QueryWorkspaceApiTokensConnectionEdge",
+  get fields() {
+    return QueryWorkspaceApiTokensConnectionEdgeFields;
+  },
+};
 export const QueryWorkspaceIdentityProvidersConnection: TypeMeta = {
   name: "QueryWorkspaceIdentityProvidersConnection",
   get fields() {
@@ -7477,6 +7902,12 @@ export const SSHSignupInfo: TypeMeta = {
     return SSHSignupInfoFields;
   },
 };
+export const SSHSignupOrigin: TypeMeta = {
+  name: "SSHSignupOrigin",
+  get fields() {
+    return SSHSignupOriginFields;
+  },
+};
 export const SSHSignupTrial: TypeMeta = {
   name: "SSHSignupTrial",
   get fields() {
@@ -7601,6 +8032,12 @@ export const ServiceSource: TypeMeta = {
   name: "ServiceSource",
   get fields() {
     return ServiceSourceFields;
+  },
+};
+export const ServiceTakedownAcknowledgment: TypeMeta = {
+  name: "ServiceTakedownAcknowledgment",
+  get fields() {
+    return ServiceTakedownAcknowledgmentFields;
   },
 };
 export const ServiceTracingStatus: TypeMeta = {
@@ -7733,6 +8170,12 @@ export const TemplateMetrics: TypeMeta = {
   name: "TemplateMetrics",
   get fields() {
     return TemplateMetricsFields;
+  },
+};
+export const TemplatePublishingAllowance: TypeMeta = {
+  name: "TemplatePublishingAllowance",
+  get fields() {
+    return TemplatePublishingAllowanceFields;
   },
 };
 export const TemplateSearchResult: TypeMeta = {
@@ -7873,28 +8316,16 @@ export const UserProviderAuthsConnectionEdge: TypeMeta = {
     return UserProviderAuthsConnectionEdgeFields;
   },
 };
+export const UserSummary: TypeMeta = {
+  name: "UserSummary",
+  get fields() {
+    return UserSummaryFields;
+  },
+};
 export const Variable: TypeMeta = {
   name: "Variable",
   get fields() {
     return VariableFields;
-  },
-};
-export const VercelAccount: TypeMeta = {
-  name: "VercelAccount",
-  get fields() {
-    return VercelAccountFields;
-  },
-};
-export const VercelInfo: TypeMeta = {
-  name: "VercelInfo",
-  get fields() {
-    return VercelInfoFields;
-  },
-};
-export const VercelProject: TypeMeta = {
-  name: "VercelProject",
-  get fields() {
-    return VercelProjectFields;
   },
 };
 export const Volume: TypeMeta = {
@@ -8053,6 +8484,24 @@ export const WorkspaceProjectsConnectionEdge: TypeMeta = {
     return WorkspaceProjectsConnectionEdgeFields;
   },
 };
+export const XAgentClaimInfo: TypeMeta = {
+  name: "XAgentClaimInfo",
+  get fields() {
+    return XAgentClaimInfoFields;
+  },
+};
+export const XAgentClaimResult: TypeMeta = {
+  name: "XAgentClaimResult",
+  get fields() {
+    return XAgentClaimResultFields;
+  },
+};
+export const XAgentClaimWorkspace: TypeMeta = {
+  name: "XAgentClaimWorkspace",
+  get fields() {
+    return XAgentClaimWorkspaceFields;
+  },
+};
 export const NotificationDeliveryUpdate: TypeMeta = {
   name: "NotificationDeliveryUpdate",
   fields: { __typename: scalarField("__typename") },
@@ -8095,7 +8544,7 @@ const AccessGroupMemberFields: TypeMeta["fields"] = {
   createdAt: scalarField("createdAt"),
   id: scalarField("id"),
   updatedAt: scalarField("updatedAt"),
-  user: objectField("user", User),
+  user: objectField("user", UserSummary),
   userId: scalarField("userId"),
 };
 
@@ -8182,6 +8631,8 @@ const AllDomainsFields: TypeMeta["fields"] = {
 };
 
 const ApiTokenFields: TypeMeta["fields"] = {
+  createdAt: scalarField("createdAt"),
+  creator: objectField("creator", UserSummary),
   displayToken: scalarField("displayToken"),
   expiresAt: scalarField("expiresAt"),
   id: scalarField("id"),
@@ -8333,6 +8784,7 @@ const ClearanceTokenCreatorFields: TypeMeta["fields"] = {
 
 const CloudAgentFields: TypeMeta["fields"] = {
   agentWsUrl: scalarField("agentWsUrl"),
+  archivedAt: scalarField("archivedAt"),
   consoleTargetId: scalarField("consoleTargetId"),
   createdAt: scalarField("createdAt"),
   domain: scalarField("domain"),
@@ -8340,12 +8792,15 @@ const CloudAgentFields: TypeMeta["fields"] = {
   environmentId: scalarField("environmentId"),
   id: scalarField("id"),
   name: scalarField("name"),
+  previewDomain: scalarField("previewDomain"),
+  privateDomain: scalarField("privateDomain"),
   project: objectField("project", Project),
   projectId: scalarField("projectId"),
   region: scalarField("region"),
   sessions: listField("sessions", CloudAgentSnapshot),
   source: objectField("source", CloudAgentSource),
   status: scalarField("status"),
+  workStatus: objectField("workStatus", CloudAgentWorkStatus),
 };
 
 const CloudAgentCheckpointFields: TypeMeta["fields"] = {
@@ -8354,6 +8809,7 @@ const CloudAgentCheckpointFields: TypeMeta["fields"] = {
   failureReason: scalarField("failureReason"),
   id: scalarField("id"),
   name: scalarField("name"),
+  projectId: scalarField("projectId"),
   region: scalarField("region"),
   status: scalarField("status"),
 };
@@ -8386,6 +8842,7 @@ const CloudAgentSnapshotFields: TypeMeta["fields"] = {
   terminal: scalarField("terminal"),
   title: scalarField("title"),
   updatedAt: scalarField("updatedAt"),
+  workStatus: objectField("workStatus", CloudAgentWorkStatus),
 };
 
 const CloudAgentSourceFields: TypeMeta["fields"] = {
@@ -8398,6 +8855,7 @@ const CloudAgentSourceFields: TypeMeta["fields"] = {
 };
 
 const CloudAgentTaskFields: TypeMeta["fields"] = {
+  attachments: listField("attachments", CloudAgentTaskAttachment),
   cloudAgentId: scalarField("cloudAgentId"),
   completedAt: scalarField("completedAt"),
   createdAt: scalarField("createdAt"),
@@ -8406,13 +8864,24 @@ const CloudAgentTaskFields: TypeMeta["fields"] = {
   externalRef: scalarField("externalRef"),
   id: scalarField("id"),
   metadata: scalarField("metadata"),
+  model: scalarField("model"),
   promptPreview: scalarField("promptPreview"),
+  reasoningEffort: scalarField("reasoningEffort"),
   requestedByUserId: scalarField("requestedByUserId"),
   sessionId: scalarField("sessionId"),
   startedAt: scalarField("startedAt"),
   status: scalarField("status"),
   structuredOutput: scalarField("structuredOutput"),
   text: scalarField("text"),
+};
+
+const CloudAgentTaskAttachmentFields: TypeMeta["fields"] = {
+  bytes: scalarField("bytes"),
+  contentType: scalarField("contentType"),
+  expiresAt: scalarField("expiresAt"),
+  filename: scalarField("filename"),
+  id: scalarField("id"),
+  url: scalarField("url"),
 };
 
 const CloudAgentTaskCancelResultFields: TypeMeta["fields"] = {
@@ -8422,6 +8891,8 @@ const CloudAgentTaskCancelResultFields: TypeMeta["fields"] = {
 
 const CloudAgentTaskHandleFields: TypeMeta["fields"] = {
   cloudAgentId: scalarField("cloudAgentId"),
+  dashboardRunUrl: scalarField("dashboardRunUrl"),
+  deliveredAsReply: scalarField("deliveredAsReply"),
   replayed: scalarField("replayed"),
   sessionId: scalarField("sessionId"),
   status: scalarField("status"),
@@ -8441,6 +8912,20 @@ const CloudAgentTaskInteractionFields: TypeMeta["fields"] = {
   tool: scalarField("tool"),
 };
 
+const CloudAgentTaskModelFields: TypeMeta["fields"] = {
+  displayName: scalarField("displayName"),
+  id: scalarField("id"),
+  isDefault: scalarField("isDefault"),
+  provider: scalarField("provider"),
+  reasoningEfforts: scalarField("reasoningEfforts"),
+};
+
+const CloudAgentTaskModelsFields: TypeMeta["fields"] = {
+  defaultModel: scalarField("defaultModel"),
+  defaultReasoningEffort: scalarField("defaultReasoningEffort"),
+  models: listField("models", CloudAgentTaskModel),
+};
+
 const CloudAgentTaskPageFields: TypeMeta["fields"] = {
   nextCursor: scalarField("nextCursor"),
   tasks: listField("tasks", CloudAgentTask),
@@ -8454,25 +8939,47 @@ const CloudAgentTaskProgressFields: TypeMeta["fields"] = {
   updatedAt: scalarField("updatedAt"),
 };
 
+const CloudAgentTaskPublishFields: TypeMeta["fields"] = {
+  error: scalarField("error"),
+  name: scalarField("name"),
+  private: scalarField("private"),
+  repo: scalarField("repo"),
+  serviceId: scalarField("serviceId"),
+  serviceName: scalarField("serviceName"),
+  status: scalarField("status"),
+};
+
 const CloudAgentTaskRespondResultFields: TypeMeta["fields"] = {
   outcome: scalarField("outcome"),
   taskId: scalarField("taskId"),
 };
 
 const CloudAgentTaskResultFields: TypeMeta["fields"] = {
+  attachments: listField("attachments", CloudAgentTaskAttachment),
   cloudAgentId: scalarField("cloudAgentId"),
   completedAt: scalarField("completedAt"),
   error: scalarField("error"),
   externalRef: scalarField("externalRef"),
   metadata: scalarField("metadata"),
+  model: scalarField("model"),
   pendingInteractions: listField("pendingInteractions", CloudAgentTaskInteraction),
   progress: objectField("progress", CloudAgentTaskProgress),
+  publish: objectField("publish", CloudAgentTaskPublish),
+  reasoningEffort: scalarField("reasoningEffort"),
   sessionId: scalarField("sessionId"),
   sessionState: scalarField("sessionState"),
   status: scalarField("status"),
   structuredOutput: scalarField("structuredOutput"),
   taskId: scalarField("taskId"),
   text: scalarField("text"),
+};
+
+const CloudAgentWorkStatusFields: TypeMeta["fields"] = {
+  at: scalarField("at"),
+  kind: scalarField("kind"),
+  message: scalarField("message"),
+  state: scalarField("state"),
+  unseen: scalarField("unseen"),
 };
 
 const CnameCheckFields: TypeMeta["fields"] = {
@@ -8652,6 +9159,20 @@ const DNSRecordsFields: TypeMeta["fields"] = {
   zone: scalarField("zone"),
 };
 
+const DatabasePasswordResetResponseFields: TypeMeta["fields"] = {
+  newPassword: scalarField("newPassword"),
+  rotationInProgress: scalarField("rotationInProgress"),
+  updatedVariables: scalarField("updatedVariables"),
+};
+
+const DatabasePasswordRotationProgressFields: TypeMeta["fields"] = {
+  completedMembers: scalarField("completedMembers"),
+  error: scalarField("error"),
+  memberServiceId: scalarField("memberServiceId"),
+  memberServiceName: scalarField("memberServiceName"),
+  phase: scalarField("phase"),
+};
+
 const DeploymentFields: TypeMeta["fields"] = {
   canRedeploy: scalarField("canRedeploy"),
   canRollback: scalarField("canRollback"),
@@ -8663,6 +9184,7 @@ const DeploymentFields: TypeMeta["fields"] = {
   environmentId: scalarField("environmentId"),
   id: scalarField("id"),
   instances: listField("instances", DeploymentDeploymentInstance),
+  isArchived: scalarField("isArchived"),
   meta: scalarField("meta"),
   projectId: scalarField("projectId"),
   service: objectField("service", Service),
@@ -8712,8 +9234,12 @@ const DeploymentInstanceExecutionFields: TypeMeta["fields"] = {
   createdAt: scalarField("createdAt"),
   deploymentId: scalarField("deploymentId"),
   deploymentMeta: scalarField("deploymentMeta"),
+  exitCode: scalarField("exitCode"),
   id: scalarField("id"),
+  scheduledFor: scalarField("scheduledFor"),
   status: scalarField("status"),
+  statusReason: scalarField("statusReason"),
+  trigger: scalarField("trigger"),
   updatedAt: scalarField("updatedAt"),
 };
 
@@ -8721,7 +9247,8 @@ const DeploymentSnapshotFields: TypeMeta["fields"] = {
   createdAt: scalarField("createdAt"),
   id: scalarField("id"),
   updatedAt: scalarField("updatedAt"),
-  variables: scalarField("variables"),
+  variables: scalarField("variables", { sensitive: true }),
+  variablesRedacted: scalarField("variablesRedacted"),
 };
 
 const DeploymentSocketFields: TypeMeta["fields"] = {
@@ -8852,7 +9379,7 @@ const EnvironmentFields: TypeMeta["fields"] = {
   clearancePropagatedAt: scalarField("clearancePropagatedAt"),
   clearancePropagationError: scalarField("clearancePropagationError"),
   clearanceServiceCounts: objectField("clearanceServiceCounts", EnvironmentClearanceServiceCounts),
-  config: scalarField("config"),
+  config: scalarField("config", { argTypes: { decryptVariables: "Boolean" } }),
   configEtag: scalarField("configEtag"),
   createdAt: scalarField("createdAt"),
   deletedAt: scalarField("deletedAt"),
@@ -8881,6 +9408,7 @@ const EnvironmentFields: TypeMeta["fields"] = {
     last: "Int",
   }),
   sourceEnvironment: objectField("sourceEnvironment", Environment),
+  sourceEnvironmentName: scalarField("sourceEnvironmentName"),
   unmergedChangesCount: scalarField("unmergedChangesCount"),
   updatedAt: scalarField("updatedAt"),
   variables: connectionField("variables", Variable, {
@@ -8948,9 +9476,10 @@ const EnvironmentPatchFields: TypeMeta["fields"] = {
   id: scalarField("id"),
   lastAppliedError: scalarField("lastAppliedError"),
   message: scalarField("message"),
-  patch: scalarField("patch"),
+  patch: scalarField("patch", { argTypes: { decryptVariables: "Boolean" } }),
   status: scalarField("status"),
   updatedAt: scalarField("updatedAt"),
+  variablesRedacted: scalarField("variablesRedacted"),
 };
 
 const EnvironmentServiceInstancesConnectionFields: TypeMeta["fields"] = {
@@ -9109,11 +9638,6 @@ const GroupFields: TypeMeta["fields"] = {
   projectId: scalarField("projectId"),
 };
 
-const HerokuAppFields: TypeMeta["fields"] = {
-  id: scalarField("id"),
-  name: scalarField("name"),
-};
-
 const HttpDurationMetricsResultFields: TypeMeta["fields"] = {
   samples: listField("samples", HttpDurationMetricsSample),
 };
@@ -9176,39 +9700,12 @@ const IncidentFields: TypeMeta["fields"] = {
   url: scalarField("url"),
 };
 
-const IntegrationFields: TypeMeta["fields"] = {
-  config: scalarField("config"),
-  id: scalarField("id"),
-  name: scalarField("name"),
-  projectId: scalarField("projectId"),
-};
-
-const IntegrationAuthFields: TypeMeta["fields"] = {
-  id: scalarField("id"),
-  integrations: connectionField("integrations", Integration, {
-    after: "String",
-    before: "String",
-    first: "Int",
-    last: "Int",
-  }),
-  provider: scalarField("provider"),
-  providerId: scalarField("providerId"),
-};
-
-const IntegrationAuthIntegrationsConnectionFields: TypeMeta["fields"] = {
-  edges: listField("edges", IntegrationAuthIntegrationsConnectionEdge),
-  pageInfo: objectField("pageInfo", PageInfo),
-};
-
-const IntegrationAuthIntegrationsConnectionEdgeFields: TypeMeta["fields"] = {
-  cursor: scalarField("cursor"),
-  node: objectField("node", Integration),
-};
-
 const InviteCodeFields: TypeMeta["fields"] = {
   code: scalarField("code", { sensitive: true }),
   createdAt: scalarField("createdAt"),
+  expiresAt: scalarField("expiresAt"),
   id: scalarField("id"),
+  isExpired: scalarField("isExpired"),
   project: objectField("project", Project),
   projectId: scalarField("projectId"),
   role: scalarField("role"),
@@ -9235,6 +9732,12 @@ const LogTagsFields: TypeMeta["fields"] = {
   projectId: scalarField("projectId"),
   serviceId: scalarField("serviceId"),
   snapshotId: scalarField("snapshotId"),
+};
+
+const LoginSessionOriginFields: TypeMeta["fields"] = {
+  ip: scalarField("ip"),
+  requestedAt: scalarField("requestedAt"),
+  sameNetwork: scalarField("sameNetwork"),
 };
 
 const MaintainerWorkspaceFields: TypeMeta["fields"] = {
@@ -9385,6 +9888,7 @@ const NotificationRuleFields: TypeMeta["fields"] = {
 const ObservabilityDashboardFields: TypeMeta["fields"] = {
   id: scalarField("id"),
   items: listField("items", ObservabilityDashboardItemInstance),
+  revision: scalarField("revision"),
 };
 
 const ObservabilityDashboardAlertFields: TypeMeta["fields"] = {
@@ -9410,7 +9914,9 @@ const ObservabilityDashboardItemConfigFields: TypeMeta["fields"] = {
   logsFilter: scalarField("logsFilter"),
   measurements: scalarField("measurements"),
   projectUsageProperties: scalarField("projectUsageProperties"),
+  query: scalarField("query"),
   resourceIds: scalarField("resourceIds"),
+  visualization: scalarField("visualization"),
 };
 
 const ObservabilityDashboardItemInstanceFields: TypeMeta["fields"] = {
@@ -9469,6 +9975,12 @@ const PaymentMethodCardFields: TypeMeta["fields"] = {
   brand: scalarField("brand"),
   country: scalarField("country"),
   last4: scalarField("last4"),
+};
+
+const PendingEmailChangeFields: TypeMeta["fields"] = {
+  email: scalarField("email"),
+  expiresAt: scalarField("expiresAt"),
+  requestedAt: scalarField("requestedAt"),
 };
 
 const PitrHaClusterReplicationHealthFields: TypeMeta["fields"] = {
@@ -9586,6 +10098,72 @@ const PluginVariablesConnectionFields: TypeMeta["fields"] = {
 const PluginVariablesConnectionEdgeFields: TypeMeta["fields"] = {
   cursor: scalarField("cursor"),
   node: objectField("node", Variable),
+};
+
+const PostgresHaUptimeClusterFields: TypeMeta["fields"] = {
+  availability: scalarField("availability"),
+  degradedMinutes: scalarField("degradedMinutes"),
+  downMinutes: scalarField("downMinutes"),
+  environmentId: scalarField("environmentId"),
+  environmentName: scalarField("environmentName"),
+  excludedMinutes: scalarField("excludedMinutes"),
+  lastRedundancyRound: scalarField("lastRedundancyRound"),
+  measuredMinutes: scalarField("measuredMinutes"),
+  openWindow: objectField("openWindow", PostgresHaUptimeOpenWindow),
+  platformDownMinutes: scalarField("platformDownMinutes"),
+  projectId: scalarField("projectId"),
+  projectName: scalarField("projectName"),
+  recent: scalarField("recent"),
+  redundancy: scalarField("redundancy"),
+  redundancyMeasuredMinutes: scalarField("redundancyMeasuredMinutes"),
+  region: scalarField("region"),
+  rootServiceId: scalarField("rootServiceId"),
+  rootServiceName: scalarField("rootServiceName"),
+  unknownMinutes: scalarField("unknownMinutes"),
+  upMinutes: scalarField("upMinutes"),
+  windows: scalarField("windows"),
+  workspaceName: scalarField("workspaceName"),
+};
+
+const PostgresHaUptimeClusterReportFields: TypeMeta["fields"] = {
+  cluster: objectField("cluster", PostgresHaUptimeCluster),
+  daily: listField("daily", PostgresHaUptimeDay),
+  windows: listField("windows", PostgresHaUptimeWindow),
+};
+
+const PostgresHaUptimeDayFields: TypeMeta["fields"] = {
+  day: scalarField("day"),
+  degradedMinutes: scalarField("degradedMinutes"),
+  downMinutes: scalarField("downMinutes"),
+  excludedMinutes: scalarField("excludedMinutes"),
+  measuredMinutes: scalarField("measuredMinutes"),
+  redundancyMeasuredMinutes: scalarField("redundancyMeasuredMinutes"),
+  unknownMinutes: scalarField("unknownMinutes"),
+  upMinutes: scalarField("upMinutes"),
+};
+
+const PostgresHaUptimeOpenWindowFields: TypeMeta["fields"] = {
+  customerInitiated: scalarField("customerInitiated"),
+  failureClass: scalarField("failureClass"),
+  id: scalarField("id"),
+  startedAt: scalarField("startedAt"),
+};
+
+const PostgresHaUptimeWindowFields: TypeMeta["fields"] = {
+  customerInitiated: scalarField("customerInitiated"),
+  endedAt: scalarField("endedAt"),
+  environmentId: scalarField("environmentId"),
+  environmentName: scalarField("environmentName"),
+  evidence: scalarField("evidence"),
+  failureClass: scalarField("failureClass"),
+  id: scalarField("id"),
+  minutes: scalarField("minutes"),
+  projectId: scalarField("projectId"),
+  projectName: scalarField("projectName"),
+  redundancyClass: scalarField("redundancyClass"),
+  rootServiceId: scalarField("rootServiceId"),
+  sli: scalarField("sli"),
+  startedAt: scalarField("startedAt"),
 };
 
 const PreferencesFields: TypeMeta["fields"] = {
@@ -10083,26 +10661,6 @@ const QueryEventsConnectionEdgeFields: TypeMeta["fields"] = {
   node: objectField("node", Event),
 };
 
-const QueryIntegrationAuthsConnectionFields: TypeMeta["fields"] = {
-  edges: listField("edges", QueryIntegrationAuthsConnectionEdge),
-  pageInfo: objectField("pageInfo", PageInfo),
-};
-
-const QueryIntegrationAuthsConnectionEdgeFields: TypeMeta["fields"] = {
-  cursor: scalarField("cursor"),
-  node: objectField("node", IntegrationAuth),
-};
-
-const QueryIntegrationsConnectionFields: TypeMeta["fields"] = {
-  edges: listField("edges", QueryIntegrationsConnectionEdge),
-  pageInfo: objectField("pageInfo", PageInfo),
-};
-
-const QueryIntegrationsConnectionEdgeFields: TypeMeta["fields"] = {
-  cursor: scalarField("cursor"),
-  node: objectField("node", Integration),
-};
-
 const QueryNotificationDeliveriesConnectionFields: TypeMeta["fields"] = {
   edges: listField("edges", QueryNotificationDeliveriesConnectionEdge),
   pageInfo: objectField("pageInfo", PageInfo),
@@ -10243,6 +10801,16 @@ const QueryUserTemplatesConnectionEdgeFields: TypeMeta["fields"] = {
   node: objectField("node", Template),
 };
 
+const QueryWorkspaceApiTokensConnectionFields: TypeMeta["fields"] = {
+  edges: listField("edges", QueryWorkspaceApiTokensConnectionEdge),
+  pageInfo: objectField("pageInfo", PageInfo),
+};
+
+const QueryWorkspaceApiTokensConnectionEdgeFields: TypeMeta["fields"] = {
+  cursor: scalarField("cursor"),
+  node: objectField("node", ApiToken),
+};
+
 const QueryWorkspaceIdentityProvidersConnectionFields: TypeMeta["fields"] = {
   edges: listField("edges", QueryWorkspaceIdentityProvidersConnectionEdge),
   pageInfo: objectField("pageInfo", PageInfo),
@@ -10373,7 +10941,14 @@ const SSHSignupClaimableWorkspaceFields: TypeMeta["fields"] = {
 const SSHSignupInfoFields: TypeMeta["fields"] = {
   claimableWorkspaces: listField("claimableWorkspaces", SSHSignupClaimableWorkspace),
   fingerprint: scalarField("fingerprint"),
+  origin: objectField("origin", SSHSignupOrigin),
   trial: objectField("trial", SSHSignupTrial),
+};
+
+const SSHSignupOriginFields: TypeMeta["fields"] = {
+  ip: scalarField("ip"),
+  requestedAt: scalarField("requestedAt"),
+  sameNetwork: scalarField("sameNetwork"),
 };
 
 const SSHSignupTrialFields: TypeMeta["fields"] = {
@@ -10390,6 +10965,7 @@ const SandboxFields: TypeMeta["fields"] = {
   id: scalarField("id"),
   idleTimeoutMinutes: scalarField("idleTimeoutMinutes"),
   networkIsolation: scalarField("networkIsolation"),
+  privateDomain: scalarField("privateDomain"),
   region: scalarField("region"),
   status: scalarField("status"),
 };
@@ -10453,7 +11029,12 @@ const ServiceFields: TypeMeta["fields"] = {
   icon: scalarField("icon"),
   id: scalarField("id"),
   isRestricted: scalarField("isRestricted"),
+  kind: scalarField("kind"),
   name: scalarField("name"),
+  pendingTakedownAcknowledgment: objectField(
+    "pendingTakedownAcknowledgment",
+    ServiceTakedownAcknowledgment,
+  ),
   project: objectField("project", Project),
   projectId: scalarField("projectId"),
   repoTriggers: connectionField("repoTriggers", DeploymentTrigger, {
@@ -10468,6 +11049,7 @@ const ServiceFields: TypeMeta["fields"] = {
     first: "Int",
     last: "Int",
   }),
+  takedownAcknowledgments: listField("takedownAcknowledgments", ServiceTakedownAcknowledgment),
   templateId: scalarField("templateId"),
   templateServiceId: scalarField("templateServiceId"),
   templateThreadSlug: scalarField("templateThreadSlug"),
@@ -10525,8 +11107,11 @@ const ServiceInstanceFields: TypeMeta["fields"] = {
   edgeConfig: objectField("edgeConfig", EdgeConfig),
   environmentId: scalarField("environmentId"),
   hasEverDeployed: scalarField("hasEverDeployed"),
+  healthcheckCommand: scalarField("healthcheckCommand"),
   healthcheckPath: scalarField("healthcheckPath"),
   healthcheckTimeout: scalarField("healthcheckTimeout"),
+  healthcheckType: scalarField("healthcheckType"),
+  hideUnhealthyReplicas: scalarField("hideUnhealthyReplicas"),
   id: scalarField("id"),
   ipv6EgressEnabled: scalarField("ipv6EgressEnabled"),
   isUpdatable: scalarField("isUpdatable"),
@@ -10553,6 +11138,7 @@ const ServiceInstanceFields: TypeMeta["fields"] = {
   tracingEnabled: scalarField("tracingEnabled"),
   updatedAt: scalarField("updatedAt"),
   upstreamUrl: scalarField("upstreamUrl"),
+  vmCronPhaseSeconds: scalarField("vmCronPhaseSeconds"),
   watchPatterns: scalarField("watchPatterns"),
 };
 
@@ -10589,6 +11175,25 @@ const ServiceServiceInstancesConnectionEdgeFields: TypeMeta["fields"] = {
 const ServiceSourceFields: TypeMeta["fields"] = {
   image: scalarField("image"),
   repo: scalarField("repo"),
+};
+
+const ServiceTakedownAcknowledgmentFields: TypeMeta["fields"] = {
+  acknowledgedAt: scalarField("acknowledgedAt"),
+  acknowledgedBy: objectField("acknowledgedBy", UserSummary),
+  acknowledgedStatement: scalarField("acknowledgedStatement"),
+  clearedAt: scalarField("clearedAt"),
+  customerNotice: scalarField("customerNotice"),
+  hasExternalNotice: scalarField("hasExternalNotice"),
+  headline: scalarField("headline"),
+  id: scalarField("id"),
+  instruction: scalarField("instruction"),
+  isApplying: scalarField("isApplying"),
+  noticeKind: scalarField("noticeKind"),
+  noticeUrl: scalarField("noticeUrl"),
+  restrictionId: scalarField("restrictionId"),
+  statement: scalarField("statement"),
+  status: scalarField("status"),
+  takenDownAt: scalarField("takenDownAt"),
 };
 
 const ServiceTracingStatusFields: TypeMeta["fields"] = {
@@ -10766,6 +11371,7 @@ const TemplateFields: TypeMeta["fields"] = {
   id: scalarField("id"),
   image: scalarField("image"),
   isApproved: scalarField("isApproved"),
+  isOuterEdge: scalarField("isOuterEdge"),
   isV2Template: scalarField("isV2Template"),
   isVerified: scalarField("isVerified"),
   languages: scalarField("languages"),
@@ -10773,6 +11379,7 @@ const TemplateFields: TypeMeta["fields"] = {
   metadata: scalarField("metadata"),
   name: scalarField("name"),
   projects: scalarField("projects"),
+  publishingAllowance: objectField("publishingAllowance", TemplatePublishingAllowance),
   publishingRestrictionId: scalarField("publishingRestrictionId"),
   readme: scalarField("readme"),
   recentProjects: scalarField("recentProjects"),
@@ -10821,6 +11428,16 @@ const TemplateMetricsFields: TypeMeta["fields"] = {
   templateHealth: scalarField("templateHealth"),
   totalDeployments: scalarField("totalDeployments"),
   totalEarnings: scalarField("totalEarnings"),
+};
+
+const TemplatePublishingAllowanceFields: TypeMeta["fields"] = {
+  blockedReason: scalarField("blockedReason"),
+  deployingWorkspaces: scalarField("deployingWorkspaces"),
+  deployingWorkspacesPerExtraLive: scalarField("deployingWorkspacesPerExtraLive"),
+  liveLimit: scalarField("liveLimit"),
+  liveTemplates: scalarField("liveTemplates"),
+  status: scalarField("status"),
+  workspaceAgeDays: scalarField("workspaceAgeDays"),
 };
 
 const TemplateSearchResultFields: TypeMeta["fields"] = {
@@ -10902,6 +11519,7 @@ const TraceSummaryFields: TypeMeta["fields"] = {
 };
 
 const TrustedDomainFields: TypeMeta["fields"] = {
+  autoJoinEnabled: scalarField("autoJoinEnabled"),
   domainName: scalarField("domainName"),
   id: scalarField("id"),
   role: scalarField("role"),
@@ -11036,6 +11654,14 @@ const UserProviderAuthsConnectionEdgeFields: TypeMeta["fields"] = {
   node: objectField("node", ProviderAuth),
 };
 
+const UserSummaryFields: TypeMeta["fields"] = {
+  avatar: scalarField("avatar"),
+  email: scalarField("email"),
+  id: scalarField("id"),
+  name: scalarField("name"),
+  username: scalarField("username"),
+};
+
 const VariableFields: TypeMeta["fields"] = {
   createdAt: scalarField("createdAt"),
   environment: objectField("environment", Environment),
@@ -11049,25 +11675,6 @@ const VariableFields: TypeMeta["fields"] = {
   service: objectField("service", Service),
   serviceId: scalarField("serviceId"),
   updatedAt: scalarField("updatedAt"),
-};
-
-const VercelAccountFields: TypeMeta["fields"] = {
-  id: scalarField("id"),
-  integrationAuthId: scalarField("integrationAuthId"),
-  isUser: scalarField("isUser"),
-  name: scalarField("name"),
-  projects: listField("projects", VercelProject),
-  slug: scalarField("slug"),
-};
-
-const VercelInfoFields: TypeMeta["fields"] = {
-  accounts: listField("accounts", VercelAccount),
-};
-
-const VercelProjectFields: TypeMeta["fields"] = {
-  accountId: scalarField("accountId"),
-  id: scalarField("id"),
-  name: scalarField("name"),
 };
 
 const VolumeFields: TypeMeta["fields"] = {
@@ -11223,7 +11830,7 @@ const WorkspaceFields: TypeMeta["fields"] = {
   partnerProfile: objectField("partnerProfile", PartnerProfile),
   plan: scalarField("plan"),
   preferredRegion: scalarField("preferredRegion"),
-  projectCount: scalarField("projectCount"),
+  projectCount: scalarField("projectCount", { argTypes: { includeDeleted: "Boolean" } }),
   projects: connectionField("projects", Project, {
     after: "String",
     before: "String",
@@ -11301,7 +11908,7 @@ const WorkspacePolicyFields: TypeMeta["fields"] = {
 };
 
 const WorkspacePolicyDeploySourceAllowlistFields: TypeMeta["fields"] = {
-  addedBy: objectField("addedBy", User),
+  addedBy: objectField("addedBy", UserSummary),
   createdAt: scalarField("createdAt"),
   id: scalarField("id"),
   sourceIcon: scalarField("sourceIcon"),
@@ -11337,6 +11944,29 @@ const WorkspaceProjectsConnectionEdgeFields: TypeMeta["fields"] = {
   node: objectField("node", Project),
 };
 
+const XAgentClaimInfoFields: TypeMeta["fields"] = {
+  buildId: scalarField("buildId"),
+  claimableWorkspaces: listField("claimableWorkspaces", XAgentClaimWorkspace),
+  connectedXUsername: scalarField("connectedXUsername"),
+  expiresAt: scalarField("expiresAt"),
+  intent: scalarField("intent"),
+  matchesOwner: scalarField("matchesOwner"),
+  ownerUsername: scalarField("ownerUsername"),
+  previewUrl: scalarField("previewUrl"),
+  status: scalarField("status"),
+};
+
+const XAgentClaimResultFields: TypeMeta["fields"] = {
+  projectId: scalarField("projectId"),
+  projectUrl: scalarField("projectUrl"),
+  workspaceId: scalarField("workspaceId"),
+};
+
+const XAgentClaimWorkspaceFields: TypeMeta["fields"] = {
+  id: scalarField("id"),
+  name: scalarField("name"),
+};
+
 export const Railway = {
   adminVolumeInstancesForVolume: (args: {
     readonly volumeId: string;
@@ -11368,10 +11998,10 @@ export const Railway = {
   apiToken: (): Query<ApiTokenContext, RailwayGlobalError> =>
     root("query", "apiToken", ApiTokenContext, undefined, undefined, globalErrors),
   apiTokens: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<ApiToken>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11404,12 +12034,12 @@ export const Railway = {
     ),
   auditLogs: (args: {
     readonly workspaceId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly filter?: AuditLogFilterInput | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
-    readonly sort?: "asc" | "desc" | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly filter?: AuditLogFilterInput | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
+    readonly sort?: "asc" | "desc" | null | undefined;
   }): Query<ReadonlyArray<AuditLog>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11459,10 +12089,10 @@ export const Railway = {
     ),
   buildLogs: (args: {
     readonly deploymentId: string;
-    readonly endDate?: string | null;
-    readonly filter?: string | null;
-    readonly limit?: number | null;
-    readonly startDate?: string | null;
+    readonly endDate?: string | null | undefined;
+    readonly filter?: string | null | undefined;
+    readonly limit?: number | null | undefined;
+    readonly startDate?: string | null | undefined;
   }): Query<ReadonlyArray<Log>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -11490,8 +12120,6 @@ export const Railway = {
       { sourceEnvironmentId: "String!", targetEnvironmentId: "String!" },
       [RailwayNotFoundSpec, ...globalErrors],
     ),
-  changelogBlockImage: (args: { readonly id: string }): Query<string, RailwayGlobalError> =>
-    rootLeaf("query", "changelogBlockImage", false, args, { id: "String!" }, globalErrors),
   cloudAgent: (args: {
     readonly environmentId: string;
     readonly id: string;
@@ -11510,10 +12138,10 @@ export const Railway = {
     root("query", "cloudAgentCheckpoint", CloudAgentCheckpoint, args, { id: "ID!" }, globalErrors),
   cloudAgentCheckpoints: (args: {
     readonly environmentId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<CloudAgentCheckpoint>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11525,10 +12153,10 @@ export const Railway = {
     ),
   cloudAgentConsoleSessions: (args: {
     readonly cloudAgentId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<SandboxSession> | null, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11540,20 +12168,21 @@ export const Railway = {
     ),
   cloudAgents: (args: {
     readonly environmentId: string;
-    readonly mine?: boolean | null;
+    readonly archived?: boolean | null | undefined;
+    readonly mine?: boolean | null | undefined;
   }): Query<ReadonlyArray<CloudAgent>, RailwayGlobalError> =>
     rootList(
       "query",
       "cloudAgents",
       CloudAgent,
       args,
-      { environmentId: "ID!", mine: "Boolean" },
+      { archived: "Boolean", environmentId: "ID!", mine: "Boolean" },
       globalErrors,
     ),
   cloudAgentTask: (args: {
     readonly cloudAgentId: string;
     readonly sessionId: string;
-    readonly taskId?: string | null;
+    readonly taskId?: string | null | undefined;
   }): Query<CloudAgentTaskResult, RailwayGlobalError> =>
     root(
       "query",
@@ -11563,13 +12192,33 @@ export const Railway = {
       { cloudAgentId: "String!", sessionId: "String!", taskId: "String" },
       globalErrors,
     ),
+  cloudAgentTaskModels: (args: {
+    readonly environmentId: string;
+    readonly projectId: string;
+  }): Query<CloudAgentTaskModels, RailwayGlobalError> =>
+    root(
+      "query",
+      "cloudAgentTaskModels",
+      CloudAgentTaskModels,
+      args,
+      { environmentId: "String!", projectId: "String!" },
+      globalErrors,
+    ),
   cloudAgentTasks: (args: {
     readonly environmentId: string;
-    readonly cloudAgentId?: string | null;
-    readonly cursor?: string | null;
-    readonly limit?: number | null;
-    readonly sessionId?: string | null;
-    readonly status?: "AWAITING_INPUT" | "COMPLETED" | "FAILED" | "PENDING" | "RUNNING" | null;
+    readonly cloudAgentId?: string | null | undefined;
+    readonly cursor?: string | null | undefined;
+    readonly limit?: number | null | undefined;
+    readonly sessionId?: string | null | undefined;
+    readonly status?:
+      | "AWAITING_INPUT"
+      | "CANCELLED"
+      | "COMPLETED"
+      | "FAILED"
+      | "PENDING"
+      | "RUNNING"
+      | null
+      | undefined;
   }): Query<CloudAgentTaskPage, RailwayGlobalError> =>
     root(
       "query",
@@ -11616,6 +12265,18 @@ export const Railway = {
       { domain: "String!" },
       globalErrors,
     ),
+  databasePasswordRotationProgress: (args: {
+    readonly environmentId: string;
+    readonly serviceId: string;
+  }): Query<DatabasePasswordRotationProgress | null, RailwayGlobalError> =>
+    root(
+      "query",
+      "databasePasswordRotationProgress",
+      DatabasePasswordRotationProgress,
+      args,
+      { environmentId: "String!", serviceId: "String!" },
+      globalErrors,
+    ),
   deployment: (args: {
     readonly id: string;
   }): Query<Deployment, RailwayNotFound | RailwayGlobalError> =>
@@ -11625,10 +12286,10 @@ export const Railway = {
     ]),
   deploymentEvents: (args: {
     readonly id: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<DeploymentEvent>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11640,10 +12301,10 @@ export const Railway = {
     ),
   deploymentInstanceExecutions: (args: {
     readonly input: DeploymentInstanceExecutionListInput;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<DeploymentInstanceExecution>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11661,10 +12322,10 @@ export const Railway = {
     ),
   deploymentLogs: (args: {
     readonly deploymentId: string;
-    readonly endDate?: string | null;
-    readonly filter?: string | null;
-    readonly limit?: number | null;
-    readonly startDate?: string | null;
+    readonly endDate?: string | null | undefined;
+    readonly filter?: string | null | undefined;
+    readonly limit?: number | null | undefined;
+    readonly startDate?: string | null | undefined;
   }): Query<ReadonlyArray<Log>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -11682,10 +12343,10 @@ export const Railway = {
     ),
   deployments: (args: {
     readonly input: DeploymentListInput;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Deployment>, RailwayNotFound | RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11716,10 +12377,10 @@ export const Railway = {
     readonly environmentId: string;
     readonly projectId: string;
     readonly serviceId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<DeploymentTrigger>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11741,14 +12402,14 @@ export const Railway = {
     root("query", "devNewLandingTarget", CloudAgent, undefined, undefined, globalErrors),
   dnsQueryLogs: (args: {
     readonly environmentId: string;
-    readonly afterDate?: string | null;
-    readonly afterLimit?: number | null;
-    readonly anchorDate?: string | null;
-    readonly beforeDate?: string | null;
-    readonly beforeLimit?: number | null;
-    readonly deploymentInstanceId?: string | null;
-    readonly filter?: string | null;
-    readonly serviceId?: string | null;
+    readonly afterDate?: string | null | undefined;
+    readonly afterLimit?: number | null | undefined;
+    readonly anchorDate?: string | null | undefined;
+    readonly beforeDate?: string | null | undefined;
+    readonly beforeLimit?: number | null | undefined;
+    readonly deploymentInstanceId?: string | null | undefined;
+    readonly filter?: string | null | undefined;
+    readonly serviceId?: string | null | undefined;
   }): Query<ReadonlyArray<DnsQueryLog>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -11831,7 +12492,7 @@ export const Railway = {
     ),
   environment: (args: {
     readonly id: string;
-    readonly projectId?: string | null;
+    readonly projectId?: string | null | undefined;
   }): Query<Environment, RailwayNotFound | RailwayGlobalError> =>
     root("query", "environment", Environment, args, { id: "String!", projectId: "String" }, [
       RailwayNotFoundSpec,
@@ -11862,9 +12523,9 @@ export const Railway = {
     ),
   environmentHistory: (args: {
     readonly environmentId: string;
-    readonly after?: string | null;
-    readonly filter?: HistoryFilterInput | null;
-    readonly first?: number | null;
+    readonly after?: string | null | undefined;
+    readonly filter?: HistoryFilterInput | null | undefined;
+    readonly first?: number | null | undefined;
   }): Query<ReadonlyArray<ProjectHistoryEntry>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11876,12 +12537,12 @@ export const Railway = {
     ),
   environmentLogs: (args: {
     readonly environmentId: string;
-    readonly afterDate?: string | null;
-    readonly afterLimit?: number | null;
-    readonly anchorDate?: string | null;
-    readonly beforeDate?: string | null;
-    readonly beforeLimit?: number | null;
-    readonly filter?: string | null;
+    readonly afterDate?: string | null | undefined;
+    readonly afterLimit?: number | null | undefined;
+    readonly anchorDate?: string | null | undefined;
+    readonly beforeDate?: string | null | undefined;
+    readonly beforeLimit?: number | null | undefined;
+    readonly filter?: string | null | undefined;
   }): Query<ReadonlyArray<Log>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -11899,14 +12560,24 @@ export const Railway = {
       },
       globalErrors,
     ),
-  environmentPatch: (args: { readonly id: string }): Query<EnvironmentPatch, RailwayGlobalError> =>
-    root("query", "environmentPatch", EnvironmentPatch, args, { id: "String!" }, globalErrors),
+  environmentPatch: (args: {
+    readonly id: string;
+    readonly environmentId?: string | null | undefined;
+  }): Query<EnvironmentPatch, RailwayGlobalError> =>
+    root(
+      "query",
+      "environmentPatch",
+      EnvironmentPatch,
+      args,
+      { environmentId: "String", id: "String!" },
+      globalErrors,
+    ),
   environmentPatches: (args: {
     readonly environmentId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<EnvironmentPatch>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11929,11 +12600,11 @@ export const Railway = {
     ),
   environments: (args: {
     readonly projectId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly isEphemeral?: boolean | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly isEphemeral?: boolean | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Environment>, RailwayNotFound | RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -11981,9 +12652,9 @@ export const Railway = {
       | "NETWORK_TX_GB"
       | "UNRECOGNIZED"
     >;
-    readonly includeDeleted?: boolean | null;
-    readonly projectId?: string | null;
-    readonly workspaceId?: string | null;
+    readonly includeDeleted?: boolean | null | undefined;
+    readonly projectId?: string | null | undefined;
+    readonly workspaceId?: string | null | undefined;
   }): Query<ReadonlyArray<EstimatedUsage>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12000,12 +12671,12 @@ export const Railway = {
     ),
   events: (args: {
     readonly projectId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly environmentId?: string | null;
-    readonly filter?: EventFilterInput | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly environmentId?: string | null | undefined;
+    readonly filter?: EventFilterInput | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Event>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12024,7 +12695,7 @@ export const Railway = {
       globalErrors,
     ),
   externalWorkspaces: (args?: {
-    readonly projectId?: string | null;
+    readonly projectId?: string | null | undefined;
   }): Query<ReadonlyArray<ExternalWorkspace>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12120,17 +12791,15 @@ export const Railway = {
     rootList("query", "gitHubSshKeys", GitHubSshKey, undefined, undefined, globalErrors),
   githubWritableScopes: (): Query<ReadonlyArray<string>, RailwayGlobalError> =>
     rootLeaf("query", "githubWritableScopes", true, undefined, undefined, globalErrors),
-  herokuApps: (): Query<ReadonlyArray<HerokuApp>, RailwayGlobalError> =>
-    rootList("query", "herokuApps", HerokuApp, undefined, undefined, globalErrors),
   httpDurationMetrics: (args: {
     readonly endDate: string;
     readonly environmentId: string;
     readonly serviceId: string;
     readonly startDate: string;
-    readonly method?: string | null;
-    readonly path?: string | null;
-    readonly statusCode?: number | null;
-    readonly stepSeconds?: number | null;
+    readonly method?: string | null | undefined;
+    readonly path?: string | null | undefined;
+    readonly statusCode?: number | null | undefined;
+    readonly stepSeconds?: number | null | undefined;
   }): Query<HttpDurationMetricsResult, RailwayGlobalError> =>
     root(
       "query",
@@ -12151,13 +12820,13 @@ export const Railway = {
     ),
   httpLogs: (args: {
     readonly deploymentId: string;
-    readonly afterDate?: string | null;
-    readonly afterLimit?: number | null;
-    readonly anchorDate?: string | null;
-    readonly beforeDate?: string | null;
-    readonly beforeLimit?: number | null;
-    readonly filter?: string | null;
-    readonly limit?: number | null;
+    readonly afterDate?: string | null | undefined;
+    readonly afterLimit?: number | null | undefined;
+    readonly anchorDate?: string | null | undefined;
+    readonly beforeDate?: string | null | undefined;
+    readonly beforeLimit?: number | null | undefined;
+    readonly filter?: string | null | undefined;
+    readonly limit?: number | null | undefined;
   }): Query<ReadonlyArray<HttpLog>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12181,10 +12850,10 @@ export const Railway = {
     readonly environmentId: string;
     readonly serviceId: string;
     readonly startDate: string;
-    readonly method?: string | null;
-    readonly path?: string | null;
-    readonly statusCode?: number | null;
-    readonly stepSeconds?: number | null;
+    readonly method?: string | null | undefined;
+    readonly path?: string | null | undefined;
+    readonly statusCode?: number | null | undefined;
+    readonly stepSeconds?: number | null | undefined;
   }): Query<HttpMetricsResult, RailwayGlobalError> =>
     root(
       "query",
@@ -12208,9 +12877,9 @@ export const Railway = {
     readonly environmentId: string;
     readonly serviceId: string;
     readonly startDate: string;
-    readonly method?: string | null;
-    readonly path?: string | null;
-    readonly stepSeconds?: number | null;
+    readonly method?: string | null | undefined;
+    readonly path?: string | null | undefined;
+    readonly stepSeconds?: number | null | undefined;
   }): Query<ReadonlyArray<HttpMetricsByStatusResult>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12228,49 +12897,19 @@ export const Railway = {
       },
       globalErrors,
     ),
-  integrationAuth: (args: {
-    readonly provider: string;
-    readonly providerId: string;
-  }): Query<IntegrationAuth, RailwayGlobalError> =>
-    root(
-      "query",
-      "integrationAuth",
-      IntegrationAuth,
-      args,
-      { provider: "String!", providerId: "String!" },
-      globalErrors,
-    ),
-  integrationAuths: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
-  }): Query<ReadonlyArray<IntegrationAuth>, RailwayGlobalError> =>
-    rootConnection(
-      "query",
-      "integrationAuths",
-      IntegrationAuth,
-      args,
-      { after: "String", before: "String", first: "Int", last: "Int" },
-      globalErrors,
-    ),
-  integrations: (args: {
-    readonly projectId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
-  }): Query<ReadonlyArray<Integration>, RailwayGlobalError> =>
-    rootConnection(
-      "query",
-      "integrations",
-      Integration,
-      args,
-      { after: "String", before: "String", first: "Int", last: "Int", projectId: "String!" },
-      globalErrors,
-    ),
   inviteCode: (args: { readonly code: string }): Query<InviteCode, RailwayGlobalError> =>
     root("query", "inviteCode", InviteCode, args, { code: "String!" }, globalErrors),
+  loginSessionOrigin: (args: {
+    readonly code: string;
+  }): Query<LoginSessionOrigin | null, RailwayGlobalError> =>
+    root(
+      "query",
+      "loginSessionOrigin",
+      LoginSessionOrigin,
+      args,
+      { code: "String!" },
+      globalErrors,
+    ),
   me: (): Query<User, RailwayGlobalError> =>
     root("query", "me", User, undefined, undefined, globalErrors),
   metrics: (args: {
@@ -12294,35 +12933,38 @@ export const Railway = {
       | "UNRECOGNIZED"
     >;
     readonly startDate: string;
-    readonly averagingWindowSeconds?: number | null;
-    readonly endDate?: string | null;
-    readonly environmentId?: string | null;
-    readonly groupBy?: ReadonlyArray<
-      | "BILLABLE"
-      | "DEPLOYMENT_ID"
-      | "DEPLOYMENT_INSTANCE_ID"
-      | "ENVIRONMENT_ID"
-      | "FEATURE"
-      | "HOST_TYPE"
-      | "KEY_UNSPECIFIED"
-      | "MODEL"
-      | "PLUGIN_ID"
-      | "PROJECT_ID"
-      | "REGION"
-      | "SERVICE_ID"
-      | "UNRECOGNIZED"
-      | "VM_ID"
-      | "VOLUME_ID"
-      | "VOLUME_INSTANCE_ID"
-      | "WORKLOAD_KIND"
-    > | null;
-    readonly includeDeleted?: boolean | null;
-    readonly projectId?: string | null;
-    readonly sampleRateSeconds?: number | null;
-    readonly serviceId?: string | null;
-    readonly volumeId?: string | null;
-    readonly volumeInstanceExternalId?: string | null;
-    readonly workspaceId?: string | null;
+    readonly averagingWindowSeconds?: number | null | undefined;
+    readonly endDate?: string | null | undefined;
+    readonly environmentId?: string | null | undefined;
+    readonly groupBy?:
+      | ReadonlyArray<
+          | "BILLABLE"
+          | "DEPLOYMENT_ID"
+          | "DEPLOYMENT_INSTANCE_ID"
+          | "ENVIRONMENT_ID"
+          | "FEATURE"
+          | "HOST_TYPE"
+          | "KEY_UNSPECIFIED"
+          | "MODEL"
+          | "PLUGIN_ID"
+          | "PROJECT_ID"
+          | "REGION"
+          | "SERVICE_ID"
+          | "UNRECOGNIZED"
+          | "VM_ID"
+          | "VOLUME_ID"
+          | "VOLUME_INSTANCE_ID"
+          | "WORKLOAD_KIND"
+        >
+      | null
+      | undefined;
+    readonly includeDeleted?: boolean | null | undefined;
+    readonly projectId?: string | null | undefined;
+    readonly sampleRateSeconds?: number | null | undefined;
+    readonly serviceId?: string | null | undefined;
+    readonly volumeId?: string | null | undefined;
+    readonly volumeInstanceExternalId?: string | null | undefined;
+    readonly workspaceId?: string | null | undefined;
   }): Query<ReadonlyArray<MetricsResult>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12346,8 +12988,10 @@ export const Railway = {
       },
       globalErrors,
     ),
-  myCloudAgents: (): Query<ReadonlyArray<CloudAgent>, RailwayGlobalError> =>
-    rootList("query", "myCloudAgents", CloudAgent, undefined, undefined, globalErrors),
+  myCloudAgents: (args?: {
+    readonly archived?: boolean | null | undefined;
+  }): Query<ReadonlyArray<CloudAgent>, RailwayGlobalError> =>
+    rootList("query", "myCloudAgents", CloudAgent, args, { archived: "Boolean" }, globalErrors),
   mysqlPitrRestorableWindow: (args: {
     readonly environmentId: string;
     readonly serviceId: string;
@@ -12362,14 +13006,14 @@ export const Railway = {
     ),
   networkFlowLogs: (args: {
     readonly environmentId: string;
-    readonly afterDate?: string | null;
-    readonly afterLimit?: number | null;
-    readonly anchorDate?: string | null;
-    readonly beforeDate?: string | null;
-    readonly beforeLimit?: number | null;
-    readonly deploymentInstanceId?: string | null;
-    readonly filter?: string | null;
-    readonly serviceId?: string | null;
+    readonly afterDate?: string | null | undefined;
+    readonly afterLimit?: number | null | undefined;
+    readonly anchorDate?: string | null | undefined;
+    readonly beforeDate?: string | null | undefined;
+    readonly beforeLimit?: number | null | undefined;
+    readonly deploymentInstanceId?: string | null | undefined;
+    readonly filter?: string | null | undefined;
+    readonly serviceId?: string | null | undefined;
   }): Query<ReadonlyArray<NetworkFlowLog>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12390,11 +13034,11 @@ export const Railway = {
       globalErrors,
     ),
   notificationDeliveries: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly filter?: NotificationDeliveryFilterInput | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly filter?: NotificationDeliveryFilterInput | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<NotificationDelivery>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12423,7 +13067,7 @@ export const Railway = {
     ),
   notificationRules: (args: {
     readonly workspaceId: string;
-    readonly projectId?: string | null;
+    readonly projectId?: string | null | undefined;
   }): Query<ReadonlyArray<NotificationRule>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12435,10 +13079,10 @@ export const Railway = {
     ),
   observabilityDashboards: (args: {
     readonly environmentId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<ObservabilityDashboard>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12449,10 +13093,10 @@ export const Railway = {
       globalErrors,
     ),
   passkeys: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Passkey>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12462,6 +13106,8 @@ export const Railway = {
       { after: "String", before: "String", first: "Int", last: "Int" },
       globalErrors,
     ),
+  pendingEmailChange: (): Query<PendingEmailChange | null, RailwayGlobalError> =>
+    root("query", "pendingEmailChange", PendingEmailChange, undefined, undefined, globalErrors),
   pitrHaClusterReplicationHealth: (args: {
     readonly environmentId: string;
     readonly rootServiceId: string;
@@ -12488,33 +13134,21 @@ export const Railway = {
     ),
   platformStatus: (): Query<PlatformStatus, RailwayGlobalError> =>
     root("query", "platformStatus", PlatformStatus, undefined, undefined, globalErrors),
-  plugin: (args: { readonly id: string }): Query<Plugin, RailwayGlobalError> =>
-    root("query", "plugin", Plugin, args, { id: "String!" }, globalErrors),
-  pluginLogs: (args: {
+  postgresHaClusterUptime: (args: {
     readonly environmentId: string;
-    readonly pluginId: string;
-    readonly endDate?: string | null;
-    readonly filter?: string | null;
-    readonly limit?: number | null;
-    readonly startDate?: string | null;
-  }): Query<ReadonlyArray<Log>, RailwayGlobalError> =>
-    rootList(
+    readonly serviceId: string;
+    readonly days?: number | null | undefined;
+  }): Query<PostgresHaUptimeClusterReport, RailwayGlobalError> =>
+    root(
       "query",
-      "pluginLogs",
-      Log,
+      "postgresHaClusterUptime",
+      PostgresHaUptimeClusterReport,
       args,
-      {
-        endDate: "DateTime",
-        environmentId: "String!",
-        filter: "String",
-        limit: "Int",
-        pluginId: "String!",
-        startDate: "DateTime",
-      },
+      { days: "Int", environmentId: "String!", serviceId: "String!" },
       globalErrors,
     ),
   preferences: (args?: {
-    readonly token?: string | null;
+    readonly token?: string | Redacted.Redacted<string> | null | undefined;
   }): Query<Preferences, RailwayGlobalError> =>
     root("query", "preferences", Preferences, args, { token: "String" }, globalErrors),
   privateNetworkEndpoint: (args: {
@@ -12568,7 +13202,7 @@ export const Railway = {
     ),
   projectFavorites: (args: {
     readonly workspaceId: string;
-    readonly orderBy?: "CREATED_AT_DESC" | "NAME_ASC" | "UPDATED_AT_DESC" | null;
+    readonly orderBy?: "CREATED_AT_DESC" | "NAME_ASC" | "UPDATED_AT_DESC" | null | undefined;
   }): Query<ReadonlyArray<string>, RailwayGlobalError> =>
     rootLeaf(
       "query",
@@ -12628,14 +13262,14 @@ export const Railway = {
       globalErrors,
     ),
   projects: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly includeDeleted?: boolean | null;
-    readonly last?: number | null;
-    readonly orderBy?: "CREATED_AT_DESC" | "NAME_ASC" | "UPDATED_AT_DESC" | null;
-    readonly userId?: string | null;
-    readonly workspaceId?: string | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly includeDeleted?: boolean | null | undefined;
+    readonly last?: number | null | undefined;
+    readonly orderBy?: "CREATED_AT_DESC" | "NAME_ASC" | "UPDATED_AT_DESC" | null | undefined;
+    readonly userId?: string | null | undefined;
+    readonly workspaceId?: string | null | undefined;
   }): Query<ReadonlyArray<Project>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12684,9 +13318,9 @@ export const Railway = {
     >;
     readonly startDate: string;
     readonly workspaceId: string;
-    readonly after?: string | null;
-    readonly first?: number | null;
-    readonly includeDeleted?: boolean | null;
+    readonly after?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly includeDeleted?: boolean | null | undefined;
   }): Query<ProjectServiceUsagePage, RailwayGlobalError> =>
     root(
       "query",
@@ -12711,10 +13345,10 @@ export const Railway = {
     ]),
   projectTokens: (args: {
     readonly projectId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<ProjectToken>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12776,7 +13410,7 @@ export const Railway = {
       globalErrors,
     ),
   railwayDomainEmailForwardingLimits: (args?: {
-    readonly workspaceId?: string | null;
+    readonly workspaceId?: string | null | undefined;
   }): Query<RailwayDomainEmailForwardingLimits, RailwayGlobalError> =>
     root(
       "query",
@@ -12800,7 +13434,7 @@ export const Railway = {
     ),
   railwayDomains: (args: {
     readonly workspaceId: string;
-    readonly status?: "ACTIVE" | "EXPIRED" | "PURCHASING" | "REFUNDED" | null;
+    readonly status?: "ACTIVE" | "EXPIRED" | "PURCHASING" | "REFUNDED" | null | undefined;
   }): Query<ReadonlyArray<RailwayDomain>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -12813,7 +13447,7 @@ export const Railway = {
   referralInfo: (args: { readonly workspaceId: string }): Query<ReferralInfo, RailwayGlobalError> =>
     root("query", "referralInfo", ReferralInfo, args, { workspaceId: "String!" }, globalErrors),
   regions: (args?: {
-    readonly projectId?: string | null;
+    readonly projectId?: string | null | undefined;
   }): Query<ReadonlyArray<Region>, RailwayGlobalError> =>
     rootList("query", "regions", Region, args, { projectId: "String" }, globalErrors),
   resourceAccess: (args: {
@@ -12852,11 +13486,11 @@ export const Railway = {
     ),
   sandboxes: (args: {
     readonly environmentId: string;
-    readonly active?: boolean | null;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly active?: boolean | null | undefined;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Sandbox>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12876,10 +13510,10 @@ export const Railway = {
   sandboxSessions: (args: {
     readonly environmentId: string;
     readonly id: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<SandboxSession> | null, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -12986,10 +13620,10 @@ export const Railway = {
       globalErrors,
     ),
   sessions: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Session>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13001,13 +13635,13 @@ export const Railway = {
     ),
   signal: (args: {
     readonly name: string;
-    readonly owner?: string | null;
+    readonly owner?: string | null | undefined;
   }): Query<Signal | null, RailwayGlobalError> =>
     root("query", "signal", Signal, args, { name: "String!", owner: "String" }, globalErrors),
   signalChanges: (args: {
     readonly name: string;
-    readonly limit?: number | null;
-    readonly owner?: string | null;
+    readonly limit?: number | null | undefined;
+    readonly owner?: string | null | undefined;
   }): Query<ReadonlyArray<SignalChange>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -13020,7 +13654,7 @@ export const Railway = {
   signalEvaluate: (args: {
     readonly context: unknown;
     readonly name: string;
-    readonly owner?: string | null;
+    readonly owner?: string | null | undefined;
   }): Query<SignalEvaluation, RailwayGlobalError> =>
     root(
       "query",
@@ -13031,15 +13665,15 @@ export const Railway = {
       globalErrors,
     ),
   signals: (args?: {
-    readonly owner?: string | null;
+    readonly owner?: string | null | undefined;
   }): Query<ReadonlyArray<Signal>, RailwayGlobalError> =>
     rootList("query", "signals", Signal, args, { owner: "String" }, globalErrors),
   sshPublicKeys: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
-    readonly workspaceId?: string | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
+    readonly workspaceId?: string | null | undefined;
   }): Query<ReadonlyArray<SshPublicKey>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13067,10 +13701,10 @@ export const Railway = {
     root("query", "team", Team, args, { id: "String!" }, [RailwayNotFoundSpec, ...globalErrors]),
   teamTemplates: (args: {
     readonly teamId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Template>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13081,10 +13715,10 @@ export const Railway = {
       globalErrors,
     ),
   template: (args?: {
-    readonly code?: string | null;
-    readonly id?: string | null;
-    readonly owner?: string | null;
-    readonly repo?: string | null;
+    readonly code?: string | null | undefined;
+    readonly id?: string | null | undefined;
+    readonly owner?: string | null | undefined;
+    readonly repo?: string | null | undefined;
   }): Query<Template, RailwayGlobalError> =>
     root(
       "query",
@@ -13097,12 +13731,12 @@ export const Railway = {
   templateMetrics: (args: { readonly id: string }): Query<TemplateMetrics, RailwayGlobalError> =>
     root("query", "templateMetrics", TemplateMetrics, args, { id: "String!" }, globalErrors),
   templates: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
-    readonly recommended?: boolean | null;
-    readonly verified?: boolean | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
+    readonly recommended?: boolean | null | undefined;
+    readonly verified?: boolean | null | undefined;
   }): Query<ReadonlyArray<Template>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13123,12 +13757,12 @@ export const Railway = {
     rootLeaf("query", "templatesCount", false, undefined, undefined, globalErrors),
   templateSearch: (args: {
     readonly query: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly category?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
-    readonly verified?: boolean | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly category?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
+    readonly verified?: boolean | null | undefined;
   }): Query<ReadonlyArray<TemplateSearchResult>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13160,7 +13794,7 @@ export const Railway = {
   trace: (args: {
     readonly environmentId: string;
     readonly traceId: string;
-    readonly maxSpans?: number | null;
+    readonly maxSpans?: number | null | undefined;
   }): Query<ReadonlyArray<TraceSpan>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -13172,11 +13806,11 @@ export const Railway = {
     ),
   traces: (args: {
     readonly environmentId: string;
-    readonly endDate?: string | null;
-    readonly filter?: string | null;
-    readonly limit?: number | null;
-    readonly serviceId?: string | null;
-    readonly startDate?: string | null;
+    readonly endDate?: string | null | undefined;
+    readonly filter?: string | null | undefined;
+    readonly limit?: number | null | undefined;
+    readonly serviceId?: string | null | undefined;
+    readonly startDate?: string | null | undefined;
   }): Query<ReadonlyArray<TraceSummary>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -13206,10 +13840,10 @@ export const Railway = {
     ),
   trustedDomains: (args: {
     readonly workspaceId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<TrustedDomain>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13241,30 +13875,33 @@ export const Railway = {
       | "NETWORK_TX_GB"
       | "UNRECOGNIZED"
     >;
-    readonly endDate?: string | null;
-    readonly groupBy?: ReadonlyArray<
-      | "BILLABLE"
-      | "DEPLOYMENT_ID"
-      | "DEPLOYMENT_INSTANCE_ID"
-      | "ENVIRONMENT_ID"
-      | "FEATURE"
-      | "HOST_TYPE"
-      | "KEY_UNSPECIFIED"
-      | "MODEL"
-      | "PLUGIN_ID"
-      | "PROJECT_ID"
-      | "REGION"
-      | "SERVICE_ID"
-      | "UNRECOGNIZED"
-      | "VM_ID"
-      | "VOLUME_ID"
-      | "VOLUME_INSTANCE_ID"
-      | "WORKLOAD_KIND"
-    > | null;
-    readonly includeDeleted?: boolean | null;
-    readonly projectId?: string | null;
-    readonly startDate?: string | null;
-    readonly workspaceId?: string | null;
+    readonly endDate?: string | null | undefined;
+    readonly groupBy?:
+      | ReadonlyArray<
+          | "BILLABLE"
+          | "DEPLOYMENT_ID"
+          | "DEPLOYMENT_INSTANCE_ID"
+          | "ENVIRONMENT_ID"
+          | "FEATURE"
+          | "HOST_TYPE"
+          | "KEY_UNSPECIFIED"
+          | "MODEL"
+          | "PLUGIN_ID"
+          | "PROJECT_ID"
+          | "REGION"
+          | "SERVICE_ID"
+          | "UNRECOGNIZED"
+          | "VM_ID"
+          | "VOLUME_ID"
+          | "VOLUME_INSTANCE_ID"
+          | "WORKLOAD_KIND"
+        >
+      | null
+      | undefined;
+    readonly includeDeleted?: boolean | null | undefined;
+    readonly projectId?: string | null | undefined;
+    readonly startDate?: string | null | undefined;
+    readonly workspaceId?: string | null | undefined;
   }): Query<ReadonlyArray<AggregatedUsage>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -13298,10 +13935,10 @@ export const Railway = {
   }): Query<UserProfileResponse, RailwayGlobalError> =>
     root("query", "userProfile", UserProfileResponse, args, { username: "String!" }, globalErrors),
   userTemplates: (args?: {
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Template>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13325,9 +13962,9 @@ export const Railway = {
   variables: (args: {
     readonly environmentId: string;
     readonly projectId: string;
-    readonly serviceId?: string | null;
-    readonly unrendered?: boolean | null;
-  }): Query<unknown, RailwayNotFound | RailwayGlobalError> =>
+    readonly serviceId?: string | null | undefined;
+    readonly unrendered?: boolean | null | undefined;
+  }): Query<Redacted.Redacted<unknown>, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "query",
       "variables",
@@ -13340,12 +13977,13 @@ export const Railway = {
         unrendered: "Boolean",
       },
       [RailwayNotFoundSpec, ...globalErrors],
+      { sensitive: true },
     ),
   variablesForServiceDeployment: (args: {
     readonly environmentId: string;
     readonly projectId: string;
     readonly serviceId: string;
-  }): Query<unknown, RailwayNotFound | RailwayGlobalError> =>
+  }): Query<Redacted.Redacted<unknown>, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "query",
       "variablesForServiceDeployment",
@@ -13353,9 +13991,8 @@ export const Railway = {
       args,
       { environmentId: "String!", projectId: "String!", serviceId: "String!" },
       [RailwayNotFoundSpec, ...globalErrors],
+      { sensitive: true },
     ),
-  vercelInfo: (): Query<VercelInfo, RailwayGlobalError> =>
-    root("query", "vercelInfo", VercelInfo, undefined, undefined, globalErrors),
   volumeInstance: (args: {
     readonly id: string;
   }): Query<VolumeInstance, RailwayNotFound | RailwayGlobalError> =>
@@ -13388,7 +14025,7 @@ export const Railway = {
   volumeInstancePitrRestoreEstimate: (args: {
     readonly targetTimestamp: string;
     readonly volumeInstanceId: string;
-    readonly sourceRepoPath?: string | null;
+    readonly sourceRepoPath?: string | null | undefined;
   }): Query<PitrRestoreScratchEstimate | null, RailwayGlobalError> =>
     root(
       "query",
@@ -13409,14 +14046,29 @@ export const Railway = {
       RailwayNotFoundSpec,
       ...globalErrors,
     ]),
+  workspaceApiTokens: (args: {
+    readonly workspaceId: string;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
+  }): Query<ReadonlyArray<ApiToken>, RailwayGlobalError> =>
+    rootConnection(
+      "query",
+      "workspaceApiTokens",
+      ApiToken,
+      args,
+      { after: "String", before: "String", first: "Int", last: "Int", workspaceId: "String!" },
+      globalErrors,
+    ),
   workspaceByCode: (args: { readonly code: string }): Query<Workspace, RailwayGlobalError> =>
     root("query", "workspaceByCode", Workspace, args, { code: "String!" }, globalErrors),
   workspaceIdentityProviders: (args: {
     readonly workspaceId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<WorkspaceIdentityProvider>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13451,10 +14103,10 @@ export const Railway = {
     ),
   workspaceTemplates: (args: {
     readonly workspaceId: string;
-    readonly after?: string | null;
-    readonly before?: string | null;
-    readonly first?: number | null;
-    readonly last?: number | null;
+    readonly after?: string | null | undefined;
+    readonly before?: string | null | undefined;
+    readonly first?: number | null | undefined;
+    readonly last?: number | null | undefined;
   }): Query<ReadonlyArray<Template>, RailwayGlobalError> =>
     rootConnection(
       "query",
@@ -13484,10 +14136,10 @@ export const Railway = {
       | "NETWORK_TX_GB"
       | "UNRECOGNIZED"
     >;
-    readonly endDate?: string | null;
-    readonly includeDeleted?: boolean | null;
-    readonly startDate?: string | null;
-    readonly workspaceId?: string | null;
+    readonly endDate?: string | null | undefined;
+    readonly includeDeleted?: boolean | null | undefined;
+    readonly startDate?: string | null | undefined;
+    readonly workspaceId?: string | null | undefined;
   }): Query<ReadonlyArray<AggregatedUsage>, RailwayGlobalError> =>
     rootList(
       "query",
@@ -13503,6 +14155,10 @@ export const Railway = {
       },
       globalErrors,
     ),
+  xAgentClaimInfo: (args: {
+    readonly buildId: string;
+  }): Query<XAgentClaimInfo, RailwayGlobalError> =>
+    root("query", "xAgentClaimInfo", XAgentClaimInfo, args, { buildId: "String!" }, globalErrors),
   accessGroupCreate: (args: {
     readonly input: AccessGroupCreateInput;
   }): Query<AccessGroup, RailwayGlobalError> =>
@@ -13572,6 +14228,17 @@ export const Railway = {
       { id: "String!", input: "AccessGroupUpdateInput!" },
       globalErrors,
     ),
+  agentDashboardFeedbackCreate: (args: {
+    readonly input: AgentDashboardFeedbackInput;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "agentDashboardFeedbackCreate",
+      false,
+      args,
+      { input: "AgentDashboardFeedbackInput!" },
+      globalErrors,
+    ),
   agentUsageLimitSet: (args: {
     readonly input: AgentUsageLimitSetInput;
   }): Query<boolean, RailwayGlobalError> =>
@@ -13622,7 +14289,7 @@ export const Railway = {
     readonly bucketId: string;
     readonly environmentId: string;
     readonly projectId: string;
-    readonly redeployDependents?: boolean | null;
+    readonly redeployDependents?: boolean | null | undefined;
   }): Query<BucketS3CompatibleCredentials, RailwayNotFound | RailwayGlobalError> =>
     root(
       "mutation",
@@ -13716,9 +14383,11 @@ export const Railway = {
       { input: "CliEventTrackInput!" },
       globalErrors,
     ),
+  cloudAgentArchive: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf("mutation", "cloudAgentArchive", false, args, { id: "ID!" }, globalErrors),
   cloudAgentCheckpointCreate: (args: {
     readonly id: string;
-    readonly name?: string | null;
+    readonly name?: string | null | undefined;
   }): Query<CloudAgentCheckpoint, RailwayGlobalError> =>
     root(
       "mutation",
@@ -13745,9 +14414,9 @@ export const Railway = {
     rootLeaf("mutation", "cloudAgentDelete", false, args, { id: "ID!" }, globalErrors),
   cloudAgentDeploy: (args: {
     readonly id: string;
-    readonly path?: string | null;
-    readonly regions?: unknown | null;
-    readonly serviceName?: string | null;
+    readonly path?: string | null | undefined;
+    readonly regions?: unknown | null | undefined;
+    readonly serviceName?: string | null | undefined;
   }): Query<CloudAgentDeployResult, RailwayGlobalError> =>
     root(
       "mutation",
@@ -13770,15 +14439,17 @@ export const Railway = {
     ),
   cloudAgentFork: (args: {
     readonly id: string;
-    readonly name?: string | null;
-    readonly variables?: unknown | null;
+    readonly name?: string | null | undefined;
+    readonly prompt?: string | null | undefined;
+    readonly sessionId?: string | null | undefined;
+    readonly variables?: unknown | null | undefined;
   }): Query<CloudAgent, RailwayGlobalError> =>
     root(
       "mutation",
       "cloudAgentFork",
       CloudAgent,
       args,
-      { id: "ID!", name: "String", variables: "JSON" },
+      { id: "ID!", name: "String", prompt: "String", sessionId: "String", variables: "JSON" },
       globalErrors,
     ),
   cloudAgentHarnessToken: (args: {
@@ -13793,6 +14464,31 @@ export const Railway = {
       { environmentId: "String!", id: "ID!" },
       globalErrors,
       { sensitive: true },
+    ),
+  cloudAgentMarkSeen: (args: {
+    readonly cloudAgentId: string;
+    readonly sessionId?: string | null | undefined;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "cloudAgentMarkSeen",
+      false,
+      args,
+      { cloudAgentId: "ID!", sessionId: "String" },
+      globalErrors,
+    ),
+  cloudAgentSessionRename: (args: {
+    readonly cloudAgentId: string;
+    readonly sessionId: string;
+    readonly title: string;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "cloudAgentSessionRename",
+      false,
+      args,
+      { cloudAgentId: "ID!", sessionId: "String!", title: "String!" },
+      globalErrors,
     ),
   cloudAgentSleep: (args: { readonly id: string }): Query<CloudAgent, RailwayGlobalError> =>
     root("mutation", "cloudAgentSleep", CloudAgent, args, { id: "ID!" }, globalErrors),
@@ -13829,6 +14525,17 @@ export const Railway = {
       { input: "CloudAgentTaskDispatchInput!" },
       globalErrors,
     ),
+  cloudAgentTaskPublish: (args: {
+    readonly taskId: string;
+  }): Query<CloudAgentTaskPublish, RailwayGlobalError> =>
+    root(
+      "mutation",
+      "cloudAgentTaskPublish",
+      CloudAgentTaskPublish,
+      args,
+      { taskId: "String!" },
+      globalErrors,
+    ),
   cloudAgentTaskRecover: (args: {
     readonly cloudAgentId: string;
     readonly sessionId: string;
@@ -13852,6 +14559,8 @@ export const Railway = {
       { input: "CloudAgentTaskRespondInput!" },
       globalErrors,
     ),
+  cloudAgentUnarchive: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf("mutation", "cloudAgentUnarchive", false, args, { id: "ID!" }, globalErrors),
   cloudAgentWake: (args: { readonly id: string }): Query<CloudAgent, RailwayGlobalError> =>
     root("mutation", "cloudAgentWake", CloudAgent, args, { id: "ID!" }, globalErrors),
   customDomainCreate: (args: {
@@ -13867,9 +14576,10 @@ export const Railway = {
     ),
   customDomainDelete: (args: {
     readonly id: string;
-  }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
+  }): Query<boolean, RailwayNotFound | RailwayOperationInProgress | RailwayGlobalError> =>
     rootLeaf("mutation", "customDomainDelete", false, args, { id: "String!" }, [
       RailwayNotFoundSpec,
+      RailwayOperationInProgressSpec,
       ...globalErrors,
     ]),
   customDomainIssueCertificate: (args: {
@@ -13882,7 +14592,7 @@ export const Railway = {
   customDomainUpdate: (args: {
     readonly environmentId: string;
     readonly id: string;
-    readonly targetPort?: number | null;
+    readonly targetPort?: number | null | undefined;
   }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -13915,6 +14625,17 @@ export const Railway = {
       { customerId: "String!", input: "customerTogglePayoutsToCreditsInput!" },
       globalErrors,
     ),
+  databasePasswordReset: (args: {
+    readonly input: DatabasePasswordResetInput;
+  }): Query<DatabasePasswordResetResponse, RailwayGlobalError> =>
+    root(
+      "mutation",
+      "databasePasswordReset",
+      DatabasePasswordResetResponse,
+      args,
+      { input: "DatabasePasswordResetInput!" },
+      globalErrors,
+    ),
   deploymentApprove: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
     rootLeaf("mutation", "deploymentApprove", false, args, { id: "String!" }, globalErrors),
   deploymentCancel: (args: {
@@ -13937,7 +14658,7 @@ export const Railway = {
     ),
   deploymentRedeploy: (args: {
     readonly id: string;
-    readonly usePreviousImageTag?: boolean | null;
+    readonly usePreviousImageTag?: boolean | null | undefined;
   }): Query<Deployment, RailwayGlobalError> =>
     root(
       "mutation",
@@ -14034,7 +14755,7 @@ export const Railway = {
     readonly environmentId: string;
     readonly projectId: string;
     readonly yaml: string;
-    readonly skipStagingPatch?: boolean | null;
+    readonly skipStagingPatch?: boolean | null | undefined;
   }): Query<DockerComposeImport, RailwayGlobalError> =>
     root(
       "mutation",
@@ -14104,6 +14825,8 @@ export const Railway = {
       { input: "EgressGatewayServiceTargetInput!" },
       globalErrors,
     ),
+  emailChangeCancel: (): Query<boolean, RailwayGlobalError> =>
+    rootLeaf("mutation", "emailChangeCancel", false, undefined, undefined, globalErrors),
   emailChangeConfirm: (args: { readonly nonce: string }): Query<boolean, RailwayGlobalError> =>
     rootLeaf("mutation", "emailChangeConfirm", false, args, { nonce: "String!" }, globalErrors),
   emailChangeInitiate: (args: { readonly newEmail: string }): Query<boolean, RailwayGlobalError> =>
@@ -14133,9 +14856,9 @@ export const Railway = {
   environmentApplyChangeSet: (args: {
     readonly environmentId: string;
     readonly input: unknown;
-    readonly baseConfigEtag?: string | null;
-    readonly commitMessage?: string | null;
-    readonly waitForCompletion?: boolean | null;
+    readonly baseConfigEtag?: string | null | undefined;
+    readonly commitMessage?: string | null | undefined;
+    readonly waitForCompletion?: boolean | null | undefined;
   }): Query<ChangeSetApplyResult, RailwayGlobalError> =>
     root(
       "mutation",
@@ -14190,8 +14913,8 @@ export const Railway = {
   environmentIacPartialRelease: (args: {
     readonly environmentId: string;
     readonly partial: string;
-    readonly baseConfigEtag?: string | null;
-    readonly resources?: ReadonlyArray<string> | null;
+    readonly baseConfigEtag?: string | null | undefined;
+    readonly resources?: ReadonlyArray<string> | null | undefined;
   }): Query<IacPartialOwnershipResult, RailwayGlobalError> =>
     root(
       "mutation",
@@ -14210,8 +14933,8 @@ export const Railway = {
     readonly environmentId: string;
     readonly fromPartial: string;
     readonly toPartial: string;
-    readonly baseConfigEtag?: string | null;
-    readonly resources?: ReadonlyArray<string> | null;
+    readonly baseConfigEtag?: string | null | undefined;
+    readonly resources?: ReadonlyArray<string> | null | undefined;
   }): Query<IacPartialOwnershipResult, RailwayGlobalError> =>
     root(
       "mutation",
@@ -14229,9 +14952,9 @@ export const Railway = {
     ),
   environmentPatchCommit: (args: {
     readonly environmentId: string;
-    readonly commitMessage?: string | null;
-    readonly patch?: unknown | null;
-    readonly skipDeploys?: boolean | null;
+    readonly commitMessage?: string | null | undefined;
+    readonly patch?: unknown | null | undefined;
+    readonly skipDeploys?: boolean | null | undefined;
   }): Query<string, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -14248,8 +14971,8 @@ export const Railway = {
     ),
   environmentPatchCommitStaged: (args: {
     readonly environmentId: string;
-    readonly commitMessage?: string | null;
-    readonly skipDeploys?: boolean | null;
+    readonly commitMessage?: string | null | undefined;
+    readonly skipDeploys?: boolean | null | undefined;
   }): Query<string, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -14258,6 +14981,17 @@ export const Railway = {
       args,
       { commitMessage: "String", environmentId: "String!", skipDeploys: "Boolean" },
       [RailwayNotFoundSpec, ...globalErrors],
+    ),
+  environmentPatchDismissFailure: (args: {
+    readonly patchId: string;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "environmentPatchDismissFailure",
+      false,
+      args,
+      { patchId: "String!" },
+      globalErrors,
     ),
   environmentPatchRestage: (args: {
     readonly patchId: string;
@@ -14297,7 +15031,7 @@ export const Railway = {
   environmentStageChanges: (args: {
     readonly environmentId: string;
     readonly input: unknown;
-    readonly merge?: boolean | null;
+    readonly merge?: boolean | null | undefined;
   }): Query<EnvironmentPatch, RailwayNotFound | RailwayGlobalError> =>
     root(
       "mutation",
@@ -14386,42 +15120,6 @@ export const Railway = {
       false,
       args,
       { input: "GitHubRepoUpdateInput!" },
-      globalErrors,
-    ),
-  herokuImportVariables: (args: {
-    readonly input: HerokuImportVariablesInput;
-  }): Query<number, RailwayGlobalError> =>
-    rootLeaf(
-      "mutation",
-      "herokuImportVariables",
-      false,
-      args,
-      { input: "HerokuImportVariablesInput!" },
-      globalErrors,
-    ),
-  integrationCreate: (args: {
-    readonly input: IntegrationCreateInput;
-  }): Query<Integration, RailwayGlobalError> =>
-    root(
-      "mutation",
-      "integrationCreate",
-      Integration,
-      args,
-      { input: "IntegrationCreateInput!" },
-      globalErrors,
-    ),
-  integrationDelete: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
-    rootLeaf("mutation", "integrationDelete", false, args, { id: "String!" }, globalErrors),
-  integrationUpdate: (args: {
-    readonly id: string;
-    readonly input: IntegrationUpdateInput;
-  }): Query<Integration, RailwayGlobalError> =>
-    root(
-      "mutation",
-      "integrationUpdate",
-      Integration,
-      args,
-      { id: "String!", input: "IntegrationUpdateInput!" },
       globalErrors,
     ),
   inviteCodeUse: (args: { readonly code: string }): Query<Project, RailwayGlobalError> =>
@@ -14523,6 +15221,41 @@ export const Railway = {
       { input: "ObservabilityDashboardCreateInput!" },
       globalErrors,
     ),
+  observabilityDashboardMonitorCreate: (args: {
+    readonly dashboardItemId: string;
+    readonly input: ObservabilityDashboardMonitorCreateInput;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "observabilityDashboardMonitorCreate",
+      false,
+      args,
+      { dashboardItemId: "String!", input: "ObservabilityDashboardMonitorCreateInput!" },
+      globalErrors,
+    ),
+  observabilityDashboardMonitorRemove: (args: {
+    readonly id: string;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "observabilityDashboardMonitorRemove",
+      false,
+      args,
+      { id: "String!" },
+      globalErrors,
+    ),
+  observabilityDashboardMonitorUpdate: (args: {
+    readonly id: string;
+    readonly input: ObservabilityDashboardMonitorUpdateInput;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "observabilityDashboardMonitorUpdate",
+      false,
+      args,
+      { id: "String!", input: "ObservabilityDashboardMonitorUpdateInput!" },
+      globalErrors,
+    ),
   observabilityDashboardReset: (args: {
     readonly id: string;
   }): Query<boolean, RailwayGlobalError> =>
@@ -14537,92 +15270,18 @@ export const Railway = {
   observabilityDashboardUpdate: (args: {
     readonly id: string;
     readonly input: ReadonlyArray<ObservabilityDashboardUpdateInput>;
+    readonly revision?: string | null | undefined;
   }): Query<boolean, RailwayGlobalError> =>
     rootLeaf(
       "mutation",
       "observabilityDashboardUpdate",
       false,
       args,
-      { id: "String!", input: "[ObservabilityDashboardUpdateInput!]!" },
+      { id: "String!", input: "[ObservabilityDashboardUpdateInput!]!", revision: "String" },
       globalErrors,
     ),
   passkeyDelete: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
     rootLeaf("mutation", "passkeyDelete", false, args, { id: "String!" }, globalErrors),
-  pluginCreate: (args: { readonly input: PluginCreateInput }): Query<Plugin, RailwayGlobalError> =>
-    root("mutation", "pluginCreate", Plugin, args, { input: "PluginCreateInput!" }, globalErrors),
-  pluginDelete: (args: {
-    readonly id: string;
-    readonly environmentId?: string | null;
-  }): Query<boolean, RailwayGlobalError> =>
-    rootLeaf(
-      "mutation",
-      "pluginDelete",
-      false,
-      args,
-      { environmentId: "String", id: "String!" },
-      globalErrors,
-    ),
-  pluginReset: (args: {
-    readonly id: string;
-    readonly input: ResetPluginInput;
-  }): Query<boolean, RailwayGlobalError> =>
-    rootLeaf(
-      "mutation",
-      "pluginReset",
-      false,
-      args,
-      { id: "String!", input: "ResetPluginInput!" },
-      globalErrors,
-    ),
-  pluginResetCredentials: (args: {
-    readonly id: string;
-    readonly input: ResetPluginCredentialsInput;
-  }): Query<Redacted.Redacted<string>, RailwayGlobalError> =>
-    rootLeaf(
-      "mutation",
-      "pluginResetCredentials",
-      false,
-      args,
-      { id: "String!", input: "ResetPluginCredentialsInput!" },
-      globalErrors,
-      { sensitive: true },
-    ),
-  pluginRestart: (args: {
-    readonly id: string;
-    readonly input: PluginRestartInput;
-  }): Query<Plugin, RailwayGlobalError> =>
-    root(
-      "mutation",
-      "pluginRestart",
-      Plugin,
-      args,
-      { id: "String!", input: "PluginRestartInput!" },
-      globalErrors,
-    ),
-  pluginStart: (args: {
-    readonly id: string;
-    readonly input: PluginRestartInput;
-  }): Query<boolean, RailwayGlobalError> =>
-    rootLeaf(
-      "mutation",
-      "pluginStart",
-      false,
-      args,
-      { id: "String!", input: "PluginRestartInput!" },
-      globalErrors,
-    ),
-  pluginUpdate: (args: {
-    readonly id: string;
-    readonly input: PluginUpdateInput;
-  }): Query<Plugin, RailwayGlobalError> =>
-    root(
-      "mutation",
-      "pluginUpdate",
-      Plugin,
-      args,
-      { id: "String!", input: "PluginUpdateInput!" },
-      globalErrors,
-    ),
   preferencesUpdate: (args: {
     readonly input: PreferencesUpdateData;
   }): Query<Preferences, RailwayGlobalError> =>
@@ -14634,35 +15293,6 @@ export const Railway = {
       { input: "PreferencesUpdateData!" },
       globalErrors,
     ),
-  privateNetworkCreateOrGet: (args: {
-    readonly input: PrivateNetworkCreateOrGetInput;
-  }): Query<PrivateNetwork, RailwayNotFound | RailwayGlobalError> =>
-    root(
-      "mutation",
-      "privateNetworkCreateOrGet",
-      PrivateNetwork,
-      args,
-      { input: "PrivateNetworkCreateOrGetInput!" },
-      [RailwayNotFoundSpec, ...globalErrors],
-    ),
-  privateNetworkEndpointCreateOrGet: (args: {
-    readonly input: PrivateNetworkEndpointCreateOrGetInput;
-  }): Query<PrivateNetworkEndpoint, RailwayNotFound | RailwayGlobalError> =>
-    root(
-      "mutation",
-      "privateNetworkEndpointCreateOrGet",
-      PrivateNetworkEndpoint,
-      args,
-      { input: "PrivateNetworkEndpointCreateOrGetInput!" },
-      [RailwayNotFoundSpec, ...globalErrors],
-    ),
-  privateNetworkEndpointDelete: (args: {
-    readonly id: string;
-  }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
-    rootLeaf("mutation", "privateNetworkEndpointDelete", false, args, { id: "String!" }, [
-      RailwayNotFoundSpec,
-      ...globalErrors,
-    ]),
   privateNetworkEndpointRename: (args: {
     readonly dnsName: string;
     readonly id: string;
@@ -14674,17 +15304,6 @@ export const Railway = {
       false,
       args,
       { dnsName: "String!", id: "String!", privateNetworkId: "String!" },
-      [RailwayNotFoundSpec, ...globalErrors],
-    ),
-  privateNetworksForEnvironmentDelete: (args: {
-    readonly environmentId: string;
-  }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
-    rootLeaf(
-      "mutation",
-      "privateNetworksForEnvironmentDelete",
-      false,
-      args,
-      { environmentId: "String!" },
       [RailwayNotFoundSpec, ...globalErrors],
     ),
   projectClaim: (args: {
@@ -14794,16 +15413,16 @@ export const Railway = {
       { id: "String!" },
       globalErrors,
     ),
-  projectInviteUser: (args: {
-    readonly id: string;
-    readonly input: ProjectInviteUserInput;
-  }): Query<boolean, RailwayGlobalError> =>
-    rootLeaf(
+  projectInviteCodeCreate: (args: {
+    readonly projectId: string;
+    readonly role: "ADMIN" | "MEMBER" | "VIEWER";
+  }): Query<InviteCode, RailwayGlobalError> =>
+    root(
       "mutation",
-      "projectInviteUser",
-      false,
+      "projectInviteCodeCreate",
+      InviteCode,
       args,
-      { id: "String!", input: "ProjectInviteUserInput!" },
+      { projectId: "String!", role: "ProjectRole!" },
       globalErrors,
     ),
   projectLeave: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
@@ -15156,7 +15775,7 @@ export const Railway = {
     readonly command: string;
     readonly environmentId: string;
     readonly id: string;
-    readonly timeoutSec?: number | null;
+    readonly timeoutSec?: number | null | undefined;
   }): Query<SandboxExecResult, RailwaySandboxNotFound | RailwayGlobalError> =>
     root(
       "mutation",
@@ -15211,7 +15830,7 @@ export const Railway = {
     ]),
   serviceDelete: (args: {
     readonly id: string;
-    readonly environmentId?: string | null;
+    readonly environmentId?: string | null | undefined;
   }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf("mutation", "serviceDelete", false, args, { environmentId: "String", id: "String!" }, [
       RailwayNotFoundSpec,
@@ -15324,7 +15943,7 @@ export const Railway = {
   serviceInstanceAutoUpdateSnooze: (args: {
     readonly environmentId: string;
     readonly serviceId: string;
-    readonly snoozeDays?: number | null;
+    readonly snoozeDays?: number | null | undefined;
   }): Query<boolean, RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -15360,8 +15979,8 @@ export const Railway = {
   serviceInstanceDeploy: (args: {
     readonly environmentId: string;
     readonly serviceId: string;
-    readonly commitSha?: string | null;
-    readonly latestCommit?: boolean | null;
+    readonly commitSha?: string | null | undefined;
+    readonly latestCommit?: boolean | null | undefined;
   }): Query<boolean, RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -15379,7 +15998,7 @@ export const Railway = {
   serviceInstanceDeployV2: (args: {
     readonly environmentId: string;
     readonly serviceId: string;
-    readonly commitSha?: string | null;
+    readonly commitSha?: string | null | undefined;
   }): Query<string, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -15415,7 +16034,7 @@ export const Railway = {
   serviceInstanceUpdate: (args: {
     readonly input: ServiceInstanceUpdateInput;
     readonly serviceId: string;
-    readonly environmentId?: string | null;
+    readonly environmentId?: string | null | undefined;
   }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -15449,8 +16068,30 @@ export const Railway = {
       { environmentId: "String!", serviceId: "String!" },
       globalErrors,
     ),
+  serviceKindUpdate: (args: {
+    readonly input: ServiceKindUpdateInput;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "serviceKindUpdate",
+      false,
+      args,
+      { input: "ServiceKindUpdateInput!" },
+      globalErrors,
+    ),
   serviceRemoveUpstreamUrl: (args: { readonly id: string }): Query<Service, RailwayGlobalError> =>
     root("mutation", "serviceRemoveUpstreamUrl", Service, args, { id: "String!" }, globalErrors),
+  serviceTakedownAcknowledge: (args: {
+    readonly input: TakedownAcknowledgeInput;
+  }): Query<ServiceTakedownAcknowledgment, RailwayGlobalError> =>
+    root(
+      "mutation",
+      "serviceTakedownAcknowledge",
+      ServiceTakedownAcknowledgment,
+      args,
+      { input: "TakedownAcknowledgeInput!" },
+      globalErrors,
+    ),
   serviceUpdate: (args: {
     readonly id: string;
     readonly input: ServiceUpdateInput;
@@ -15558,7 +16199,7 @@ export const Railway = {
     rootLeaf("mutation", "sshPublicKeyDelete", false, args, { id: "String!" }, globalErrors),
   sshSignupApprove: (args: {
     readonly code: string;
-    readonly workspaceId?: string | null;
+    readonly workspaceId?: string | null | undefined;
   }): Query<boolean, RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -15679,7 +16320,7 @@ export const Railway = {
     readonly serviceId: string;
     readonly templateId: string;
     readonly volumeId: string;
-    readonly sizeMB?: number | null;
+    readonly sizeMB?: number | null | undefined;
   }): Query<Template, RailwayGlobalError> =>
     root(
       "mutation",
@@ -15892,7 +16533,7 @@ export const Railway = {
     ]),
   volumeInstanceBackupCreate: (args: {
     readonly volumeInstanceId: string;
-    readonly name?: string | null;
+    readonly name?: string | null | undefined;
   }): Query<WorkflowId, RailwayNotFound | RailwayGlobalError> =>
     root(
       "mutation",
@@ -15929,8 +16570,8 @@ export const Railway = {
   volumeInstanceBackupRestore: (args: {
     readonly volumeInstanceBackupId: string;
     readonly volumeInstanceId: string;
-    readonly replicaServiceIds?: ReadonlyArray<string> | null;
-    readonly wipeServiceIds?: ReadonlyArray<string> | null;
+    readonly replicaServiceIds?: ReadonlyArray<string> | null | undefined;
+    readonly wipeServiceIds?: ReadonlyArray<string> | null | undefined;
   }): Query<WorkflowId, RailwayNotFound | RailwayGlobalError> =>
     root(
       "mutation",
@@ -15960,8 +16601,8 @@ export const Railway = {
   volumeInstancePITRRestore: (args: {
     readonly targetTimestamp: string;
     readonly volumeInstanceId: string;
-    readonly newServiceName?: string | null;
-    readonly sourceRepoPath?: string | null;
+    readonly newServiceName?: string | null | undefined;
+    readonly sourceRepoPath?: string | null | undefined;
   }): Query<WorkflowId, RailwayGlobalError> =>
     root(
       "mutation",
@@ -15979,7 +16620,7 @@ export const Railway = {
   volumeInstanceUpdate: (args: {
     readonly input: VolumeInstanceUpdateInput;
     readonly volumeId: string;
-    readonly environmentId?: string | null;
+    readonly environmentId?: string | null | undefined;
   }): Query<boolean, RailwayNotFound | RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -16004,8 +16645,8 @@ export const Railway = {
   webhookTest: (args: {
     readonly payload: string;
     readonly url: string;
-    readonly headers?: ReadonlyArray<WebhookHeaderInput> | null;
-    readonly notificationRuleId?: string | null;
+    readonly headers?: ReadonlyArray<WebhookHeaderInput> | null | undefined;
+    readonly notificationRuleId?: string | null | undefined;
   }): Query<number, RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -16018,6 +16659,18 @@ export const Railway = {
         payload: "String!",
         url: "String!",
       },
+      globalErrors,
+    ),
+  workspaceApiTokenDelete: (args: {
+    readonly id: string;
+    readonly workspaceId: string;
+  }): Query<boolean, RailwayGlobalError> =>
+    rootLeaf(
+      "mutation",
+      "workspaceApiTokenDelete",
+      false,
+      args,
+      { id: "String!", workspaceId: "String!" },
       globalErrors,
     ),
   workspaceDelete: (args: { readonly id: string }): Query<boolean, RailwayGlobalError> =>
@@ -16080,13 +16733,14 @@ export const Railway = {
     ),
   workspacePolicyItemUpdate: (args: {
     readonly workspaceId: string;
-    readonly enabled?: boolean | null;
-    readonly input?: WorkspacePolicyItemUpdateInput | null;
+    readonly enabled?: boolean | null | undefined;
+    readonly input?: WorkspacePolicyItemUpdateInput | null | undefined;
     readonly policy?:
       | "RESTRICT_DEPLOYS_TO_ALLOWED_SOURCES"
       | "RESTRICT_PUBLIC_TCP_PROXIES"
       | "RESTRICT_RAILWAY_DOMAIN_GENERATION"
-      | null;
+      | null
+      | undefined;
   }): Query<boolean, RailwayGlobalError> =>
     rootLeaf(
       "mutation",
@@ -16170,6 +16824,18 @@ export const Railway = {
       false,
       args,
       { input: "WorkspaceUserRemoveInput!", workspaceId: "String!" },
+      globalErrors,
+    ),
+  xAgentProjectClaim: (args: {
+    readonly buildId: string;
+    readonly workspaceId: string;
+  }): Query<XAgentClaimResult, RailwayGlobalError> =>
+    root(
+      "mutation",
+      "xAgentProjectClaim",
+      XAgentClaimResult,
+      args,
+      { buildId: "String!", workspaceId: "String!" },
       globalErrors,
     ),
 };

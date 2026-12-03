@@ -34,6 +34,7 @@ import type {
   Forbidden as CoreForbidden,
   NotFound as CoreNotFound,
 } from "@distilled.cloud/core/errors";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /**
@@ -43,13 +44,11 @@ import * as Schema from "@distilled.cloud/core/schema-lite-typed";
  */
 export class UnknownAcmeError
   extends /*@__PURE__*/ Schema.TaggedError<UnknownAcmeError>()("UnknownAcmeError", {
+    ...UnknownErrorFields,
     /** The problem `type` URN, when the body was a problem document. */
     type: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    status: /*@__PURE__*/ Schema.optional(Schema.Number),
     detail: /*@__PURE__*/ Schema.optional(Schema.String),
     subproblems: /*@__PURE__*/ Schema.optional(/*@__PURE__*/ Schema.Array(Schema.Unknown)),
-    body: Schema.Unknown,
   }) {}
 
 /** Schema parse error wrapper. */
@@ -90,3 +89,12 @@ export type DefaultErrors =
   | CoreNotFound
   | CoreConflict
   | ClientErrors;
+
+/**
+ * The errors declared on the ACME service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`.
+ * Each of core's status classes: the protocol builds the one for the status
+ * of a failed response that is not a problem document.
+ */
+export const AcmeServiceErrors = API_ERRORS;
+export type AcmeServiceError = InstanceType<(typeof AcmeServiceErrors)[number]>;

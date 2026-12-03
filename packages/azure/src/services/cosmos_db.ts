@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -45,13 +45,13 @@ export type ManagedCassandraProvisioningState =
 export type AuthenticationMethod = "None" | "Cassandra" | "Ldap";
 export interface SeedNode {
   /** IP address of this seed node. */
-  ipAddress?: string;
+  ipAddress?: string | undefined;
 }
 /** The form of AutoReplicate that is being used by this cluster. */
 export type AutoReplicate = "None" | "SystemKeyspaces" | "AllKeyspaces";
 export interface Certificate {
   /** PEM formatted public key. */
-  pem?: string;
+  pem?: string | undefined;
 }
 /** List of TLS certificates used to authorize clients connecting to the cluster. All connections are TLS encrypted whether clientCertificates is set or not, but if clientCertificates is set, the managed Cassandra cluster will reject all connections not bearing a TLS client certificate that can be validated from one or more of the public certificates in this property. */
 export type ClusterResourcePropertiesInputClientCertificatesList = Array<Certificate>;
@@ -63,23 +63,23 @@ export type ClusterResourcePropertiesInputExternalSeedNodesList = Array<SeedNode
 export type ClusterResourcePropertiesInputExternalDataCentersList = Array<string>;
 export interface CassandraError {
   /** The code of error that occurred. */
-  code?: string;
+  code?: string | undefined;
   /** The message of the error. */
-  message?: string;
+  message?: string | undefined;
   /** The target resource of the error. */
-  target?: string;
+  target?: string | undefined;
   /** Additional information about the error. */
-  additionalErrorInfo?: string;
+  additionalErrorInfo?: string | undefined;
 }
 /** Extensions to be added or updated on cluster. */
 export type ClusterResourcePropertiesInputExtensionsList = Array<string>;
 export interface BackupSchedule {
   /** The unique identifier of backup schedule. */
-  scheduleName?: string;
+  scheduleName?: string | undefined;
   /** The cron expression that defines when you want to back up your data. */
-  cronExpression?: string;
+  cronExpression?: string | undefined;
   /** The retention period (hours) of the backups. If you want to retain data forever, set retention to 0. */
-  retentionInHours?: number;
+  retentionInHours?: number | undefined;
 }
 /** List of backup schedules that define when you want to back up your data. */
 export type ClusterResourcePropertiesInputBackupSchedulesList = Array<BackupSchedule>;
@@ -90,49 +90,51 @@ export type AzureConnectionType = "None" | "VPN";
 /** Properties of a managed Cassandra cluster. */
 export interface ClusterResourcePropertiesInput {
   /** The status of the resource at the time the operation was called. */
-  provisioningState?: ManagedCassandraProvisioningState | (string & {});
+  provisioningState?: ManagedCassandraProvisioningState | (string & {}) | undefined;
   /** To create an empty cluster, omit this field or set it to null. To restore a backup into a new cluster, set this field to the resource id of the backup. */
-  restoreFromBackupId?: string;
+  restoreFromBackupId?: string | undefined;
   /** Resource id of a subnet that this cluster's management service should have its network interface attached to. The subnet must be routable to all subnets that will be delegated to data centers. The resource id must be of the form '/subscriptions/<subscription id>/resourceGroups/<resource group>/providers/Microsoft.Network/virtualNetworks/<virtual network>/subnets/<subnet>' */
-  delegatedManagementSubnetId?: string;
+  delegatedManagementSubnetId?: string | undefined;
   /** Which version of Cassandra should this cluster converge to running (e.g., 3.11). When updated, the cluster may take some time to migrate to the new version. */
-  cassandraVersion?: string;
+  cassandraVersion?: string | undefined;
   /** If you need to set the clusterName property in cassandra.yaml to something besides the resource name of the cluster, set the value to use on this property. */
-  clusterNameOverride?: string;
+  clusterNameOverride?: string | undefined;
   /** Which authentication method Cassandra should use to authenticate clients. 'None' turns off authentication, so should not be used except in emergencies. 'Cassandra' is the default password based authentication. The default is 'Cassandra'. */
-  authenticationMethod?: AuthenticationMethod | (string & {});
+  authenticationMethod?: AuthenticationMethod | (string & {}) | undefined;
   /** Initial password for clients connecting as admin to the cluster. Should be changed after cluster creation. Returns null on GET. This field only applies when the authenticationMethod field is 'Cassandra'. */
-  initialCassandraAdminPassword?: string | Redacted.Redacted<string>;
+  initialCassandraAdminPassword?: string | Redacted.Redacted<string> | undefined;
   /** Hostname or IP address where the Prometheus endpoint containing data about the managed Cassandra nodes can be reached. */
-  prometheusEndpoint?: SeedNode;
+  prometheusEndpoint?: SeedNode | undefined;
   /** Should automatic repairs run on this cluster? If omitted, this is true, and should stay true unless you are running a hybrid cluster where you are already doing your own repairs. */
-  repairEnabled?: boolean;
+  repairEnabled?: boolean | undefined;
   /** The form of AutoReplicate that is being used by this cluster. */
-  autoReplicate?: AutoReplicate | (string & {});
+  autoReplicate?: AutoReplicate | (string & {}) | undefined;
   /** List of TLS certificates used to authorize clients connecting to the cluster. All connections are TLS encrypted whether clientCertificates is set or not, but if clientCertificates is set, the managed Cassandra cluster will reject all connections not bearing a TLS client certificate that can be validated from one or more of the public certificates in this property. */
-  clientCertificates?: ClusterResourcePropertiesInputClientCertificatesList;
+  clientCertificates?: ClusterResourcePropertiesInputClientCertificatesList | undefined;
   /** List of TLS certificates used to authorize gossip from unmanaged data centers. The TLS certificates of all nodes in unmanaged data centers must be verifiable using one of the certificates provided in this property. */
-  externalGossipCertificates?: ClusterResourcePropertiesInputExternalGossipCertificatesList;
+  externalGossipCertificates?:
+    | ClusterResourcePropertiesInputExternalGossipCertificatesList
+    | undefined;
   /** List of IP addresses of seed nodes in unmanaged data centers. These will be added to the seed node lists of all managed nodes. */
-  externalSeedNodes?: ClusterResourcePropertiesInputExternalSeedNodesList;
+  externalSeedNodes?: ClusterResourcePropertiesInputExternalSeedNodesList | undefined;
   /** List of the data center names for unmanaged data centers in this cluster to be included in auto-replication. */
-  externalDataCenters?: ClusterResourcePropertiesInputExternalDataCentersList;
+  externalDataCenters?: ClusterResourcePropertiesInputExternalDataCentersList | undefined;
   /** (Deprecated) Number of hours to wait between taking a backup of the cluster. */
-  hoursBetweenBackups?: number;
+  hoursBetweenBackups?: number | undefined;
   /** Whether the cluster and associated data centers has been deallocated. */
-  deallocated?: boolean;
+  deallocated?: boolean | undefined;
   /** Whether Cassandra audit logging is enabled */
-  cassandraAuditLoggingEnabled?: boolean;
+  cassandraAuditLoggingEnabled?: boolean | undefined;
   /** Error related to resource provisioning. */
-  provisionError?: CassandraError;
+  provisionError?: CassandraError | undefined;
   /** Extensions to be added or updated on cluster. */
-  extensions?: ClusterResourcePropertiesInputExtensionsList;
+  extensions?: ClusterResourcePropertiesInputExtensionsList | undefined;
   /** List of backup schedules that define when you want to back up your data. */
-  backupSchedules?: ClusterResourcePropertiesInputBackupSchedulesList;
+  backupSchedules?: ClusterResourcePropertiesInputBackupSchedulesList | undefined;
   /** How the nodes in the cluster react to scheduled events */
-  scheduledEventStrategy?: ScheduledEventStrategy | (string & {});
+  scheduledEventStrategy?: ScheduledEventStrategy | (string & {}) | undefined;
   /** How to connect to the azure services needed for running the cluster */
-  azureConnectionMethod?: AzureConnectionType | (string & {});
+  azureConnectionMethod?: AzureConnectionType | (string & {}) | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type CassandraClustersCreateUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -141,7 +143,7 @@ export type ManagedCassandraResourceIdentityType = "SystemAssigned" | "None";
 /** Identity for the resource. */
 export interface ManagedCassandraManagedServiceIdentityInput {
   /** The type of the resource. */
-  type?: ManagedCassandraResourceIdentityType | (string & {});
+  type?: ManagedCassandraResourceIdentityType | (string & {}) | undefined;
 }
 export interface CassandraClustersCreateUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -151,13 +153,13 @@ export interface CassandraClustersCreateUpdateRequest {
   /** Managed Cassandra cluster name. */
   clusterName: string;
   /** Properties of a managed Cassandra cluster. */
-  properties?: ClusterResourcePropertiesInput;
+  properties?: ClusterResourcePropertiesInput | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: CassandraClustersCreateUpdateRequestTagsMap;
+  tags?: CassandraClustersCreateUpdateRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedCassandraManagedServiceIdentityInput;
+  identity?: ManagedCassandraManagedServiceIdentityInput | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -166,17 +168,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** List of TLS certificates used to authorize clients connecting to the cluster. All connections are TLS encrypted whether clientCertificates is set or not, but if clientCertificates is set, the managed Cassandra cluster will reject all connections not bearing a TLS client certificate that can be validated from one or more of the public certificates in this property. */
 export type ClusterResourcePropertiesClientCertificatesList = Array<Certificate>;
@@ -197,88 +199,88 @@ export type ClusterResourcePropertiesBackupSchedulesList = Array<BackupSchedule>
 /** Properties of a managed Cassandra cluster. */
 export interface ClusterResourceProperties {
   /** The status of the resource at the time the operation was called. */
-  provisioningState?: ManagedCassandraProvisioningState;
+  provisioningState?: ManagedCassandraProvisioningState | undefined;
   /** To create an empty cluster, omit this field or set it to null. To restore a backup into a new cluster, set this field to the resource id of the backup. */
-  restoreFromBackupId?: string;
+  restoreFromBackupId?: string | undefined;
   /** Resource id of a subnet that this cluster's management service should have its network interface attached to. The subnet must be routable to all subnets that will be delegated to data centers. The resource id must be of the form '/subscriptions/<subscription id>/resourceGroups/<resource group>/providers/Microsoft.Network/virtualNetworks/<virtual network>/subnets/<subnet>' */
-  delegatedManagementSubnetId?: string;
+  delegatedManagementSubnetId?: string | undefined;
   /** Which version of Cassandra should this cluster converge to running (e.g., 3.11). When updated, the cluster may take some time to migrate to the new version. */
-  cassandraVersion?: string;
+  cassandraVersion?: string | undefined;
   /** If you need to set the clusterName property in cassandra.yaml to something besides the resource name of the cluster, set the value to use on this property. */
-  clusterNameOverride?: string;
+  clusterNameOverride?: string | undefined;
   /** Which authentication method Cassandra should use to authenticate clients. 'None' turns off authentication, so should not be used except in emergencies. 'Cassandra' is the default password based authentication. The default is 'Cassandra'. */
-  authenticationMethod?: AuthenticationMethod;
+  authenticationMethod?: AuthenticationMethod | undefined;
   /** Initial password for clients connecting as admin to the cluster. Should be changed after cluster creation. Returns null on GET. This field only applies when the authenticationMethod field is 'Cassandra'. */
-  initialCassandraAdminPassword?: string | Redacted.Redacted<string>;
+  initialCassandraAdminPassword?: string | Redacted.Redacted<string> | undefined;
   /** Hostname or IP address where the Prometheus endpoint containing data about the managed Cassandra nodes can be reached. */
-  prometheusEndpoint?: SeedNode;
+  prometheusEndpoint?: SeedNode | undefined;
   /** Should automatic repairs run on this cluster? If omitted, this is true, and should stay true unless you are running a hybrid cluster where you are already doing your own repairs. */
-  repairEnabled?: boolean;
+  repairEnabled?: boolean | undefined;
   /** The form of AutoReplicate that is being used by this cluster. */
-  autoReplicate?: AutoReplicate;
+  autoReplicate?: AutoReplicate | undefined;
   /** List of TLS certificates used to authorize clients connecting to the cluster. All connections are TLS encrypted whether clientCertificates is set or not, but if clientCertificates is set, the managed Cassandra cluster will reject all connections not bearing a TLS client certificate that can be validated from one or more of the public certificates in this property. */
-  clientCertificates?: ClusterResourcePropertiesClientCertificatesList;
+  clientCertificates?: ClusterResourcePropertiesClientCertificatesList | undefined;
   /** List of TLS certificates used to authorize gossip from unmanaged data centers. The TLS certificates of all nodes in unmanaged data centers must be verifiable using one of the certificates provided in this property. */
-  externalGossipCertificates?: ClusterResourcePropertiesExternalGossipCertificatesList;
+  externalGossipCertificates?: ClusterResourcePropertiesExternalGossipCertificatesList | undefined;
   /** List of TLS certificates that unmanaged nodes must trust for gossip with managed nodes. All managed nodes will present TLS client certificates that are verifiable using one of the certificates provided in this property. */
-  gossipCertificates?: ClusterResourcePropertiesGossipCertificatesList;
+  gossipCertificates?: ClusterResourcePropertiesGossipCertificatesList | undefined;
   /** List of IP addresses of seed nodes in unmanaged data centers. These will be added to the seed node lists of all managed nodes. */
-  externalSeedNodes?: ClusterResourcePropertiesExternalSeedNodesList;
+  externalSeedNodes?: ClusterResourcePropertiesExternalSeedNodesList | undefined;
   /** List of IP addresses of seed nodes in the managed data centers. These should be added to the seed node lists of all unmanaged nodes. */
-  seedNodes?: ClusterResourcePropertiesSeedNodesList;
+  seedNodes?: ClusterResourcePropertiesSeedNodesList | undefined;
   /** List of the data center names for unmanaged data centers in this cluster to be included in auto-replication. */
-  externalDataCenters?: ClusterResourcePropertiesExternalDataCentersList;
+  externalDataCenters?: ClusterResourcePropertiesExternalDataCentersList | undefined;
   /** (Deprecated) Number of hours to wait between taking a backup of the cluster. */
-  hoursBetweenBackups?: number;
+  hoursBetweenBackups?: number | undefined;
   /** Whether the cluster and associated data centers has been deallocated. */
-  deallocated?: boolean;
+  deallocated?: boolean | undefined;
   /** Whether Cassandra audit logging is enabled */
-  cassandraAuditLoggingEnabled?: boolean;
+  cassandraAuditLoggingEnabled?: boolean | undefined;
   /** Error related to resource provisioning. */
-  provisionError?: CassandraError;
+  provisionError?: CassandraError | undefined;
   /** Extensions to be added or updated on cluster. */
-  extensions?: ClusterResourcePropertiesExtensionsList;
+  extensions?: ClusterResourcePropertiesExtensionsList | undefined;
   /** List of backup schedules that define when you want to back up your data. */
-  backupSchedules?: ClusterResourcePropertiesBackupSchedulesList;
+  backupSchedules?: ClusterResourcePropertiesBackupSchedulesList | undefined;
   /** How the nodes in the cluster react to scheduled events */
-  scheduledEventStrategy?: ScheduledEventStrategy;
+  scheduledEventStrategy?: ScheduledEventStrategy | undefined;
   /** How to connect to the azure services needed for running the cluster */
-  azureConnectionMethod?: AzureConnectionType;
+  azureConnectionMethod?: AzureConnectionType | undefined;
   /** If the Connection Method is Vpn, this is the Id of the private link resource that the datacenters need to connect to. */
-  privateLinkResourceId?: string;
+  privateLinkResourceId?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type CassandraClustersCreateUpdateResponseTagsMap = { [key: string]: string | undefined };
 /** Identity for the resource. */
 export interface ManagedCassandraManagedServiceIdentity {
   /** The object id of the identity resource. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant id of the resource. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** The type of the resource. */
-  type?: ManagedCassandraResourceIdentityType;
+  type?: ManagedCassandraResourceIdentityType | undefined;
 }
 export interface CassandraClustersCreateUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra cluster. */
-  properties?: ClusterResourceProperties;
+  properties?: ClusterResourceProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: CassandraClustersCreateUpdateResponseTagsMap;
+  tags?: CassandraClustersCreateUpdateResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedCassandraManagedServiceIdentity;
+  identity?: ManagedCassandraManagedServiceIdentity | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface CassandraClustersDeallocateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -290,9 +292,9 @@ export interface CassandraClustersDeallocateRequest {
 }
 export interface CassandraClustersDeallocateResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface CassandraClustersStatusRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -307,11 +309,11 @@ export type ManagedCassandraReaperStatusRepairRunIdsMap = { [key: string]: strin
 /** Dictionary of <string> */
 export type ManagedCassandraReaperStatusRepairSchedulesMap = { [key: string]: string | undefined };
 export interface ManagedCassandraReaperStatus {
-  healthy?: boolean;
+  healthy?: boolean | undefined;
   /** Dictionary of <string> */
-  repairRunIds?: ManagedCassandraReaperStatusRepairRunIdsMap;
+  repairRunIds?: ManagedCassandraReaperStatusRepairRunIdsMap | undefined;
   /** Dictionary of <string> */
-  repairSchedules?: ManagedCassandraReaperStatusRepairSchedulesMap;
+  repairSchedules?: ManagedCassandraReaperStatusRepairSchedulesMap | undefined;
 }
 /** The kind of connection error that occurred. */
 export type ConnectionState =
@@ -323,15 +325,15 @@ export type ConnectionState =
   | "InternalError";
 export interface ConnectionError {
   /** The kind of connection error that occurred. */
-  connectionState?: ConnectionState;
+  connectionState?: ConnectionState | undefined;
   /** The IP of host that originated the failed connection. */
-  iPFrom?: string;
+  iPFrom?: string | undefined;
   /** The IP that the connection attempted to reach. */
-  iPTo?: string;
+  iPTo?: string | undefined;
   /** The TCP port the connection was attempted on. */
-  port?: number;
+  port?: number | undefined;
   /** Detailed error message about the failed connection. */
-  exception?: string;
+  exception?: string | undefined;
 }
 /** List relevant information about any connection errors to the Datacenters. */
 export type CassandraClusterPublicStatusConnectionErrorsList = Array<ConnectionError>;
@@ -346,114 +348,116 @@ export type ComponentsM9L909SchemasCassandraclusterpublicstatusPropertiesDatacen
   Array<string>;
 export interface ComponentsM9L909SchemasCassandraclusterpublicstatusPropertiesDatacentersItemsPropertiesNodesItems {
   /** The node's IP address. */
-  address?: string;
+  address?: string | undefined;
   /** The state of the node in Cassandra ring. */
-  state?: NodeState;
-  status?: string;
+  state?: NodeState | undefined;
+  status?: string | undefined;
   /** Cassandra service status on this node */
-  cassandraProcessStatus?: string;
+  cassandraProcessStatus?: string | undefined;
   /** The amount of file system data in the data directory (e.g., 47.66 kB), excluding all content in the snapshots subdirectories. Because all SSTable data files are included, any data that is not cleaned up (such as TTL-expired cells or tombstones) is counted. */
-  load?: string;
+  load?: string | undefined;
   /** List of tokens this node covers. */
-  tokens?: ComponentsM9L909SchemasCassandraclusterpublicstatusPropertiesDatacentersItemsPropertiesNodesItemsTokensList;
-  size?: number;
+  tokens?:
+    | ComponentsM9L909SchemasCassandraclusterpublicstatusPropertiesDatacentersItemsPropertiesNodesItemsTokensList
+    | undefined;
+  size?: number | undefined;
   /** The network ID of the node. */
-  hostID?: string;
+  hostID?: string | undefined;
   /** The rack this node is part of. */
-  rack?: string;
+  rack?: string | undefined;
   /** The timestamp when these statistics were captured. */
-  timestamp?: string;
+  timestamp?: string | undefined;
   /** The amount of disk used, in kB, of the directory /var/lib/cassandra. */
-  diskUsedKB?: number;
+  diskUsedKB?: number | undefined;
   /** The amount of disk free, in kB, of the directory /var/lib/cassandra. */
-  diskFreeKB?: number;
+  diskFreeKB?: number | undefined;
   /** Used memory (calculated as total - free - buffers - cache), in kB. */
-  memoryUsedKB?: number;
+  memoryUsedKB?: number | undefined;
   /** Memory used by kernel buffers (Buffers in /proc/meminfo) and page cache and slabs (Cached and SReclaimable in /proc/meminfo), in kB. */
-  memoryBuffersAndCachedKB?: number;
+  memoryBuffersAndCachedKB?: number | undefined;
   /** Unused memory (MemFree and SwapFree in /proc/meminfo), in kB. */
-  memoryFreeKB?: number;
+  memoryFreeKB?: number | undefined;
   /** Total installed memory (MemTotal and SwapTotal in /proc/meminfo), in kB. */
-  memoryTotalKB?: number;
+  memoryTotalKB?: number | undefined;
   /** A float representing the current system-wide CPU utilization as a percentage. */
-  cpuUsage?: number;
+  cpuUsage?: number | undefined;
   /** If node has been updated to latest model */
-  isLatestModel?: boolean;
+  isLatestModel?: boolean | undefined;
 }
 export type CassandraClusterPublicStatusDataCentersItemNodesList =
   Array<ComponentsM9L909SchemasCassandraclusterpublicstatusPropertiesDatacentersItemsPropertiesNodesItems>;
 export interface CassandraClusterPublicStatusDataCentersItem {
   /** The name of this Datacenter. */
-  name?: string;
+  name?: string | undefined;
   /** A list of all seed nodes in the cluster, managed and unmanaged. */
-  seedNodes?: CassandraClusterPublicStatusDataCentersItemSeedNodesList;
-  nodes?: CassandraClusterPublicStatusDataCentersItemNodesList;
+  seedNodes?: CassandraClusterPublicStatusDataCentersItemSeedNodesList | undefined;
+  nodes?: CassandraClusterPublicStatusDataCentersItemNodesList | undefined;
 }
 /** List of the status of each datacenter in this cluster. */
 export type CassandraClusterPublicStatusDataCentersList =
   Array<CassandraClusterPublicStatusDataCentersItem>;
 /** Properties of a managed Cassandra cluster public status. */
 export interface CassandraClusterPublicStatus {
-  eTag?: string;
-  reaperStatus?: ManagedCassandraReaperStatus;
+  eTag?: string | undefined;
+  reaperStatus?: ManagedCassandraReaperStatus | undefined;
   /** List relevant information about any connection errors to the Datacenters. */
-  connectionErrors?: CassandraClusterPublicStatusConnectionErrorsList;
+  connectionErrors?: CassandraClusterPublicStatusConnectionErrorsList | undefined;
   /** List relevant information about any errors about cluster, data center and connection error. */
-  errors?: CassandraClusterPublicStatusErrorsList;
+  errors?: CassandraClusterPublicStatusErrorsList | undefined;
   /** List of the status of each datacenter in this cluster. */
-  dataCenters?: CassandraClusterPublicStatusDataCentersList;
+  dataCenters?: CassandraClusterPublicStatusDataCentersList | undefined;
 }
 export type AuthenticationMethodLdapPropertiesServerCertificatesList = Array<Certificate>;
 /** Ldap authentication method properties. This feature is in preview. */
 export interface AuthenticationMethodLdapProperties {
   /** Hostname of the LDAP server. */
-  serverHostname?: string;
+  serverHostname?: string | undefined;
   /** Port of the LDAP server. */
-  serverPort?: number;
+  serverPort?: number | undefined;
   /** Distinguished name of the look up user account, who can look up user details on authentication. */
-  serviceUserDistinguishedName?: string;
+  serviceUserDistinguishedName?: string | undefined;
   /** Password of the look up user. */
-  serviceUserPassword?: string | Redacted.Redacted<string>;
+  serviceUserPassword?: string | Redacted.Redacted<string> | undefined;
   /** Distinguished name of the object to start the recursive search of users from. */
-  searchBaseDistinguishedName?: string;
+  searchBaseDistinguishedName?: string | undefined;
   /** Template to use for searching. Defaults to (cn=%s) where %s will be replaced by the username used to login. */
-  searchFilterTemplate?: string;
-  serverCertificates?: AuthenticationMethodLdapPropertiesServerCertificatesList;
+  searchFilterTemplate?: string | undefined;
+  serverCertificates?: AuthenticationMethodLdapPropertiesServerCertificatesList | undefined;
   /** Timeout for connecting to the LDAP server in miliseconds. The default is 5000 ms. */
-  connectionTimeoutInMs?: number;
+  connectionTimeoutInMs?: number | undefined;
 }
 /** Properties of a managed Cassandra data center. */
 export interface DataCenterResourcePropertiesInput {
   /** The status of the resource at the time the operation was called. */
-  provisioningState?: ManagedCassandraProvisioningState | (string & {});
+  provisioningState?: ManagedCassandraProvisioningState | (string & {}) | undefined;
   /** The region this data center should be created in. */
-  dataCenterLocation?: string;
+  dataCenterLocation?: string | undefined;
   /** Resource id of a subnet the nodes in this data center should have their network interfaces connected to. The subnet must be in the same region specified in 'dataCenterLocation' and must be able to route to the subnet specified in the cluster's 'delegatedManagementSubnetId' property. This resource id will be of the form '/subscriptions/<subscription id>/resourceGroups/<resource group>/providers/Microsoft.Network/virtualNetworks/<virtual network>/subnets/<subnet>'. */
-  delegatedSubnetId?: string;
+  delegatedSubnetId?: string | undefined;
   /** The number of nodes the data center should have. This is the desired number. After it is set, it may take some time for the data center to be scaled to match. To monitor the number of nodes and their status, use the fetchNodeStatus method on the cluster. */
-  nodeCount?: number;
+  nodeCount?: number | undefined;
   /** A fragment of a cassandra.yaml configuration file to be included in the cassandra.yaml for all nodes in this data center. The fragment should be Base64 encoded, and only a subset of keys are allowed. */
-  base64EncodedCassandraYamlFragment?: string;
+  base64EncodedCassandraYamlFragment?: string | undefined;
   /** Key uri to use for encryption of managed disks. Ensure the system assigned identity of the cluster has been assigned appropriate permissions(key get/wrap/unwrap permissions) on the key. */
-  managedDiskCustomerKeyUri?: string;
+  managedDiskCustomerKeyUri?: string | undefined;
   /** Indicates the Key Uri of the customer key to use for encryption of the backup storage account. */
-  backupStorageCustomerKeyUri?: string;
+  backupStorageCustomerKeyUri?: string | undefined;
   /** Virtual Machine SKU used for data centers. Default value is Standard_DS14_v2 */
-  sku?: string;
+  sku?: string | undefined;
   /** Disk SKU used for data centers. Default value is P30. */
-  diskSku?: string;
+  diskSku?: string | undefined;
   /** Number of disks attached to each node. Default is 4. */
-  diskCapacity?: number;
+  diskCapacity?: number | undefined;
   /** If the data center has Availability Zone support, apply it to the Virtual Machine ScaleSet that host the cassandra data center virtual machines. */
-  availabilityZone?: boolean;
+  availabilityZone?: boolean | undefined;
   /** Ldap authentication method properties. This feature is in preview. */
-  authenticationMethodLdapProperties?: AuthenticationMethodLdapProperties;
+  authenticationMethodLdapProperties?: AuthenticationMethodLdapProperties | undefined;
   /** Whether the data center has been deallocated. */
-  deallocated?: boolean;
+  deallocated?: boolean | undefined;
   /** Error related to resource provisioning. */
-  provisionError?: CassandraError;
+  provisionError?: CassandraError | undefined;
   /** Ip of the VPN Endpoint for this data center. */
-  privateEndpointIpAddress?: string;
+  privateEndpointIpAddress?: string | undefined;
 }
 export interface CassandraDataCentersCreateUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -465,60 +469,60 @@ export interface CassandraDataCentersCreateUpdateRequest {
   /** Data center name in a managed Cassandra cluster. */
   dataCenterName: string;
   /** Properties of a managed Cassandra data center. */
-  properties?: DataCenterResourcePropertiesInput;
+  properties?: DataCenterResourcePropertiesInput | undefined;
 }
 /** IP addresses for seed nodes in this data center. This is for reference. Generally you will want to use the seedNodes property on the cluster, which aggregates the seed nodes from all data centers in the cluster. */
 export type DataCenterResourcePropertiesSeedNodesList = Array<SeedNode>;
 /** Properties of a managed Cassandra data center. */
 export interface DataCenterResourceProperties {
   /** The status of the resource at the time the operation was called. */
-  provisioningState?: ManagedCassandraProvisioningState;
+  provisioningState?: ManagedCassandraProvisioningState | undefined;
   /** The region this data center should be created in. */
-  dataCenterLocation?: string;
+  dataCenterLocation?: string | undefined;
   /** Resource id of a subnet the nodes in this data center should have their network interfaces connected to. The subnet must be in the same region specified in 'dataCenterLocation' and must be able to route to the subnet specified in the cluster's 'delegatedManagementSubnetId' property. This resource id will be of the form '/subscriptions/<subscription id>/resourceGroups/<resource group>/providers/Microsoft.Network/virtualNetworks/<virtual network>/subnets/<subnet>'. */
-  delegatedSubnetId?: string;
+  delegatedSubnetId?: string | undefined;
   /** The number of nodes the data center should have. This is the desired number. After it is set, it may take some time for the data center to be scaled to match. To monitor the number of nodes and their status, use the fetchNodeStatus method on the cluster. */
-  nodeCount?: number;
+  nodeCount?: number | undefined;
   /** IP addresses for seed nodes in this data center. This is for reference. Generally you will want to use the seedNodes property on the cluster, which aggregates the seed nodes from all data centers in the cluster. */
-  seedNodes?: DataCenterResourcePropertiesSeedNodesList;
+  seedNodes?: DataCenterResourcePropertiesSeedNodesList | undefined;
   /** A fragment of a cassandra.yaml configuration file to be included in the cassandra.yaml for all nodes in this data center. The fragment should be Base64 encoded, and only a subset of keys are allowed. */
-  base64EncodedCassandraYamlFragment?: string;
+  base64EncodedCassandraYamlFragment?: string | undefined;
   /** Key uri to use for encryption of managed disks. Ensure the system assigned identity of the cluster has been assigned appropriate permissions(key get/wrap/unwrap permissions) on the key. */
-  managedDiskCustomerKeyUri?: string;
+  managedDiskCustomerKeyUri?: string | undefined;
   /** Indicates the Key Uri of the customer key to use for encryption of the backup storage account. */
-  backupStorageCustomerKeyUri?: string;
+  backupStorageCustomerKeyUri?: string | undefined;
   /** Virtual Machine SKU used for data centers. Default value is Standard_DS14_v2 */
-  sku?: string;
+  sku?: string | undefined;
   /** Disk SKU used for data centers. Default value is P30. */
-  diskSku?: string;
+  diskSku?: string | undefined;
   /** Number of disks attached to each node. Default is 4. */
-  diskCapacity?: number;
+  diskCapacity?: number | undefined;
   /** If the data center has Availability Zone support, apply it to the Virtual Machine ScaleSet that host the cassandra data center virtual machines. */
-  availabilityZone?: boolean;
+  availabilityZone?: boolean | undefined;
   /** Ldap authentication method properties. This feature is in preview. */
-  authenticationMethodLdapProperties?: AuthenticationMethodLdapProperties;
+  authenticationMethodLdapProperties?: AuthenticationMethodLdapProperties | undefined;
   /** Whether the data center has been deallocated. */
-  deallocated?: boolean;
+  deallocated?: boolean | undefined;
   /** Error related to resource provisioning. */
-  provisionError?: CassandraError;
+  provisionError?: CassandraError | undefined;
   /** Ip of the VPN Endpoint for this data center. */
-  privateEndpointIpAddress?: string;
+  privateEndpointIpAddress?: string | undefined;
 }
 export interface CassandraDataCentersCreateUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra data center. */
-  properties?: DataCenterResourceProperties;
+  properties?: DataCenterResourceProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type CassandraResourcesCreateUpdateCassandraKeyspaceRequestTagsMap = {
@@ -538,9 +542,9 @@ export type ManagedServiceIdentityInputUserAssignedIdentitiesMap = {
 /** Identity for the resource. */
 export interface ManagedServiceIdentityInput {
   /** The type of identity used for the resource. The type 'SystemAssigned,UserAssigned' includes both an implicitly created identity and a set of user assigned identities. The type 'None' will remove any identities from the service. */
-  type?: ResourceIdentityType | (string & {});
+  type?: ResourceIdentityType | (string & {}) | undefined;
   /** The list of user identities associated with resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
-  userAssignedIdentities?: ManagedServiceIdentityInputUserAssignedIdentitiesMap;
+  userAssignedIdentities?: ManagedServiceIdentityInputUserAssignedIdentitiesMap | undefined;
 }
 /** Cosmos DB Cassandra keyspace resource object */
 export interface CassandraKeyspaceResource {
@@ -549,21 +553,21 @@ export interface CassandraKeyspaceResource {
 }
 export interface AutoscaleSettings {
   /** Represents maximum throughput, the resource can scale up to. */
-  maxThroughput?: number;
+  maxThroughput?: number | undefined;
 }
 /** CreateUpdateOptions are a list of key-value pairs that describe the resource. Supported keys are "If-Match", "If-None-Match", "Session-Token" and "Throughput" */
 export interface CreateUpdateOptions {
   /** Request Units per second. For example, "throughput": 10000. */
-  throughput?: number;
+  throughput?: number | undefined;
   /** Specifies the Autoscale settings. Note: Either throughput or autoscaleSettings is required, but not both. */
-  autoscaleSettings?: AutoscaleSettings;
+  autoscaleSettings?: AutoscaleSettings | undefined;
 }
 /** Properties to create and update Azure Cosmos DB Cassandra keyspace. */
 export interface CassandraKeyspaceCreateUpdateProperties {
   /** The standard JSON format of a Cassandra keyspace */
   resource: CassandraKeyspaceResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraKeyspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -575,11 +579,11 @@ export interface CassandraResourcesCreateUpdateCassandraKeyspaceRequest {
   /** Cosmos DB keyspace name. */
   keyspaceName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: CassandraResourcesCreateUpdateCassandraKeyspaceRequestTagsMap;
+  tags?: CassandraResourcesCreateUpdateCassandraKeyspaceRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB Cassandra keyspace. */
   properties: CassandraKeyspaceCreateUpdateProperties;
 }
@@ -587,23 +591,23 @@ export interface CassandraKeyspaceGetPropertiesResource {
   /** Name of the Cosmos DB Cassandra keyspace */
   id: string;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** Cosmos DB options resource object */
 export interface OptionsResource {
   /** Value of the Cosmos DB resource throughput or autoscaleSettings. Use the ThroughputSetting resource when retrieving offer details. */
-  throughput?: number;
+  throughput?: number | undefined;
   /** Specifies the Autoscale settings. */
-  autoscaleSettings?: AutoscaleSettings;
+  autoscaleSettings?: AutoscaleSettings | undefined;
 }
 /** The properties of an Azure Cosmos DB Cassandra keyspace */
 export interface CassandraKeyspaceGetProperties {
-  resource?: CassandraKeyspaceGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: CassandraKeyspaceGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type CassandraResourcesCreateUpdateCassandraKeyspaceResponseTagsMap = {
@@ -611,9 +615,9 @@ export type CassandraResourcesCreateUpdateCassandraKeyspaceResponseTagsMap = {
 };
 export interface ManagedServiceIdentityUserAssignedIdentities {
   /** The principal id of user assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client id of user assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The list of user identities associated with resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
 export type ManagedServiceIdentityUserAssignedIdentitiesMap = {
@@ -622,46 +626,46 @@ export type ManagedServiceIdentityUserAssignedIdentitiesMap = {
 /** Identity for the resource. */
 export interface ManagedServiceIdentity {
   /** The principal id of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant id of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** The type of identity used for the resource. The type 'SystemAssigned,UserAssigned' includes both an implicitly created identity and a set of user assigned identities. The type 'None' will remove any identities from the service. */
-  type?: ResourceIdentityType;
+  type?: ResourceIdentityType | undefined;
   /** The list of user identities associated with resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
-  userAssignedIdentities?: ManagedServiceIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?: ManagedServiceIdentityUserAssignedIdentitiesMap | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraKeyspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Cassandra keyspace */
-  properties?: CassandraKeyspaceGetProperties;
+  properties?: CassandraKeyspaceGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: CassandraResourcesCreateUpdateCassandraKeyspaceResponseTagsMap;
+  tags?: CassandraResourcesCreateUpdateCassandraKeyspaceResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Azure Cosmos DB Cassandra Role Assignment resource object. */
 export interface CassandraRoleAssignmentResourcePropertiesInput {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Cassandra Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Cassandra Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -673,36 +677,36 @@ export interface CassandraResourcesCreateUpdateCassandraRoleAssignmentRequest {
   /** The GUID for the Role Assignment. */
   roleAssignmentId: string;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Assignment. */
-  properties?: CassandraRoleAssignmentResourcePropertiesInput;
+  properties?: CassandraRoleAssignmentResourcePropertiesInput | undefined;
 }
 /** Azure Cosmos DB Cassandra Role Assignment resource object. */
 export interface CassandraRoleAssignmentResourceProperties {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Cassandra Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Cassandra Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Assignment. */
-  properties?: CassandraRoleAssignmentResourceProperties;
+  properties?: CassandraRoleAssignmentResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Indicates whether the Role Definition was built-in or user created. */
 export type RoleDefinitionType = "BuiltInRole" | "CustomRole";
@@ -715,26 +719,26 @@ export type PermissionNotDataActionsList = Array<string>;
 /** The set of data plane operations permitted through this Role Definition. */
 export interface Permission {
   /** The id for the permission. */
-  id?: string;
+  id?: string | undefined;
   /** An array of data actions that are allowed. */
-  dataActions?: PermissionDataActionsList;
+  dataActions?: PermissionDataActionsList | undefined;
   /** An array of data actions that are denied. */
-  notDataActions?: PermissionNotDataActionsList;
+  notDataActions?: PermissionNotDataActionsList | undefined;
 }
 /** The set of operations allowed through this Role Definition. */
 export type CassandraRoleDefinitionResourcePropertiesPermissionsList = Array<Permission>;
 /** Azure Cosmos DB Cassandra Role Definition resource object. */
 export interface CassandraRoleDefinitionResourceProperties {
   /** The path id for the Role Definition. */
-  id?: string;
+  id?: string | undefined;
   /** A user-friendly name for the Role Definition. Must be unique for the database account. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** Indicates whether the Role Definition was built-in or user created. */
-  type?: RoleDefinitionType | (string & {});
+  type?: RoleDefinitionType | (string & {}) | undefined;
   /** A set of fully qualified Scopes at or below which Cassandra Role Assignments may be created using this Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Must have at least one element. Scopes higher than Database account are not enforceable as assignable Scopes. Note that resources referenced in assignable Scopes need not exist. */
-  assignableScopes?: CassandraRoleDefinitionResourcePropertiesAssignableScopesList;
+  assignableScopes?: CassandraRoleDefinitionResourcePropertiesAssignableScopesList | undefined;
   /** The set of operations allowed through this Role Definition. */
-  permissions?: CassandraRoleDefinitionResourcePropertiesPermissionsList;
+  permissions?: CassandraRoleDefinitionResourcePropertiesPermissionsList | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -746,25 +750,25 @@ export interface CassandraResourcesCreateUpdateCassandraRoleDefinitionRequest {
   /** The GUID for the Role Definition. */
   roleDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Definition. */
-  properties?: CassandraRoleDefinitionResourceProperties;
+  properties?: CassandraRoleDefinitionResourceProperties | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Definition. */
-  properties?: CassandraRoleDefinitionResourceProperties;
+  properties?: CassandraRoleDefinitionResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type CassandraResourcesCreateUpdateCassandraTableRequestTagsMap = {
@@ -773,54 +777,54 @@ export type CassandraResourcesCreateUpdateCassandraTableRequestTagsMap = {
 /** Cosmos DB Cassandra table column */
 export interface Column {
   /** Name of the Cosmos DB Cassandra table column */
-  name?: string;
+  name?: string | undefined;
   /** Type of the Cosmos DB Cassandra table column */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of Cassandra table columns. */
 export type CassandraSchemaColumnsList = Array<Column>;
 /** Cosmos DB Cassandra table partition key */
 export interface CassandraPartitionKey {
   /** Name of the Cosmos DB Cassandra table partition key */
-  name?: string;
+  name?: string | undefined;
 }
 /** List of partition key. */
 export type CassandraSchemaPartitionKeysList = Array<CassandraPartitionKey>;
 /** Cosmos DB Cassandra table cluster key */
 export interface ClusterKey {
   /** Name of the Cosmos DB Cassandra table cluster key */
-  name?: string;
+  name?: string | undefined;
   /** Order of the Cosmos DB Cassandra table cluster key, only support "Asc" and "Desc" */
-  orderBy?: string;
+  orderBy?: string | undefined;
 }
 /** List of cluster key. */
 export type CassandraSchemaClusterKeysList = Array<ClusterKey>;
 /** Cosmos DB Cassandra table schema */
 export interface CassandraSchema {
   /** List of Cassandra table columns. */
-  columns?: CassandraSchemaColumnsList;
+  columns?: CassandraSchemaColumnsList | undefined;
   /** List of partition key. */
-  partitionKeys?: CassandraSchemaPartitionKeysList;
+  partitionKeys?: CassandraSchemaPartitionKeysList | undefined;
   /** List of cluster key. */
-  clusterKeys?: CassandraSchemaClusterKeysList;
+  clusterKeys?: CassandraSchemaClusterKeysList | undefined;
 }
 /** Cosmos DB Cassandra table resource object */
 export interface CassandraTableResource {
   /** Name of the Cosmos DB Cassandra table */
   id: string;
   /** Time to live of the Cosmos DB Cassandra table */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** Schema of the Cosmos DB Cassandra table */
-  schema?: CassandraSchema;
+  schema?: CassandraSchema | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
 }
 /** Properties to create and update Azure Cosmos DB Cassandra table. */
 export interface CassandraTableCreateUpdateProperties {
   /** The standard JSON format of a Cassandra table */
   resource: CassandraTableResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface CassandraResourcesCreateUpdateCassandraTableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -834,11 +838,11 @@ export interface CassandraResourcesCreateUpdateCassandraTableRequest {
   /** Cosmos DB table name. */
   tableName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: CassandraResourcesCreateUpdateCassandraTableRequestTagsMap;
+  tags?: CassandraResourcesCreateUpdateCassandraTableRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB Cassandra table. */
   properties: CassandraTableCreateUpdateProperties;
 }
@@ -846,22 +850,22 @@ export interface CassandraTableGetPropertiesResource {
   /** Name of the Cosmos DB Cassandra table */
   id: string;
   /** Time to live of the Cosmos DB Cassandra table */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** Schema of the Cosmos DB Cassandra table */
-  schema?: CassandraSchema;
+  schema?: CassandraSchema | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB Cassandra table */
 export interface CassandraTableGetProperties {
-  resource?: CassandraTableGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: CassandraTableGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type CassandraResourcesCreateUpdateCassandraTableResponseTagsMap = {
@@ -869,27 +873,27 @@ export type CassandraResourcesCreateUpdateCassandraTableResponseTagsMap = {
 };
 export interface CassandraResourcesCreateUpdateCassandraTableResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Cassandra table */
-  properties?: CassandraTableGetProperties;
+  properties?: CassandraTableGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: CassandraResourcesCreateUpdateCassandraTableResponseTagsMap;
+  tags?: CassandraResourcesCreateUpdateCassandraTableResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Resource tags. */
 export type CreateFleetRequestTagsMap = { [key: string]: string | undefined };
@@ -908,7 +912,7 @@ export type Status =
 /** Properties to update Azure Cosmos DB fleet resource. */
 export interface FleetResourceProperties {
   /** A provisioning state of the Fleet. */
-  provisioningState?: Status | (string & {});
+  provisioningState?: Status | (string & {}) | undefined;
 }
 export interface CreateFleetRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -918,29 +922,29 @@ export interface CreateFleetRequest {
   /** Cosmos DB fleet name. Needs to be unique under a subscription. */
   fleetName: string;
   /** Resource tags. */
-  tags?: CreateFleetRequestTagsMap;
+  tags?: CreateFleetRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties to update Azure Cosmos DB fleet resource. */
-  properties?: FleetResourceProperties;
+  properties?: FleetResourceProperties | undefined;
 }
 /** Resource tags. */
 export type CreateFleetResponseTagsMap = { [key: string]: string | undefined };
 export interface CreateFleetResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateFleetResponseTagsMap;
+  tags?: CreateFleetResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties to update Azure Cosmos DB fleet resource. */
-  properties?: FleetResourceProperties;
+  properties?: FleetResourceProperties | undefined;
 }
 /** The kind of API this fleetspace belongs to. Acceptable values: 'NoSQL' */
 export type FleetspacePropertiesFleetspaceApiKind = "NoSQL";
@@ -951,26 +955,26 @@ export type FleetspacePropertiesDataRegionsList = Array<string>;
 /** Configuration for throughput pool in the fleetspace. */
 export interface FleetspacePropertiesThroughputPoolConfiguration {
   /** Minimum throughput for the pool. */
-  minThroughput?: number;
+  minThroughput?: number | undefined;
   /** Maximum throughput for the pool. */
-  maxThroughput?: number;
+  maxThroughput?: number | undefined;
   /** Total dedicated throughput (RU/s) for fleetspace. Represents the sum of all manual provisioned throughput and all autoscale max RU/s across all shared throughput databases and dedicated throughput containers across all accounts in the fleetspace for 1 region. */
-  dedicatedRUs?: number;
+  dedicatedRUs?: number | undefined;
   /** Maximum consumable throughput (RU/s) for fleetspace. Represents the maximum throughput that resources in the fleetspace can consume from the fleetspace's pool in 1 region. */
-  maxConsumableRUs?: number;
+  maxConsumableRUs?: number | undefined;
 }
 /** Properties to update Azure Cosmos DB Fleetspace. */
 export interface FleetspaceProperties {
   /** A provisioning state of the Fleetspace. */
-  provisioningState?: Status | (string & {});
+  provisioningState?: Status | (string & {}) | undefined;
   /** The kind of API this fleetspace belongs to. Acceptable values: 'NoSQL' */
-  fleetspaceApiKind?: FleetspacePropertiesFleetspaceApiKind | (string & {});
+  fleetspaceApiKind?: FleetspacePropertiesFleetspaceApiKind | (string & {}) | undefined;
   /** Service Tier for the fleetspace. GeneralPurpose types refers to single write region accounts that can be added to this fleetspace, whereas BusinessCritical refers to multi write region. */
-  serviceTier?: FleetspacePropertiesServiceTier | (string & {});
+  serviceTier?: FleetspacePropertiesServiceTier | (string & {}) | undefined;
   /** List of data regions assigned to the fleetspace. Eg [westus2] */
-  dataRegions?: FleetspacePropertiesDataRegionsList;
+  dataRegions?: FleetspacePropertiesDataRegionsList | undefined;
   /** Configuration for throughput pool in the fleetspace. */
-  throughputPoolConfiguration?: FleetspacePropertiesThroughputPoolConfiguration;
+  throughputPoolConfiguration?: FleetspacePropertiesThroughputPoolConfiguration | undefined;
 }
 export interface CreateFleetspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -982,37 +986,39 @@ export interface CreateFleetspaceRequest {
   /** Cosmos DB fleetspace name. Needs to be unique under a fleet. */
   fleetspaceName: string;
   /** Properties to update Azure Cosmos DB Fleetspace. */
-  properties?: FleetspaceProperties;
+  properties?: FleetspaceProperties | undefined;
 }
 export interface CreateFleetspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to update Azure Cosmos DB Fleetspace. */
-  properties?: FleetspaceProperties;
+  properties?: FleetspaceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Configuration for fleetspace Account in the fleetspace. */
 export interface FleetspaceAccountPropertiesGlobalDatabaseAccountProperties {
   /** The resource identifier of global database account in the Fleetspace Account. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** The location of global database account in the Fleetspace Account. */
-  armLocation?: string;
+  armLocation?: string | undefined;
 }
 /** An Azure Cosmos DB Global Database Account which is part of a Fleetspace Account. */
 export interface FleetspaceAccountProperties {
   /** A provisioning state of the Fleetspace Account. */
-  provisioningState?: Status | (string & {});
+  provisioningState?: Status | (string & {}) | undefined;
   /** Configuration for fleetspace Account in the fleetspace. */
-  globalDatabaseAccountProperties?: FleetspaceAccountPropertiesGlobalDatabaseAccountProperties;
+  globalDatabaseAccountProperties?:
+    | FleetspaceAccountPropertiesGlobalDatabaseAccountProperties
+    | undefined;
 }
 export interface CreateFleetspaceAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1026,41 +1032,82 @@ export interface CreateFleetspaceAccountRequest {
   /** Cosmos DB fleetspace account name. */
   fleetspaceAccountName: string;
   /** An Azure Cosmos DB Global Database Account which is part of a Fleetspace Account. */
-  properties?: FleetspaceAccountProperties;
+  properties?: FleetspaceAccountProperties | undefined;
 }
 export interface CreateFleetspaceAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** An Azure Cosmos DB Global Database Account which is part of a Fleetspace Account. */
-  properties?: FleetspaceAccountProperties;
+  properties?: FleetspaceAccountProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Instance type for the service. */
 export type ServiceSize = "Cosmos.D4s" | "Cosmos.D8s" | "Cosmos.D16s";
 /** ServiceType for the service. */
-export type ServiceType =
-  | "SqlDedicatedGateway"
-  | "DataTransfer"
-  | "GraphAPICompute"
-  | "MaterializedViewsBuilder";
+export type DataTransferServiceResourceCreateUpdatePropertiesServiceType = "DataTransfer";
 /** Properties in ServiceResourceCreateUpdateParameters. */
-export interface ServiceResourceCreateUpdateProperties {
+export interface DataTransferServiceResourceCreateUpdateProperties {
   /** Instance type for the service. */
-  instanceSize?: ServiceSize | (string & {});
+  instanceSize?: ServiceSize | (string & {}) | undefined;
   /** Instance count for the service. */
-  instanceCount?: number;
+  instanceCount?: number | undefined;
   /** ServiceType for the service. */
-  serviceType: ServiceType | (string & {});
+  serviceType: DataTransferServiceResourceCreateUpdatePropertiesServiceType;
 }
+/** ServiceType for the service. */
+export type GraphAPIComputeServiceResourceCreateUpdatePropertiesServiceType = "GraphAPICompute";
+/** Properties in ServiceResourceCreateUpdateParameters. */
+export interface GraphAPIComputeServiceResourceCreateUpdateProperties {
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | (string & {}) | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: GraphAPIComputeServiceResourceCreateUpdatePropertiesServiceType;
+}
+/** ServiceType for the service. */
+export type MaterializedViewsBuilderServiceResourceCreateUpdatePropertiesServiceType =
+  "MaterializedViewsBuilder";
+/** Properties in ServiceResourceCreateUpdateParameters. */
+export interface MaterializedViewsBuilderServiceResourceCreateUpdateProperties {
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | (string & {}) | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: MaterializedViewsBuilderServiceResourceCreateUpdatePropertiesServiceType;
+}
+/** ServiceType for the service. */
+export type SqlDedicatedGatewayServiceResourceCreateUpdatePropertiesServiceType =
+  "SqlDedicatedGateway";
+/** DedicatedGatewayType for the service. */
+export type DedicatedGatewayType = "IntegratedCache" | "DistributedQuery";
+/** Properties for Create or Update request for SqlDedicatedGatewayServiceResource */
+export interface SqlDedicatedGatewayServiceResourceCreateUpdateProperties {
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | (string & {}) | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: SqlDedicatedGatewayServiceResourceCreateUpdatePropertiesServiceType;
+  /** DedicatedGatewayType for the service. */
+  dedicatedGatewayType?: DedicatedGatewayType | (string & {}) | undefined;
+}
+/** Properties in ServiceResourceCreateUpdateParameters. */
+export type ServiceResourceCreateUpdateProperties =
+  | DataTransferServiceResourceCreateUpdateProperties
+  | GraphAPIComputeServiceResourceCreateUpdateProperties
+  | MaterializedViewsBuilderServiceResourceCreateUpdateProperties
+  | SqlDedicatedGatewayServiceResourceCreateUpdateProperties;
 export interface CreateServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -1071,39 +1118,152 @@ export interface CreateServiceRequest {
   /** Cosmos DB service name. */
   serviceName: string;
   /** Properties in ServiceResourceCreateUpdateParameters. */
-  properties?: ServiceResourceCreateUpdateProperties;
+  properties?: ServiceResourceCreateUpdateProperties | undefined;
 }
+/** ServiceType for the service. */
+export type DataTransferServiceResourcePropertiesServiceType = "DataTransfer";
 /** Describes the status of a service. */
 export type ServiceStatus = "Creating" | "Running" | "Updating" | "Deleting" | "Error" | "Stopped";
-/** Services response resource. */
-export interface ServiceResourceProperties {
-  /** Time of the last state change (ISO-8601 format). */
-  creationTime?: string;
-  /** Instance type for the service. */
-  instanceSize?: ServiceSize;
-  /** Instance count for the service. */
-  instanceCount?: number;
-  /** ServiceType for the service. */
-  serviceType: ServiceType;
+/** Resource for a regional service location. */
+export interface RegionalServiceResource {
+  /** The regional service name. */
+  name?: string | undefined;
+  /** The location name. */
+  location?: string | undefined;
   /** Describes the status of a service. */
-  status?: ServiceStatus;
+  status?: ServiceStatus | undefined;
+}
+/** An array that contains all of the locations for the service. */
+export type DataTransferServiceResourcePropertiesLocationsList = Array<RegionalServiceResource>;
+/** Properties for DataTransferServiceResource. */
+export interface DataTransferServiceResourceProperties {
+  /** Time of the last state change (ISO-8601 format). */
+  creationTime?: string | undefined;
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: DataTransferServiceResourcePropertiesServiceType;
+  /** Describes the status of a service. */
+  status?: ServiceStatus | undefined;
+  /** An array that contains all of the locations for the service. */
+  locations?: DataTransferServiceResourcePropertiesLocationsList | undefined;
   [key: string]: unknown;
 }
+/** ServiceType for the service. */
+export type GraphAPIComputeServiceResourcePropertiesServiceType = "GraphAPICompute";
+/** Resource for a regional service location. */
+export interface GraphAPIComputeRegionalServiceResource {
+  /** The regional service name. */
+  name?: string | undefined;
+  /** The location name. */
+  location?: string | undefined;
+  /** Describes the status of a service. */
+  status?: ServiceStatus | undefined;
+  /** The regional endpoint for GraphAPICompute. */
+  graphApiComputeEndpoint?: string | undefined;
+}
+/** An array that contains all of the locations for the service. */
+export type GraphAPIComputeServiceResourcePropertiesLocationsList =
+  Array<GraphAPIComputeRegionalServiceResource>;
+/** Properties for GraphAPIComputeServiceResource. */
+export interface GraphAPIComputeServiceResourceProperties {
+  /** Time of the last state change (ISO-8601 format). */
+  creationTime?: string | undefined;
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: GraphAPIComputeServiceResourcePropertiesServiceType;
+  /** Describes the status of a service. */
+  status?: ServiceStatus | undefined;
+  /** GraphAPICompute endpoint for the service. */
+  graphApiComputeEndpoint?: string | undefined;
+  /** An array that contains all of the locations for the service. */
+  locations?: GraphAPIComputeServiceResourcePropertiesLocationsList | undefined;
+  [key: string]: unknown;
+}
+/** ServiceType for the service. */
+export type MaterializedViewsBuilderServiceResourcePropertiesServiceType =
+  "MaterializedViewsBuilder";
+/** An array that contains all of the locations for the service. */
+export type MaterializedViewsBuilderServiceResourcePropertiesLocationsList =
+  Array<RegionalServiceResource>;
+/** Properties for MaterializedViewsBuilderServiceResource. */
+export interface MaterializedViewsBuilderServiceResourceProperties {
+  /** Time of the last state change (ISO-8601 format). */
+  creationTime?: string | undefined;
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: MaterializedViewsBuilderServiceResourcePropertiesServiceType;
+  /** Describes the status of a service. */
+  status?: ServiceStatus | undefined;
+  /** An array that contains all of the locations for the service. */
+  locations?: MaterializedViewsBuilderServiceResourcePropertiesLocationsList | undefined;
+  [key: string]: unknown;
+}
+/** ServiceType for the service. */
+export type SqlDedicatedGatewayServiceResourcePropertiesServiceType = "SqlDedicatedGateway";
+/** Resource for a regional service location. */
+export interface SqlDedicatedGatewayRegionalServiceResource {
+  /** The regional service name. */
+  name?: string | undefined;
+  /** The location name. */
+  location?: string | undefined;
+  /** Describes the status of a service. */
+  status?: ServiceStatus | undefined;
+  /** The regional endpoint for SqlDedicatedGateway. */
+  sqlDedicatedGatewayEndpoint?: string | undefined;
+}
+/** An array that contains all of the locations for the service. */
+export type SqlDedicatedGatewayServiceResourcePropertiesLocationsList =
+  Array<SqlDedicatedGatewayRegionalServiceResource>;
+/** Properties for SqlDedicatedGatewayServiceResource. */
+export interface SqlDedicatedGatewayServiceResourceProperties {
+  /** Time of the last state change (ISO-8601 format). */
+  creationTime?: string | undefined;
+  /** Instance type for the service. */
+  instanceSize?: ServiceSize | undefined;
+  /** Instance count for the service. */
+  instanceCount?: number | undefined;
+  /** ServiceType for the service. */
+  serviceType: SqlDedicatedGatewayServiceResourcePropertiesServiceType;
+  /** Describes the status of a service. */
+  status?: ServiceStatus | undefined;
+  /** SqlDedicatedGateway endpoint for the service. */
+  sqlDedicatedGatewayEndpoint?: string | undefined;
+  /** DedicatedGatewayType for the service. */
+  dedicatedGatewayType?: DedicatedGatewayType | undefined;
+  /** An array that contains all of the locations for the service. */
+  locations?: SqlDedicatedGatewayServiceResourcePropertiesLocationsList | undefined;
+  [key: string]: unknown;
+}
+/** Services response resource. */
+export type ServiceResourceProperties =
+  | DataTransferServiceResourceProperties
+  | GraphAPIComputeServiceResourceProperties
+  | MaterializedViewsBuilderServiceResourceProperties
+  | SqlDedicatedGatewayServiceResourceProperties;
 export interface CreateServiceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Services response resource. */
-  properties?: ServiceResourceProperties;
+  properties?: ServiceResourceProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type DatabaseAccountsCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -1121,18 +1281,18 @@ export interface ConsistencyPolicy {
   /** The default consistency level and configuration settings of the Cosmos DB account. */
   defaultConsistencyLevel: DefaultConsistencyLevel | (string & {});
   /** When used with the Bounded Staleness consistency level, this value represents the number of stale requests tolerated. Accepted range for this value is 1 - 2,147,483,647. Required when defaultConsistencyPolicy is set to 'BoundedStaleness'. */
-  maxStalenessPrefix?: number;
+  maxStalenessPrefix?: number | undefined;
   /** When used with the Bounded Staleness consistency level, this value represents the time amount of staleness (in seconds) tolerated. Accepted range for this value is 5 - 86400. Required when defaultConsistencyPolicy is set to 'BoundedStaleness'. */
-  maxIntervalInSeconds?: number;
+  maxIntervalInSeconds?: number | undefined;
 }
 /** A region in which the Azure Cosmos DB database account is deployed. */
 export interface LocationInput {
   /** The name of the region. */
-  locationName?: string;
+  locationName?: string | undefined;
   /** The failover priority of the region. A failover priority of 0 indicates a write region. The maximum value for a failover priority = (total number of regions - 1). Failover priority values must be unique for each of the regions in which the database account exists. */
-  failoverPriority?: number;
+  failoverPriority?: number | undefined;
   /** Flag to indicate whether or not this region is an AvailabilityZone region */
-  isZoneRedundant?: boolean;
+  isZoneRedundant?: boolean | undefined;
 }
 /** An array that contains the georeplication locations enabled for the Cosmos DB account. */
 export type DatabaseAccountCreateUpdatePropertiesInputLocationsList = Array<LocationInput>;
@@ -1141,23 +1301,23 @@ export type DatabaseAccountCreateUpdatePropertiesInputDatabaseAccountOfferType =
 /** IpAddressOrRange object */
 export interface IpAddressOrRange {
   /** A single IPv4 address or a single IPv4 address range in CIDR format. Provided IPs must be well-formatted and cannot be contained in one of the following ranges: 10.0.0.0/8, 100.64.0.0/10, 172.16.0.0/12, 192.168.0.0/16, since these are not enforceable by the IP address filter. Example of valid inputs: "23.40.210.245" or "23.40.210.0/8". */
-  ipAddressOrRange?: string;
+  ipAddressOrRange?: string | undefined;
 }
 /** List of IpRules. */
 export type DatabaseAccountCreateUpdatePropertiesInputIpRulesList = Array<IpAddressOrRange>;
 /** Cosmos DB capability object */
 export interface Capability {
   /** Name of the Cosmos DB capability. For example, "name": "EnableCassandra". Current values also include "EnableTable" and "EnableGremlin". */
-  name?: string;
+  name?: string | undefined;
 }
 /** List of Cosmos DB capabilities for the account */
 export type DatabaseAccountCreateUpdatePropertiesInputCapabilitiesList = Array<Capability>;
 /** Virtual Network ACL Rule object */
 export interface VirtualNetworkRule {
   /** Resource ID of a subnet, for example: /subscriptions/{subscriptionId}/resourceGroups/{groupName}/providers/Microsoft.Network/virtualNetworks/{virtualNetworkName}/subnets/{subnetName}. */
-  id?: string;
+  id?: string | undefined;
   /** Create firewall rule before the virtual network has vnet service endpoint enabled. */
-  ignoreMissingVNetServiceEndpoint?: boolean;
+  ignoreMissingVNetServiceEndpoint?: boolean | undefined;
 }
 /** List of Virtual Network ACL rules configured for the Cosmos DB account. */
 export type DatabaseAccountCreateUpdatePropertiesInputVirtualNetworkRulesList =
@@ -1170,49 +1330,88 @@ export type PublicNetworkAccess = "Enabled" | "Disabled" | "SecuredByPerimeter";
 export type ServerVersion = "3.2" | "3.6" | "4.0" | "4.2" | "5.0" | "6.0" | "7.0";
 export interface ApiProperties {
   /** Describes the version of the MongoDB account. */
-  serverVersion?: ServerVersion | (string & {});
+  serverVersion?: ServerVersion | (string & {}) | undefined;
 }
 /** Describes the types of schema for analytical storage. */
 export type AnalyticalStorageSchemaType = "WellDefined" | "FullFidelity";
 /** Analytical storage specific properties. */
 export interface AnalyticalStorageConfiguration {
   /** Describes the types of schema for analytical storage. */
-  schemaType?: AnalyticalStorageSchemaType | (string & {});
+  schemaType?: AnalyticalStorageSchemaType | (string & {}) | undefined;
 }
 /** Enum to indicate the mode of account creation. */
 export type DatabaseAccountCreateUpdatePropertiesInputCreateMode = "Default" | "Restore";
 /** Describes the mode of backups. */
-export type BackupPolicyType = "Periodic" | "Continuous";
+export type ContinuousModeBackupPolicyType = "Continuous";
 /** Describes the status of migration between backup policy types. */
 export type BackupPolicyMigrationStatus = "Invalid" | "InProgress" | "Completed" | "Failed";
+/** Describes the mode of backups. */
+export type BackupPolicyType = "Periodic" | "Continuous";
 /** The object representing the state of the migration between the backup policies. */
 export interface BackupPolicyMigrationState {
   /** Describes the status of migration between backup policy types. */
-  status?: BackupPolicyMigrationStatus | (string & {});
+  status?: BackupPolicyMigrationStatus | (string & {}) | undefined;
   /** Describes the target backup policy type of the backup policy migration. */
-  targetType?: BackupPolicyType | (string & {});
+  targetType?: BackupPolicyType | (string & {}) | undefined;
   /** Time at which the backup policy migration started (ISO-8601 format). */
-  startTime?: string;
+  startTime?: string | undefined;
+}
+/** Enum to indicate type of Continuous backup tier. */
+export type ContinuousTier = "Continuous7Days" | "Continuous30Days";
+/** Configuration values for periodic mode backup */
+export interface ContinuousModeProperties {
+  /** Enum to indicate type of Continuos backup mode */
+  tier?: ContinuousTier | (string & {}) | undefined;
+}
+/** The object representing continuous mode backup policy. */
+export interface ContinuousModeBackupPolicy {
+  /** Describes the mode of backups. */
+  type: ContinuousModeBackupPolicyType;
+  /** The object representing the state of the migration between the backup policies. */
+  migrationState?: BackupPolicyMigrationState | undefined;
+  /** The UTC timestamp until which changes that reduce backup retention are locked. While active, this timestamp can only be extended. */
+  backupRetentionLockExpirationTimestamp?: string | undefined;
+  /** Configuration values for continuous mode backup */
+  continuousModeProperties?: ContinuousModeProperties | undefined;
+}
+/** Describes the mode of backups. */
+export type PeriodicModeBackupPolicyType = "Periodic";
+/** Enum to indicate type of backup storage redundancy. */
+export type BackupStorageRedundancy = "Geo" | "Local" | "Zone";
+/** Configuration values for periodic mode backup */
+export interface PeriodicModeProperties {
+  /** An integer representing the interval in minutes between two backups */
+  backupIntervalInMinutes?: number | undefined;
+  /** An integer representing the time (in hours) that each backup is retained */
+  backupRetentionIntervalInHours?: number | undefined;
+  /** Enum to indicate type of backup residency */
+  backupStorageRedundancy?: BackupStorageRedundancy | (string & {}) | undefined;
+}
+/** The object representing periodic mode backup policy. */
+export interface PeriodicModeBackupPolicy {
+  /** Describes the mode of backups. */
+  type: PeriodicModeBackupPolicyType;
+  /** The object representing the state of the migration between the backup policies. */
+  migrationState?: BackupPolicyMigrationState | undefined;
+  /** The UTC timestamp until which changes that reduce backup retention are locked. While active, this timestamp can only be extended. */
+  backupRetentionLockExpirationTimestamp?: string | undefined;
+  /** Configuration values for periodic mode backup */
+  periodicModeProperties?: PeriodicModeProperties | undefined;
 }
 /** The object representing the policy for taking backups on an account. */
-export interface BackupPolicy {
-  /** Describes the mode of backups. */
-  type: BackupPolicyType | (string & {});
-  /** The object representing the state of the migration between the backup policies. */
-  migrationState?: BackupPolicyMigrationState;
-}
+export type BackupPolicy = ContinuousModeBackupPolicy | PeriodicModeBackupPolicy;
 /** The CORS policy for the Cosmos DB database account. */
 export interface CorsPolicy {
   /** The origin domains that are permitted to make a request against the service via CORS. */
   allowedOrigins: string;
   /** The methods (HTTP request verbs) that the origin domain may use for a CORS request. */
-  allowedMethods?: string;
+  allowedMethods?: string | undefined;
   /** The request headers that the origin domain may specify on the CORS request. */
-  allowedHeaders?: string;
+  allowedHeaders?: string | undefined;
   /** The response headers that may be sent in the response to the CORS request and exposed by the browser to the request issuer. */
-  exposedHeaders?: string;
+  exposedHeaders?: string | undefined;
   /** The maximum amount time that a browser should cache the preflight OPTIONS request. */
-  maxAgeInSeconds?: number;
+  maxAgeInSeconds?: number | undefined;
 }
 /** The CORS policy for the Cosmos DB database account. */
 export type DatabaseAccountCreateUpdatePropertiesInputCorsList = Array<CorsPolicy>;
@@ -1228,9 +1427,9 @@ export type DatabaseRestoreResourceCollectionNamesList = Array<string>;
 /** Specific Databases to restore. */
 export interface DatabaseRestoreResource {
   /** The name of the database available for restore. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** The names of the collections available for restore. */
-  collectionNames?: DatabaseRestoreResourceCollectionNamesList;
+  collectionNames?: DatabaseRestoreResourceCollectionNamesList | undefined;
 }
 /** List of specific databases available for restore. */
 export type RestoreParametersDatabasesToRestoreList = Array<DatabaseRestoreResource>;
@@ -1239,9 +1438,9 @@ export type GremlinDatabaseRestoreResourceGraphNamesList = Array<string>;
 /** Specific Gremlin Databases to restore. */
 export interface GremlinDatabaseRestoreResource {
   /** The name of the gremlin database available for restore. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** The names of the graphs available for restore. */
-  graphNames?: GremlinDatabaseRestoreResourceGraphNamesList;
+  graphNames?: GremlinDatabaseRestoreResourceGraphNamesList | undefined;
 }
 /** List of specific gremlin databases available for restore. */
 export type RestoreParametersGremlinDatabasesToRestoreList = Array<GremlinDatabaseRestoreResource>;
@@ -1250,26 +1449,26 @@ export type RestoreParametersTablesToRestoreList = Array<string>;
 /** Parameters to indicate the information about the restore. */
 export interface RestoreParameters {
   /** The id of the restorable database account from which the restore has to be initiated. For example: /subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{restorableDatabaseAccountName} */
-  restoreSource?: string;
+  restoreSource?: string | undefined;
   /** Time to which the account has to be restored (ISO-8601 format). */
-  restoreTimestampInUtc?: string;
+  restoreTimestampInUtc?: string | undefined;
   /** Specifies whether the restored account will have Time-To-Live disabled upon the successful restore. */
-  restoreWithTtlDisabled?: boolean;
+  restoreWithTtlDisabled?: boolean | undefined;
   /** Describes the mode of the restore. */
-  restoreMode?: RestoreMode | (string & {});
+  restoreMode?: RestoreMode | (string & {}) | undefined;
   /** List of specific databases available for restore. */
-  databasesToRestore?: RestoreParametersDatabasesToRestoreList;
+  databasesToRestore?: RestoreParametersDatabasesToRestoreList | undefined;
   /** List of specific gremlin databases available for restore. */
-  gremlinDatabasesToRestore?: RestoreParametersGremlinDatabasesToRestoreList;
+  gremlinDatabasesToRestore?: RestoreParametersGremlinDatabasesToRestoreList | undefined;
   /** List of specific tables available for restore. */
-  tablesToRestore?: RestoreParametersTablesToRestoreList;
+  tablesToRestore?: RestoreParametersTablesToRestoreList | undefined;
   /** The source backup location for restore. */
-  sourceBackupLocation?: string;
+  sourceBackupLocation?: string | undefined;
 }
 /** The object that represents all properties related to capacity enforcement on an account. */
 export interface Capacity {
   /** The total throughput limit imposed on the account. A totalThroughputLimit of 2000 imposes a strict limit of max throughput that can be provisioned on that account to be 2000. A totalThroughputLimit of -1 indicates no limits on provisioning of throughput. */
-  totalThroughputLimit?: number;
+  totalThroughputLimit?: number | undefined;
 }
 /** Indicates the minimum allowed Tls version. The default is Tls 1.0, except for Cassandra and Mongo API's, which only work with Tls 1.2. */
 export type MinimalTlsVersion = "Tls" | "Tls11" | "Tls12";
@@ -1278,7 +1477,7 @@ export type DefaultPriorityLevel = "High" | "Low";
 /** Properties to create and update Azure Cosmos DB database accounts. */
 export interface DatabaseAccountCreateUpdatePropertiesInput {
   /** The consistency policy for the Cosmos DB account. */
-  consistencyPolicy?: ConsistencyPolicy;
+  consistencyPolicy?: ConsistencyPolicy | undefined;
   /** An array that contains the georeplication locations enabled for the Cosmos DB account. */
   locations: DatabaseAccountCreateUpdatePropertiesInputLocationsList;
   /** The offer type for the Cosmos DB database account. */
@@ -1286,69 +1485,75 @@ export interface DatabaseAccountCreateUpdatePropertiesInput {
     | DatabaseAccountCreateUpdatePropertiesInputDatabaseAccountOfferType
     | (string & {});
   /** List of IpRules. */
-  ipRules?: DatabaseAccountCreateUpdatePropertiesInputIpRulesList;
+  ipRules?: DatabaseAccountCreateUpdatePropertiesInputIpRulesList | undefined;
   /** Flag to indicate whether to enable/disable Virtual Network ACL rules. */
-  isVirtualNetworkFilterEnabled?: boolean;
+  isVirtualNetworkFilterEnabled?: boolean | undefined;
   /** Enables automatic failover of the write region in the rare event that the region is unavailable due to an outage. Automatic failover will result in a new write region for the account and is chosen based on the failover priorities configured for the account. */
-  enableAutomaticFailover?: boolean;
+  enableAutomaticFailover?: boolean | undefined;
   /** List of Cosmos DB capabilities for the account */
-  capabilities?: DatabaseAccountCreateUpdatePropertiesInputCapabilitiesList;
+  capabilities?: DatabaseAccountCreateUpdatePropertiesInputCapabilitiesList | undefined;
   /** List of Virtual Network ACL rules configured for the Cosmos DB account. */
-  virtualNetworkRules?: DatabaseAccountCreateUpdatePropertiesInputVirtualNetworkRulesList;
+  virtualNetworkRules?:
+    | DatabaseAccountCreateUpdatePropertiesInputVirtualNetworkRulesList
+    | undefined;
   /** Enables the account to write in multiple locations */
-  enableMultipleWriteLocations?: boolean;
+  enableMultipleWriteLocations?: boolean | undefined;
   /** Enables the cassandra connector on the Cosmos DB C* account */
-  enableCassandraConnector?: boolean;
+  enableCassandraConnector?: boolean | undefined;
   /** The cassandra connector offer type for the Cosmos DB database C* account. */
-  connectorOffer?: ConnectorOffer | (string & {});
+  connectorOffer?: ConnectorOffer | (string & {}) | undefined;
   /** Disable write operations on metadata resources (databases, containers, throughput) via account keys */
-  disableKeyBasedMetadataWriteAccess?: boolean;
+  disableKeyBasedMetadataWriteAccess?: boolean | undefined;
   /** The URI of the key vault */
-  keyVaultKeyUri?: string;
+  keyVaultKeyUri?: string | undefined;
   /** The default identity for accessing key vault used in features like customer managed keys. The default identity needs to be explicitly set by the users. It can be "FirstPartyIdentity", "SystemAssignedIdentity" and more. */
-  defaultIdentity?: string;
+  defaultIdentity?: string | undefined;
   /** Whether requests from Public Network are allowed */
-  publicNetworkAccess?: PublicNetworkAccess | (string & {});
+  publicNetworkAccess?: PublicNetworkAccess | (string & {}) | undefined;
   /** Flag to indicate whether Free Tier is enabled. */
-  enableFreeTier?: boolean;
+  enableFreeTier?: boolean | undefined;
   /** API specific properties. Currently, supported only for MongoDB API. */
-  apiProperties?: ApiProperties;
+  apiProperties?: ApiProperties | undefined;
   /** Flag to indicate whether to enable storage analytics. */
-  enableAnalyticalStorage?: boolean;
+  enableAnalyticalStorage?: boolean | undefined;
   /** Analytical storage specific properties. */
-  analyticalStorageConfiguration?: AnalyticalStorageConfiguration;
+  analyticalStorageConfiguration?: AnalyticalStorageConfiguration | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: DatabaseAccountCreateUpdatePropertiesInputCreateMode | (string & {});
+  createMode?: DatabaseAccountCreateUpdatePropertiesInputCreateMode | (string & {}) | undefined;
   /** The object representing the policy for taking backups on an account. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** The CORS policy for the Cosmos DB database account. */
-  cors?: DatabaseAccountCreateUpdatePropertiesInputCorsList;
+  cors?: DatabaseAccountCreateUpdatePropertiesInputCorsList | undefined;
   /** Indicates what services are allowed to bypass firewall checks. */
-  networkAclBypass?: NetworkAclBypass | (string & {});
+  networkAclBypass?: NetworkAclBypass | (string & {}) | undefined;
   /** An array that contains the Resource Ids for Network Acl Bypass for the Cosmos DB account. */
-  networkAclBypassResourceIds?: DatabaseAccountCreateUpdatePropertiesInputNetworkAclBypassResourceIdsList;
+  networkAclBypassResourceIds?:
+    | DatabaseAccountCreateUpdatePropertiesInputNetworkAclBypassResourceIdsList
+    | undefined;
   /** Opt-out of local authentication and ensure only MSI and AAD can be used exclusively for authentication. */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
   /** Parameters to indicate the information about the restore. */
-  restoreParameters?: RestoreParameters;
+  restoreParameters?: RestoreParameters | undefined;
   /** The object that represents all properties related to capacity enforcement on an account. */
-  capacity?: Capacity;
+  capacity?: Capacity | undefined;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
-  enablePartitionMerge?: boolean;
+  enablePartitionMerge?: boolean | undefined;
   /** Flag to indicate enabling/disabling of Burst Capacity Preview feature on the account */
-  enableBurstCapacity?: boolean;
+  enableBurstCapacity?: boolean | undefined;
   /** Indicates the minimum allowed Tls version. The default is Tls 1.0, except for Cassandra and Mongo API's, which only work with Tls 1.2. */
-  minimalTlsVersion?: MinimalTlsVersion | (string & {});
+  minimalTlsVersion?: MinimalTlsVersion | (string & {}) | undefined;
   /** Indicates the status of the Customer Managed Key feature on the account. In case there are errors, the property provides troubleshooting guidance. */
-  customerManagedKeyStatus?: string;
+  customerManagedKeyStatus?: string | undefined;
   /** Flag to indicate enabling/disabling of Priority Based Execution Preview feature on the account */
-  enablePriorityBasedExecution?: boolean;
+  enablePriorityBasedExecution?: boolean | undefined;
   /** Enum to indicate default Priority Level of request for Priority Based Execution. */
-  defaultPriorityLevel?: DefaultPriorityLevel | (string & {});
+  defaultPriorityLevel?: DefaultPriorityLevel | (string & {}) | undefined;
   /** Flag to indicate enabling/disabling of Per-Region Per-partition autoscale Preview feature on the account */
-  enablePerRegionPerPartitionAutoscale?: boolean;
+  enablePerRegionPerPartitionAutoscale?: boolean | undefined;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
-  enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  enforceHierarchicalPartitionKeyIdLastLevel?: boolean | undefined;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean | undefined;
 }
 export interface DatabaseAccountsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1358,13 +1563,13 @@ export interface DatabaseAccountsCreateOrUpdateRequest {
   /** Cosmos DB database account name. */
   accountName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: DatabaseAccountsCreateOrUpdateRequestTagsMap;
+  tags?: DatabaseAccountsCreateOrUpdateRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Indicates the type of database account. This can only be set at database account creation. */
-  kind?: DatabaseAccountsCreateOrUpdateRequestKind | (string & {});
+  kind?: DatabaseAccountsCreateOrUpdateRequestKind | (string & {}) | undefined;
   /** Properties to create and update Azure Cosmos DB database accounts. */
   properties: DatabaseAccountCreateUpdatePropertiesInput;
 }
@@ -1377,17 +1582,17 @@ export type DatabaseAccountGetPropertiesCapabilitiesList = Array<Capability>;
 /** A region in which the Azure Cosmos DB database account is deployed. */
 export interface Location {
   /** The unique identifier of the region within the database account. Example: &lt;accountName&gt;-&lt;locationName&gt;. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the region. */
-  locationName?: string;
+  locationName?: string | undefined;
   /** The connection endpoint for the specific region. Example: https://&lt;accountName&gt;-&lt;locationName&gt;.documents.azure.com:443/ */
-  documentEndpoint?: string;
+  documentEndpoint?: string | undefined;
   /** The provisioning state of the resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** The failover priority of the region. A failover priority of 0 indicates a write region. The maximum value for a failover priority = (total number of regions - 1). Failover priority values must be unique for each of the regions in which the database account exists. */
-  failoverPriority?: number;
+  failoverPriority?: number | undefined;
   /** Flag to indicate whether or not this region is an AvailabilityZone region */
-  isZoneRedundant?: boolean;
+  isZoneRedundant?: boolean | undefined;
 }
 /** An array that contains the write location for the Cosmos DB account. */
 export type DatabaseAccountGetPropertiesWriteLocationsList = Array<Location>;
@@ -1398,11 +1603,11 @@ export type DatabaseAccountGetPropertiesLocationsList = Array<Location>;
 /** The failover policy for a given region of a database account. */
 export interface FailoverPolicy {
   /** The unique identifier of the region in which the database account replicates to. Example: &lt;accountName&gt;-&lt;locationName&gt;. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the region in which the database account exists. */
-  locationName?: string;
+  locationName?: string | undefined;
   /** The failover priority of the region. A failover priority of 0 indicates a write region. The maximum value for a failover priority = (total number of regions - 1). Failover priority values must be unique for each of the regions in which the database account exists. */
-  failoverPriority?: number;
+  failoverPriority?: number | undefined;
 }
 /** An array that contains the regions ordered by their failover priorities. */
 export type DatabaseAccountGetPropertiesFailoverPoliciesList = Array<FailoverPolicy>;
@@ -1411,40 +1616,40 @@ export type DatabaseAccountGetPropertiesVirtualNetworkRulesList = Array<VirtualN
 /** Private endpoint which the connection belongs to. */
 export interface PrivateEndpointProperty {
   /** Resource id of the private endpoint. */
-  id?: string;
+  id?: string | undefined;
 }
 /** Connection State of the Private Endpoint Connection. */
 export interface PrivateLinkServiceConnectionStateProperty {
   /** The private link service connection status. */
-  status?: string;
+  status?: string | undefined;
   /** The private link service connection description. */
-  description?: string;
+  description?: string | undefined;
   /** Any action that is required beyond basic workflow (approve/ reject/ disconnect) */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** Properties of a private endpoint connection. */
 export interface PrivateEndpointConnectionProperties {
   /** Private endpoint which the connection belongs to. */
-  privateEndpoint?: PrivateEndpointProperty;
+  privateEndpoint?: PrivateEndpointProperty | undefined;
   /** Connection State of the Private Endpoint Connection. */
-  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStateProperty;
+  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStateProperty | undefined;
   /** Group id of the private endpoint. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** Provisioning state of the private endpoint. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 /** A private endpoint connection */
 export interface PrivateEndpointConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 /** List of Private Endpoint Connections configured for the Cosmos DB account. */
 export type DatabaseAccountGetPropertiesPrivateEndpointConnectionsList =
@@ -1458,109 +1663,115 @@ export type DatabaseAccountGetPropertiesNetworkAclBypassResourceIdsList = Array<
 /** The metadata related to an access key for a given database account. */
 export interface AccountKeyMetadata {
   /** Generation time in UTC of the key in ISO-8601 format. If the value is missing from the object, it means that the last key regeneration was triggered before 2022-06-18. */
-  generationTime?: string;
+  generationTime?: string | undefined;
 }
 /** The metadata related to each access key for the given Cosmos DB database account. */
 export interface DatabaseAccountKeysMetadata {
   /** The metadata related to the Primary Read-Write Key for the given Cosmos DB database account. */
-  primaryMasterKey?: AccountKeyMetadata;
+  primaryMasterKey?: AccountKeyMetadata | undefined;
   /** The metadata related to the Secondary Read-Write Key for the given Cosmos DB database account. */
-  secondaryMasterKey?: AccountKeyMetadata;
+  secondaryMasterKey?: AccountKeyMetadata | undefined;
   /** The metadata related to the Primary Read-Only Key for the given Cosmos DB database account. */
-  primaryReadonlyMasterKey?: AccountKeyMetadata;
+  primaryReadonlyMasterKey?: AccountKeyMetadata | undefined;
   /** The metadata related to the Secondary Read-Only Key for the given Cosmos DB database account. */
-  secondaryReadonlyMasterKey?: AccountKeyMetadata;
+  secondaryReadonlyMasterKey?: AccountKeyMetadata | undefined;
 }
 /** Properties for the database account. */
 export interface DatabaseAccountGetProperties {
   /** The provisioning state of the resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** The connection endpoint for the Cosmos DB database account. */
-  documentEndpoint?: string;
+  documentEndpoint?: string | undefined;
   /** The offer type for the Cosmos DB database account. Default value: Standard. */
-  databaseAccountOfferType?: DatabaseAccountGetPropertiesDatabaseAccountOfferType;
+  databaseAccountOfferType?: DatabaseAccountGetPropertiesDatabaseAccountOfferType | undefined;
   /** List of IpRules. */
-  ipRules?: DatabaseAccountGetPropertiesIpRulesList;
+  ipRules?: DatabaseAccountGetPropertiesIpRulesList | undefined;
   /** Flag to indicate whether to enable/disable Virtual Network ACL rules. */
-  isVirtualNetworkFilterEnabled?: boolean;
+  isVirtualNetworkFilterEnabled?: boolean | undefined;
   /** Enables automatic failover of the write region in the rare event that the region is unavailable due to an outage. Automatic failover will result in a new write region for the account and is chosen based on the failover priorities configured for the account. */
-  enableAutomaticFailover?: boolean;
+  enableAutomaticFailover?: boolean | undefined;
   /** The consistency policy for the Cosmos DB database account. */
-  consistencyPolicy?: ConsistencyPolicy;
+  consistencyPolicy?: ConsistencyPolicy | undefined;
   /** List of Cosmos DB capabilities for the account */
-  capabilities?: DatabaseAccountGetPropertiesCapabilitiesList;
+  capabilities?: DatabaseAccountGetPropertiesCapabilitiesList | undefined;
   /** An array that contains the write location for the Cosmos DB account. */
-  writeLocations?: DatabaseAccountGetPropertiesWriteLocationsList;
+  writeLocations?: DatabaseAccountGetPropertiesWriteLocationsList | undefined;
   /** An array that contains of the read locations enabled for the Cosmos DB account. */
-  readLocations?: DatabaseAccountGetPropertiesReadLocationsList;
+  readLocations?: DatabaseAccountGetPropertiesReadLocationsList | undefined;
   /** An array that contains all of the locations enabled for the Cosmos DB account. */
-  locations?: DatabaseAccountGetPropertiesLocationsList;
+  locations?: DatabaseAccountGetPropertiesLocationsList | undefined;
   /** An array that contains the regions ordered by their failover priorities. */
-  failoverPolicies?: DatabaseAccountGetPropertiesFailoverPoliciesList;
+  failoverPolicies?: DatabaseAccountGetPropertiesFailoverPoliciesList | undefined;
   /** List of Virtual Network ACL rules configured for the Cosmos DB account. */
-  virtualNetworkRules?: DatabaseAccountGetPropertiesVirtualNetworkRulesList;
+  virtualNetworkRules?: DatabaseAccountGetPropertiesVirtualNetworkRulesList | undefined;
   /** List of Private Endpoint Connections configured for the Cosmos DB account. */
-  privateEndpointConnections?: DatabaseAccountGetPropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?:
+    | DatabaseAccountGetPropertiesPrivateEndpointConnectionsList
+    | undefined;
   /** Enables the account to write in multiple locations */
-  enableMultipleWriteLocations?: boolean;
+  enableMultipleWriteLocations?: boolean | undefined;
   /** Enables the cassandra connector on the Cosmos DB C* account */
-  enableCassandraConnector?: boolean;
+  enableCassandraConnector?: boolean | undefined;
   /** The cassandra connector offer type for the Cosmos DB database C* account. */
-  connectorOffer?: ConnectorOffer;
+  connectorOffer?: ConnectorOffer | undefined;
   /** Disable write operations on metadata resources (databases, containers, throughput) via account keys */
-  disableKeyBasedMetadataWriteAccess?: boolean;
+  disableKeyBasedMetadataWriteAccess?: boolean | undefined;
   /** The URI of the key vault */
-  keyVaultKeyUri?: string;
+  keyVaultKeyUri?: string | undefined;
   /** The default identity for accessing key vault used in features like customer managed keys. The default identity needs to be explicitly set by the users. It can be "FirstPartyIdentity", "SystemAssignedIdentity" and more. */
-  defaultIdentity?: string;
+  defaultIdentity?: string | undefined;
   /** Whether requests from Public Network are allowed */
-  publicNetworkAccess?: PublicNetworkAccess;
+  publicNetworkAccess?: PublicNetworkAccess | undefined;
   /** Flag to indicate whether Free Tier is enabled. */
-  enableFreeTier?: boolean;
+  enableFreeTier?: boolean | undefined;
   /** API specific properties. */
-  apiProperties?: ApiProperties;
+  apiProperties?: ApiProperties | undefined;
   /** Flag to indicate whether to enable storage analytics. */
-  enableAnalyticalStorage?: boolean;
+  enableAnalyticalStorage?: boolean | undefined;
   /** Analytical storage specific properties. */
-  analyticalStorageConfiguration?: AnalyticalStorageConfiguration;
+  analyticalStorageConfiguration?: AnalyticalStorageConfiguration | undefined;
   /** A unique identifier assigned to the database account */
-  instanceId?: string;
+  instanceId?: string | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: DatabaseAccountGetPropertiesCreateMode;
+  createMode?: DatabaseAccountGetPropertiesCreateMode | undefined;
   /** Parameters to indicate the information about the restore. */
-  restoreParameters?: RestoreParameters;
+  restoreParameters?: RestoreParameters | undefined;
   /** The object representing the policy for taking backups on an account. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** The CORS policy for the Cosmos DB database account. */
-  cors?: DatabaseAccountGetPropertiesCorsList;
+  cors?: DatabaseAccountGetPropertiesCorsList | undefined;
   /** Indicates what services are allowed to bypass firewall checks. */
-  networkAclBypass?: NetworkAclBypass;
+  networkAclBypass?: NetworkAclBypass | undefined;
   /** An array that contains the Resource Ids for Network Acl Bypass for the Cosmos DB account. */
-  networkAclBypassResourceIds?: DatabaseAccountGetPropertiesNetworkAclBypassResourceIdsList;
+  networkAclBypassResourceIds?:
+    | DatabaseAccountGetPropertiesNetworkAclBypassResourceIdsList
+    | undefined;
   /** Opt-out of local authentication and ensure only MSI and AAD can be used exclusively for authentication. */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
   /** The object that represents all properties related to capacity enforcement on an account. */
-  capacity?: Capacity;
+  capacity?: Capacity | undefined;
   /** The object that represents the metadata for the Account Keys of the Cosmos DB account. */
-  keysMetadata?: DatabaseAccountKeysMetadata;
+  keysMetadata?: DatabaseAccountKeysMetadata | undefined;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
-  enablePartitionMerge?: boolean;
+  enablePartitionMerge?: boolean | undefined;
   /** Flag to indicate enabling/disabling of Burst Capacity Preview feature on the account */
-  enableBurstCapacity?: boolean;
+  enableBurstCapacity?: boolean | undefined;
   /** Indicates the minimum allowed Tls version. The default is Tls 1.0, except for Cassandra and Mongo API's, which only work with Tls 1.2. */
-  minimalTlsVersion?: MinimalTlsVersion;
+  minimalTlsVersion?: MinimalTlsVersion | undefined;
   /** Indicates the status of the Customer Managed Key feature on the account. In case there are errors, the property provides troubleshooting guidance. */
-  customerManagedKeyStatus?: string;
+  customerManagedKeyStatus?: string | undefined;
   /** The version of the Customer Managed Key currently being used by the account */
-  keyVaultKeyUriVersion?: string;
+  keyVaultKeyUriVersion?: string | undefined;
   /** Flag to indicate enabling/disabling of Priority Based Execution Preview feature on the account */
-  enablePriorityBasedExecution?: boolean;
+  enablePriorityBasedExecution?: boolean | undefined;
   /** Enum to indicate default Priority Level of request for Priority Based Execution. */
-  defaultPriorityLevel?: DefaultPriorityLevel;
+  defaultPriorityLevel?: DefaultPriorityLevel | undefined;
   /** Flag to indicate enabling/disabling of Per-Region Per-partition autoscale Preview feature on the account */
-  enablePerRegionPerPartitionAutoscale?: boolean;
+  enablePerRegionPerPartitionAutoscale?: boolean | undefined;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
-  enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  enforceHierarchicalPartitionKeyIdLastLevel?: boolean | undefined;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type DatabaseAccountsCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -1568,32 +1779,32 @@ export type DatabaseAccountsCreateOrUpdateResponseTagsMap = { [key: string]: str
 export type DatabaseAccountsCreateOrUpdateResponseKind = "GlobalDocumentDB" | "MongoDB" | "Parse";
 export interface DatabaseAccountsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties for the database account. */
-  properties?: DatabaseAccountGetProperties;
+  properties?: DatabaseAccountGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: DatabaseAccountsCreateOrUpdateResponseTagsMap;
+  tags?: DatabaseAccountsCreateOrUpdateResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** Indicates the type of database account. This can only be set at database account creation. */
-  kind?: DatabaseAccountsCreateOrUpdateResponseKind;
+  kind?: DatabaseAccountsCreateOrUpdateResponseKind | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** The failover policy for a given region of a database account. */
 export interface FailoverPolicyInput {
   /** The name of the region in which the database account exists. */
-  locationName?: string;
+  locationName?: string | undefined;
   /** The failover priority of the region. A failover priority of 0 indicates a write region. The maximum value for a failover priority = (total number of regions - 1). Failover priority values must be unique for each of the regions in which the database account exists. */
-  failoverPriority?: number;
+  failoverPriority?: number | undefined;
 }
 /** List of failover policies. */
 export type DatabaseAccountsFailoverPriorityChangeRequestFailoverPoliciesList =
@@ -1610,11 +1821,11 @@ export interface DatabaseAccountsFailoverPriorityChangeRequest {
 }
 export interface DatabaseAccountsFailoverPriorityChangeResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DatabaseAccountsGetReadOnlyKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1627,9 +1838,9 @@ export interface DatabaseAccountsGetReadOnlyKeysRequest {
 /** The read-only access keys for the given database account. */
 export interface DatabaseAccountListReadOnlyKeysResult {
   /** Base 64 encoded value of the primary read-only key. */
-  primaryReadonlyMasterKey?: string;
+  primaryReadonlyMasterKey?: string | Redacted.Redacted<string> | undefined;
   /** Base 64 encoded value of the secondary read-only key. */
-  secondaryReadonlyMasterKey?: string;
+  secondaryReadonlyMasterKey?: string | Redacted.Redacted<string> | undefined;
 }
 export interface DatabaseAccountsListReadOnlyKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1651,11 +1862,11 @@ export interface DatabaseAccountsOfflineRegionRequest {
 }
 export interface DatabaseAccountsOfflineRegionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DatabaseAccountsOnlineRegionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1669,11 +1880,11 @@ export interface DatabaseAccountsOnlineRegionRequest {
 }
 export interface DatabaseAccountsOnlineRegionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteCassandraClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1685,9 +1896,9 @@ export interface DeleteCassandraClusterRequest {
 }
 export interface DeleteCassandraClusterResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteCassandraDataCenterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1701,9 +1912,9 @@ export interface DeleteCassandraDataCenterRequest {
 }
 export interface DeleteCassandraDataCenterResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteCassandraResourceCassandraKeyspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1717,9 +1928,9 @@ export interface DeleteCassandraResourceCassandraKeyspaceRequest {
 }
 export interface DeleteCassandraResourceCassandraKeyspaceResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCassandraResourceCassandraRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1733,9 +1944,9 @@ export interface DeleteCassandraResourceCassandraRoleAssignmentRequest {
 }
 export interface DeleteCassandraResourceCassandraRoleAssignmentResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCassandraResourceCassandraRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1749,9 +1960,9 @@ export interface DeleteCassandraResourceCassandraRoleDefinitionRequest {
 }
 export interface DeleteCassandraResourceCassandraRoleDefinitionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteCassandraResourceCassandraTableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1767,9 +1978,9 @@ export interface DeleteCassandraResourceCassandraTableRequest {
 }
 export interface DeleteCassandraResourceCassandraTableResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteDatabaseAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1781,9 +1992,9 @@ export interface DeleteDatabaseAccountRequest {
 }
 export interface DeleteDatabaseAccountResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteFleetRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1795,11 +2006,11 @@ export interface DeleteFleetRequest {
 }
 export interface DeleteFleetResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteFleetspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1813,11 +2024,11 @@ export interface DeleteFleetspaceRequest {
 }
 export interface DeleteFleetspaceResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteFleetspaceAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1833,11 +2044,11 @@ export interface DeleteFleetspaceAccountRequest {
 }
 export interface DeleteFleetspaceAccountResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteGremlinResourceGremlinDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1851,9 +2062,9 @@ export interface DeleteGremlinResourceGremlinDatabaseRequest {
 }
 export interface DeleteGremlinResourceGremlinDatabaseResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteGremlinResourceGremlinGraphRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1869,9 +2080,9 @@ export interface DeleteGremlinResourceGremlinGraphRequest {
 }
 export interface DeleteGremlinResourceGremlinGraphResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteGremlinResourceGremlinRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1885,9 +2096,9 @@ export interface DeleteGremlinResourceGremlinRoleAssignmentRequest {
 }
 export interface DeleteGremlinResourceGremlinRoleAssignmentResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteGremlinResourceGremlinRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1901,9 +2112,9 @@ export interface DeleteGremlinResourceGremlinRoleDefinitionRequest {
 }
 export interface DeleteGremlinResourceGremlinRoleDefinitionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteMongoDBResourceMongoDBCollectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1919,9 +2130,9 @@ export interface DeleteMongoDBResourceMongoDBCollectionRequest {
 }
 export interface DeleteMongoDBResourceMongoDBCollectionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteMongoDBResourceMongoDBDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1935,9 +2146,9 @@ export interface DeleteMongoDBResourceMongoDBDatabaseRequest {
 }
 export interface DeleteMongoDBResourceMongoDBDatabaseResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteMongoDBResourceMongoRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1951,9 +2162,9 @@ export interface DeleteMongoDBResourceMongoRoleDefinitionRequest {
 }
 export interface DeleteMongoDBResourceMongoRoleDefinitionResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteMongoDBResourceMongoUserDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1967,9 +2178,9 @@ export interface DeleteMongoDBResourceMongoUserDefinitionRequest {
 }
 export interface DeleteMongoDBResourceMongoUserDefinitionResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteMongoMIResourceMongoMIRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1983,9 +2194,9 @@ export interface DeleteMongoMIResourceMongoMIRoleAssignmentRequest {
 }
 export interface DeleteMongoMIResourceMongoMIRoleAssignmentResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteMongoMIResourceMongoMIRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1999,9 +2210,9 @@ export interface DeleteMongoMIResourceMongoMIRoleDefinitionRequest {
 }
 export interface DeleteMongoMIResourceMongoMIRoleDefinitionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export type DeleteNotebookWorkspaceRequestNotebookWorkspaceName = "default";
 export interface DeleteNotebookWorkspaceRequest {
@@ -2016,9 +2227,9 @@ export interface DeleteNotebookWorkspaceRequest {
 }
 export interface DeleteNotebookWorkspaceResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeletePrivateEndpointConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2032,9 +2243,9 @@ export interface DeletePrivateEndpointConnectionRequest {
 }
 export interface DeletePrivateEndpointConnectionResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2048,9 +2259,9 @@ export interface DeleteServiceRequest {
 }
 export interface DeleteServiceResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSqlResourceSqlContainerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2066,9 +2277,9 @@ export interface DeleteSqlResourceSqlContainerRequest {
 }
 export interface DeleteSqlResourceSqlContainerResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSqlResourceSqlDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2082,9 +2293,9 @@ export interface DeleteSqlResourceSqlDatabaseRequest {
 }
 export interface DeleteSqlResourceSqlDatabaseResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSqlResourceSqlRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2098,9 +2309,9 @@ export interface DeleteSqlResourceSqlRoleAssignmentRequest {
 }
 export interface DeleteSqlResourceSqlRoleAssignmentResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteSqlResourceSqlRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2114,9 +2325,9 @@ export interface DeleteSqlResourceSqlRoleDefinitionRequest {
 }
 export interface DeleteSqlResourceSqlRoleDefinitionResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeleteSqlResourceSqlStoredProcedureRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2134,9 +2345,9 @@ export interface DeleteSqlResourceSqlStoredProcedureRequest {
 }
 export interface DeleteSqlResourceSqlStoredProcedureResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteSqlResourceSqlUserDefinedFunctionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2154,9 +2365,9 @@ export interface DeleteSqlResourceSqlUserDefinedFunctionRequest {
 }
 export interface DeleteSqlResourceSqlUserDefinedFunctionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteTableResourceTableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2170,9 +2381,9 @@ export interface DeleteTableResourceTableRequest {
 }
 export interface DeleteTableResourceTableResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteTableResourceTableRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2186,9 +2397,9 @@ export interface DeleteTableResourceTableRoleAssignmentRequest {
 }
 export interface DeleteTableResourceTableRoleAssignmentResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteTableResourceTableRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2202,9 +2413,9 @@ export interface DeleteTableResourceTableRoleDefinitionRequest {
 }
 export interface DeleteTableResourceTableRoleDefinitionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetCassandraClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2218,21 +2429,21 @@ export interface GetCassandraClusterRequest {
 export type GetCassandraClusterResponseTagsMap = { [key: string]: string | undefined };
 export interface GetCassandraClusterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra cluster. */
-  properties?: ClusterResourceProperties;
+  properties?: ClusterResourceProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetCassandraClusterResponseTagsMap;
+  tags?: GetCassandraClusterResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedCassandraManagedServiceIdentity;
+  identity?: ManagedCassandraManagedServiceIdentity | undefined;
 }
 export interface GetCassandraDataCenterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2246,15 +2457,15 @@ export interface GetCassandraDataCenterRequest {
 }
 export interface GetCassandraDataCenterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra data center. */
-  properties?: DataCenterResourceProperties;
+  properties?: DataCenterResourceProperties | undefined;
 }
 export interface GetCassandraResourceCassandraKeyspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2272,21 +2483,21 @@ export type GetCassandraResourceCassandraKeyspaceResponseTagsMap = {
 };
 export interface GetCassandraResourceCassandraKeyspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Cassandra keyspace */
-  properties?: CassandraKeyspaceGetProperties;
+  properties?: CassandraKeyspaceGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetCassandraResourceCassandraKeyspaceResponseTagsMap;
+  tags?: GetCassandraResourceCassandraKeyspaceResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetCassandraResourceCassandraKeyspaceThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2301,47 +2512,61 @@ export interface GetCassandraResourceCassandraKeyspaceThroughputRequest {
 /** Cosmos DB resource throughput policy */
 export interface ThroughputPolicyResource {
   /** Determines whether the ThroughputPolicy is active or not */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Represents the percentage by which throughput can increase every time throughput policy kicks in. */
-  incrementPercent?: number;
+  incrementPercent?: number | undefined;
 }
 /** Cosmos DB resource auto-upgrade policy */
 export interface AutoUpgradePolicyResource {
   /** Represents throughput policy which service must adhere to for auto-upgrade */
-  throughputPolicy?: ThroughputPolicyResource;
+  throughputPolicy?: ThroughputPolicyResource | undefined;
 }
 /** Cosmos DB provisioned throughput settings object */
 export interface AutoscaleSettingsResource {
   /** Represents maximum throughput container can scale up to. */
   maxThroughput: number;
   /** Cosmos DB resource auto-upgrade policy */
-  autoUpgradePolicy?: AutoUpgradePolicyResource;
+  autoUpgradePolicy?: AutoUpgradePolicyResource | undefined;
   /** Represents target maximum throughput container can scale up to once offer is no longer in pending state. */
-  targetMaxThroughput?: number;
+  targetMaxThroughput?: number | undefined;
 }
+/** Cosmos DB throughput bucket object */
+export interface ThroughputBucketResource {
+  /** Represents the throughput bucket id */
+  id: number;
+  /** Represents maximum percentage throughput that can be used by the bucket */
+  maxThroughputPercentage: number;
+  /** Indicates whether this is the default throughput bucket */
+  isDefaultBucket?: boolean | undefined;
+}
+/** Array of throughput bucket limits to be applied to the Cosmos DB container */
+export type ThroughputSettingsGetPropertiesResourceThroughputBucketsList =
+  Array<ThroughputBucketResource>;
 export interface ThroughputSettingsGetPropertiesResource {
   /** Value of the Cosmos DB resource throughput. Either throughput is required or autoscaleSettings is required, but not both. */
-  throughput?: number;
+  throughput?: number | undefined;
   /** Cosmos DB resource for autoscale settings. Either throughput is required or autoscaleSettings is required, but not both. */
-  autoscaleSettings?: AutoscaleSettingsResource;
+  autoscaleSettings?: AutoscaleSettingsResource | undefined;
   /** The minimum throughput of the resource */
-  minimumThroughput?: string;
+  minimumThroughput?: string | undefined;
   /** The throughput replace is pending */
-  offerReplacePending?: string;
+  offerReplacePending?: string | undefined;
   /** The offer throughput value to instantly scale up without triggering splits */
-  instantMaximumThroughput?: string;
+  instantMaximumThroughput?: string | undefined;
   /** The maximum throughput value or the maximum maxThroughput value (for autoscale) that can be specified */
-  softAllowedMaximumThroughput?: string;
+  softAllowedMaximumThroughput?: string | undefined;
+  /** Array of throughput bucket limits to be applied to the Cosmos DB container */
+  throughputBuckets?: ThroughputSettingsGetPropertiesResourceThroughputBucketsList | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB resource throughput */
 export interface ThroughputSettingsGetProperties {
-  resource?: ThroughputSettingsGetPropertiesResource;
+  resource?: ThroughputSettingsGetPropertiesResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetCassandraResourceCassandraKeyspaceThroughputResponseTagsMap = {
@@ -2349,21 +2574,21 @@ export type GetCassandraResourceCassandraKeyspaceThroughputResponseTagsMap = {
 };
 export interface GetCassandraResourceCassandraKeyspaceThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetCassandraResourceCassandraKeyspaceThroughputResponseTagsMap;
+  tags?: GetCassandraResourceCassandraKeyspaceThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetCassandraResourceCassandraRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2377,15 +2602,15 @@ export interface GetCassandraResourceCassandraRoleAssignmentRequest {
 }
 export interface GetCassandraResourceCassandraRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Assignment. */
-  properties?: CassandraRoleAssignmentResourceProperties;
+  properties?: CassandraRoleAssignmentResourceProperties | undefined;
 }
 export interface GetCassandraResourceCassandraRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2399,15 +2624,15 @@ export interface GetCassandraResourceCassandraRoleDefinitionRequest {
 }
 export interface GetCassandraResourceCassandraRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Definition. */
-  properties?: CassandraRoleDefinitionResourceProperties;
+  properties?: CassandraRoleDefinitionResourceProperties | undefined;
 }
 export interface GetCassandraResourceCassandraTableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2427,21 +2652,21 @@ export type GetCassandraResourceCassandraTableResponseTagsMap = {
 };
 export interface GetCassandraResourceCassandraTableResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Cassandra table */
-  properties?: CassandraTableGetProperties;
+  properties?: CassandraTableGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetCassandraResourceCassandraTableResponseTagsMap;
+  tags?: GetCassandraResourceCassandraTableResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetCassandraResourceCassandraTableThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2461,21 +2686,21 @@ export type GetCassandraResourceCassandraTableThroughputResponseTagsMap = {
 };
 export interface GetCassandraResourceCassandraTableThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetCassandraResourceCassandraTableThroughputResponseTagsMap;
+  tags?: GetCassandraResourceCassandraTableThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetDatabaseAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2491,23 +2716,23 @@ export type GetDatabaseAccountResponseTagsMap = { [key: string]: string | undefi
 export type GetDatabaseAccountResponseKind = "GlobalDocumentDB" | "MongoDB" | "Parse";
 export interface GetDatabaseAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties for the database account. */
-  properties?: DatabaseAccountGetProperties;
+  properties?: DatabaseAccountGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetDatabaseAccountResponseTagsMap;
+  tags?: GetDatabaseAccountResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** Indicates the type of database account. This can only be set at database account creation. */
-  kind?: GetDatabaseAccountResponseKind;
+  kind?: GetDatabaseAccountResponseKind | undefined;
 }
 export interface GetFleetRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2521,19 +2746,19 @@ export interface GetFleetRequest {
 export type GetFleetResponseTagsMap = { [key: string]: string | undefined };
 export interface GetFleetResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetFleetResponseTagsMap;
+  tags?: GetFleetResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties to update Azure Cosmos DB fleet resource. */
-  properties?: FleetResourceProperties;
+  properties?: FleetResourceProperties | undefined;
 }
 export interface GetFleetspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2547,15 +2772,15 @@ export interface GetFleetspaceRequest {
 }
 export interface GetFleetspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to update Azure Cosmos DB Fleetspace. */
-  properties?: FleetspaceProperties;
+  properties?: FleetspaceProperties | undefined;
 }
 export interface GetFleetspaceAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2571,15 +2796,15 @@ export interface GetFleetspaceAccountRequest {
 }
 export interface GetFleetspaceAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** An Azure Cosmos DB Global Database Account which is part of a Fleetspace Account. */
-  properties?: FleetspaceAccountProperties;
+  properties?: FleetspaceAccountProperties | undefined;
 }
 export interface GetGremlinResourceContinuousBackupInformationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2593,21 +2818,21 @@ export interface GetGremlinResourceContinuousBackupInformationRequest {
   /** Cosmos DB graph name. */
   graphName: string;
   /** The name of the continuous backup restore location. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Information about the status of continuous backups. */
 export interface ContinuousBackupInformation {
   /** The latest restorable timestamp for a resource. */
-  latestRestorableTimestamp?: string;
+  latestRestorableTimestamp?: string | undefined;
 }
 /** Backup information of a resource. */
 export interface BackupInformation {
   /** Information about the status of continuous backups. */
-  continuousBackupInformation?: ContinuousBackupInformation;
+  continuousBackupInformation?: ContinuousBackupInformation | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface GetGremlinResourceGremlinDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2622,11 +2847,11 @@ export interface GetGremlinResourceGremlinDatabaseRequest {
 /** Parameters to indicate the information about the restore. */
 export interface RestoreParametersBase {
   /** The id of the restorable database account from which the restore has to be initiated. For example: /subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{restorableDatabaseAccountName} */
-  restoreSource?: string;
+  restoreSource?: string | undefined;
   /** Time to which the account has to be restored (ISO-8601 format). */
-  restoreTimestampInUtc?: string;
+  restoreTimestampInUtc?: string | undefined;
   /** Specifies whether the restored account will have Time-To-Live disabled upon the successful restore. */
-  restoreWithTtlDisabled?: boolean;
+  restoreWithTtlDisabled?: boolean | undefined;
 }
 /** Enum to indicate the mode of resource creation. */
 export type GremlinDatabaseGetPropertiesResourceCreateMode = "Default" | "Restore";
@@ -2634,20 +2859,20 @@ export interface GremlinDatabaseGetPropertiesResource {
   /** Name of the Cosmos DB Gremlin database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of resource creation. */
-  createMode?: GremlinDatabaseGetPropertiesResourceCreateMode;
+  createMode?: GremlinDatabaseGetPropertiesResourceCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB SQL database */
 export interface GremlinDatabaseGetProperties {
-  resource?: GremlinDatabaseGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: GremlinDatabaseGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetGremlinResourceGremlinDatabaseResponseTagsMap = {
@@ -2655,21 +2880,21 @@ export type GetGremlinResourceGremlinDatabaseResponseTagsMap = {
 };
 export interface GetGremlinResourceGremlinDatabaseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB SQL database */
-  properties?: GremlinDatabaseGetProperties;
+  properties?: GremlinDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetGremlinResourceGremlinDatabaseResponseTagsMap;
+  tags?: GetGremlinResourceGremlinDatabaseResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetGremlinResourceGremlinDatabaseThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2687,21 +2912,21 @@ export type GetGremlinResourceGremlinDatabaseThroughputResponseTagsMap = {
 };
 export interface GetGremlinResourceGremlinDatabaseThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetGremlinResourceGremlinDatabaseThroughputResponseTagsMap;
+  tags?: GetGremlinResourceGremlinDatabaseThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetGremlinResourceGremlinGraphRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2730,26 +2955,26 @@ export type IndexesKind = "Hash" | "Range" | "Spatial";
 /** The indexes for the path. */
 export interface Indexes {
   /** The datatype for which the indexing behavior is applied to. */
-  dataType?: IndexesDataType | (string & {});
+  dataType?: IndexesDataType | (string & {}) | undefined;
   /** The precision of the index. -1 is maximum precision. */
-  precision?: number;
+  precision?: number | undefined;
   /** Indicates the type of index. */
-  kind?: IndexesKind | (string & {});
+  kind?: IndexesKind | (string & {}) | undefined;
 }
 /** List of indexes for this path */
 export type IncludedPathIndexesList = Array<Indexes>;
 /** The paths that are included in indexing */
 export interface IncludedPath {
   /** The path for which the indexing behavior applies to. Index paths typically start with root and end with wildcard (/path/*) */
-  path?: string;
+  path?: string | undefined;
   /** List of indexes for this path */
-  indexes?: IncludedPathIndexesList;
+  indexes?: IncludedPathIndexesList | undefined;
 }
 /** List of paths to include in the indexing */
 export type IndexingPolicyIncludedPathsList = Array<IncludedPath>;
 export interface ExcludedPath {
   /** The path for which the indexing behavior applies to. Index paths typically start with root and end with wildcard (/path/*) */
-  path?: string;
+  path?: string | undefined;
 }
 /** List of paths to exclude from indexing */
 export type IndexingPolicyExcludedPathsList = Array<ExcludedPath>;
@@ -2757,9 +2982,9 @@ export type IndexingPolicyExcludedPathsList = Array<ExcludedPath>;
 export type CompositePathSortOrder = "ascending" | "descending";
 export interface CompositePath {
   /** The path for which the indexing behavior applies to. Index paths typically start with root and end with wildcard (/path/*) */
-  path?: string;
+  path?: string | undefined;
   /** Sort order for composite paths. */
-  order?: CompositePathSortOrder | (string & {});
+  order?: CompositePathSortOrder | (string & {}) | undefined;
 }
 export type IndexingPolicyCompositeIndexesItemList = Array<CompositePath>;
 /** List of composite path list */
@@ -2770,9 +2995,9 @@ export type SpatialType = "Point" | "LineString" | "Polygon" | "MultiPolygon";
 export type SpatialSpecTypesList = Array<SpatialType | (string & {})>;
 export interface SpatialSpec {
   /** The path for which the indexing behavior applies to. Index paths typically start with root and end with wildcard (/path/*) */
-  path?: string;
+  path?: string | undefined;
   /** List of path's spatial type */
-  types?: SpatialSpecTypesList;
+  types?: SpatialSpecTypesList | undefined;
 }
 /** List of spatial specifics */
 export type IndexingPolicySpatialIndexesList = Array<SpatialSpec>;
@@ -2786,11 +3011,11 @@ export interface VectorIndex {
   /** The index type of the vector. Currently, flat, diskANN, and quantizedFlat are supported. */
   type: VectorIndexType | (string & {});
   /** The number of bytes used in product quantization of the vectors. A larger value may result in better recall for vector searches at the expense of latency. This is only applicable for the quantizedFlat and diskANN vector index types. */
-  quantizationByteSize?: number;
+  quantizationByteSize?: number | undefined;
   /** This is the size of the candidate list of approximate neighbors stored while building the DiskANN index as part of the optimization processes. Large values may improve recall at the expense of latency. This is only applicable for the diskANN vector index type. */
-  indexingSearchListSize?: number;
+  indexingSearchListSize?: number | undefined;
   /** Array of shard keys for the vector index. This is only applicable for the quantizedFlat and diskANN vector index types. */
-  vectorIndexShardKey?: VectorIndexVectorIndexShardKeyList;
+  vectorIndexShardKey?: VectorIndexVectorIndexShardKeyList | undefined;
 }
 /** List of paths to include in the vector indexing */
 export type IndexingPolicyVectorIndexesList = Array<VectorIndex>;
@@ -2804,21 +3029,21 @@ export type IndexingPolicyFullTextIndexesList = Array<FullTextIndexPath>;
 /** Cosmos DB indexing policy */
 export interface IndexingPolicy {
   /** Indicates if the indexing policy is automatic */
-  automatic?: boolean;
+  automatic?: boolean | undefined;
   /** Indicates the indexing mode. */
-  indexingMode?: IndexingPolicyIndexingMode | (string & {});
+  indexingMode?: IndexingPolicyIndexingMode | (string & {}) | undefined;
   /** List of paths to include in the indexing */
-  includedPaths?: IndexingPolicyIncludedPathsList;
+  includedPaths?: IndexingPolicyIncludedPathsList | undefined;
   /** List of paths to exclude from indexing */
-  excludedPaths?: IndexingPolicyExcludedPathsList;
+  excludedPaths?: IndexingPolicyExcludedPathsList | undefined;
   /** List of composite path list */
-  compositeIndexes?: IndexingPolicyCompositeIndexesList;
+  compositeIndexes?: IndexingPolicyCompositeIndexesList | undefined;
   /** List of spatial specifics */
-  spatialIndexes?: IndexingPolicySpatialIndexesList;
+  spatialIndexes?: IndexingPolicySpatialIndexesList | undefined;
   /** List of paths to include in the vector indexing */
-  vectorIndexes?: IndexingPolicyVectorIndexesList;
+  vectorIndexes?: IndexingPolicyVectorIndexesList | undefined;
   /** List of paths to include in the full text indexing */
-  fullTextIndexes?: IndexingPolicyFullTextIndexesList;
+  fullTextIndexes?: IndexingPolicyFullTextIndexesList | undefined;
 }
 /** List of paths using which data within the container can be partitioned */
 export type ContainerPartitionKeyPathsList = Array<string>;
@@ -2827,38 +3052,38 @@ export type ContainerPartitionKeyKind = "Hash" | "Range" | "MultiHash";
 /** The configuration of the partition key to be used for partitioning data into multiple partitions */
 export interface ContainerPartitionKey {
   /** List of paths using which data within the container can be partitioned */
-  paths?: ContainerPartitionKeyPathsList;
+  paths?: ContainerPartitionKeyPathsList | undefined;
   /** Indicates the kind of algorithm used for partitioning. For MultiHash, multiple partition keys (upto three maximum) are supported for container create */
-  kind?: ContainerPartitionKeyKind;
+  kind?: ContainerPartitionKeyKind | undefined;
   /** Indicates the version of the partition key definition */
-  version?: number;
+  version?: number | undefined;
   /** Indicates if the container is using a system generated partition key */
-  systemKey?: boolean;
+  systemKey?: boolean | undefined;
 }
 /** List of paths must be unique for each document in the Azure Cosmos DB service */
 export type UniqueKeyPathsList = Array<string>;
 /** The unique key on that enforces uniqueness constraint on documents in the collection in the Azure Cosmos DB service. */
 export interface UniqueKey {
   /** List of paths must be unique for each document in the Azure Cosmos DB service */
-  paths?: UniqueKeyPathsList;
+  paths?: UniqueKeyPathsList | undefined;
 }
 /** List of unique keys on that enforces uniqueness constraint on documents in the collection in the Azure Cosmos DB service. */
 export type UniqueKeyPolicyUniqueKeysList = Array<UniqueKey>;
 /** The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service. */
 export interface UniqueKeyPolicy {
   /** List of unique keys on that enforces uniqueness constraint on documents in the collection in the Azure Cosmos DB service. */
-  uniqueKeys?: UniqueKeyPolicyUniqueKeysList;
+  uniqueKeys?: UniqueKeyPolicyUniqueKeysList | undefined;
 }
 /** Indicates the conflict resolution mode. */
 export type ConflictResolutionPolicyMode = "LastWriterWins" | "Custom";
 /** The conflict resolution policy for the container. */
 export interface ConflictResolutionPolicy {
   /** Indicates the conflict resolution mode. */
-  mode?: ConflictResolutionPolicyMode | (string & {});
+  mode?: ConflictResolutionPolicyMode | (string & {}) | undefined;
   /** The conflict resolution path in the case of LastWriterWins mode. */
-  conflictResolutionPath?: string;
+  conflictResolutionPath?: string | undefined;
   /** The procedure to resolve conflicts in the case of custom mode. */
-  conflictResolutionProcedure?: string;
+  conflictResolutionProcedure?: string | undefined;
 }
 /** Enum to indicate the mode of resource creation. */
 export type GremlinGraphGetPropertiesResourceCreateMode = "Default" | "Restore";
@@ -2866,52 +3091,52 @@ export interface GremlinGraphGetPropertiesResource {
   /** Name of the Cosmos DB Gremlin graph */
   id: string;
   /** The configuration of the indexing policy. By default, the indexing is automatic for all document paths within the graph */
-  indexingPolicy?: IndexingPolicy;
+  indexingPolicy?: IndexingPolicy | undefined;
   /** The configuration of the partition key to be used for partitioning data into multiple partitions */
-  partitionKey?: ContainerPartitionKey;
+  partitionKey?: ContainerPartitionKey | undefined;
   /** Default time to live */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service. */
-  uniqueKeyPolicy?: UniqueKeyPolicy;
+  uniqueKeyPolicy?: UniqueKeyPolicy | undefined;
   /** The conflict resolution policy for the graph. */
-  conflictResolutionPolicy?: ConflictResolutionPolicy;
+  conflictResolutionPolicy?: ConflictResolutionPolicy | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of resource creation. */
-  createMode?: GremlinGraphGetPropertiesResourceCreateMode;
+  createMode?: GremlinGraphGetPropertiesResourceCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB Gremlin graph */
 export interface GremlinGraphGetProperties {
-  resource?: GremlinGraphGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: GremlinGraphGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetGremlinResourceGremlinGraphResponseTagsMap = { [key: string]: string | undefined };
 export interface GetGremlinResourceGremlinGraphResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Gremlin graph */
-  properties?: GremlinGraphGetProperties;
+  properties?: GremlinGraphGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetGremlinResourceGremlinGraphResponseTagsMap;
+  tags?: GetGremlinResourceGremlinGraphResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetGremlinResourceGremlinGraphThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2931,21 +3156,21 @@ export type GetGremlinResourceGremlinGraphThroughputResponseTagsMap = {
 };
 export interface GetGremlinResourceGremlinGraphThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetGremlinResourceGremlinGraphThroughputResponseTagsMap;
+  tags?: GetGremlinResourceGremlinGraphThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetGremlinResourceGremlinRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2960,25 +3185,25 @@ export interface GetGremlinResourceGremlinRoleAssignmentRequest {
 /** Azure Cosmos DB Gremlin Role Assignment resource object. */
 export interface GremlinRoleAssignmentResourceProperties {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Gremlin Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Gremlin Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface GetGremlinResourceGremlinRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Assignment. */
-  properties?: GremlinRoleAssignmentResourceProperties;
+  properties?: GremlinRoleAssignmentResourceProperties | undefined;
 }
 export interface GetGremlinResourceGremlinRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2997,27 +3222,27 @@ export type GremlinRoleDefinitionResourcePropertiesPermissionsList = Array<Permi
 /** Azure Cosmos DB Gremlin Role Definition resource object. */
 export interface GremlinRoleDefinitionResourceProperties {
   /** The path id for the Role Definition. */
-  id?: string;
+  id?: string | undefined;
   /** A user-friendly name for the Role Definition. Must be unique for the database account. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** Indicates whether the Role Definition was built-in or user created. */
-  type?: RoleDefinitionType | (string & {});
+  type?: RoleDefinitionType | (string & {}) | undefined;
   /** A set of fully qualified Scopes at or below which Gremlin Role Assignments may be created using this Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Must have at least one element. Scopes higher than Database account are not enforceable as assignable Scopes. Note that resources referenced in assignable Scopes need not exist. */
-  assignableScopes?: GremlinRoleDefinitionResourcePropertiesAssignableScopesList;
+  assignableScopes?: GremlinRoleDefinitionResourcePropertiesAssignableScopesList | undefined;
   /** The set of operations allowed through this Role Definition. */
-  permissions?: GremlinRoleDefinitionResourcePropertiesPermissionsList;
+  permissions?: GremlinRoleDefinitionResourcePropertiesPermissionsList | undefined;
 }
 export interface GetGremlinResourceGremlinRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Definition. */
-  properties?: GremlinRoleDefinitionResourceProperties;
+  properties?: GremlinRoleDefinitionResourceProperties | undefined;
 }
 export interface GetLocationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3025,36 +3250,34 @@ export interface GetLocationRequest {
   /** Cosmos DB region, with spaces between words and each word capitalized. */
   location: string;
 }
-/** Enum to indicate type of backup storage redundancy. */
-export type BackupStorageRedundancy = "Geo" | "Local" | "Zone";
 /** The properties of available backup storage redundancies. */
 export type LocationPropertiesBackupStorageRedundanciesList = Array<BackupStorageRedundancy>;
 /** Cosmos DB location metadata */
 export interface LocationProperties {
   /** Flag indicating whether the location supports availability zones or not. */
-  supportsAvailabilityZone?: boolean;
+  supportsAvailabilityZone?: boolean | undefined;
   /** Flag indicating whether the location is residency sensitive. */
-  isResidencyRestricted?: boolean;
+  isResidencyRestricted?: boolean | undefined;
   /** The properties of available backup storage redundancies. */
-  backupStorageRedundancies?: LocationPropertiesBackupStorageRedundanciesList;
+  backupStorageRedundancies?: LocationPropertiesBackupStorageRedundanciesList | undefined;
   /** Flag indicating whether the subscription have access in region for Non-Availability Zones. */
-  isSubscriptionRegionAccessAllowedForRegular?: boolean;
+  isSubscriptionRegionAccessAllowedForRegular?: boolean | undefined;
   /** Flag indicating whether the subscription have access in region for Availability Zones(Az). */
-  isSubscriptionRegionAccessAllowedForAz?: boolean;
+  isSubscriptionRegionAccessAllowedForAz?: boolean | undefined;
   /** Enum to indicate current buildout status of the region. */
-  status?: Status;
+  status?: Status | undefined;
 }
 export interface GetLocationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Cosmos DB location metadata */
-  properties?: LocationProperties;
+  properties?: LocationProperties | undefined;
 }
 export interface GetMongoDBResourceContinuousBackupInformationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3068,7 +3291,7 @@ export interface GetMongoDBResourceContinuousBackupInformationRequest {
   /** Cosmos DB collection name. */
   collectionName: string;
   /** The name of the continuous backup restore location. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetMongoDBResourceMongoDBCollectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3091,21 +3314,21 @@ export type MongoIndexKeysKeysList = Array<string>;
 /** Cosmos DB MongoDB collection resource object */
 export interface MongoIndexKeys {
   /** List of keys for each MongoDB collection in the Azure Cosmos DB service */
-  keys?: MongoIndexKeysKeysList;
+  keys?: MongoIndexKeysKeysList | undefined;
 }
 /** Cosmos DB MongoDB collection index options */
 export interface MongoIndexOptions {
   /** Expire after seconds */
-  expireAfterSeconds?: number;
+  expireAfterSeconds?: number | undefined;
   /** Is unique or not */
-  unique?: boolean;
+  unique?: boolean | undefined;
 }
 /** Cosmos DB MongoDB collection index key */
 export interface MongoIndex {
   /** Cosmos DB MongoDB collection index keys */
-  key?: MongoIndexKeys;
+  key?: MongoIndexKeys | undefined;
   /** Cosmos DB MongoDB collection index key options */
-  options?: MongoIndexOptions;
+  options?: MongoIndexOptions | undefined;
 }
 /** List of index keys */
 export type MongoDBCollectionGetPropertiesResourceIndexesList = Array<MongoIndex>;
@@ -3115,26 +3338,26 @@ export interface MongoDBCollectionGetPropertiesResource {
   /** Name of the Cosmos DB MongoDB collection */
   id: string;
   /** A key-value pair of shard keys to be applied for the request. */
-  shardKey?: MongoDBCollectionGetPropertiesResourceShardKeyMap;
+  shardKey?: MongoDBCollectionGetPropertiesResourceShardKeyMap | undefined;
   /** List of index keys */
-  indexes?: MongoDBCollectionGetPropertiesResourceIndexesList;
+  indexes?: MongoDBCollectionGetPropertiesResourceIndexesList | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of resource creation. */
-  createMode?: MongoDBCollectionGetPropertiesResourceCreateMode;
+  createMode?: MongoDBCollectionGetPropertiesResourceCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB MongoDB collection */
 export interface MongoDBCollectionGetProperties {
-  resource?: MongoDBCollectionGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: MongoDBCollectionGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetMongoDBResourceMongoDBCollectionResponseTagsMap = {
@@ -3142,21 +3365,21 @@ export type GetMongoDBResourceMongoDBCollectionResponseTagsMap = {
 };
 export interface GetMongoDBResourceMongoDBCollectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB MongoDB collection */
-  properties?: MongoDBCollectionGetProperties;
+  properties?: MongoDBCollectionGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetMongoDBResourceMongoDBCollectionResponseTagsMap;
+  tags?: GetMongoDBResourceMongoDBCollectionResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetMongoDBResourceMongoDBCollectionThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3176,21 +3399,21 @@ export type GetMongoDBResourceMongoDBCollectionThroughputResponseTagsMap = {
 };
 export interface GetMongoDBResourceMongoDBCollectionThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetMongoDBResourceMongoDBCollectionThroughputResponseTagsMap;
+  tags?: GetMongoDBResourceMongoDBCollectionThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetMongoDBResourceMongoDBDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3208,20 +3431,20 @@ export interface MongoDBDatabaseGetPropertiesResource {
   /** Name of the Cosmos DB MongoDB database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: MongoDBDatabaseGetPropertiesResourceCreateMode;
+  createMode?: MongoDBDatabaseGetPropertiesResourceCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB MongoDB database */
 export interface MongoDBDatabaseGetProperties {
-  resource?: MongoDBDatabaseGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: MongoDBDatabaseGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetMongoDBResourceMongoDBDatabaseResponseTagsMap = {
@@ -3229,21 +3452,21 @@ export type GetMongoDBResourceMongoDBDatabaseResponseTagsMap = {
 };
 export interface GetMongoDBResourceMongoDBDatabaseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB MongoDB database */
-  properties?: MongoDBDatabaseGetProperties;
+  properties?: MongoDBDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetMongoDBResourceMongoDBDatabaseResponseTagsMap;
+  tags?: GetMongoDBResourceMongoDBDatabaseResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetMongoDBResourceMongoDBDatabaseThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3261,21 +3484,21 @@ export type GetMongoDBResourceMongoDBDatabaseThroughputResponseTagsMap = {
 };
 export interface GetMongoDBResourceMongoDBDatabaseThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetMongoDBResourceMongoDBDatabaseThroughputResponseTagsMap;
+  tags?: GetMongoDBResourceMongoDBDatabaseThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetMongoDBResourceMongoRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3292,54 +3515,54 @@ export type MongoRoleDefinitionType = "BuiltInRole" | "CustomRole";
 /** An Azure Cosmos DB Mongo DB Resource. */
 export interface PrivilegeResource {
   /** The database name the role is applied. */
-  db?: string;
+  db?: string | undefined;
   /** The collection name the role is applied. */
-  collection?: string;
+  collection?: string | undefined;
 }
 /** An array of actions that are allowed. */
 export type PrivilegeActionsList = Array<string>;
 /** The set of data plane operations permitted through this Role Definition. */
 export interface Privilege {
   /** An Azure Cosmos DB Mongo DB Resource. */
-  resource?: PrivilegeResource;
+  resource?: PrivilegeResource | undefined;
   /** An array of actions that are allowed. */
-  actions?: PrivilegeActionsList;
+  actions?: PrivilegeActionsList | undefined;
 }
 /** A set of privileges contained by the Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Scopes higher than Database are not enforceable as privilege. */
 export type MongoRoleDefinitionResourcePrivilegesList = Array<Privilege>;
 /** The set of roles permitted through this Role Definition. */
 export interface Role {
   /** The database name the role is applied. */
-  db?: string;
+  db?: string | undefined;
   /** The role name. */
-  role?: string;
+  role?: string | undefined;
 }
 /** The set of roles inherited by this Role Definition. */
 export type MongoRoleDefinitionResourceRolesList = Array<Role>;
 /** Azure Cosmos DB Mongo Role Definition resource object. */
 export interface MongoRoleDefinitionResource {
   /** A user-friendly name for the Role Definition. Must be unique for the database account. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** Indicates whether the Role Definition was built-in or user created. */
-  type?: MongoRoleDefinitionType | (string & {});
+  type?: MongoRoleDefinitionType | (string & {}) | undefined;
   /** The database name for which access is being granted for this Role Definition. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** A set of privileges contained by the Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Scopes higher than Database are not enforceable as privilege. */
-  privileges?: MongoRoleDefinitionResourcePrivilegesList;
+  privileges?: MongoRoleDefinitionResourcePrivilegesList | undefined;
   /** The set of roles inherited by this Role Definition. */
-  roles?: MongoRoleDefinitionResourceRolesList;
+  roles?: MongoRoleDefinitionResourceRolesList | undefined;
 }
 export interface GetMongoDBResourceMongoRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Mongo Role Definition. */
-  properties?: MongoRoleDefinitionResource;
+  properties?: MongoRoleDefinitionResource | undefined;
 }
 export interface GetMongoDBResourceMongoUserDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3356,29 +3579,29 @@ export type MongoUserDefinitionResourceRolesList = Array<Role>;
 /** Azure Cosmos DB Mongo User Definition resource object. */
 export interface MongoUserDefinitionResource {
   /** The user name for User Definition. */
-  userName?: string;
+  userName?: string | undefined;
   /** The password for User Definition. Response does not contain user password. */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
   /** The database name for which access is being granted for this User Definition. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** A custom definition for the USer Definition. */
-  customData?: string;
+  customData?: string | undefined;
   /** The set of roles inherited by the User Definition. */
-  roles?: MongoUserDefinitionResourceRolesList;
+  roles?: MongoUserDefinitionResourceRolesList | undefined;
   /** The Mongo Auth mechanism. For now, we only support auth mechanism SCRAM-SHA-256. */
-  mechanisms?: string;
+  mechanisms?: string | undefined;
 }
 export interface GetMongoDBResourceMongoUserDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the User Definition. */
-  properties?: MongoUserDefinitionResource;
+  properties?: MongoUserDefinitionResource | undefined;
 }
 export interface GetMongoMIResourceMongoMIRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3393,25 +3616,25 @@ export interface GetMongoMIResourceMongoMIRoleAssignmentRequest {
 /** Azure Cosmos DB MongoMI Role Assignment resource object. */
 export interface MongoMIRoleAssignmentResourceProperties {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this MongoMI Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this MongoMI Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface GetMongoMIResourceMongoMIRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Assignment. */
-  properties?: MongoMIRoleAssignmentResourceProperties;
+  properties?: MongoMIRoleAssignmentResourceProperties | undefined;
 }
 export interface GetMongoMIResourceMongoMIRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3430,27 +3653,27 @@ export type MongoMIRoleDefinitionResourcePropertiesPermissionsList = Array<Permi
 /** Azure Cosmos DB MongoMI Role Definition resource object. */
 export interface MongoMIRoleDefinitionResourceProperties {
   /** The path id for the Role Definition. */
-  id?: string;
+  id?: string | undefined;
   /** A user-friendly name for the Role Definition. Must be unique for the database account. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** Indicates whether the Role Definition was built-in or user created. */
-  type?: RoleDefinitionType | (string & {});
+  type?: RoleDefinitionType | (string & {}) | undefined;
   /** A set of fully qualified Scopes at or below which MongoMI Role Assignments may be created using this Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Must have at least one element. Scopes higher than Database account are not enforceable as assignable Scopes. Note that resources referenced in assignable Scopes need not exist. */
-  assignableScopes?: MongoMIRoleDefinitionResourcePropertiesAssignableScopesList;
+  assignableScopes?: MongoMIRoleDefinitionResourcePropertiesAssignableScopesList | undefined;
   /** The set of operations allowed through this Role Definition. */
-  permissions?: MongoMIRoleDefinitionResourcePropertiesPermissionsList;
+  permissions?: MongoMIRoleDefinitionResourcePropertiesPermissionsList | undefined;
 }
 export interface GetMongoMIResourceMongoMIRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Definition. */
-  properties?: MongoMIRoleDefinitionResourceProperties;
+  properties?: MongoMIRoleDefinitionResourceProperties | undefined;
 }
 export type GetNotebookWorkspaceRequestNotebookWorkspaceName = "default";
 export interface GetNotebookWorkspaceRequest {
@@ -3466,21 +3689,21 @@ export interface GetNotebookWorkspaceRequest {
 /** Properties of a notebook workspace resource. */
 export interface NotebookWorkspaceProperties {
   /** Specifies the endpoint of Notebook server. */
-  notebookServerEndpoint?: string;
+  notebookServerEndpoint?: string | undefined;
   /** Status of the notebook workspace. Possible values are: Creating, Online, Deleting, Failed, Updating. */
-  status?: string;
+  status?: string | undefined;
 }
 export interface GetNotebookWorkspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: NotebookWorkspaceProperties;
+  properties?: NotebookWorkspaceProperties | undefined;
 }
 export interface GetPrivateEndpointConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3494,15 +3717,15 @@ export interface GetPrivateEndpointConnectionRequest {
 }
 export interface GetPrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 export interface GetPrivateLinkResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3521,23 +3744,23 @@ export type PrivateLinkResourcePropertiesRequiredZoneNamesList = Array<string>;
 /** Properties of a private link resource. */
 export interface PrivateLinkResourceProperties {
   /** The private link resource group id. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The private link resource required member names. */
-  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList;
+  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList | undefined;
   /** The private link resource required zone names. */
-  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList;
+  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList | undefined;
 }
 export interface GetPrivateLinkResourceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
 export interface GetRestorableDatabaseAccountByLocationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3552,13 +3775,13 @@ export type ApiType = "MongoDB" | "Gremlin" | "Cassandra" | "Table" | "Sql" | "G
 /** Properties of the regional restorable account. */
 export interface RestorableLocationResource {
   /** The location of the regional restorable account. */
-  locationName?: string;
+  locationName?: string | undefined;
   /** The instance id of the regional restorable account. */
-  regionalDatabaseAccountInstanceId?: string;
+  regionalDatabaseAccountInstanceId?: string | undefined;
   /** The creation time of the regional restorable database account (ISO-8601 format). */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The time at which the regional restorable database account has been deleted (ISO-8601 format). */
-  deletionTime?: string;
+  deletionTime?: string | undefined;
 }
 /** List of regions where the of the database account can be restored from. */
 export type RestorableDatabaseAccountPropertiesRestorableLocationsList =
@@ -3566,31 +3789,31 @@ export type RestorableDatabaseAccountPropertiesRestorableLocationsList =
 /** The properties of a restorable database account. */
 export interface RestorableDatabaseAccountProperties {
   /** The name of the global database account */
-  accountName?: string;
+  accountName?: string | undefined;
   /** The creation time of the restorable database account (ISO-8601 format). */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The least recent time at which the database account can be restored to (ISO-8601 format). */
-  oldestRestorableTime?: string;
+  oldestRestorableTime?: string | undefined;
   /** The time at which the restorable database account has been deleted (ISO-8601 format). */
-  deletionTime?: string;
+  deletionTime?: string | undefined;
   /** The API type of the restorable database account. */
-  apiType?: ApiType;
+  apiType?: ApiType | undefined;
   /** List of regions where the of the database account can be restored from. */
-  restorableLocations?: RestorableDatabaseAccountPropertiesRestorableLocationsList;
+  restorableLocations?: RestorableDatabaseAccountPropertiesRestorableLocationsList | undefined;
 }
 export interface GetRestorableDatabaseAccountByLocationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a restorable database account. */
-  properties?: RestorableDatabaseAccountProperties;
+  properties?: RestorableDatabaseAccountProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3604,15 +3827,15 @@ export interface GetServiceRequest {
 }
 export interface GetServiceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Services response resource. */
-  properties?: ServiceResourceProperties;
+  properties?: ServiceResourceProperties | undefined;
 }
 export interface GetSqlResourceClientEncryptionKeyRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3629,45 +3852,45 @@ export interface GetSqlResourceClientEncryptionKeyRequest {
 /** Represents key wrap metadata that a key wrapping provider can use to wrap/unwrap a client encryption key. */
 export interface KeyWrapMetadata {
   /** The name of associated KeyEncryptionKey (aka CustomerManagedKey). */
-  name?: string;
+  name?: string | undefined;
   /** ProviderName of KeyStoreProvider. */
-  type?: string;
+  type?: string | undefined;
   /** Reference / link to the KeyEncryptionKey. */
-  value?: string;
+  value?: string | undefined;
   /** Algorithm used in wrapping and unwrapping of the data encryption key. */
-  algorithm?: string;
+  algorithm?: string | undefined;
 }
 export interface ClientEncryptionKeyGetPropertiesResource {
   /** Name of the ClientEncryptionKey */
-  id?: string;
+  id?: string | undefined;
   /** Encryption algorithm that will be used along with this client encryption key to encrypt/decrypt data. */
-  encryptionAlgorithm?: string;
+  encryptionAlgorithm?: string | undefined;
   /** Wrapped (encrypted) form of the key represented as a byte array. */
-  wrappedDataEncryptionKey?: string;
+  wrappedDataEncryptionKey?: string | Redacted.Redacted<string> | undefined;
   /** Metadata for the wrapping provider that can be used to unwrap the wrapped client encryption key. */
-  keyWrapMetadata?: KeyWrapMetadata;
+  keyWrapMetadata?: KeyWrapMetadata | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of a ClientEncryptionKey resource */
 export interface ClientEncryptionKeyGetProperties {
-  resource?: ClientEncryptionKeyGetPropertiesResource;
+  resource?: ClientEncryptionKeyGetPropertiesResource | undefined;
 }
 export interface GetSqlResourceClientEncryptionKeyResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a ClientEncryptionKey */
-  properties?: ClientEncryptionKeyGetProperties;
+  properties?: ClientEncryptionKeyGetProperties | undefined;
 }
 export interface GetSqlResourceContinuousBackupInformationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3681,7 +3904,7 @@ export interface GetSqlResourceContinuousBackupInformationRequest {
   /** Cosmos DB container name. */
   containerName: string;
   /** The name of the continuous backup restore location. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetSqlResourceSqlContainerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3720,9 +3943,9 @@ export type SqlContainerGetPropertiesResourceCreateMode = "Default" | "Restore";
 /** The definition of a computed property */
 export interface ComputedProperty {
   /** The name of a computed property, for example - "cp_lowerName" */
-  name?: string;
+  name?: string | undefined;
   /** The query that evaluates the value for computed property, for example - "SELECT VALUE LOWER(c.name) FROM c" */
-  query?: string;
+  query?: string | undefined;
 }
 /** List of computed properties */
 export type SqlContainerGetPropertiesResourceComputedPropertiesList = Array<ComputedProperty>;
@@ -3746,82 +3969,82 @@ export type VectorEmbeddingPolicyVectorEmbeddingsList = Array<VectorEmbedding>;
 /** Cosmos DB Vector Embedding Policy */
 export interface VectorEmbeddingPolicy {
   /** List of vector embeddings */
-  vectorEmbeddings?: VectorEmbeddingPolicyVectorEmbeddingsList;
+  vectorEmbeddings?: VectorEmbeddingPolicyVectorEmbeddingsList | undefined;
 }
 /** Represents the full text path specification. */
 export interface FullTextPath {
   /** The path to the full text field in the document. */
   path: string;
   /** The language of the full text field in the document. */
-  language?: string;
+  language?: string | undefined;
 }
 /** List of FullText Paths */
 export type FullTextPolicyFullTextPathsList = Array<FullTextPath>;
 /** Cosmos DB FullText Policy */
 export interface FullTextPolicy {
   /** The default language for a full text paths. */
-  defaultLanguage?: string;
+  defaultLanguage?: string | undefined;
   /** List of FullText Paths */
-  fullTextPaths?: FullTextPolicyFullTextPathsList;
+  fullTextPaths?: FullTextPolicyFullTextPathsList | undefined;
 }
 export interface SqlContainerGetPropertiesResource {
   /** Name of the Cosmos DB SQL container */
   id: string;
   /** The configuration of the indexing policy. By default, the indexing is automatic for all document paths within the container */
-  indexingPolicy?: IndexingPolicy;
+  indexingPolicy?: IndexingPolicy | undefined;
   /** The configuration of the partition key to be used for partitioning data into multiple partitions */
-  partitionKey?: ContainerPartitionKey;
+  partitionKey?: ContainerPartitionKey | undefined;
   /** Default time to live */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service. */
-  uniqueKeyPolicy?: UniqueKeyPolicy;
+  uniqueKeyPolicy?: UniqueKeyPolicy | undefined;
   /** The conflict resolution policy for the container. */
-  conflictResolutionPolicy?: ConflictResolutionPolicy;
+  conflictResolutionPolicy?: ConflictResolutionPolicy | undefined;
   /** The client encryption policy for the container. */
-  clientEncryptionPolicy?: ClientEncryptionPolicy;
+  clientEncryptionPolicy?: ClientEncryptionPolicy | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: SqlContainerGetPropertiesResourceCreateMode;
+  createMode?: SqlContainerGetPropertiesResourceCreateMode | undefined;
   /** List of computed properties */
-  computedProperties?: SqlContainerGetPropertiesResourceComputedPropertiesList;
+  computedProperties?: SqlContainerGetPropertiesResourceComputedPropertiesList | undefined;
   /** The vector embedding policy for the container. */
-  vectorEmbeddingPolicy?: VectorEmbeddingPolicy;
+  vectorEmbeddingPolicy?: VectorEmbeddingPolicy | undefined;
   /** The FullText policy for the container. */
-  fullTextPolicy?: FullTextPolicy;
+  fullTextPolicy?: FullTextPolicy | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB container */
 export interface SqlContainerGetProperties {
-  resource?: SqlContainerGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: SqlContainerGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetSqlResourceSqlContainerResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlResourceSqlContainerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB container */
-  properties?: SqlContainerGetProperties;
+  properties?: SqlContainerGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetSqlResourceSqlContainerResponseTagsMap;
+  tags?: GetSqlResourceSqlContainerResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetSqlResourceSqlContainerThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3841,21 +4064,21 @@ export type GetSqlResourceSqlContainerThroughputResponseTagsMap = {
 };
 export interface GetSqlResourceSqlContainerThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetSqlResourceSqlContainerThroughputResponseTagsMap;
+  tags?: GetSqlResourceSqlContainerThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetSqlResourceSqlDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3873,44 +4096,44 @@ export interface SqlDatabaseGetPropertiesResource {
   /** Name of the Cosmos DB SQL database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: SqlDatabaseGetPropertiesResourceCreateMode;
+  createMode?: SqlDatabaseGetPropertiesResourceCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
   /** A system generated property that specified the addressable path of the collections resource. */
-  _colls?: string;
+  _colls?: string | undefined;
   /** A system generated property that specifies the addressable path of the users resource. */
-  _users?: string;
+  _users?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB SQL database */
 export interface SqlDatabaseGetProperties {
-  resource?: SqlDatabaseGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: SqlDatabaseGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetSqlResourceSqlDatabaseResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlResourceSqlDatabaseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB SQL database */
-  properties?: SqlDatabaseGetProperties;
+  properties?: SqlDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetSqlResourceSqlDatabaseResponseTagsMap;
+  tags?: GetSqlResourceSqlDatabaseResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetSqlResourceSqlDatabaseThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3928,21 +4151,21 @@ export type GetSqlResourceSqlDatabaseThroughputResponseTagsMap = {
 };
 export interface GetSqlResourceSqlDatabaseThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetSqlResourceSqlDatabaseThroughputResponseTagsMap;
+  tags?: GetSqlResourceSqlDatabaseThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetSqlResourceSqlRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3957,23 +4180,23 @@ export interface GetSqlResourceSqlRoleAssignmentRequest {
 /** Azure Cosmos DB SQL Role Assignment resource object. */
 export interface SqlRoleAssignmentResource {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
 }
 export interface GetSqlResourceSqlRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Role Assignment. */
-  properties?: SqlRoleAssignmentResource;
+  properties?: SqlRoleAssignmentResource | undefined;
 }
 export interface GetSqlResourceSqlRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3992,25 +4215,25 @@ export type SqlRoleDefinitionResourcePermissionsList = Array<Permission>;
 /** Azure Cosmos DB SQL Role Definition resource object. */
 export interface SqlRoleDefinitionResource {
   /** A user-friendly name for the Role Definition. Must be unique for the database account. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** Indicates whether the Role Definition was built-in or user created. */
-  type?: RoleDefinitionType | (string & {});
+  type?: RoleDefinitionType | (string & {}) | undefined;
   /** A set of fully qualified Scopes at or below which Role Assignments may be created using this Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Must have at least one element. Scopes higher than Database account are not enforceable as assignable Scopes. Note that resources referenced in assignable Scopes need not exist. */
-  assignableScopes?: SqlRoleDefinitionResourceAssignableScopesList;
+  assignableScopes?: SqlRoleDefinitionResourceAssignableScopesList | undefined;
   /** The set of operations allowed through this Role Definition. */
-  permissions?: SqlRoleDefinitionResourcePermissionsList;
+  permissions?: SqlRoleDefinitionResourcePermissionsList | undefined;
 }
 export interface GetSqlResourceSqlRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Role Definition. */
-  properties?: SqlRoleDefinitionResource;
+  properties?: SqlRoleDefinitionResource | undefined;
 }
 export interface GetSqlResourceSqlStoredProcedureRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4030,37 +4253,37 @@ export interface SqlStoredProcedureGetPropertiesResource {
   /** Name of the Cosmos DB SQL storedProcedure */
   id: string;
   /** Body of the Stored Procedure */
-  body?: string;
+  body?: string | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB StoredProcedure */
 export interface SqlStoredProcedureGetProperties {
-  resource?: SqlStoredProcedureGetPropertiesResource;
+  resource?: SqlStoredProcedureGetPropertiesResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetSqlResourceSqlStoredProcedureResponseTagsMap = { [key: string]: string | undefined };
 export interface GetSqlResourceSqlStoredProcedureResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB storedProcedure */
-  properties?: SqlStoredProcedureGetProperties;
+  properties?: SqlStoredProcedureGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetSqlResourceSqlStoredProcedureResponseTagsMap;
+  tags?: GetSqlResourceSqlStoredProcedureResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetSqlResourceSqlUserDefinedFunctionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4080,17 +4303,17 @@ export interface SqlUserDefinedFunctionGetPropertiesResource {
   /** Name of the Cosmos DB SQL userDefinedFunction */
   id: string;
   /** Body of the User Defined Function */
-  body?: string;
+  body?: string | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB userDefinedFunction */
 export interface SqlUserDefinedFunctionGetProperties {
-  resource?: SqlUserDefinedFunctionGetPropertiesResource;
+  resource?: SqlUserDefinedFunctionGetPropertiesResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetSqlResourceSqlUserDefinedFunctionResponseTagsMap = {
@@ -4098,21 +4321,21 @@ export type GetSqlResourceSqlUserDefinedFunctionResponseTagsMap = {
 };
 export interface GetSqlResourceSqlUserDefinedFunctionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB userDefinedFunction */
-  properties?: SqlUserDefinedFunctionGetProperties;
+  properties?: SqlUserDefinedFunctionGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetSqlResourceSqlUserDefinedFunctionResponseTagsMap;
+  tags?: GetSqlResourceSqlUserDefinedFunctionResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetTableResourceContinuousBackupInformationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4124,7 +4347,7 @@ export interface GetTableResourceContinuousBackupInformationRequest {
   /** Cosmos DB table name. */
   tableName: string;
   /** The name of the continuous backup restore location. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetTableResourceTableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4142,40 +4365,40 @@ export interface TableGetPropertiesResource {
   /** Name of the Cosmos DB table */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: TableGetPropertiesResourceCreateMode;
+  createMode?: TableGetPropertiesResourceCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos Table */
 export interface TableGetProperties {
-  resource?: TableGetPropertiesResource;
-  options?: OptionsResource;
+  resource?: TableGetPropertiesResource | undefined;
+  options?: OptionsResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GetTableResourceTableResponseTagsMap = { [key: string]: string | undefined };
 export interface GetTableResourceTableResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Table */
-  properties?: TableGetProperties;
+  properties?: TableGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetTableResourceTableResponseTagsMap;
+  tags?: GetTableResourceTableResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface GetTableResourceTableRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4190,25 +4413,25 @@ export interface GetTableResourceTableRoleAssignmentRequest {
 /** Azure Cosmos DB Table Role Assignment resource object. */
 export interface TableRoleAssignmentResourceProperties {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Table Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Table Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** Provisioning state of the resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface GetTableResourceTableRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Table Role Assignment. */
-  properties?: TableRoleAssignmentResourceProperties;
+  properties?: TableRoleAssignmentResourceProperties | undefined;
 }
 export interface GetTableResourceTableRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4227,27 +4450,27 @@ export type TableRoleDefinitionResourcePropertiesPermissionsList = Array<Permiss
 /** Azure Cosmos DB Table Role Definition resource object. */
 export interface TableRoleDefinitionResourceProperties {
   /** The path id for the Role Definition. */
-  id?: string;
+  id?: string | undefined;
   /** A user-friendly name for the Role Definition. Must be unique for the database account. */
-  roleName?: string;
+  roleName?: string | undefined;
   /** Indicates whether the Role Definition was built-in or user created. */
-  type?: RoleDefinitionType | (string & {});
+  type?: RoleDefinitionType | (string & {}) | undefined;
   /** A set of fully qualified Scopes at or below which Table Role Assignments may be created using this Role Definition. This will allow application of this Role Definition on the entire database account or any underlying Database / Collection. Must have at least one element. Scopes higher than Database account are not enforceable as assignable Scopes. Note that resources referenced in assignable Scopes need not exist. */
-  assignableScopes?: TableRoleDefinitionResourcePropertiesAssignableScopesList;
+  assignableScopes?: TableRoleDefinitionResourcePropertiesAssignableScopesList | undefined;
   /** The set of operations allowed through this Role Definition. */
-  permissions?: TableRoleDefinitionResourcePropertiesPermissionsList;
+  permissions?: TableRoleDefinitionResourcePropertiesPermissionsList | undefined;
 }
 export interface GetTableResourceTableRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Table Role Definition. */
-  properties?: TableRoleDefinitionResourceProperties;
+  properties?: TableRoleDefinitionResourceProperties | undefined;
 }
 export interface GetTableResourceTableThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4263,21 +4486,21 @@ export interface GetTableResourceTableThroughputRequest {
 export type GetTableResourceTableThroughputResponseTagsMap = { [key: string]: string | undefined };
 export interface GetTableResourceTableThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GetTableResourceTableThroughputResponseTagsMap;
+  tags?: GetTableResourceTableThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type GremlinResourcesCreateUpdateGremlinDatabaseRequestTagsMap = {
@@ -4290,16 +4513,16 @@ export interface GremlinDatabaseResource {
   /** Name of the Cosmos DB Gremlin database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of resource creation. */
-  createMode?: GremlinDatabaseResourceCreateMode | (string & {});
+  createMode?: GremlinDatabaseResourceCreateMode | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB Gremlin database. */
 export interface GremlinDatabaseCreateUpdateProperties {
   /** The standard JSON format of a Gremlin database */
   resource: GremlinDatabaseResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface GremlinResourcesCreateUpdateGremlinDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4311,11 +4534,11 @@ export interface GremlinResourcesCreateUpdateGremlinDatabaseRequest {
   /** Cosmos DB database name. */
   databaseName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: GremlinResourcesCreateUpdateGremlinDatabaseRequestTagsMap;
+  tags?: GremlinResourcesCreateUpdateGremlinDatabaseRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB Gremlin database. */
   properties: GremlinDatabaseCreateUpdateProperties;
 }
@@ -4325,27 +4548,27 @@ export type GremlinResourcesCreateUpdateGremlinDatabaseResponseTagsMap = {
 };
 export interface GremlinResourcesCreateUpdateGremlinDatabaseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB SQL database */
-  properties?: GremlinDatabaseGetProperties;
+  properties?: GremlinDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GremlinResourcesCreateUpdateGremlinDatabaseResponseTagsMap;
+  tags?: GremlinResourcesCreateUpdateGremlinDatabaseResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type GremlinResourcesCreateUpdateGremlinGraphRequestTagsMap = {
@@ -4358,11 +4581,11 @@ export type ContainerPartitionKeyInputKind = "Hash" | "Range" | "MultiHash";
 /** The configuration of the partition key to be used for partitioning data into multiple partitions */
 export interface ContainerPartitionKeyInput {
   /** List of paths using which data within the container can be partitioned */
-  paths?: ContainerPartitionKeyInputPathsList;
+  paths?: ContainerPartitionKeyInputPathsList | undefined;
   /** Indicates the kind of algorithm used for partitioning. For MultiHash, multiple partition keys (upto three maximum) are supported for container create */
-  kind?: ContainerPartitionKeyInputKind | (string & {});
+  kind?: ContainerPartitionKeyInputKind | (string & {}) | undefined;
   /** Indicates the version of the partition key definition */
-  version?: number;
+  version?: number | undefined;
 }
 /** Enum to indicate the mode of resource creation. */
 export type GremlinGraphResourceInputCreateMode = "Default" | "Restore";
@@ -4371,28 +4594,28 @@ export interface GremlinGraphResourceInput {
   /** Name of the Cosmos DB Gremlin graph */
   id: string;
   /** The configuration of the indexing policy. By default, the indexing is automatic for all document paths within the graph */
-  indexingPolicy?: IndexingPolicy;
+  indexingPolicy?: IndexingPolicy | undefined;
   /** The configuration of the partition key to be used for partitioning data into multiple partitions */
-  partitionKey?: ContainerPartitionKeyInput;
+  partitionKey?: ContainerPartitionKeyInput | undefined;
   /** Default time to live */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service. */
-  uniqueKeyPolicy?: UniqueKeyPolicy;
+  uniqueKeyPolicy?: UniqueKeyPolicy | undefined;
   /** The conflict resolution policy for the graph. */
-  conflictResolutionPolicy?: ConflictResolutionPolicy;
+  conflictResolutionPolicy?: ConflictResolutionPolicy | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of resource creation. */
-  createMode?: GremlinGraphResourceInputCreateMode | (string & {});
+  createMode?: GremlinGraphResourceInputCreateMode | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB Gremlin graph. */
 export interface GremlinGraphCreateUpdatePropertiesInput {
   /** The standard JSON format of a Gremlin graph */
   resource: GremlinGraphResourceInput;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface GremlinResourcesCreateUpdateGremlinGraphRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4406,11 +4629,11 @@ export interface GremlinResourcesCreateUpdateGremlinGraphRequest {
   /** Cosmos DB graph name. */
   graphName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: GremlinResourcesCreateUpdateGremlinGraphRequestTagsMap;
+  tags?: GremlinResourcesCreateUpdateGremlinGraphRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB Gremlin graph. */
   properties: GremlinGraphCreateUpdatePropertiesInput;
 }
@@ -4420,36 +4643,36 @@ export type GremlinResourcesCreateUpdateGremlinGraphResponseTagsMap = {
 };
 export interface GremlinResourcesCreateUpdateGremlinGraphResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Gremlin graph */
-  properties?: GremlinGraphGetProperties;
+  properties?: GremlinGraphGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GremlinResourcesCreateUpdateGremlinGraphResponseTagsMap;
+  tags?: GremlinResourcesCreateUpdateGremlinGraphResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Azure Cosmos DB Gremlin Role Assignment resource object. */
 export interface GremlinRoleAssignmentResourcePropertiesInput {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Gremlin Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Gremlin Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
 }
 export interface GremlinResourcesCreateUpdateGremlinRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4461,25 +4684,25 @@ export interface GremlinResourcesCreateUpdateGremlinRoleAssignmentRequest {
   /** The GUID for the Role Assignment. */
   roleAssignmentId: string;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Assignment. */
-  properties?: GremlinRoleAssignmentResourcePropertiesInput;
+  properties?: GremlinRoleAssignmentResourcePropertiesInput | undefined;
 }
 export interface GremlinResourcesCreateUpdateGremlinRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Assignment. */
-  properties?: GremlinRoleAssignmentResourceProperties;
+  properties?: GremlinRoleAssignmentResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface GremlinResourcesCreateUpdateGremlinRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4491,25 +4714,25 @@ export interface GremlinResourcesCreateUpdateGremlinRoleDefinitionRequest {
   /** The GUID for the Role Definition. */
   roleDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Definition. */
-  properties?: GremlinRoleDefinitionResourceProperties;
+  properties?: GremlinRoleDefinitionResourceProperties | undefined;
 }
 export interface GremlinResourcesCreateUpdateGremlinRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Definition. */
-  properties?: GremlinRoleDefinitionResourceProperties;
+  properties?: GremlinRoleDefinitionResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** The arguments for the command to be run */
 export type InvokeCassandraClusterCommandRequestArgumentsMap = {
@@ -4525,58 +4748,62 @@ export interface InvokeCassandraClusterCommandRequest {
   /** The command which should be run */
   command: string;
   /** The arguments for the command to be run */
-  arguments?: InvokeCassandraClusterCommandRequestArgumentsMap;
+  arguments?: InvokeCassandraClusterCommandRequestArgumentsMap | undefined;
   /** IP address of the cassandra host to run the command on */
   host: string;
   /** If true, stops cassandra before executing the command and then start it again */
-  cassandra_stop_start?: boolean;
+  cassandra_stop_start?: boolean | undefined;
   /** If true, allows the command to *write* to the cassandra directory, otherwise read-only. */
-  readwrite?: boolean;
+  readwrite?: boolean | undefined;
 }
 export interface InvokeCassandraClusterCommandResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface ListCassandraClusterByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type ClusterResourceTagsMap = { [key: string]: string | undefined };
 /** Representation of a managed Cassandra cluster. */
 export interface ClusterResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra cluster. */
-  properties?: ClusterResourceProperties;
+  properties?: ClusterResourceProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: ClusterResourceTagsMap;
+  tags?: ClusterResourceTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedCassandraManagedServiceIdentity;
+  identity?: ManagedCassandraManagedServiceIdentity | undefined;
 }
 /** Container for the array of clusters. */
 export type ListClustersValueList = Array<ClusterResource>;
 /** List of managed Cassandra clusters. */
 export interface ListClusters {
   /** Container for the array of clusters. */
-  value?: ListClustersValueList;
-  nextLink?: string;
+  value: ListClustersValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCassandraClusterBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCassandraDataCentersRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4585,27 +4812,29 @@ export interface ListCassandraDataCentersRequest {
   resourceGroupName: string;
   /** Managed Cassandra cluster name. */
   clusterName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A managed Cassandra data center. */
 export interface DataCenterResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra data center. */
-  properties?: DataCenterResourceProperties;
+  properties?: DataCenterResourceProperties | undefined;
 }
 /** Container for array of data centers. */
 export type ListDataCentersValueList = Array<DataCenterResource>;
 /** List of managed Cassandra data centers and their properties. */
 export interface ListDataCenters {
   /** Container for array of data centers. */
-  value?: ListDataCentersValueList;
-  nextLink?: string;
+  value: ListDataCentersValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCassandraResourceCassandraKeyspacesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4614,35 +4843,37 @@ export interface ListCassandraResourceCassandraKeyspacesRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type CassandraKeyspaceGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB Cassandra keyspace. */
 export interface CassandraKeyspaceGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Cassandra keyspace */
-  properties?: CassandraKeyspaceGetProperties;
+  properties?: CassandraKeyspaceGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: CassandraKeyspaceGetResultsTagsMap;
+  tags?: CassandraKeyspaceGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of Cassandra keyspaces and their properties. */
 export type CassandraKeyspaceListResultValueList = Array<CassandraKeyspaceGetResults>;
 /** The List operation response, that contains the Cassandra keyspaces and their properties. */
 export interface CassandraKeyspaceListResult {
   /** List of Cassandra keyspaces and their properties. */
-  value?: CassandraKeyspaceListResultValueList;
-  nextLink?: string;
+  value: CassandraKeyspaceListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCassandraResourceCassandraRoleAssignmentsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4651,19 +4882,21 @@ export interface ListCassandraResourceCassandraRoleAssignmentsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB Cassandra Role Assignment. */
 export interface CassandraRoleAssignmentResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Assignment. */
-  properties?: CassandraRoleAssignmentResourceProperties;
+  properties?: CassandraRoleAssignmentResourceProperties | undefined;
 }
 /** The CassandraRoleAssignmentResource items on this page */
 export type CassandraRoleAssignmentListResultValueList = Array<CassandraRoleAssignmentResource>;
@@ -4672,7 +4905,7 @@ export interface CassandraRoleAssignmentListResult {
   /** The CassandraRoleAssignmentResource items on this page */
   value: CassandraRoleAssignmentListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCassandraResourceCassandraRoleDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4681,19 +4914,21 @@ export interface ListCassandraResourceCassandraRoleDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB Cassandra Role Definition. */
 export interface CassandraRoleDefinitionResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Cassandra Role Definition. */
-  properties?: CassandraRoleDefinitionResourceProperties;
+  properties?: CassandraRoleDefinitionResourceProperties | undefined;
 }
 /** The CassandraRoleDefinitionResource items on this page */
 export type CassandraRoleDefinitionListResultValueList = Array<CassandraRoleDefinitionResource>;
@@ -4702,7 +4937,7 @@ export interface CassandraRoleDefinitionListResult {
   /** The CassandraRoleDefinitionResource items on this page */
   value: CassandraRoleDefinitionListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCassandraResourceCassandraTablesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4713,35 +4948,37 @@ export interface ListCassandraResourceCassandraTablesRequest {
   accountName: string;
   /** Cosmos DB keyspace name. */
   keyspaceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type CassandraTableGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB Cassandra table. */
 export interface CassandraTableGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Cassandra table */
-  properties?: CassandraTableGetProperties;
+  properties?: CassandraTableGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: CassandraTableGetResultsTagsMap;
+  tags?: CassandraTableGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of Cassandra tables and their properties. */
 export type CassandraTableListResultValueList = Array<CassandraTableGetResults>;
 /** The List operation response, that contains the Cassandra tables and their properties. */
 export interface CassandraTableListResult {
   /** List of Cassandra tables and their properties. */
-  value?: CassandraTableListResultValueList;
-  nextLink?: string;
+  value: CassandraTableListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCollectionMetricDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4754,13 +4991,15 @@ export interface ListCollectionMetricDefinitionsRequest {
   databaseRid: string;
   /** Cosmos DB collection rid. */
   collectionRid: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The availability of the metric. */
 export interface MetricAvailability {
   /** The time grain to be used to summarize the metric values. */
-  timeGrain?: string;
+  timeGrain?: string | undefined;
   /** The retention for the metric values. */
-  retention?: string;
+  retention?: string | undefined;
 }
 /** The list of metric availabilities for the account. */
 export type MetricDefinitionMetricAvailabilitiesList = Array<MetricAvailability>;
@@ -4778,30 +5017,30 @@ export type UnitType =
 /** A metric name. */
 export interface MetricName {
   /** The name of the metric. */
-  value?: string;
+  value?: string | undefined;
   /** The friendly name of the metric. */
-  localizedValue?: string;
+  localizedValue?: string | undefined;
 }
 /** The definition of a metric. */
 export interface MetricDefinition {
   /** The list of metric availabilities for the account. */
-  metricAvailabilities?: MetricDefinitionMetricAvailabilitiesList;
+  metricAvailabilities?: MetricDefinitionMetricAvailabilitiesList | undefined;
   /** The primary aggregation type of the metric. */
-  primaryAggregationType?: PrimaryAggregationType;
+  primaryAggregationType?: PrimaryAggregationType | undefined;
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The resource uri of the database. */
-  resourceUri?: string;
+  resourceUri?: string | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
 }
 /** The list of metric definitions for the account. */
 export type MetricDefinitionsListResultValueList = Array<MetricDefinition>;
 /** The response to a list metric definitions request. */
 export interface MetricDefinitionsListResult {
   /** The list of metric definitions for the account. */
-  value?: MetricDefinitionsListResultValueList;
-  nextLink?: string;
+  value: MetricDefinitionsListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCollectionMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4816,46 +5055,48 @@ export interface ListCollectionMetricsRequest {
   collectionRid: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents metrics values. */
 export interface MetricValue {
   /** The number of values for the metric. */
-  _count?: number;
+  _count?: number | undefined;
   /** The average value of the metric. */
-  average?: number;
+  average?: number | undefined;
   /** The max value of the metric. */
-  maximum?: number;
+  maximum?: number | undefined;
   /** The min value of the metric. */
-  minimum?: number;
+  minimum?: number | undefined;
   /** The metric timestamp (ISO-8601 format). */
-  timestamp?: string;
+  timestamp?: string | undefined;
   /** The total value of the metric. */
-  total?: number;
+  total?: number | undefined;
 }
 /** The metric values for the specified time window and timestep. */
 export type MetricMetricValuesList = Array<MetricValue>;
 /** Metric data */
 export interface Metric {
   /** The start time for the metric (ISO-8601 format). */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time for the metric (ISO-8601 format). */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The time grain to be used to summarize the metric values. */
-  timeGrain?: string;
+  timeGrain?: string | undefined;
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
   /** The metric values for the specified time window and timestep. */
-  metricValues?: MetricMetricValuesList;
+  metricValues?: MetricMetricValuesList | undefined;
 }
 /** The list of metrics for the account. */
 export type MetricListResultValueList = Array<Metric>;
 /** The response to a list metrics request. */
 export interface MetricListResult {
   /** The list of metrics for the account. */
-  value?: MetricListResultValueList;
-  nextLink?: string;
+  value: MetricListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCollectionPartitionMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4870,35 +5111,37 @@ export interface ListCollectionPartitionMetricsRequest {
   collectionRid: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The metric values for the specified time window and timestep. */
 export type PartitionMetricMetricValuesList = Array<MetricValue>;
 /** The metric values for a single partition. */
 export interface PartitionMetric {
   /** The start time for the metric (ISO-8601 format). */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time for the metric (ISO-8601 format). */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The time grain to be used to summarize the metric values. */
-  timeGrain?: string;
+  timeGrain?: string | undefined;
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
   /** The metric values for the specified time window and timestep. */
-  metricValues?: PartitionMetricMetricValuesList;
+  metricValues?: PartitionMetricMetricValuesList | undefined;
   /** The partition id (GUID identifier) of the metric values. */
-  partitionId?: string;
+  partitionId?: string | undefined;
   /** The partition key range id (integer identifier) of the metric values. */
-  partitionKeyRangeId?: string;
+  partitionKeyRangeId?: string | undefined;
 }
 /** The list of partition-level metrics for the account. */
 export type PartitionMetricListResultValueList = Array<PartitionMetric>;
 /** The response to a list partition metrics request. */
 export interface PartitionMetricListResult {
   /** The list of partition-level metrics for the account. */
-  value?: PartitionMetricListResultValueList;
-  nextLink?: string;
+  value: PartitionMetricListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCollectionPartitionRegionMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4915,6 +5158,8 @@ export interface ListCollectionPartitionRegionMetricsRequest {
   collectionRid: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCollectionPartitionUsagesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4928,32 +5173,34 @@ export interface ListCollectionPartitionUsagesRequest {
   /** Cosmos DB collection rid. */
   collectionRid: string;
   /** An OData filter expression that describes a subset of usages to return. The supported parameter is name.value (name of the metric, can have an or of multiple names). */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The partition level usage data for a usage request. */
 export interface PartitionUsage {
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
   /** The quota period used to summarize the usage values. */
-  quotaPeriod?: string;
+  quotaPeriod?: string | undefined;
   /** Maximum value for this metric */
-  limit?: number;
+  limit?: number | undefined;
   /** Current value for this metric */
-  currentValue?: number;
+  currentValue?: number | undefined;
   /** The partition id (GUID identifier) of the usages. */
-  partitionId?: string;
+  partitionId?: string | undefined;
   /** The partition key range id (integer identifier) of the usages. */
-  partitionKeyRangeId?: string;
+  partitionKeyRangeId?: string | undefined;
 }
 /** The list of partition-level usages for the database. A usage is a point in time metric */
 export type PartitionUsagesResultValueList = Array<PartitionUsage>;
 /** The response to a list partition level usage request. */
 export interface PartitionUsagesResult {
   /** The list of partition-level usages for the database. A usage is a point in time metric */
-  value?: PartitionUsagesResultValueList;
-  nextLink?: string;
+  value: PartitionUsagesResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListCollectionRegionMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4970,6 +5217,8 @@ export interface ListCollectionRegionMetricsRequest {
   collectionRid: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListCollectionUsagesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4983,34 +5232,38 @@ export interface ListCollectionUsagesRequest {
   /** Cosmos DB collection rid. */
   collectionRid: string;
   /** An OData filter expression that describes a subset of usages to return. The supported parameter is name.value (name of the metric, can have an or of multiple names). */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The usage data for a usage request. */
 export interface Usage {
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
   /** The quota period used to summarize the usage values. */
-  quotaPeriod?: string;
+  quotaPeriod?: string | undefined;
   /** Maximum value for this metric */
-  limit?: number;
+  limit?: number | undefined;
   /** Current value for this metric */
-  currentValue?: number;
+  currentValue?: number | undefined;
 }
 /** The list of usages for the database. A usage is a point in time metric */
 export type UsagesResultValueList = Array<Usage>;
 /** The response to a list usage request. */
 export interface UsagesResult {
   /** The list of usages for the database. A usage is a point in time metric */
-  value?: UsagesResultValueList;
-  nextLink?: string;
+  value: UsagesResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseAccountByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type DatabaseAccountGetResultsTagsMap = { [key: string]: string | undefined };
@@ -5019,31 +5272,31 @@ export type DatabaseAccountGetResultsKind = "GlobalDocumentDB" | "MongoDB" | "Pa
 /** An Azure Cosmos DB database account. */
 export interface DatabaseAccountGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties for the database account. */
-  properties?: DatabaseAccountGetProperties;
+  properties?: DatabaseAccountGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: DatabaseAccountGetResultsTagsMap;
+  tags?: DatabaseAccountGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** Indicates the type of database account. This can only be set at database account creation. */
-  kind?: DatabaseAccountGetResultsKind;
+  kind?: DatabaseAccountGetResultsKind | undefined;
 }
 /** List of database account and their properties. */
 export type DatabaseAccountsListResultValueList = Array<DatabaseAccountGetResults>;
 /** The List operation response, that contains the database accounts and their properties. */
 export interface DatabaseAccountsListResult {
   /** List of database account and their properties. */
-  value?: DatabaseAccountsListResultValueList;
-  nextLink?: string;
+  value: DatabaseAccountsListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseAccountConnectionStringsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5069,13 +5322,13 @@ export type Type =
 /** Connection string for the Cosmos DB account */
 export interface DatabaseAccountConnectionString {
   /** Value of the connection string */
-  connectionString?: string | Redacted.Redacted<string>;
+  connectionString?: string | Redacted.Redacted<string> | undefined;
   /** Description of the connection string */
-  description?: string;
+  description?: string | undefined;
   /** Kind of the connection string key */
-  keyKind?: Kind;
+  keyKind?: Kind | undefined;
   /** Type of the connection string */
-  type?: Type;
+  type?: Type | undefined;
 }
 /** An array that contains the connection strings for the Cosmos DB account. */
 export type DatabaseAccountListConnectionStringsResultConnectionStringsList =
@@ -5083,7 +5336,7 @@ export type DatabaseAccountListConnectionStringsResultConnectionStringsList =
 /** The connection strings for the given database account. */
 export interface DatabaseAccountListConnectionStringsResult {
   /** An array that contains the connection strings for the Cosmos DB account. */
-  connectionStrings?: DatabaseAccountListConnectionStringsResultConnectionStringsList;
+  connectionStrings?: DatabaseAccountListConnectionStringsResultConnectionStringsList | undefined;
 }
 export interface ListDatabaseAccountKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5095,13 +5348,13 @@ export interface ListDatabaseAccountKeysRequest {
 }
 export interface ListDatabaseAccountKeysResponse {
   /** Base 64 encoded value of the primary read-only key. */
-  primaryReadonlyMasterKey?: string;
+  primaryReadonlyMasterKey?: string | Redacted.Redacted<string> | undefined;
   /** Base 64 encoded value of the secondary read-only key. */
-  secondaryReadonlyMasterKey?: string;
+  secondaryReadonlyMasterKey?: string | Redacted.Redacted<string> | undefined;
   /** Base 64 encoded value of the primary read-write key. */
-  primaryMasterKey?: string;
+  primaryMasterKey?: string | Redacted.Redacted<string> | undefined;
   /** Base 64 encoded value of the secondary read-write key. */
-  secondaryMasterKey?: string;
+  secondaryMasterKey?: string | Redacted.Redacted<string> | undefined;
 }
 export interface ListDatabaseAccountMetricDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5110,6 +5363,8 @@ export interface ListDatabaseAccountMetricDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseAccountMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5120,6 +5375,8 @@ export interface ListDatabaseAccountMetricsRequest {
   accountName: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseAccountRegionMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5132,10 +5389,14 @@ export interface ListDatabaseAccountRegionMetricsRequest {
   region: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseAccountsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseAccountUsagesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5145,7 +5406,9 @@ export interface ListDatabaseAccountUsagesRequest {
   /** Cosmos DB database account name. */
   accountName: string;
   /** An OData filter expression that describes a subset of usages to return. The supported parameter is name.value (name of the metric, can have an or of multiple names). */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseMetricDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5156,6 +5419,8 @@ export interface ListDatabaseMetricDefinitionsRequest {
   accountName: string;
   /** Cosmos DB database rid. */
   databaseRid: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5168,6 +5433,8 @@ export interface ListDatabaseMetricsRequest {
   databaseRid: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListDatabaseUsagesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5179,30 +5446,34 @@ export interface ListDatabaseUsagesRequest {
   /** Cosmos DB database rid. */
   databaseRid: string;
   /** An OData filter expression that describes a subset of usages to return. The supported parameter is name.value (name of the metric, can have an or of multiple names). */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListFleetRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type FleetResourceTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB FleetResource. */
 export interface FleetResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: FleetResourceTagsMap;
+  tags?: FleetResourceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties to update Azure Cosmos DB fleet resource. */
-  properties?: FleetResourceProperties;
+  properties?: FleetResourceProperties | undefined;
 }
 /** The FleetResource items on this page */
 export type FleetListResultValueList = Array<FleetResource>;
@@ -5211,13 +5482,15 @@ export interface FleetListResult {
   /** The FleetResource items on this page */
   value: FleetListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListFleetByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListFleetspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5226,19 +5499,21 @@ export interface ListFleetspaceRequest {
   resourceGroupName: string;
   /** Cosmos DB fleet name. Needs to be unique under a subscription. */
   fleetName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** An Azure Cosmos DB Fleetspace. */
 export interface FleetspaceResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to update Azure Cosmos DB Fleetspace. */
-  properties?: FleetspaceProperties;
+  properties?: FleetspaceProperties | undefined;
 }
 /** The FleetspaceResource items on this page */
 export type FleetspaceListResultValueList = Array<FleetspaceResource>;
@@ -5247,7 +5522,7 @@ export interface FleetspaceListResult {
   /** The FleetspaceResource items on this page */
   value: FleetspaceListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListFleetspaceAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5258,19 +5533,21 @@ export interface ListFleetspaceAccountRequest {
   fleetName: string;
   /** Cosmos DB fleetspace name. Needs to be unique under a fleet. */
   fleetspaceName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** An Azure Cosmos DB Fleetspace Account */
 export interface FleetspaceAccountResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** An Azure Cosmos DB Global Database Account which is part of a Fleetspace Account. */
-  properties?: FleetspaceAccountProperties;
+  properties?: FleetspaceAccountProperties | undefined;
 }
 /** The FleetspaceAccountResource items on this page */
 export type FleetspaceAccountListResultValueList = Array<FleetspaceAccountResource>;
@@ -5279,7 +5556,7 @@ export interface FleetspaceAccountListResult {
   /** The FleetspaceAccountResource items on this page */
   value: FleetspaceAccountListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListGremlinResourceGremlinDatabasesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5288,35 +5565,37 @@ export interface ListGremlinResourceGremlinDatabasesRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GremlinDatabaseGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB Gremlin database. */
 export interface GremlinDatabaseGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB SQL database */
-  properties?: GremlinDatabaseGetProperties;
+  properties?: GremlinDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GremlinDatabaseGetResultsTagsMap;
+  tags?: GremlinDatabaseGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of Gremlin databases and their properties. */
 export type GremlinDatabaseListResultValueList = Array<GremlinDatabaseGetResults>;
 /** The List operation response, that contains the Gremlin databases and their properties. */
 export interface GremlinDatabaseListResult {
   /** List of Gremlin databases and their properties. */
-  value?: GremlinDatabaseListResultValueList;
-  nextLink?: string;
+  value: GremlinDatabaseListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListGremlinResourceGremlinGraphsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5327,35 +5606,37 @@ export interface ListGremlinResourceGremlinGraphsRequest {
   accountName: string;
   /** Cosmos DB database name. */
   databaseName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type GremlinGraphGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB Gremlin graph. */
 export interface GremlinGraphGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Gremlin graph */
-  properties?: GremlinGraphGetProperties;
+  properties?: GremlinGraphGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: GremlinGraphGetResultsTagsMap;
+  tags?: GremlinGraphGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of graphs and their properties. */
 export type GremlinGraphListResultValueList = Array<GremlinGraphGetResults>;
 /** The List operation response, that contains the graphs and their properties. */
 export interface GremlinGraphListResult {
   /** List of graphs and their properties. */
-  value?: GremlinGraphListResultValueList;
-  nextLink?: string;
+  value: GremlinGraphListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListGremlinResourceGremlinRoleAssignmentsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5364,19 +5645,21 @@ export interface ListGremlinResourceGremlinRoleAssignmentsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB Gremlin Role Assignment. */
 export interface GremlinRoleAssignmentResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Assignment. */
-  properties?: GremlinRoleAssignmentResourceProperties;
+  properties?: GremlinRoleAssignmentResourceProperties | undefined;
 }
 /** The GremlinRoleAssignmentResource items on this page */
 export type GremlinRoleAssignmentListResultValueList = Array<GremlinRoleAssignmentResource>;
@@ -5385,7 +5668,7 @@ export interface GremlinRoleAssignmentListResult {
   /** The GremlinRoleAssignmentResource items on this page */
   value: GremlinRoleAssignmentListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListGremlinResourceGremlinRoleDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5394,19 +5677,21 @@ export interface ListGremlinResourceGremlinRoleDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB Gremlin Role Definition. */
 export interface GremlinRoleDefinitionResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Gremlin Role Definition. */
-  properties?: GremlinRoleDefinitionResourceProperties;
+  properties?: GremlinRoleDefinitionResourceProperties | undefined;
 }
 /** The GremlinRoleDefinitionResource items on this page */
 export type GremlinRoleDefinitionListResultValueList = Array<GremlinRoleDefinitionResource>;
@@ -5415,32 +5700,34 @@ export interface GremlinRoleDefinitionListResult {
   /** The GremlinRoleDefinitionResource items on this page */
   value: GremlinRoleDefinitionListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListLocationsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Cosmos DB location get result */
 export interface LocationGetResult {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Cosmos DB location metadata */
-  properties?: LocationProperties;
+  properties?: LocationProperties | undefined;
 }
 /** List of Cosmos DB locations and their properties. */
 export type LocationListResultValueList = Array<LocationGetResult>;
 /** The List operation response, that contains Cosmos DB locations and their properties. */
 export interface LocationListResult {
   /** List of Cosmos DB locations and their properties. */
-  value?: LocationListResultValueList;
-  nextLink?: string;
+  value: LocationListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListMongoDBResourceMongoDBCollectionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5451,35 +5738,37 @@ export interface ListMongoDBResourceMongoDBCollectionsRequest {
   accountName: string;
   /** Cosmos DB database name. */
   databaseName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type MongoDBCollectionGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB MongoDB collection. */
 export interface MongoDBCollectionGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB MongoDB collection */
-  properties?: MongoDBCollectionGetProperties;
+  properties?: MongoDBCollectionGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MongoDBCollectionGetResultsTagsMap;
+  tags?: MongoDBCollectionGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of MongoDB collections and their properties. */
 export type MongoDBCollectionListResultValueList = Array<MongoDBCollectionGetResults>;
 /** The List operation response, that contains the MongoDB collections and their properties. */
 export interface MongoDBCollectionListResult {
   /** List of MongoDB collections and their properties. */
-  value?: MongoDBCollectionListResultValueList;
-  nextLink?: string;
+  value: MongoDBCollectionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListMongoDBResourceMongoDBDatabasesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5488,35 +5777,37 @@ export interface ListMongoDBResourceMongoDBDatabasesRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type MongoDBDatabaseGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB MongoDB database. */
 export interface MongoDBDatabaseGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB MongoDB database */
-  properties?: MongoDBDatabaseGetProperties;
+  properties?: MongoDBDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MongoDBDatabaseGetResultsTagsMap;
+  tags?: MongoDBDatabaseGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of MongoDB databases and their properties. */
 export type MongoDBDatabaseListResultValueList = Array<MongoDBDatabaseGetResults>;
 /** The List operation response, that contains the MongoDB databases and their properties. */
 export interface MongoDBDatabaseListResult {
   /** List of MongoDB databases and their properties. */
-  value?: MongoDBDatabaseListResultValueList;
-  nextLink?: string;
+  value: MongoDBDatabaseListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListMongoDBResourceMongoRoleDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5525,27 +5816,29 @@ export interface ListMongoDBResourceMongoRoleDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** An Azure Cosmos DB Mongo Role Definition. */
 export interface MongoRoleDefinitionGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Mongo Role Definition. */
-  properties?: MongoRoleDefinitionResource;
+  properties?: MongoRoleDefinitionResource | undefined;
 }
 /** List of Mongo Role Definitions and their properties. */
 export type MongoRoleDefinitionListResultValueList = Array<MongoRoleDefinitionGetResults>;
 /** The relevant Mongo Role Definitions. */
 export interface MongoRoleDefinitionListResult {
   /** List of Mongo Role Definitions and their properties. */
-  value?: MongoRoleDefinitionListResultValueList;
-  nextLink?: string;
+  value: MongoRoleDefinitionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListMongoDBResourceMongoUserDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5554,27 +5847,29 @@ export interface ListMongoDBResourceMongoUserDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** An Azure Cosmos DB User Definition */
 export interface MongoUserDefinitionGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the User Definition. */
-  properties?: MongoUserDefinitionResource;
+  properties?: MongoUserDefinitionResource | undefined;
 }
 /** List of User Definition and their properties */
 export type MongoUserDefinitionListResultValueList = Array<MongoUserDefinitionGetResults>;
 /** The relevant User Definition. */
 export interface MongoUserDefinitionListResult {
   /** List of User Definition and their properties */
-  value?: MongoUserDefinitionListResultValueList;
-  nextLink?: string;
+  value: MongoUserDefinitionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListMongoMIResourceMongoMIRoleAssignmentsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5583,19 +5878,21 @@ export interface ListMongoMIResourceMongoMIRoleAssignmentsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB MongoMI Role Assignment. */
 export interface MongoMIRoleAssignmentResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Assignment. */
-  properties?: MongoMIRoleAssignmentResourceProperties;
+  properties?: MongoMIRoleAssignmentResourceProperties | undefined;
 }
 /** The MongoMIRoleAssignmentResource items on this page */
 export type MongoMIRoleAssignmentListResultValueList = Array<MongoMIRoleAssignmentResource>;
@@ -5604,7 +5901,7 @@ export interface MongoMIRoleAssignmentListResult {
   /** The MongoMIRoleAssignmentResource items on this page */
   value: MongoMIRoleAssignmentListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListMongoMIResourceMongoMIRoleDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5613,19 +5910,21 @@ export interface ListMongoMIResourceMongoMIRoleDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB MongoMI Role Definition. */
 export interface MongoMIRoleDefinitionResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Definition. */
-  properties?: MongoMIRoleDefinitionResourceProperties;
+  properties?: MongoMIRoleDefinitionResourceProperties | undefined;
 }
 /** The MongoMIRoleDefinitionResource items on this page */
 export type MongoMIRoleDefinitionListResultValueList = Array<MongoMIRoleDefinitionResource>;
@@ -5634,7 +5933,7 @@ export interface MongoMIRoleDefinitionListResult {
   /** The MongoMIRoleDefinitionResource items on this page */
   value: MongoMIRoleDefinitionListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListNotebookWorkspaceByDatabaseAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5643,27 +5942,29 @@ export interface ListNotebookWorkspaceByDatabaseAccountRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A notebook workspace resource */
 export interface NotebookWorkspace {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: NotebookWorkspaceProperties;
+  properties?: NotebookWorkspaceProperties | undefined;
 }
 /** Array of notebook workspace resources */
 export type NotebookWorkspaceListResultValueList = Array<NotebookWorkspace>;
 /** A list of notebook workspace resources */
 export interface NotebookWorkspaceListResult {
   /** Array of notebook workspace resources */
-  value?: NotebookWorkspaceListResultValueList;
-  nextLink?: string;
+  value: NotebookWorkspaceListResultValueList;
+  nextLink?: string | undefined;
 }
 export type ListNotebookWorkspaceConnectionInfoRequestNotebookWorkspaceName = "default";
 export interface ListNotebookWorkspaceConnectionInfoRequest {
@@ -5681,28 +5982,31 @@ export interface ListNotebookWorkspaceConnectionInfoRequest {
 /** The connection info for the given notebook workspace */
 export interface NotebookWorkspaceConnectionInfoResult {
   /** Specifies auth token used for connecting to Notebook server (uses token-based auth). */
-  authToken?: string;
+  authToken?: string | Redacted.Redacted<string> | undefined;
   /** Specifies the endpoint of Notebook server. */
-  notebookServerEndpoint?: string;
+  notebookServerEndpoint?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** The object that represents the operation. */
 export interface OperationDisplay {
   /** Service provider: Microsoft.ResourceProvider */
-  Provider?: string;
+  Provider?: string | undefined;
   /** Resource on which the operation is performed: Profile, endpoint, etc. */
-  Resource?: string;
+  Resource?: string | undefined;
   /** Operation type: Read, write, delete, etc. */
-  Operation?: string;
+  Operation?: string | undefined;
   /** Description of operation */
-  Description?: string;
+  Description?: string | undefined;
 }
 /** REST API operation */
 export interface Operation {
   /** Operation name: {provider}/{resource}/{operation} */
-  name?: string;
+  name?: string | undefined;
   /** The object that represents the operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
 }
 /** List of operations supported by the Resource Provider. */
 export type OperationListResultValueList = Array<Operation>;
@@ -5711,7 +6015,7 @@ export interface OperationListResult {
   /** List of operations supported by the Resource Provider. */
   value: OperationListResultValueList;
   /** URL to get the next set of operation list results if there are any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPartitionKeyRangeIdMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5728,6 +6032,8 @@ export interface ListPartitionKeyRangeIdMetricsRequest {
   partitionKeyRangeId: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListPartitionKeyRangeIdRegionMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5746,6 +6052,8 @@ export interface ListPartitionKeyRangeIdRegionMetricsRequest {
   partitionKeyRangeId: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListPercentileMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5756,60 +6064,62 @@ export interface ListPercentileMetricsRequest {
   accountName: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Represents percentile metrics values. */
 export interface PercentileMetricValue {
   /** The number of values for the metric. */
-  _count?: number;
+  _count?: number | undefined;
   /** The average value of the metric. */
-  average?: number;
+  average?: number | undefined;
   /** The max value of the metric. */
-  maximum?: number;
+  maximum?: number | undefined;
   /** The min value of the metric. */
-  minimum?: number;
+  minimum?: number | undefined;
   /** The metric timestamp (ISO-8601 format). */
-  timestamp?: string;
+  timestamp?: string | undefined;
   /** The total value of the metric. */
-  total?: number;
+  total?: number | undefined;
   /** The 10th percentile value for the metric. */
-  P10?: number;
+  P10?: number | undefined;
   /** The 25th percentile value for the metric. */
-  P25?: number;
+  P25?: number | undefined;
   /** The 50th percentile value for the metric. */
-  P50?: number;
+  P50?: number | undefined;
   /** The 75th percentile value for the metric. */
-  P75?: number;
+  P75?: number | undefined;
   /** The 90th percentile value for the metric. */
-  P90?: number;
+  P90?: number | undefined;
   /** The 95th percentile value for the metric. */
-  P95?: number;
+  P95?: number | undefined;
   /** The 99th percentile value for the metric. */
-  P99?: number;
+  P99?: number | undefined;
 }
 /** The percentile metric values for the specified time window and timestep. */
 export type PercentileMetricMetricValuesList = Array<PercentileMetricValue>;
 /** Percentile Metric data */
 export interface PercentileMetric {
   /** The start time for the metric (ISO-8601 format). */
-  startTime?: string;
+  startTime?: string | undefined;
   /** The end time for the metric (ISO-8601 format). */
-  endTime?: string;
+  endTime?: string | undefined;
   /** The time grain to be used to summarize the metric values. */
-  timeGrain?: string;
+  timeGrain?: string | undefined;
   /** The unit of the metric. */
-  unit?: UnitType;
+  unit?: UnitType | undefined;
   /** The name information for the metric. */
-  name?: MetricName;
+  name?: MetricName | undefined;
   /** The percentile metric values for the specified time window and timestep. */
-  metricValues?: PercentileMetricMetricValuesList;
+  metricValues?: PercentileMetricMetricValuesList | undefined;
 }
 /** The list of percentile metrics for the account. */
 export type PercentileMetricListResultValueList = Array<PercentileMetric>;
 /** The response to a list percentile metrics request. */
 export interface PercentileMetricListResult {
   /** The list of percentile metrics for the account. */
-  value?: PercentileMetricListResultValueList;
-  nextLink?: string;
+  value: PercentileMetricListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListPercentileSourceTargetMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5824,6 +6134,8 @@ export interface ListPercentileSourceTargetMetricsRequest {
   targetRegion: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListPercentileTargetMetricsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5836,6 +6148,8 @@ export interface ListPercentileTargetMetricsRequest {
   targetRegion: string;
   /** An OData filter expression that describes a subset of metrics to return. The parameters that can be filtered are name.value (name of the metric, can have an or of multiple names), startTime, endTime, and timeGrain. The supported operator is eq. */
   _filter: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByDatabaseAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5844,14 +6158,16 @@ export interface ListPrivateEndpointConnectionByDatabaseAccountRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of private endpoint connections */
 export type PrivateEndpointConnectionListResultValueList = Array<PrivateEndpointConnection>;
 /** A list of private endpoint connections */
 export interface PrivateEndpointConnectionListResult {
   /** Array of private endpoint connections */
-  value?: PrivateEndpointConnectionListResultValueList;
-  nextLink?: string;
+  value: PrivateEndpointConnectionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateLinkResourceByDatabaseAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5860,48 +6176,52 @@ export interface ListPrivateLinkResourceByDatabaseAccountRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A private link resource */
 export interface PrivateLinkResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
 /** Array of private link resources */
 export type PrivateLinkResourceListResultValueList = Array<PrivateLinkResource>;
 /** A list of private link resources */
 export interface PrivateLinkResourceListResult {
   /** Array of private link resources */
-  value?: PrivateLinkResourceListResultValueList;
-  nextLink?: string;
+  value: PrivateLinkResourceListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableDatabaseAccountByLocationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** Cosmos DB region, with spaces between words and each word capitalized. */
   location: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A Azure Cosmos DB restorable database account. */
 export interface RestorableDatabaseAccountGetResult {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a restorable database account. */
-  properties?: RestorableDatabaseAccountProperties;
+  properties?: RestorableDatabaseAccountProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
 }
 /** List of restorable database accounts and their properties. */
 export type RestorableDatabaseAccountsListResultValueList =
@@ -5909,12 +6229,14 @@ export type RestorableDatabaseAccountsListResultValueList =
 /** The List operation response, that contains the restorable database accounts and their properties. */
 export interface RestorableDatabaseAccountsListResult {
   /** List of restorable database accounts and their properties. */
-  value?: RestorableDatabaseAccountsListResultValueList;
-  nextLink?: string;
+  value: RestorableDatabaseAccountsListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableDatabaseAccountsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListRestorableGremlinDatabasesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5923,41 +6245,43 @@ export interface ListRestorableGremlinDatabasesRequest {
   location: string;
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Enum to indicate the operation type of the event. */
 export type OperationType = "Create" | "Replace" | "Delete" | "Recreate" | "SystemOperation";
 /** The resource of an Azure Cosmos DB Gremlin database event */
 export interface RestorableGremlinDatabasePropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this database event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this database to identify if this database is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this database can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The time when this database event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of this Gremlin database. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of this Gremlin database. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB Gremlin database event */
 export interface RestorableGremlinDatabaseProperties {
   /** The resource of an Azure Cosmos DB Gremlin database event */
-  resource?: RestorableGremlinDatabasePropertiesResource;
+  resource?: RestorableGremlinDatabasePropertiesResource | undefined;
 }
 /** An Azure Cosmos DB Gremlin database event */
 export interface RestorableGremlinDatabaseGetResult {
   /** The properties of a Gremlin database event. */
-  properties?: RestorableGremlinDatabaseProperties;
+  properties?: RestorableGremlinDatabaseProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of Gremlin database events and their properties. */
 export type RestorableGremlinDatabasesListResultValueList =
@@ -5965,8 +6289,8 @@ export type RestorableGremlinDatabasesListResultValueList =
 /** The List operation response, that contains the Gremlin database events and their properties. */
 export interface RestorableGremlinDatabasesListResult {
   /** List of Gremlin database events and their properties. */
-  value?: RestorableGremlinDatabasesListResultValueList;
-  nextLink?: string;
+  value: RestorableGremlinDatabasesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableGremlinGraphsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5976,52 +6300,54 @@ export interface ListRestorableGremlinGraphsRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The resource ID of the Gremlin database. */
-  restorableGremlinDatabaseRid?: string;
+  restorableGremlinDatabaseRid?: string | undefined;
   /** Restorable Gremlin graphs event feed start time. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Restorable Gremlin graphs event feed end time. */
-  endTime?: string;
+  endTime?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The resource of an Azure Cosmos DB Gremlin graph event */
 export interface RestorableGremlinGraphPropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this graph event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this graph to identify if this graph is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this graph can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The time when this graph event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of this Gremlin graph. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of this Gremlin graph. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB Gremlin graph event */
 export interface RestorableGremlinGraphProperties {
   /** The resource of an Azure Cosmos DB Gremlin graph event */
-  resource?: RestorableGremlinGraphPropertiesResource;
+  resource?: RestorableGremlinGraphPropertiesResource | undefined;
 }
 /** An Azure Cosmos DB Gremlin graph event */
 export interface RestorableGremlinGraphGetResult {
   /** The properties of a Gremlin graph event. */
-  properties?: RestorableGremlinGraphProperties;
+  properties?: RestorableGremlinGraphProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of Gremlin graph events and their properties. */
 export type RestorableGremlinGraphsListResultValueList = Array<RestorableGremlinGraphGetResult>;
 /** The List operation response, that contains the Gremlin graph events and their properties. */
 export interface RestorableGremlinGraphsListResult {
   /** List of Gremlin graph events and their properties. */
-  value?: RestorableGremlinGraphsListResultValueList;
-  nextLink?: string;
+  value: RestorableGremlinGraphsListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableGremlinResourcesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6031,24 +6357,26 @@ export interface ListRestorableGremlinResourcesRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The location where the restorable resources are located. */
-  restoreLocation?: string;
+  restoreLocation?: string | undefined;
   /** The timestamp when the restorable resources existed. */
-  restoreTimestampInUtc?: string;
+  restoreTimestampInUtc?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The names of the graphs available for restore. */
 export type RestorableGremlinResourcesGetResultGraphNamesList = Array<string>;
 /** Specific Databases to restore. */
 export interface RestorableGremlinResourcesGetResult {
   /** The unique resource identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
   /** The name of the gremlin database available for restore. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** The names of the graphs available for restore. */
-  graphNames?: RestorableGremlinResourcesGetResultGraphNamesList;
+  graphNames?: RestorableGremlinResourcesGetResultGraphNamesList | undefined;
 }
 /** List of restorable Gremlin resources, including the gremlin database and graph names. */
 export type RestorableGremlinResourcesListResultValueList =
@@ -6056,8 +6384,8 @@ export type RestorableGremlinResourcesListResultValueList =
 /** The List operation response, that contains the restorable Gremlin resources. */
 export interface RestorableGremlinResourcesListResult {
   /** List of restorable Gremlin resources, including the gremlin database and graph names. */
-  value?: RestorableGremlinResourcesListResultValueList;
-  nextLink?: string;
+  value: RestorableGremlinResourcesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableMongodbCollectionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6067,44 +6395,46 @@ export interface ListRestorableMongodbCollectionsRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The resource ID of the MongoDB database. */
-  restorableMongodbDatabaseRid?: string;
+  restorableMongodbDatabaseRid?: string | undefined;
   /** Restorable MongoDB collections event feed start time. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Restorable MongoDB collections event feed end time. */
-  endTime?: string;
+  endTime?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The resource of an Azure Cosmos DB MongoDB collection event */
 export interface RestorableMongodbCollectionPropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this collection event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this collection to identify if this container is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this collection can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The time when this collection event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of this MongoDB collection. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of this MongoDB collection. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB MongoDB collection event */
 export interface RestorableMongodbCollectionProperties {
   /** The resource of an Azure Cosmos DB MongoDB collection event */
-  resource?: RestorableMongodbCollectionPropertiesResource;
+  resource?: RestorableMongodbCollectionPropertiesResource | undefined;
 }
 /** An Azure Cosmos DB MongoDB collection event */
 export interface RestorableMongodbCollectionGetResult {
   /** The properties of a MongoDB collection event. */
-  properties?: RestorableMongodbCollectionProperties;
+  properties?: RestorableMongodbCollectionProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of MongoDB collection events and their properties. */
 export type RestorableMongodbCollectionsListResultValueList =
@@ -6112,8 +6442,8 @@ export type RestorableMongodbCollectionsListResultValueList =
 /** The List operation response, that contains the MongoDB collection events and their properties. */
 export interface RestorableMongodbCollectionsListResult {
   /** List of MongoDB collection events and their properties. */
-  value?: RestorableMongodbCollectionsListResultValueList;
-  nextLink?: string;
+  value: RestorableMongodbCollectionsListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableMongodbDatabasesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6122,39 +6452,41 @@ export interface ListRestorableMongodbDatabasesRequest {
   location: string;
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The resource of an Azure Cosmos DB MongoDB database event */
 export interface RestorableMongodbDatabasePropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this database event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this database to identify if this database is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this database can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The time when this database event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of this MongoDB database. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of this MongoDB database. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB MongoDB database event */
 export interface RestorableMongodbDatabaseProperties {
   /** The resource of an Azure Cosmos DB MongoDB database event */
-  resource?: RestorableMongodbDatabasePropertiesResource;
+  resource?: RestorableMongodbDatabasePropertiesResource | undefined;
 }
 /** An Azure Cosmos DB MongoDB database event */
 export interface RestorableMongodbDatabaseGetResult {
   /** The properties of a MongoDB database event. */
-  properties?: RestorableMongodbDatabaseProperties;
+  properties?: RestorableMongodbDatabaseProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of MongoDB database events and their properties. */
 export type RestorableMongodbDatabasesListResultValueList =
@@ -6162,8 +6494,8 @@ export type RestorableMongodbDatabasesListResultValueList =
 /** The List operation response, that contains the MongoDB database events and their properties. */
 export interface RestorableMongodbDatabasesListResult {
   /** List of MongoDB database events and their properties. */
-  value?: RestorableMongodbDatabasesListResultValueList;
-  nextLink?: string;
+  value: RestorableMongodbDatabasesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableMongodbResourcesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6173,24 +6505,26 @@ export interface ListRestorableMongodbResourcesRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The location where the restorable resources are located. */
-  restoreLocation?: string;
+  restoreLocation?: string | undefined;
   /** The timestamp when the restorable resources existed. */
-  restoreTimestampInUtc?: string;
+  restoreTimestampInUtc?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The names of the collections available for restore. */
 export type RestorableMongodbResourcesGetResultCollectionNamesList = Array<string>;
 /** Specific Databases to restore. */
 export interface RestorableMongodbResourcesGetResult {
   /** The unique resource identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
   /** The name of the database available for restore. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** The names of the collections available for restore. */
-  collectionNames?: RestorableMongodbResourcesGetResultCollectionNamesList;
+  collectionNames?: RestorableMongodbResourcesGetResultCollectionNamesList | undefined;
 }
 /** List of restorable MongoDB resources, including the database and collection names. */
 export type RestorableMongodbResourcesListResultValueList =
@@ -6198,8 +6532,8 @@ export type RestorableMongodbResourcesListResultValueList =
 /** The List operation response, that contains the restorable MongoDB resources. */
 export interface RestorableMongodbResourcesListResult {
   /** List of restorable MongoDB resources, including the database and collection names. */
-  value?: RestorableMongodbResourcesListResultValueList;
-  nextLink?: string;
+  value: RestorableMongodbResourcesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableSqlContainersRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6209,11 +6543,13 @@ export interface ListRestorableSqlContainersRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The resource ID of the SQL database. */
-  restorableSqlDatabaseRid?: string;
+  restorableSqlDatabaseRid?: string | undefined;
   /** Restorable Sql containers event feed start time. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Restorable Sql containers event feed end time. */
-  endTime?: string;
+  endTime?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Enum to indicate the mode of account creation. */
 export type RestorableSqlContainerPropertiesResourceContainerCreateMode = "Default" | "Restore";
@@ -6225,80 +6561,82 @@ export interface RestorableSqlContainerPropertiesResourceContainer {
   /** Name of the Cosmos DB SQL container */
   id: string;
   /** The configuration of the indexing policy. By default, the indexing is automatic for all document paths within the container */
-  indexingPolicy?: IndexingPolicy;
+  indexingPolicy?: IndexingPolicy | undefined;
   /** The configuration of the partition key to be used for partitioning data into multiple partitions */
-  partitionKey?: ContainerPartitionKey;
+  partitionKey?: ContainerPartitionKey | undefined;
   /** Default time to live */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service. */
-  uniqueKeyPolicy?: UniqueKeyPolicy;
+  uniqueKeyPolicy?: UniqueKeyPolicy | undefined;
   /** The conflict resolution policy for the container. */
-  conflictResolutionPolicy?: ConflictResolutionPolicy;
+  conflictResolutionPolicy?: ConflictResolutionPolicy | undefined;
   /** The client encryption policy for the container. */
-  clientEncryptionPolicy?: ClientEncryptionPolicy;
+  clientEncryptionPolicy?: ClientEncryptionPolicy | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: RestorableSqlContainerPropertiesResourceContainerCreateMode;
+  createMode?: RestorableSqlContainerPropertiesResourceContainerCreateMode | undefined;
   /** List of computed properties */
-  computedProperties?: RestorableSqlContainerPropertiesResourceContainerComputedPropertiesList;
+  computedProperties?:
+    | RestorableSqlContainerPropertiesResourceContainerComputedPropertiesList
+    | undefined;
   /** The vector embedding policy for the container. */
-  vectorEmbeddingPolicy?: VectorEmbeddingPolicy;
+  vectorEmbeddingPolicy?: VectorEmbeddingPolicy | undefined;
   /** The FullText policy for the container. */
-  fullTextPolicy?: FullTextPolicy;
+  fullTextPolicy?: FullTextPolicy | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
   /** A system generated property that specifies the addressable path of the container resource. */
-  _self?: string;
+  _self?: string | undefined;
 }
 /** The resource of an Azure Cosmos DB SQL container event */
 export interface RestorableSqlContainerPropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this container event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this container to identify if this container is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this container can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The when this container event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of this SQL container. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of this SQL container. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
   /** Cosmos DB SQL container resource object */
-  container?: RestorableSqlContainerPropertiesResourceContainer;
+  container?: RestorableSqlContainerPropertiesResourceContainer | undefined;
 }
 /** The properties of an Azure Cosmos DB SQL container event */
 export interface RestorableSqlContainerProperties {
   /** The resource of an Azure Cosmos DB SQL container event */
-  resource?: RestorableSqlContainerPropertiesResource;
+  resource?: RestorableSqlContainerPropertiesResource | undefined;
 }
 /** An Azure Cosmos DB SQL container event */
 export interface RestorableSqlContainerGetResult {
   /** The properties of a SQL container event. */
-  properties?: RestorableSqlContainerProperties;
+  properties?: RestorableSqlContainerProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of SQL container events and their properties. */
 export type RestorableSqlContainersListResultValueList = Array<RestorableSqlContainerGetResult>;
 /** The List operation response, that contains the SQL container events and their properties. */
 export interface RestorableSqlContainersListResult {
   /** List of SQL container events and their properties. */
-  value?: RestorableSqlContainersListResultValueList;
-  nextLink?: string;
+  value: RestorableSqlContainersListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableSqlDatabasesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6307,6 +6645,8 @@ export interface ListRestorableSqlDatabasesRequest {
   location: string;
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Enum to indicate the mode of account creation. */
 export type RestorableSqlDatabasePropertiesResourceDatabaseCreateMode = "Default" | "Restore";
@@ -6315,64 +6655,64 @@ export interface RestorableSqlDatabasePropertiesResourceDatabase {
   /** Name of the Cosmos DB SQL database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: RestorableSqlDatabasePropertiesResourceDatabaseCreateMode;
+  createMode?: RestorableSqlDatabasePropertiesResourceDatabaseCreateMode | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
   /** A system generated property that specified the addressable path of the collections resource. */
-  _colls?: string;
+  _colls?: string | undefined;
   /** A system generated property that specifies the addressable path of the users resource. */
-  _users?: string;
+  _users?: string | undefined;
   /** A system generated property that specifies the addressable path of the database resource. */
-  _self?: string;
+  _self?: string | undefined;
 }
 /** The resource of an Azure Cosmos DB SQL database event */
 export interface RestorableSqlDatabasePropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this database event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this database to identify if this database is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this database can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The time when this database event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of the SQL database. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of the SQL database. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
   /** Cosmos DB SQL database resource object */
-  database?: RestorableSqlDatabasePropertiesResourceDatabase;
+  database?: RestorableSqlDatabasePropertiesResourceDatabase | undefined;
 }
 /** The properties of an Azure Cosmos DB SQL database event */
 export interface RestorableSqlDatabaseProperties {
   /** The resource of an Azure Cosmos DB SQL database event */
-  resource?: RestorableSqlDatabasePropertiesResource;
+  resource?: RestorableSqlDatabasePropertiesResource | undefined;
 }
 /** An Azure Cosmos DB SQL database event */
 export interface RestorableSqlDatabaseGetResult {
   /** The properties of a SQL database event. */
-  properties?: RestorableSqlDatabaseProperties;
+  properties?: RestorableSqlDatabaseProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of SQL database events and their properties. */
 export type RestorableSqlDatabasesListResultValueList = Array<RestorableSqlDatabaseGetResult>;
 /** The List operation response, that contains the SQL database events and their properties. */
 export interface RestorableSqlDatabasesListResult {
   /** List of SQL database events and their properties. */
-  value?: RestorableSqlDatabasesListResultValueList;
-  nextLink?: string;
+  value: RestorableSqlDatabasesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableSqlResourcesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6382,32 +6722,34 @@ export interface ListRestorableSqlResourcesRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The location where the restorable resources are located. */
-  restoreLocation?: string;
+  restoreLocation?: string | undefined;
   /** The timestamp when the restorable resources existed. */
-  restoreTimestampInUtc?: string;
+  restoreTimestampInUtc?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The names of the collections available for restore. */
 export type RestorableSqlResourcesGetResultCollectionNamesList = Array<string>;
 /** Specific Databases to restore. */
 export interface RestorableSqlResourcesGetResult {
   /** The unique resource identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
   /** The name of the database available for restore. */
-  databaseName?: string;
+  databaseName?: string | undefined;
   /** The names of the collections available for restore. */
-  collectionNames?: RestorableSqlResourcesGetResultCollectionNamesList;
+  collectionNames?: RestorableSqlResourcesGetResultCollectionNamesList | undefined;
 }
 /** List of restorable SQL resources, including the database and collection names. */
 export type RestorableSqlResourcesListResultValueList = Array<RestorableSqlResourcesGetResult>;
 /** The List operation response, that contains the restorable SQL resources. */
 export interface RestorableSqlResourcesListResult {
   /** List of restorable SQL resources, including the database and collection names. */
-  value?: RestorableSqlResourcesListResultValueList;
-  nextLink?: string;
+  value: RestorableSqlResourcesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableTableResourcesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6417,26 +6759,28 @@ export interface ListRestorableTableResourcesRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** The location where the restorable resources are located. */
-  restoreLocation?: string;
+  restoreLocation?: string | undefined;
   /** The timestamp when the restorable resources existed. */
-  restoreTimestampInUtc?: string;
+  restoreTimestampInUtc?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Specific Databases to restore. */
 export interface RestorableTableResourcesGetResult {
   /** The unique resource identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the Table. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of restorable table names. */
 export type RestorableTableResourcesListResultValueList = Array<RestorableTableResourcesGetResult>;
 /** List of restorable table names. */
 export interface RestorableTableResourcesListResult {
   /** List of restorable table names. */
-  value?: RestorableTableResourcesListResultValueList;
-  nextLink?: string;
+  value: RestorableTableResourcesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListRestorableTablesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6446,50 +6790,52 @@ export interface ListRestorableTablesRequest {
   /** The instanceId GUID of a restorable database account. */
   instanceId: string;
   /** Restorable Tables event feed start time. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Restorable Tables event feed end time. */
-  endTime?: string;
+  endTime?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The resource of an Azure Cosmos DB Table event */
 export interface RestorableTablePropertiesResource {
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** The operation type of this table event. */
-  operationType?: OperationType;
+  operationType?: OperationType | undefined;
   /** A state of this table to identify if this table is restorable in same account. */
-  canUndelete?: string;
+  canUndelete?: string | undefined;
   /** The reason why this table can not be restored in same account. */
-  canUndeleteReason?: string;
+  canUndeleteReason?: string | undefined;
   /** The time when this table event happened. */
-  eventTimestamp?: string;
+  eventTimestamp?: string | undefined;
   /** The name of this Table. */
-  ownerId?: string;
+  ownerId?: string | undefined;
   /** The resource ID of this Table. */
-  ownerResourceId?: string;
+  ownerResourceId?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB Table event */
 export interface RestorableTableProperties {
   /** The resource of an Azure Cosmos DB Table event */
-  resource?: RestorableTablePropertiesResource;
+  resource?: RestorableTablePropertiesResource | undefined;
 }
 /** An Azure Cosmos DB Table event */
 export interface RestorableTableGetResult {
   /** The properties of a Table event. */
-  properties?: RestorableTableProperties;
+  properties?: RestorableTableProperties | undefined;
   /** The unique resource Identifier of the ARM resource. */
-  id?: string;
+  id?: string | undefined;
   /** The name of the ARM resource. */
-  name?: string;
+  name?: string | undefined;
   /** The type of Azure resource. */
-  type?: string;
+  type?: string | undefined;
 }
 /** List of Table events and their properties. */
 export type RestorableTablesListResultValueList = Array<RestorableTableGetResult>;
 /** The List operation response, that contains the Table events and their properties. */
 export interface RestorableTablesListResult {
   /** List of Table events and their properties. */
-  value?: RestorableTablesListResultValueList;
-  nextLink?: string;
+  value: RestorableTablesListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListServiceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6498,27 +6844,29 @@ export interface ListServiceRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Properties for the database account. */
 export interface ServiceResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Services response resource. */
-  properties?: ServiceResourceProperties;
+  properties?: ServiceResourceProperties | undefined;
 }
 /** List of Service Resource and their properties. */
 export type ServiceResourceListResultValueList = Array<ServiceResource>;
 /** The List operation response, that contains the Service Resource and their properties. */
 export interface ServiceResourceListResult {
   /** List of Service Resource and their properties. */
-  value?: ServiceResourceListResultValueList;
-  nextLink?: string;
+  value: ServiceResourceListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceClientEncryptionKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6529,27 +6877,29 @@ export interface ListSqlResourceClientEncryptionKeysRequest {
   accountName: string;
   /** Cosmos DB database name. */
   databaseName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Client Encryption Key. */
 export interface ClientEncryptionKeyGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a ClientEncryptionKey */
-  properties?: ClientEncryptionKeyGetProperties;
+  properties?: ClientEncryptionKeyGetProperties | undefined;
 }
 /** List of client encryption keys and their properties. */
 export type ClientEncryptionKeysListResultValueList = Array<ClientEncryptionKeyGetResults>;
 /** The List operation response, that contains the client encryption keys and their properties. */
 export interface ClientEncryptionKeysListResult {
   /** List of client encryption keys and their properties. */
-  value?: ClientEncryptionKeysListResultValueList;
-  nextLink?: string;
+  value: ClientEncryptionKeysListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlContainersRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6560,35 +6910,37 @@ export interface ListSqlResourceSqlContainersRequest {
   accountName: string;
   /** Cosmos DB database name. */
   databaseName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type SqlContainerGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB container. */
 export interface SqlContainerGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB container */
-  properties?: SqlContainerGetProperties;
+  properties?: SqlContainerGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlContainerGetResultsTagsMap;
+  tags?: SqlContainerGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of containers and their properties. */
 export type SqlContainerListResultValueList = Array<SqlContainerGetResults>;
 /** The List operation response, that contains the containers and their properties. */
 export interface SqlContainerListResult {
   /** List of containers and their properties. */
-  value?: SqlContainerListResultValueList;
-  nextLink?: string;
+  value: SqlContainerListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlDatabasesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6597,35 +6949,37 @@ export interface ListSqlResourceSqlDatabasesRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type SqlDatabaseGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB SQL database. */
 export interface SqlDatabaseGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB SQL database */
-  properties?: SqlDatabaseGetProperties;
+  properties?: SqlDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlDatabaseGetResultsTagsMap;
+  tags?: SqlDatabaseGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of SQL databases and their properties. */
 export type SqlDatabaseListResultValueList = Array<SqlDatabaseGetResults>;
 /** The List operation response, that contains the SQL databases and their properties. */
 export interface SqlDatabaseListResult {
   /** List of SQL databases and their properties. */
-  value?: SqlDatabaseListResultValueList;
-  nextLink?: string;
+  value: SqlDatabaseListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlRoleAssignmentsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6634,27 +6988,29 @@ export interface ListSqlResourceSqlRoleAssignmentsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** An Azure Cosmos DB Role Assignment */
 export interface SqlRoleAssignmentGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Role Assignment. */
-  properties?: SqlRoleAssignmentResource;
+  properties?: SqlRoleAssignmentResource | undefined;
 }
 /** List of Role Assignments and their properties */
 export type SqlRoleAssignmentListResultValueList = Array<SqlRoleAssignmentGetResults>;
 /** The relevant Role Assignments. */
 export interface SqlRoleAssignmentListResult {
   /** List of Role Assignments and their properties */
-  value?: SqlRoleAssignmentListResultValueList;
-  nextLink?: string;
+  value: SqlRoleAssignmentListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlRoleDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6663,27 +7019,29 @@ export interface ListSqlResourceSqlRoleDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** An Azure Cosmos DB SQL Role Definition. */
 export interface SqlRoleDefinitionGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Role Definition. */
-  properties?: SqlRoleDefinitionResource;
+  properties?: SqlRoleDefinitionResource | undefined;
 }
 /** List of Role Definitions and their properties. */
 export type SqlRoleDefinitionListResultValueList = Array<SqlRoleDefinitionGetResults>;
 /** The relevant Role Definitions. */
 export interface SqlRoleDefinitionListResult {
   /** List of Role Definitions and their properties. */
-  value?: SqlRoleDefinitionListResultValueList;
-  nextLink?: string;
+  value: SqlRoleDefinitionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlStoredProceduresRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6696,35 +7054,37 @@ export interface ListSqlResourceSqlStoredProceduresRequest {
   databaseName: string;
   /** Cosmos DB container name. */
   containerName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type SqlStoredProcedureGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB storedProcedure. */
 export interface SqlStoredProcedureGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB storedProcedure */
-  properties?: SqlStoredProcedureGetProperties;
+  properties?: SqlStoredProcedureGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlStoredProcedureGetResultsTagsMap;
+  tags?: SqlStoredProcedureGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of storedProcedures and their properties. */
 export type SqlStoredProcedureListResultValueList = Array<SqlStoredProcedureGetResults>;
 /** The List operation response, that contains the storedProcedures and their properties. */
 export interface SqlStoredProcedureListResult {
   /** List of storedProcedures and their properties. */
-  value?: SqlStoredProcedureListResultValueList;
-  nextLink?: string;
+  value: SqlStoredProcedureListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlTriggersRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6737,6 +7097,8 @@ export interface ListSqlResourceSqlTriggersRequest {
   databaseName: string;
   /** Cosmos DB container name. */
   containerName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Type of the Trigger */
 export type TriggerType = "Pre" | "Post";
@@ -6746,50 +7108,50 @@ export interface SqlTriggerGetPropertiesResource {
   /** Name of the Cosmos DB SQL trigger */
   id: string;
   /** Body of the Trigger */
-  body?: string;
+  body?: string | undefined;
   /** Type of the Trigger */
-  triggerType?: TriggerType;
+  triggerType?: TriggerType | undefined;
   /** The operation the trigger is associated with */
-  triggerOperation?: TriggerOperation;
+  triggerOperation?: TriggerOperation | undefined;
   /** A system generated property. A unique identifier. */
-  _rid?: string;
+  _rid?: string | undefined;
   /** A system generated property that denotes the last updated timestamp of the resource. */
-  _ts?: number;
+  _ts?: number | undefined;
   /** A system generated property representing the resource etag required for optimistic concurrency control. */
-  _etag?: string;
+  _etag?: string | undefined;
 }
 /** The properties of an Azure Cosmos DB trigger */
 export interface SqlTriggerGetProperties {
-  resource?: SqlTriggerGetPropertiesResource;
+  resource?: SqlTriggerGetPropertiesResource | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type SqlTriggerGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB trigger. */
 export interface SqlTriggerGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB trigger */
-  properties?: SqlTriggerGetProperties;
+  properties?: SqlTriggerGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlTriggerGetResultsTagsMap;
+  tags?: SqlTriggerGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of triggers and their properties. */
 export type SqlTriggerListResultValueList = Array<SqlTriggerGetResults>;
 /** The List operation response, that contains the triggers and their properties. */
 export interface SqlTriggerListResult {
   /** List of triggers and their properties. */
-  value?: SqlTriggerListResultValueList;
-  nextLink?: string;
+  value: SqlTriggerListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListSqlResourceSqlUserDefinedFunctionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6802,35 +7164,37 @@ export interface ListSqlResourceSqlUserDefinedFunctionsRequest {
   databaseName: string;
   /** Cosmos DB container name. */
   containerName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type SqlUserDefinedFunctionGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB userDefinedFunction. */
 export interface SqlUserDefinedFunctionGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB userDefinedFunction */
-  properties?: SqlUserDefinedFunctionGetProperties;
+  properties?: SqlUserDefinedFunctionGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlUserDefinedFunctionGetResultsTagsMap;
+  tags?: SqlUserDefinedFunctionGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of userDefinedFunctions and their properties. */
 export type SqlUserDefinedFunctionListResultValueList = Array<SqlUserDefinedFunctionGetResults>;
 /** The List operation response, that contains the userDefinedFunctions and their properties. */
 export interface SqlUserDefinedFunctionListResult {
   /** List of userDefinedFunctions and their properties. */
-  value?: SqlUserDefinedFunctionListResultValueList;
-  nextLink?: string;
+  value: SqlUserDefinedFunctionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListTableResourceTableRoleAssignmentsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6839,19 +7203,21 @@ export interface ListTableResourceTableRoleAssignmentsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB Table Role Assignment. */
 export interface TableRoleAssignmentResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Table Role Assignment. */
-  properties?: TableRoleAssignmentResourceProperties;
+  properties?: TableRoleAssignmentResourceProperties | undefined;
 }
 /** The TableRoleAssignmentResource items on this page */
 export type TableRoleAssignmentListResultValueList = Array<TableRoleAssignmentResource>;
@@ -6860,7 +7226,7 @@ export interface TableRoleAssignmentListResult {
   /** The TableRoleAssignmentResource items on this page */
   value: TableRoleAssignmentListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListTableResourceTableRoleDefinitionsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6869,19 +7235,21 @@ export interface ListTableResourceTableRoleDefinitionsRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Parameters to create and update an Azure Cosmos DB Table Role Definition. */
 export interface TableRoleDefinitionResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Table Role Definition. */
-  properties?: TableRoleDefinitionResourceProperties;
+  properties?: TableRoleDefinitionResourceProperties | undefined;
 }
 /** The TableRoleDefinitionResource items on this page */
 export type TableRoleDefinitionListResultValueList = Array<TableRoleDefinitionResource>;
@@ -6890,7 +7258,7 @@ export interface TableRoleDefinitionListResult {
   /** The TableRoleDefinitionResource items on this page */
   value: TableRoleDefinitionListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListTableResourceTablesRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6899,35 +7267,37 @@ export interface ListTableResourceTablesRequest {
   resourceGroupName: string;
   /** Cosmos DB database account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type TableGetResultsTagsMap = { [key: string]: string | undefined };
 /** An Azure Cosmos DB Table. */
 export interface TableGetResults {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Table */
-  properties?: TableGetProperties;
+  properties?: TableGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: TableGetResultsTagsMap;
+  tags?: TableGetResultsTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 /** List of Table and their properties. */
 export type TableListResultValueList = Array<TableGetResults>;
 /** The List operation response, that contains the Table and their properties. */
 export interface TableListResult {
   /** List of Table and their properties. */
-  value?: TableListResultValueList;
-  nextLink?: string;
+  value: TableListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface MigrateCassandraResourceCassandraKeyspaceToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6945,27 +7315,27 @@ export type MigrateCassandraResourceCassandraKeyspaceToAutoscaleResponseTagsMap 
 };
 export interface MigrateCassandraResourceCassandraKeyspaceToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateCassandraResourceCassandraKeyspaceToAutoscaleResponseTagsMap;
+  tags?: MigrateCassandraResourceCassandraKeyspaceToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateCassandraResourceCassandraKeyspaceToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6983,27 +7353,27 @@ export type MigrateCassandraResourceCassandraKeyspaceToManualThroughputResponseT
 };
 export interface MigrateCassandraResourceCassandraKeyspaceToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateCassandraResourceCassandraKeyspaceToManualThroughputResponseTagsMap;
+  tags?: MigrateCassandraResourceCassandraKeyspaceToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateCassandraResourceCassandraTableToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7023,27 +7393,27 @@ export type MigrateCassandraResourceCassandraTableToAutoscaleResponseTagsMap = {
 };
 export interface MigrateCassandraResourceCassandraTableToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateCassandraResourceCassandraTableToAutoscaleResponseTagsMap;
+  tags?: MigrateCassandraResourceCassandraTableToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateCassandraResourceCassandraTableToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7063,27 +7433,27 @@ export type MigrateCassandraResourceCassandraTableToManualThroughputResponseTags
 };
 export interface MigrateCassandraResourceCassandraTableToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateCassandraResourceCassandraTableToManualThroughputResponseTagsMap;
+  tags?: MigrateCassandraResourceCassandraTableToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateGremlinResourceGremlinDatabaseToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7101,27 +7471,27 @@ export type MigrateGremlinResourceGremlinDatabaseToAutoscaleResponseTagsMap = {
 };
 export interface MigrateGremlinResourceGremlinDatabaseToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateGremlinResourceGremlinDatabaseToAutoscaleResponseTagsMap;
+  tags?: MigrateGremlinResourceGremlinDatabaseToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateGremlinResourceGremlinDatabaseToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7139,27 +7509,27 @@ export type MigrateGremlinResourceGremlinDatabaseToManualThroughputResponseTagsM
 };
 export interface MigrateGremlinResourceGremlinDatabaseToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateGremlinResourceGremlinDatabaseToManualThroughputResponseTagsMap;
+  tags?: MigrateGremlinResourceGremlinDatabaseToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateGremlinResourceGremlinGraphToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7179,27 +7549,27 @@ export type MigrateGremlinResourceGremlinGraphToAutoscaleResponseTagsMap = {
 };
 export interface MigrateGremlinResourceGremlinGraphToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateGremlinResourceGremlinGraphToAutoscaleResponseTagsMap;
+  tags?: MigrateGremlinResourceGremlinGraphToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateGremlinResourceGremlinGraphToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7219,27 +7589,27 @@ export type MigrateGremlinResourceGremlinGraphToManualThroughputResponseTagsMap 
 };
 export interface MigrateGremlinResourceGremlinGraphToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateGremlinResourceGremlinGraphToManualThroughputResponseTagsMap;
+  tags?: MigrateGremlinResourceGremlinGraphToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateMongoDBResourceMongoDBCollectionToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7259,27 +7629,27 @@ export type MigrateMongoDBResourceMongoDBCollectionToAutoscaleResponseTagsMap = 
 };
 export interface MigrateMongoDBResourceMongoDBCollectionToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateMongoDBResourceMongoDBCollectionToAutoscaleResponseTagsMap;
+  tags?: MigrateMongoDBResourceMongoDBCollectionToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateMongoDBResourceMongoDBCollectionToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7299,27 +7669,27 @@ export type MigrateMongoDBResourceMongoDBCollectionToManualThroughputResponseTag
 };
 export interface MigrateMongoDBResourceMongoDBCollectionToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateMongoDBResourceMongoDBCollectionToManualThroughputResponseTagsMap;
+  tags?: MigrateMongoDBResourceMongoDBCollectionToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateMongoDBResourceMongoDBDatabaseToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7337,27 +7707,27 @@ export type MigrateMongoDBResourceMongoDBDatabaseToAutoscaleResponseTagsMap = {
 };
 export interface MigrateMongoDBResourceMongoDBDatabaseToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateMongoDBResourceMongoDBDatabaseToAutoscaleResponseTagsMap;
+  tags?: MigrateMongoDBResourceMongoDBDatabaseToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateMongoDBResourceMongoDBDatabaseToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7375,27 +7745,27 @@ export type MigrateMongoDBResourceMongoDBDatabaseToManualThroughputResponseTagsM
 };
 export interface MigrateMongoDBResourceMongoDBDatabaseToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateMongoDBResourceMongoDBDatabaseToManualThroughputResponseTagsMap;
+  tags?: MigrateMongoDBResourceMongoDBDatabaseToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateSqlResourceSqlContainerToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7415,25 +7785,25 @@ export type MigrateSqlResourceSqlContainerToAutoscaleResponseTagsMap = {
 };
 export interface MigrateSqlResourceSqlContainerToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateSqlResourceSqlContainerToAutoscaleResponseTagsMap;
+  tags?: MigrateSqlResourceSqlContainerToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 export interface MigrateSqlResourceSqlContainerToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7453,25 +7823,25 @@ export type MigrateSqlResourceSqlContainerToManualThroughputResponseTagsMap = {
 };
 export interface MigrateSqlResourceSqlContainerToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateSqlResourceSqlContainerToManualThroughputResponseTagsMap;
+  tags?: MigrateSqlResourceSqlContainerToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 export interface MigrateSqlResourceSqlDatabaseToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7489,27 +7859,27 @@ export type MigrateSqlResourceSqlDatabaseToAutoscaleResponseTagsMap = {
 };
 export interface MigrateSqlResourceSqlDatabaseToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateSqlResourceSqlDatabaseToAutoscaleResponseTagsMap;
+  tags?: MigrateSqlResourceSqlDatabaseToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateSqlResourceSqlDatabaseToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7527,27 +7897,27 @@ export type MigrateSqlResourceSqlDatabaseToManualThroughputResponseTagsMap = {
 };
 export interface MigrateSqlResourceSqlDatabaseToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateSqlResourceSqlDatabaseToManualThroughputResponseTagsMap;
+  tags?: MigrateSqlResourceSqlDatabaseToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateTableResourceTableToAutoscaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7565,27 +7935,27 @@ export type MigrateTableResourceTableToAutoscaleResponseTagsMap = {
 };
 export interface MigrateTableResourceTableToAutoscaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateTableResourceTableToAutoscaleResponseTagsMap;
+  tags?: MigrateTableResourceTableToAutoscaleResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MigrateTableResourceTableToManualThroughputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7603,27 +7973,27 @@ export type MigrateTableResourceTableToManualThroughputResponseTagsMap = {
 };
 export interface MigrateTableResourceTableToManualThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MigrateTableResourceTableToManualThroughputResponseTagsMap;
+  tags?: MigrateTableResourceTableToManualThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type MongoDBResourcesCreateUpdateMongoDBCollectionRequestTagsMap = {
@@ -7640,22 +8010,22 @@ export interface MongoDBCollectionResource {
   /** Name of the Cosmos DB MongoDB collection */
   id: string;
   /** A key-value pair of shard keys to be applied for the request. */
-  shardKey?: MongoDBCollectionResourceShardKeyMap;
+  shardKey?: MongoDBCollectionResourceShardKeyMap | undefined;
   /** List of index keys */
-  indexes?: MongoDBCollectionResourceIndexesList;
+  indexes?: MongoDBCollectionResourceIndexesList | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of resource creation. */
-  createMode?: MongoDBCollectionResourceCreateMode | (string & {});
+  createMode?: MongoDBCollectionResourceCreateMode | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB MongoDB collection. */
 export interface MongoDBCollectionCreateUpdateProperties {
   /** The standard JSON format of a MongoDB collection */
   resource: MongoDBCollectionResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface MongoDBResourcesCreateUpdateMongoDBCollectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7669,11 +8039,11 @@ export interface MongoDBResourcesCreateUpdateMongoDBCollectionRequest {
   /** Cosmos DB collection name. */
   collectionName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: MongoDBResourcesCreateUpdateMongoDBCollectionRequestTagsMap;
+  tags?: MongoDBResourcesCreateUpdateMongoDBCollectionRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB MongoDB collection. */
   properties: MongoDBCollectionCreateUpdateProperties;
 }
@@ -7683,27 +8053,27 @@ export type MongoDBResourcesCreateUpdateMongoDBCollectionResponseTagsMap = {
 };
 export interface MongoDBResourcesCreateUpdateMongoDBCollectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB MongoDB collection */
-  properties?: MongoDBCollectionGetProperties;
+  properties?: MongoDBCollectionGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MongoDBResourcesCreateUpdateMongoDBCollectionResponseTagsMap;
+  tags?: MongoDBResourcesCreateUpdateMongoDBCollectionResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type MongoDBResourcesCreateUpdateMongoDBDatabaseRequestTagsMap = {
@@ -7716,16 +8086,16 @@ export interface MongoDBDatabaseResource {
   /** Name of the Cosmos DB MongoDB database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: MongoDBDatabaseResourceCreateMode | (string & {});
+  createMode?: MongoDBDatabaseResourceCreateMode | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB MongoDB database. */
 export interface MongoDBDatabaseCreateUpdateProperties {
   /** The standard JSON format of a MongoDB database */
   resource: MongoDBDatabaseResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface MongoDBResourcesCreateUpdateMongoDBDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7737,11 +8107,11 @@ export interface MongoDBResourcesCreateUpdateMongoDBDatabaseRequest {
   /** Cosmos DB database name. */
   databaseName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: MongoDBResourcesCreateUpdateMongoDBDatabaseRequestTagsMap;
+  tags?: MongoDBResourcesCreateUpdateMongoDBDatabaseRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB MongoDB database. */
   properties: MongoDBDatabaseCreateUpdateProperties;
 }
@@ -7751,27 +8121,27 @@ export type MongoDBResourcesCreateUpdateMongoDBDatabaseResponseTagsMap = {
 };
 export interface MongoDBResourcesCreateUpdateMongoDBDatabaseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB MongoDB database */
-  properties?: MongoDBDatabaseGetProperties;
+  properties?: MongoDBDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: MongoDBResourcesCreateUpdateMongoDBDatabaseResponseTagsMap;
+  tags?: MongoDBResourcesCreateUpdateMongoDBDatabaseResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MongoDBResourcesCreateUpdateMongoRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7783,23 +8153,23 @@ export interface MongoDBResourcesCreateUpdateMongoRoleDefinitionRequest {
   /** The ID for the Role Definition {dbName.roleName}. */
   mongoRoleDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB Mongo Role Definition. */
-  properties?: MongoRoleDefinitionResource;
+  properties?: MongoRoleDefinitionResource | undefined;
 }
 export interface MongoDBResourcesCreateUpdateMongoRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Mongo Role Definition. */
-  properties?: MongoRoleDefinitionResource;
+  properties?: MongoRoleDefinitionResource | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MongoDBResourcesCreateUpdateMongoUserDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7811,32 +8181,32 @@ export interface MongoDBResourcesCreateUpdateMongoUserDefinitionRequest {
   /** The ID for the User Definition {dbName.userName}. */
   mongoUserDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB Mongo User Definition. */
-  properties?: MongoUserDefinitionResource;
+  properties?: MongoUserDefinitionResource | undefined;
 }
 export interface MongoDBResourcesCreateUpdateMongoUserDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the User Definition. */
-  properties?: MongoUserDefinitionResource;
+  properties?: MongoUserDefinitionResource | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Azure Cosmos DB MongoMI Role Assignment resource object. */
 export interface MongoMIRoleAssignmentResourcePropertiesInput {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this MongoMI Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this MongoMI Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
 }
 export interface MongoMIResourcesCreateUpdateMongoMIRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7848,25 +8218,25 @@ export interface MongoMIResourcesCreateUpdateMongoMIRoleAssignmentRequest {
   /** The GUID for the Role Assignment. */
   roleAssignmentId: string;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Assignment. */
-  properties?: MongoMIRoleAssignmentResourcePropertiesInput;
+  properties?: MongoMIRoleAssignmentResourcePropertiesInput | undefined;
 }
 export interface MongoMIResourcesCreateUpdateMongoMIRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Assignment. */
-  properties?: MongoMIRoleAssignmentResourceProperties;
+  properties?: MongoMIRoleAssignmentResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface MongoMIResourcesCreateUpdateMongoMIRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7878,25 +8248,25 @@ export interface MongoMIResourcesCreateUpdateMongoMIRoleDefinitionRequest {
   /** The GUID for the Role Definition. */
   roleDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Definition. */
-  properties?: MongoMIRoleDefinitionResourceProperties;
+  properties?: MongoMIRoleDefinitionResourceProperties | undefined;
 }
 export interface MongoMIResourcesCreateUpdateMongoMIRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB MongoMI Role Definition. */
-  properties?: MongoMIRoleDefinitionResourceProperties;
+  properties?: MongoMIRoleDefinitionResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type NotebookWorkspacesCreateOrUpdateRequestNotebookWorkspaceName = "default";
 export interface NotebookWorkspacesCreateOrUpdateRequest {
@@ -7913,35 +8283,35 @@ export interface NotebookWorkspacesCreateOrUpdateRequest {
 }
 export interface NotebookWorkspacesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: NotebookWorkspaceProperties;
+  properties?: NotebookWorkspaceProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Connection State of the Private Endpoint Connection. */
 export interface PrivateLinkServiceConnectionStatePropertyInput {
   /** The private link service connection status. */
-  status?: string;
+  status?: string | undefined;
   /** The private link service connection description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Properties of a private endpoint connection. */
 export interface PrivateEndpointConnectionPropertiesInput {
   /** Private endpoint which the connection belongs to. */
-  privateEndpoint?: PrivateEndpointProperty;
+  privateEndpoint?: PrivateEndpointProperty | undefined;
   /** Connection State of the Private Endpoint Connection. */
-  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStatePropertyInput;
+  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStatePropertyInput | undefined;
   /** Group id of the private endpoint. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** Provisioning state of the private endpoint. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -7953,23 +8323,23 @@ export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The name of the private endpoint connection. */
   privateEndpointConnectionName: string;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionPropertiesInput;
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** The access key to regenerate. */
 export type KeyKind = "primary" | "secondary" | "primaryReadonly" | "secondaryReadonly";
@@ -7985,11 +8355,11 @@ export interface RegenerateDatabaseAccountKeyRequest {
 }
 export interface RegenerateDatabaseAccountKeyResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type RegenerateNotebookWorkspaceAuthTokenRequestNotebookWorkspaceName = "default";
 export interface RegenerateNotebookWorkspaceAuthTokenRequest {
@@ -8006,20 +8376,20 @@ export interface RegenerateNotebookWorkspaceAuthTokenRequest {
 }
 export interface RegenerateNotebookWorkspaceAuthTokenResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Cosmos DB client encryption key resource object. */
 export interface ClientEncryptionKeyResource {
   /** Name of the ClientEncryptionKey */
-  id?: string;
+  id?: string | undefined;
   /** Encryption algorithm that will be used along with this client encryption key to encrypt/decrypt data. */
-  encryptionAlgorithm?: string;
+  encryptionAlgorithm?: string | undefined;
   /** Wrapped (encrypted) form of the key represented as a byte array. */
-  wrappedDataEncryptionKey?: string;
+  wrappedDataEncryptionKey?: string | Redacted.Redacted<string> | undefined;
   /** Metadata for the wrapping provider that can be used to unwrap the wrapped client encryption key. */
-  keyWrapMetadata?: KeyWrapMetadata;
+  keyWrapMetadata?: KeyWrapMetadata | undefined;
 }
 /** Properties to create and update ClientEncryptionKey. */
 export interface ClientEncryptionKeyCreateUpdateProperties {
@@ -8042,21 +8412,21 @@ export interface SqlResourcesCreateUpdateClientEncryptionKeyRequest {
 }
 export interface SqlResourcesCreateUpdateClientEncryptionKeyResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a ClientEncryptionKey */
-  properties?: ClientEncryptionKeyGetProperties;
+  properties?: ClientEncryptionKeyGetProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type SqlResourcesCreateUpdateSqlContainerRequestTagsMap = {
@@ -8071,36 +8441,36 @@ export interface SqlContainerResourceInput {
   /** Name of the Cosmos DB SQL container */
   id: string;
   /** The configuration of the indexing policy. By default, the indexing is automatic for all document paths within the container */
-  indexingPolicy?: IndexingPolicy;
+  indexingPolicy?: IndexingPolicy | undefined;
   /** The configuration of the partition key to be used for partitioning data into multiple partitions */
-  partitionKey?: ContainerPartitionKeyInput;
+  partitionKey?: ContainerPartitionKeyInput | undefined;
   /** Default time to live */
-  defaultTtl?: number;
+  defaultTtl?: number | undefined;
   /** The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service. */
-  uniqueKeyPolicy?: UniqueKeyPolicy;
+  uniqueKeyPolicy?: UniqueKeyPolicy | undefined;
   /** The conflict resolution policy for the container. */
-  conflictResolutionPolicy?: ConflictResolutionPolicy;
+  conflictResolutionPolicy?: ConflictResolutionPolicy | undefined;
   /** The client encryption policy for the container. */
-  clientEncryptionPolicy?: ClientEncryptionPolicy;
+  clientEncryptionPolicy?: ClientEncryptionPolicy | undefined;
   /** Analytical TTL. */
-  analyticalStorageTtl?: number;
+  analyticalStorageTtl?: number | undefined;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: SqlContainerResourceInputCreateMode | (string & {});
+  createMode?: SqlContainerResourceInputCreateMode | (string & {}) | undefined;
   /** List of computed properties */
-  computedProperties?: SqlContainerResourceInputComputedPropertiesList;
+  computedProperties?: SqlContainerResourceInputComputedPropertiesList | undefined;
   /** The vector embedding policy for the container. */
-  vectorEmbeddingPolicy?: VectorEmbeddingPolicy;
+  vectorEmbeddingPolicy?: VectorEmbeddingPolicy | undefined;
   /** The FullText policy for the container. */
-  fullTextPolicy?: FullTextPolicy;
+  fullTextPolicy?: FullTextPolicy | undefined;
 }
 /** Properties to create and update Azure Cosmos DB container. */
 export interface SqlContainerCreateUpdatePropertiesInput {
   /** The standard JSON format of a container */
   resource: SqlContainerResourceInput;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlContainerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8114,11 +8484,11 @@ export interface SqlResourcesCreateUpdateSqlContainerRequest {
   /** Cosmos DB container name. */
   containerName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: SqlResourcesCreateUpdateSqlContainerRequestTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlContainerRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB container. */
   properties: SqlContainerCreateUpdatePropertiesInput;
 }
@@ -8128,27 +8498,27 @@ export type SqlResourcesCreateUpdateSqlContainerResponseTagsMap = {
 };
 export interface SqlResourcesCreateUpdateSqlContainerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB container */
-  properties?: SqlContainerGetProperties;
+  properties?: SqlContainerGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlResourcesCreateUpdateSqlContainerResponseTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlContainerResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type SqlResourcesCreateUpdateSqlDatabaseRequestTagsMap = {
@@ -8161,16 +8531,16 @@ export interface SqlDatabaseResource {
   /** Name of the Cosmos DB SQL database */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: SqlDatabaseResourceCreateMode | (string & {});
+  createMode?: SqlDatabaseResourceCreateMode | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB SQL database. */
 export interface SqlDatabaseCreateUpdateProperties {
   /** The standard JSON format of a SQL database */
   resource: SqlDatabaseResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlDatabaseRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8182,11 +8552,11 @@ export interface SqlResourcesCreateUpdateSqlDatabaseRequest {
   /** Cosmos DB database name. */
   databaseName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: SqlResourcesCreateUpdateSqlDatabaseRequestTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlDatabaseRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB SQL database. */
   properties: SqlDatabaseCreateUpdateProperties;
 }
@@ -8196,27 +8566,27 @@ export type SqlResourcesCreateUpdateSqlDatabaseResponseTagsMap = {
 };
 export interface SqlResourcesCreateUpdateSqlDatabaseResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB SQL database */
-  properties?: SqlDatabaseGetProperties;
+  properties?: SqlDatabaseGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlResourcesCreateUpdateSqlDatabaseResponseTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlDatabaseResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8228,23 +8598,23 @@ export interface SqlResourcesCreateUpdateSqlRoleAssignmentRequest {
   /** The GUID for the Role Assignment. */
   roleAssignmentId: string;
   /** Properties to create and update an Azure Cosmos DB SQL Role Assignment. */
-  properties?: SqlRoleAssignmentResource;
+  properties?: SqlRoleAssignmentResource | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Role Assignment. */
-  properties?: SqlRoleAssignmentResource;
+  properties?: SqlRoleAssignmentResource | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8256,23 +8626,23 @@ export interface SqlResourcesCreateUpdateSqlRoleDefinitionRequest {
   /** The GUID for the Role Definition. */
   roleDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB SQL Role Definition. */
-  properties?: SqlRoleDefinitionResource;
+  properties?: SqlRoleDefinitionResource | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties related to the Role Definition. */
-  properties?: SqlRoleDefinitionResource;
+  properties?: SqlRoleDefinitionResource | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type SqlResourcesCreateUpdateSqlStoredProcedureRequestTagsMap = {
@@ -8283,14 +8653,14 @@ export interface SqlStoredProcedureResource {
   /** Name of the Cosmos DB SQL storedProcedure */
   id: string;
   /** Body of the Stored Procedure */
-  body?: string;
+  body?: string | undefined;
 }
 /** Properties to create and update Azure Cosmos DB storedProcedure. */
 export interface SqlStoredProcedureCreateUpdateProperties {
   /** The standard JSON format of a storedProcedure */
   resource: SqlStoredProcedureResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlStoredProcedureRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8306,11 +8676,11 @@ export interface SqlResourcesCreateUpdateSqlStoredProcedureRequest {
   /** Cosmos DB storedProcedure name. */
   storedProcedureName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: SqlResourcesCreateUpdateSqlStoredProcedureRequestTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlStoredProcedureRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB storedProcedure. */
   properties: SqlStoredProcedureCreateUpdateProperties;
 }
@@ -8320,27 +8690,27 @@ export type SqlResourcesCreateUpdateSqlStoredProcedureResponseTagsMap = {
 };
 export interface SqlResourcesCreateUpdateSqlStoredProcedureResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB storedProcedure */
-  properties?: SqlStoredProcedureGetProperties;
+  properties?: SqlStoredProcedureGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlResourcesCreateUpdateSqlStoredProcedureResponseTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlStoredProcedureResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type SqlResourcesCreateUpdateSqlTriggerRequestTagsMap = {
@@ -8351,18 +8721,18 @@ export interface SqlTriggerResource {
   /** Name of the Cosmos DB SQL trigger */
   id: string;
   /** Body of the Trigger */
-  body?: string;
+  body?: string | undefined;
   /** Type of the Trigger */
-  triggerType?: TriggerType | (string & {});
+  triggerType?: TriggerType | (string & {}) | undefined;
   /** The operation the trigger is associated with */
-  triggerOperation?: TriggerOperation | (string & {});
+  triggerOperation?: TriggerOperation | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB trigger. */
 export interface SqlTriggerCreateUpdateProperties {
   /** The standard JSON format of a trigger */
   resource: SqlTriggerResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlTriggerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8378,11 +8748,11 @@ export interface SqlResourcesCreateUpdateSqlTriggerRequest {
   /** Cosmos DB trigger name. */
   triggerName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: SqlResourcesCreateUpdateSqlTriggerRequestTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlTriggerRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB trigger. */
   properties: SqlTriggerCreateUpdateProperties;
 }
@@ -8392,27 +8762,27 @@ export type SqlResourcesCreateUpdateSqlTriggerResponseTagsMap = {
 };
 export interface SqlResourcesCreateUpdateSqlTriggerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB trigger */
-  properties?: SqlTriggerGetProperties;
+  properties?: SqlTriggerGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlResourcesCreateUpdateSqlTriggerResponseTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlTriggerResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type SqlResourcesCreateUpdateSqlUserDefinedFunctionRequestTagsMap = {
@@ -8423,14 +8793,14 @@ export interface SqlUserDefinedFunctionResource {
   /** Name of the Cosmos DB SQL userDefinedFunction */
   id: string;
   /** Body of the User Defined Function */
-  body?: string;
+  body?: string | undefined;
 }
 /** Properties to create and update Azure Cosmos DB userDefinedFunction. */
 export interface SqlUserDefinedFunctionCreateUpdateProperties {
   /** The standard JSON format of a userDefinedFunction */
   resource: SqlUserDefinedFunctionResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface SqlResourcesCreateUpdateSqlUserDefinedFunctionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8446,11 +8816,11 @@ export interface SqlResourcesCreateUpdateSqlUserDefinedFunctionRequest {
   /** Cosmos DB userDefinedFunction name. */
   userDefinedFunctionName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: SqlResourcesCreateUpdateSqlUserDefinedFunctionRequestTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlUserDefinedFunctionRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB userDefinedFunction. */
   properties: SqlUserDefinedFunctionCreateUpdateProperties;
 }
@@ -8460,27 +8830,27 @@ export type SqlResourcesCreateUpdateSqlUserDefinedFunctionResponseTagsMap = {
 };
 export interface SqlResourcesCreateUpdateSqlUserDefinedFunctionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB userDefinedFunction */
-  properties?: SqlUserDefinedFunctionGetProperties;
+  properties?: SqlUserDefinedFunctionGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlResourcesCreateUpdateSqlUserDefinedFunctionResponseTagsMap;
+  tags?: SqlResourcesCreateUpdateSqlUserDefinedFunctionResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface SqlResourcesDeleteSqlTriggerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8498,9 +8868,9 @@ export interface SqlResourcesDeleteSqlTriggerRequest {
 }
 export interface SqlResourcesDeleteSqlTriggerResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 export interface SqlResourcesGetSqlTriggerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8520,21 +8890,21 @@ export interface SqlResourcesGetSqlTriggerRequest {
 export type SqlResourcesGetSqlTriggerResponseTagsMap = { [key: string]: string | undefined };
 export interface SqlResourcesGetSqlTriggerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB trigger */
-  properties?: SqlTriggerGetProperties;
+  properties?: SqlTriggerGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: SqlResourcesGetSqlTriggerResponseTagsMap;
+  tags?: SqlResourcesGetSqlTriggerResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
 }
 export interface StartCassandraClusterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8546,9 +8916,9 @@ export interface StartCassandraClusterRequest {
 }
 export interface StartCassandraClusterResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type StartNotebookWorkspaceRequestNotebookWorkspaceName = "default";
 export interface StartNotebookWorkspaceRequest {
@@ -8563,9 +8933,9 @@ export interface StartNotebookWorkspaceRequest {
 }
 export interface StartNotebookWorkspaceResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type TableResourcesCreateUpdateTableRequestTagsMap = { [key: string]: string | undefined };
@@ -8576,16 +8946,16 @@ export interface TableResource {
   /** Name of the Cosmos DB table */
   id: string;
   /** Parameters to indicate the information about the restore */
-  restoreParameters?: RestoreParametersBase;
+  restoreParameters?: RestoreParametersBase | undefined;
   /** Enum to indicate the mode of account creation. */
-  createMode?: TableResourceCreateMode | (string & {});
+  createMode?: TableResourceCreateMode | (string & {}) | undefined;
 }
 /** Properties to create and update Azure Cosmos DB Table. */
 export interface TableCreateUpdateProperties {
   /** The standard JSON format of a Table */
   resource: TableResource;
   /** A key-value pair of options to be applied for the request. This corresponds to the headers sent with the request. */
-  options?: CreateUpdateOptions;
+  options?: CreateUpdateOptions | undefined;
 }
 export interface TableResourcesCreateUpdateTableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8597,11 +8967,11 @@ export interface TableResourcesCreateUpdateTableRequest {
   /** Cosmos DB table name. */
   tableName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: TableResourcesCreateUpdateTableRequestTagsMap;
+  tags?: TableResourcesCreateUpdateTableRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to create and update Azure Cosmos DB Table. */
   properties: TableCreateUpdateProperties;
 }
@@ -8609,36 +8979,36 @@ export interface TableResourcesCreateUpdateTableRequest {
 export type TableResourcesCreateUpdateTableResponseTagsMap = { [key: string]: string | undefined };
 export interface TableResourcesCreateUpdateTableResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB Table */
-  properties?: TableGetProperties;
+  properties?: TableGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: TableResourcesCreateUpdateTableResponseTagsMap;
+  tags?: TableResourcesCreateUpdateTableResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Azure Cosmos DB Table Role Assignment resource object. */
 export interface TableRoleAssignmentResourcePropertiesInput {
   /** The unique identifier for the associated Role Definition. */
-  roleDefinitionId?: string;
+  roleDefinitionId?: string | undefined;
   /** The data plane resource path for which access is being granted through this Table Role Assignment. */
-  scope?: string;
+  scope?: string | undefined;
   /** The unique identifier for the associated AAD principal in the AAD graph to which access is being granted through this Table Role Assignment. Tenant ID for the principal is inferred using the tenant associated with the subscription. */
-  principalId?: string;
+  principalId?: string | undefined;
 }
 export interface TableResourcesCreateUpdateTableRoleAssignmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8650,25 +9020,25 @@ export interface TableResourcesCreateUpdateTableRoleAssignmentRequest {
   /** The GUID for the Role Assignment. */
   roleAssignmentId: string;
   /** Properties to create and update an Azure Cosmos DB Table Role Assignment. */
-  properties?: TableRoleAssignmentResourcePropertiesInput;
+  properties?: TableRoleAssignmentResourcePropertiesInput | undefined;
 }
 export interface TableResourcesCreateUpdateTableRoleAssignmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Table Role Assignment. */
-  properties?: TableRoleAssignmentResourceProperties;
+  properties?: TableRoleAssignmentResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface TableResourcesCreateUpdateTableRoleDefinitionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8680,23 +9050,23 @@ export interface TableResourcesCreateUpdateTableRoleDefinitionRequest {
   /** The GUID for the Role Definition. */
   roleDefinitionId: string;
   /** Properties to create and update an Azure Cosmos DB Table Role Definition. */
-  properties?: TableRoleDefinitionResourceProperties;
+  properties?: TableRoleDefinitionResourceProperties | undefined;
 }
 export interface TableResourcesCreateUpdateTableRoleDefinitionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to create and update an Azure Cosmos DB Table Role Definition. */
-  properties?: TableRoleDefinitionResourceProperties;
+  properties?: TableRoleDefinitionResourceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type UpdateCassandraClusterRequestTagsMap = { [key: string]: string | undefined };
@@ -8708,37 +9078,37 @@ export interface UpdateCassandraClusterRequest {
   /** Managed Cassandra cluster name. */
   clusterName: string;
   /** Properties of a managed Cassandra cluster. */
-  properties?: ClusterResourcePropertiesInput;
+  properties?: ClusterResourcePropertiesInput | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateCassandraClusterRequestTagsMap;
+  tags?: UpdateCassandraClusterRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedCassandraManagedServiceIdentityInput;
+  identity?: ManagedCassandraManagedServiceIdentityInput | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type UpdateCassandraClusterResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateCassandraClusterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra cluster. */
-  properties?: ClusterResourceProperties;
+  properties?: ClusterResourceProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateCassandraClusterResponseTagsMap;
+  tags?: UpdateCassandraClusterResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedCassandraManagedServiceIdentity;
+  identity?: ManagedCassandraManagedServiceIdentity | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface UpdateCassandraDataCenterRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8750,23 +9120,23 @@ export interface UpdateCassandraDataCenterRequest {
   /** Data center name in a managed Cassandra cluster. */
   dataCenterName: string;
   /** Properties of a managed Cassandra data center. */
-  properties?: DataCenterResourcePropertiesInput;
+  properties?: DataCenterResourcePropertiesInput | undefined;
 }
 export interface UpdateCassandraDataCenterResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties of a managed Cassandra data center. */
-  properties?: DataCenterResourceProperties;
+  properties?: DataCenterResourceProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateCassandraResourceCassandraKeyspaceThroughputRequestTagsMap = {
@@ -8777,14 +9147,18 @@ export interface AutoscaleSettingsResourceInput {
   /** Represents maximum throughput container can scale up to. */
   maxThroughput: number;
   /** Cosmos DB resource auto-upgrade policy */
-  autoUpgradePolicy?: AutoUpgradePolicyResource;
+  autoUpgradePolicy?: AutoUpgradePolicyResource | undefined;
 }
+/** Array of throughput bucket limits to be applied to the Cosmos DB container */
+export type ThroughputSettingsResourceInputThroughputBucketsList = Array<ThroughputBucketResource>;
 /** Cosmos DB resource throughput object. Either throughput is required or autoscaleSettings is required, but not both. */
 export interface ThroughputSettingsResourceInput {
   /** Value of the Cosmos DB resource throughput. Either throughput is required or autoscaleSettings is required, but not both. */
-  throughput?: number;
+  throughput?: number | undefined;
   /** Cosmos DB resource for autoscale settings. Either throughput is required or autoscaleSettings is required, but not both. */
-  autoscaleSettings?: AutoscaleSettingsResourceInput;
+  autoscaleSettings?: AutoscaleSettingsResourceInput | undefined;
+  /** Array of throughput bucket limits to be applied to the Cosmos DB container */
+  throughputBuckets?: ThroughputSettingsResourceInputThroughputBucketsList | undefined;
 }
 /** Properties to update Azure Cosmos DB resource throughput. */
 export interface ThroughputSettingsUpdatePropertiesInput {
@@ -8801,11 +9175,11 @@ export interface UpdateCassandraResourceCassandraKeyspaceThroughputRequest {
   /** Cosmos DB keyspace name. */
   keyspaceName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateCassandraResourceCassandraKeyspaceThroughputRequestTagsMap;
+  tags?: UpdateCassandraResourceCassandraKeyspaceThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -8815,27 +9189,27 @@ export type UpdateCassandraResourceCassandraKeyspaceThroughputResponseTagsMap = 
 };
 export interface UpdateCassandraResourceCassandraKeyspaceThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateCassandraResourceCassandraKeyspaceThroughputResponseTagsMap;
+  tags?: UpdateCassandraResourceCassandraKeyspaceThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateCassandraResourceCassandraTableThroughputRequestTagsMap = {
@@ -8853,11 +9227,11 @@ export interface UpdateCassandraResourceCassandraTableThroughputRequest {
   /** Cosmos DB table name. */
   tableName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateCassandraResourceCassandraTableThroughputRequestTagsMap;
+  tags?: UpdateCassandraResourceCassandraTableThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -8867,27 +9241,27 @@ export type UpdateCassandraResourceCassandraTableThroughputResponseTagsMap = {
 };
 export interface UpdateCassandraResourceCassandraTableThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateCassandraResourceCassandraTableThroughputResponseTagsMap;
+  tags?: UpdateCassandraResourceCassandraTableThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateDatabaseAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -8906,69 +9280,73 @@ export type DatabaseAccountUpdatePropertiesInputNetworkAclBypassResourceIdsList 
 /** Properties to update Azure Cosmos DB database accounts. */
 export interface DatabaseAccountUpdatePropertiesInput {
   /** The consistency policy for the Cosmos DB account. */
-  consistencyPolicy?: ConsistencyPolicy;
+  consistencyPolicy?: ConsistencyPolicy | undefined;
   /** An array that contains the georeplication locations enabled for the Cosmos DB account. */
-  locations?: DatabaseAccountUpdatePropertiesInputLocationsList;
+  locations?: DatabaseAccountUpdatePropertiesInputLocationsList | undefined;
   /** List of IpRules. */
-  ipRules?: DatabaseAccountUpdatePropertiesInputIpRulesList;
+  ipRules?: DatabaseAccountUpdatePropertiesInputIpRulesList | undefined;
   /** Flag to indicate whether to enable/disable Virtual Network ACL rules. */
-  isVirtualNetworkFilterEnabled?: boolean;
+  isVirtualNetworkFilterEnabled?: boolean | undefined;
   /** Enables automatic failover of the write region in the rare event that the region is unavailable due to an outage. Automatic failover will result in a new write region for the account and is chosen based on the failover priorities configured for the account. */
-  enableAutomaticFailover?: boolean;
+  enableAutomaticFailover?: boolean | undefined;
   /** List of Cosmos DB capabilities for the account */
-  capabilities?: DatabaseAccountUpdatePropertiesInputCapabilitiesList;
+  capabilities?: DatabaseAccountUpdatePropertiesInputCapabilitiesList | undefined;
   /** List of Virtual Network ACL rules configured for the Cosmos DB account. */
-  virtualNetworkRules?: DatabaseAccountUpdatePropertiesInputVirtualNetworkRulesList;
+  virtualNetworkRules?: DatabaseAccountUpdatePropertiesInputVirtualNetworkRulesList | undefined;
   /** Enables the account to write in multiple locations */
-  enableMultipleWriteLocations?: boolean;
+  enableMultipleWriteLocations?: boolean | undefined;
   /** Enables the cassandra connector on the Cosmos DB C* account */
-  enableCassandraConnector?: boolean;
+  enableCassandraConnector?: boolean | undefined;
   /** The cassandra connector offer type for the Cosmos DB database C* account. */
-  connectorOffer?: ConnectorOffer | (string & {});
+  connectorOffer?: ConnectorOffer | (string & {}) | undefined;
   /** Disable write operations on metadata resources (databases, containers, throughput) via account keys */
-  disableKeyBasedMetadataWriteAccess?: boolean;
+  disableKeyBasedMetadataWriteAccess?: boolean | undefined;
   /** The URI of the key vault */
-  keyVaultKeyUri?: string;
+  keyVaultKeyUri?: string | undefined;
   /** The default identity for accessing key vault used in features like customer managed keys. The default identity needs to be explicitly set by the users. It can be "FirstPartyIdentity", "SystemAssignedIdentity" and more. */
-  defaultIdentity?: string;
+  defaultIdentity?: string | undefined;
   /** Whether requests from Public Network are allowed */
-  publicNetworkAccess?: PublicNetworkAccess | (string & {});
+  publicNetworkAccess?: PublicNetworkAccess | (string & {}) | undefined;
   /** Flag to indicate whether Free Tier is enabled. */
-  enableFreeTier?: boolean;
+  enableFreeTier?: boolean | undefined;
   /** API specific properties. Currently, supported only for MongoDB API. */
-  apiProperties?: ApiProperties;
+  apiProperties?: ApiProperties | undefined;
   /** Flag to indicate whether to enable storage analytics. */
-  enableAnalyticalStorage?: boolean;
+  enableAnalyticalStorage?: boolean | undefined;
   /** Analytical storage specific properties. */
-  analyticalStorageConfiguration?: AnalyticalStorageConfiguration;
+  analyticalStorageConfiguration?: AnalyticalStorageConfiguration | undefined;
   /** The object representing the policy for taking backups on an account. */
-  backupPolicy?: BackupPolicy;
+  backupPolicy?: BackupPolicy | undefined;
   /** The CORS policy for the Cosmos DB database account. */
-  cors?: DatabaseAccountUpdatePropertiesInputCorsList;
+  cors?: DatabaseAccountUpdatePropertiesInputCorsList | undefined;
   /** Indicates what services are allowed to bypass firewall checks. */
-  networkAclBypass?: NetworkAclBypass | (string & {});
+  networkAclBypass?: NetworkAclBypass | (string & {}) | undefined;
   /** An array that contains the Resource Ids for Network Acl Bypass for the Cosmos DB account. */
-  networkAclBypassResourceIds?: DatabaseAccountUpdatePropertiesInputNetworkAclBypassResourceIdsList;
+  networkAclBypassResourceIds?:
+    | DatabaseAccountUpdatePropertiesInputNetworkAclBypassResourceIdsList
+    | undefined;
   /** Opt-out of local authentication and ensure only MSI and AAD can be used exclusively for authentication. */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
   /** The object that represents all properties related to capacity enforcement on an account. */
-  capacity?: Capacity;
+  capacity?: Capacity | undefined;
   /** Flag to indicate enabling/disabling of Partition Merge feature on the account */
-  enablePartitionMerge?: boolean;
+  enablePartitionMerge?: boolean | undefined;
   /** Flag to indicate enabling/disabling of Burst Capacity Preview feature on the account */
-  enableBurstCapacity?: boolean;
+  enableBurstCapacity?: boolean | undefined;
   /** Indicates the minimum allowed Tls version. The default is Tls 1.0, except for Cassandra and Mongo API's, which only work with Tls 1.2. */
-  minimalTlsVersion?: MinimalTlsVersion | (string & {});
+  minimalTlsVersion?: MinimalTlsVersion | (string & {}) | undefined;
   /** Indicates the status of the Customer Managed Key feature on the account. In case there are errors, the property provides troubleshooting guidance. */
-  customerManagedKeyStatus?: string;
+  customerManagedKeyStatus?: string | undefined;
   /** Flag to indicate enabling/disabling of Priority Based Execution Preview feature on the account */
-  enablePriorityBasedExecution?: boolean;
+  enablePriorityBasedExecution?: boolean | undefined;
   /** Enum to indicate default Priority Level of request for Priority Based Execution. */
-  defaultPriorityLevel?: DefaultPriorityLevel | (string & {});
+  defaultPriorityLevel?: DefaultPriorityLevel | (string & {}) | undefined;
   /** Flag to indicate enabling/disabling of Per-Region Per-partition autoscale Preview feature on the account */
-  enablePerRegionPerPartitionAutoscale?: boolean;
+  enablePerRegionPerPartitionAutoscale?: boolean | undefined;
   /** Flag to indicate enabling/disabling of hierarchical partition key ID last level enforcement on the account. */
-  enforceHierarchicalPartitionKeyIdLastLevel?: boolean;
+  enforceHierarchicalPartitionKeyIdLastLevel?: boolean | undefined;
+  /** Flag to indicate enabling/disabling of per-partition automatic failover on the account, which automatically fails over individual partitions to available regions during a regional outage. Opt-in; defaults to false. */
+  perPartitionAutomaticFailoverEnabled?: boolean | undefined;
 }
 export interface UpdateDatabaseAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -8978,13 +9356,13 @@ export interface UpdateDatabaseAccountRequest {
   /** Cosmos DB database account name. */
   accountName: string;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateDatabaseAccountRequestTagsMap;
+  tags?: UpdateDatabaseAccountRequestTagsMap | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB database accounts. */
-  properties?: DatabaseAccountUpdatePropertiesInput;
+  properties?: DatabaseAccountUpdatePropertiesInput | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
 export type UpdateDatabaseAccountResponseTagsMap = { [key: string]: string | undefined };
@@ -8992,25 +9370,25 @@ export type UpdateDatabaseAccountResponseTagsMap = { [key: string]: string | und
 export type UpdateDatabaseAccountResponseKind = "GlobalDocumentDB" | "MongoDB" | "Parse";
 export interface UpdateDatabaseAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties for the database account. */
-  properties?: DatabaseAccountGetProperties;
+  properties?: DatabaseAccountGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateDatabaseAccountResponseTagsMap;
+  tags?: UpdateDatabaseAccountResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** Indicates the type of database account. This can only be set at database account creation. */
-  kind?: UpdateDatabaseAccountResponseKind;
+  kind?: UpdateDatabaseAccountResponseKind | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateFleetRequestTagsMap = { [key: string]: string | undefined };
@@ -9022,27 +9400,27 @@ export interface UpdateFleetRequest {
   /** Cosmos DB fleet name. Needs to be unique under a subscription. */
   fleetName: string;
   /** Resource tags. */
-  tags?: UpdateFleetRequestTagsMap;
+  tags?: UpdateFleetRequestTagsMap | undefined;
   /** Properties to update Azure Cosmos DB fleet resource. */
-  properties?: FleetResourceProperties;
+  properties?: FleetResourceProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateFleetResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateFleetResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateFleetResponseTagsMap;
+  tags?: UpdateFleetResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Properties to update Azure Cosmos DB fleet resource. */
-  properties?: FleetResourceProperties;
+  properties?: FleetResourceProperties | undefined;
 }
 export interface UpdateFleetspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -9054,25 +9432,25 @@ export interface UpdateFleetspaceRequest {
   /** Cosmos DB fleetspace name. Needs to be unique under a fleet. */
   fleetspaceName: string;
   /** Properties of the fleetspace. */
-  properties?: FleetspaceProperties;
+  properties?: FleetspaceProperties | undefined;
 }
 export interface UpdateFleetspaceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Properties to update Azure Cosmos DB Fleetspace. */
-  properties?: FleetspaceProperties;
+  properties?: FleetspaceProperties | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateGremlinResourceGremlinDatabaseThroughputRequestTagsMap = {
@@ -9088,11 +9466,11 @@ export interface UpdateGremlinResourceGremlinDatabaseThroughputRequest {
   /** Cosmos DB database name. */
   databaseName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateGremlinResourceGremlinDatabaseThroughputRequestTagsMap;
+  tags?: UpdateGremlinResourceGremlinDatabaseThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9102,27 +9480,27 @@ export type UpdateGremlinResourceGremlinDatabaseThroughputResponseTagsMap = {
 };
 export interface UpdateGremlinResourceGremlinDatabaseThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateGremlinResourceGremlinDatabaseThroughputResponseTagsMap;
+  tags?: UpdateGremlinResourceGremlinDatabaseThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateGremlinResourceGremlinGraphThroughputRequestTagsMap = {
@@ -9140,11 +9518,11 @@ export interface UpdateGremlinResourceGremlinGraphThroughputRequest {
   /** Cosmos DB graph name. */
   graphName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateGremlinResourceGremlinGraphThroughputRequestTagsMap;
+  tags?: UpdateGremlinResourceGremlinGraphThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9154,27 +9532,27 @@ export type UpdateGremlinResourceGremlinGraphThroughputResponseTagsMap = {
 };
 export interface UpdateGremlinResourceGremlinGraphThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateGremlinResourceGremlinGraphThroughputResponseTagsMap;
+  tags?: UpdateGremlinResourceGremlinGraphThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateMongoDBResourceMongoDBCollectionThroughputRequestTagsMap = {
@@ -9192,11 +9570,11 @@ export interface UpdateMongoDBResourceMongoDBCollectionThroughputRequest {
   /** Cosmos DB collection name. */
   collectionName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateMongoDBResourceMongoDBCollectionThroughputRequestTagsMap;
+  tags?: UpdateMongoDBResourceMongoDBCollectionThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9206,27 +9584,27 @@ export type UpdateMongoDBResourceMongoDBCollectionThroughputResponseTagsMap = {
 };
 export interface UpdateMongoDBResourceMongoDBCollectionThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateMongoDBResourceMongoDBCollectionThroughputResponseTagsMap;
+  tags?: UpdateMongoDBResourceMongoDBCollectionThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateMongoDBResourceMongoDBDatabaseThroughputRequestTagsMap = {
@@ -9242,11 +9620,11 @@ export interface UpdateMongoDBResourceMongoDBDatabaseThroughputRequest {
   /** Cosmos DB database name. */
   databaseName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateMongoDBResourceMongoDBDatabaseThroughputRequestTagsMap;
+  tags?: UpdateMongoDBResourceMongoDBDatabaseThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9256,27 +9634,27 @@ export type UpdateMongoDBResourceMongoDBDatabaseThroughputResponseTagsMap = {
 };
 export interface UpdateMongoDBResourceMongoDBDatabaseThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateMongoDBResourceMongoDBDatabaseThroughputResponseTagsMap;
+  tags?: UpdateMongoDBResourceMongoDBDatabaseThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateSqlResourceSqlContainerThroughputRequestTagsMap = {
@@ -9294,11 +9672,11 @@ export interface UpdateSqlResourceSqlContainerThroughputRequest {
   /** Cosmos DB container name. */
   containerName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateSqlResourceSqlContainerThroughputRequestTagsMap;
+  tags?: UpdateSqlResourceSqlContainerThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9308,27 +9686,27 @@ export type UpdateSqlResourceSqlContainerThroughputResponseTagsMap = {
 };
 export interface UpdateSqlResourceSqlContainerThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateSqlResourceSqlContainerThroughputResponseTagsMap;
+  tags?: UpdateSqlResourceSqlContainerThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateSqlResourceSqlDatabaseThroughputRequestTagsMap = {
@@ -9344,11 +9722,11 @@ export interface UpdateSqlResourceSqlDatabaseThroughputRequest {
   /** Cosmos DB database name. */
   databaseName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateSqlResourceSqlDatabaseThroughputRequestTagsMap;
+  tags?: UpdateSqlResourceSqlDatabaseThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9358,27 +9736,27 @@ export type UpdateSqlResourceSqlDatabaseThroughputResponseTagsMap = {
 };
 export interface UpdateSqlResourceSqlDatabaseThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateSqlResourceSqlDatabaseThroughputResponseTagsMap;
+  tags?: UpdateSqlResourceSqlDatabaseThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
 export type UpdateTableResourceTableThroughputRequestTagsMap = {
@@ -9394,11 +9772,11 @@ export interface UpdateTableResourceTableThroughputRequest {
   /** Cosmos DB table name. */
   tableName: string;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with "defaultExperience": "Cassandra". Current "defaultExperience" values also include "Table", "Graph", "DocumentDB", and "MongoDB". */
-  tags?: UpdateTableResourceTableThroughputRequestTagsMap;
+  tags?: UpdateTableResourceTableThroughputRequestTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentityInput;
+  identity?: ManagedServiceIdentityInput | undefined;
   /** Properties to update Azure Cosmos DB resource throughput. */
   properties: ThroughputSettingsUpdatePropertiesInput;
 }
@@ -9408,27 +9786,27 @@ export type UpdateTableResourceTableThroughputResponseTagsMap = {
 };
 export interface UpdateTableResourceTableThroughputResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of an Azure Cosmos DB resource throughput */
-  properties?: ThroughputSettingsGetProperties;
+  properties?: ThroughputSettingsGetProperties | undefined;
   /** The location of the resource group to which the resource belongs. */
-  location?: string;
+  location?: string | undefined;
   /** Tags are a list of key-value pairs that describe the resource. These tags can be used in viewing and grouping this resource (across resource groups). A maximum of 15 tags can be provided for a resource. Each tag must have a key no greater than 128 characters and value no greater than 256 characters. For example, the default experience for a template type is set with \"defaultExperience\": \"Cassandra\". Current \"defaultExperience\" values also include \"Table\", \"Graph\", \"DocumentDB\", and \"MongoDB\". */
-  tags?: UpdateTableResourceTableThroughputResponseTagsMap;
+  tags?: UpdateTableResourceTableThroughputResponseTagsMap | undefined;
   /** Identity for the resource. */
-  identity?: ManagedServiceIdentity;
+  identity?: ManagedServiceIdentity | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type CassandraClustersCreateUpdateError = AzureOpError;
 /** Create or update a managed Cassandra cluster. When updating, you must specify all writable properties. To update only some properties, use PATCH. */
@@ -9440,7 +9818,8 @@ export const CassandraClustersCreateUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CassandraClustersCreateUpdateRequest>,
   output: __S(130, __c4, 2) as any as S.Schema<CassandraClustersCreateUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9457,7 +9836,8 @@ export const CassandraClustersDeallocate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c8, 0) as any as S.Schema<CassandraClustersDeallocateRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<CassandraClustersDeallocateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9474,7 +9854,8 @@ export const CassandraClustersStatus: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4832, __c151, 0) as any as S.Schema<CassandraClustersStatusRequest>,
   output: __S(4841, __c151, 9) as any as S.Schema<CassandraClusterPublicStatus>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9491,7 +9872,8 @@ export const CassandraDataCentersCreateUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6432, __c201, 0) as any as S.Schema<CassandraDataCentersCreateUpdateRequest>,
   output: __S(6465, __c202, 1) as any as S.Schema<CassandraDataCentersCreateUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9516,7 +9898,8 @@ export const CassandraResourcesCreateUpdateCassandraKeyspace: API.OperationMetho
     __c214,
     3,
   ) as any as S.Schema<CassandraResourcesCreateUpdateCassandraKeyspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9541,7 +9924,8 @@ export const CassandraResourcesCreateUpdateCassandraRoleAssignment: API.Operatio
     __c230,
     0,
   ) as any as S.Schema<CassandraResourcesCreateUpdateCassandraRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9566,7 +9950,8 @@ export const CassandraResourcesCreateUpdateCassandraRoleDefinition: API.Operatio
     __c253,
     0,
   ) as any as S.Schema<CassandraResourcesCreateUpdateCassandraRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9591,7 +9976,8 @@ export const CassandraResourcesCreateUpdateCassandraTable: API.OperationMethod<
     __c277,
     3,
   ) as any as S.Schema<CassandraResourcesCreateUpdateCassandraTableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9608,7 +9994,8 @@ export const CreateFleet: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9568, __c299, 0) as any as S.Schema<CreateFleetRequest>,
   output: __S(9601, __c300, 1) as any as S.Schema<CreateFleetResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9625,7 +10012,8 @@ export const CreateFleetspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10272, __c321, 0) as any as S.Schema<CreateFleetspaceRequest>,
   output: __S(10273, __c321, 1) as any as S.Schema<CreateFleetspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9642,7 +10030,8 @@ export const CreateFleetspaceAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(320, __c10, 0) as any as S.Schema<CreateFleetspaceAccountRequest>,
   output: __S(321, __c10, 1) as any as S.Schema<CreateFleetspaceAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9657,9 +10046,10 @@ export const CreateService: API.OperationMethod<
   CreateServiceError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(833, __c26, 1) as any as S.Schema<CreateServiceRequest>,
-  output: __S(834, __c26, 2) as any as S.Schema<CreateServiceResponse>,
-  errors: [UnknownAzureError],
+  input: __S(835, __c26, 3) as any as S.Schema<CreateServiceRequest>,
+  output: __S(836, __c26, 4) as any as S.Schema<CreateServiceResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9676,7 +10066,8 @@ export const DatabaseAccountsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1441, __c45, 1) as any as S.Schema<DatabaseAccountsCreateOrUpdateRequest>,
   output: __S(1474, __c46, 2) as any as S.Schema<DatabaseAccountsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9693,7 +10084,8 @@ export const DatabaseAccountsFailoverPriorityChange: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1986, __c62, 2) as any as S.Schema<DatabaseAccountsFailoverPriorityChangeRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<DatabaseAccountsFailoverPriorityChangeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9710,7 +10102,8 @@ export const DatabaseAccountsGetReadOnlyKeys: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2400, __c75, 0) as any as S.Schema<DatabaseAccountsGetReadOnlyKeysRequest>,
   output: __S(2432, __c76, 0) as any as S.Schema<DatabaseAccountListReadOnlyKeysResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9727,7 +10120,8 @@ export const DatabaseAccountsListReadOnlyKeys: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2816, __c88, 0) as any as S.Schema<DatabaseAccountsListReadOnlyKeysRequest>,
   output: __S(2432, __c76, 0) as any as S.Schema<DatabaseAccountListReadOnlyKeysResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9744,7 +10138,8 @@ export const DatabaseAccountsOfflineRegion: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3232, __c101, 0) as any as S.Schema<DatabaseAccountsOfflineRegionRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<DatabaseAccountsOfflineRegionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9761,7 +10156,8 @@ export const DatabaseAccountsOnlineRegion: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3616, __c113, 0) as any as S.Schema<DatabaseAccountsOnlineRegionRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<DatabaseAccountsOnlineRegionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9778,7 +10174,8 @@ export const DeleteCassandraCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4096, __c128, 0) as any as S.Schema<DeleteCassandraClusterRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteCassandraClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9795,7 +10192,8 @@ export const DeleteCassandraDataCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4448, __c139, 0) as any as S.Schema<DeleteCassandraDataCenterRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteCassandraDataCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9812,7 +10210,8 @@ export const DeleteCassandraResourceCassandraKeyspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4864, __c152, 0) as any as S.Schema<DeleteCassandraResourceCassandraKeyspaceRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteCassandraResourceCassandraKeyspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9837,7 +10236,8 @@ export const DeleteCassandraResourceCassandraRoleAssignment: API.OperationMethod
     __c153,
     0,
   ) as any as S.Schema<DeleteCassandraResourceCassandraRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9862,7 +10262,8 @@ export const DeleteCassandraResourceCassandraRoleDefinition: API.OperationMethod
     __c153,
     0,
   ) as any as S.Schema<DeleteCassandraResourceCassandraRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9879,7 +10280,8 @@ export const DeleteCassandraResourceCassandraTable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6016, __c188, 0) as any as S.Schema<DeleteCassandraResourceCassandraTableRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteCassandraResourceCassandraTableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9896,7 +10298,8 @@ export const DeleteDatabaseAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6240, __c195, 0) as any as S.Schema<DeleteDatabaseAccountRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteDatabaseAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9913,7 +10316,8 @@ export const DeleteFleet: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6272, __c196, 0) as any as S.Schema<DeleteFleetRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<DeleteFleetResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9930,7 +10334,8 @@ export const DeleteFleetspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6304, __c197, 0) as any as S.Schema<DeleteFleetspaceRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<DeleteFleetspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9947,7 +10352,8 @@ export const DeleteFleetspaceAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6336, __c198, 0) as any as S.Schema<DeleteFleetspaceAccountRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<DeleteFleetspaceAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9964,7 +10370,8 @@ export const DeleteGremlinResourceGremlinDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6368, __c199, 0) as any as S.Schema<DeleteGremlinResourceGremlinDatabaseRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteGremlinResourceGremlinDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9981,7 +10388,8 @@ export const DeleteGremlinResourceGremlinGraph: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6400, __c200, 0) as any as S.Schema<DeleteGremlinResourceGremlinGraphRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteGremlinResourceGremlinGraphResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10002,7 +10410,8 @@ export const DeleteGremlinResourceGremlinRoleAssignment: API.OperationMethod<
     __c153,
     0,
   ) as any as S.Schema<DeleteGremlinResourceGremlinRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10023,7 +10432,8 @@ export const DeleteGremlinResourceGremlinRoleDefinition: API.OperationMethod<
     __c153,
     0,
   ) as any as S.Schema<DeleteGremlinResourceGremlinRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10040,7 +10450,8 @@ export const DeleteMongoDBResourceMongoDBCollection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6592, __c206, 0) as any as S.Schema<DeleteMongoDBResourceMongoDBCollectionRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteMongoDBResourceMongoDBCollectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10057,7 +10468,8 @@ export const DeleteMongoDBResourceMongoDBDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6624, __c207, 0) as any as S.Schema<DeleteMongoDBResourceMongoDBDatabaseRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteMongoDBResourceMongoDBDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10074,7 +10486,8 @@ export const DeleteMongoDBResourceMongoRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6656, __c208, 0) as any as S.Schema<DeleteMongoDBResourceMongoRoleDefinitionRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteMongoDBResourceMongoRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10091,7 +10504,8 @@ export const DeleteMongoDBResourceMongoUserDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6688, __c209, 0) as any as S.Schema<DeleteMongoDBResourceMongoUserDefinitionRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteMongoDBResourceMongoUserDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10112,7 +10526,8 @@ export const DeleteMongoMIResourceMongoMIRoleAssignment: API.OperationMethod<
     __c153,
     0,
   ) as any as S.Schema<DeleteMongoMIResourceMongoMIRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10133,7 +10548,8 @@ export const DeleteMongoMIResourceMongoMIRoleDefinition: API.OperationMethod<
     __c153,
     0,
   ) as any as S.Schema<DeleteMongoMIResourceMongoMIRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10150,7 +10566,8 @@ export const DeleteNotebookWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6784, __c212, 0) as any as S.Schema<DeleteNotebookWorkspaceRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteNotebookWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10167,7 +10584,8 @@ export const DeletePrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6816, __c213, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10184,7 +10602,8 @@ export const DeleteService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7008, __c219, 0) as any as S.Schema<DeleteServiceRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10201,7 +10620,8 @@ export const DeleteSqlResourceSqlContainer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7040, __c220, 0) as any as S.Schema<DeleteSqlResourceSqlContainerRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteSqlResourceSqlContainerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10218,7 +10638,8 @@ export const DeleteSqlResourceSqlDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7072, __c221, 0) as any as S.Schema<DeleteSqlResourceSqlDatabaseRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteSqlResourceSqlDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10235,7 +10656,8 @@ export const DeleteSqlResourceSqlRoleAssignment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7104, __c222, 0) as any as S.Schema<DeleteSqlResourceSqlRoleAssignmentRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteSqlResourceSqlRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10252,7 +10674,8 @@ export const DeleteSqlResourceSqlRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7136, __c223, 0) as any as S.Schema<DeleteSqlResourceSqlRoleDefinitionRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<DeleteSqlResourceSqlRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10269,7 +10692,8 @@ export const DeleteSqlResourceSqlStoredProcedure: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7168, __c224, 0) as any as S.Schema<DeleteSqlResourceSqlStoredProcedureRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteSqlResourceSqlStoredProcedureResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10286,7 +10710,8 @@ export const DeleteSqlResourceSqlUserDefinedFunction: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7200, __c225, 0) as any as S.Schema<DeleteSqlResourceSqlUserDefinedFunctionRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteSqlResourceSqlUserDefinedFunctionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10303,7 +10728,8 @@ export const DeleteTableResourceTable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7232, __c226, 0) as any as S.Schema<DeleteTableResourceTableRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteTableResourceTableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10320,7 +10746,8 @@ export const DeleteTableResourceTableRoleAssignment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7264, __c227, 0) as any as S.Schema<DeleteTableResourceTableRoleAssignmentRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteTableResourceTableRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10337,7 +10764,8 @@ export const DeleteTableResourceTableRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7296, __c228, 0) as any as S.Schema<DeleteTableResourceTableRoleDefinitionRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<DeleteTableResourceTableRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10354,7 +10782,8 @@ export const GetCassandraCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7456, __c233, 0) as any as S.Schema<GetCassandraClusterRequest>,
   output: __S(7488, __c234, 0) as any as S.Schema<GetCassandraClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10371,7 +10800,8 @@ export const GetCassandraDataCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7520, __c235, 0) as any as S.Schema<GetCassandraDataCenterRequest>,
   output: __S(7552, __c236, 0) as any as S.Schema<GetCassandraDataCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10388,7 +10818,8 @@ export const GetCassandraResourceCassandraKeyspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7584, __c237, 0) as any as S.Schema<GetCassandraResourceCassandraKeyspaceRequest>,
   output: __S(7616, __c238, 0) as any as S.Schema<GetCassandraResourceCassandraKeyspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10413,7 +10844,8 @@ export const GetCassandraResourceCassandraKeyspaceThroughput: API.OperationMetho
     __c240,
     0,
   ) as any as S.Schema<GetCassandraResourceCassandraKeyspaceThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10438,7 +10870,8 @@ export const GetCassandraResourceCassandraRoleAssignment: API.OperationMethod<
     __c243,
     0,
   ) as any as S.Schema<GetCassandraResourceCassandraRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10463,7 +10896,8 @@ export const GetCassandraResourceCassandraRoleDefinition: API.OperationMethod<
     __c245,
     0,
   ) as any as S.Schema<GetCassandraResourceCassandraRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10480,7 +10914,8 @@ export const GetCassandraResourceCassandraTable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7872, __c246, 0) as any as S.Schema<GetCassandraResourceCassandraTableRequest>,
   output: __S(7904, __c247, 0) as any as S.Schema<GetCassandraResourceCassandraTableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10505,7 +10940,8 @@ export const GetCassandraResourceCassandraTableThroughput: API.OperationMethod<
     __c240,
     0,
   ) as any as S.Schema<GetCassandraResourceCassandraTableThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10522,7 +10958,8 @@ export const GetDatabaseAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7968, __c249, 0) as any as S.Schema<GetDatabaseAccountRequest>,
   output: __S(8000, __c250, 0) as any as S.Schema<GetDatabaseAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10539,7 +10976,8 @@ export const GetFleet: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8032, __c251, 0) as any as S.Schema<GetFleetRequest>,
   output: __S(9601, __c300, 1) as any as S.Schema<GetFleetResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10556,7 +10994,8 @@ export const GetFleetspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8192, __c256, 0) as any as S.Schema<GetFleetspaceRequest>,
   output: __S(8224, __c257, 0) as any as S.Schema<GetFleetspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10573,7 +11012,8 @@ export const GetFleetspaceAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8256, __c258, 0) as any as S.Schema<GetFleetspaceAccountRequest>,
   output: __S(8288, __c259, 0) as any as S.Schema<GetFleetspaceAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10594,7 +11034,8 @@ export const GetGremlinResourceContinuousBackupInformation: API.OperationMethod<
     0,
   ) as any as S.Schema<GetGremlinResourceContinuousBackupInformationRequest>,
   output: __S(8353, __c261, 1) as any as S.Schema<BackupInformation>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10611,7 +11052,8 @@ export const GetGremlinResourceGremlinDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8384, __c262, 0) as any as S.Schema<GetGremlinResourceGremlinDatabaseRequest>,
   output: __S(8448, __c264, 0) as any as S.Schema<GetGremlinResourceGremlinDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10636,7 +11078,8 @@ export const GetGremlinResourceGremlinDatabaseThroughput: API.OperationMethod<
     __c240,
     0,
   ) as any as S.Schema<GetGremlinResourceGremlinDatabaseThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10653,7 +11096,8 @@ export const GetGremlinResourceGremlinGraph: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8544, __c267, 0) as any as S.Schema<GetGremlinResourceGremlinGraphRequest>,
   output: __S(8608, __c269, 0) as any as S.Schema<GetGremlinResourceGremlinGraphResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10670,7 +11114,8 @@ export const GetGremlinResourceGremlinGraphThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8704, __c272, 0) as any as S.Schema<GetGremlinResourceGremlinGraphThroughputRequest>,
   output: __S(7680, __c240, 0) as any as S.Schema<GetGremlinResourceGremlinGraphThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10687,7 +11132,8 @@ export const GetGremlinResourceGremlinRoleAssignment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8736, __c273, 0) as any as S.Schema<GetGremlinResourceGremlinRoleAssignmentRequest>,
   output: __S(7776, __c243, 0) as any as S.Schema<GetGremlinResourceGremlinRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10704,7 +11150,8 @@ export const GetGremlinResourceGremlinRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8768, __c274, 0) as any as S.Schema<GetGremlinResourceGremlinRoleDefinitionRequest>,
   output: __S(7840, __c245, 0) as any as S.Schema<GetGremlinResourceGremlinRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10721,7 +11168,8 @@ export const GetLocation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8800, __c275, 0) as any as S.Schema<GetLocationRequest>,
   output: __S(8833, __c276, 1) as any as S.Schema<GetLocationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10742,7 +11190,8 @@ export const GetMongoDBResourceContinuousBackupInformation: API.OperationMethod<
     0,
   ) as any as S.Schema<GetMongoDBResourceContinuousBackupInformationRequest>,
   output: __S(8353, __c261, 1) as any as S.Schema<BackupInformation>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10759,7 +11208,8 @@ export const GetMongoDBResourceMongoDBCollection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8992, __c281, 0) as any as S.Schema<GetMongoDBResourceMongoDBCollectionRequest>,
   output: __S(9024, __c282, 0) as any as S.Schema<GetMongoDBResourceMongoDBCollectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10784,7 +11234,8 @@ export const GetMongoDBResourceMongoDBCollectionThroughput: API.OperationMethod<
     __c240,
     0,
   ) as any as S.Schema<GetMongoDBResourceMongoDBCollectionThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10801,7 +11252,8 @@ export const GetMongoDBResourceMongoDBDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9120, __c285, 0) as any as S.Schema<GetMongoDBResourceMongoDBDatabaseRequest>,
   output: __S(8448, __c264, 0) as any as S.Schema<GetMongoDBResourceMongoDBDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10826,7 +11278,8 @@ export const GetMongoDBResourceMongoDBDatabaseThroughput: API.OperationMethod<
     __c240,
     0,
   ) as any as S.Schema<GetMongoDBResourceMongoDBDatabaseThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10843,7 +11296,8 @@ export const GetMongoDBResourceMongoRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9184, __c287, 0) as any as S.Schema<GetMongoDBResourceMongoRoleDefinitionRequest>,
   output: __S(9216, __c288, 0) as any as S.Schema<GetMongoDBResourceMongoRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10860,7 +11314,8 @@ export const GetMongoDBResourceMongoUserDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9312, __c291, 0) as any as S.Schema<GetMongoDBResourceMongoUserDefinitionRequest>,
   output: __S(9344, __c292, 0) as any as S.Schema<GetMongoDBResourceMongoUserDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10877,7 +11332,8 @@ export const GetMongoMIResourceMongoMIRoleAssignment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9408, __c294, 0) as any as S.Schema<GetMongoMIResourceMongoMIRoleAssignmentRequest>,
   output: __S(7776, __c243, 0) as any as S.Schema<GetMongoMIResourceMongoMIRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10894,7 +11350,8 @@ export const GetMongoMIResourceMongoMIRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9440, __c295, 0) as any as S.Schema<GetMongoMIResourceMongoMIRoleDefinitionRequest>,
   output: __S(7840, __c245, 0) as any as S.Schema<GetMongoMIResourceMongoMIRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10911,7 +11368,8 @@ export const GetNotebookWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9472, __c296, 0) as any as S.Schema<GetNotebookWorkspaceRequest>,
   output: __S(9504, __c297, 0) as any as S.Schema<GetNotebookWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10928,7 +11386,8 @@ export const GetPrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9632, __c301, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
   output: __S(1600, __c50, 0) as any as S.Schema<GetPrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10945,7 +11404,8 @@ export const GetPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9664, __c302, 0) as any as S.Schema<GetPrivateLinkResourceRequest>,
   output: __S(9697, __c303, 1) as any as S.Schema<GetPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10962,7 +11422,8 @@ export const GetRestorableDatabaseAccountByLocation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9728, __c304, 0) as any as S.Schema<GetRestorableDatabaseAccountByLocationRequest>,
   output: __S(9763, __c305, 3) as any as S.Schema<GetRestorableDatabaseAccountByLocationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10979,7 +11440,8 @@ export const GetService: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9792, __c306, 0) as any as S.Schema<GetServiceRequest>,
   output: __S(9824, __c307, 0) as any as S.Schema<GetServiceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -10996,7 +11458,8 @@ export const GetSqlResourceClientEncryptionKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9856, __c308, 0) as any as S.Schema<GetSqlResourceClientEncryptionKeyRequest>,
   output: __S(9888, __c309, 0) as any as S.Schema<GetSqlResourceClientEncryptionKeyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11013,7 +11476,8 @@ export const GetSqlResourceContinuousBackupInformation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9952, __c311, 0) as any as S.Schema<GetSqlResourceContinuousBackupInformationRequest>,
   output: __S(8353, __c261, 1) as any as S.Schema<BackupInformation>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11030,7 +11494,8 @@ export const GetSqlResourceSqlContainer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9984, __c312, 0) as any as S.Schema<GetSqlResourceSqlContainerRequest>,
   output: __S(10048, __c314, 0) as any as S.Schema<GetSqlResourceSqlContainerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11047,7 +11512,8 @@ export const GetSqlResourceSqlContainerThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10112, __c316, 0) as any as S.Schema<GetSqlResourceSqlContainerThroughputRequest>,
   output: __S(7680, __c240, 0) as any as S.Schema<GetSqlResourceSqlContainerThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11064,7 +11530,8 @@ export const GetSqlResourceSqlDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10144, __c317, 0) as any as S.Schema<GetSqlResourceSqlDatabaseRequest>,
   output: __S(10176, __c318, 0) as any as S.Schema<GetSqlResourceSqlDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11081,7 +11548,8 @@ export const GetSqlResourceSqlDatabaseThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10240, __c320, 0) as any as S.Schema<GetSqlResourceSqlDatabaseThroughputRequest>,
   output: __S(7680, __c240, 0) as any as S.Schema<GetSqlResourceSqlDatabaseThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11098,7 +11566,8 @@ export const GetSqlResourceSqlRoleAssignment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10336, __c323, 0) as any as S.Schema<GetSqlResourceSqlRoleAssignmentRequest>,
   output: __S(10368, __c324, 0) as any as S.Schema<GetSqlResourceSqlRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11115,7 +11584,8 @@ export const GetSqlResourceSqlRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10400, __c325, 0) as any as S.Schema<GetSqlResourceSqlRoleDefinitionRequest>,
   output: __S(10432, __c326, 0) as any as S.Schema<GetSqlResourceSqlRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11132,7 +11602,8 @@ export const GetSqlResourceSqlStoredProcedure: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10496, __c328, 0) as any as S.Schema<GetSqlResourceSqlStoredProcedureRequest>,
   output: __S(10528, __c329, 0) as any as S.Schema<GetSqlResourceSqlStoredProcedureResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11149,7 +11620,8 @@ export const GetSqlResourceSqlUserDefinedFunction: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10592, __c331, 0) as any as S.Schema<GetSqlResourceSqlUserDefinedFunctionRequest>,
   output: __S(10528, __c329, 0) as any as S.Schema<GetSqlResourceSqlUserDefinedFunctionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11170,7 +11642,8 @@ export const GetTableResourceContinuousBackupInformation: API.OperationMethod<
     0,
   ) as any as S.Schema<GetTableResourceContinuousBackupInformationRequest>,
   output: __S(8353, __c261, 1) as any as S.Schema<BackupInformation>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11187,7 +11660,8 @@ export const GetTableResourceTable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10656, __c333, 0) as any as S.Schema<GetTableResourceTableRequest>,
   output: __S(8448, __c264, 0) as any as S.Schema<GetTableResourceTableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11204,7 +11678,8 @@ export const GetTableResourceTableRoleAssignment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10688, __c334, 0) as any as S.Schema<GetTableResourceTableRoleAssignmentRequest>,
   output: __S(7776, __c243, 0) as any as S.Schema<GetTableResourceTableRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11221,7 +11696,8 @@ export const GetTableResourceTableRoleDefinition: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10720, __c335, 0) as any as S.Schema<GetTableResourceTableRoleDefinitionRequest>,
   output: __S(7840, __c245, 0) as any as S.Schema<GetTableResourceTableRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11238,7 +11714,8 @@ export const GetTableResourceTableThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(10752, __c336, 0) as any as S.Schema<GetTableResourceTableThroughputRequest>,
   output: __S(7680, __c240, 0) as any as S.Schema<GetTableResourceTableThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11263,7 +11740,8 @@ export const GremlinResourcesCreateUpdateGremlinDatabase: API.OperationMethod<
     __c339,
     0,
   ) as any as S.Schema<GremlinResourcesCreateUpdateGremlinDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11280,7 +11758,8 @@ export const GremlinResourcesCreateUpdateGremlinGraph: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(386, __c12, 2) as any as S.Schema<GremlinResourcesCreateUpdateGremlinGraphRequest>,
   output: __S(387, __c12, 3) as any as S.Schema<GremlinResourcesCreateUpdateGremlinGraphResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11305,7 +11784,8 @@ export const GremlinResourcesCreateUpdateGremlinRoleAssignment: API.OperationMet
     __c230,
     0,
   ) as any as S.Schema<GremlinResourcesCreateUpdateGremlinRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11330,7 +11810,8 @@ export const GremlinResourcesCreateUpdateGremlinRoleDefinition: API.OperationMet
     __c253,
     0,
   ) as any as S.Schema<GremlinResourcesCreateUpdateGremlinRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11347,7 +11828,8 @@ export const InvokeCassandraClusterCommand: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(512, __c16, 0) as any as S.Schema<InvokeCassandraClusterCommandRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<InvokeCassandraClusterCommandResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11356,266 +11838,386 @@ export const InvokeCassandraClusterCommand: API.OperationMethod<
 
 export type ListCassandraClusterByResourceGroupError = AzureOpError;
 /** List all managed Cassandra clusters in this resource group. */
-export const ListCassandraClusterByResourceGroup: API.OperationMethod<
+export const ListCassandraClusterByResourceGroup: API.PaginatedOperationMethod<
   ListCassandraClusterByResourceGroupRequest,
   ListClusters,
   ListCassandraClusterByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ClusterResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(544, __c17, 0) as any as S.Schema<ListCassandraClusterByResourceGroupRequest>,
   output: __S(577, __c18, 1) as any as S.Schema<ListClusters>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraClusterByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCassandraClusterBySubscriptionError = AzureOpError;
 /** List all managed Cassandra clusters in this subscription. */
-export const ListCassandraClusterBySubscription: API.OperationMethod<
+export const ListCassandraClusterBySubscription: API.PaginatedOperationMethod<
   ListCassandraClusterBySubscriptionRequest,
   ListClusters,
   ListCassandraClusterBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ClusterResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(608, __c19, 0) as any as S.Schema<ListCassandraClusterBySubscriptionRequest>,
   output: __S(577, __c18, 1) as any as S.Schema<ListClusters>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraClusterBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCassandraDataCentersError = AzureOpError;
 /** List all data centers in a particular managed Cassandra cluster. */
-export const ListCassandraDataCenters: API.OperationMethod<
+export const ListCassandraDataCenters: API.PaginatedOperationMethod<
   ListCassandraDataCentersRequest,
   ListDataCenters,
   ListCassandraDataCentersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DataCenterResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(640, __c20, 0) as any as S.Schema<ListCassandraDataCentersRequest>,
   output: __S(642, __c20, 2) as any as S.Schema<ListDataCenters>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraDataCenters",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCassandraResourceCassandraKeyspacesError = AzureOpError;
 /** Lists the Cassandra keyspaces under an existing Azure Cosmos DB database account. */
-export const ListCassandraResourceCassandraKeyspaces: API.OperationMethod<
+export const ListCassandraResourceCassandraKeyspaces: API.PaginatedOperationMethod<
   ListCassandraResourceCassandraKeyspacesRequest,
   CassandraKeyspaceListResult,
   ListCassandraResourceCassandraKeyspacesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CassandraKeyspaceGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(672, __c21, 0) as any as S.Schema<ListCassandraResourceCassandraKeyspacesRequest>,
   output: __S(674, __c21, 2) as any as S.Schema<CassandraKeyspaceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraResourceCassandraKeyspaces",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCassandraResourceCassandraRoleAssignmentsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Cassandra Role Assignments. */
-export const ListCassandraResourceCassandraRoleAssignments: API.OperationMethod<
+export const ListCassandraResourceCassandraRoleAssignments: API.PaginatedOperationMethod<
   ListCassandraResourceCassandraRoleAssignmentsRequest,
   CassandraRoleAssignmentListResult,
   ListCassandraResourceCassandraRoleAssignmentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CassandraRoleAssignmentResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     704,
     __c22,
     0,
   ) as any as S.Schema<ListCassandraResourceCassandraRoleAssignmentsRequest>,
   output: __S(737, __c23, 1) as any as S.Schema<CassandraRoleAssignmentListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraResourceCassandraRoleAssignments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCassandraResourceCassandraRoleDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Cassandra Role Definitions. */
-export const ListCassandraResourceCassandraRoleDefinitions: API.OperationMethod<
+export const ListCassandraResourceCassandraRoleDefinitions: API.PaginatedOperationMethod<
   ListCassandraResourceCassandraRoleDefinitionsRequest,
   CassandraRoleDefinitionListResult,
   ListCassandraResourceCassandraRoleDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CassandraRoleDefinitionResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     768,
     __c24,
     0,
   ) as any as S.Schema<ListCassandraResourceCassandraRoleDefinitionsRequest>,
   output: __S(801, __c25, 1) as any as S.Schema<CassandraRoleDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraResourceCassandraRoleDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCassandraResourceCassandraTablesError = AzureOpError;
 /** Lists the Cassandra table under an existing Azure Cosmos DB database account. */
-export const ListCassandraResourceCassandraTables: API.OperationMethod<
+export const ListCassandraResourceCassandraTables: API.PaginatedOperationMethod<
   ListCassandraResourceCassandraTablesRequest,
   CassandraTableListResult,
   ListCassandraResourceCassandraTablesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CassandraTableGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(896, __c28, 0) as any as S.Schema<ListCassandraResourceCassandraTablesRequest>,
   output: __S(898, __c28, 2) as any as S.Schema<CassandraTableListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCassandraResourceCassandraTables",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionMetricDefinitionsError = AzureOpError;
 /** Retrieves metric definitions for the given collection. */
-export const ListCollectionMetricDefinitions: API.OperationMethod<
+export const ListCollectionMetricDefinitions: API.PaginatedOperationMethod<
   ListCollectionMetricDefinitionsRequest,
   MetricDefinitionsListResult,
   ListCollectionMetricDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MetricDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(928, __c29, 0) as any as S.Schema<ListCollectionMetricDefinitionsRequest>,
   output: __S(996, __c31, 4) as any as S.Schema<MetricDefinitionsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionMetricDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given database account and collection. */
-export const ListCollectionMetrics: API.OperationMethod<
+export const ListCollectionMetrics: API.PaginatedOperationMethod<
   ListCollectionMetricsRequest,
   MetricListResult,
   ListCollectionMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Metric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1024, __c32, 0) as any as S.Schema<ListCollectionMetricsRequest>,
   output: __S(1090, __c34, 2) as any as S.Schema<MetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionPartitionMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given collection, split by partition. */
-export const ListCollectionPartitionMetrics: API.OperationMethod<
+export const ListCollectionPartitionMetrics: API.PaginatedOperationMethod<
   ListCollectionPartitionMetricsRequest,
   PartitionMetricListResult,
   ListCollectionPartitionMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PartitionMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1120, __c35, 0) as any as S.Schema<ListCollectionPartitionMetricsRequest>,
   output: __S(1154, __c36, 2) as any as S.Schema<PartitionMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionPartitionMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionPartitionRegionMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given collection and region, split by partition. */
-export const ListCollectionPartitionRegionMetrics: API.OperationMethod<
+export const ListCollectionPartitionRegionMetrics: API.PaginatedOperationMethod<
   ListCollectionPartitionRegionMetricsRequest,
   PartitionMetricListResult,
   ListCollectionPartitionRegionMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PartitionMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1184, __c37, 0) as any as S.Schema<ListCollectionPartitionRegionMetricsRequest>,
   output: __S(1154, __c36, 2) as any as S.Schema<PartitionMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionPartitionRegionMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionPartitionUsagesError = AzureOpError;
 /** Retrieves the usages (most recent storage data) for the given collection, split by partition. */
-export const ListCollectionPartitionUsages: API.OperationMethod<
+export const ListCollectionPartitionUsages: API.PaginatedOperationMethod<
   ListCollectionPartitionUsagesRequest,
   PartitionUsagesResult,
   ListCollectionPartitionUsagesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PartitionUsage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1216, __c38, 0) as any as S.Schema<ListCollectionPartitionUsagesRequest>,
   output: __S(1219, __c38, 3) as any as S.Schema<PartitionUsagesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionPartitionUsages",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionRegionMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given database account, collection and region. */
-export const ListCollectionRegionMetrics: API.OperationMethod<
+export const ListCollectionRegionMetrics: API.PaginatedOperationMethod<
   ListCollectionRegionMetricsRequest,
   MetricListResult,
   ListCollectionRegionMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Metric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1248, __c39, 0) as any as S.Schema<ListCollectionRegionMetricsRequest>,
   output: __S(1090, __c34, 2) as any as S.Schema<MetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionRegionMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCollectionUsagesError = AzureOpError;
 /** Retrieves the usages (most recent storage data) for the given collection. */
-export const ListCollectionUsages: API.OperationMethod<
+export const ListCollectionUsages: API.PaginatedOperationMethod<
   ListCollectionUsagesRequest,
   UsagesResult,
   ListCollectionUsagesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Usage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1280, __c40, 0) as any as S.Schema<ListCollectionUsagesRequest>,
   output: __S(1314, __c41, 2) as any as S.Schema<UsagesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCollectionUsages",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseAccountByResourceGroupError = AzureOpError;
 /** Lists all the Azure Cosmos DB database accounts available under the given resource group. */
-export const ListDatabaseAccountByResourceGroup: API.OperationMethod<
+export const ListDatabaseAccountByResourceGroup: API.PaginatedOperationMethod<
   ListDatabaseAccountByResourceGroupRequest,
   DatabaseAccountsListResult,
   ListDatabaseAccountByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatabaseAccountGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1344, __c42, 0) as any as S.Schema<ListDatabaseAccountByResourceGroupRequest>,
   output: __S(1377, __c43, 1) as any as S.Schema<DatabaseAccountsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseAccountByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseAccountConnectionStringsError = AzureOpError;
 /** Lists the connection strings for the specified Azure Cosmos DB database account. */
@@ -11627,7 +12229,8 @@ export const ListDatabaseAccountConnectionStrings: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1408, __c44, 0) as any as S.Schema<ListDatabaseAccountConnectionStringsRequest>,
   output: __S(1411, __c44, 3) as any as S.Schema<DatabaseAccountListConnectionStringsResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11644,7 +12247,8 @@ export const ListDatabaseAccountKeys: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1632, __c51, 0) as any as S.Schema<ListDatabaseAccountKeysRequest>,
   output: __S(1633, __c51, 1) as any as S.Schema<ListDatabaseAccountKeysResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -11653,411 +12257,603 @@ export const ListDatabaseAccountKeys: API.OperationMethod<
 
 export type ListDatabaseAccountMetricDefinitionsError = AzureOpError;
 /** Retrieves metric definitions for the given database account. */
-export const ListDatabaseAccountMetricDefinitions: API.OperationMethod<
+export const ListDatabaseAccountMetricDefinitions: API.PaginatedOperationMethod<
   ListDatabaseAccountMetricDefinitionsRequest,
   MetricDefinitionsListResult,
   ListDatabaseAccountMetricDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MetricDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1664, __c52, 0) as any as S.Schema<ListDatabaseAccountMetricDefinitionsRequest>,
   output: __S(996, __c31, 4) as any as S.Schema<MetricDefinitionsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseAccountMetricDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseAccountMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given database account. */
-export const ListDatabaseAccountMetrics: API.OperationMethod<
+export const ListDatabaseAccountMetrics: API.PaginatedOperationMethod<
   ListDatabaseAccountMetricsRequest,
   MetricListResult,
   ListDatabaseAccountMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Metric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1696, __c53, 0) as any as S.Schema<ListDatabaseAccountMetricsRequest>,
   output: __S(1090, __c34, 2) as any as S.Schema<MetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseAccountMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseAccountRegionMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given database account and region. */
-export const ListDatabaseAccountRegionMetrics: API.OperationMethod<
+export const ListDatabaseAccountRegionMetrics: API.PaginatedOperationMethod<
   ListDatabaseAccountRegionMetricsRequest,
   MetricListResult,
   ListDatabaseAccountRegionMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Metric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1728, __c54, 0) as any as S.Schema<ListDatabaseAccountRegionMetricsRequest>,
   output: __S(1090, __c34, 2) as any as S.Schema<MetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseAccountRegionMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseAccountsError = AzureOpError;
 /** Lists all the Azure Cosmos DB database accounts available under the subscription. */
-export const ListDatabaseAccounts: API.OperationMethod<
+export const ListDatabaseAccounts: API.PaginatedOperationMethod<
   ListDatabaseAccountsRequest,
   DatabaseAccountsListResult,
   ListDatabaseAccountsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DatabaseAccountGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1760, __c55, 0) as any as S.Schema<ListDatabaseAccountsRequest>,
   output: __S(1377, __c43, 1) as any as S.Schema<DatabaseAccountsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseAccounts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseAccountUsagesError = AzureOpError;
 /** Retrieves the usages (most recent data) for the given database account. */
-export const ListDatabaseAccountUsages: API.OperationMethod<
+export const ListDatabaseAccountUsages: API.PaginatedOperationMethod<
   ListDatabaseAccountUsagesRequest,
   UsagesResult,
   ListDatabaseAccountUsagesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Usage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1792, __c56, 0) as any as S.Schema<ListDatabaseAccountUsagesRequest>,
   output: __S(1314, __c41, 2) as any as S.Schema<UsagesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseAccountUsages",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseMetricDefinitionsError = AzureOpError;
 /** Retrieves metric definitions for the given database. */
-export const ListDatabaseMetricDefinitions: API.OperationMethod<
+export const ListDatabaseMetricDefinitions: API.PaginatedOperationMethod<
   ListDatabaseMetricDefinitionsRequest,
   MetricDefinitionsListResult,
   ListDatabaseMetricDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MetricDefinition
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1824, __c57, 0) as any as S.Schema<ListDatabaseMetricDefinitionsRequest>,
   output: __S(996, __c31, 4) as any as S.Schema<MetricDefinitionsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseMetricDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given database account and database. */
-export const ListDatabaseMetrics: API.OperationMethod<
+export const ListDatabaseMetrics: API.PaginatedOperationMethod<
   ListDatabaseMetricsRequest,
   MetricListResult,
   ListDatabaseMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Metric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1856, __c58, 0) as any as S.Schema<ListDatabaseMetricsRequest>,
   output: __S(1090, __c34, 2) as any as S.Schema<MetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDatabaseUsagesError = AzureOpError;
 /** Retrieves the usages (most recent data) for the given database. */
-export const ListDatabaseUsages: API.OperationMethod<
+export const ListDatabaseUsages: API.PaginatedOperationMethod<
   ListDatabaseUsagesRequest,
   UsagesResult,
   ListDatabaseUsagesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Usage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1888, __c59, 0) as any as S.Schema<ListDatabaseUsagesRequest>,
   output: __S(1314, __c41, 2) as any as S.Schema<UsagesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDatabaseUsages",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFleetError = AzureOpError;
 /** Lists all the fleets under the subscription. */
-export const ListFleet: API.OperationMethod<
+export const ListFleet: API.PaginatedOperationMethod<
   ListFleetRequest,
   FleetListResult,
   ListFleetError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FleetResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1920, __c60, 0) as any as S.Schema<ListFleetRequest>,
   output: __S(1953, __c61, 1) as any as S.Schema<FleetListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFleet",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFleetByResourceGroupError = AzureOpError;
 /** Lists all the fleets under the specified subscription and resource group. */
-export const ListFleetByResourceGroup: API.OperationMethod<
+export const ListFleetByResourceGroup: API.PaginatedOperationMethod<
   ListFleetByResourceGroupRequest,
   FleetListResult,
   ListFleetByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FleetResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2048, __c64, 0) as any as S.Schema<ListFleetByResourceGroupRequest>,
   output: __S(1953, __c61, 1) as any as S.Schema<FleetListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFleetByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFleetspaceError = AzureOpError;
 /** Lists all the fleetspaces under a fleet. */
-export const ListFleetspace: API.OperationMethod<
+export const ListFleetspace: API.PaginatedOperationMethod<
   ListFleetspaceRequest,
   FleetspaceListResult,
   ListFleetspaceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FleetspaceResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2080, __c65, 0) as any as S.Schema<ListFleetspaceRequest>,
   output: __S(2082, __c65, 2) as any as S.Schema<FleetspaceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFleetspace",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFleetspaceAccountError = AzureOpError;
 /** Lists all the fleetspaces accounts under a fleetspace. */
-export const ListFleetspaceAccount: API.OperationMethod<
+export const ListFleetspaceAccount: API.PaginatedOperationMethod<
   ListFleetspaceAccountRequest,
   FleetspaceAccountListResult,
   ListFleetspaceAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  FleetspaceAccountResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2112, __c66, 0) as any as S.Schema<ListFleetspaceAccountRequest>,
   output: __S(2114, __c66, 2) as any as S.Schema<FleetspaceAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFleetspaceAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListGremlinResourceGremlinDatabasesError = AzureOpError;
 /** Lists the Gremlin databases under an existing Azure Cosmos DB database account. */
-export const ListGremlinResourceGremlinDatabases: API.OperationMethod<
+export const ListGremlinResourceGremlinDatabases: API.PaginatedOperationMethod<
   ListGremlinResourceGremlinDatabasesRequest,
   GremlinDatabaseListResult,
   ListGremlinResourceGremlinDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  GremlinDatabaseGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2144, __c67, 0) as any as S.Schema<ListGremlinResourceGremlinDatabasesRequest>,
   output: __S(2177, __c68, 1) as any as S.Schema<GremlinDatabaseListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListGremlinResourceGremlinDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListGremlinResourceGremlinGraphsError = AzureOpError;
 /** Lists the Gremlin graph under an existing Azure Cosmos DB database account. */
-export const ListGremlinResourceGremlinGraphs: API.OperationMethod<
+export const ListGremlinResourceGremlinGraphs: API.PaginatedOperationMethod<
   ListGremlinResourceGremlinGraphsRequest,
   GremlinGraphListResult,
   ListGremlinResourceGremlinGraphsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  GremlinGraphGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2208, __c69, 0) as any as S.Schema<ListGremlinResourceGremlinGraphsRequest>,
   output: __S(2210, __c69, 2) as any as S.Schema<GremlinGraphListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListGremlinResourceGremlinGraphs",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListGremlinResourceGremlinRoleAssignmentsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Gremlin Role Assignments. */
-export const ListGremlinResourceGremlinRoleAssignments: API.OperationMethod<
+export const ListGremlinResourceGremlinRoleAssignments: API.PaginatedOperationMethod<
   ListGremlinResourceGremlinRoleAssignmentsRequest,
   GremlinRoleAssignmentListResult,
   ListGremlinResourceGremlinRoleAssignmentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  GremlinRoleAssignmentResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2240, __c70, 0) as any as S.Schema<ListGremlinResourceGremlinRoleAssignmentsRequest>,
   output: __S(737, __c23, 1) as any as S.Schema<GremlinRoleAssignmentListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListGremlinResourceGremlinRoleAssignments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListGremlinResourceGremlinRoleDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Gremlin Role Definitions. */
-export const ListGremlinResourceGremlinRoleDefinitions: API.OperationMethod<
+export const ListGremlinResourceGremlinRoleDefinitions: API.PaginatedOperationMethod<
   ListGremlinResourceGremlinRoleDefinitionsRequest,
   GremlinRoleDefinitionListResult,
   ListGremlinResourceGremlinRoleDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  GremlinRoleDefinitionResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2272, __c71, 0) as any as S.Schema<ListGremlinResourceGremlinRoleDefinitionsRequest>,
   output: __S(801, __c25, 1) as any as S.Schema<GremlinRoleDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListGremlinResourceGremlinRoleDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListLocationsError = AzureOpError;
 /** List Cosmos DB locations and their properties */
-export const ListLocations: API.OperationMethod<
+export const ListLocations: API.PaginatedOperationMethod<
   ListLocationsRequest,
   LocationListResult,
   ListLocationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  LocationGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2304, __c72, 0) as any as S.Schema<ListLocationsRequest>,
   output: __S(2306, __c72, 2) as any as S.Schema<LocationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListLocations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMongoDBResourceMongoDBCollectionsError = AzureOpError;
 /** Lists the MongoDB collection under an existing Azure Cosmos DB database account. */
-export const ListMongoDBResourceMongoDBCollections: API.OperationMethod<
+export const ListMongoDBResourceMongoDBCollections: API.PaginatedOperationMethod<
   ListMongoDBResourceMongoDBCollectionsRequest,
   MongoDBCollectionListResult,
   ListMongoDBResourceMongoDBCollectionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MongoDBCollectionGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2336, __c73, 0) as any as S.Schema<ListMongoDBResourceMongoDBCollectionsRequest>,
   output: __S(2338, __c73, 2) as any as S.Schema<MongoDBCollectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMongoDBResourceMongoDBCollections",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMongoDBResourceMongoDBDatabasesError = AzureOpError;
 /** Lists the MongoDB databases under an existing Azure Cosmos DB database account. */
-export const ListMongoDBResourceMongoDBDatabases: API.OperationMethod<
+export const ListMongoDBResourceMongoDBDatabases: API.PaginatedOperationMethod<
   ListMongoDBResourceMongoDBDatabasesRequest,
   MongoDBDatabaseListResult,
   ListMongoDBResourceMongoDBDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MongoDBDatabaseGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2368, __c74, 0) as any as S.Schema<ListMongoDBResourceMongoDBDatabasesRequest>,
   output: __S(2177, __c68, 1) as any as S.Schema<MongoDBDatabaseListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMongoDBResourceMongoDBDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMongoDBResourceMongoRoleDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Mongo Role Definitions. */
-export const ListMongoDBResourceMongoRoleDefinitions: API.OperationMethod<
+export const ListMongoDBResourceMongoRoleDefinitions: API.PaginatedOperationMethod<
   ListMongoDBResourceMongoRoleDefinitionsRequest,
   MongoRoleDefinitionListResult,
   ListMongoDBResourceMongoRoleDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MongoRoleDefinitionGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2464, __c77, 0) as any as S.Schema<ListMongoDBResourceMongoRoleDefinitionsRequest>,
   output: __S(2466, __c77, 2) as any as S.Schema<MongoRoleDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMongoDBResourceMongoRoleDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMongoDBResourceMongoUserDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Mongo User Definition. */
-export const ListMongoDBResourceMongoUserDefinitions: API.OperationMethod<
+export const ListMongoDBResourceMongoUserDefinitions: API.PaginatedOperationMethod<
   ListMongoDBResourceMongoUserDefinitionsRequest,
   MongoUserDefinitionListResult,
   ListMongoDBResourceMongoUserDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MongoUserDefinitionGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2496, __c78, 0) as any as S.Schema<ListMongoDBResourceMongoUserDefinitionsRequest>,
   output: __S(2498, __c78, 2) as any as S.Schema<MongoUserDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMongoDBResourceMongoUserDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMongoMIResourceMongoMIRoleAssignmentsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB MongoMI Role Assignments. */
-export const ListMongoMIResourceMongoMIRoleAssignments: API.OperationMethod<
+export const ListMongoMIResourceMongoMIRoleAssignments: API.PaginatedOperationMethod<
   ListMongoMIResourceMongoMIRoleAssignmentsRequest,
   MongoMIRoleAssignmentListResult,
   ListMongoMIResourceMongoMIRoleAssignmentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MongoMIRoleAssignmentResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2528, __c79, 0) as any as S.Schema<ListMongoMIResourceMongoMIRoleAssignmentsRequest>,
   output: __S(737, __c23, 1) as any as S.Schema<MongoMIRoleAssignmentListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMongoMIResourceMongoMIRoleAssignments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListMongoMIResourceMongoMIRoleDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB MongoMI Role Definitions. */
-export const ListMongoMIResourceMongoMIRoleDefinitions: API.OperationMethod<
+export const ListMongoMIResourceMongoMIRoleDefinitions: API.PaginatedOperationMethod<
   ListMongoMIResourceMongoMIRoleDefinitionsRequest,
   MongoMIRoleDefinitionListResult,
   ListMongoMIResourceMongoMIRoleDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  MongoMIRoleDefinitionResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2560, __c80, 0) as any as S.Schema<ListMongoMIResourceMongoMIRoleDefinitionsRequest>,
   output: __S(801, __c25, 1) as any as S.Schema<MongoMIRoleDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListMongoMIResourceMongoMIRoleDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNotebookWorkspaceByDatabaseAccountError = AzureOpError;
 /** Gets the notebook workspace resources of an existing Cosmos DB account. */
-export const ListNotebookWorkspaceByDatabaseAccount: API.OperationMethod<
+export const ListNotebookWorkspaceByDatabaseAccount: API.PaginatedOperationMethod<
   ListNotebookWorkspaceByDatabaseAccountRequest,
   NotebookWorkspaceListResult,
   ListNotebookWorkspaceByDatabaseAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  NotebookWorkspace
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2592, __c81, 0) as any as S.Schema<ListNotebookWorkspaceByDatabaseAccountRequest>,
   output: __S(2594, __c81, 2) as any as S.Schema<NotebookWorkspaceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNotebookWorkspaceByDatabaseAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNotebookWorkspaceConnectionInfoError = AzureOpError;
 /** Retrieves the connection info for the notebook workspace */
@@ -12069,7 +12865,8 @@ export const ListNotebookWorkspaceConnectionInfo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2624, __c82, 0) as any as S.Schema<ListNotebookWorkspaceConnectionInfoRequest>,
   output: __S(2625, __c82, 1) as any as S.Schema<NotebookWorkspaceConnectionInfoResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12078,568 +12875,832 @@ export const ListNotebookWorkspaceConnectionInfo: API.OperationMethod<
 
 export type ListOperationsError = AzureOpError;
 /** Lists all of the available Cosmos DB Resource Provider operations. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   OperationListResult,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2656, __c83, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(2660, __c83, 4) as any as S.Schema<OperationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPartitionKeyRangeIdMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given partition key range id. */
-export const ListPartitionKeyRangeIdMetrics: API.OperationMethod<
+export const ListPartitionKeyRangeIdMetrics: API.PaginatedOperationMethod<
   ListPartitionKeyRangeIdMetricsRequest,
   PartitionMetricListResult,
   ListPartitionKeyRangeIdMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PartitionMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2688, __c84, 0) as any as S.Schema<ListPartitionKeyRangeIdMetricsRequest>,
   output: __S(1154, __c36, 2) as any as S.Schema<PartitionMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPartitionKeyRangeIdMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPartitionKeyRangeIdRegionMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given partition key range id and region. */
-export const ListPartitionKeyRangeIdRegionMetrics: API.OperationMethod<
+export const ListPartitionKeyRangeIdRegionMetrics: API.PaginatedOperationMethod<
   ListPartitionKeyRangeIdRegionMetricsRequest,
   PartitionMetricListResult,
   ListPartitionKeyRangeIdRegionMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PartitionMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2720, __c85, 0) as any as S.Schema<ListPartitionKeyRangeIdRegionMetricsRequest>,
   output: __S(1154, __c36, 2) as any as S.Schema<PartitionMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPartitionKeyRangeIdRegionMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPercentileMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given database account. This url is only for PBS and Replication Latency data */
-export const ListPercentileMetrics: API.OperationMethod<
+export const ListPercentileMetrics: API.PaginatedOperationMethod<
   ListPercentileMetricsRequest,
   PercentileMetricListResult,
   ListPercentileMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PercentileMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2752, __c86, 0) as any as S.Schema<ListPercentileMetricsRequest>,
   output: __S(2788, __c87, 4) as any as S.Schema<PercentileMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPercentileMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPercentileSourceTargetMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given account, source and target region. This url is only for PBS and Replication Latency data */
-export const ListPercentileSourceTargetMetrics: API.OperationMethod<
+export const ListPercentileSourceTargetMetrics: API.PaginatedOperationMethod<
   ListPercentileSourceTargetMetricsRequest,
   PercentileMetricListResult,
   ListPercentileSourceTargetMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PercentileMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2848, __c89, 0) as any as S.Schema<ListPercentileSourceTargetMetricsRequest>,
   output: __S(2788, __c87, 4) as any as S.Schema<PercentileMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPercentileSourceTargetMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPercentileTargetMetricsError = AzureOpError;
 /** Retrieves the metrics determined by the given filter for the given account target region. This url is only for PBS and Replication Latency data */
-export const ListPercentileTargetMetrics: API.OperationMethod<
+export const ListPercentileTargetMetrics: API.PaginatedOperationMethod<
   ListPercentileTargetMetricsRequest,
   PercentileMetricListResult,
   ListPercentileTargetMetricsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PercentileMetric
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2880, __c90, 0) as any as S.Schema<ListPercentileTargetMetricsRequest>,
   output: __S(2788, __c87, 4) as any as S.Schema<PercentileMetricListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPercentileTargetMetrics",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByDatabaseAccountError = AzureOpError;
 /** List all private endpoint connections on a Cosmos DB account. */
-export const ListPrivateEndpointConnectionByDatabaseAccount: API.OperationMethod<
+export const ListPrivateEndpointConnectionByDatabaseAccount: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByDatabaseAccountRequest,
   PrivateEndpointConnectionListResult,
   ListPrivateEndpointConnectionByDatabaseAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateEndpointConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     2912,
     __c91,
     0,
   ) as any as S.Schema<ListPrivateEndpointConnectionByDatabaseAccountRequest>,
   output: __S(2913, __c91, 1) as any as S.Schema<PrivateEndpointConnectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByDatabaseAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateLinkResourceByDatabaseAccountError = AzureOpError;
 /** Gets the private link resources that need to be created for a Cosmos DB account. */
-export const ListPrivateLinkResourceByDatabaseAccount: API.OperationMethod<
+export const ListPrivateLinkResourceByDatabaseAccount: API.PaginatedOperationMethod<
   ListPrivateLinkResourceByDatabaseAccountRequest,
   PrivateLinkResourceListResult,
   ListPrivateLinkResourceByDatabaseAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateLinkResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2944, __c92, 0) as any as S.Schema<ListPrivateLinkResourceByDatabaseAccountRequest>,
   output: __S(2946, __c92, 2) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateLinkResourceByDatabaseAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableDatabaseAccountByLocationError = AzureOpError;
 /** Lists all the restorable Azure Cosmos DB database accounts available under the subscription and in a region. This call requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/read' permission. */
-export const ListRestorableDatabaseAccountByLocation: API.OperationMethod<
+export const ListRestorableDatabaseAccountByLocation: API.PaginatedOperationMethod<
   ListRestorableDatabaseAccountByLocationRequest,
   RestorableDatabaseAccountsListResult,
   ListRestorableDatabaseAccountByLocationError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableDatabaseAccountGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(2976, __c93, 0) as any as S.Schema<ListRestorableDatabaseAccountByLocationRequest>,
   output: __S(3009, __c94, 1) as any as S.Schema<RestorableDatabaseAccountsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableDatabaseAccountByLocation",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableDatabaseAccountsError = AzureOpError;
 /** Lists all the restorable Azure Cosmos DB database accounts available under the subscription. This call requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/read' permission. */
-export const ListRestorableDatabaseAccounts: API.OperationMethod<
+export const ListRestorableDatabaseAccounts: API.PaginatedOperationMethod<
   ListRestorableDatabaseAccountsRequest,
   RestorableDatabaseAccountsListResult,
   ListRestorableDatabaseAccountsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableDatabaseAccountGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3040, __c95, 0) as any as S.Schema<ListRestorableDatabaseAccountsRequest>,
   output: __S(3009, __c94, 1) as any as S.Schema<RestorableDatabaseAccountsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableDatabaseAccounts",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableGremlinDatabasesError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB Gremlin databases under the restorable account. This helps in scenario where database was accidentally deleted to get the deletion time. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableGremlinDatabases: API.OperationMethod<
+export const ListRestorableGremlinDatabases: API.PaginatedOperationMethod<
   ListRestorableGremlinDatabasesRequest,
   RestorableGremlinDatabasesListResult,
   ListRestorableGremlinDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableGremlinDatabaseGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3072, __c96, 0) as any as S.Schema<ListRestorableGremlinDatabasesRequest>,
   output: __S(3108, __c97, 4) as any as S.Schema<RestorableGremlinDatabasesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableGremlinDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableGremlinGraphsError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB Gremlin graphs under a specific database. This helps in scenario where container was accidentally deleted. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableGremlinGraphs: API.OperationMethod<
+export const ListRestorableGremlinGraphs: API.PaginatedOperationMethod<
   ListRestorableGremlinGraphsRequest,
   RestorableGremlinGraphsListResult,
   ListRestorableGremlinGraphsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableGremlinGraphGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3136, __c98, 0) as any as S.Schema<ListRestorableGremlinGraphsRequest>,
   output: __S(3108, __c97, 4) as any as S.Schema<RestorableGremlinGraphsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableGremlinGraphs",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableGremlinResourcesError = AzureOpError;
 /** Return a list of gremlin database and graphs combo that exist on the account at the given timestamp and location. This helps in scenarios to validate what resources exist at given timestamp and location. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission. */
-export const ListRestorableGremlinResources: API.OperationMethod<
+export const ListRestorableGremlinResources: API.PaginatedOperationMethod<
   ListRestorableGremlinResourcesRequest,
   RestorableGremlinResourcesListResult,
   ListRestorableGremlinResourcesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableGremlinResourcesGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3168, __c99, 0) as any as S.Schema<ListRestorableGremlinResourcesRequest>,
   output: __S(3171, __c99, 3) as any as S.Schema<RestorableGremlinResourcesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableGremlinResources",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableMongodbCollectionsError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB MongoDB collections under a specific database. This helps in scenario where container was accidentally deleted. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableMongodbCollections: API.OperationMethod<
+export const ListRestorableMongodbCollections: API.PaginatedOperationMethod<
   ListRestorableMongodbCollectionsRequest,
   RestorableMongodbCollectionsListResult,
   ListRestorableMongodbCollectionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableMongodbCollectionGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3200, __c100, 0) as any as S.Schema<ListRestorableMongodbCollectionsRequest>,
   output: __S(3108, __c97, 4) as any as S.Schema<RestorableMongodbCollectionsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableMongodbCollections",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableMongodbDatabasesError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB MongoDB databases under the restorable account. This helps in scenario where database was accidentally deleted to get the deletion time. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableMongodbDatabases: API.OperationMethod<
+export const ListRestorableMongodbDatabases: API.PaginatedOperationMethod<
   ListRestorableMongodbDatabasesRequest,
   RestorableMongodbDatabasesListResult,
   ListRestorableMongodbDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableMongodbDatabaseGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3264, __c102, 0) as any as S.Schema<ListRestorableMongodbDatabasesRequest>,
   output: __S(3108, __c97, 4) as any as S.Schema<RestorableMongodbDatabasesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableMongodbDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableMongodbResourcesError = AzureOpError;
 /** Return a list of database and collection combo that exist on the account at the given timestamp and location. This helps in scenarios to validate what resources exist at given timestamp and location. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission. */
-export const ListRestorableMongodbResources: API.OperationMethod<
+export const ListRestorableMongodbResources: API.PaginatedOperationMethod<
   ListRestorableMongodbResourcesRequest,
   RestorableMongodbResourcesListResult,
   ListRestorableMongodbResourcesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableMongodbResourcesGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3296, __c103, 0) as any as S.Schema<ListRestorableMongodbResourcesRequest>,
   output: __S(3330, __c104, 2) as any as S.Schema<RestorableMongodbResourcesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableMongodbResources",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableSqlContainersError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB SQL containers under a specific database. This helps in scenario where container was accidentally deleted. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableSqlContainers: API.OperationMethod<
+export const ListRestorableSqlContainers: API.PaginatedOperationMethod<
   ListRestorableSqlContainersRequest,
   RestorableSqlContainersListResult,
   ListRestorableSqlContainersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableSqlContainerGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3360, __c105, 0) as any as S.Schema<ListRestorableSqlContainersRequest>,
   output: __S(3366, __c105, 6) as any as S.Schema<RestorableSqlContainersListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableSqlContainers",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableSqlDatabasesError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB SQL databases under the restorable account. This helps in scenario where database was accidentally deleted to get the deletion time. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableSqlDatabases: API.OperationMethod<
+export const ListRestorableSqlDatabases: API.PaginatedOperationMethod<
   ListRestorableSqlDatabasesRequest,
   RestorableSqlDatabasesListResult,
   ListRestorableSqlDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableSqlDatabaseGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3392, __c106, 0) as any as S.Schema<ListRestorableSqlDatabasesRequest>,
   output: __S(3398, __c106, 6) as any as S.Schema<RestorableSqlDatabasesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableSqlDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableSqlResourcesError = AzureOpError;
 /** Return a list of database and container combo that exist on the account at the given timestamp and location. This helps in scenarios to validate what resources exist at given timestamp and location. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission. */
-export const ListRestorableSqlResources: API.OperationMethod<
+export const ListRestorableSqlResources: API.PaginatedOperationMethod<
   ListRestorableSqlResourcesRequest,
   RestorableSqlResourcesListResult,
   ListRestorableSqlResourcesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableSqlResourcesGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3424, __c107, 0) as any as S.Schema<ListRestorableSqlResourcesRequest>,
   output: __S(3330, __c104, 2) as any as S.Schema<RestorableSqlResourcesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableSqlResources",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableTableResourcesError = AzureOpError;
 /** Return a list of tables that exist on the account at the given timestamp and location. This helps in scenarios to validate what resources exist at given timestamp and location. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission. */
-export const ListRestorableTableResources: API.OperationMethod<
+export const ListRestorableTableResources: API.PaginatedOperationMethod<
   ListRestorableTableResourcesRequest,
   RestorableTableResourcesListResult,
   ListRestorableTableResourcesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableTableResourcesGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3456, __c108, 0) as any as S.Schema<ListRestorableTableResourcesRequest>,
   output: __S(3459, __c108, 3) as any as S.Schema<RestorableTableResourcesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableTableResources",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRestorableTablesError = AzureOpError;
 /** Show the event feed of all mutations done on all the Azure Cosmos DB Tables. This helps in scenario where table was accidentally deleted. This API requires 'Microsoft.DocumentDB/locations/restorableDatabaseAccounts/.../read' permission */
-export const ListRestorableTables: API.OperationMethod<
+export const ListRestorableTables: API.PaginatedOperationMethod<
   ListRestorableTablesRequest,
   RestorableTablesListResult,
   ListRestorableTablesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RestorableTableGetResult
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3488, __c109, 0) as any as S.Schema<ListRestorableTablesRequest>,
   output: __S(3108, __c97, 4) as any as S.Schema<RestorableTablesListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRestorableTables",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListServiceError = AzureOpError;
 /** Gets the status of service. */
-export const ListService: API.OperationMethod<
+export const ListService: API.PaginatedOperationMethod<
   ListServiceRequest,
   ServiceResourceListResult,
   ListServiceError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ServiceResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3520, __c110, 0) as any as S.Schema<ListServiceRequest>,
   output: __S(3522, __c110, 2) as any as S.Schema<ServiceResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListService",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceClientEncryptionKeysError = AzureOpError;
 /** Lists the ClientEncryptionKeys under an existing Azure Cosmos DB SQL database. */
-export const ListSqlResourceClientEncryptionKeys: API.OperationMethod<
+export const ListSqlResourceClientEncryptionKeys: API.PaginatedOperationMethod<
   ListSqlResourceClientEncryptionKeysRequest,
   ClientEncryptionKeysListResult,
   ListSqlResourceClientEncryptionKeysError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ClientEncryptionKeyGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3552, __c111, 0) as any as S.Schema<ListSqlResourceClientEncryptionKeysRequest>,
   output: __S(3554, __c111, 2) as any as S.Schema<ClientEncryptionKeysListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceClientEncryptionKeys",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlContainersError = AzureOpError;
 /** Lists the SQL container under an existing Azure Cosmos DB database account. */
-export const ListSqlResourceSqlContainers: API.OperationMethod<
+export const ListSqlResourceSqlContainers: API.PaginatedOperationMethod<
   ListSqlResourceSqlContainersRequest,
   SqlContainerListResult,
   ListSqlResourceSqlContainersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlContainerGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3584, __c112, 0) as any as S.Schema<ListSqlResourceSqlContainersRequest>,
   output: __S(3586, __c112, 2) as any as S.Schema<SqlContainerListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlContainers",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlDatabasesError = AzureOpError;
 /** Lists the SQL databases under an existing Azure Cosmos DB database account. */
-export const ListSqlResourceSqlDatabases: API.OperationMethod<
+export const ListSqlResourceSqlDatabases: API.PaginatedOperationMethod<
   ListSqlResourceSqlDatabasesRequest,
   SqlDatabaseListResult,
   ListSqlResourceSqlDatabasesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlDatabaseGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3648, __c114, 0) as any as S.Schema<ListSqlResourceSqlDatabasesRequest>,
   output: __S(3650, __c114, 2) as any as S.Schema<SqlDatabaseListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlDatabases",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlRoleAssignmentsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB SQL Role Assignments. */
-export const ListSqlResourceSqlRoleAssignments: API.OperationMethod<
+export const ListSqlResourceSqlRoleAssignments: API.PaginatedOperationMethod<
   ListSqlResourceSqlRoleAssignmentsRequest,
   SqlRoleAssignmentListResult,
   ListSqlResourceSqlRoleAssignmentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlRoleAssignmentGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3680, __c115, 0) as any as S.Schema<ListSqlResourceSqlRoleAssignmentsRequest>,
   output: __S(3682, __c115, 2) as any as S.Schema<SqlRoleAssignmentListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlRoleAssignments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlRoleDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB SQL Role Definitions. */
-export const ListSqlResourceSqlRoleDefinitions: API.OperationMethod<
+export const ListSqlResourceSqlRoleDefinitions: API.PaginatedOperationMethod<
   ListSqlResourceSqlRoleDefinitionsRequest,
   SqlRoleDefinitionListResult,
   ListSqlResourceSqlRoleDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlRoleDefinitionGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3712, __c116, 0) as any as S.Schema<ListSqlResourceSqlRoleDefinitionsRequest>,
   output: __S(3714, __c116, 2) as any as S.Schema<SqlRoleDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlRoleDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlStoredProceduresError = AzureOpError;
 /** Lists the SQL storedProcedure under an existing Azure Cosmos DB database account. */
-export const ListSqlResourceSqlStoredProcedures: API.OperationMethod<
+export const ListSqlResourceSqlStoredProcedures: API.PaginatedOperationMethod<
   ListSqlResourceSqlStoredProceduresRequest,
   SqlStoredProcedureListResult,
   ListSqlResourceSqlStoredProceduresError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlStoredProcedureGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3744, __c117, 0) as any as S.Schema<ListSqlResourceSqlStoredProceduresRequest>,
   output: __S(3777, __c118, 1) as any as S.Schema<SqlStoredProcedureListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlStoredProcedures",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlTriggersError = AzureOpError;
 /** Lists the SQL trigger under an existing Azure Cosmos DB database account. */
-export const ListSqlResourceSqlTriggers: API.OperationMethod<
+export const ListSqlResourceSqlTriggers: API.PaginatedOperationMethod<
   ListSqlResourceSqlTriggersRequest,
   SqlTriggerListResult,
   ListSqlResourceSqlTriggersError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlTriggerGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3808, __c119, 0) as any as S.Schema<ListSqlResourceSqlTriggersRequest>,
   output: __S(3810, __c119, 2) as any as S.Schema<SqlTriggerListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlTriggers",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSqlResourceSqlUserDefinedFunctionsError = AzureOpError;
 /** Lists the SQL userDefinedFunction under an existing Azure Cosmos DB database account. */
-export const ListSqlResourceSqlUserDefinedFunctions: API.OperationMethod<
+export const ListSqlResourceSqlUserDefinedFunctions: API.PaginatedOperationMethod<
   ListSqlResourceSqlUserDefinedFunctionsRequest,
   SqlUserDefinedFunctionListResult,
   ListSqlResourceSqlUserDefinedFunctionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SqlUserDefinedFunctionGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3904, __c122, 0) as any as S.Schema<ListSqlResourceSqlUserDefinedFunctionsRequest>,
   output: __S(3777, __c118, 1) as any as S.Schema<SqlUserDefinedFunctionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSqlResourceSqlUserDefinedFunctions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListTableResourceTableRoleAssignmentsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Table Role Assignments. */
-export const ListTableResourceTableRoleAssignments: API.OperationMethod<
+export const ListTableResourceTableRoleAssignments: API.PaginatedOperationMethod<
   ListTableResourceTableRoleAssignmentsRequest,
   TableRoleAssignmentListResult,
   ListTableResourceTableRoleAssignmentsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  TableRoleAssignmentResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3936, __c123, 0) as any as S.Schema<ListTableResourceTableRoleAssignmentsRequest>,
   output: __S(737, __c23, 1) as any as S.Schema<TableRoleAssignmentListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTableResourceTableRoleAssignments",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListTableResourceTableRoleDefinitionsError = AzureOpError;
 /** Retrieves the list of all Azure Cosmos DB Table Role Definitions. */
-export const ListTableResourceTableRoleDefinitions: API.OperationMethod<
+export const ListTableResourceTableRoleDefinitions: API.PaginatedOperationMethod<
   ListTableResourceTableRoleDefinitionsRequest,
   TableRoleDefinitionListResult,
   ListTableResourceTableRoleDefinitionsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  TableRoleDefinitionResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3968, __c124, 0) as any as S.Schema<ListTableResourceTableRoleDefinitionsRequest>,
   output: __S(801, __c25, 1) as any as S.Schema<TableRoleDefinitionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTableResourceTableRoleDefinitions",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListTableResourceTablesError = AzureOpError;
 /** Lists the Tables under an existing Azure Cosmos DB database account. */
-export const ListTableResourceTables: API.OperationMethod<
+export const ListTableResourceTables: API.PaginatedOperationMethod<
   ListTableResourceTablesRequest,
   TableListResult,
   ListTableResourceTablesError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  TableGetResults
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(4000, __c125, 0) as any as S.Schema<ListTableResourceTablesRequest>,
   output: __S(2177, __c68, 1) as any as S.Schema<TableListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTableResourceTables",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type MigrateCassandraResourceCassandraKeyspaceToAutoscaleError = AzureOpError;
 /** Migrate an Azure Cosmos DB Cassandra Keyspace from manual throughput to autoscale */
@@ -12659,7 +13720,8 @@ export const MigrateCassandraResourceCassandraKeyspaceToAutoscale: API.Operation
     __c127,
     0,
   ) as any as S.Schema<MigrateCassandraResourceCassandraKeyspaceToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12684,7 +13746,8 @@ export const MigrateCassandraResourceCassandraKeyspaceToManualThroughput: API.Op
     __c127,
     0,
   ) as any as S.Schema<MigrateCassandraResourceCassandraKeyspaceToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12709,7 +13772,8 @@ export const MigrateCassandraResourceCassandraTableToAutoscale: API.OperationMet
     __c127,
     0,
   ) as any as S.Schema<MigrateCassandraResourceCassandraTableToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12734,7 +13798,8 @@ export const MigrateCassandraResourceCassandraTableToManualThroughput: API.Opera
     __c127,
     0,
   ) as any as S.Schema<MigrateCassandraResourceCassandraTableToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12759,7 +13824,8 @@ export const MigrateGremlinResourceGremlinDatabaseToAutoscale: API.OperationMeth
     __c127,
     0,
   ) as any as S.Schema<MigrateGremlinResourceGremlinDatabaseToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12784,7 +13850,8 @@ export const MigrateGremlinResourceGremlinDatabaseToManualThroughput: API.Operat
     __c127,
     0,
   ) as any as S.Schema<MigrateGremlinResourceGremlinDatabaseToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12809,7 +13876,8 @@ export const MigrateGremlinResourceGremlinGraphToAutoscale: API.OperationMethod<
     __c127,
     0,
   ) as any as S.Schema<MigrateGremlinResourceGremlinGraphToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12834,7 +13902,8 @@ export const MigrateGremlinResourceGremlinGraphToManualThroughput: API.Operation
     __c127,
     0,
   ) as any as S.Schema<MigrateGremlinResourceGremlinGraphToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12859,7 +13928,8 @@ export const MigrateMongoDBResourceMongoDBCollectionToAutoscale: API.OperationMe
     __c127,
     0,
   ) as any as S.Schema<MigrateMongoDBResourceMongoDBCollectionToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12884,7 +13954,8 @@ export const MigrateMongoDBResourceMongoDBCollectionToManualThroughput: API.Oper
     __c127,
     0,
   ) as any as S.Schema<MigrateMongoDBResourceMongoDBCollectionToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12909,7 +13980,8 @@ export const MigrateMongoDBResourceMongoDBDatabaseToAutoscale: API.OperationMeth
     __c127,
     0,
   ) as any as S.Schema<MigrateMongoDBResourceMongoDBDatabaseToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12934,7 +14006,8 @@ export const MigrateMongoDBResourceMongoDBDatabaseToManualThroughput: API.Operat
     __c127,
     0,
   ) as any as S.Schema<MigrateMongoDBResourceMongoDBDatabaseToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12955,7 +14028,8 @@ export const MigrateSqlResourceSqlContainerToAutoscale: API.OperationMethod<
     __c142,
     0,
   ) as any as S.Schema<MigrateSqlResourceSqlContainerToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12980,7 +14054,8 @@ export const MigrateSqlResourceSqlContainerToManualThroughput: API.OperationMeth
     __c142,
     0,
   ) as any as S.Schema<MigrateSqlResourceSqlContainerToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -12997,7 +14072,8 @@ export const MigrateSqlResourceSqlDatabaseToAutoscale: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4608, __c144, 0) as any as S.Schema<MigrateSqlResourceSqlDatabaseToAutoscaleRequest>,
   output: __S(4064, __c127, 0) as any as S.Schema<MigrateSqlResourceSqlDatabaseToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13022,7 +14098,8 @@ export const MigrateSqlResourceSqlDatabaseToManualThroughput: API.OperationMetho
     __c127,
     0,
   ) as any as S.Schema<MigrateSqlResourceSqlDatabaseToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13039,7 +14116,8 @@ export const MigrateTableResourceTableToAutoscale: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4672, __c146, 0) as any as S.Schema<MigrateTableResourceTableToAutoscaleRequest>,
   output: __S(4064, __c127, 0) as any as S.Schema<MigrateTableResourceTableToAutoscaleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13064,7 +14142,8 @@ export const MigrateTableResourceTableToManualThroughput: API.OperationMethod<
     __c127,
     0,
   ) as any as S.Schema<MigrateTableResourceTableToManualThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13089,7 +14168,8 @@ export const MongoDBResourcesCreateUpdateMongoDBCollection: API.OperationMethod<
     __c148,
     3,
   ) as any as S.Schema<MongoDBResourcesCreateUpdateMongoDBCollectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13114,7 +14194,8 @@ export const MongoDBResourcesCreateUpdateMongoDBDatabase: API.OperationMethod<
     __c339,
     0,
   ) as any as S.Schema<MongoDBResourcesCreateUpdateMongoDBDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13139,7 +14220,8 @@ export const MongoDBResourcesCreateUpdateMongoRoleDefinition: API.OperationMetho
     __c150,
     1,
   ) as any as S.Schema<MongoDBResourcesCreateUpdateMongoRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13164,7 +14246,8 @@ export const MongoDBResourcesCreateUpdateMongoUserDefinition: API.OperationMetho
     __c154,
     1,
   ) as any as S.Schema<MongoDBResourcesCreateUpdateMongoUserDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13189,7 +14272,8 @@ export const MongoMIResourcesCreateUpdateMongoMIRoleAssignment: API.OperationMet
     __c230,
     0,
   ) as any as S.Schema<MongoMIResourcesCreateUpdateMongoMIRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13214,7 +14298,8 @@ export const MongoMIResourcesCreateUpdateMongoMIRoleDefinition: API.OperationMet
     __c253,
     0,
   ) as any as S.Schema<MongoMIResourcesCreateUpdateMongoMIRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13231,7 +14316,8 @@ export const NotebookWorkspacesCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5024, __c157, 0) as any as S.Schema<NotebookWorkspacesCreateOrUpdateRequest>,
   output: __S(5025, __c157, 1) as any as S.Schema<NotebookWorkspacesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13248,7 +14334,8 @@ export const PrivateEndpointConnectionsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5058, __c158, 2) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateRequest>,
   output: __S(5059, __c158, 3) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13265,7 +14352,8 @@ export const RegenerateDatabaseAccountKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5088, __c159, 0) as any as S.Schema<RegenerateDatabaseAccountKeyRequest>,
   output: __S(2016, __c63, 0) as any as S.Schema<RegenerateDatabaseAccountKeyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13282,7 +14370,8 @@ export const RegenerateNotebookWorkspaceAuthToken: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5120, __c160, 0) as any as S.Schema<RegenerateNotebookWorkspaceAuthTokenRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<RegenerateNotebookWorkspaceAuthTokenResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13307,7 +14396,8 @@ export const SqlResourcesCreateUpdateClientEncryptionKey: API.OperationMethod<
     __c161,
     3,
   ) as any as S.Schema<SqlResourcesCreateUpdateClientEncryptionKeyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13324,7 +14414,8 @@ export const SqlResourcesCreateUpdateSqlContainer: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5186, __c162, 2) as any as S.Schema<SqlResourcesCreateUpdateSqlContainerRequest>,
   output: __S(5187, __c162, 3) as any as S.Schema<SqlResourcesCreateUpdateSqlContainerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13341,7 +14432,8 @@ export const SqlResourcesCreateUpdateSqlDatabase: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5216, __c163, 0) as any as S.Schema<SqlResourcesCreateUpdateSqlDatabaseRequest>,
   output: __S(5217, __c163, 1) as any as S.Schema<SqlResourcesCreateUpdateSqlDatabaseResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13362,7 +14454,8 @@ export const SqlResourcesCreateUpdateSqlRoleAssignment: API.OperationMethod<
     __c165,
     1,
   ) as any as S.Schema<SqlResourcesCreateUpdateSqlRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13383,7 +14476,8 @@ export const SqlResourcesCreateUpdateSqlRoleDefinition: API.OperationMethod<
     __c166,
     1,
   ) as any as S.Schema<SqlResourcesCreateUpdateSqlRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13404,7 +14498,8 @@ export const SqlResourcesCreateUpdateSqlStoredProcedure: API.OperationMethod<
     __c168,
     2,
   ) as any as S.Schema<SqlResourcesCreateUpdateSqlStoredProcedureResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13421,7 +14516,8 @@ export const SqlResourcesCreateUpdateSqlTrigger: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5410, __c169, 2) as any as S.Schema<SqlResourcesCreateUpdateSqlTriggerRequest>,
   output: __S(5411, __c169, 3) as any as S.Schema<SqlResourcesCreateUpdateSqlTriggerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13446,7 +14542,8 @@ export const SqlResourcesCreateUpdateSqlUserDefinedFunction: API.OperationMethod
     __c168,
     2,
   ) as any as S.Schema<SqlResourcesCreateUpdateSqlUserDefinedFunctionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13463,7 +14560,8 @@ export const SqlResourcesDeleteSqlTrigger: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5472, __c171, 0) as any as S.Schema<SqlResourcesDeleteSqlTriggerRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<SqlResourcesDeleteSqlTriggerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13480,7 +14578,8 @@ export const SqlResourcesGetSqlTrigger: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5504, __c172, 0) as any as S.Schema<SqlResourcesGetSqlTriggerRequest>,
   output: __S(3872, __c121, 0) as any as S.Schema<SqlResourcesGetSqlTriggerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13497,7 +14596,8 @@ export const StartCassandraCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5536, __c173, 0) as any as S.Schema<StartCassandraClusterRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<StartCassandraClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13514,7 +14614,8 @@ export const StartNotebookWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5568, __c174, 0) as any as S.Schema<StartNotebookWorkspaceRequest>,
   output: __S(288, __c9, 0) as any as S.Schema<StartNotebookWorkspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13531,7 +14632,8 @@ export const TableResourcesCreateUpdateTable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5600, __c175, 0) as any as S.Schema<TableResourcesCreateUpdateTableRequest>,
   output: __S(10848, __c339, 0) as any as S.Schema<TableResourcesCreateUpdateTableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13556,7 +14658,8 @@ export const TableResourcesCreateUpdateTableRoleAssignment: API.OperationMethod<
     __c230,
     0,
   ) as any as S.Schema<TableResourcesCreateUpdateTableRoleAssignmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13581,7 +14684,8 @@ export const TableResourcesCreateUpdateTableRoleDefinition: API.OperationMethod<
     __c178,
     1,
   ) as any as S.Schema<TableResourcesCreateUpdateTableRoleDefinitionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13598,7 +14702,8 @@ export const UpdateCassandraCluster: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5728, __c179, 0) as any as S.Schema<UpdateCassandraClusterRequest>,
   output: __S(130, __c4, 2) as any as S.Schema<UpdateCassandraClusterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13615,7 +14720,8 @@ export const UpdateCassandraDataCenter: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5760, __c180, 0) as any as S.Schema<UpdateCassandraDataCenterRequest>,
   output: __S(6465, __c202, 1) as any as S.Schema<UpdateCassandraDataCenterResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13640,7 +14746,8 @@ export const UpdateCassandraResourceCassandraKeyspaceThroughput: API.OperationMe
     __c127,
     0,
   ) as any as S.Schema<UpdateCassandraResourceCassandraKeyspaceThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13665,7 +14772,8 @@ export const UpdateCassandraResourceCassandraTableThroughput: API.OperationMetho
     __c127,
     0,
   ) as any as S.Schema<UpdateCassandraResourceCassandraTableThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13682,7 +14790,8 @@ export const UpdateDatabaseAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5889, __c184, 1) as any as S.Schema<UpdateDatabaseAccountRequest>,
   output: __S(1474, __c46, 2) as any as S.Schema<UpdateDatabaseAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13699,7 +14808,8 @@ export const UpdateFleet: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5920, __c185, 0) as any as S.Schema<UpdateFleetRequest>,
   output: __S(9601, __c300, 1) as any as S.Schema<UpdateFleetResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13716,7 +14826,8 @@ export const UpdateFleetspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(5952, __c186, 0) as any as S.Schema<UpdateFleetspaceRequest>,
   output: __S(5953, __c186, 1) as any as S.Schema<UpdateFleetspaceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13741,7 +14852,8 @@ export const UpdateGremlinResourceGremlinDatabaseThroughput: API.OperationMethod
     __c127,
     0,
   ) as any as S.Schema<UpdateGremlinResourceGremlinDatabaseThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13766,7 +14878,8 @@ export const UpdateGremlinResourceGremlinGraphThroughput: API.OperationMethod<
     __c127,
     0,
   ) as any as S.Schema<UpdateGremlinResourceGremlinGraphThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13791,7 +14904,8 @@ export const UpdateMongoDBResourceMongoDBCollectionThroughput: API.OperationMeth
     __c127,
     0,
   ) as any as S.Schema<UpdateMongoDBResourceMongoDBCollectionThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13816,7 +14930,8 @@ export const UpdateMongoDBResourceMongoDBDatabaseThroughput: API.OperationMethod
     __c127,
     0,
   ) as any as S.Schema<UpdateMongoDBResourceMongoDBDatabaseThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13833,7 +14948,8 @@ export const UpdateSqlResourceSqlContainerThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6144, __c192, 0) as any as S.Schema<UpdateSqlResourceSqlContainerThroughputRequest>,
   output: __S(4064, __c127, 0) as any as S.Schema<UpdateSqlResourceSqlContainerThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13850,7 +14966,8 @@ export const UpdateSqlResourceSqlDatabaseThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6176, __c193, 0) as any as S.Schema<UpdateSqlResourceSqlDatabaseThroughputRequest>,
   output: __S(4064, __c127, 0) as any as S.Schema<UpdateSqlResourceSqlDatabaseThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13867,7 +14984,8 @@ export const UpdateTableResourceTableThroughput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(6208, __c194, 0) as any as S.Schema<UpdateTableResourceTableThroughputRequest>,
   output: __S(4064, __c127, 0) as any as S.Schema<UpdateTableResourceTableThroughputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -13892,7 +15010,7 @@ function __c0(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraClustersCreateUpdateRequest" });
@@ -14075,7 +15193,7 @@ function __c8(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/deallocate",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraClustersDeallocateRequest" });
@@ -14108,7 +15226,7 @@ function __c10(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}/fleetspaceAccounts/{fleetspaceAccountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CreateFleetspaceAccountRequest" });
@@ -14184,7 +15302,7 @@ function __c12(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GremlinResourcesCreateUpdateGremlinGraphRequest" });
@@ -14233,7 +15351,7 @@ function __c14(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GremlinResourcesCreateUpdateGremlinRoleAssignmentRequest" });
@@ -14254,7 +15372,7 @@ function __c15(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GremlinResourcesCreateUpdateGremlinRoleDefinitionRequest" });
@@ -14278,7 +15396,7 @@ function __c16(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/invokeCommand",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "InvokeCassandraClusterCommandRequest" });
@@ -14291,12 +15409,14 @@ function __c17(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraClusterByResourceGroupRequest" });
@@ -14309,7 +15429,7 @@ function __c18(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(576, __c18, 0)),
+          value: __S(576, __c18, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListClusters" });
@@ -14321,12 +15441,14 @@ function __c19(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/cassandraClusters",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraClusterBySubscriptionRequest" });
@@ -14340,12 +15462,14 @@ function __c20(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           clusterName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/dataCenters",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraDataCentersRequest" });
@@ -14354,7 +15478,7 @@ function __c20(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(641, __c20, 1)),
+          value: __S(641, __c20, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListDataCenters" });
@@ -14368,12 +15492,14 @@ function __c21(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraResourceCassandraKeyspacesRequest" });
@@ -14382,7 +15508,7 @@ function __c21(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(673, __c21, 1)),
+          value: __S(673, __c21, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "CassandraKeyspaceListResult" });
@@ -14396,12 +15522,14 @@ function __c22(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleAssignments",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraResourceCassandraRoleAssignmentsRequest" });
@@ -14428,12 +15556,14 @@ function __c24(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraResourceCassandraRoleDefinitionsRequest" });
@@ -14461,32 +15591,48 @@ function __c26(j: number): any {
           instanceCount: S.optional(S.Number),
           serviceType: S.String,
         }),
-      ).annotate({ identifier: "ServiceResourceCreateUpdateProperties" });
+      ).annotate({ identifier: "DataTransferServiceResourceCreateUpdateProperties" });
     case 1:
+      return S.suspend(() =>
+        S.Struct({
+          instanceSize: S.optional(S.String),
+          instanceCount: S.optional(S.Number),
+          serviceType: S.String,
+          dedicatedGatewayType: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SqlDedicatedGatewayServiceResourceCreateUpdateProperties" });
+    case 2:
+      return S.Union([
+        __S(832, __c26, 0),
+        __S(832, __c26, 0),
+        __S(832, __c26, 0),
+        __S(833, __c26, 1),
+      ]);
+    case 3:
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           serviceName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(832, __c26, 0)),
+          properties: S.optional(__S(834, __c26, 2)),
         }).pipe(
           T.Http({
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/services/{serviceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CreateServiceRequest" });
-    case 2:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(864, __c27, 0)),
+          properties: S.optional(__S(873, __c27, 9)),
           location: S.optional(S.String.pipe(T.Header("Location"))),
           retryAfter: S.optional(S.Number.pipe(T.Header("Retry-After"))),
         }),
@@ -14497,6 +15643,16 @@ function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String),
+          location: S.optional(S.String),
+          status: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "RegionalServiceResource" });
+    case 1:
+      return S.Array(__S(864, __c27, 0));
+    case 2:
+      return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
             creationTime: S.optional(S.String),
@@ -14504,10 +15660,71 @@ function __c27(j: number): any {
             instanceCount: S.optional(S.Number),
             serviceType: S.String,
             status: S.optional(S.String),
+            locations: S.optional(__S(865, __c27, 1)),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
-      ).annotate({ identifier: "ServiceResourceProperties" });
+      ).annotate({ identifier: "DataTransferServiceResourceProperties" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String),
+          location: S.optional(S.String),
+          status: S.optional(S.String),
+          graphApiComputeEndpoint: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "GraphAPIComputeRegionalServiceResource" });
+    case 4:
+      return S.Array(__S(867, __c27, 3));
+    case 5:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            creationTime: S.optional(S.String),
+            instanceSize: S.optional(S.String),
+            instanceCount: S.optional(S.Number),
+            serviceType: S.String,
+            status: S.optional(S.String),
+            graphApiComputeEndpoint: S.optional(S.String),
+            locations: S.optional(__S(868, __c27, 4)),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "GraphAPIComputeServiceResourceProperties" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String),
+          location: S.optional(S.String),
+          status: S.optional(S.String),
+          sqlDedicatedGatewayEndpoint: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SqlDedicatedGatewayRegionalServiceResource" });
+    case 7:
+      return S.Array(__S(870, __c27, 6));
+    case 8:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            creationTime: S.optional(S.String),
+            instanceSize: S.optional(S.String),
+            instanceCount: S.optional(S.Number),
+            serviceType: S.String,
+            status: S.optional(S.String),
+            sqlDedicatedGatewayEndpoint: S.optional(S.String),
+            dedicatedGatewayType: S.optional(S.String),
+            locations: S.optional(__S(871, __c27, 7)),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "SqlDedicatedGatewayServiceResourceProperties" });
+    case 9:
+      return S.Union([
+        __S(866, __c27, 2),
+        __S(869, __c27, 5),
+        __S(866, __c27, 2),
+        __S(872, __c27, 8),
+      ]);
   }
 }
 function __c28(j: number): any {
@@ -14519,12 +15736,14 @@ function __c28(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           keyspaceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCassandraResourceCassandraTablesRequest" });
@@ -14533,7 +15752,7 @@ function __c28(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(897, __c28, 1)),
+          value: __S(897, __c28, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "CassandraTableListResult" });
@@ -14549,12 +15768,14 @@ function __c29(j: number): any {
           accountName: S.String.pipe(T.Label()),
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/collections/{collectionRid}/metricDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionMetricDefinitionsRequest" });
@@ -14597,7 +15818,7 @@ function __c31(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(995, __c31, 3)),
+          value: __S(995, __c31, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "MetricDefinitionsListResult" });
@@ -14614,12 +15835,14 @@ function __c32(j: number): any {
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/collections/{collectionRid}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionMetricsRequest" });
@@ -14660,7 +15883,7 @@ function __c34(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1089, __c34, 1)),
+          value: __S(1089, __c34, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "MetricListResult" });
@@ -14677,12 +15900,14 @@ function __c35(j: number): any {
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/collections/{collectionRid}/partitions/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionPartitionMetricsRequest" });
@@ -14708,7 +15933,7 @@ function __c36(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1153, __c36, 1)),
+          value: __S(1153, __c36, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PartitionMetricListResult" });
@@ -14726,12 +15951,14 @@ function __c37(j: number): any {
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/region/{region}/databases/{databaseRid}/collections/{collectionRid}/partitions/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionPartitionRegionMetricsRequest" });
@@ -14748,12 +15975,14 @@ function __c38(j: number): any {
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/collections/{collectionRid}/partitions/usages",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionPartitionUsagesRequest" });
@@ -14774,7 +16003,7 @@ function __c38(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1218, __c38, 2)),
+          value: __S(1218, __c38, 2),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PartitionUsagesResult" });
@@ -14792,12 +16021,14 @@ function __c39(j: number): any {
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/region/{region}/databases/{databaseRid}/collections/{collectionRid}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionRegionMetricsRequest" });
@@ -14814,12 +16045,14 @@ function __c40(j: number): any {
           databaseRid: S.String.pipe(T.Label()),
           collectionRid: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/collections/{collectionRid}/usages",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCollectionUsagesRequest" });
@@ -14842,7 +16075,7 @@ function __c41(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1313, __c41, 1)),
+          value: __S(1313, __c41, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsagesResult" });
@@ -14855,12 +16088,14 @@ function __c42(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountByResourceGroupRequest" });
@@ -14873,7 +16108,7 @@ function __c43(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1376, __c43, 0)),
+          value: __S(1376, __c43, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "DatabaseAccountsListResult" });
@@ -14892,7 +16127,7 @@ function __c44(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/listConnectionStrings",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountConnectionStringsRequest" });
@@ -14940,13 +16175,13 @@ function __c45(j: number): any {
           enableAnalyticalStorage: S.optional(S.Boolean),
           analyticalStorageConfiguration: S.optional(__S(1542, __c48, 6)),
           createMode: S.optional(S.String),
-          backupPolicy: S.optional(__S(1544, __c48, 8)),
-          cors: S.optional(__S(1546, __c48, 10)),
+          backupPolicy: S.optional(__S(1548, __c48, 12)),
+          cors: S.optional(__S(1550, __c48, 14)),
           networkAclBypass: S.optional(S.String),
           networkAclBypassResourceIds: S.optional(__S(96, __c3, 0)),
           disableLocalAuth: S.optional(S.Boolean),
-          restoreParameters: S.optional(__S(1551, __c48, 15)),
-          capacity: S.optional(__S(1552, __c48, 16)),
+          restoreParameters: S.optional(__S(1555, __c48, 19)),
+          capacity: S.optional(__S(1556, __c48, 20)),
           enablePartitionMerge: S.optional(S.Boolean),
           enableBurstCapacity: S.optional(S.Boolean),
           minimalTlsVersion: S.optional(S.String),
@@ -14955,6 +16190,7 @@ function __c45(j: number): any {
           defaultPriorityLevel: S.optional(S.String),
           enablePerRegionPerPartitionAutoscale: S.optional(S.Boolean),
           enforceHierarchicalPartitionKeyIdLastLevel: S.optional(S.Boolean),
+          perPartitionAutomaticFailoverEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DatabaseAccountCreateUpdatePropertiesInput" });
     case 1:
@@ -14973,7 +16209,7 @@ function __c45(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DatabaseAccountsCreateOrUpdateRequest" });
@@ -14998,7 +16234,7 @@ function __c46(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(1559, __c48, 23)),
+          properties: S.optional(__S(1563, __c48, 27)),
           location: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           identity: S.optional(__S(6914, __c216, 2)),
@@ -15064,11 +16300,38 @@ function __c48(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
+          tier: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ContinuousModeProperties" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
           type: S.String,
           migrationState: S.optional(__S(1543, __c48, 7)),
+          backupRetentionLockExpirationTimestamp: S.optional(S.String),
+          continuousModeProperties: S.optional(__S(1544, __c48, 8)),
         }),
-      ).annotate({ identifier: "BackupPolicy" });
-    case 9:
+      ).annotate({ identifier: "ContinuousModeBackupPolicy" });
+    case 10:
+      return S.suspend(() =>
+        S.Struct({
+          backupIntervalInMinutes: S.optional(S.Number),
+          backupRetentionIntervalInHours: S.optional(S.Number),
+          backupStorageRedundancy: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PeriodicModeProperties" });
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          migrationState: S.optional(__S(1543, __c48, 7)),
+          backupRetentionLockExpirationTimestamp: S.optional(S.String),
+          periodicModeProperties: S.optional(__S(1546, __c48, 10)),
+        }),
+      ).annotate({ identifier: "PeriodicModeBackupPolicy" });
+    case 12:
+      return S.Union([__S(1545, __c48, 9), __S(1547, __c48, 11)]);
+    case 13:
       return S.suspend(() =>
         S.Struct({
           allowedOrigins: S.String,
@@ -15078,46 +16341,46 @@ function __c48(j: number): any {
           maxAgeInSeconds: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CorsPolicy" });
-    case 10:
-      return S.Array(__S(1545, __c48, 9));
-    case 11:
+    case 14:
+      return S.Array(__S(1549, __c48, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           databaseName: S.optional(S.String),
           collectionNames: S.optional(__S(96, __c3, 0)),
         }),
       ).annotate({ identifier: "DatabaseRestoreResource" });
-    case 12:
-      return S.Array(__S(1547, __c48, 11));
-    case 13:
+    case 16:
+      return S.Array(__S(1551, __c48, 15));
+    case 17:
       return S.suspend(() =>
         S.Struct({
           databaseName: S.optional(S.String),
           graphNames: S.optional(__S(96, __c3, 0)),
         }),
       ).annotate({ identifier: "GremlinDatabaseRestoreResource" });
-    case 14:
-      return S.Array(__S(1549, __c48, 13));
-    case 15:
+    case 18:
+      return S.Array(__S(1553, __c48, 17));
+    case 19:
       return S.suspend(() =>
         S.Struct({
           restoreSource: S.optional(S.String),
           restoreTimestampInUtc: S.optional(S.String),
           restoreWithTtlDisabled: S.optional(S.Boolean),
           restoreMode: S.optional(S.String),
-          databasesToRestore: S.optional(__S(1548, __c48, 12)),
-          gremlinDatabasesToRestore: S.optional(__S(1550, __c48, 14)),
+          databasesToRestore: S.optional(__S(1552, __c48, 16)),
+          gremlinDatabasesToRestore: S.optional(__S(1554, __c48, 18)),
           tablesToRestore: S.optional(__S(96, __c3, 0)),
           sourceBackupLocation: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestoreParameters" });
-    case 16:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           totalThroughputLimit: S.optional(S.Number),
         }),
       ).annotate({ identifier: "Capacity" });
-    case 17:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
@@ -15128,9 +16391,9 @@ function __c48(j: number): any {
           isZoneRedundant: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "Location" });
-    case 18:
-      return S.Array(__S(1553, __c48, 17));
-    case 19:
+    case 22:
+      return S.Array(__S(1557, __c48, 21));
+    case 23:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
@@ -15138,24 +16401,24 @@ function __c48(j: number): any {
           failoverPriority: S.optional(S.Number),
         }),
       ).annotate({ identifier: "FailoverPolicy" });
-    case 20:
-      return S.Array(__S(1555, __c48, 19));
-    case 21:
+    case 24:
+      return S.Array(__S(1559, __c48, 23));
+    case 25:
       return S.suspend(() =>
         S.Struct({
           generationTime: S.optional(S.String),
         }),
       ).annotate({ identifier: "AccountKeyMetadata" });
-    case 22:
+    case 26:
       return S.suspend(() =>
         S.Struct({
-          primaryMasterKey: S.optional(__S(1557, __c48, 21)),
-          secondaryMasterKey: S.optional(__S(1557, __c48, 21)),
-          primaryReadonlyMasterKey: S.optional(__S(1557, __c48, 21)),
-          secondaryReadonlyMasterKey: S.optional(__S(1557, __c48, 21)),
+          primaryMasterKey: S.optional(__S(1561, __c48, 25)),
+          secondaryMasterKey: S.optional(__S(1561, __c48, 25)),
+          primaryReadonlyMasterKey: S.optional(__S(1561, __c48, 25)),
+          secondaryReadonlyMasterKey: S.optional(__S(1561, __c48, 25)),
         }),
       ).annotate({ identifier: "DatabaseAccountKeysMetadata" });
-    case 23:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           provisioningState: S.optional(S.String),
@@ -15166,10 +16429,10 @@ function __c48(j: number): any {
           enableAutomaticFailover: S.optional(S.Boolean),
           consistencyPolicy: S.optional(__S(1536, __c48, 0)),
           capabilities: S.optional(__S(8897, __c278, 1)),
-          writeLocations: S.optional(__S(1554, __c48, 18)),
-          readLocations: S.optional(__S(1554, __c48, 18)),
-          locations: S.optional(__S(1554, __c48, 18)),
-          failoverPolicies: S.optional(__S(1556, __c48, 20)),
+          writeLocations: S.optional(__S(1558, __c48, 22)),
+          readLocations: S.optional(__S(1558, __c48, 22)),
+          locations: S.optional(__S(1558, __c48, 22)),
+          failoverPolicies: S.optional(__S(1560, __c48, 24)),
           virtualNetworkRules: S.optional(__S(1540, __c48, 4)),
           privateEndpointConnections: S.optional(__S(1504, __c47, 0)),
           enableMultipleWriteLocations: S.optional(S.Boolean),
@@ -15185,14 +16448,14 @@ function __c48(j: number): any {
           analyticalStorageConfiguration: S.optional(__S(1542, __c48, 6)),
           instanceId: S.optional(S.String),
           createMode: S.optional(S.String),
-          restoreParameters: S.optional(__S(1551, __c48, 15)),
-          backupPolicy: S.optional(__S(1544, __c48, 8)),
-          cors: S.optional(__S(1546, __c48, 10)),
+          restoreParameters: S.optional(__S(1555, __c48, 19)),
+          backupPolicy: S.optional(__S(1548, __c48, 12)),
+          cors: S.optional(__S(1550, __c48, 14)),
           networkAclBypass: S.optional(S.String),
           networkAclBypassResourceIds: S.optional(__S(96, __c3, 0)),
           disableLocalAuth: S.optional(S.Boolean),
-          capacity: S.optional(__S(1552, __c48, 16)),
-          keysMetadata: S.optional(__S(1558, __c48, 22)),
+          capacity: S.optional(__S(1556, __c48, 20)),
+          keysMetadata: S.optional(__S(1562, __c48, 26)),
           enablePartitionMerge: S.optional(S.Boolean),
           enableBurstCapacity: S.optional(S.Boolean),
           minimalTlsVersion: S.optional(S.String),
@@ -15202,6 +16465,7 @@ function __c48(j: number): any {
           defaultPriorityLevel: S.optional(S.String),
           enablePerRegionPerPartitionAutoscale: S.optional(S.Boolean),
           enforceHierarchicalPartitionKeyIdLastLevel: S.optional(S.Boolean),
+          perPartitionAutomaticFailoverEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DatabaseAccountGetProperties" });
   }
@@ -15260,17 +16524,17 @@ function __c51(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/listKeys",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountKeysRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          primaryReadonlyMasterKey: S.optional(S.String),
-          secondaryReadonlyMasterKey: S.optional(S.String),
-          primaryMasterKey: S.optional(S.String),
-          secondaryMasterKey: S.optional(S.String),
+          primaryReadonlyMasterKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          secondaryReadonlyMasterKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          primaryMasterKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          secondaryMasterKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "ListDatabaseAccountKeysResponse" });
   }
@@ -15283,12 +16547,14 @@ function __c52(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/metricDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountMetricDefinitionsRequest" });
@@ -15303,12 +16569,14 @@ function __c53(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountMetricsRequest" });
@@ -15324,12 +16592,14 @@ function __c54(j: number): any {
           accountName: S.String.pipe(T.Label()),
           region: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/region/{region}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountRegionMetricsRequest" });
@@ -15341,12 +16611,14 @@ function __c55(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/databaseAccounts",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountsRequest" });
@@ -15361,12 +16633,14 @@ function __c56(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/usages",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseAccountUsagesRequest" });
@@ -15381,12 +16655,14 @@ function __c57(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           databaseRid: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/metricDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseMetricDefinitionsRequest" });
@@ -15402,12 +16678,14 @@ function __c58(j: number): any {
           accountName: S.String.pipe(T.Label()),
           databaseRid: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseMetricsRequest" });
@@ -15423,12 +16701,14 @@ function __c59(j: number): any {
           accountName: S.String.pipe(T.Label()),
           databaseRid: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/usages",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDatabaseUsagesRequest" });
@@ -15440,12 +16720,14 @@ function __c60(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/fleets",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFleetRequest" });
@@ -15487,7 +16769,7 @@ function __c62(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/failoverPriorityChange",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DatabaseAccountsFailoverPriorityChangeRequest" });
@@ -15512,12 +16794,14 @@ function __c64(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFleetByResourceGroupRequest" });
@@ -15531,12 +16815,14 @@ function __c65(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           fleetName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFleetspaceRequest" });
@@ -15560,12 +16846,14 @@ function __c66(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           fleetName: S.String.pipe(T.Label()),
           fleetspaceName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}/fleetspaceAccounts",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFleetspaceAccountRequest" });
@@ -15588,12 +16876,14 @@ function __c67(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListGremlinResourceGremlinDatabasesRequest" });
@@ -15606,7 +16896,7 @@ function __c68(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2176, __c68, 0)),
+          value: __S(2176, __c68, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "GremlinDatabaseListResult" });
@@ -15621,12 +16911,14 @@ function __c69(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListGremlinResourceGremlinGraphsRequest" });
@@ -15635,7 +16927,7 @@ function __c69(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2209, __c69, 1)),
+          value: __S(2209, __c69, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "GremlinGraphListResult" });
@@ -15649,12 +16941,14 @@ function __c70(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleAssignments",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListGremlinResourceGremlinRoleAssignmentsRequest" });
@@ -15668,12 +16962,14 @@ function __c71(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListGremlinResourceGremlinRoleDefinitionsRequest" });
@@ -15685,12 +16981,14 @@ function __c72(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListLocationsRequest" });
@@ -15699,7 +16997,7 @@ function __c72(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2305, __c72, 1)),
+          value: __S(2305, __c72, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "LocationListResult" });
@@ -15714,12 +17012,14 @@ function __c73(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMongoDBResourceMongoDBCollectionsRequest" });
@@ -15728,7 +17028,7 @@ function __c73(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2337, __c73, 1)),
+          value: __S(2337, __c73, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "MongoDBCollectionListResult" });
@@ -15742,12 +17042,14 @@ function __c74(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMongoDBResourceMongoDBDatabasesRequest" });
@@ -15766,7 +17068,7 @@ function __c75(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/readonlykeys",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DatabaseAccountsGetReadOnlyKeysRequest" });
@@ -15777,8 +17079,8 @@ function __c76(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          primaryReadonlyMasterKey: S.optional(S.String),
-          secondaryReadonlyMasterKey: S.optional(S.String),
+          primaryReadonlyMasterKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          secondaryReadonlyMasterKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "DatabaseAccountListReadOnlyKeysResult" });
   }
@@ -15791,12 +17093,14 @@ function __c77(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbRoleDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMongoDBResourceMongoRoleDefinitionsRequest" });
@@ -15805,7 +17109,7 @@ function __c77(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2465, __c77, 1)),
+          value: __S(2465, __c77, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "MongoRoleDefinitionListResult" });
@@ -15819,12 +17123,14 @@ function __c78(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbUserDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMongoDBResourceMongoUserDefinitionsRequest" });
@@ -15833,7 +17139,7 @@ function __c78(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2497, __c78, 1)),
+          value: __S(2497, __c78, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "MongoUserDefinitionListResult" });
@@ -15847,12 +17153,14 @@ function __c79(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleAssignments",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMongoMIResourceMongoMIRoleAssignmentsRequest" });
@@ -15866,12 +17174,14 @@ function __c80(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListMongoMIResourceMongoMIRoleDefinitionsRequest" });
@@ -15885,12 +17195,14 @@ function __c81(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListNotebookWorkspaceByDatabaseAccountRequest" });
@@ -15899,7 +17211,7 @@ function __c81(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2593, __c81, 1)),
+          value: __S(2593, __c81, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "NotebookWorkspaceListResult" });
@@ -15919,14 +17231,14 @@ function __c82(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces/{notebookWorkspaceName}/listConnectionInfo",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "ListNotebookWorkspaceConnectionInfoRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          authToken: S.optional(S.String),
+          authToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
           notebookServerEndpoint: S.optional(S.String),
         }),
       ).annotate({ identifier: "NotebookWorkspaceConnectionInfoResult" });
@@ -15936,12 +17248,15 @@ function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.DocumentDB/operations",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -15984,12 +17299,14 @@ function __c84(j: number): any {
           collectionRid: S.String.pipe(T.Label()),
           partitionKeyRangeId: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/databases/{databaseRid}/collections/{collectionRid}/partitionKeyRangeId/{partitionKeyRangeId}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPartitionKeyRangeIdMetricsRequest" });
@@ -16008,12 +17325,14 @@ function __c85(j: number): any {
           collectionRid: S.String.pipe(T.Label()),
           partitionKeyRangeId: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/region/{region}/databases/{databaseRid}/collections/{collectionRid}/partitionKeyRangeId/{partitionKeyRangeId}/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPartitionKeyRangeIdRegionMetricsRequest" });
@@ -16028,12 +17347,14 @@ function __c86(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/percentile/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPercentileMetricsRequest" });
@@ -16077,7 +17398,7 @@ function __c87(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2787, __c87, 3)),
+          value: __S(2787, __c87, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PercentileMetricListResult" });
@@ -16096,7 +17417,7 @@ function __c88(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/readonlykeys",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DatabaseAccountsListReadOnlyKeysRequest" });
@@ -16113,12 +17434,14 @@ function __c89(j: number): any {
           sourceRegion: S.String.pipe(T.Label()),
           targetRegion: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sourceRegion/{sourceRegion}/targetRegion/{targetRegion}/percentile/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPercentileSourceTargetMetricsRequest" });
@@ -16134,12 +17457,14 @@ function __c90(j: number): any {
           accountName: S.String.pipe(T.Label()),
           targetRegion: S.String.pipe(T.Label()),
           _filter: S.String.pipe(T.Query("$filter")),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/targetRegion/{targetRegion}/percentile/metrics",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPercentileTargetMetricsRequest" });
@@ -16153,19 +17478,21 @@ function __c91(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/privateEndpointConnections",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateEndpointConnectionByDatabaseAccountRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(1504, __c47, 0)),
+          value: __S(1504, __c47, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateEndpointConnectionListResult" });
@@ -16179,12 +17506,14 @@ function __c92(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/privateLinkResources",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateLinkResourceByDatabaseAccountRequest" });
@@ -16193,7 +17522,7 @@ function __c92(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2945, __c92, 1)),
+          value: __S(2945, __c92, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateLinkResourceListResult" });
@@ -16206,12 +17535,14 @@ function __c93(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableDatabaseAccountByLocationRequest" });
@@ -16224,7 +17555,7 @@ function __c94(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3008, __c94, 0)),
+          value: __S(3008, __c94, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableDatabaseAccountsListResult" });
@@ -16236,12 +17567,14 @@ function __c95(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/restorableDatabaseAccounts",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableDatabaseAccountsRequest" });
@@ -16255,12 +17588,14 @@ function __c96(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
           instanceId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableGremlinDatabases",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableGremlinDatabasesRequest" });
@@ -16300,7 +17635,7 @@ function __c97(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3107, __c97, 3)),
+          value: __S(3107, __c97, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableGremlinDatabasesListResult" });
@@ -16317,12 +17652,14 @@ function __c98(j: number): any {
           restorableGremlinDatabaseRid: S.optional(S.String.pipe(T.Query())),
           startTime: S.optional(S.String.pipe(T.Query())),
           endTime: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableGraphs",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableGremlinGraphsRequest" });
@@ -16338,12 +17675,14 @@ function __c99(j: number): any {
           instanceId: S.String.pipe(T.Label()),
           restoreLocation: S.optional(S.String.pipe(T.Query())),
           restoreTimestampInUtc: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableGremlinResources",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableGremlinResourcesRequest" });
@@ -16362,7 +17701,7 @@ function __c99(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3170, __c99, 2)),
+          value: __S(3170, __c99, 2),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableGremlinResourcesListResult" });
@@ -16379,12 +17718,14 @@ function __c100(j: number): any {
           restorableMongodbDatabaseRid: S.optional(S.String.pipe(T.Query())),
           startTime: S.optional(S.String.pipe(T.Query())),
           endTime: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableMongodbCollections",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableMongodbCollectionsRequest" });
@@ -16404,7 +17745,7 @@ function __c101(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/offlineRegion",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DatabaseAccountsOfflineRegionRequest" });
@@ -16418,12 +17759,14 @@ function __c102(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
           instanceId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableMongodbDatabases",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableMongodbDatabasesRequest" });
@@ -16439,12 +17782,14 @@ function __c103(j: number): any {
           instanceId: S.String.pipe(T.Label()),
           restoreLocation: S.optional(S.String.pipe(T.Query())),
           restoreTimestampInUtc: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableMongodbResources",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableMongodbResourcesRequest" });
@@ -16467,7 +17812,7 @@ function __c104(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3329, __c104, 1)),
+          value: __S(3329, __c104, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableMongodbResourcesListResult" });
@@ -16484,12 +17829,14 @@ function __c105(j: number): any {
           restorableSqlDatabaseRid: S.optional(S.String.pipe(T.Query())),
           startTime: S.optional(S.String.pipe(T.Query())),
           endTime: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableSqlContainers",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableSqlContainersRequest" });
@@ -16548,7 +17895,7 @@ function __c105(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3365, __c105, 5)),
+          value: __S(3365, __c105, 5),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableSqlContainersListResult" });
@@ -16562,12 +17909,14 @@ function __c106(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           location: S.String.pipe(T.Label()),
           instanceId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableSqlDatabases",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableSqlDatabasesRequest" });
@@ -16618,7 +17967,7 @@ function __c106(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3397, __c106, 5)),
+          value: __S(3397, __c106, 5),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableSqlDatabasesListResult" });
@@ -16634,12 +17983,14 @@ function __c107(j: number): any {
           instanceId: S.String.pipe(T.Label()),
           restoreLocation: S.optional(S.String.pipe(T.Query())),
           restoreTimestampInUtc: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableSqlResources",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableSqlResourcesRequest" });
@@ -16655,12 +18006,14 @@ function __c108(j: number): any {
           instanceId: S.String.pipe(T.Label()),
           restoreLocation: S.optional(S.String.pipe(T.Query())),
           restoreTimestampInUtc: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableTableResources",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableTableResourcesRequest" });
@@ -16677,7 +18030,7 @@ function __c108(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3458, __c108, 2)),
+          value: __S(3458, __c108, 2),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "RestorableTableResourcesListResult" });
@@ -16693,12 +18046,14 @@ function __c109(j: number): any {
           instanceId: S.String.pipe(T.Label()),
           startTime: S.optional(S.String.pipe(T.Query())),
           endTime: S.optional(S.String.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}/restorableTables",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRestorableTablesRequest" });
@@ -16712,12 +18067,14 @@ function __c110(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/services",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListServiceRequest" });
@@ -16726,7 +18083,7 @@ function __c110(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3521, __c110, 1)),
+          value: __S(3521, __c110, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ServiceResourceListResult" });
@@ -16741,12 +18098,14 @@ function __c111(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/clientEncryptionKeys",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceClientEncryptionKeysRequest" });
@@ -16755,7 +18114,7 @@ function __c111(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3553, __c111, 1)),
+          value: __S(3553, __c111, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ClientEncryptionKeysListResult" });
@@ -16770,12 +18129,14 @@ function __c112(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlContainersRequest" });
@@ -16784,7 +18145,7 @@ function __c112(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3585, __c112, 1)),
+          value: __S(3585, __c112, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlContainerListResult" });
@@ -16804,7 +18165,7 @@ function __c113(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/onlineRegion",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DatabaseAccountsOnlineRegionRequest" });
@@ -16818,12 +18179,14 @@ function __c114(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlDatabasesRequest" });
@@ -16832,7 +18195,7 @@ function __c114(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3649, __c114, 1)),
+          value: __S(3649, __c114, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlDatabaseListResult" });
@@ -16846,12 +18209,14 @@ function __c115(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleAssignments",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlRoleAssignmentsRequest" });
@@ -16860,7 +18225,7 @@ function __c115(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3681, __c115, 1)),
+          value: __S(3681, __c115, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlRoleAssignmentListResult" });
@@ -16874,12 +18239,14 @@ function __c116(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlRoleDefinitionsRequest" });
@@ -16888,7 +18255,7 @@ function __c116(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3713, __c116, 1)),
+          value: __S(3713, __c116, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlRoleDefinitionListResult" });
@@ -16904,12 +18271,14 @@ function __c117(j: number): any {
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
           containerName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/storedProcedures",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlStoredProceduresRequest" });
@@ -16922,7 +18291,7 @@ function __c118(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3776, __c118, 0)),
+          value: __S(3776, __c118, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlStoredProcedureListResult" });
@@ -16938,12 +18307,14 @@ function __c119(j: number): any {
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
           containerName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/triggers",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlTriggersRequest" });
@@ -16952,7 +18323,7 @@ function __c119(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3809, __c119, 1)),
+          value: __S(3809, __c119, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqlTriggerListResult" });
@@ -17007,12 +18378,14 @@ function __c122(j: number): any {
           accountName: S.String.pipe(T.Label()),
           databaseName: S.String.pipe(T.Label()),
           containerName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/userDefinedFunctions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSqlResourceSqlUserDefinedFunctionsRequest" });
@@ -17026,12 +18399,14 @@ function __c123(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleAssignments",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListTableResourceTableRoleAssignmentsRequest" });
@@ -17045,12 +18420,14 @@ function __c124(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleDefinitions",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListTableResourceTableRoleDefinitionsRequest" });
@@ -17064,12 +18441,14 @@ function __c125(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListTableResourceTablesRequest" });
@@ -17089,7 +18468,7 @@ function __c126(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateCassandraResourceCassandraKeyspaceToAutoscaleRequest" });
@@ -17104,7 +18483,7 @@ function __c127(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(7716, __c241, 4)),
+          properties: S.optional(__S(7718, __c241, 6)),
           location: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           identity: S.optional(__S(6914, __c216, 2)),
@@ -17128,7 +18507,7 @@ function __c128(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteCassandraClusterRequest" });
@@ -17148,7 +18527,7 @@ function __c129(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({
@@ -17171,7 +18550,7 @@ function __c130(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateCassandraResourceCassandraTableToAutoscaleRequest" });
@@ -17192,7 +18571,7 @@ function __c131(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateCassandraResourceCassandraTableToManualThroughputRequest" });
@@ -17212,7 +18591,7 @@ function __c132(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateGremlinResourceGremlinDatabaseToAutoscaleRequest" });
@@ -17232,7 +18611,7 @@ function __c133(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateGremlinResourceGremlinDatabaseToManualThroughputRequest" });
@@ -17253,7 +18632,7 @@ function __c134(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateGremlinResourceGremlinGraphToAutoscaleRequest" });
@@ -17274,7 +18653,7 @@ function __c135(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateGremlinResourceGremlinGraphToManualThroughputRequest" });
@@ -17295,7 +18674,7 @@ function __c136(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateMongoDBResourceMongoDBCollectionToAutoscaleRequest" });
@@ -17316,7 +18695,7 @@ function __c137(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({
@@ -17338,7 +18717,7 @@ function __c138(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateMongoDBResourceMongoDBDatabaseToAutoscaleRequest" });
@@ -17358,7 +18737,7 @@ function __c139(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/dataCenters/{dataCenterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteCassandraDataCenterRequest" });
@@ -17378,7 +18757,7 @@ function __c140(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateMongoDBResourceMongoDBDatabaseToManualThroughputRequest" });
@@ -17399,7 +18778,7 @@ function __c141(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateSqlResourceSqlContainerToAutoscaleRequest" });
@@ -17414,7 +18793,7 @@ function __c142(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(7716, __c241, 4)),
+          properties: S.optional(__S(7718, __c241, 6)),
           location: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           identity: S.optional(__S(6914, __c216, 2)),
@@ -17439,7 +18818,7 @@ function __c143(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateSqlResourceSqlContainerToManualThroughputRequest" });
@@ -17459,7 +18838,7 @@ function __c144(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateSqlResourceSqlDatabaseToAutoscaleRequest" });
@@ -17479,7 +18858,7 @@ function __c145(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateSqlResourceSqlDatabaseToManualThroughputRequest" });
@@ -17499,7 +18878,7 @@ function __c146(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}/throughputSettings/default/migrateToAutoscale",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateTableResourceTableToAutoscaleRequest" });
@@ -17519,7 +18898,7 @@ function __c147(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}/throughputSettings/default/migrateToManualThroughput",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MigrateTableResourceTableToManualThroughputRequest" });
@@ -17562,7 +18941,7 @@ function __c148(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MongoDBResourcesCreateUpdateMongoDBCollectionRequest" });
@@ -17602,7 +18981,7 @@ function __c149(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MongoDBResourcesCreateUpdateMongoDBDatabaseRequest" });
@@ -17623,7 +19002,7 @@ function __c150(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbRoleDefinitions/{mongoRoleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MongoDBResourcesCreateUpdateMongoRoleDefinitionRequest" });
@@ -17654,7 +19033,7 @@ function __c151(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/status",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraClustersStatusRequest" });
@@ -17744,7 +19123,7 @@ function __c152(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteCassandraResourceCassandraKeyspaceRequest" });
@@ -17776,7 +19155,7 @@ function __c154(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbUserDefinitions/{mongoUserDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MongoDBResourcesCreateUpdateMongoUserDefinitionRequest" });
@@ -17809,7 +19188,7 @@ function __c155(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MongoMIResourcesCreateUpdateMongoMIRoleAssignmentRequest" });
@@ -17830,7 +19209,7 @@ function __c156(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "MongoMIResourcesCreateUpdateMongoMIRoleDefinitionRequest" });
@@ -17850,7 +19229,7 @@ function __c157(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces/{notebookWorkspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "NotebookWorkspacesCreateOrUpdateRequest" });
@@ -17898,7 +19277,7 @@ function __c158(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "PrivateEndpointConnectionsCreateOrUpdateRequest" });
@@ -17930,7 +19309,7 @@ function __c159(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/regenerateKey",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "RegenerateDatabaseAccountKeyRequest" });
@@ -17950,7 +19329,7 @@ function __c160(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces/{notebookWorkspaceName}/regenerateAuthToken",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "RegenerateNotebookWorkspaceAuthTokenRequest" });
@@ -17963,7 +19342,7 @@ function __c161(j: number): any {
         S.Struct({
           id: S.optional(S.String),
           encryptionAlgorithm: S.optional(S.String),
-          wrappedDataEncryptionKey: S.optional(S.String),
+          wrappedDataEncryptionKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
           keyWrapMetadata: S.optional(__S(9920, __c310, 0)),
         }),
       ).annotate({ identifier: "ClientEncryptionKeyResource" });
@@ -17987,7 +19366,7 @@ function __c161(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/clientEncryptionKeys/{clientEncryptionKeyName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateClientEncryptionKeyRequest" });
@@ -18050,7 +19429,7 @@ function __c162(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlContainerRequest" });
@@ -18090,7 +19469,7 @@ function __c163(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlDatabaseRequest" });
@@ -18126,7 +19505,7 @@ function __c164(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteCassandraResourceCassandraRoleAssignmentRequest" });
@@ -18147,7 +19526,7 @@ function __c165(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlRoleAssignmentRequest" });
@@ -18180,7 +19559,7 @@ function __c166(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlRoleDefinitionRequest" });
@@ -18218,7 +19597,7 @@ function __c167(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/storedProcedures/{storedProcedureName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlStoredProcedureRequest" });
@@ -18294,7 +19673,7 @@ function __c169(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/triggers/{triggerName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlTriggerRequest" });
@@ -18336,7 +19715,7 @@ function __c170(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/userDefinedFunctions/{userDefinedFunctionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesCreateUpdateSqlUserDefinedFunctionRequest" });
@@ -18358,7 +19737,7 @@ function __c171(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/triggers/{triggerName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesDeleteSqlTriggerRequest" });
@@ -18380,7 +19759,7 @@ function __c172(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/triggers/{triggerName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "SqlResourcesGetSqlTriggerRequest" });
@@ -18399,7 +19778,7 @@ function __c173(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/start",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "StartCassandraClusterRequest" });
@@ -18419,7 +19798,7 @@ function __c174(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces/{notebookWorkspaceName}/start",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "StartNotebookWorkspaceRequest" });
@@ -18443,7 +19822,7 @@ function __c175(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "TableResourcesCreateUpdateTableRequest" });
@@ -18463,7 +19842,7 @@ function __c176(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteCassandraResourceCassandraRoleDefinitionRequest" });
@@ -18484,7 +19863,7 @@ function __c177(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "TableResourcesCreateUpdateTableRoleAssignmentRequest" });
@@ -18505,7 +19884,7 @@ function __c178(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "TableResourcesCreateUpdateTableRoleDefinitionRequest" });
@@ -18540,7 +19919,7 @@ function __c179(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateCassandraClusterRequest" });
@@ -18561,7 +19940,7 @@ function __c180(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/dataCenters/{dataCenterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateCassandraDataCenterRequest" });
@@ -18585,7 +19964,7 @@ function __c181(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateCassandraResourceCassandraKeyspaceThroughputRequest" });
@@ -18605,6 +19984,7 @@ function __c182(j: number): any {
         S.Struct({
           throughput: S.optional(S.Number),
           autoscaleSettings: S.optional(__S(5824, __c182, 0)),
+          throughputBuckets: S.optional(__S(7716, __c241, 4)),
         }),
       ).annotate({ identifier: "ThroughputSettingsResourceInput" });
     case 2:
@@ -18634,7 +20014,7 @@ function __c183(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateCassandraResourceCassandraTableThroughputRequest" });
@@ -18663,12 +20043,12 @@ function __c184(j: number): any {
           apiProperties: S.optional(__S(1541, __c48, 5)),
           enableAnalyticalStorage: S.optional(S.Boolean),
           analyticalStorageConfiguration: S.optional(__S(1542, __c48, 6)),
-          backupPolicy: S.optional(__S(1544, __c48, 8)),
-          cors: S.optional(__S(1546, __c48, 10)),
+          backupPolicy: S.optional(__S(1548, __c48, 12)),
+          cors: S.optional(__S(1550, __c48, 14)),
           networkAclBypass: S.optional(S.String),
           networkAclBypassResourceIds: S.optional(__S(96, __c3, 0)),
           disableLocalAuth: S.optional(S.Boolean),
-          capacity: S.optional(__S(1552, __c48, 16)),
+          capacity: S.optional(__S(1556, __c48, 20)),
           enablePartitionMerge: S.optional(S.Boolean),
           enableBurstCapacity: S.optional(S.Boolean),
           minimalTlsVersion: S.optional(S.String),
@@ -18677,6 +20057,7 @@ function __c184(j: number): any {
           defaultPriorityLevel: S.optional(S.String),
           enablePerRegionPerPartitionAutoscale: S.optional(S.Boolean),
           enforceHierarchicalPartitionKeyIdLastLevel: S.optional(S.Boolean),
+          perPartitionAutomaticFailoverEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DatabaseAccountUpdatePropertiesInput" });
     case 1:
@@ -18694,7 +20075,7 @@ function __c184(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateDatabaseAccountRequest" });
@@ -18715,7 +20096,7 @@ function __c185(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateFleetRequest" });
@@ -18736,7 +20117,7 @@ function __c186(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateFleetspaceRequest" });
@@ -18773,7 +20154,7 @@ function __c187(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateGremlinResourceGremlinDatabaseThroughputRequest" });
@@ -18794,7 +20175,7 @@ function __c188(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteCassandraResourceCassandraTableRequest" });
@@ -18819,7 +20200,7 @@ function __c189(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateGremlinResourceGremlinGraphThroughputRequest" });
@@ -18844,7 +20225,7 @@ function __c190(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateMongoDBResourceMongoDBCollectionThroughputRequest" });
@@ -18868,7 +20249,7 @@ function __c191(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateMongoDBResourceMongoDBDatabaseThroughputRequest" });
@@ -18893,7 +20274,7 @@ function __c192(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateSqlResourceSqlContainerThroughputRequest" });
@@ -18917,7 +20298,7 @@ function __c193(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateSqlResourceSqlDatabaseThroughputRequest" });
@@ -18941,7 +20322,7 @@ function __c194(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "UpdateTableResourceTableThroughputRequest" });
@@ -18960,7 +20341,7 @@ function __c195(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteDatabaseAccountRequest" });
@@ -18979,7 +20360,7 @@ function __c196(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteFleetRequest" });
@@ -18999,7 +20380,7 @@ function __c197(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteFleetspaceRequest" });
@@ -19020,7 +20401,7 @@ function __c198(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}/fleetspaceAccounts/{fleetspaceAccountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteFleetspaceAccountRequest" });
@@ -19040,7 +20421,7 @@ function __c199(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteGremlinResourceGremlinDatabaseRequest" });
@@ -19061,7 +20442,7 @@ function __c200(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteGremlinResourceGremlinGraphRequest" });
@@ -19082,7 +20463,7 @@ function __c201(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/dataCenters/{dataCenterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraDataCentersCreateUpdateRequest" });
@@ -19176,7 +20557,7 @@ function __c204(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteGremlinResourceGremlinRoleAssignmentRequest" });
@@ -19196,7 +20577,7 @@ function __c205(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteGremlinResourceGremlinRoleDefinitionRequest" });
@@ -19217,7 +20598,7 @@ function __c206(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteMongoDBResourceMongoDBCollectionRequest" });
@@ -19237,7 +20618,7 @@ function __c207(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteMongoDBResourceMongoDBDatabaseRequest" });
@@ -19257,7 +20638,7 @@ function __c208(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbRoleDefinitions/{mongoRoleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteMongoDBResourceMongoRoleDefinitionRequest" });
@@ -19277,7 +20658,7 @@ function __c209(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbUserDefinitions/{mongoUserDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteMongoDBResourceMongoUserDefinitionRequest" });
@@ -19297,7 +20678,7 @@ function __c210(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteMongoMIResourceMongoMIRoleAssignmentRequest" });
@@ -19317,7 +20698,7 @@ function __c211(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteMongoMIResourceMongoMIRoleDefinitionRequest" });
@@ -19337,7 +20718,7 @@ function __c212(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces/{notebookWorkspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteNotebookWorkspaceRequest" });
@@ -19357,7 +20738,7 @@ function __c213(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeletePrivateEndpointConnectionRequest" });
@@ -19394,7 +20775,7 @@ function __c214(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraResourcesCreateUpdateCassandraKeyspaceRequest" });
@@ -19506,7 +20887,7 @@ function __c219(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/services/{serviceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteServiceRequest" });
@@ -19527,7 +20908,7 @@ function __c220(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteSqlResourceSqlContainerRequest" });
@@ -19547,7 +20928,7 @@ function __c221(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteSqlResourceSqlDatabaseRequest" });
@@ -19567,7 +20948,7 @@ function __c222(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteSqlResourceSqlRoleAssignmentRequest" });
@@ -19587,7 +20968,7 @@ function __c223(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteSqlResourceSqlRoleDefinitionRequest" });
@@ -19609,7 +20990,7 @@ function __c224(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/storedProcedures/{storedProcedureName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteSqlResourceSqlStoredProcedureRequest" });
@@ -19631,7 +21012,7 @@ function __c225(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/userDefinedFunctions/{userDefinedFunctionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteSqlResourceSqlUserDefinedFunctionRequest" });
@@ -19651,7 +21032,7 @@ function __c226(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteTableResourceTableRequest" });
@@ -19671,7 +21052,7 @@ function __c227(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteTableResourceTableRoleAssignmentRequest" });
@@ -19691,7 +21072,7 @@ function __c228(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "DeleteTableResourceTableRoleDefinitionRequest" });
@@ -19712,7 +21093,7 @@ function __c229(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraResourcesCreateUpdateCassandraRoleAssignmentRequest" });
@@ -19773,7 +21154,7 @@ function __c233(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraClusterRequest" });
@@ -19810,7 +21191,7 @@ function __c235(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/cassandraClusters/{clusterName}/dataCenters/{dataCenterName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraDataCenterRequest" });
@@ -19844,7 +21225,7 @@ function __c237(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraResourceCassandraKeyspaceRequest" });
@@ -19881,7 +21262,7 @@ function __c239(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraResourceCassandraKeyspaceThroughputRequest" });
@@ -19896,7 +21277,7 @@ function __c240(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(7716, __c241, 4)),
+          properties: S.optional(__S(7718, __c241, 6)),
           location: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           identity: S.optional(__S(6914, __c216, 2)),
@@ -19930,21 +21311,32 @@ function __c241(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
+          id: S.Number,
+          maxThroughputPercentage: S.Number,
+          isDefaultBucket: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "ThroughputBucketResource" });
+    case 4:
+      return S.Array(__S(7715, __c241, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
           throughput: S.optional(S.Number),
           autoscaleSettings: S.optional(__S(7714, __c241, 2)),
           minimumThroughput: S.optional(S.String),
           offerReplacePending: S.optional(S.String),
           instantMaximumThroughput: S.optional(S.String),
           softAllowedMaximumThroughput: S.optional(S.String),
+          throughputBuckets: S.optional(__S(7716, __c241, 4)),
           _rid: S.optional(S.String),
           _ts: S.optional(S.Number),
           _etag: S.optional(S.String),
         }),
       ).annotate({ identifier: "ThroughputSettingsGetPropertiesResource" });
-    case 4:
+    case 6:
       return S.suspend(() =>
         S.Struct({
-          resource: S.optional(__S(7715, __c241, 3)),
+          resource: S.optional(__S(7717, __c241, 5)),
         }),
       ).annotate({ identifier: "ThroughputSettingsGetProperties" });
   }
@@ -19963,7 +21355,7 @@ function __c242(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraResourceCassandraRoleAssignmentRequest" });
@@ -19997,7 +21389,7 @@ function __c244(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraResourceCassandraRoleDefinitionRequest" });
@@ -20032,7 +21424,7 @@ function __c246(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraResourceCassandraTableRequest" });
@@ -20070,7 +21462,7 @@ function __c248(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetCassandraResourceCassandraTableThroughputRequest" });
@@ -20089,7 +21481,7 @@ function __c249(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetDatabaseAccountRequest" });
@@ -20104,7 +21496,7 @@ function __c250(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(1559, __c48, 23)),
+          properties: S.optional(__S(1563, __c48, 27)),
           location: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
           identity: S.optional(__S(6914, __c216, 2)),
@@ -20126,7 +21518,7 @@ function __c251(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetFleetRequest" });
@@ -20147,7 +21539,7 @@ function __c252(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraResourcesCreateUpdateCassandraRoleDefinitionRequest" });
@@ -20212,7 +21604,7 @@ function __c256(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetFleetspaceRequest" });
@@ -20247,7 +21639,7 @@ function __c258(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}/fleetspaceAccounts/{fleetspaceAccountName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetFleetspaceAccountRequest" });
@@ -20283,7 +21675,7 @@ function __c260(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}/retrieveContinuousBackupInformation",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceContinuousBackupInformationRequest" });
@@ -20321,7 +21713,7 @@ function __c262(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceGremlinDatabaseRequest" });
@@ -20392,7 +21784,7 @@ function __c266(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceGremlinDatabaseThroughputRequest" });
@@ -20413,7 +21805,7 @@ function __c267(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceGremlinGraphRequest" });
@@ -20600,7 +21992,7 @@ function __c272(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}/graphs/{graphName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceGremlinGraphThroughputRequest" });
@@ -20620,7 +22012,7 @@ function __c273(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceGremlinRoleAssignmentRequest" });
@@ -20640,7 +22032,7 @@ function __c274(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetGremlinResourceGremlinRoleDefinitionRequest" });
@@ -20658,7 +22050,7 @@ function __c275(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetLocationRequest" });
@@ -20724,7 +22116,7 @@ function __c277(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/cassandraKeyspaces/{keyspaceName}/tables/{tableName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CassandraResourcesCreateUpdateCassandraTableRequest" });
@@ -20823,7 +22215,7 @@ function __c280(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}/retrieveContinuousBackupInformation",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceContinuousBackupInformationRequest" });
@@ -20844,7 +22236,7 @@ function __c281(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceMongoDBCollectionRequest" });
@@ -20929,7 +22321,7 @@ function __c284(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/collections/{collectionName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceMongoDBCollectionThroughputRequest" });
@@ -20949,7 +22341,7 @@ function __c285(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceMongoDBDatabaseRequest" });
@@ -20969,7 +22361,7 @@ function __c286(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbDatabases/{databaseName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceMongoDBDatabaseThroughputRequest" });
@@ -20989,7 +22381,7 @@ function __c287(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbRoleDefinitions/{mongoRoleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceMongoRoleDefinitionRequest" });
@@ -21066,7 +22458,7 @@ function __c291(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongodbUserDefinitions/{mongoUserDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoDBResourceMongoUserDefinitionRequest" });
@@ -21115,7 +22507,7 @@ function __c294(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoMIResourceMongoMIRoleAssignmentRequest" });
@@ -21135,7 +22527,7 @@ function __c295(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/mongoMIRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetMongoMIResourceMongoMIRoleDefinitionRequest" });
@@ -21155,7 +22547,7 @@ function __c296(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/notebookWorkspaces/{notebookWorkspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetNotebookWorkspaceRequest" });
@@ -21202,7 +22594,7 @@ function __c299(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CreateFleetRequest" });
@@ -21244,7 +22636,7 @@ function __c301(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetPrivateEndpointConnectionRequest" });
@@ -21264,7 +22656,7 @@ function __c302(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/privateLinkResources/{groupName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetPrivateLinkResourceRequest" });
@@ -21305,7 +22697,7 @@ function __c304(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DocumentDB/locations/{location}/restorableDatabaseAccounts/{instanceId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetRestorableDatabaseAccountByLocationRequest" });
@@ -21362,7 +22754,7 @@ function __c306(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/services/{serviceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetServiceRequest" });
@@ -21377,7 +22769,7 @@ function __c307(j: number): any {
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(160, __c5, 0)),
-          properties: S.optional(__S(864, __c27, 0)),
+          properties: S.optional(__S(873, __c27, 9)),
         }),
       ).annotate({ identifier: "GetServiceResponse" });
   }
@@ -21397,7 +22789,7 @@ function __c308(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/clientEncryptionKeys/{clientEncryptionKeyName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceClientEncryptionKeyRequest" });
@@ -21433,7 +22825,7 @@ function __c310(j: number): any {
         S.Struct({
           id: S.optional(S.String),
           encryptionAlgorithm: S.optional(S.String),
-          wrappedDataEncryptionKey: S.optional(S.String),
+          wrappedDataEncryptionKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
           keyWrapMetadata: S.optional(__S(9920, __c310, 0)),
           _rid: S.optional(S.String),
           _ts: S.optional(S.Number),
@@ -21464,7 +22856,7 @@ function __c311(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/retrieveContinuousBackupInformation",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceContinuousBackupInformationRequest" });
@@ -21485,7 +22877,7 @@ function __c312(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlContainerRequest" });
@@ -21619,7 +23011,7 @@ function __c316(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlContainerThroughputRequest" });
@@ -21639,7 +23031,7 @@ function __c317(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlDatabaseRequest" });
@@ -21700,7 +23092,7 @@ function __c320(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlDatabaseThroughputRequest" });
@@ -21721,7 +23113,7 @@ function __c321(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/fleets/{fleetName}/fleetspaces/{fleetspaceName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "CreateFleetspaceRequest" });
@@ -21776,7 +23168,7 @@ function __c323(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlRoleAssignmentRequest" });
@@ -21810,7 +23202,7 @@ function __c325(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlRoleDefinitionRequest" });
@@ -21859,7 +23251,7 @@ function __c328(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/storedProcedures/{storedProcedureName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlStoredProcedureRequest" });
@@ -21918,7 +23310,7 @@ function __c331(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/sqlDatabases/{databaseName}/containers/{containerName}/userDefinedFunctions/{userDefinedFunctionName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetSqlResourceSqlUserDefinedFunctionRequest" });
@@ -21939,7 +23331,7 @@ function __c332(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}/retrieveContinuousBackupInformation",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetTableResourceContinuousBackupInformationRequest" });
@@ -21959,7 +23351,7 @@ function __c333(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetTableResourceTableRequest" });
@@ -21979,7 +23371,7 @@ function __c334(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleAssignments/{roleAssignmentId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetTableResourceTableRoleAssignmentRequest" });
@@ -21999,7 +23391,7 @@ function __c335(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tableRoleDefinitions/{roleDefinitionId}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetTableResourceTableRoleDefinitionRequest" });
@@ -22019,7 +23411,7 @@ function __c336(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/tables/{tableName}/throughputSettings/default",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GetTableResourceTableThroughputRequest" });
@@ -22043,7 +23435,7 @@ function __c337(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{accountName}/gremlinDatabases/{databaseName}",
             code: 200,
-            apiVersion: "2026-03-15",
+            apiVersion: "2026-07-15",
           }),
         ),
       ).annotate({ identifier: "GremlinResourcesCreateUpdateGremlinDatabaseRequest" });

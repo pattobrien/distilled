@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -40,49 +40,49 @@ export interface Sku {
   /** Gets or sets the SKU name of the account. */
   name: SkuNameEnum | (string & {});
   /** Gets or sets the SKU family. */
-  family?: string;
+  family?: string | undefined;
   /** Gets or sets the SKU capacity. */
-  capacity?: number;
+  capacity?: number | undefined;
 }
 /** Settings concerning key vault encryption for a configuration store. */
 export interface KeyVaultProperties {
   /** The URI of the key vault key used to encrypt data. */
-  keyvaultUri?: string;
+  keyvaultUri?: string | undefined;
   /** The name of key used to encrypt data. */
-  keyName?: string;
+  keyName?: string | undefined;
   /** The key version of the key used to encrypt data. */
-  keyVersion?: string;
+  keyVersion?: string | undefined;
 }
 /** Encryption Key Source */
 export type EncryptionKeySourceType = "Microsoft.Automation" | "Microsoft.Keyvault";
 /** User identity used for CMK. */
 export interface EncryptionPropertiesIdentity {
   /** The user identity used for CMK. It will be an ARM resource id in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
-  userAssignedIdentity?: unknown;
+  userAssignedIdentity?: unknown | undefined;
 }
 /** The encryption settings for automation account */
 export interface EncryptionProperties {
   /** Key vault properties. */
-  keyVaultProperties?: KeyVaultProperties;
+  keyVaultProperties?: KeyVaultProperties | undefined;
   /** Encryption Key Source */
-  keySource?: EncryptionKeySourceType | (string & {});
+  keySource?: EncryptionKeySourceType | (string & {}) | undefined;
   /** User identity used for CMK. */
-  identity?: EncryptionPropertiesIdentity;
+  identity?: EncryptionPropertiesIdentity | undefined;
 }
 /** The parameters supplied to the create or update account properties. */
 export interface AutomationAccountCreateOrUpdateProperties {
   /** Gets or sets account SKU. */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Set the encryption properties for the automation account */
-  encryption?: EncryptionProperties;
+  encryption?: EncryptionProperties | undefined;
   /** Indicates whether traffic on the non-ARM endpoint (Webhook/Agent) is allowed from the public internet */
-  publicNetworkAccess?: boolean;
+  publicNetworkAccess?: boolean | undefined;
   /** Indicates whether requests using non-AAD authentication are blocked */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
   /** Set to `Recover` to restore a soft-deleted account with the same name. */
-  createMode?: string;
+  createMode?: string | undefined;
   /** Automation account ID (GUID) of the soft-deleted account to recover; required with `createMode: Recover`. */
-  automationAccountId?: string;
+  automationAccountId?: string | undefined;
 }
 /** The identity type. */
 export type ResourceIdentityType =
@@ -98,9 +98,9 @@ export type IdentityInputUserAssignedIdentitiesMap = {
 /** Identity for the resource. */
 export interface IdentityInput {
   /** The identity type. */
-  type?: ResourceIdentityType | (string & {});
+  type?: ResourceIdentityType | (string & {}) | undefined;
   /** The list of user identities associated with the resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
-  userAssignedIdentities?: IdentityInputUserAssignedIdentitiesMap;
+  userAssignedIdentities?: IdentityInputUserAssignedIdentitiesMap | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type AutomationAccountCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -112,15 +112,15 @@ export interface AutomationAccountCreateOrUpdateRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** Gets or sets account create or update properties. */
-  properties?: AutomationAccountCreateOrUpdateProperties;
+  properties?: AutomationAccountCreateOrUpdateProperties | undefined;
   /** Gets or sets name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Sets the identity property for automation account */
-  identity?: IdentityInput;
+  identity?: IdentityInput | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: AutomationAccountCreateOrUpdateRequestTagsMap;
+  tags?: AutomationAccountCreateOrUpdateRequestTagsMap | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -129,17 +129,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type AutomationAccountCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -148,40 +148,40 @@ export type AutomationAccountState = "Ok" | "Unavailable" | "Suspended";
 /** Private endpoint which the connection belongs to. */
 export interface PrivateEndpointProperty {
   /** Resource id of the private endpoint. */
-  id?: string;
+  id?: string | undefined;
 }
 /** Gets the groupIds. */
 export type PrivateEndpointConnectionPropertiesGroupIdsList = Array<string>;
 /** Connection State of the Private Endpoint Connection. */
 export interface PrivateLinkServiceConnectionStateProperty {
   /** The private link service connection status. */
-  status?: string;
+  status?: string | undefined;
   /** The private link service connection description. */
-  description?: string;
+  description?: string | undefined;
   /** Any action that is required beyond basic workflow (approve/ reject/ disconnect) */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** Properties of a private endpoint connection. */
 export interface PrivateEndpointConnectionProperties {
   /** Private endpoint which the connection belongs to. */
-  privateEndpoint?: PrivateEndpointProperty;
+  privateEndpoint?: PrivateEndpointProperty | undefined;
   /** Gets the groupIds. */
-  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList | undefined;
   /** Connection State of the Private Endpoint Connection. */
-  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStateProperty;
+  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStateProperty | undefined;
 }
 /** A private endpoint connection */
 export interface PrivateEndpointConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 /** List of Automation operations supported by the Automation resource provider. */
 export type AutomationAccountPropertiesPrivateEndpointConnectionsList =
@@ -189,33 +189,35 @@ export type AutomationAccountPropertiesPrivateEndpointConnectionsList =
 /** Definition of the account property. */
 export interface AutomationAccountProperties {
   /** Gets or sets the SKU of account. */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Gets or sets the last modified by. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Gets status of account. */
-  state?: AutomationAccountState;
+  state?: AutomationAccountState | undefined;
   /** Gets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
   /** Encryption properties for the automation account */
-  encryption?: EncryptionProperties;
+  encryption?: EncryptionProperties | undefined;
   /** List of Automation operations supported by the Automation resource provider. */
-  privateEndpointConnections?: AutomationAccountPropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?:
+    | AutomationAccountPropertiesPrivateEndpointConnectionsList
+    | undefined;
   /** Indicates whether traffic on the non-ARM endpoint (Webhook/Agent) is allowed from the public internet */
-  publicNetworkAccess?: boolean;
+  publicNetworkAccess?: boolean | undefined;
   /** Indicates whether requests using non-AAD authentication are blocked */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
   /** URL of automation hybrid service which is used for hybrid worker on-boarding. */
-  automationHybridServiceUrl?: string;
+  automationHybridServiceUrl?: string | undefined;
 }
 export interface UserAssignedIdentitiesProperties {
   /** The principal id of user assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client id of user assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The list of user identities associated with the resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
 export type IdentityUserAssignedIdentitiesMap = {
@@ -224,44 +226,44 @@ export type IdentityUserAssignedIdentitiesMap = {
 /** Identity for the resource. */
 export interface Identity {
   /** The principal ID of resource identity. The value must be an UUID. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of resource. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** The identity type. */
-  type?: ResourceIdentityType;
+  type?: ResourceIdentityType | undefined;
   /** The list of user identities associated with the resource. The user identity dictionary key references will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}'. */
-  userAssignedIdentities?: IdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?: IdentityUserAssignedIdentitiesMap | undefined;
 }
 export interface AutomationAccountCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: AutomationAccountCreateOrUpdateResponseTagsMap;
+  tags?: AutomationAccountCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the automation account properties. */
-  properties?: AutomationAccountProperties;
+  properties?: AutomationAccountProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 /** The properties of the create certificate operation. */
 export interface CertificateCreateOrUpdateProperties {
   /** Gets or sets the base64 encoded value of the certificate. */
   base64Value: string;
   /** Gets or sets the description of the certificate. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the thumbprint of the certificate. */
-  thumbprint?: string;
+  thumbprint?: string | undefined;
   /** Gets or sets the is exportable flag of the certificate. */
-  isExportable?: boolean;
+  isExportable?: boolean | undefined;
 }
 export interface CertificateCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -280,34 +282,34 @@ export interface CertificateCreateOrUpdateRequest {
 /** Properties of the certificate. */
 export interface CertificateProperties {
   /** Gets the thumbprint of the certificate. */
-  thumbprint?: string;
+  thumbprint?: string | undefined;
   /** Gets the expiry time of the certificate. */
-  expiryTime?: string;
+  expiryTime?: string | undefined;
   /** Gets the is exportable flag of the certificate. */
-  isExportable?: boolean;
+  isExportable?: boolean | undefined;
   /** Gets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface CertificateCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the certificate. */
-  properties?: CertificateProperties;
+  properties?: CertificateProperties | undefined;
 }
 /** The connection type property associated with the entity. */
 export interface ConnectionTypeAssociationProperty {
   /** Gets or sets the name of the connection type. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Gets or sets the field definition properties of the connection. */
 export type ConnectionCreateOrUpdatePropertiesFieldDefinitionValuesMap = {
@@ -316,11 +318,11 @@ export type ConnectionCreateOrUpdatePropertiesFieldDefinitionValuesMap = {
 /** The properties of the create connection properties */
 export interface ConnectionCreateOrUpdateProperties {
   /** Gets or sets the description of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the connectionType of the connection. */
   connectionType: ConnectionTypeAssociationProperty;
   /** Gets or sets the field definition properties of the connection. */
-  fieldDefinitionValues?: ConnectionCreateOrUpdatePropertiesFieldDefinitionValuesMap;
+  fieldDefinitionValues?: ConnectionCreateOrUpdatePropertiesFieldDefinitionValuesMap | undefined;
 }
 export interface ConnectionCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -341,34 +343,34 @@ export type ConnectionPropertiesFieldDefinitionValuesMap = { [key: string]: stri
 /** Definition of the connection properties. */
 export interface ConnectionProperties {
   /** Gets or sets the connectionType of the connection. */
-  connectionType?: ConnectionTypeAssociationProperty;
+  connectionType?: ConnectionTypeAssociationProperty | undefined;
   /** Gets the field definition values of the connection. */
-  fieldDefinitionValues?: ConnectionPropertiesFieldDefinitionValuesMap;
+  fieldDefinitionValues?: ConnectionPropertiesFieldDefinitionValuesMap | undefined;
   /** Gets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface ConnectionCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection. */
-  properties?: ConnectionProperties;
+  properties?: ConnectionProperties | undefined;
 }
 /** Definition of the connection fields. */
 export interface FieldDefinition {
   /** Gets or sets the isEncrypted flag of the connection field definition. */
-  isEncrypted?: boolean;
+  isEncrypted?: boolean | undefined;
   /** Gets or sets the isOptional flag of the connection field definition. */
-  isOptional?: boolean;
+  isOptional?: boolean | undefined;
   /** Gets or sets the type of the connection field definition. */
   type: string;
 }
@@ -379,7 +381,7 @@ export type ConnectionTypeCreateOrUpdatePropertiesFieldDefinitionsMap = {
 /** The properties of the create connection type. */
 export interface ConnectionTypeCreateOrUpdateProperties {
   /** Gets or sets a Boolean value to indicate if the connection type is global. */
-  isGlobal?: boolean;
+  isGlobal?: boolean | undefined;
   /** Gets or sets the field definitions of the connection type. */
   fieldDefinitions: ConnectionTypeCreateOrUpdatePropertiesFieldDefinitionsMap;
 }
@@ -404,38 +406,38 @@ export type ConnectionTypePropertiesFieldDefinitionsMap = {
 /** Properties of the connection type. */
 export interface ConnectionTypeProperties {
   /** Gets or sets a Boolean value to indicate if the connection type is global. */
-  isGlobal?: boolean;
+  isGlobal?: boolean | undefined;
   /** Gets the field definitions of the connection type. */
-  fieldDefinitions?: ConnectionTypePropertiesFieldDefinitionsMap;
+  fieldDefinitions?: ConnectionTypePropertiesFieldDefinitionsMap | undefined;
   /** Gets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface ConnectionTypeCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection type. */
-  properties?: ConnectionTypeProperties;
+  properties?: ConnectionTypeProperties | undefined;
 }
 /** Runbook Type */
 export type GraphRunbookType = "GraphPowerShell" | "GraphPowerShellWorkflow";
 /** Raw Graphical Runbook content */
 export interface RawGraphicalRunbookContent {
   /** Schema version of the serializer. */
-  schemaVersion?: string;
+  schemaVersion?: string | undefined;
   /** Serialized Graphical runbook */
-  runbookDefinition?: string;
+  runbookDefinition?: string | undefined;
   /** Runbook Type */
-  runbookType?: GraphRunbookType | (string & {});
+  runbookType?: GraphRunbookType | (string & {}) | undefined;
 }
 export interface ConvertGraphRunbookContentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -445,21 +447,21 @@ export interface ConvertGraphRunbookContentRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** Raw graphical Runbook content. */
-  rawContent?: RawGraphicalRunbookContent | null;
+  rawContent?: RawGraphicalRunbookContent | null | undefined;
   /** Graphical Runbook content as JSON */
-  graphRunbookJson?: string | null;
+  graphRunbookJson?: string | null | undefined;
 }
 /** Graphical Runbook Content */
 export interface GraphicalRunbookContent {
   /** Raw graphical Runbook content. */
-  rawContent?: RawGraphicalRunbookContent | null;
+  rawContent?: RawGraphicalRunbookContent | null | undefined;
   /** Graphical Runbook content as JSON */
-  graphRunbookJson?: string | null;
+  graphRunbookJson?: string | null | undefined;
 }
 /** The parameters supplied to the create or update hybrid runbook worker operation. */
 export interface HybridRunbookWorkerCreateOrUpdateParameters {
   /** Azure Resource Manager Id for a virtual machine. */
-  vmResourceId?: string;
+  vmResourceId?: string | undefined;
 }
 export interface CreateHybridRunbookWorkerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -473,7 +475,7 @@ export interface CreateHybridRunbookWorkerRequest {
   /** The hybrid runbook worker id */
   hybridRunbookWorkerId: string;
   /** Gets or sets hybrid runbook worker group create or update properties. */
-  properties?: HybridRunbookWorkerCreateOrUpdateParameters;
+  properties?: HybridRunbookWorkerCreateOrUpdateParameters | undefined;
 }
 /** Resource tags. */
 export type CreateHybridRunbookWorkerResponseTagsMap = { [key: string]: string | undefined };
@@ -482,43 +484,43 @@ export type WorkerType = "HybridV1" | "HybridV2";
 /** Definition of hybrid runbook worker property. */
 export interface HybridRunbookWorkerProperties {
   /** Gets or sets the assigned machine IP address. */
-  ip?: string;
+  ip?: string | undefined;
   /** Gets or sets the registration time of the worker machine. */
-  registeredDateTime?: string;
+  registeredDateTime?: string | undefined;
   /** Last Heartbeat from the Worker */
-  lastSeenDateTime?: string;
+  lastSeenDateTime?: string | undefined;
   /** Azure Resource Manager Id for a virtual machine. */
-  vmResourceId?: string;
+  vmResourceId?: string | undefined;
   /** Type of the HybridWorker. */
-  workerType?: WorkerType;
+  workerType?: WorkerType | undefined;
   /** Name of the HybridWorker. */
-  workerName?: string;
+  workerName?: string | undefined;
 }
 export interface CreateHybridRunbookWorkerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateHybridRunbookWorkerResponseTagsMap;
+  tags?: CreateHybridRunbookWorkerResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerProperties;
+  properties?: HybridRunbookWorkerProperties | undefined;
 }
 /** Definition of RunAs credential to use for hybrid worker. */
 export interface RunAsCredentialAssociationProperty {
   /** Gets or sets the name of the credential. */
-  name?: string;
+  name?: string | undefined;
 }
 /** The hybrid runbook worker group properties. */
 export interface HybridRunbookWorkerGroupCreateOrUpdateProperties {
   /** Sets the credential of a worker group. */
-  credential?: RunAsCredentialAssociationProperty;
+  credential?: RunAsCredentialAssociationProperty | undefined;
 }
 export interface CreateHybridRunbookWorkerGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -530,9 +532,9 @@ export interface CreateHybridRunbookWorkerGroupRequest {
   /** The hybrid runbook worker group name */
   hybridRunbookWorkerGroupName: string;
   /** Gets or sets hybrid runbook worker group create or update properties. */
-  properties?: HybridRunbookWorkerGroupCreateOrUpdateProperties;
+  properties?: HybridRunbookWorkerGroupCreateOrUpdateProperties | undefined;
   /** Gets or sets the name of the resource. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Resource tags. */
 export type CreateHybridRunbookWorkerGroupResponseTagsMap = { [key: string]: string | undefined };
@@ -541,40 +543,40 @@ export type GroupTypeEnum = "User" | "System";
 /** Definition of hybrid runbook worker group property. */
 export interface HybridRunbookWorkerGroupProperties {
   /** Type of the HybridWorkerGroup. */
-  groupType?: GroupTypeEnum;
+  groupType?: GroupTypeEnum | undefined;
   /** Sets the credential of a worker group. */
-  credential?: RunAsCredentialAssociationProperty;
+  credential?: RunAsCredentialAssociationProperty | undefined;
 }
 export interface CreateHybridRunbookWorkerGroupResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateHybridRunbookWorkerGroupResponseTagsMap;
+  tags?: CreateHybridRunbookWorkerGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerGroupProperties;
+  properties?: HybridRunbookWorkerGroupProperties | undefined;
 }
 /** The runbook property associated with the entity. */
 export interface RunbookAssociationProperty {
   /** Gets or sets the name of the runbook. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Gets or sets the parameters of the job. */
 export type JobCreatePropertiesParametersMap = { [key: string]: string | undefined };
 export interface JobCreateProperties {
   /** Gets or sets the runbook. */
-  runbook?: RunbookAssociationProperty;
+  runbook?: RunbookAssociationProperty | undefined;
   /** Gets or sets the parameters of the job. */
-  parameters?: JobCreatePropertiesParametersMap;
+  parameters?: JobCreatePropertiesParametersMap | undefined;
   /** Gets or sets the runOn which specifies the group name where the job is to be executed. */
-  runOn?: string;
+  runOn?: string | undefined;
 }
 export interface CreateJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -591,7 +593,7 @@ export interface CreateJobRequest {
 /** The runbook property associated with the entity. */
 export interface JobRuntimeEnvironment {
   /** Name of Runtime Environment. */
-  runtimeEnvironmentName?: string;
+  runtimeEnvironmentName?: string | undefined;
 }
 /** Gets or sets the status of the job. */
 export type JobStatus =
@@ -615,52 +617,52 @@ export type JobProvisioningState = "Failed" | "Succeeded" | "Suspended" | "Proce
 /** Definition of job properties. */
 export interface JobProperties {
   /** Gets or sets the runbook. */
-  runbook?: RunbookAssociationProperty;
+  runbook?: RunbookAssociationProperty | undefined;
   /** Gets or sets the job started by. */
-  startedBy?: string;
+  startedBy?: string | undefined;
   /** Gets or sets the runOn which specifies the group name where the job is to be executed. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** Runtime Environment Property */
-  jobRuntimeEnvironment?: JobRuntimeEnvironment;
+  jobRuntimeEnvironment?: JobRuntimeEnvironment | undefined;
   /** Gets or sets the id of the job. */
-  jobId?: string;
+  jobId?: string | undefined;
   /** Gets or sets the creation time of the job. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the status of the job. */
-  status?: JobStatus;
+  status?: JobStatus | undefined;
   /** Gets or sets the status details of the job. */
-  statusDetails?: string;
+  statusDetails?: string | undefined;
   /** Gets or sets the start time of the job. */
-  startTime?: string | null;
+  startTime?: string | null | undefined;
   /** Gets or sets the end time of the job. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** Gets or sets the exception of the job. */
-  exception?: string;
+  exception?: string | undefined;
   /** Gets or sets the last modified time of the job. */
-  lastModifiedTime?: string | null;
+  lastModifiedTime?: string | null | undefined;
   /** Gets or sets the last status modified time of the job. */
-  lastStatusModifiedTime?: string | null;
+  lastStatusModifiedTime?: string | null | undefined;
   /** Gets or sets the parameters of the job. */
-  parameters?: JobPropertiesParametersMap;
+  parameters?: JobPropertiesParametersMap | undefined;
   /** The current provisioning state of the job. */
-  provisioningState?: JobProvisioningState;
+  provisioningState?: JobProvisioningState | undefined;
 }
 export interface CreateJobResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the job. */
-  properties?: JobProperties;
+  properties?: JobProperties | undefined;
 }
 /** The schedule property associated with the entity. */
 export interface ScheduleAssociationProperty {
   /** Gets or sets the name of the Schedule. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Gets or sets a list of job properties. */
 export type JobScheduleCreatePropertiesParametersMap = { [key: string]: string | undefined };
@@ -671,9 +673,9 @@ export interface JobScheduleCreateProperties {
   /** Gets or sets the runbook. */
   runbook: RunbookAssociationProperty;
   /** Gets or sets the hybrid worker group that the scheduled job should run on. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** Gets or sets a list of job properties. */
-  parameters?: JobScheduleCreatePropertiesParametersMap;
+  parameters?: JobScheduleCreatePropertiesParametersMap | undefined;
 }
 export interface CreateJobScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -692,47 +694,47 @@ export type JobSchedulePropertiesParametersMap = { [key: string]: string | undef
 /** Definition of job schedule parameters. */
 export interface JobScheduleProperties {
   /** Gets or sets the id of job schedule. */
-  jobScheduleId?: string;
+  jobScheduleId?: string | undefined;
   /** Gets or sets the schedule. */
-  schedule?: ScheduleAssociationProperty;
+  schedule?: ScheduleAssociationProperty | undefined;
   /** Gets or sets the runbook. */
-  runbook?: RunbookAssociationProperty;
+  runbook?: RunbookAssociationProperty | undefined;
   /** Gets or sets the hybrid worker group that the scheduled job should run on. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** Gets or sets the parameters of the job schedule. */
-  parameters?: JobSchedulePropertiesParametersMap;
+  parameters?: JobSchedulePropertiesParametersMap | undefined;
 }
 export interface CreateJobScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the job schedule. */
-  properties?: JobScheduleProperties;
+  properties?: JobScheduleProperties | undefined;
 }
 /** Resource tags. */
 export type CreateRuntimeEnvironmentRequestTagsMap = { [key: string]: string | undefined };
 /** Runtime properties. */
 export interface RuntimeProperties {
   /** Language of Runtime Environment */
-  language?: string;
+  language?: string | undefined;
   /** Version of Language */
-  version?: string;
+  version?: string | undefined;
 }
 /** List of Default packages for Environment */
 export type RuntimeEnvironmentPropertiesDefaultPackagesMap = { [key: string]: string | undefined };
 /** Runtime Environment properties. */
 export interface RuntimeEnvironmentProperties {
   /** Runtime properties. */
-  runtime?: RuntimeProperties;
+  runtime?: RuntimeProperties | undefined;
   /** List of Default packages for Environment */
-  defaultPackages?: RuntimeEnvironmentPropertiesDefaultPackagesMap;
+  defaultPackages?: RuntimeEnvironmentPropertiesDefaultPackagesMap | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface CreateRuntimeEnvironmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -744,29 +746,29 @@ export interface CreateRuntimeEnvironmentRequest {
   /** The name of the Runtime Environment. */
   runtimeEnvironmentName: string;
   /** Resource tags. */
-  tags?: CreateRuntimeEnvironmentRequestTagsMap;
+  tags?: CreateRuntimeEnvironmentRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Runtime Environment properties. */
-  properties?: RuntimeEnvironmentProperties;
+  properties?: RuntimeEnvironmentProperties | undefined;
 }
 /** Resource tags. */
 export type CreateRuntimeEnvironmentResponseTagsMap = { [key: string]: string | undefined };
 export interface CreateRuntimeEnvironmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateRuntimeEnvironmentResponseTagsMap;
+  tags?: CreateRuntimeEnvironmentResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Runtime Environment properties. */
-  properties?: RuntimeEnvironmentProperties;
+  properties?: RuntimeEnvironmentProperties | undefined;
 }
 /** Target operating system for the software update configuration. */
 export type OperatingSystemType = "Windows" | "Linux";
@@ -788,13 +790,13 @@ export type WindowsPropertiesIncludedKbNumbersList = Array<string>;
 /** Windows specific update configuration. */
 export interface WindowsProperties {
   /** Update classification included in the software update configuration. A comma separated string with required values */
-  includedUpdateClassifications?: WindowsUpdateClasses | (string & {});
+  includedUpdateClassifications?: WindowsUpdateClasses | (string & {}) | undefined;
   /** KB numbers excluded from the software update configuration. */
-  excludedKbNumbers?: WindowsPropertiesExcludedKbNumbersList;
+  excludedKbNumbers?: WindowsPropertiesExcludedKbNumbersList | undefined;
   /** KB numbers included from the software update configuration. */
-  includedKbNumbers?: WindowsPropertiesIncludedKbNumbersList;
+  includedKbNumbers?: WindowsPropertiesIncludedKbNumbersList | undefined;
   /** Reboot setting for the software update configuration. */
-  rebootSetting?: string;
+  rebootSetting?: string | undefined;
 }
 /** Update classifications included in the software update configuration. */
 export type LinuxUpdateClasses = "Unclassified" | "Critical" | "Security" | "Other";
@@ -805,13 +807,13 @@ export type LinuxPropertiesIncludedPackageNameMasksList = Array<string>;
 /** Linux specific update configuration. */
 export interface LinuxProperties {
   /** Update classifications included in the software update configuration. */
-  includedPackageClassifications?: LinuxUpdateClasses | (string & {});
+  includedPackageClassifications?: LinuxUpdateClasses | (string & {}) | undefined;
   /** packages excluded from the software update configuration. */
-  excludedPackageNameMasks?: LinuxPropertiesExcludedPackageNameMasksList;
+  excludedPackageNameMasks?: LinuxPropertiesExcludedPackageNameMasksList | undefined;
   /** packages included from the software update configuration. */
-  includedPackageNameMasks?: LinuxPropertiesIncludedPackageNameMasksList;
+  includedPackageNameMasks?: LinuxPropertiesIncludedPackageNameMasksList | undefined;
   /** Reboot setting for the software update configuration. */
-  rebootSetting?: string;
+  rebootSetting?: string | undefined;
 }
 /** List of azure resource Ids for azure virtual machines targeted by the software update configuration. */
 export type UpdateConfigurationAzureVirtualMachinesList = Array<string>;
@@ -831,53 +833,53 @@ export type TagOperators = "All" | "Any";
 /** Tag filter information for the VM. */
 export interface TagSettingsProperties {
   /** Dictionary of tags with its list of values. */
-  tags?: TagSettingsPropertiesTagsMap;
+  tags?: TagSettingsPropertiesTagsMap | undefined;
   /** Filter VMs by Any or All specified tags. */
-  filterOperator?: TagOperators | (string & {});
+  filterOperator?: TagOperators | (string & {}) | undefined;
 }
 /** Azure query for the update configuration. */
 export interface AzureQueryProperties {
   /** List of Subscription or Resource Group ARM Ids. */
-  scope?: AzureQueryPropertiesScopeList;
+  scope?: AzureQueryPropertiesScopeList | undefined;
   /** List of locations to scope the query to. */
-  locations?: AzureQueryPropertiesLocationsList;
+  locations?: AzureQueryPropertiesLocationsList | undefined;
   /** Tag settings for the VM. */
-  tagSettings?: TagSettingsProperties;
+  tagSettings?: TagSettingsProperties | undefined;
 }
 /** List of Azure queries in the software update configuration. */
 export type TargetPropertiesAzureQueriesList = Array<AzureQueryProperties>;
 /** Non Azure query for the update configuration. */
 export interface NonAzureQueryProperties {
   /** Log Analytics Saved Search name. */
-  functionAlias?: string;
+  functionAlias?: string | undefined;
   /** Workspace Id for Log Analytics in which the saved Search is resided. */
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 }
 /** List of non Azure queries in the software update configuration. */
 export type TargetPropertiesNonAzureQueriesList = Array<NonAzureQueryProperties>;
 /** Group specific to the update configuration. */
 export interface TargetProperties {
   /** List of Azure queries in the software update configuration. */
-  azureQueries?: TargetPropertiesAzureQueriesList;
+  azureQueries?: TargetPropertiesAzureQueriesList | undefined;
   /** List of non Azure queries in the software update configuration. */
-  nonAzureQueries?: TargetPropertiesNonAzureQueriesList;
+  nonAzureQueries?: TargetPropertiesNonAzureQueriesList | undefined;
 }
 /** Update specific properties of the software update configuration. */
 export interface UpdateConfiguration {
   /** operating system of target machines */
   operatingSystem: OperatingSystemType | (string & {});
   /** Windows specific update configuration. */
-  windows?: WindowsProperties;
+  windows?: WindowsProperties | undefined;
   /** Linux specific update configuration. */
-  linux?: LinuxProperties;
+  linux?: LinuxProperties | undefined;
   /** Maximum time allowed for the software update configuration run. Duration needs to be specified using the format PT[n]H[n]M[n]S as per ISO8601 */
-  duration?: string;
+  duration?: string | undefined;
   /** List of azure resource Ids for azure virtual machines targeted by the software update configuration. */
-  azureVirtualMachines?: UpdateConfigurationAzureVirtualMachinesList;
+  azureVirtualMachines?: UpdateConfigurationAzureVirtualMachinesList | undefined;
   /** List of names of non-azure machines targeted by the software update configuration. */
-  nonAzureComputerNames?: UpdateConfigurationNonAzureComputerNamesList;
+  nonAzureComputerNames?: UpdateConfigurationNonAzureComputerNamesList | undefined;
   /** Group targets for the software update configuration. */
-  targets?: TargetProperties;
+  targets?: TargetProperties | undefined;
 }
 /** Gets or sets the frequency of the schedule. */
 export type ScheduleFrequency = "OneTime" | "Day" | "Hour" | "Week" | "Month" | "Minute";
@@ -897,72 +899,72 @@ export type ScheduleDay =
 /** The properties of the create advanced schedule monthly occurrence. */
 export interface AdvancedScheduleMonthlyOccurrence {
   /** Occurrence of the week within the month. Must be between 1 and 5 */
-  occurrence?: number;
+  occurrence?: number | undefined;
   /** Day of the occurrence. Must be one of monday, tuesday, wednesday, thursday, friday, saturday, sunday. */
-  day?: ScheduleDay | (string & {});
+  day?: ScheduleDay | (string & {}) | undefined;
 }
 /** Occurrences of days within a month. */
 export type AdvancedScheduleMonthlyOccurrencesList = Array<AdvancedScheduleMonthlyOccurrence>;
 /** The properties of the create Advanced Schedule. */
 export interface AdvancedSchedule {
   /** Days of the week that the job should execute on. */
-  weekDays?: AdvancedScheduleWeekDaysList;
+  weekDays?: AdvancedScheduleWeekDaysList | undefined;
   /** Days of the month that the job should execute on. Must be between 1 and 31. */
-  monthDays?: AdvancedScheduleMonthDaysList;
+  monthDays?: AdvancedScheduleMonthDaysList | undefined;
   /** Occurrences of days within a month. */
-  monthlyOccurrences?: AdvancedScheduleMonthlyOccurrencesList;
+  monthlyOccurrences?: AdvancedScheduleMonthlyOccurrencesList | undefined;
 }
 /** Definition of schedule parameters. */
 export interface SUCSchedulePropertiesInput {
   /** Gets or sets the start time of the schedule. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Gets or sets the end time of the schedule. */
-  expiryTime?: string | null;
+  expiryTime?: string | null | undefined;
   /** Gets or sets the expiry time's offset in minutes. */
-  expiryTimeOffsetMinutes?: number;
+  expiryTimeOffsetMinutes?: number | undefined;
   /** Gets or sets a value indicating whether this schedule is enabled. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Gets or sets the next run time of the schedule. */
-  nextRun?: string | null;
+  nextRun?: string | null | undefined;
   /** Gets or sets the next run time's offset in minutes. */
-  nextRunOffsetMinutes?: number;
+  nextRunOffsetMinutes?: number | undefined;
   /** Gets or sets the interval of the schedule. */
-  interval?: number;
+  interval?: number | undefined;
   /** Gets or sets the frequency of the schedule. */
-  frequency?: ScheduleFrequency | (string & {});
+  frequency?: ScheduleFrequency | (string & {}) | undefined;
   /** Gets or sets the time zone of the schedule. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** Gets or sets the advanced schedule. */
-  advancedSchedule?: AdvancedSchedule;
+  advancedSchedule?: AdvancedSchedule | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Error response of an operation failure */
 export interface AutomationErrorResponse {
   /** Error code */
-  code?: string;
+  code?: string | undefined;
   /** Error message indicating why the operation failed. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Gets or sets the parameters of the task. */
 export type TaskPropertiesParametersMap = { [key: string]: string | undefined };
 /** Task properties of the software update configuration. */
 export interface TaskProperties {
   /** Gets or sets the parameters of the task. */
-  parameters?: TaskPropertiesParametersMap;
+  parameters?: TaskPropertiesParametersMap | undefined;
   /** Gets or sets the name of the runbook. */
-  source?: string;
+  source?: string | undefined;
 }
 /** Task properties of the software update configuration. */
 export interface SoftwareUpdateConfigurationTasks {
   /** Pre task properties. */
-  preTask?: TaskProperties;
+  preTask?: TaskProperties | undefined;
   /** Post task properties. */
-  postTask?: TaskProperties;
+  postTask?: TaskProperties | undefined;
 }
 /** Software update configuration properties. */
 export interface SoftwareUpdateConfigurationPropertiesInput {
@@ -971,9 +973,9 @@ export interface SoftwareUpdateConfigurationPropertiesInput {
   /** Schedule information for the Software update configuration */
   scheduleInfo: SUCSchedulePropertiesInput;
   /** Details of provisioning error */
-  error?: AutomationErrorResponse;
+  error?: AutomationErrorResponse | undefined;
   /** Tasks information for the Software update configuration. */
-  tasks?: SoftwareUpdateConfigurationTasks;
+  tasks?: SoftwareUpdateConfigurationTasks | undefined;
 }
 export interface CreateSoftwareUpdateConfigurationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -990,33 +992,33 @@ export interface CreateSoftwareUpdateConfigurationRequest {
 /** Definition of schedule parameters. */
 export interface SUCScheduleProperties {
   /** Gets or sets the start time of the schedule. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Gets the start time's offset in minutes. */
-  startTimeOffsetMinutes?: number;
+  startTimeOffsetMinutes?: number | undefined;
   /** Gets or sets the end time of the schedule. */
-  expiryTime?: string | null;
+  expiryTime?: string | null | undefined;
   /** Gets or sets the expiry time's offset in minutes. */
-  expiryTimeOffsetMinutes?: number;
+  expiryTimeOffsetMinutes?: number | undefined;
   /** Gets or sets a value indicating whether this schedule is enabled. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Gets or sets the next run time of the schedule. */
-  nextRun?: string | null;
+  nextRun?: string | null | undefined;
   /** Gets or sets the next run time's offset in minutes. */
-  nextRunOffsetMinutes?: number;
+  nextRunOffsetMinutes?: number | undefined;
   /** Gets or sets the interval of the schedule. */
-  interval?: number;
+  interval?: number | undefined;
   /** Gets or sets the frequency of the schedule. */
-  frequency?: ScheduleFrequency;
+  frequency?: ScheduleFrequency | undefined;
   /** Gets or sets the time zone of the schedule. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** Gets or sets the advanced schedule. */
-  advancedSchedule?: AdvancedSchedule;
+  advancedSchedule?: AdvancedSchedule | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Software update configuration properties. */
 export interface SoftwareUpdateConfigurationProperties {
@@ -1025,29 +1027,29 @@ export interface SoftwareUpdateConfigurationProperties {
   /** Schedule information for the Software update configuration */
   scheduleInfo: SUCScheduleProperties;
   /** Provisioning state for the software update configuration, which only appears in the response. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** Details of provisioning error */
-  error?: AutomationErrorResponse;
+  error?: AutomationErrorResponse | undefined;
   /** Creation time of the resource, which only appears in the response. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** CreatedBy property, which only appears in the response. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** Last time resource was modified, which only appears in the response. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** LastModifiedBy property, which only appears in the response. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Tasks information for the Software update configuration. */
-  tasks?: SoftwareUpdateConfigurationTasks;
+  tasks?: SoftwareUpdateConfigurationTasks | undefined;
 }
 export interface CreateSoftwareUpdateConfigurationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Software update configuration properties. */
   properties: SoftwareUpdateConfigurationProperties;
 }
@@ -1077,28 +1079,28 @@ export type SyncType = "PartialSync" | "FullSync";
 /** Definition of source control sync job properties. */
 export interface SourceControlSyncJobProperties {
   /** The source control sync job id. */
-  sourceControlSyncJobId?: string;
+  sourceControlSyncJobId?: string | undefined;
   /** The creation time of the job. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The provisioning state of the job. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** The start time of the job. */
-  startTime?: string | null;
+  startTime?: string | null | undefined;
   /** The end time of the job. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** The sync type. */
-  syncType?: SyncType;
+  syncType?: SyncType | undefined;
 }
 /** Definition of the source control sync job. */
 export interface SourceControlSyncJob {
   /** Resource name. */
-  name?: string;
+  name?: string | undefined;
   /** Resource type. */
-  type?: string;
+  type?: string | undefined;
   /** Resource id. */
-  id?: string;
+  id?: string | undefined;
   /** The properties of the source control sync job. */
-  properties?: SourceControlSyncJobProperties;
+  properties?: SourceControlSyncJobProperties | undefined;
 }
 /** Gets or sets the parameters of the test job. */
 export type CreateTestJobRequestParametersMap = { [key: string]: string | undefined };
@@ -1112,38 +1114,38 @@ export interface CreateTestJobRequest {
   /** The runbook name. */
   runbookName: string;
   /** Gets or sets the parameters of the test job. */
-  parameters?: CreateTestJobRequestParametersMap;
+  parameters?: CreateTestJobRequestParametersMap | undefined;
   /** Gets or sets the runOn which specifies the group name where the job is to be executed. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** The runtime Environment Name on which job needs to be tested */
-  runtimeEnvironment?: string;
+  runtimeEnvironment?: string | undefined;
 }
 /** Gets or sets the parameters of the test job. */
 export type TestJobParametersMap = { [key: string]: string | undefined };
 /** Definition of the test job. */
 export interface TestJob {
   /** Gets or sets the creation time of the test job. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the status of the test job. */
-  status?: string;
+  status?: string | undefined;
   /** Gets or sets the status details of the test job. */
-  statusDetails?: string;
+  statusDetails?: string | undefined;
   /** Gets or sets the runOn which specifies the group name where the job is to be executed. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** Gets or sets the start time of the test job. */
-  startTime?: string | null;
+  startTime?: string | null | undefined;
   /** Gets or sets the end time of the test job. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** Gets or sets the exception of the test job. */
-  exception?: string;
+  exception?: string | undefined;
   /** Gets or sets the last modified time of the test job. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the last status modified time of the test job. */
-  lastStatusModifiedTime?: string | null;
+  lastStatusModifiedTime?: string | null | undefined;
   /** Gets or sets the parameters of the test job. */
-  parameters?: TestJobParametersMap;
+  parameters?: TestJobParametersMap | undefined;
   /** The activity-level tracing options of the runbook. */
-  logActivityTrace?: number;
+  logActivityTrace?: number | undefined;
 }
 /** The properties of the create credential operation. */
 export interface CredentialCreateOrUpdateProperties {
@@ -1152,7 +1154,7 @@ export interface CredentialCreateOrUpdateProperties {
   /** Gets or sets the password of the credential. */
   password: string | Redacted.Redacted<string>;
   /** Gets or sets the description of the credential. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface CredentialCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1171,25 +1173,25 @@ export interface CredentialCreateOrUpdateRequest {
 /** Definition of the credential properties */
 export interface CredentialProperties {
   /** Gets the user name of the credential. */
-  userName?: string;
+  userName?: string | undefined;
   /** Gets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface CredentialCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the credential. */
-  properties?: CredentialProperties;
+  properties?: CredentialProperties | undefined;
 }
 export interface DeleteAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1348,9 +1350,9 @@ export interface DeletePrivateEndpointConnectionRequest {
 }
 export interface DeletePrivateEndpointConnectionResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeletePython2PackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1474,24 +1476,24 @@ export type ContentSourceType = "embeddedContent" | "uri";
 /** Definition of the content source. */
 export interface ContentSource {
   /** Gets or sets the hash. */
-  hash?: ContentHash;
+  hash?: ContentHash | undefined;
   /** Gets or sets the content source type. */
-  type?: ContentSourceType | (string & {});
+  type?: ContentSourceType | (string & {}) | undefined;
   /** Gets or sets the value of the content. This is based on the content source type. */
-  value?: string;
+  value?: string | undefined;
   /** Gets or sets the version of the content. */
-  version?: string;
+  version?: string | undefined;
 }
 /** Definition of the configuration parameter type. */
 export interface DscConfigurationParameter {
   /** Gets or sets the type of the parameter. */
-  type?: string;
+  type?: string | undefined;
   /** Gets or sets a Boolean value to indicate whether the parameter is mandatory or not. */
-  isMandatory?: boolean;
+  isMandatory?: boolean | undefined;
   /** Get or sets the position of the parameter. */
-  position?: number;
+  position?: number | undefined;
   /** Gets or sets the default value of parameter. */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
 }
 /** Gets or sets the configuration parameters. */
 export type DscConfigurationCreateOrUpdatePropertiesParametersMap = {
@@ -1500,15 +1502,15 @@ export type DscConfigurationCreateOrUpdatePropertiesParametersMap = {
 /** The properties to create or update configuration. */
 export interface DscConfigurationCreateOrUpdateProperties {
   /** Gets or sets verbose log option. */
-  logVerbose?: boolean;
+  logVerbose?: boolean | undefined;
   /** Gets or sets progress log option. */
-  logProgress?: boolean;
+  logProgress?: boolean | undefined;
   /** Gets or sets the source. */
   source: ContentSource;
   /** Gets or sets the configuration parameters. */
-  parameters?: DscConfigurationCreateOrUpdatePropertiesParametersMap;
+  parameters?: DscConfigurationCreateOrUpdatePropertiesParametersMap | undefined;
   /** Gets or sets the description of the configuration. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type DscConfigurationCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -1524,11 +1526,11 @@ export interface DscConfigurationCreateOrUpdateRequest {
   /** Gets or sets configuration create or update properties. */
   properties: DscConfigurationCreateOrUpdateProperties;
   /** Gets or sets name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: DscConfigurationCreateOrUpdateRequestTagsMap;
+  tags?: DscConfigurationCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type DscConfigurationCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
@@ -1543,48 +1545,48 @@ export type DscConfigurationState = "New" | "Edit" | "Published";
 /** Definition of the configuration property type. */
 export interface DscConfigurationProperties {
   /** Gets or sets the provisioning state of the configuration. */
-  provisioningState?: DscConfigurationPropertiesProvisioningState;
+  provisioningState?: DscConfigurationPropertiesProvisioningState | undefined;
   /** Gets or sets the job count of the configuration. */
-  jobCount?: number;
+  jobCount?: number | undefined;
   /** Gets or sets the configuration parameters. */
-  parameters?: DscConfigurationPropertiesParametersMap;
+  parameters?: DscConfigurationPropertiesParametersMap | undefined;
   /** Gets or sets the source. */
-  source?: ContentSource;
+  source?: ContentSource | undefined;
   /** Gets or sets the state of the configuration. */
-  state?: DscConfigurationState;
+  state?: DscConfigurationState | undefined;
   /** Gets or sets verbose log option. */
-  logVerbose?: boolean;
+  logVerbose?: boolean | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets the number of compiled node configurations. */
-  nodeConfigurationCount?: number;
+  nodeConfigurationCount?: number | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface DscConfigurationCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DscConfigurationCreateOrUpdateResponseTagsMap;
+  tags?: DscConfigurationCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the configuration properties. */
-  properties?: DscConfigurationProperties;
+  properties?: DscConfigurationProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** The Dsc configuration property associated with the entity. */
 export interface DscConfigurationAssociationProperty {
   /** Gets or sets the name of the Dsc configuration. */
-  name?: string;
+  name?: string | undefined;
 }
 /** The parameter properties supplied to the create or update node configuration operation. */
 export interface DscNodeConfigurationCreateOrUpdateParametersProperties {
@@ -1593,7 +1595,7 @@ export interface DscNodeConfigurationCreateOrUpdateParametersProperties {
   /** Gets or sets the configuration of the node. */
   configuration: DscConfigurationAssociationProperty;
   /** If a new build version of NodeConfiguration is required. */
-  incrementNodeConfigurationBuild?: boolean;
+  incrementNodeConfigurationBuild?: boolean | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type DscNodeConfigurationCreateOrUpdateRequestTagsMap = {
@@ -1609,17 +1611,17 @@ export interface DscNodeConfigurationCreateOrUpdateRequest {
   /** The Dsc node configuration name. */
   nodeConfigurationName: string;
   /** Node configuration properties */
-  properties?: DscNodeConfigurationCreateOrUpdateParametersProperties;
+  properties?: DscNodeConfigurationCreateOrUpdateParametersProperties | undefined;
   /** Name of the node configuration. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: DscNodeConfigurationCreateOrUpdateRequestTagsMap;
+  tags?: DscNodeConfigurationCreateOrUpdateRequestTagsMap | undefined;
 }
 export interface DscNodeConfigurationCreateOrUpdateResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface EditRunbookDraftUndoRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1681,8 +1683,8 @@ export type HttpStatusCode =
   | "HttpVersionNotSupported";
 /** The response model for the undo edit runbook operation. */
 export interface EditRunbookDraftUndoResult {
-  statusCode?: HttpStatusCode;
-  requestId?: string;
+  statusCode?: HttpStatusCode | undefined;
+  requestId?: string | undefined;
 }
 export interface GenerateWebhookUriRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1708,76 +1710,76 @@ export interface GetActivityRequest {
 /** Definition of the activity parameter validation set. */
 export interface ActivityParameterValidationSet {
   /** Gets or sets the name of the activity parameter validation set member. */
-  memberValue?: string;
+  memberValue?: string | undefined;
 }
 /** Gets or sets the validation set of activity parameter. */
 export type ActivityParameterValidationSetList = Array<ActivityParameterValidationSet>;
 /** Definition of the activity parameter. */
 export interface ActivityParameter {
   /** Gets or sets the name of the activity parameter. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the type of the activity parameter. */
-  type?: string;
+  type?: string | undefined;
   /** Gets or sets a Boolean value that indicates true if the parameter is required. If the value is false, the parameter is optional. */
-  isMandatory?: boolean;
+  isMandatory?: boolean | undefined;
   /** Gets or sets a Boolean value that indicates true if the parameter is dynamic. */
-  isDynamic?: boolean;
+  isDynamic?: boolean | undefined;
   /** Gets or sets the position of the activity parameter. */
-  position?: number;
+  position?: number | undefined;
   /** Gets or sets a Boolean value that indicates true if the parameter can take values from the incoming pipeline objects. This setting is used if the cmdlet must access the complete input object. false indicates that the parameter cannot take values from the complete input object. */
-  valueFromPipeline?: boolean;
+  valueFromPipeline?: boolean | undefined;
   /** Gets or sets a Boolean value that indicates true if the parameter can be filled from a property of the incoming pipeline object that has the same name as this parameter. false indicates that the parameter cannot be filled from the incoming pipeline object property with the same name. */
-  valueFromPipelineByPropertyName?: boolean;
+  valueFromPipelineByPropertyName?: boolean | undefined;
   /** Gets or sets a Boolean value that indicates true if the cmdlet parameter accepts all the remaining command-line arguments that are associated with this parameter in the form of an array. false if the cmdlet parameter does not accept all the remaining argument values. */
-  valueFromRemainingArguments?: boolean;
+  valueFromRemainingArguments?: boolean | undefined;
   /** Gets or sets the description of the activity parameter. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the validation set of activity parameter. */
-  validationSet?: ActivityParameterValidationSetList;
+  validationSet?: ActivityParameterValidationSetList | undefined;
 }
 /** Gets or sets the parameters of the activity parameter set. */
 export type ActivityParameterSetParametersList = Array<ActivityParameter>;
 /** Definition of the activity parameter set. */
 export interface ActivityParameterSet {
   /** Gets or sets the name of the activity parameter set. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the parameters of the activity parameter set. */
-  parameters?: ActivityParameterSetParametersList;
+  parameters?: ActivityParameterSetParametersList | undefined;
 }
 /** Gets or sets the parameter sets of the activity. */
 export type ActivityPropertiesParameterSetsList = Array<ActivityParameterSet>;
 /** Definition of the activity output type. */
 export interface ActivityOutputType {
   /** Gets or sets the name of the activity output type. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the type of the activity output type. */
-  type?: string;
+  type?: string | undefined;
 }
 /** Gets or sets the output types of the activity. */
 export type ActivityPropertiesOutputTypesList = Array<ActivityOutputType>;
 /** Properties of the activity. */
 export interface ActivityProperties {
   /** Gets or sets the user name of the activity. */
-  definition?: string;
+  definition?: string | undefined;
   /** Gets or sets the parameter sets of the activity. */
-  parameterSets?: ActivityPropertiesParameterSetsList;
+  parameterSets?: ActivityPropertiesParameterSetsList | undefined;
   /** Gets or sets the output types of the activity. */
-  outputTypes?: ActivityPropertiesOutputTypesList;
+  outputTypes?: ActivityPropertiesOutputTypesList | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Definition of the activity. */
 export interface Activity {
   /** Gets or sets the id of the resource. */
-  id?: string;
+  id?: string | undefined;
   /** Gets the name of the activity. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the properties of the activity. */
-  properties?: ActivityProperties;
+  properties?: ActivityProperties | undefined;
 }
 export interface GetAgentRegistrationInformationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1790,20 +1792,20 @@ export interface GetAgentRegistrationInformationRequest {
 /** Definition of the agent registration keys. */
 export interface AgentRegistrationKeys {
   /** Gets or sets the primary key. */
-  primary?: string;
+  primary?: string | undefined;
   /** Gets or sets the secondary key. */
-  secondary?: string;
+  secondary?: string | undefined;
 }
 /** Definition of the agent registration information type. */
 export interface AgentRegistration {
   /** Gets or sets the dsc meta configuration. */
-  dscMetaConfiguration?: string;
+  dscMetaConfiguration?: string | undefined;
   /** Gets or sets the dsc server endpoint. */
-  endpoint?: string;
+  endpoint?: string | undefined;
   /** Gets or sets the agent registration keys. */
-  keys?: AgentRegistrationKeys;
+  keys?: AgentRegistrationKeys | undefined;
   /** Gets or sets the id. */
-  id?: string;
+  id?: string | undefined;
 }
 export interface GetAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1817,23 +1819,23 @@ export interface GetAutomationAccountRequest {
 export type GetAutomationAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface GetAutomationAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetAutomationAccountResponseTagsMap;
+  tags?: GetAutomationAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the automation account properties. */
-  properties?: AutomationAccountProperties;
+  properties?: AutomationAccountProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 export interface GetCertificateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1847,15 +1849,15 @@ export interface GetCertificateRequest {
 }
 export interface GetCertificateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the certificate. */
-  properties?: CertificateProperties;
+  properties?: CertificateProperties | undefined;
 }
 export interface GetConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1869,15 +1871,15 @@ export interface GetConnectionRequest {
 }
 export interface GetConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection. */
-  properties?: ConnectionProperties;
+  properties?: ConnectionProperties | undefined;
 }
 export interface GetConnectionTypeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1891,15 +1893,15 @@ export interface GetConnectionTypeRequest {
 }
 export interface GetConnectionTypeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection type. */
-  properties?: ConnectionTypeProperties;
+  properties?: ConnectionTypeProperties | undefined;
 }
 export interface GetCredentialRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1913,15 +1915,15 @@ export interface GetCredentialRequest {
 }
 export interface GetCredentialResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the credential. */
-  properties?: CredentialProperties;
+  properties?: CredentialProperties | undefined;
 }
 export interface GetDscConfigurationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1937,21 +1939,21 @@ export interface GetDscConfigurationRequest {
 export type GetDscConfigurationResponseTagsMap = { [key: string]: string | undefined };
 export interface GetDscConfigurationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetDscConfigurationResponseTagsMap;
+  tags?: GetDscConfigurationResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the configuration properties. */
-  properties?: DscConfigurationProperties;
+  properties?: DscConfigurationProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export interface GetDscConfigurationContentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1977,14 +1979,14 @@ export interface GetDscNodeRequest {
 /** The dsc node configuration property associated with the entity. */
 export interface DscNodeConfigurationAssociationProperty {
   /** Gets or sets the name of the dsc node configuration. */
-  name?: string;
+  name?: string | undefined;
 }
 /** The dsc extensionHandler property associated with the node */
 export interface DscNodeExtensionHandlerAssociationProperty {
   /** Gets or sets the name of the extension handler. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the version of the extension handler. */
-  version?: string;
+  version?: string | undefined;
 }
 /** Gets or sets the list of extensionHandler properties for a Node. */
 export type DscNodePropertiesExtensionHandlerList =
@@ -1992,37 +1994,37 @@ export type DscNodePropertiesExtensionHandlerList =
 /** The properties of a DscNode */
 export interface DscNodeProperties {
   /** Gets or sets the last seen time of the node. */
-  lastSeen?: string;
+  lastSeen?: string | undefined;
   /** Gets or sets the registration time of the node. */
-  registrationTime?: string;
+  registrationTime?: string | undefined;
   /** Gets or sets the ip of the node. */
-  ip?: string;
+  ip?: string | undefined;
   /** Gets or sets the account id of the node. */
-  accountId?: string;
+  accountId?: string | undefined;
   /** Gets or sets the configuration of the node. */
-  nodeConfiguration?: DscNodeConfigurationAssociationProperty | null;
+  nodeConfiguration?: DscNodeConfigurationAssociationProperty | null | undefined;
   /** Gets or sets the status of the node. */
-  status?: string;
+  status?: string | undefined;
   /** Gets or sets the node id. */
-  nodeId?: string;
+  nodeId?: string | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Gets the total number of records matching filter criteria. */
-  totalCount?: number;
+  totalCount?: number | undefined;
   /** Gets or sets the list of extensionHandler properties for a Node. */
-  extensionHandler?: DscNodePropertiesExtensionHandlerList;
+  extensionHandler?: DscNodePropertiesExtensionHandlerList | undefined;
 }
 export interface GetDscNodeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a DscNode. */
-  properties?: DscNodeProperties;
+  properties?: DscNodeProperties | undefined;
 }
 export interface GetDscNodeConfigurationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2037,29 +2039,29 @@ export interface GetDscNodeConfigurationRequest {
 /** Properties for the DscNodeConfiguration */
 export interface DscNodeConfigurationProperties {
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the configuration of the node. */
-  configuration?: DscConfigurationAssociationProperty;
+  configuration?: DscConfigurationAssociationProperty | undefined;
   /** Source of node configuration. */
-  source?: string;
+  source?: string | undefined;
   /** Number of nodes with this node configuration assigned */
-  nodeCount?: number;
+  nodeCount?: number | undefined;
   /** If a new build version of NodeConfiguration is required. */
-  incrementNodeConfigurationBuild?: boolean;
+  incrementNodeConfigurationBuild?: boolean | undefined;
 }
 export interface GetDscNodeConfigurationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the configuration properties. */
-  properties?: DscNodeConfigurationProperties;
+  properties?: DscNodeConfigurationProperties | undefined;
 }
 export interface GetHybridRunbookWorkerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2077,19 +2079,19 @@ export interface GetHybridRunbookWorkerRequest {
 export type GetHybridRunbookWorkerResponseTagsMap = { [key: string]: string | undefined };
 export interface GetHybridRunbookWorkerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetHybridRunbookWorkerResponseTagsMap;
+  tags?: GetHybridRunbookWorkerResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerProperties;
+  properties?: HybridRunbookWorkerProperties | undefined;
 }
 export interface GetHybridRunbookWorkerGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2105,19 +2107,19 @@ export interface GetHybridRunbookWorkerGroupRequest {
 export type GetHybridRunbookWorkerGroupResponseTagsMap = { [key: string]: string | undefined };
 export interface GetHybridRunbookWorkerGroupResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetHybridRunbookWorkerGroupResponseTagsMap;
+  tags?: GetHybridRunbookWorkerGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerGroupProperties;
+  properties?: HybridRunbookWorkerGroupProperties | undefined;
 }
 export interface GetJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2131,15 +2133,15 @@ export interface GetJobRequest {
 }
 export interface GetJobResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the job. */
-  properties?: JobProperties;
+  properties?: JobProperties | undefined;
 }
 export interface GetJobOutputRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2175,15 +2177,15 @@ export interface GetJobScheduleRequest {
 }
 export interface GetJobScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the job schedule. */
-  properties?: JobScheduleProperties;
+  properties?: JobScheduleProperties | undefined;
 }
 export interface GetJobStreamRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2211,24 +2213,24 @@ export type JobStreamPropertiesValueMap = { [key: string]: unknown | undefined }
 /** Definition of the job stream. */
 export interface JobStreamProperties {
   /** Gets or sets the id of the job stream. */
-  jobStreamId?: string;
+  jobStreamId?: string | undefined;
   /** Gets or sets the creation time of the job. */
-  time?: string;
+  time?: string | undefined;
   /** Gets or sets the stream type. */
-  streamType?: JobStreamType;
+  streamType?: JobStreamType | undefined;
   /** Gets or sets the stream text. */
-  streamText?: string;
+  streamText?: string | undefined;
   /** Gets or sets the summary. */
-  summary?: string | null;
+  summary?: string | null | undefined;
   /** Gets or sets the values of the job stream. */
-  value?: JobStreamPropertiesValueMap;
+  value?: JobStreamPropertiesValueMap | undefined;
 }
 /** Definition of the job stream. */
 export interface JobStream {
   /** Gets or sets the id of the resource. */
-  id?: string;
+  id?: string | undefined;
   /** Gets or sets the id of the job stream. */
-  properties?: JobStreamProperties;
+  properties?: JobStreamProperties | undefined;
 }
 export interface GetLinkedWorkspaceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2241,7 +2243,7 @@ export interface GetLinkedWorkspaceRequest {
 /** Definition of the linked workspace. */
 export interface LinkedWorkspace {
   /** Gets the id of the linked workspace. */
-  id?: string;
+  id?: string | undefined;
 }
 export interface GetModuleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2276,61 +2278,61 @@ export type ModuleProvisioningState =
 /** Definition of the content link. */
 export interface ContentLink {
   /** Gets or sets the uri of content. */
-  uri?: string;
+  uri?: string | undefined;
   /** Gets or sets the hash. */
-  contentHash?: ContentHash;
+  contentHash?: ContentHash | undefined;
   /** Gets or sets the version of the content. */
-  version?: string;
+  version?: string | undefined;
 }
 /** Definition of the module error info type. */
 export interface ModuleErrorInfo {
   /** Gets or sets the error code. */
-  code?: string;
+  code?: string | undefined;
   /** Gets or sets the error message. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Definition of the module property type. */
 export interface ModuleProperties {
   /** Gets or sets the isGlobal flag of the module. */
-  isGlobal?: boolean;
+  isGlobal?: boolean | undefined;
   /** Gets or sets the version of the module. */
-  version?: string;
+  version?: string | undefined;
   /** Gets or sets the size in bytes of the module. */
-  sizeInBytes?: number;
+  sizeInBytes?: number | undefined;
   /** Gets or sets the activity count of the module. */
-  activityCount?: number;
+  activityCount?: number | undefined;
   /** Gets or sets the provisioning state of the module. */
-  provisioningState?: ModuleProvisioningState;
+  provisioningState?: ModuleProvisioningState | undefined;
   /** Gets or sets the contentLink of the module. */
-  contentLink?: ContentLink;
+  contentLink?: ContentLink | undefined;
   /** Gets or sets the error info of the module. */
-  error?: ModuleErrorInfo;
+  error?: ModuleErrorInfo | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets type of module, if its composite or not. */
-  isComposite?: boolean;
+  isComposite?: boolean | undefined;
 }
 export interface GetModuleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetModuleResponseTagsMap;
+  tags?: GetModuleResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export type GetNodeCountInformationRequestCountType = "status" | "nodeconfiguration";
 export interface GetNodeCountInformationRequest {
@@ -2345,22 +2347,22 @@ export interface GetNodeCountInformationRequest {
 }
 export interface NodeCountProperties {
   /** Gets the count for the name */
-  count?: number;
+  count?: number | undefined;
 }
 /** Number of nodes based on the Filter */
 export interface NodeCount {
   /** Gets the name of a count type */
-  name?: string;
-  properties?: NodeCountProperties;
+  name?: string | undefined;
+  properties?: NodeCountProperties | undefined;
 }
 /** Gets an array of counts */
 export type NodeCountsValueList = Array<NodeCount>;
 /** Gets the count of nodes by count type */
 export interface NodeCounts {
   /** Gets an array of counts */
-  value?: NodeCountsValueList;
+  value?: NodeCountsValueList | undefined;
   /** Gets the total number of records matching countType criteria. */
-  totalCount?: number;
+  totalCount?: number | undefined;
 }
 export interface GetNodeReportRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2377,68 +2379,68 @@ export interface GetNodeReportRequest {
 /** Definition of the dsc node report error type. */
 export interface DscReportError {
   /** Gets or sets the source of the error. */
-  errorSource?: string;
+  errorSource?: string | undefined;
   /** Gets or sets the resource ID which generated the error. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** Gets or sets the error code. */
-  errorCode?: string;
+  errorCode?: string | undefined;
   /** Gets or sets the error message. */
-  errorMessage?: string;
+  errorMessage?: string | undefined;
   /** Gets or sets the locale of the error. */
-  locale?: string;
+  locale?: string | undefined;
   /** Gets or sets the error details. */
-  errorDetails?: string;
+  errorDetails?: string | undefined;
 }
 /** Gets or sets the errors for the node report. */
 export type DscNodeReportErrorsList = Array<DscReportError>;
 /** Navigation for DSC Report Resource. */
 export interface DscReportResourceNavigation {
   /** Gets or sets the ID of the resource to navigate to. */
-  resourceId?: string;
+  resourceId?: string | undefined;
 }
 /** Gets or sets the Resource Navigation values for resources the resource depends on. */
 export type DscReportResourceDependsOnList = Array<DscReportResourceNavigation>;
 /** Definition of the DSC Report Resource. */
 export interface DscReportResource {
   /** Gets or sets the ID of the resource. */
-  resourceId?: string;
+  resourceId?: string | undefined;
   /** Gets or sets the source info of the resource. */
-  sourceInfo?: string;
+  sourceInfo?: string | undefined;
   /** Gets or sets the Resource Navigation values for resources the resource depends on. */
-  dependsOn?: DscReportResourceDependsOnList;
+  dependsOn?: DscReportResourceDependsOnList | undefined;
   /** Gets or sets the module name of the resource. */
-  moduleName?: string;
+  moduleName?: string | undefined;
   /** Gets or sets the module version of the resource. */
-  moduleVersion?: string;
+  moduleVersion?: string | undefined;
   /** Gets or sets the name of the resource. */
-  resourceName?: string;
+  resourceName?: string | undefined;
   /** Gets or sets the error of the resource. */
-  error?: string;
+  error?: string | undefined;
   /** Gets or sets the status of the resource. */
-  status?: string;
+  status?: string | undefined;
   /** Gets or sets the duration in seconds for the resource. */
-  durationInSeconds?: number;
+  durationInSeconds?: number | undefined;
   /** Gets or sets the start date of the resource. */
-  startDate?: string;
+  startDate?: string | undefined;
 }
 /** Gets or sets the resource for the node report. */
 export type DscNodeReportResourcesList = Array<DscReportResource>;
 /** Definition of the DSC Meta Configuration. */
 export interface DscMetaConfiguration {
   /** Gets or sets the ConfigurationModeFrequencyMins value of the meta configuration. */
-  configurationModeFrequencyMins?: number;
+  configurationModeFrequencyMins?: number | undefined;
   /** Gets or sets the RebootNodeIfNeeded value of the meta configuration. */
-  rebootNodeIfNeeded?: boolean;
+  rebootNodeIfNeeded?: boolean | undefined;
   /** Gets or sets the ConfigurationMode value of the meta configuration. */
-  configurationMode?: string;
+  configurationMode?: string | undefined;
   /** Gets or sets the ActionAfterReboot value of the meta configuration. */
-  actionAfterReboot?: string;
+  actionAfterReboot?: string | undefined;
   /** Gets or sets the CertificateId value of the meta configuration. */
-  certificateId?: string;
+  certificateId?: string | undefined;
   /** Gets or sets the RefreshFrequencyMins value of the meta configuration. */
-  refreshFrequencyMins?: number;
+  refreshFrequencyMins?: number | undefined;
   /** Gets or sets the AllowModuleOverwrite value of the meta configuration. */
-  allowModuleOverwrite?: boolean;
+  allowModuleOverwrite?: boolean | undefined;
 }
 /** Gets or sets the IPv4 address of the node that sent the report. */
 export type DscNodeReportIPV4AddressesList = Array<string>;
@@ -2447,43 +2449,43 @@ export type DscNodeReportIPV6AddressesList = Array<string>;
 /** Definition of the dsc node report type. */
 export interface DscNodeReport {
   /** Gets or sets the end time of the node report. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** Gets or sets the lastModifiedTime of the node report. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the start time of the node report. */
-  startTime?: string | null;
+  startTime?: string | null | undefined;
   /** Gets or sets the type of the node report. */
-  type?: string;
+  type?: string | undefined;
   /** Gets or sets the id of the node report. */
-  reportId?: string;
+  reportId?: string | undefined;
   /** Gets or sets the status of the node report. */
-  status?: string;
+  status?: string | undefined;
   /** Gets or sets the refreshMode of the node report. */
-  refreshMode?: string;
+  refreshMode?: string | undefined;
   /** Gets or sets the rebootRequested of the node report. */
-  rebootRequested?: string;
+  rebootRequested?: string | undefined;
   /** Gets or sets the reportFormatVersion of the node report. */
-  reportFormatVersion?: string;
+  reportFormatVersion?: string | undefined;
   /** Gets or sets the configurationVersion of the node report. */
-  configurationVersion?: string;
+  configurationVersion?: string | undefined;
   /** Gets or sets the id. */
-  id?: string;
+  id?: string | undefined;
   /** Gets or sets the errors for the node report. */
-  errors?: DscNodeReportErrorsList;
+  errors?: DscNodeReportErrorsList | undefined;
   /** Gets or sets the resource for the node report. */
-  resources?: DscNodeReportResourcesList;
+  resources?: DscNodeReportResourcesList | undefined;
   /** Gets or sets the metaConfiguration of the node at the time of the report. */
-  metaConfiguration?: DscMetaConfiguration;
+  metaConfiguration?: DscMetaConfiguration | undefined;
   /** Gets or sets the hostname of the node that sent the report. */
-  hostName?: string;
+  hostName?: string | undefined;
   /** Gets or sets the IPv4 address of the node that sent the report. */
-  iPV4Addresses?: DscNodeReportIPV4AddressesList;
+  iPV4Addresses?: DscNodeReportIPV4AddressesList | undefined;
   /** Gets or sets the IPv6 address of the node that sent the report. */
-  iPV6Addresses?: DscNodeReportIPV6AddressesList;
+  iPV6Addresses?: DscNodeReportIPV6AddressesList | undefined;
   /** Gets or sets the number of resource in the node report. */
-  numberOfResources?: number;
+  numberOfResources?: number | undefined;
   /** Gets or sets the unparsed errors for the node report. */
-  rawErrors?: string;
+  rawErrors?: string | undefined;
 }
 export interface GetNodeReportContentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2533,9 +2535,9 @@ export type PackageProvisioningState =
 /** Definition of the package error info type. */
 export interface PackageErrorInfo {
   /** Package import error code. */
-  code?: string;
+  code?: string | undefined;
   /** Package import error message. */
-  message?: string;
+  message?: string | undefined;
 }
 /** The type of identity that created the resource. */
 export type PackagePropertiesAllOfCreatedByType =
@@ -2552,50 +2554,50 @@ export type PackagePropertiesAllOfLastModifiedByType =
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface PackagePropertiesAllOf {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: PackagePropertiesAllOfCreatedByType;
+  createdByType?: PackagePropertiesAllOfCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: PackagePropertiesAllOfLastModifiedByType;
+  lastModifiedByType?: PackagePropertiesAllOfLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Definition of the package property type. */
 export interface PackageProperties {
   /** Gets or sets the isGlobal flag of the package. */
-  default?: boolean;
+  default?: boolean | undefined;
   /** Gets or sets the version of the Package. */
-  version?: string;
+  version?: string | undefined;
   /** Gets or sets the size in bytes of the Package. */
-  sizeInBytes?: number;
+  sizeInBytes?: number | undefined;
   /** Gets or sets the provisioning state of the Package. */
-  provisioningState?: PackageProvisioningState;
+  provisioningState?: PackageProvisioningState | undefined;
   /** Gets or sets the contentLink of the Package. */
-  contentLink?: ContentLink;
+  contentLink?: ContentLink | undefined;
   /** Gets or sets the error info of the Package. */
-  error?: PackageErrorInfo;
+  error?: PackageErrorInfo | undefined;
   /** Metadata pertaining to creation and last modification of the resource. */
-  allOf?: PackagePropertiesAllOf;
+  allOf?: PackagePropertiesAllOf | undefined;
 }
 export interface GetPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetPackageResponseTagsMap;
+  tags?: GetPackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Package properties. */
-  properties?: PackageProperties;
+  properties?: PackageProperties | undefined;
 }
 export interface GetPrivateEndpointConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2609,15 +2611,15 @@ export interface GetPrivateEndpointConnectionRequest {
 }
 export interface GetPrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
 }
 export interface GetPython2PackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2633,21 +2635,21 @@ export interface GetPython2PackageRequest {
 export type GetPython2PackageResponseTagsMap = { [key: string]: string | undefined };
 export interface GetPython2PackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetPython2PackageResponseTagsMap;
+  tags?: GetPython2PackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export interface GetPython3PackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2663,21 +2665,21 @@ export interface GetPython3PackageRequest {
 export type GetPython3PackageResponseTagsMap = { [key: string]: string | undefined };
 export interface GetPython3PackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetPython3PackageResponseTagsMap;
+  tags?: GetPython3PackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export interface GetRunbookRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2719,72 +2721,72 @@ export type RunbookDraftParametersMap = { [key: string]: DscConfigurationParamet
 export type RunbookDraftOutputTypesList = Array<string>;
 export interface RunbookDraft {
   /** Gets or sets whether runbook is in edit mode. */
-  inEdit?: boolean;
+  inEdit?: boolean | undefined;
   /** Gets or sets the draft runbook content link. */
-  draftContentLink?: ContentLink;
+  draftContentLink?: ContentLink | undefined;
   /** Gets or sets the creation time of the runbook draft. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time of the runbook draft. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the runbook draft parameters. */
-  parameters?: RunbookDraftParametersMap;
+  parameters?: RunbookDraftParametersMap | undefined;
   /** Gets or sets the runbook output types. */
-  outputTypes?: RunbookDraftOutputTypesList;
+  outputTypes?: RunbookDraftOutputTypesList | undefined;
 }
 /** Gets or sets the provisioning state of the runbook. */
 export type RunbookPropertiesProvisioningState = "Succeeded";
 /** Definition of the runbook property type. */
 export interface RunbookProperties {
   /** Runtime Environment of the runbook execution. */
-  runtimeEnvironment?: string;
+  runtimeEnvironment?: string | undefined;
   /** Gets or sets the type of the runbook. */
-  runbookType?: RunbookTypeEnum;
+  runbookType?: RunbookTypeEnum | undefined;
   /** Gets or sets the published runbook content link. */
-  publishContentLink?: ContentLink;
+  publishContentLink?: ContentLink | undefined;
   /** Gets or sets the state of the runbook. */
-  state?: RunbookState;
+  state?: RunbookState | undefined;
   /** Gets or sets verbose log option. */
-  logVerbose?: boolean;
+  logVerbose?: boolean | undefined;
   /** Gets or sets progress log option. */
-  logProgress?: boolean;
+  logProgress?: boolean | undefined;
   /** Gets or sets the option to log activity trace of the runbook. */
-  logActivityTrace?: number;
+  logActivityTrace?: number | undefined;
   /** Gets or sets the job count of the runbook. */
-  jobCount?: number;
+  jobCount?: number | undefined;
   /** Gets or sets the runbook parameters. */
-  parameters?: RunbookPropertiesParametersMap;
+  parameters?: RunbookPropertiesParametersMap | undefined;
   /** Gets or sets the runbook output types. */
-  outputTypes?: RunbookPropertiesOutputTypesList;
+  outputTypes?: RunbookPropertiesOutputTypesList | undefined;
   /** Gets or sets the draft runbook properties. */
-  draft?: RunbookDraft;
+  draft?: RunbookDraft | undefined;
   /** Gets or sets the provisioning state of the runbook. */
-  provisioningState?: RunbookPropertiesProvisioningState;
+  provisioningState?: RunbookPropertiesProvisioningState | undefined;
   /** Gets or sets the last modified by. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface GetRunbookResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetRunbookResponseTagsMap;
+  tags?: GetRunbookResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the runbook properties. */
-  properties?: RunbookProperties;
+  properties?: RunbookProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export interface GetRunbookContentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2832,19 +2834,19 @@ export interface GetRuntimeEnvironmentRequest {
 export type GetRuntimeEnvironmentResponseTagsMap = { [key: string]: string | undefined };
 export interface GetRuntimeEnvironmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetRuntimeEnvironmentResponseTagsMap;
+  tags?: GetRuntimeEnvironmentResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Runtime Environment properties. */
-  properties?: RuntimeEnvironmentProperties;
+  properties?: RuntimeEnvironmentProperties | undefined;
 }
 export interface GetScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2859,45 +2861,45 @@ export interface GetScheduleRequest {
 /** Definition of schedule parameters. */
 export interface ScheduleProperties {
   /** Gets or sets the start time of the schedule. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Gets the start time's offset in minutes. */
-  startTimeOffsetMinutes?: number;
+  startTimeOffsetMinutes?: number | undefined;
   /** Gets or sets the end time of the schedule. */
-  expiryTime?: string | null;
+  expiryTime?: string | null | undefined;
   /** Gets or sets the expiry time's offset in minutes. */
-  expiryTimeOffsetMinutes?: number;
+  expiryTimeOffsetMinutes?: number | undefined;
   /** Gets or sets a value indicating whether this schedule is enabled. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Gets or sets the next run time of the schedule. */
-  nextRun?: string | null;
+  nextRun?: string | null | undefined;
   /** Gets or sets the next run time's offset in minutes. */
-  nextRunOffsetMinutes?: number;
+  nextRunOffsetMinutes?: number | undefined;
   /** Gets or sets the interval of the schedule. */
-  interval?: unknown;
+  interval?: unknown | undefined;
   /** Gets or sets the frequency of the schedule. */
-  frequency?: ScheduleFrequency;
+  frequency?: ScheduleFrequency | undefined;
   /** Gets or sets the time zone of the schedule. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** Gets or sets the advanced schedule. */
-  advancedSchedule?: AdvancedSchedule;
+  advancedSchedule?: AdvancedSchedule | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface GetScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the schedule. */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 export interface GetSoftwareUpdateConfigurationByNameRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2911,13 +2913,13 @@ export interface GetSoftwareUpdateConfigurationByNameRequest {
 }
 export interface GetSoftwareUpdateConfigurationByNameResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Software update configuration properties. */
   properties: SoftwareUpdateConfigurationProperties;
 }
@@ -2934,56 +2936,56 @@ export interface GetSoftwareUpdateConfigurationMachineRunByIdRequest {
 /** Software update configuration Run Navigation model. */
 export interface UpdateConfigurationNavigation {
   /** Name of the software update configuration triggered the software update configuration run */
-  name?: string;
+  name?: string | undefined;
 }
 /** Software update configuration machine run job navigation properties. */
 export interface JobNavigation {
   /** Id of the job associated with the software update configuration run */
-  id?: string;
+  id?: string | undefined;
 }
 /** Software update configuration machine run properties. */
 export interface UpdateConfigurationMachineRunProperties {
   /** name of the updated computer */
-  targetComputer?: string;
+  targetComputer?: string | undefined;
   /** type of the updated computer. */
-  targetComputerType?: string;
+  targetComputerType?: string | undefined;
   /** software update configuration triggered this run */
-  softwareUpdateConfiguration?: UpdateConfigurationNavigation;
+  softwareUpdateConfiguration?: UpdateConfigurationNavigation | undefined;
   /** Status of the software update configuration machine run. */
-  status?: string;
+  status?: string | undefined;
   /** Operating system target of the software update configuration triggered this run */
-  osType?: string;
+  osType?: string | undefined;
   /** correlation id of the software update configuration machine run */
-  correlationId?: string;
+  correlationId?: string | undefined;
   /** source computer id of the software update configuration machine run */
-  sourceComputerId?: string;
+  sourceComputerId?: string | undefined;
   /** Start time of the software update configuration machine run. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the software update configuration machine run. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** configured duration for the software update configuration run. */
-  configuredDuration?: string;
+  configuredDuration?: string | undefined;
   /** Job associated with the software update configuration machine run */
-  job?: JobNavigation;
+  job?: JobNavigation | undefined;
   /** Creation time of the resource, which only appears in the response. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** createdBy property, which only appears in the response. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** Last time resource was modified, which only appears in the response. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** lastModifiedBy property, which only appears in the response. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Details of provisioning error */
-  error?: AutomationErrorResponse;
+  error?: AutomationErrorResponse | undefined;
 }
 /** Software update configuration machine run model. */
 export interface SoftwareUpdateConfigurationMachineRun {
   /** Name of the software update configuration machine run */
-  name?: string;
+  name?: string | undefined;
   /** Resource Id of the software update configuration machine run */
-  id?: string;
+  id?: string | undefined;
   /** Software update configuration machine run properties. */
-  properties?: UpdateConfigurationMachineRunProperties;
+  properties?: UpdateConfigurationMachineRunProperties | undefined;
 }
 export interface GetSoftwareUpdateConfigurationRunByIdRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2998,56 +3000,56 @@ export interface GetSoftwareUpdateConfigurationRunByIdRequest {
 /** Task properties of the software update configuration. */
 export interface SoftwareUpdateConfigurationRunTaskProperties {
   /** The status of the task. */
-  status?: string;
+  status?: string | undefined;
   /** The name of the source of the task. */
-  source?: string;
+  source?: string | undefined;
   /** The job id of the task. */
-  jobId?: string;
+  jobId?: string | undefined;
 }
 /** Software update configuration run tasks model. */
 export interface SoftwareUpdateConfigurationRunTasks {
   /** Pre task properties. */
-  preTask?: SoftwareUpdateConfigurationRunTaskProperties;
+  preTask?: SoftwareUpdateConfigurationRunTaskProperties | undefined;
   /** Post task properties. */
-  postTask?: SoftwareUpdateConfigurationRunTaskProperties;
+  postTask?: SoftwareUpdateConfigurationRunTaskProperties | undefined;
 }
 /** Software update configuration properties. */
 export interface SoftwareUpdateConfigurationRunProperties {
   /** software update configuration triggered this run */
-  softwareUpdateConfiguration?: UpdateConfigurationNavigation;
+  softwareUpdateConfiguration?: UpdateConfigurationNavigation | undefined;
   /** Status of the software update configuration run. */
-  status?: string;
+  status?: string | undefined;
   /** Configured duration for the software update configuration run. */
-  configuredDuration?: string;
+  configuredDuration?: string | undefined;
   /** Operating system target of the software update configuration triggered this run */
-  osType?: string;
+  osType?: string | undefined;
   /** Start time of the software update configuration run. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** End time of the software update configuration run. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** Number of computers in the software update configuration run. */
-  computerCount?: number;
+  computerCount?: number | undefined;
   /** Number of computers with failed status. */
-  failedCount?: number;
+  failedCount?: number | undefined;
   /** Creation time of the resource, which only appears in the response. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** CreatedBy property, which only appears in the response. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** Last time resource was modified, which only appears in the response. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** LastModifiedBy property, which only appears in the response. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Software update configuration tasks triggered in this run */
-  tasks?: SoftwareUpdateConfigurationRunTasks;
+  tasks?: SoftwareUpdateConfigurationRunTasks | undefined;
 }
 /** Software update configuration Run properties. */
 export interface SoftwareUpdateConfigurationRun {
   /** Name of the software update configuration run. */
-  name?: string;
+  name?: string | undefined;
   /** Resource Id of the software update configuration run */
-  id?: string;
+  id?: string | undefined;
   /** Software update configuration Run properties. */
-  properties?: SoftwareUpdateConfigurationRunProperties;
+  properties?: SoftwareUpdateConfigurationRunProperties | undefined;
 }
 export interface GetSourceControlRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3064,35 +3066,35 @@ export type SourceType = "VsoGit" | "VsoTfvc" | "GitHub";
 /** Definition of the source control properties */
 export interface SourceControlProperties {
   /** The repo url of the source control. */
-  repoUrl?: string;
+  repoUrl?: string | undefined;
   /** The repo branch of the source control. Include branch as empty string for VsoTfvc. */
-  branch?: string;
+  branch?: string | undefined;
   /** The folder path of the source control. */
-  folderPath?: string;
+  folderPath?: string | undefined;
   /** The auto sync of the source control. Default is false. */
-  autoSync?: boolean;
+  autoSync?: boolean | undefined;
   /** The auto publish of the source control. Default is true. */
-  publishRunbook?: boolean;
+  publishRunbook?: boolean | undefined;
   /** The source type. Must be one of VsoGit, VsoTfvc, GitHub. */
-  sourceType?: SourceType;
+  sourceType?: SourceType | undefined;
   /** The description. */
-  description?: string;
+  description?: string | undefined;
   /** The creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
 }
 export interface GetSourceControlResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the source control. */
-  properties?: SourceControlProperties;
+  properties?: SourceControlProperties | undefined;
 }
 export interface GetSourceControlSyncJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3109,26 +3111,26 @@ export interface GetSourceControlSyncJobRequest {
 /** Definition of source control sync job properties. */
 export interface SourceControlSyncJobByIdProperties {
   /** The source control sync job id. */
-  sourceControlSyncJobId?: string;
+  sourceControlSyncJobId?: string | undefined;
   /** The creation time of the job. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The provisioning state of the job. */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** The start time of the job. */
-  startTime?: string | null;
+  startTime?: string | null | undefined;
   /** The end time of the job. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** The sync type. */
-  syncType?: SyncType;
+  syncType?: SyncType | undefined;
   /** The exceptions that occurred while running the sync job. */
-  exception?: string;
+  exception?: string | undefined;
 }
 /** Definition of the source control sync job. */
 export interface SourceControlSyncJobById {
   /** The id of the job. */
-  id?: string;
+  id?: string | undefined;
   /** The properties of the source control sync job. */
-  properties?: SourceControlSyncJobByIdProperties;
+  properties?: SourceControlSyncJobByIdProperties | undefined;
 }
 export interface GetSourceControlSyncJobStreamRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3153,24 +3155,24 @@ export type SourceControlSyncJobStreamByIdPropertiesValueMap = {
 /** Definition of source control sync job stream by id properties. */
 export interface SourceControlSyncJobStreamByIdProperties {
   /** The sync job stream id. */
-  sourceControlSyncJobStreamId?: string;
+  sourceControlSyncJobStreamId?: string | undefined;
   /** The summary of the sync job stream. */
-  summary?: string;
+  summary?: string | undefined;
   /** The time of the sync job stream. */
-  time?: string | null;
+  time?: string | null | undefined;
   /** The type of the sync job stream. */
-  streamType?: StreamType;
+  streamType?: StreamType | undefined;
   /** The text of the sync job stream. */
-  streamText?: string;
+  streamText?: string | undefined;
   /** The values of the job stream. */
-  value?: SourceControlSyncJobStreamByIdPropertiesValueMap;
+  value?: SourceControlSyncJobStreamByIdPropertiesValueMap | undefined;
 }
 /** Definition of the source control sync job stream by id. */
 export interface SourceControlSyncJobStreamById {
   /** Resource id. */
-  id?: string;
+  id?: string | undefined;
   /** The properties of the source control sync job stream. */
-  properties?: SourceControlSyncJobStreamByIdProperties;
+  properties?: SourceControlSyncJobStreamByIdProperties | undefined;
 }
 export interface GetTestJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3207,27 +3209,27 @@ export interface GetVariableRequest {
 /** Definition of the variable properties */
 export interface VariableProperties {
   /** Gets or sets the value of the variable. */
-  value?: string;
+  value?: string | undefined;
   /** Gets or sets the encrypted flag of the variable. */
-  isEncrypted?: boolean | null;
+  isEncrypted?: boolean | null | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface GetVariableResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the variable. */
-  properties?: VariableProperties;
+  properties?: VariableProperties | undefined;
 }
 export interface GetWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3244,43 +3246,43 @@ export type WatcherPropertiesScriptParametersMap = { [key: string]: string | und
 /** Definition of the watcher properties */
 export interface WatcherProperties {
   /** Gets or sets the frequency at which the watcher is invoked. */
-  executionFrequencyInSeconds?: number;
+  executionFrequencyInSeconds?: number | undefined;
   /** Gets or sets the name of the script the watcher is attached to, i.e. the name of an existing runbook. */
-  scriptName?: string;
+  scriptName?: string | undefined;
   /** Gets or sets the parameters of the script. */
-  scriptParameters?: WatcherPropertiesScriptParametersMap;
+  scriptParameters?: WatcherPropertiesScriptParametersMap | undefined;
   /** Gets or sets the name of the hybrid worker group the watcher will run on. */
-  scriptRunOn?: string;
+  scriptRunOn?: string | undefined;
   /** Gets the current status of the watcher. */
-  status?: string;
+  status?: string | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Details of the user who last modified the watcher. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Resource tags. */
 export type GetWatcherResponseTagsMap = { [key: string]: string | undefined };
 export interface GetWatcherResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the watcher properties. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: GetWatcherResponseTagsMap;
+  tags?: GetWatcherResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetWebhookRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3297,39 +3299,39 @@ export type WebhookPropertiesParametersMap = { [key: string]: string | undefined
 /** Definition of the webhook properties */
 export interface WebhookProperties {
   /** Gets or sets the value of the enabled flag of the webhook. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Gets or sets the webhook uri. */
-  uri?: string;
+  uri?: string | undefined;
   /** Gets or sets the expiry time. */
-  expiryTime?: string;
+  expiryTime?: string | undefined;
   /** Gets or sets the last invoked time. */
-  lastInvokedTime?: string | null;
+  lastInvokedTime?: string | null | undefined;
   /** Gets or sets the parameters of the job that is created when the webhook calls the runbook it is associated with. */
-  parameters?: WebhookPropertiesParametersMap;
+  parameters?: WebhookPropertiesParametersMap | undefined;
   /** Gets or sets the runbook the webhook is associated with. */
-  runbook?: RunbookAssociationProperty;
+  runbook?: RunbookAssociationProperty | undefined;
   /** Gets or sets the name of the hybrid worker group the webhook job will run on. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Details of the user who last modified the Webhook */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface GetWebhookResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the webhook properties. */
-  properties?: WebhookProperties;
+  properties?: WebhookProperties | undefined;
 }
 export interface ListActivityByModuleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3340,6 +3342,8 @@ export interface ListActivityByModuleRequest {
   automationAccountName: string;
   /** The module name. */
   moduleName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The Activity items on this page */
 export type ActivityListResultValueList = Array<Activity>;
@@ -3348,34 +3352,36 @@ export interface ActivityListResult {
   /** The Activity items on this page */
   value: ActivityListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type AutomationAccountTagsMap = { [key: string]: string | undefined };
 /** Definition of the automation account type. */
 export interface AutomationAccount {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: AutomationAccountTagsMap;
+  tags?: AutomationAccountTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the automation account properties. */
-  properties?: AutomationAccountProperties;
+  properties?: AutomationAccountProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 /** The AutomationAccount items on this page */
 export type AutomationAccountListResultValueList = Array<AutomationAccount>;
@@ -3384,13 +3390,15 @@ export interface AutomationAccountListResult {
   /** The AutomationAccount items on this page */
   value: AutomationAccountListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListAutomationAccountByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListAutomationAccountDeletedRunbooksRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3399,32 +3407,34 @@ export interface ListAutomationAccountDeletedRunbooksRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the deleted runbook property. */
 export interface DeletedRunbookProperties {
   /** Gets or sets the Runbook Id. */
-  runbookId?: string;
+  runbookId?: string | undefined;
   /** Type of the runbook. */
-  runbookType?: string;
+  runbookType?: string | undefined;
   /** Gets or sets runtime of the runbook. */
-  runtime?: string;
+  runtime?: string | undefined;
   /** Environment of the runbook. */
-  runtimeEnvironment?: string | null;
+  runtimeEnvironment?: string | null | undefined;
   /** Gets or sets the creation time. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Gets or sets the last modified time. */
-  deletionTime?: string;
+  deletionTime?: string | undefined;
 }
 /** Definition of deleted runbook. */
 export interface DeletedRunbook {
   /** Gets or sets the runbook properties. */
-  properties?: DeletedRunbookProperties;
+  properties?: DeletedRunbookProperties | undefined;
   /** The resource id. */
-  id?: string;
+  id?: string | undefined;
   /** Gets or sets name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
 }
 /** The DeletedRunbook items on this page */
 export type DeletedRunbookListResultValueList = Array<DeletedRunbook>;
@@ -3433,7 +3443,7 @@ export interface DeletedRunbookListResult {
   /** The DeletedRunbook items on this page */
   value: DeletedRunbookListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCertificateByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3442,19 +3452,21 @@ export interface ListCertificateByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the certificate. */
 export interface Certificate {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the certificate. */
-  properties?: CertificateProperties;
+  properties?: CertificateProperties | undefined;
 }
 /** The Certificate items on this page */
 export type CertificateListResultValueList = Array<Certificate>;
@@ -3463,7 +3475,7 @@ export interface CertificateListResult {
   /** The Certificate items on this page */
   value: CertificateListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListConnectionByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3472,19 +3484,21 @@ export interface ListConnectionByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the connection. */
 export interface Connection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection. */
-  properties?: ConnectionProperties;
+  properties?: ConnectionProperties | undefined;
 }
 /** The Connection items on this page */
 export type ConnectionListResultValueList = Array<Connection>;
@@ -3493,7 +3507,7 @@ export interface ConnectionListResult {
   /** The Connection items on this page */
   value: ConnectionListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListConnectionTypeByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3502,19 +3516,21 @@ export interface ListConnectionTypeByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the connection type. */
 export interface ConnectionType {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection type. */
-  properties?: ConnectionTypeProperties;
+  properties?: ConnectionTypeProperties | undefined;
 }
 /** The ConnectionType items on this page */
 export type ConnectionTypeListResultValueList = Array<ConnectionType>;
@@ -3523,7 +3539,7 @@ export interface ConnectionTypeListResult {
   /** The ConnectionType items on this page */
   value: ConnectionTypeListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListCredentialByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3532,19 +3548,21 @@ export interface ListCredentialByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the credential. */
 export interface Credential {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the credential. */
-  properties?: CredentialProperties;
+  properties?: CredentialProperties | undefined;
 }
 /** The Credential items on this page */
 export type CredentialListResultValueList = Array<Credential>;
@@ -3553,7 +3571,7 @@ export interface CredentialListResult {
   /** The Credential items on this page */
   value: CredentialListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListDeletedAutomationAccountBySubscriptionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3562,33 +3580,33 @@ export interface ListDeletedAutomationAccountBySubscriptionRequest {
 /** Definition of the deleted automation account properties. */
 export interface DeletedAutomationAccountProperties {
   /** Gets or sets the Automation Account Resource Id. */
-  automationAccountResourceId?: string;
+  automationAccountResourceId?: string | undefined;
   /** Gets or sets the Automation Account Id. */
-  automationAccountId?: string;
+  automationAccountId?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Gets the deletion time. */
-  deletionTime?: string;
+  deletionTime?: string | undefined;
 }
 /** Definition of the deleted automation account type. */
 export interface DeletedAutomationAccount {
   /** Gets or sets the automation account properties. */
-  properties?: DeletedAutomationAccountProperties;
+  properties?: DeletedAutomationAccountProperties | undefined;
   /** The resource id. */
-  id?: string;
+  id?: string | undefined;
   /** Gets or sets name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
 }
 /** Gets or sets the list of deleted automation accounts. */
 export type DeletedAutomationAccountListResultValueList = Array<DeletedAutomationAccount>;
 /** The response model for the list deleted automation account. */
 export interface DeletedAutomationAccountListResult {
   /** Gets or sets the list of deleted automation accounts. */
-  value?: DeletedAutomationAccountListResultValueList;
+  value?: DeletedAutomationAccountListResultValueList | undefined;
 }
 export interface ListDscConfigurationByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3598,45 +3616,47 @@ export interface ListDscConfigurationByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of rows to skip. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** The number of rows to take. */
-  _top?: number;
+  _top?: number | undefined;
   /** Return total rows. */
-  _inlinecount?: string;
+  _inlinecount?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type DscConfigurationTagsMap = { [key: string]: string | undefined };
 /** Definition of the configuration type. */
 export interface DscConfiguration {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: DscConfigurationTagsMap;
+  tags?: DscConfigurationTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the configuration properties. */
-  properties?: DscConfigurationProperties;
+  properties?: DscConfigurationProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** Gets or sets a list of configurations. */
 export type DscConfigurationListResultValueList = Array<DscConfiguration>;
 /** The response model for the list configuration operation. */
 export interface DscConfigurationListResult {
   /** Gets or sets a list of configurations. */
-  value?: DscConfigurationListResultValueList;
+  value: DscConfigurationListResultValueList;
   /** Gets or sets the next link. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the total number of configurations matching filter criteria. */
-  totalCount?: number;
+  totalCount?: number | undefined;
 }
 export interface ListDscNodeByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3646,37 +3666,39 @@ export interface ListDscNodeByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of rows to skip. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** The number of rows to take. */
-  _top?: number;
+  _top?: number | undefined;
   /** Return total rows. */
-  _inlinecount?: string;
+  _inlinecount?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of a DscNode */
 export interface DscNode {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a DscNode. */
-  properties?: DscNodeProperties;
+  properties?: DscNodeProperties | undefined;
 }
 /** Gets or sets a list of dsc nodes. */
 export type DscNodeListResultValueList = Array<DscNode>;
 /** The response model for the list dsc nodes operation. */
 export interface DscNodeListResult {
   /** Gets or sets a list of dsc nodes. */
-  value?: DscNodeListResultValueList;
+  value: DscNodeListResultValueList;
   /** Gets or sets the next link. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets the total number of nodes matching filter criteria. */
-  totalCount?: number;
+  totalCount?: number | undefined;
 }
 export interface ListDscNodeConfigurationByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3686,37 +3708,39 @@ export interface ListDscNodeConfigurationByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
   /** The number of rows to skip. */
-  _skip?: number;
+  _skip?: number | undefined;
   /** The number of rows to take. */
-  _top?: number;
+  _top?: number | undefined;
   /** Return total rows. */
-  _inlinecount?: string;
+  _inlinecount?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the dsc node configuration. */
 export interface DscNodeConfiguration {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the configuration properties. */
-  properties?: DscNodeConfigurationProperties;
+  properties?: DscNodeConfigurationProperties | undefined;
 }
 /** Gets or sets a list of Dsc node configurations. */
 export type DscNodeConfigurationListResultValueList = Array<DscNodeConfiguration>;
 /** The response model for the list job operation. */
 export interface DscNodeConfigurationListResult {
   /** Gets or sets a list of Dsc node configurations. */
-  value?: DscNodeConfigurationListResultValueList;
+  value: DscNodeConfigurationListResultValueList;
   /** Gets or sets the next link. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** Gets or sets the total rows in query. */
-  totalCount?: number;
+  totalCount?: number | undefined;
 }
 export interface ListFieldByTypeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3729,21 +3753,23 @@ export interface ListFieldByTypeRequest {
   moduleName: string;
   /** The name of type. */
   typeName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Information about a field of a type. */
 export interface TypeField {
   /** Gets or sets the name of the field. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the type of the field. */
-  type?: string;
+  type?: string | undefined;
 }
 /** Gets or sets a list of fields. */
 export type TypeFieldListResultValueList = Array<TypeField>;
 /** The response model for the list fields operation. */
 export interface TypeFieldListResult {
   /** Gets or sets a list of fields. */
-  value?: TypeFieldListResultValueList;
-  nextLink?: string;
+  value: TypeFieldListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListHybridRunbookWorkerByHybridRunbookWorkerGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3755,26 +3781,28 @@ export interface ListHybridRunbookWorkerByHybridRunbookWorkerGroupRequest {
   /** The hybrid runbook worker group name */
   hybridRunbookWorkerGroupName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type HybridRunbookWorkerTagsMap = { [key: string]: string | undefined };
 /** Definition of hybrid runbook worker. */
 export interface HybridRunbookWorker {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: HybridRunbookWorkerTagsMap;
+  tags?: HybridRunbookWorkerTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerProperties;
+  properties?: HybridRunbookWorkerProperties | undefined;
 }
 /** The HybridRunbookWorker items on this page */
 export type HybridRunbookWorkersListResultValueList = Array<HybridRunbookWorker>;
@@ -3783,7 +3811,7 @@ export interface HybridRunbookWorkersListResult {
   /** The HybridRunbookWorker items on this page */
   value: HybridRunbookWorkersListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListHybridRunbookWorkerGroupByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3793,26 +3821,28 @@ export interface ListHybridRunbookWorkerGroupByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type HybridRunbookWorkerGroupTagsMap = { [key: string]: string | undefined };
 /** Definition of hybrid runbook worker group. */
 export interface HybridRunbookWorkerGroup {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: HybridRunbookWorkerGroupTagsMap;
+  tags?: HybridRunbookWorkerGroupTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerGroupProperties;
+  properties?: HybridRunbookWorkerGroupProperties | undefined;
 }
 /** The HybridRunbookWorkerGroup items on this page */
 export type HybridRunbookWorkerGroupsListResultValueList = Array<HybridRunbookWorkerGroup>;
@@ -3821,7 +3851,7 @@ export interface HybridRunbookWorkerGroupsListResult {
   /** The HybridRunbookWorkerGroup items on this page */
   value: HybridRunbookWorkerGroupsListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListJobByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3831,43 +3861,45 @@ export interface ListJobByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Job collection item properties. */
 export interface JobCollectionItemProperties {
   /** The runbook association. */
-  runbook?: RunbookAssociationProperty;
+  runbook?: RunbookAssociationProperty | undefined;
   /** The id of the job. */
-  jobId?: string;
+  jobId?: string | undefined;
   /** Gets or sets the job started by. */
-  startedBy?: string | null;
+  startedBy?: string | null | undefined;
   /** The creation time of the job. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The status of the job. */
-  status?: JobStatus;
+  status?: JobStatus | undefined;
   /** The start time of the job. */
-  startTime?: string | null;
+  startTime?: string | null | undefined;
   /** The end time of the job. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** The last modified time of the job. */
-  lastModifiedTime?: string | null;
+  lastModifiedTime?: string | null | undefined;
   /** The provisioning state of a resource. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** Runtime Environment Property */
-  jobRuntimeEnvironment?: JobRuntimeEnvironment;
+  jobRuntimeEnvironment?: JobRuntimeEnvironment | undefined;
   /** Specifies the runOn group name where the job was executed. */
-  runOn?: string;
+  runOn?: string | undefined;
 }
 /** Job collection item properties. */
 export interface JobCollectionItem {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Job properties. */
   properties: JobCollectionItemProperties;
 }
@@ -3878,7 +3910,7 @@ export interface JobListResultV2 {
   /** The JobCollectionItem items on this page */
   value: JobListResultV2ValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListJobScheduleByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3888,20 +3920,22 @@ export interface ListJobScheduleByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the job schedule. */
 export interface JobSchedule {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the job schedule. */
-  properties?: JobScheduleProperties;
+  properties?: JobScheduleProperties | undefined;
 }
 /** The JobSchedule items on this page */
 export type JobScheduleListResultValueList = Array<JobSchedule>;
@@ -3910,7 +3944,7 @@ export interface JobScheduleListResult {
   /** The JobSchedule items on this page */
   value: JobScheduleListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListJobStreamByJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3922,7 +3956,9 @@ export interface ListJobStreamByJobRequest {
   /** The job name. */
   jobName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The JobStream items on this page */
 export type JobStreamListResultValueList = Array<JobStream>;
@@ -3931,7 +3967,7 @@ export interface JobStreamListResult {
   /** The JobStream items on this page */
   value: JobStreamListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListKeyByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3948,17 +3984,17 @@ export type AutomationKeyPermissions = "Read" | "Full";
 /** Automation key which is used to register a DSC Node */
 export interface Key {
   /** Automation key name. */
-  KeyName?: AutomationKeyName;
+  KeyName?: AutomationKeyName | undefined;
   /** Automation key permissions. */
-  Permissions?: AutomationKeyPermissions;
+  Permissions?: AutomationKeyPermissions | undefined;
   /** Value of the Automation Key used for registration. */
-  Value?: string;
+  Value?: string | undefined;
 }
 /** Lists the automation keys. */
 export type KeyListResultKeysList = Array<Key>;
 export interface KeyListResult {
   /** Lists the automation keys. */
-  keys?: KeyListResultKeysList;
+  keys?: KeyListResultKeysList | undefined;
 }
 export interface ListModuleByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -3967,27 +4003,29 @@ export interface ListModuleByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type ModuleTagsMap = { [key: string]: string | undefined };
 /** Definition of the module type. */
 export interface Module {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ModuleTagsMap;
+  tags?: ModuleTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** The Module items on this page */
 export type ModuleListResultValueList = Array<Module>;
@@ -3996,7 +4034,7 @@ export interface ModuleListResult {
   /** The Module items on this page */
   value: ModuleListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListNodeReportByNodeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4008,7 +4046,9 @@ export interface ListNodeReportByNodeRequest {
   /** The node id. */
   nodeId: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The DscNodeReport items on this page */
 export type DscNodeReportListResultValueList = Array<DscNodeReport>;
@@ -4017,7 +4057,7 @@ export interface DscNodeReportListResult {
   /** The DscNodeReport items on this page */
   value: DscNodeReportListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListObjectDataTypeFieldsByTypeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4028,42 +4068,47 @@ export interface ListObjectDataTypeFieldsByTypeRequest {
   automationAccountName: string;
   /** The name of type. */
   typeName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Provider, Resource and Operation values */
 export interface OperationDisplay {
   /** Service provider: Microsoft.Automation */
-  provider?: string;
+  provider?: string | undefined;
   /** Resource on which the operation is performed: Runbooks, Jobs etc. */
-  resource?: string;
+  resource?: string | undefined;
   /** Operation type: Read, write, delete, etc. */
-  operation?: string;
+  operation?: string | undefined;
   /** Description of the operation. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Dimension of the metric. */
 export interface Dimension {
   /** The name of the dimension. */
-  name?: string;
+  name?: string | undefined;
   /** The display name of the dimension. */
-  displayName?: string;
+  displayName?: string | undefined;
 }
 /** List of dimensions. */
 export type MetricSpecificationDimensionsList = Array<Dimension>;
 /** Description of metrics specification. */
 export interface MetricSpecification {
   /** The name of the metric. */
-  name?: string;
+  name?: string | undefined;
   /** The display name of the metric. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** The description of the metric. */
-  displayDescription?: string;
+  displayDescription?: string | undefined;
   /** Units the metric to be displayed in. */
-  unit?: string;
+  unit?: string | undefined;
   /** The aggregation type. */
-  aggregationType?: string;
+  aggregationType?: string | undefined;
   /** List of dimensions. */
-  dimensions?: MetricSpecificationDimensionsList;
+  dimensions?: MetricSpecificationDimensionsList | undefined;
 }
 /** Operation service specification. */
 export type OperationPropertiesFormatServiceSpecificationMetricSpecificationsList =
@@ -4071,11 +4116,11 @@ export type OperationPropertiesFormatServiceSpecificationMetricSpecificationsLis
 /** Description of logging specification. */
 export interface LogSpecification {
   /** The name of the specification. */
-  name?: string;
+  name?: string | undefined;
   /** The display name of the specification. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** Duration of the blob. */
-  blobDuration?: string;
+  blobDuration?: string | undefined;
 }
 /** Operation log specification. */
 export type OperationPropertiesFormatServiceSpecificationLogSpecificationsList =
@@ -4083,25 +4128,29 @@ export type OperationPropertiesFormatServiceSpecificationLogSpecificationsList =
 /** Specification of the service. */
 export interface OperationPropertiesFormatServiceSpecification {
   /** Operation service specification. */
-  metricSpecifications?: OperationPropertiesFormatServiceSpecificationMetricSpecificationsList;
+  metricSpecifications?:
+    | OperationPropertiesFormatServiceSpecificationMetricSpecificationsList
+    | undefined;
   /** Operation log specification. */
-  logSpecifications?: OperationPropertiesFormatServiceSpecificationLogSpecificationsList;
+  logSpecifications?:
+    | OperationPropertiesFormatServiceSpecificationLogSpecificationsList
+    | undefined;
 }
 /** Description of operation properties format. */
 export interface OperationPropertiesFormat {
   /** Specification of the service. */
-  serviceSpecification?: OperationPropertiesFormatServiceSpecification;
+  serviceSpecification?: OperationPropertiesFormatServiceSpecification | undefined;
 }
 /** Automation REST API operation */
 export interface Operation {
   /** Operation name: {provider}/{resource}/{operation} */
-  name?: string;
+  name?: string | undefined;
   /** Provider, Resource and Operation values */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** Origin of the operation. */
-  origin?: string;
+  origin?: string | undefined;
   /** Operation properties format. */
-  properties?: OperationPropertiesFormat;
+  properties?: OperationPropertiesFormat | undefined;
 }
 /** List of Automation operations supported by the Automation resource provider. */
 export type OperationListResultValueList = Array<Operation>;
@@ -4110,7 +4159,7 @@ export interface OperationListResult {
   /** List of Automation operations supported by the Automation resource provider. */
   value: OperationListResultValueList;
   /** The URL to get the next set of results, if any. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPackageByRuntimeEnvironmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4121,25 +4170,27 @@ export interface ListPackageByRuntimeEnvironmentRequest {
   automationAccountName: string;
   /** The name of the Runtime Environment. */
   runtimeEnvironmentName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type PackageTagsMap = { [key: string]: string | undefined };
 /** Definition of the Package type. */
 export interface Package {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PackageTagsMap;
+  tags?: PackageTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Package properties. */
-  properties?: PackageProperties;
+  properties?: PackageProperties | undefined;
 }
 /** The Package items on this page */
 export type PackageListResultValueList = Array<Package>;
@@ -4148,7 +4199,7 @@ export interface PackageListResult {
   /** The Package items on this page */
   value: PackageListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4157,14 +4208,16 @@ export interface ListPrivateEndpointConnectionByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Array of private endpoint connections */
 export type PrivateEndpointConnectionListResultValueList = Array<PrivateEndpointConnection>;
 /** A list of private endpoint connections */
 export interface PrivateEndpointConnectionListResult {
   /** Array of private endpoint connections */
-  value?: PrivateEndpointConnectionListResultValueList;
-  nextLink?: string;
+  value: PrivateEndpointConnectionListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListPython2PackageByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4173,6 +4226,8 @@ export interface ListPython2PackageByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListPython3PackageByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4181,6 +4236,8 @@ export interface ListPython3PackageByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListRunbookByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4189,27 +4246,29 @@ export interface ListRunbookByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RunbookTagsMap = { [key: string]: string | undefined };
 /** Definition of the runbook type. */
 export interface Runbook {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: RunbookTagsMap;
+  tags?: RunbookTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the runbook properties. */
-  properties?: RunbookProperties;
+  properties?: RunbookProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** The Runbook items on this page */
 export type RunbookListResultValueList = Array<Runbook>;
@@ -4218,7 +4277,7 @@ export interface RunbookListResult {
   /** The Runbook items on this page */
   value: RunbookListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListRuntimeEnvironmentByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4227,25 +4286,27 @@ export interface ListRuntimeEnvironmentByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type RuntimeEnvironmentTagsMap = { [key: string]: string | undefined };
 /** Definition of the Runtime Environment type. */
 export interface RuntimeEnvironment {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: RuntimeEnvironmentTagsMap;
+  tags?: RuntimeEnvironmentTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Runtime Environment properties. */
-  properties?: RuntimeEnvironmentProperties;
+  properties?: RuntimeEnvironmentProperties | undefined;
 }
 /** The RuntimeEnvironment items on this page */
 export type RuntimeEnvironmentListResultValueList = Array<RuntimeEnvironment>;
@@ -4254,7 +4315,7 @@ export interface RuntimeEnvironmentListResult {
   /** The RuntimeEnvironment items on this page */
   value: RuntimeEnvironmentListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListScheduleByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4263,19 +4324,21 @@ export interface ListScheduleByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the schedule. */
 export interface Schedule {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the schedule. */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 /** The Schedule items on this page */
 export type ScheduleListResultValueList = Array<Schedule>;
@@ -4284,7 +4347,7 @@ export interface ScheduleListResult {
   /** The Schedule items on this page */
   value: ScheduleListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSoftwareUpdateConfigurationMachineRunsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4294,11 +4357,11 @@ export interface ListSoftwareUpdateConfigurationMachineRunsRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. You can use the following filters: 'properties/osType', 'properties/status', 'properties/startTime', and 'properties/softwareUpdateConfiguration/name' */
-  _filter?: string;
+  _filter?: string | undefined;
   /** number of entries you skip before returning results */
-  _skip?: string;
+  _skip?: string | undefined;
   /** Maximum number of entries returned in the results collection */
-  _top?: string;
+  _top?: string | undefined;
 }
 /** The softwareUpdateConfigurationMachineRun items on this page */
 export type SoftwareUpdateConfigurationMachineRunListResultValueList =
@@ -4308,7 +4371,7 @@ export interface SoftwareUpdateConfigurationMachineRunListResult {
   /** The softwareUpdateConfigurationMachineRun items on this page */
   value: SoftwareUpdateConfigurationMachineRunListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSoftwareUpdateConfigurationRunsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4318,11 +4381,11 @@ export interface ListSoftwareUpdateConfigurationRunsRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. You can use the following filters: 'properties/osType', 'properties/status', 'properties/startTime', and 'properties/softwareUpdateConfiguration/name' */
-  _filter?: string;
+  _filter?: string | undefined;
   /** Number of entries you skip before returning results */
-  _skip?: string;
+  _skip?: string | undefined;
   /** Maximum number of entries returned in the results collection */
-  _top?: string;
+  _top?: string | undefined;
 }
 /** The softwareUpdateConfigurationRun items on this page */
 export type SoftwareUpdateConfigurationRunListResultValueList =
@@ -4332,7 +4395,7 @@ export interface SoftwareUpdateConfigurationRunListResult {
   /** The softwareUpdateConfigurationRun items on this page */
   value: SoftwareUpdateConfigurationRunListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSoftwareUpdateConfigurationsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4342,33 +4405,33 @@ export interface ListSoftwareUpdateConfigurationsRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
 }
 /** Software update configuration collection item properties. */
 export interface SoftwareUpdateConfigurationCollectionItemProperties {
   /** Update specific properties of the software update configuration. */
-  updateConfiguration?: UpdateConfiguration;
+  updateConfiguration?: UpdateConfiguration | undefined;
   /** Pre and Post Tasks defined */
-  tasks?: SoftwareUpdateConfigurationTasks;
+  tasks?: SoftwareUpdateConfigurationTasks | undefined;
   /** execution frequency of the schedule associated with the software update configuration */
-  frequency?: ScheduleFrequency;
+  frequency?: ScheduleFrequency | undefined;
   /** the start time of the update. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Creation time of the software update configuration, which only appears in the response. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** Last time software update configuration was modified, which only appears in the response. */
-  lastModifiedTime?: string;
+  lastModifiedTime?: string | undefined;
   /** Provisioning state for the software update configuration, which only appears in the response. */
-  provisioningState?: string;
+  provisioningState?: string | undefined;
   /** ext run time of the update. */
-  nextRun?: string | null;
+  nextRun?: string | null | undefined;
 }
 /** Software update configuration collection item properties. */
 export interface SoftwareUpdateConfigurationCollectionItem {
   /** Name of the software update configuration. */
-  name?: string;
+  name?: string | undefined;
   /** Resource Id of the software update configuration */
-  id?: string;
+  id?: string | undefined;
   /** Software update configuration properties. */
   properties: SoftwareUpdateConfigurationCollectionItemProperties;
 }
@@ -4378,7 +4441,7 @@ export type SoftwareUpdateConfigurationListResultValueList =
 /** result of listing all software update configuration */
 export interface SoftwareUpdateConfigurationListResult {
   /** outer object returned when listing all software update configurations */
-  value?: SoftwareUpdateConfigurationListResultValueList;
+  value?: SoftwareUpdateConfigurationListResultValueList | undefined;
 }
 export interface ListSourceControlByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4388,20 +4451,22 @@ export interface ListSourceControlByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the source control. */
 export interface SourceControl {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the source control. */
-  properties?: SourceControlProperties;
+  properties?: SourceControlProperties | undefined;
 }
 /** The SourceControl items on this page */
 export type SourceControlListResultValueList = Array<SourceControl>;
@@ -4410,7 +4475,7 @@ export interface SourceControlListResult {
   /** The SourceControl items on this page */
   value: SourceControlListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSourceControlSyncJobByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4422,7 +4487,9 @@ export interface ListSourceControlSyncJobByAutomationAccountRequest {
   /** The name of source control. */
   sourceControlName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The SourceControlSyncJob items on this page */
 export type SourceControlSyncJobListResultValueList = Array<SourceControlSyncJob>;
@@ -4431,7 +4498,7 @@ export interface SourceControlSyncJobListResult {
   /** The SourceControlSyncJob items on this page */
   value: SourceControlSyncJobListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListSourceControlSyncJobStreamBySyncJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4445,25 +4512,27 @@ export interface ListSourceControlSyncJobStreamBySyncJobRequest {
   /** The source control sync job id. */
   sourceControlSyncJobId: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of source control sync job stream properties. */
 export interface SourceControlSyncJobStreamProperties {
   /** The sync job stream id. */
-  sourceControlSyncJobStreamId?: string;
+  sourceControlSyncJobStreamId?: string | undefined;
   /** The summary of the sync job stream. */
-  summary?: string;
+  summary?: string | undefined;
   /** The time of the sync job stream. */
-  time?: string | null;
+  time?: string | null | undefined;
   /** The type of the sync job stream. */
-  streamType?: StreamType;
+  streamType?: StreamType | undefined;
 }
 /** Definition of the source control sync job stream. */
 export interface SourceControlSyncJobStream {
   /** Resource id. */
-  id?: string;
+  id?: string | undefined;
   /** The properties of the source control sync job stream. */
-  properties?: SourceControlSyncJobStreamProperties;
+  properties?: SourceControlSyncJobStreamProperties | undefined;
 }
 /** The SourceControlSyncJobStream items on this page */
 export type SourceControlSyncJobStreamsListBySyncJobValueList = Array<SourceControlSyncJobStream>;
@@ -4472,7 +4541,7 @@ export interface SourceControlSyncJobStreamsListBySyncJob {
   /** The SourceControlSyncJobStream items on this page */
   value: SourceControlSyncJobStreamsListBySyncJobValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListStatisticsByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4482,28 +4551,30 @@ export interface ListStatisticsByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the statistic. */
 export interface Statistics {
   /** Gets the property value of the statistic. */
-  counterProperty?: string;
+  counterProperty?: string | undefined;
   /** Gets the value of the statistic. */
-  counterValue?: number;
+  counterValue?: number | undefined;
   /** Gets the startTime of the statistic. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** Gets the endTime of the statistic. */
-  endTime?: string | null;
+  endTime?: string | null | undefined;
   /** Gets the id. */
-  id?: string;
+  id?: string | undefined;
 }
 /** Gets or sets a list of statistics. */
 export type StatisticsListResultValueList = Array<Statistics>;
 /** The response model for the list statistics operation. */
 export interface StatisticsListResult {
   /** Gets or sets a list of statistics. */
-  value?: StatisticsListResultValueList;
-  nextLink?: string;
+  value: StatisticsListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListTestJobStreamByTestJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4515,7 +4586,9 @@ export interface ListTestJobStreamByTestJobRequest {
   /** The runbook name. */
   runbookName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListUsageByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4524,36 +4597,38 @@ export interface ListUsageByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of usage counter name. */
 export interface UsageCounterName {
   /** Gets or sets the usage counter name. */
-  value?: string;
+  value?: string | undefined;
   /** Gets or sets the localized usage counter name. */
-  localizedValue?: string;
+  localizedValue?: string | undefined;
 }
 /** Definition of Usage. */
 export interface Usage {
   /** Gets or sets the id of the resource. */
-  id?: string;
+  id?: string | undefined;
   /** Gets or sets the usage counter name. */
-  name?: UsageCounterName;
+  name?: UsageCounterName | undefined;
   /** Gets or sets the usage unit name. */
-  unit?: string;
+  unit?: string | undefined;
   /** Gets or sets the current usage value. */
-  currentValue?: number;
+  currentValue?: number | undefined;
   /** Gets or sets max limit. -1 for unlimited */
-  limit?: number;
+  limit?: number | undefined;
   /** Gets or sets the throttle status. */
-  throttleStatus?: string;
+  throttleStatus?: string | undefined;
 }
 /** Gets or sets usage. */
 export type UsageListResultValueList = Array<Usage>;
 /** The response model for the get usage operation. */
 export interface UsageListResult {
   /** Gets or sets usage. */
-  value?: UsageListResultValueList;
-  nextLink?: string;
+  value: UsageListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface ListVariableByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4562,19 +4637,21 @@ export interface ListVariableByAutomationAccountRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the variable. */
 export interface Variable {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the variable. */
-  properties?: VariableProperties;
+  properties?: VariableProperties | undefined;
 }
 /** The Variable items on this page */
 export type VariableListResultValueList = Array<Variable>;
@@ -4583,7 +4660,7 @@ export interface VariableListResult {
   /** The Variable items on this page */
   value: VariableListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListWatcherByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4593,28 +4670,30 @@ export interface ListWatcherByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type WatcherTagsMap = { [key: string]: string | undefined };
 /** Definition of the watcher type. */
 export interface Watcher {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the watcher properties. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: WatcherTagsMap;
+  tags?: WatcherTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
 }
 /** The Watcher items on this page */
 export type WatcherListResultValueList = Array<Watcher>;
@@ -4623,7 +4702,7 @@ export interface WatcherListResult {
   /** The Watcher items on this page */
   value: WatcherListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListWebhookByAutomationAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4633,20 +4712,22 @@ export interface ListWebhookByAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** The filter to apply on the operation. */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Definition of the webhook type. */
 export interface Webhook {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the webhook properties. */
-  properties?: WebhookProperties;
+  properties?: WebhookProperties | undefined;
 }
 /** The Webhook items on this page */
 export type WebhookListResultValueList = Array<Webhook>;
@@ -4655,7 +4736,7 @@ export interface WebhookListResult {
   /** The Webhook items on this page */
   value: WebhookListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** The parameters supplied to the create or update module properties. */
 export interface ModuleCreateOrUpdateProperties {
@@ -4676,31 +4757,31 @@ export interface ModuleCreateOrUpdateRequest {
   /** Gets or sets the module create properties. */
   properties: ModuleCreateOrUpdateProperties;
   /** Gets or sets name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: ModuleCreateOrUpdateRequestTagsMap;
+  tags?: ModuleCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type ModuleCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface ModuleCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: ModuleCreateOrUpdateResponseTagsMap;
+  tags?: ModuleCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export interface MoveHybridRunbookWorkerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4726,6 +4807,8 @@ export interface ObjectDataTypesListFieldsByModuleAndTypeRequest {
   moduleName: string;
   /** The name of type. */
   typeName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The parameters supplied to the create or update package properties. */
 export interface PackageCreateOrUpdateProperties {
@@ -4737,7 +4820,7 @@ export type PackageCreateOrUpdateRequestAllOfTagsMap = { [key: string]: string |
 /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
 export interface PackageCreateOrUpdateRequestAllOf {
   /** Resource tags. */
-  tags?: PackageCreateOrUpdateRequestAllOfTagsMap;
+  tags?: PackageCreateOrUpdateRequestAllOfTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
 }
@@ -4755,25 +4838,25 @@ export interface PackageCreateOrUpdateRequest {
   /** Gets or sets the package create properties. */
   properties: PackageCreateOrUpdateProperties;
   /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
-  allOf?: PackageCreateOrUpdateRequestAllOf;
+  allOf?: PackageCreateOrUpdateRequestAllOf | undefined;
 }
 /** Resource tags. */
 export type PackageCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface PackageCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PackageCreateOrUpdateResponseTagsMap;
+  tags?: PackageCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Package properties. */
-  properties?: PackageProperties;
+  properties?: PackageProperties | undefined;
 }
 export interface PatchHybridRunbookWorkerRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4787,43 +4870,43 @@ export interface PatchHybridRunbookWorkerRequest {
   /** The hybrid runbook worker id */
   hybridRunbookWorkerId: string;
   /** Gets or sets hybrid runbook worker group create or update properties. */
-  properties?: HybridRunbookWorkerCreateOrUpdateParameters;
+  properties?: HybridRunbookWorkerCreateOrUpdateParameters | undefined;
 }
 /** Resource tags. */
 export type PatchHybridRunbookWorkerResponseTagsMap = { [key: string]: string | undefined };
 export interface PatchHybridRunbookWorkerResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: PatchHybridRunbookWorkerResponseTagsMap;
+  tags?: PatchHybridRunbookWorkerResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerProperties;
+  properties?: HybridRunbookWorkerProperties | undefined;
 }
 /** Gets the groupIds. */
 export type PrivateEndpointConnectionPropertiesInputGroupIdsList = Array<string>;
 /** Connection State of the Private Endpoint Connection. */
 export interface PrivateLinkServiceConnectionStatePropertyInput {
   /** The private link service connection status. */
-  status?: string;
+  status?: string | undefined;
   /** The private link service connection description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Properties of a private endpoint connection. */
 export interface PrivateEndpointConnectionPropertiesInput {
   /** Private endpoint which the connection belongs to. */
-  privateEndpoint?: PrivateEndpointProperty;
+  privateEndpoint?: PrivateEndpointProperty | undefined;
   /** Gets the groupIds. */
-  groupIds?: PrivateEndpointConnectionPropertiesInputGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesInputGroupIdsList | undefined;
   /** Connection State of the Private Endpoint Connection. */
-  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStatePropertyInput;
+  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStatePropertyInput | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4835,23 +4918,23 @@ export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The name of the private endpoint connection. */
   privateEndpointConnectionName: string;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionPropertiesInput;
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface PrivateLinkResourcesAutomationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4860,36 +4943,38 @@ export interface PrivateLinkResourcesAutomationRequest {
   resourceGroupName: string;
   /** The name of the automation account. */
   automationAccountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The private link resource required member names. */
 export type PrivateLinkResourcePropertiesRequiredMembersList = Array<string>;
 /** Properties of a private link resource. */
 export interface PrivateLinkResourceProperties {
   /** The private link resource group id. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The private link resource required member names. */
-  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList;
+  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList | undefined;
 }
 /** A private link resource */
 export interface PrivateLinkResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
 }
 /** Array of private link resources */
 export type PrivateLinkResourceListResultValueList = Array<PrivateLinkResource>;
 /** A list of private link resources */
 export interface PrivateLinkResourceListResult {
   /** Array of private link resources */
-  value?: PrivateLinkResourceListResultValueList;
-  nextLink?: string;
+  value: PrivateLinkResourceListResultValueList;
+  nextLink?: string | undefined;
 }
 export interface PublishRunbookRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -4903,9 +4988,9 @@ export interface PublishRunbookRequest {
 }
 export interface PublishRunbookResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 /** The parameters supplied to the create or update module properties. */
 export type PythonPackageCreateProperties = ModuleCreateOrUpdateProperties;
@@ -4923,27 +5008,27 @@ export interface Python2PackageCreateOrUpdateRequest {
   /** Gets or sets the module create properties. */
   properties: ModuleCreateOrUpdateProperties;
   /** Gets or sets the tags attached to the resource. */
-  tags?: Python2PackageCreateOrUpdateRequestTagsMap;
+  tags?: Python2PackageCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type Python2PackageCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface Python2PackageCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: Python2PackageCreateOrUpdateResponseTagsMap;
+  tags?: Python2PackageCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type Python3PackageCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -4959,27 +5044,27 @@ export interface Python3PackageCreateOrUpdateRequest {
   /** Gets or sets the module create properties. */
   properties: ModuleCreateOrUpdateProperties;
   /** Gets or sets the tags attached to the resource. */
-  tags?: Python3PackageCreateOrUpdateRequestTagsMap;
+  tags?: Python3PackageCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type Python3PackageCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface Python3PackageCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: Python3PackageCreateOrUpdateResponseTagsMap;
+  tags?: Python3PackageCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** Gets or sets the agent registration key name - primary or secondary. */
 export type AgentRegistrationKeyName = "primary" | "secondary";
@@ -5006,10 +5091,10 @@ export interface ReplaceRunbookDraftContentRequest {
 }
 export interface ReplaceRunbookDraftContentResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
-  location?: string;
+  azureAsyncOperation?: string | undefined;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface ResumeJobRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5036,21 +5121,21 @@ export interface ResumeTestJobResponse {}
 /** The parameters supplied to the create or update runbook properties. */
 export interface RunbookCreateOrUpdateProperties {
   /** Gets or sets verbose log option. */
-  logVerbose?: boolean;
+  logVerbose?: boolean | undefined;
   /** Gets or sets progress log option. */
-  logProgress?: boolean;
+  logProgress?: boolean | undefined;
   /** Environment of the runbook. */
-  runtimeEnvironment?: string;
+  runtimeEnvironment?: string | undefined;
   /** Gets or sets the type of the runbook. */
   runbookType: RunbookTypeEnum | (string & {});
   /** Gets or sets the draft runbook properties. */
-  draft?: RunbookDraft;
+  draft?: RunbookDraft | undefined;
   /** Gets or sets the published runbook content link. */
-  publishContentLink?: ContentLink;
+  publishContentLink?: ContentLink | undefined;
   /** Gets or sets the description of the runbook. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the activity-level tracing options of the runbook. */
-  logActivityTrace?: number;
+  logActivityTrace?: number | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type RunbookCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5066,48 +5151,48 @@ export interface RunbookCreateOrUpdateRequest {
   /** Gets or sets runbook create or update properties. */
   properties: RunbookCreateOrUpdateProperties;
   /** Gets or sets the name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: RunbookCreateOrUpdateRequestTagsMap;
+  tags?: RunbookCreateOrUpdateRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type RunbookCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface RunbookCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: RunbookCreateOrUpdateResponseTagsMap;
+  tags?: RunbookCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the runbook properties. */
-  properties?: RunbookProperties;
+  properties?: RunbookProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** The parameters supplied to the create or update schedule operation. */
 export interface ScheduleCreateOrUpdateProperties {
   /** Gets or sets the description of the schedule. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the start time of the schedule. */
   startTime: string;
   /** Gets or sets the end time of the schedule. */
-  expiryTime?: string | null;
+  expiryTime?: string | null | undefined;
   /** Gets or sets the interval of the schedule. */
-  interval?: unknown;
+  interval?: unknown | undefined;
   /** Gets or sets the frequency of the schedule. */
   frequency: ScheduleFrequency | (string & {});
   /** Gets or sets the time zone of the schedule. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   /** Gets or sets the AdvancedSchedule. */
-  advancedSchedule?: AdvancedSchedule;
+  advancedSchedule?: AdvancedSchedule | undefined;
 }
 export interface ScheduleCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5125,44 +5210,44 @@ export interface ScheduleCreateOrUpdateRequest {
 }
 export interface ScheduleCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the schedule. */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 /** The token type. Must be either PersonalAccessToken or Oauth. */
 export type TokenType = "PersonalAccessToken" | "Oauth";
 export interface SourceControlSecurityTokenProperties {
   /** The access token. */
-  accessToken?: string | Redacted.Redacted<string>;
+  accessToken?: string | Redacted.Redacted<string> | undefined;
   /** The refresh token. */
-  refreshToken?: string | Redacted.Redacted<string>;
+  refreshToken?: string | Redacted.Redacted<string> | undefined;
   /** The token type. Must be either PersonalAccessToken or Oauth. */
-  tokenType?: TokenType | (string & {});
+  tokenType?: TokenType | (string & {}) | undefined;
 }
 /** The properties of the create source control operation. */
 export interface SourceControlCreateOrUpdateProperties {
   /** The repo url of the source control. */
-  repoUrl?: string;
+  repoUrl?: string | undefined;
   /** The repo branch of the source control. Include branch as empty string for VsoTfvc. */
-  branch?: string;
+  branch?: string | undefined;
   /** The folder path of the source control. Path must be relative. */
-  folderPath?: string;
+  folderPath?: string | undefined;
   /** The auto async of the source control. Default is false. */
-  autoSync?: boolean;
+  autoSync?: boolean | undefined;
   /** The auto publish of the source control. Default is true. */
-  publishRunbook?: boolean;
+  publishRunbook?: boolean | undefined;
   /** The source type. Must be one of VsoGit, VsoTfvc, GitHub, case sensitive. */
-  sourceType?: SourceType | (string & {});
+  sourceType?: SourceType | (string & {}) | undefined;
   /** The authorization token for the repo of the source control. */
-  securityToken?: SourceControlSecurityTokenProperties;
+  securityToken?: SourceControlSecurityTokenProperties | undefined;
   /** The user description of the source control. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface SourceControlCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5178,15 +5263,15 @@ export interface SourceControlCreateOrUpdateRequest {
 }
 export interface SourceControlCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the source control. */
-  properties?: SourceControlProperties;
+  properties?: SourceControlProperties | undefined;
 }
 export interface StartWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5257,13 +5342,13 @@ export interface SuspendTestJobResponse {}
 /** The parameters supplied to the update account properties. */
 export interface AutomationAccountUpdateProperties {
   /** Gets or sets account SKU. */
-  sku?: Sku;
+  sku?: Sku | undefined;
   /** Set the encryption properties for the automation account */
-  encryption?: EncryptionProperties;
+  encryption?: EncryptionProperties | undefined;
   /** Indicates whether traffic on the non-ARM endpoint (Webhook/Agent) is allowed from the public internet */
-  publicNetworkAccess?: boolean;
+  publicNetworkAccess?: boolean | undefined;
   /** Indicates whether requests using non-AAD authentication are blocked */
-  disableLocalAuth?: boolean;
+  disableLocalAuth?: boolean | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type UpdateAutomationAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -5275,42 +5360,42 @@ export interface UpdateAutomationAccountRequest {
   /** The name of the automation account. */
   automationAccountName: string;
   /** Gets or sets account update properties. */
-  properties?: AutomationAccountUpdateProperties;
+  properties?: AutomationAccountUpdateProperties | undefined;
   /** Gets or sets the name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Sets the identity property for automation account */
-  identity?: IdentityInput;
+  identity?: IdentityInput | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: UpdateAutomationAccountRequestTagsMap;
+  tags?: UpdateAutomationAccountRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateAutomationAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateAutomationAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateAutomationAccountResponseTagsMap;
+  tags?: UpdateAutomationAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the automation account properties. */
-  properties?: AutomationAccountProperties;
+  properties?: AutomationAccountProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Identity for the resource. */
-  identity?: Identity;
+  identity?: Identity | undefined;
 }
 /** The properties of the update certificate operation */
 export interface CertificateUpdateProperties {
   /** Gets or sets the description of the certificate. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface UpdateCertificateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5322,21 +5407,21 @@ export interface UpdateCertificateRequest {
   /** The name of certificate. */
   certificateName: string;
   /** Gets or sets the name of the certificate. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the properties of the certificate. */
-  properties?: CertificateUpdateProperties;
+  properties?: CertificateUpdateProperties | undefined;
 }
 export interface UpdateCertificateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the certificate. */
-  properties?: CertificateProperties;
+  properties?: CertificateProperties | undefined;
 }
 /** Gets or sets the field definition values of the connection. */
 export type ConnectionUpdatePropertiesFieldDefinitionValuesMap = {
@@ -5345,9 +5430,9 @@ export type ConnectionUpdatePropertiesFieldDefinitionValuesMap = {
 /** The properties of the update connection operation. */
 export interface ConnectionUpdateProperties {
   /** Gets or sets the description of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the field definition values of the connection. */
-  fieldDefinitionValues?: ConnectionUpdatePropertiesFieldDefinitionValuesMap;
+  fieldDefinitionValues?: ConnectionUpdatePropertiesFieldDefinitionValuesMap | undefined;
 }
 export interface UpdateConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5359,30 +5444,30 @@ export interface UpdateConnectionRequest {
   /** The name of connection. */
   connectionName: string;
   /** Gets or sets the name of the connection. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the properties of the connection. */
-  properties?: ConnectionUpdateProperties;
+  properties?: ConnectionUpdateProperties | undefined;
 }
 export interface UpdateConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the connection. */
-  properties?: ConnectionProperties;
+  properties?: ConnectionProperties | undefined;
 }
 /** The properties of the Update credential */
 export interface CredentialUpdateProperties {
   /** Gets or sets the user name of the credential. */
-  userName?: string;
+  userName?: string | undefined;
   /** Gets or sets the password of the credential. */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
   /** Gets or sets the description of the credential. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface UpdateCredentialRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5394,21 +5479,21 @@ export interface UpdateCredentialRequest {
   /** The name of credential. */
   credentialName: string;
   /** Gets or sets the name of the credential. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the properties of the variable. */
-  properties?: CredentialUpdateProperties;
+  properties?: CredentialUpdateProperties | undefined;
 }
 export interface UpdateCredentialResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the credential. */
-  properties?: CredentialProperties;
+  properties?: CredentialProperties | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type UpdateDscConfigurationRequestTagsMap = { [key: string]: string | undefined };
@@ -5422,35 +5507,35 @@ export interface UpdateDscConfigurationRequest {
   /** The configuration name. */
   configurationName: string;
   /** Gets or sets configuration create or update properties. */
-  properties?: DscConfigurationCreateOrUpdateProperties;
+  properties?: DscConfigurationCreateOrUpdateProperties | undefined;
   /** Gets or sets name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: UpdateDscConfigurationRequestTagsMap;
+  tags?: UpdateDscConfigurationRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateDscConfigurationResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateDscConfigurationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateDscConfigurationResponseTagsMap;
+  tags?: UpdateDscConfigurationResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the configuration properties. */
-  properties?: DscConfigurationProperties;
+  properties?: DscConfigurationProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 export interface DscNodeUpdateParametersProperties {
   /** Gets or sets the configuration of the node. */
-  nodeConfiguration?: DscNodeConfigurationAssociationProperty;
+  nodeConfiguration?: DscNodeConfigurationAssociationProperty | undefined;
 }
 export interface UpdateDscNodeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5461,19 +5546,19 @@ export interface UpdateDscNodeRequest {
   automationAccountName: string;
   /** The node id. */
   nodeId: string;
-  properties?: DscNodeUpdateParametersProperties;
+  properties?: DscNodeUpdateParametersProperties | undefined;
 }
 export interface UpdateDscNodeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of a DscNode. */
-  properties?: DscNodeProperties;
+  properties?: DscNodeProperties | undefined;
 }
 export interface UpdateHybridRunbookWorkerGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5485,32 +5570,32 @@ export interface UpdateHybridRunbookWorkerGroupRequest {
   /** The hybrid runbook worker group name */
   hybridRunbookWorkerGroupName: string;
   /** Gets or sets hybrid runbook worker group create or update properties. */
-  properties?: HybridRunbookWorkerGroupCreateOrUpdateProperties;
+  properties?: HybridRunbookWorkerGroupCreateOrUpdateProperties | undefined;
   /** Gets or sets the name of the resource. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateHybridRunbookWorkerGroupResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateHybridRunbookWorkerGroupResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateHybridRunbookWorkerGroupResponseTagsMap;
+  tags?: UpdateHybridRunbookWorkerGroupResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the hybrid worker group properties. */
-  properties?: HybridRunbookWorkerGroupProperties;
+  properties?: HybridRunbookWorkerGroupProperties | undefined;
 }
 /** The parameters supplied to the update properties. */
 export interface ModuleUpdateProperties {
   /** Gets or sets the module content link. */
-  contentLink?: ContentLink;
+  contentLink?: ContentLink | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type UpdateModuleRequestTagsMap = { [key: string]: string | undefined };
@@ -5524,41 +5609,41 @@ export interface UpdateModuleRequest {
   /** The module name. */
   moduleName: string;
   /** Gets or sets the module update properties. */
-  properties?: ModuleUpdateProperties;
+  properties?: ModuleUpdateProperties | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: UpdateModuleRequestTagsMap;
+  tags?: UpdateModuleRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateModuleResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateModuleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateModuleResponseTagsMap;
+  tags?: UpdateModuleResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** The parameters supplied to the update properties. */
 export interface PackageUpdateProperties {
   /** Gets or sets the package content link. */
-  contentLink?: ContentLink;
+  contentLink?: ContentLink | undefined;
 }
 /** Resource tags. */
 export type UpdatePackageRequestAllOfTagsMap = { [key: string]: string | undefined };
 /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
 export interface UpdatePackageRequestAllOf {
   /** Resource tags. */
-  tags?: UpdatePackageRequestAllOfTagsMap;
+  tags?: UpdatePackageRequestAllOfTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
 }
@@ -5574,27 +5659,27 @@ export interface UpdatePackageRequest {
   /** The Package name. */
   packageName: string;
   /** Gets or sets the package update properties. */
-  properties?: PackageUpdateProperties;
+  properties?: PackageUpdateProperties | undefined;
   /** The resource model definition for an Azure Resource Manager tracked top level resource which has 'tags' and a 'location' */
-  allOf?: UpdatePackageRequestAllOf;
+  allOf?: UpdatePackageRequestAllOf | undefined;
 }
 /** Resource tags. */
 export type UpdatePackageResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdatePackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdatePackageResponseTagsMap;
+  tags?: UpdatePackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Package properties. */
-  properties?: PackageProperties;
+  properties?: PackageProperties | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type UpdatePython2PackageRequestTagsMap = { [key: string]: string | undefined };
@@ -5608,27 +5693,27 @@ export interface UpdatePython2PackageRequest {
   /** The python package name. */
   packageName: string;
   /** Gets or sets the tags attached to the resource. */
-  tags?: UpdatePython2PackageRequestTagsMap;
+  tags?: UpdatePython2PackageRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdatePython2PackageResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdatePython2PackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdatePython2PackageResponseTagsMap;
+  tags?: UpdatePython2PackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type UpdatePython3PackageRequestTagsMap = { [key: string]: string | undefined };
@@ -5642,38 +5727,38 @@ export interface UpdatePython3PackageRequest {
   /** The python package name. */
   packageName: string;
   /** Gets or sets the tags attached to the resource. */
-  tags?: UpdatePython3PackageRequestTagsMap;
+  tags?: UpdatePython3PackageRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdatePython3PackageResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdatePython3PackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdatePython3PackageResponseTagsMap;
+  tags?: UpdatePython3PackageResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the module properties. */
-  properties?: ModuleProperties;
+  properties?: ModuleProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** The parameters supplied to the update runbook properties. */
 export interface RunbookUpdateProperties {
   /** Gets or sets the description of the runbook. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets verbose log option. */
-  logVerbose?: boolean;
+  logVerbose?: boolean | undefined;
   /** Gets or sets progress log option. */
-  logProgress?: boolean;
+  logProgress?: boolean | undefined;
   /** Gets or sets the activity-level tracing options of the runbook. */
-  logActivityTrace?: number;
+  logActivityTrace?: number | undefined;
 }
 /** Gets or sets the tags attached to the resource. */
 export type UpdateRunbookRequestTagsMap = { [key: string]: string | undefined };
@@ -5687,33 +5772,33 @@ export interface UpdateRunbookRequest {
   /** The runbook name. */
   runbookName: string;
   /** Gets or sets the runbook update properties. */
-  properties?: RunbookUpdateProperties;
+  properties?: RunbookUpdateProperties | undefined;
   /** Gets or sets the name of the resource. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the location of the resource. */
-  location?: string;
+  location?: string | undefined;
   /** Gets or sets the tags attached to the resource. */
-  tags?: UpdateRunbookRequestTagsMap;
+  tags?: UpdateRunbookRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateRunbookResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateRunbookResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateRunbookResponseTagsMap;
+  tags?: UpdateRunbookResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the runbook properties. */
-  properties?: RunbookProperties;
+  properties?: RunbookProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
 }
 /** List of Default packages for Environment */
 export type RuntimeEnvironmentUpdatePropertiesDefaultPackagesMap = {
@@ -5722,7 +5807,7 @@ export type RuntimeEnvironmentUpdatePropertiesDefaultPackagesMap = {
 /** Gets or sets Runtime update properties. */
 export interface RuntimeEnvironmentUpdateProperties {
   /** List of Default packages for Environment */
-  defaultPackages?: RuntimeEnvironmentUpdatePropertiesDefaultPackagesMap;
+  defaultPackages?: RuntimeEnvironmentUpdatePropertiesDefaultPackagesMap | undefined;
 }
 export interface UpdateRuntimeEnvironmentRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5734,32 +5819,32 @@ export interface UpdateRuntimeEnvironmentRequest {
   /** The name of the Runtime Environment. */
   runtimeEnvironmentName: string;
   /** Gets or sets Runtime update properties. */
-  properties?: RuntimeEnvironmentUpdateProperties;
+  properties?: RuntimeEnvironmentUpdateProperties | undefined;
 }
 /** Resource tags. */
 export type UpdateRuntimeEnvironmentResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateRuntimeEnvironmentResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateRuntimeEnvironmentResponseTagsMap;
+  tags?: UpdateRuntimeEnvironmentResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Gets or sets the Runtime Environment properties. */
-  properties?: RuntimeEnvironmentProperties;
+  properties?: RuntimeEnvironmentProperties | undefined;
 }
 /** The parameters supplied to the update schedule operation. */
 export interface ScheduleUpdateProperties {
   /** Gets or sets the description of the schedule. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets a value indicating whether this schedule is enabled. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
 }
 export interface UpdateScheduleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5771,36 +5856,36 @@ export interface UpdateScheduleRequest {
   /** The schedule name. */
   scheduleName: string;
   /** Gets or sets the name of the Schedule. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the list of schedule properties. */
-  properties?: ScheduleUpdateProperties;
+  properties?: ScheduleUpdateProperties | undefined;
 }
 export interface UpdateScheduleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the schedule. */
-  properties?: ScheduleProperties;
+  properties?: ScheduleProperties | undefined;
 }
 /** The properties of the update source control */
 export interface SourceControlUpdateProperties {
   /** The repo branch of the source control. */
-  branch?: string;
+  branch?: string | undefined;
   /** The folder path of the source control. Path must be relative. */
-  folderPath?: string;
+  folderPath?: string | undefined;
   /** The auto sync of the source control. Default is false. */
-  autoSync?: boolean;
+  autoSync?: boolean | undefined;
   /** The auto publish of the source control. Default is true. */
-  publishRunbook?: boolean;
+  publishRunbook?: boolean | undefined;
   /** The authorization token for the repo of the source control. */
-  securityToken?: SourceControlSecurityTokenProperties;
+  securityToken?: SourceControlSecurityTokenProperties | undefined;
   /** The user description of the source control. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface UpdateSourceControlRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5812,26 +5897,26 @@ export interface UpdateSourceControlRequest {
   /** The name of source control. */
   sourceControlName: string;
   /** The value of the source control. */
-  properties?: SourceControlUpdateProperties;
+  properties?: SourceControlUpdateProperties | undefined;
 }
 export interface UpdateSourceControlResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties of the source control. */
-  properties?: SourceControlProperties;
+  properties?: SourceControlProperties | undefined;
 }
 /** The properties of the update variable */
 export interface VariableUpdateProperties {
   /** Gets or sets the value of the variable. */
-  value?: string;
+  value?: string | undefined;
   /** Gets or sets the description of the variable. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface UpdateVariableRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5843,26 +5928,26 @@ export interface UpdateVariableRequest {
   /** The name of variable. */
   variableName: string;
   /** Gets or sets the name of the variable. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the value of the variable. */
-  properties?: VariableUpdateProperties;
+  properties?: VariableUpdateProperties | undefined;
 }
 export interface UpdateVariableResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the variable. */
-  properties?: VariableProperties;
+  properties?: VariableProperties | undefined;
 }
 /** The properties of the update watcher operation. */
 export interface WatcherUpdateProperties {
   /** Gets or sets the frequency at which the watcher is invoked. */
-  executionFrequencyInSeconds?: number;
+  executionFrequencyInSeconds?: number | undefined;
 }
 export interface UpdateWatcherRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5874,42 +5959,42 @@ export interface UpdateWatcherRequest {
   /** The watcher name. */
   watcherName: string;
   /** Gets or sets the watcher update properties. */
-  properties?: WatcherUpdateProperties;
+  properties?: WatcherUpdateProperties | undefined;
   /** Gets or sets the name of the resource. */
-  name?: string;
+  name?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateWatcherResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateWatcherResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the watcher properties. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: UpdateWatcherResponseTagsMap;
+  tags?: UpdateWatcherResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
 }
 /** Gets or sets the parameters of the job. */
 export type WebhookUpdatePropertiesParametersMap = { [key: string]: string | undefined };
 /** The properties of the update webhook. */
 export interface WebhookUpdateProperties {
   /** Gets or sets the value of the enabled flag of webhook. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Gets or sets the name of the hybrid worker group the webhook job will run on. */
-  runOn?: string;
+  runOn?: string | undefined;
   /** Gets or sets the parameters of the job. */
-  parameters?: WebhookUpdatePropertiesParametersMap;
+  parameters?: WebhookUpdatePropertiesParametersMap | undefined;
   /** Gets or sets the description of the webhook. */
-  description?: string;
+  description?: string | undefined;
 }
 export interface UpdateWebhookRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5921,30 +6006,30 @@ export interface UpdateWebhookRequest {
   /** The webhook name. */
   webhookName: string;
   /** Gets or sets the name of the webhook. */
-  name?: string;
+  name?: string | undefined;
   /** Gets or sets the value of the webhook. */
-  properties?: WebhookUpdateProperties;
+  properties?: WebhookUpdateProperties | undefined;
 }
 export interface UpdateWebhookResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the webhook properties. */
-  properties?: WebhookProperties;
+  properties?: WebhookProperties | undefined;
 }
 /** The properties of the create variable operation. */
 export interface VariableCreateOrUpdateProperties {
   /** Gets or sets the value of the variable. */
-  value?: string;
+  value?: string | undefined;
   /** Gets or sets the description of the variable. */
-  description?: string;
+  description?: string | undefined;
   /** Gets or sets the encrypted flag of the variable. */
-  isEncrypted?: boolean;
+  isEncrypted?: boolean | undefined;
 }
 export interface VariableCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -5962,30 +6047,30 @@ export interface VariableCreateOrUpdateRequest {
 }
 export interface VariableCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the properties of the variable. */
-  properties?: VariableProperties;
+  properties?: VariableProperties | undefined;
 }
 /** Gets or sets the parameters of the script. */
 export type WatcherPropertiesInputScriptParametersMap = { [key: string]: string | undefined };
 /** Definition of the watcher properties */
 export interface WatcherPropertiesInput {
   /** Gets or sets the frequency at which the watcher is invoked. */
-  executionFrequencyInSeconds?: number;
+  executionFrequencyInSeconds?: number | undefined;
   /** Gets or sets the name of the script the watcher is attached to, i.e. the name of an existing runbook. */
-  scriptName?: string;
+  scriptName?: string | undefined;
   /** Gets or sets the parameters of the script. */
-  scriptParameters?: WatcherPropertiesInputScriptParametersMap;
+  scriptParameters?: WatcherPropertiesInputScriptParametersMap | undefined;
   /** Gets or sets the name of the hybrid worker group the watcher will run on. */
-  scriptRunOn?: string;
+  scriptRunOn?: string | undefined;
   /** Gets or sets the description. */
-  description?: string;
+  description?: string | undefined;
 }
 /** Resource tags. */
 export type WatcherCreateOrUpdateRequestTagsMap = { [key: string]: string | undefined };
@@ -5999,50 +6084,50 @@ export interface WatcherCreateOrUpdateRequest {
   /** The watcher name. */
   watcherName: string;
   /** Gets or sets the watcher properties. */
-  properties?: WatcherPropertiesInput;
+  properties?: WatcherPropertiesInput | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: WatcherCreateOrUpdateRequestTagsMap;
+  tags?: WatcherCreateOrUpdateRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type WatcherCreateOrUpdateResponseTagsMap = { [key: string]: string | undefined };
 export interface WatcherCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the watcher properties. */
-  properties?: WatcherProperties;
+  properties?: WatcherProperties | undefined;
   /** Gets or sets the etag of the resource. */
-  etag?: string;
+  etag?: string | undefined;
   /** Resource tags. */
-  tags?: WatcherCreateOrUpdateResponseTagsMap;
+  tags?: WatcherCreateOrUpdateResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
 }
 /** Gets or sets the parameters of the job. */
 export type WebhookCreateOrUpdatePropertiesParametersMap = { [key: string]: string | undefined };
 /** The properties of the create webhook operation. */
 export interface WebhookCreateOrUpdateProperties {
   /** Gets or sets the value of the enabled flag of webhook. */
-  isEnabled?: boolean;
+  isEnabled?: boolean | undefined;
   /** Gets or sets the uri. */
-  uri?: string;
+  uri?: string | undefined;
   /** Gets or sets the expiry time. */
-  expiryTime?: string;
+  expiryTime?: string | undefined;
   /** Gets or sets the parameters of the job. */
-  parameters?: WebhookCreateOrUpdatePropertiesParametersMap;
+  parameters?: WebhookCreateOrUpdatePropertiesParametersMap | undefined;
   /** Gets or sets the runbook. */
-  runbook?: RunbookAssociationProperty;
+  runbook?: RunbookAssociationProperty | undefined;
   /** Gets or sets the name of the hybrid worker group the webhook job will run on. */
-  runOn?: string;
+  runOn?: string | undefined;
 }
 export interface WebhookCreateOrUpdateRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -6060,15 +6145,15 @@ export interface WebhookCreateOrUpdateRequest {
 }
 export interface WebhookCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Gets or sets the webhook properties. */
-  properties?: WebhookProperties;
+  properties?: WebhookProperties | undefined;
 }
 export type AutomationAccountCreateOrUpdateError = AzureOpError;
 /** Create or update automation account. */
@@ -6080,7 +6165,8 @@ export const AutomationAccountCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1, __c0, 1) as any as S.Schema<AutomationAccountCreateOrUpdateRequest>,
   output: __S(168, __c10, 8) as any as S.Schema<AutomationAccountCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6097,7 +6183,8 @@ export const CertificateCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(177, __c11, 1) as any as S.Schema<CertificateCreateOrUpdateRequest>,
   output: __S(193, __c12, 1) as any as S.Schema<CertificateCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6114,7 +6201,8 @@ export const ConnectionCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1729, __c108, 1) as any as S.Schema<ConnectionCreateOrUpdateRequest>,
   output: __S(1745, __c109, 1) as any as S.Schema<ConnectionCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6131,7 +6219,8 @@ export const ConnectionTypeCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1953, __c122, 1) as any as S.Schema<ConnectionTypeCreateOrUpdateRequest>,
   output: __S(1971, __c123, 3) as any as S.Schema<ConnectionTypeCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6148,7 +6237,8 @@ export const ConvertGraphRunbookContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2225, __c139, 1) as any as S.Schema<ConvertGraphRunbookContentRequest>,
   output: __S(2226, __c139, 2) as any as S.Schema<GraphicalRunbookContent>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6165,7 +6255,8 @@ export const CreateHybridRunbookWorker: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2464, __c154, 0) as any as S.Schema<CreateHybridRunbookWorkerRequest>,
   output: __S(2497, __c156, 1) as any as S.Schema<CreateHybridRunbookWorkerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6182,7 +6273,8 @@ export const CreateHybridRunbookWorkerGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2736, __c171, 0) as any as S.Schema<CreateHybridRunbookWorkerGroupRequest>,
   output: __S(2769, __c173, 1) as any as S.Schema<CreateHybridRunbookWorkerGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6199,7 +6291,8 @@ export const CreateJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3041, __c190, 1) as any as S.Schema<CreateJobRequest>,
   output: __S(3057, __c191, 1) as any as S.Schema<CreateJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6216,7 +6309,8 @@ export const CreateJobSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3313, __c207, 1) as any as S.Schema<CreateJobScheduleRequest>,
   output: __S(3329, __c208, 1) as any as S.Schema<CreateJobScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6233,7 +6327,8 @@ export const CreateRuntimeEnvironment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3568, __c223, 0) as any as S.Schema<CreateRuntimeEnvironmentRequest>,
   output: __S(3586, __c224, 2) as any as S.Schema<CreateRuntimeEnvironmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6250,7 +6345,8 @@ export const CreateSoftwareUpdateConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(210, __c13, 2) as any as S.Schema<CreateSoftwareUpdateConfigurationRequest>,
   output: __S(258, __c16, 2) as any as S.Schema<CreateSoftwareUpdateConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6267,7 +6363,8 @@ export const CreateSourceControlSyncJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(481, __c30, 1) as any as S.Schema<CreateSourceControlSyncJobRequest>,
   output: __S(497, __c31, 1) as any as S.Schema<SourceControlSyncJob>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6284,7 +6381,8 @@ export const CreateTestJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(672, __c42, 0) as any as S.Schema<CreateTestJobRequest>,
   output: __S(688, __c43, 0) as any as S.Schema<TestJob>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6301,7 +6399,8 @@ export const CredentialCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(881, __c55, 1) as any as S.Schema<CredentialCreateOrUpdateRequest>,
   output: __S(897, __c56, 1) as any as S.Schema<CredentialCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6318,7 +6417,8 @@ export const DeleteAutomationAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1088, __c68, 0) as any as S.Schema<DeleteAutomationAccountRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteAutomationAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6335,7 +6435,8 @@ export const DeleteCertificate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1280, __c80, 0) as any as S.Schema<DeleteCertificateRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteCertificateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6352,7 +6453,8 @@ export const DeleteConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1472, __c92, 0) as any as S.Schema<DeleteConnectionRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6369,7 +6471,8 @@ export const DeleteConnectionType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1648, __c103, 0) as any as S.Schema<DeleteConnectionTypeRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteConnectionTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6386,7 +6489,8 @@ export const DeleteCredential: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1696, __c106, 0) as any as S.Schema<DeleteCredentialRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteCredentialResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6403,7 +6507,8 @@ export const DeleteDscConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1712, __c107, 0) as any as S.Schema<DeleteDscConfigurationRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteDscConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6420,7 +6525,8 @@ export const DeleteDscNode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1776, __c111, 0) as any as S.Schema<DeleteDscNodeRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteDscNodeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6437,7 +6543,8 @@ export const DeleteDscNodeConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1792, __c112, 0) as any as S.Schema<DeleteDscNodeConfigurationRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteDscNodeConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6454,7 +6561,8 @@ export const DeleteHybridRunbookWorker: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1808, __c113, 0) as any as S.Schema<DeleteHybridRunbookWorkerRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteHybridRunbookWorkerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6471,7 +6579,8 @@ export const DeleteHybridRunbookWorkerGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1824, __c114, 0) as any as S.Schema<DeleteHybridRunbookWorkerGroupRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteHybridRunbookWorkerGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6488,7 +6597,8 @@ export const DeleteJobSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1840, __c115, 0) as any as S.Schema<DeleteJobScheduleRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteJobScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6505,7 +6615,8 @@ export const DeleteModule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1856, __c116, 0) as any as S.Schema<DeleteModuleRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteModuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6522,7 +6633,8 @@ export const DeletePackage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1872, __c117, 0) as any as S.Schema<DeletePackageRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeletePackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6539,7 +6651,8 @@ export const DeletePrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1888, __c118, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
   output: __S(1904, __c119, 0) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6556,7 +6669,8 @@ export const DeletePython2Package: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1920, __c120, 0) as any as S.Schema<DeletePython2PackageRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeletePython2PackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6573,7 +6687,8 @@ export const DeletePython3Package: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1936, __c121, 0) as any as S.Schema<DeletePython3PackageRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeletePython3PackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6590,7 +6705,8 @@ export const DeleteRunbook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1984, __c124, 0) as any as S.Schema<DeleteRunbookRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteRunbookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6607,7 +6723,8 @@ export const DeleteRuntimeEnvironment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2000, __c125, 0) as any as S.Schema<DeleteRuntimeEnvironmentRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteRuntimeEnvironmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6624,7 +6741,8 @@ export const DeleteSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2016, __c126, 0) as any as S.Schema<DeleteScheduleRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6641,7 +6759,8 @@ export const DeleteSoftwareUpdateConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2032, __c127, 0) as any as S.Schema<DeleteSoftwareUpdateConfigurationRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteSoftwareUpdateConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6658,7 +6777,8 @@ export const DeleteSourceControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2048, __c128, 0) as any as S.Schema<DeleteSourceControlRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteSourceControlResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6675,7 +6795,8 @@ export const DeleteVariable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2064, __c129, 0) as any as S.Schema<DeleteVariableRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteVariableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6692,7 +6813,8 @@ export const DeleteWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2080, __c130, 0) as any as S.Schema<DeleteWatcherRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6709,7 +6831,8 @@ export const DeleteWebhook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2096, __c131, 0) as any as S.Schema<DeleteWebhookRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<DeleteWebhookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6726,7 +6849,8 @@ export const DscConfigurationCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2112, __c132, 0) as any as S.Schema<DscConfigurationCreateOrUpdateRequest>,
   output: __S(2193, __c137, 1) as any as S.Schema<DscConfigurationCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6743,7 +6867,8 @@ export const DscNodeConfigurationCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2209, __c138, 1) as any as S.Schema<DscNodeConfigurationCreateOrUpdateRequest>,
   output: __S(1904, __c119, 0) as any as S.Schema<DscNodeConfigurationCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6760,7 +6885,8 @@ export const EditRunbookDraftUndo: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2240, __c140, 0) as any as S.Schema<EditRunbookDraftUndoRequest>,
   output: __S(2241, __c140, 1) as any as S.Schema<EditRunbookDraftUndoResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6777,7 +6903,8 @@ export const GenerateWebhookUri: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2256, __c141, 0) as any as S.Schema<GenerateWebhookUriRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GenerateWebhookUriResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6794,7 +6921,8 @@ export const GetActivity: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2288, __c143, 0) as any as S.Schema<GetActivityRequest>,
   output: __S(2311, __c144, 7) as any as S.Schema<Activity>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6811,7 +6939,8 @@ export const GetAgentRegistrationInformation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2336, __c146, 0) as any as S.Schema<GetAgentRegistrationInformationRequest>,
   output: __S(2353, __c147, 1) as any as S.Schema<AgentRegistration>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6828,7 +6957,8 @@ export const GetAutomationAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2368, __c148, 0) as any as S.Schema<GetAutomationAccountRequest>,
   output: __S(168, __c10, 8) as any as S.Schema<GetAutomationAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6845,7 +6975,8 @@ export const GetCertificate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2384, __c149, 0) as any as S.Schema<GetCertificateRequest>,
   output: __S(193, __c12, 1) as any as S.Schema<GetCertificateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6862,7 +6993,8 @@ export const GetConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2400, __c150, 0) as any as S.Schema<GetConnectionRequest>,
   output: __S(1745, __c109, 1) as any as S.Schema<GetConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6879,7 +7011,8 @@ export const GetConnectionType: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2416, __c151, 0) as any as S.Schema<GetConnectionTypeRequest>,
   output: __S(1971, __c123, 3) as any as S.Schema<GetConnectionTypeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6896,7 +7029,8 @@ export const GetCredential: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2432, __c152, 0) as any as S.Schema<GetCredentialRequest>,
   output: __S(897, __c56, 1) as any as S.Schema<GetCredentialResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6913,7 +7047,8 @@ export const GetDscConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2448, __c153, 0) as any as S.Schema<GetDscConfigurationRequest>,
   output: __S(2193, __c137, 1) as any as S.Schema<GetDscConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6930,7 +7065,8 @@ export const GetDscConfigurationContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2512, __c157, 0) as any as S.Schema<GetDscConfigurationContentRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GetDscConfigurationContentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6947,7 +7083,8 @@ export const GetDscNode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2528, __c158, 0) as any as S.Schema<GetDscNodeRequest>,
   output: __S(2547, __c159, 3) as any as S.Schema<GetDscNodeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6964,7 +7101,8 @@ export const GetDscNodeConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2560, __c160, 0) as any as S.Schema<GetDscNodeConfigurationRequest>,
   output: __S(2577, __c161, 1) as any as S.Schema<GetDscNodeConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6981,7 +7119,8 @@ export const GetHybridRunbookWorker: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2592, __c162, 0) as any as S.Schema<GetHybridRunbookWorkerRequest>,
   output: __S(2497, __c156, 1) as any as S.Schema<GetHybridRunbookWorkerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -6998,7 +7137,8 @@ export const GetHybridRunbookWorkerGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2608, __c163, 0) as any as S.Schema<GetHybridRunbookWorkerGroupRequest>,
   output: __S(2769, __c173, 1) as any as S.Schema<GetHybridRunbookWorkerGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7015,7 +7155,8 @@ export const GetJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2624, __c164, 0) as any as S.Schema<GetJobRequest>,
   output: __S(3057, __c191, 1) as any as S.Schema<GetJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7032,7 +7173,8 @@ export const GetJobOutput: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2640, __c165, 0) as any as S.Schema<GetJobOutputRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GetJobOutputResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7049,7 +7191,8 @@ export const GetJobRunbookContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2656, __c166, 0) as any as S.Schema<GetJobRunbookContentRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GetJobRunbookContentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7066,7 +7209,8 @@ export const GetJobSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2672, __c167, 0) as any as S.Schema<GetJobScheduleRequest>,
   output: __S(3329, __c208, 1) as any as S.Schema<GetJobScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7083,7 +7227,8 @@ export const GetJobStream: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2688, __c168, 0) as any as S.Schema<GetJobStreamRequest>,
   output: __S(2721, __c170, 1) as any as S.Schema<JobStream>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7100,7 +7245,8 @@ export const GetLinkedWorkspace: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2784, __c174, 0) as any as S.Schema<GetLinkedWorkspaceRequest>,
   output: __S(96, __c6, 0) as any as S.Schema<LinkedWorkspace>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7117,7 +7263,8 @@ export const GetModule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2800, __c175, 0) as any as S.Schema<GetModuleRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<GetModuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7134,7 +7281,8 @@ export const GetNodeCountInformation: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2848, __c178, 0) as any as S.Schema<GetNodeCountInformationRequest>,
   output: __S(2852, __c178, 4) as any as S.Schema<NodeCounts>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7151,7 +7299,8 @@ export const GetNodeReport: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2864, __c179, 0) as any as S.Schema<GetNodeReportRequest>,
   output: __S(2887, __c180, 7) as any as S.Schema<DscNodeReport>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7168,7 +7317,8 @@ export const GetNodeReportContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2896, __c181, 0) as any as S.Schema<GetNodeReportContentRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GetNodeReportContentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7185,7 +7335,8 @@ export const GetPackage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2912, __c182, 0) as any as S.Schema<GetPackageRequest>,
   output: __S(2929, __c183, 1) as any as S.Schema<GetPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7202,7 +7353,8 @@ export const GetPrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2944, __c184, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
   output: __S(128, __c8, 0) as any as S.Schema<GetPrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7219,7 +7371,8 @@ export const GetPython2Package: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2960, __c185, 0) as any as S.Schema<GetPython2PackageRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<GetPython2PackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7236,7 +7389,8 @@ export const GetPython3Package: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2976, __c186, 0) as any as S.Schema<GetPython3PackageRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<GetPython3PackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7253,7 +7407,8 @@ export const GetRunbook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2992, __c187, 0) as any as S.Schema<GetRunbookRequest>,
   output: __S(3009, __c188, 1) as any as S.Schema<GetRunbookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7270,7 +7425,8 @@ export const GetRunbookContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3088, __c193, 0) as any as S.Schema<GetRunbookContentRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GetRunbookContentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7287,7 +7443,8 @@ export const GetRunbookDraft: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3104, __c194, 0) as any as S.Schema<GetRunbookDraftRequest>,
   output: __S(3024, __c189, 0) as any as S.Schema<RunbookDraft>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7304,7 +7461,8 @@ export const GetRunbookDraftContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3120, __c195, 0) as any as S.Schema<GetRunbookDraftContentRequest>,
   output: __S(2272, __c142, 0) as any as S.Schema<GetRunbookDraftContentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7321,7 +7479,8 @@ export const GetRuntimeEnvironment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3136, __c196, 0) as any as S.Schema<GetRuntimeEnvironmentRequest>,
   output: __S(3586, __c224, 2) as any as S.Schema<GetRuntimeEnvironmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7338,7 +7497,8 @@ export const GetSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3152, __c197, 0) as any as S.Schema<GetScheduleRequest>,
   output: __S(3169, __c198, 1) as any as S.Schema<GetScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7355,7 +7515,8 @@ export const GetSoftwareUpdateConfigurationByName: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3184, __c199, 0) as any as S.Schema<GetSoftwareUpdateConfigurationByNameRequest>,
   output: __S(258, __c16, 2) as any as S.Schema<GetSoftwareUpdateConfigurationByNameResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7376,7 +7537,8 @@ export const GetSoftwareUpdateConfigurationMachineRunById: API.OperationMethod<
     0,
   ) as any as S.Schema<GetSoftwareUpdateConfigurationMachineRunByIdRequest>,
   output: __S(3217, __c201, 1) as any as S.Schema<SoftwareUpdateConfigurationMachineRun>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7393,7 +7555,8 @@ export const GetSoftwareUpdateConfigurationRunById: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3232, __c202, 0) as any as S.Schema<GetSoftwareUpdateConfigurationRunByIdRequest>,
   output: __S(3251, __c203, 3) as any as S.Schema<SoftwareUpdateConfigurationRun>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7410,7 +7573,8 @@ export const GetSourceControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3264, __c204, 0) as any as S.Schema<GetSourceControlRequest>,
   output: __S(3281, __c205, 1) as any as S.Schema<GetSourceControlResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7427,7 +7591,8 @@ export const GetSourceControlSyncJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3296, __c206, 0) as any as S.Schema<GetSourceControlSyncJobRequest>,
   output: __S(3298, __c206, 2) as any as S.Schema<SourceControlSyncJobById>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7444,7 +7609,8 @@ export const GetSourceControlSyncJobStream: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3344, __c209, 0) as any as S.Schema<GetSourceControlSyncJobStreamRequest>,
   output: __S(3346, __c209, 2) as any as S.Schema<SourceControlSyncJobStreamById>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7461,7 +7627,8 @@ export const GetTestJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3360, __c210, 0) as any as S.Schema<GetTestJobRequest>,
   output: __S(688, __c43, 0) as any as S.Schema<TestJob>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7478,7 +7645,8 @@ export const GetTestJobStream: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3376, __c211, 0) as any as S.Schema<GetTestJobStreamRequest>,
   output: __S(2721, __c170, 1) as any as S.Schema<JobStream>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7495,7 +7663,8 @@ export const GetVariable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3392, __c212, 0) as any as S.Schema<GetVariableRequest>,
   output: __S(3409, __c213, 1) as any as S.Schema<GetVariableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7512,7 +7681,8 @@ export const GetWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3424, __c214, 0) as any as S.Schema<GetWatcherRequest>,
   output: __S(3441, __c215, 1) as any as S.Schema<GetWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7529,7 +7699,8 @@ export const GetWebhook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3456, __c216, 0) as any as S.Schema<GetWebhookRequest>,
   output: __S(3473, __c217, 1) as any as S.Schema<GetWebhookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7538,139 +7709,203 @@ export const GetWebhook: API.OperationMethod<
 
 export type ListActivityByModuleError = AzureOpError;
 /** Retrieve a list of activities in the module identified by module name. */
-export const ListActivityByModule: API.OperationMethod<
+export const ListActivityByModule: API.PaginatedOperationMethod<
   ListActivityByModuleRequest,
   ActivityListResult,
   ListActivityByModuleError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Activity
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3488, __c218, 0) as any as S.Schema<ListActivityByModuleRequest>,
   output: __S(3490, __c218, 2) as any as S.Schema<ActivityListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListActivityByModule",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAutomationAccountError = AzureOpError;
 /** Lists the Automation Accounts within an Azure subscription. Retrieve a list of accounts within a given subscription. */
-export const ListAutomationAccount: API.OperationMethod<
+export const ListAutomationAccount: API.PaginatedOperationMethod<
   ListAutomationAccountRequest,
   AutomationAccountListResult,
   ListAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  AutomationAccount
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3504, __c219, 0) as any as S.Schema<ListAutomationAccountRequest>,
   output: __S(3521, __c220, 1) as any as S.Schema<AutomationAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAutomationAccountByResourceGroupError = AzureOpError;
 /** Retrieve a list of accounts within a given resource group. */
-export const ListAutomationAccountByResourceGroup: API.OperationMethod<
+export const ListAutomationAccountByResourceGroup: API.PaginatedOperationMethod<
   ListAutomationAccountByResourceGroupRequest,
   AutomationAccountListResult,
   ListAutomationAccountByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  AutomationAccount
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3536, __c221, 0) as any as S.Schema<ListAutomationAccountByResourceGroupRequest>,
   output: __S(3521, __c220, 1) as any as S.Schema<AutomationAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAutomationAccountByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAutomationAccountDeletedRunbooksError = AzureOpError;
 /** Retrieve the deleted runbooks for an automation account. */
-export const ListAutomationAccountDeletedRunbooks: API.OperationMethod<
+export const ListAutomationAccountDeletedRunbooks: API.PaginatedOperationMethod<
   ListAutomationAccountDeletedRunbooksRequest,
   DeletedRunbookListResult,
   ListAutomationAccountDeletedRunbooksError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DeletedRunbook
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3552, __c222, 0) as any as S.Schema<ListAutomationAccountDeletedRunbooksRequest>,
   output: __S(3556, __c222, 4) as any as S.Schema<DeletedRunbookListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAutomationAccountDeletedRunbooks",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCertificateByAutomationAccountError = AzureOpError;
 /** Retrieve a list of certificates. */
-export const ListCertificateByAutomationAccount: API.OperationMethod<
+export const ListCertificateByAutomationAccount: API.PaginatedOperationMethod<
   ListCertificateByAutomationAccountRequest,
   CertificateListResult,
   ListCertificateByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Certificate
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3600, __c225, 0) as any as S.Schema<ListCertificateByAutomationAccountRequest>,
   output: __S(3602, __c225, 2) as any as S.Schema<CertificateListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCertificateByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListConnectionByAutomationAccountError = AzureOpError;
 /** Retrieve a list of connections. */
-export const ListConnectionByAutomationAccount: API.OperationMethod<
+export const ListConnectionByAutomationAccount: API.PaginatedOperationMethod<
   ListConnectionByAutomationAccountRequest,
   ConnectionListResult,
   ListConnectionByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Connection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3616, __c226, 0) as any as S.Schema<ListConnectionByAutomationAccountRequest>,
   output: __S(3618, __c226, 2) as any as S.Schema<ConnectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListConnectionByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListConnectionTypeByAutomationAccountError = AzureOpError;
 /** Retrieve a list of connection types. */
-export const ListConnectionTypeByAutomationAccount: API.OperationMethod<
+export const ListConnectionTypeByAutomationAccount: API.PaginatedOperationMethod<
   ListConnectionTypeByAutomationAccountRequest,
   ConnectionTypeListResult,
   ListConnectionTypeByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ConnectionType
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3632, __c227, 0) as any as S.Schema<ListConnectionTypeByAutomationAccountRequest>,
   output: __S(3634, __c227, 2) as any as S.Schema<ConnectionTypeListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListConnectionTypeByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListCredentialByAutomationAccountError = AzureOpError;
 /** Retrieve a list of credentials. */
-export const ListCredentialByAutomationAccount: API.OperationMethod<
+export const ListCredentialByAutomationAccount: API.PaginatedOperationMethod<
   ListCredentialByAutomationAccountRequest,
   CredentialListResult,
   ListCredentialByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Credential
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3648, __c228, 0) as any as S.Schema<ListCredentialByAutomationAccountRequest>,
   output: __S(3650, __c228, 2) as any as S.Schema<CredentialListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListCredentialByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDeletedAutomationAccountBySubscriptionError = AzureOpError;
 /** Retrieve deleted automation account. */
@@ -7682,7 +7917,8 @@ export const ListDeletedAutomationAccountBySubscription: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(3664, __c229, 0) as any as S.Schema<ListDeletedAutomationAccountBySubscriptionRequest>,
   output: __S(3668, __c229, 4) as any as S.Schema<DeletedAutomationAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7691,168 +7927,240 @@ export const ListDeletedAutomationAccountBySubscription: API.OperationMethod<
 
 export type ListDscConfigurationByAutomationAccountError = AzureOpError;
 /** Retrieve a list of configurations. */
-export const ListDscConfigurationByAutomationAccount: API.OperationMethod<
+export const ListDscConfigurationByAutomationAccount: API.PaginatedOperationMethod<
   ListDscConfigurationByAutomationAccountRequest,
   DscConfigurationListResult,
   ListDscConfigurationByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DscConfiguration
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3680, __c230, 0) as any as S.Schema<ListDscConfigurationByAutomationAccountRequest>,
   output: __S(3682, __c230, 2) as any as S.Schema<DscConfigurationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDscConfigurationByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDscNodeByAutomationAccountError = AzureOpError;
 /** Retrieve a list of dsc nodes. */
-export const ListDscNodeByAutomationAccount: API.OperationMethod<
+export const ListDscNodeByAutomationAccount: API.PaginatedOperationMethod<
   ListDscNodeByAutomationAccountRequest,
   DscNodeListResult,
   ListDscNodeByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DscNode
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3696, __c231, 0) as any as S.Schema<ListDscNodeByAutomationAccountRequest>,
   output: __S(3698, __c231, 2) as any as S.Schema<DscNodeListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDscNodeByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListDscNodeConfigurationByAutomationAccountError = AzureOpError;
 /** Retrieve a list of dsc node configurations. */
-export const ListDscNodeConfigurationByAutomationAccount: API.OperationMethod<
+export const ListDscNodeConfigurationByAutomationAccount: API.PaginatedOperationMethod<
   ListDscNodeConfigurationByAutomationAccountRequest,
   DscNodeConfigurationListResult,
   ListDscNodeConfigurationByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DscNodeConfiguration
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     3712,
     __c232,
     0,
   ) as any as S.Schema<ListDscNodeConfigurationByAutomationAccountRequest>,
   output: __S(3714, __c232, 2) as any as S.Schema<DscNodeConfigurationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListDscNodeConfigurationByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListFieldByTypeError = AzureOpError;
 /** Retrieve a list of fields of a given type identified by module name. */
-export const ListFieldByType: API.OperationMethod<
+export const ListFieldByType: API.PaginatedOperationMethod<
   ListFieldByTypeRequest,
   TypeFieldListResult,
   ListFieldByTypeError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  TypeField
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(3728, __c233, 0) as any as S.Schema<ListFieldByTypeRequest>,
   output: __S(3744, __c234, 0) as any as S.Schema<TypeFieldListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListFieldByType",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListHybridRunbookWorkerByHybridRunbookWorkerGroupError = AzureOpError;
 /** Retrieve a list of hybrid runbook workers. */
-export const ListHybridRunbookWorkerByHybridRunbookWorkerGroup: API.OperationMethod<
+export const ListHybridRunbookWorkerByHybridRunbookWorkerGroup: API.PaginatedOperationMethod<
   ListHybridRunbookWorkerByHybridRunbookWorkerGroupRequest,
   HybridRunbookWorkersListResult,
   ListHybridRunbookWorkerByHybridRunbookWorkerGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  HybridRunbookWorker
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     3760,
     __c235,
     0,
   ) as any as S.Schema<ListHybridRunbookWorkerByHybridRunbookWorkerGroupRequest>,
   output: __S(3762, __c235, 2) as any as S.Schema<HybridRunbookWorkersListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListHybridRunbookWorkerByHybridRunbookWorkerGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListHybridRunbookWorkerGroupByAutomationAccountError = AzureOpError;
 /** Retrieve a list of hybrid runbook worker groups. */
-export const ListHybridRunbookWorkerGroupByAutomationAccount: API.OperationMethod<
+export const ListHybridRunbookWorkerGroupByAutomationAccount: API.PaginatedOperationMethod<
   ListHybridRunbookWorkerGroupByAutomationAccountRequest,
   HybridRunbookWorkerGroupsListResult,
   ListHybridRunbookWorkerGroupByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  HybridRunbookWorkerGroup
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     288,
     __c18,
     0,
   ) as any as S.Schema<ListHybridRunbookWorkerGroupByAutomationAccountRequest>,
   output: __S(290, __c18, 2) as any as S.Schema<HybridRunbookWorkerGroupsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListHybridRunbookWorkerGroupByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListJobByAutomationAccountError = AzureOpError;
 /** Retrieve a list of jobs. */
-export const ListJobByAutomationAccount: API.OperationMethod<
+export const ListJobByAutomationAccount: API.PaginatedOperationMethod<
   ListJobByAutomationAccountRequest,
   JobListResultV2,
   ListJobByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  JobCollectionItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(304, __c19, 0) as any as S.Schema<ListJobByAutomationAccountRequest>,
   output: __S(308, __c19, 4) as any as S.Schema<JobListResultV2>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListJobByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListJobScheduleByAutomationAccountError = AzureOpError;
 /** Retrieve a list of job schedules. */
-export const ListJobScheduleByAutomationAccount: API.OperationMethod<
+export const ListJobScheduleByAutomationAccount: API.PaginatedOperationMethod<
   ListJobScheduleByAutomationAccountRequest,
   JobScheduleListResult,
   ListJobScheduleByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  JobSchedule
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(320, __c20, 0) as any as S.Schema<ListJobScheduleByAutomationAccountRequest>,
   output: __S(322, __c20, 2) as any as S.Schema<JobScheduleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListJobScheduleByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListJobStreamByJobError = AzureOpError;
 /** Retrieve a list of jobs streams identified by job name. */
-export const ListJobStreamByJob: API.OperationMethod<
+export const ListJobStreamByJob: API.PaginatedOperationMethod<
   ListJobStreamByJobRequest,
   JobStreamListResult,
   ListJobStreamByJobError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  JobStream
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(336, __c21, 0) as any as S.Schema<ListJobStreamByJobRequest>,
   output: __S(353, __c22, 1) as any as S.Schema<JobStreamListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListJobStreamByJob",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListKeyByAutomationAccountError = AzureOpError;
 /** Retrieve the automation keys for an account. */
@@ -7864,7 +8172,8 @@ export const ListKeyByAutomationAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(368, __c23, 0) as any as S.Schema<ListKeyByAutomationAccountRequest>,
   output: __S(371, __c23, 3) as any as S.Schema<KeyListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -7873,194 +8182,282 @@ export const ListKeyByAutomationAccount: API.OperationMethod<
 
 export type ListModuleByAutomationAccountError = AzureOpError;
 /** Retrieve a list of modules. */
-export const ListModuleByAutomationAccount: API.OperationMethod<
+export const ListModuleByAutomationAccount: API.PaginatedOperationMethod<
   ListModuleByAutomationAccountRequest,
   ModuleListResult,
   ListModuleByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Module
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(384, __c24, 0) as any as S.Schema<ListModuleByAutomationAccountRequest>,
   output: __S(401, __c25, 1) as any as S.Schema<ModuleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListModuleByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNodeReportByNodeError = AzureOpError;
 /** Retrieve the Dsc node report list by node id. */
-export const ListNodeReportByNode: API.OperationMethod<
+export const ListNodeReportByNode: API.PaginatedOperationMethod<
   ListNodeReportByNodeRequest,
   DscNodeReportListResult,
   ListNodeReportByNodeError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DscNodeReport
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(416, __c26, 0) as any as S.Schema<ListNodeReportByNodeRequest>,
   output: __S(418, __c26, 2) as any as S.Schema<DscNodeReportListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNodeReportByNode",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListObjectDataTypeFieldsByTypeError = AzureOpError;
 /** Retrieve a list of fields of a given type across all accessible modules. */
-export const ListObjectDataTypeFieldsByType: API.OperationMethod<
+export const ListObjectDataTypeFieldsByType: API.PaginatedOperationMethod<
   ListObjectDataTypeFieldsByTypeRequest,
   TypeFieldListResult,
   ListObjectDataTypeFieldsByTypeError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  TypeField
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(432, __c27, 0) as any as S.Schema<ListObjectDataTypeFieldsByTypeRequest>,
   output: __S(3744, __c234, 0) as any as S.Schema<TypeFieldListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListObjectDataTypeFieldsByType",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists all of the available Automation REST API operations. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   OperationListResult,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(448, __c28, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(460, __c28, 12) as any as S.Schema<OperationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPackageByRuntimeEnvironmentError = AzureOpError;
 /** Retrieve the a list of Packages */
-export const ListPackageByRuntimeEnvironment: API.OperationMethod<
+export const ListPackageByRuntimeEnvironment: API.PaginatedOperationMethod<
   ListPackageByRuntimeEnvironmentRequest,
   PackageListResult,
   ListPackageByRuntimeEnvironmentError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Package
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(464, __c29, 0) as any as S.Schema<ListPackageByRuntimeEnvironmentRequest>,
   output: __S(466, __c29, 2) as any as S.Schema<PackageListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPackageByRuntimeEnvironment",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByAutomationAccountError = AzureOpError;
 /** List all private endpoint connections on a Automation account. */
-export const ListPrivateEndpointConnectionByAutomationAccount: API.OperationMethod<
+export const ListPrivateEndpointConnectionByAutomationAccount: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByAutomationAccountRequest,
   PrivateEndpointConnectionListResult,
   ListPrivateEndpointConnectionByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateEndpointConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     512,
     __c32,
     0,
   ) as any as S.Schema<ListPrivateEndpointConnectionByAutomationAccountRequest>,
   output: __S(513, __c32, 1) as any as S.Schema<PrivateEndpointConnectionListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPython2PackageByAutomationAccountError = AzureOpError;
 /** Retrieve a list of python 2 packages. */
-export const ListPython2PackageByAutomationAccount: API.OperationMethod<
+export const ListPython2PackageByAutomationAccount: API.PaginatedOperationMethod<
   ListPython2PackageByAutomationAccountRequest,
   ModuleListResult,
   ListPython2PackageByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Module
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(528, __c33, 0) as any as S.Schema<ListPython2PackageByAutomationAccountRequest>,
   output: __S(401, __c25, 1) as any as S.Schema<ModuleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPython2PackageByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPython3PackageByAutomationAccountError = AzureOpError;
 /** Retrieve a list of python 3 packages. */
-export const ListPython3PackageByAutomationAccount: API.OperationMethod<
+export const ListPython3PackageByAutomationAccount: API.PaginatedOperationMethod<
   ListPython3PackageByAutomationAccountRequest,
   ModuleListResult,
   ListPython3PackageByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Module
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(544, __c34, 0) as any as S.Schema<ListPython3PackageByAutomationAccountRequest>,
   output: __S(401, __c25, 1) as any as S.Schema<ModuleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPython3PackageByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRunbookByAutomationAccountError = AzureOpError;
 /** Retrieve a list of runbooks. */
-export const ListRunbookByAutomationAccount: API.OperationMethod<
+export const ListRunbookByAutomationAccount: API.PaginatedOperationMethod<
   ListRunbookByAutomationAccountRequest,
   RunbookListResult,
   ListRunbookByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Runbook
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(560, __c35, 0) as any as S.Schema<ListRunbookByAutomationAccountRequest>,
   output: __S(562, __c35, 2) as any as S.Schema<RunbookListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRunbookByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListRuntimeEnvironmentByAutomationAccountError = AzureOpError;
 /** Retrieve a list of RuntimeEnvironments. */
-export const ListRuntimeEnvironmentByAutomationAccount: API.OperationMethod<
+export const ListRuntimeEnvironmentByAutomationAccount: API.PaginatedOperationMethod<
   ListRuntimeEnvironmentByAutomationAccountRequest,
   RuntimeEnvironmentListResult,
   ListRuntimeEnvironmentByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  RuntimeEnvironment
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(576, __c36, 0) as any as S.Schema<ListRuntimeEnvironmentByAutomationAccountRequest>,
   output: __S(578, __c36, 2) as any as S.Schema<RuntimeEnvironmentListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListRuntimeEnvironmentByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListScheduleByAutomationAccountError = AzureOpError;
 /** Retrieve a list of schedules. */
-export const ListScheduleByAutomationAccount: API.OperationMethod<
+export const ListScheduleByAutomationAccount: API.PaginatedOperationMethod<
   ListScheduleByAutomationAccountRequest,
   ScheduleListResult,
   ListScheduleByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Schedule
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(592, __c37, 0) as any as S.Schema<ListScheduleByAutomationAccountRequest>,
   output: __S(594, __c37, 2) as any as S.Schema<ScheduleListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListScheduleByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSoftwareUpdateConfigurationMachineRunsError = AzureOpError;
 /** Return list of software update configuration machine runs */
@@ -8072,7 +8469,8 @@ export const ListSoftwareUpdateConfigurationMachineRuns: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(608, __c38, 0) as any as S.Schema<ListSoftwareUpdateConfigurationMachineRunsRequest>,
   output: __S(610, __c38, 2) as any as S.Schema<SoftwareUpdateConfigurationMachineRunListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8089,7 +8487,8 @@ export const ListSoftwareUpdateConfigurationRuns: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(624, __c39, 0) as any as S.Schema<ListSoftwareUpdateConfigurationRunsRequest>,
   output: __S(626, __c39, 2) as any as S.Schema<SoftwareUpdateConfigurationRunListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8106,7 +8505,8 @@ export const ListSoftwareUpdateConfigurations: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(640, __c40, 0) as any as S.Schema<ListSoftwareUpdateConfigurationsRequest>,
   output: __S(644, __c40, 4) as any as S.Schema<SoftwareUpdateConfigurationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8115,156 +8515,228 @@ export const ListSoftwareUpdateConfigurations: API.OperationMethod<
 
 export type ListSourceControlByAutomationAccountError = AzureOpError;
 /** Retrieve a list of source controls. */
-export const ListSourceControlByAutomationAccount: API.OperationMethod<
+export const ListSourceControlByAutomationAccount: API.PaginatedOperationMethod<
   ListSourceControlByAutomationAccountRequest,
   SourceControlListResult,
   ListSourceControlByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SourceControl
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(656, __c41, 0) as any as S.Schema<ListSourceControlByAutomationAccountRequest>,
   output: __S(658, __c41, 2) as any as S.Schema<SourceControlListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSourceControlByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSourceControlSyncJobByAutomationAccountError = AzureOpError;
 /** Retrieve a list of source control sync jobs. */
-export const ListSourceControlSyncJobByAutomationAccount: API.OperationMethod<
+export const ListSourceControlSyncJobByAutomationAccount: API.PaginatedOperationMethod<
   ListSourceControlSyncJobByAutomationAccountRequest,
   SourceControlSyncJobListResult,
   ListSourceControlSyncJobByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SourceControlSyncJob
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(704, __c44, 0) as any as S.Schema<ListSourceControlSyncJobByAutomationAccountRequest>,
   output: __S(706, __c44, 2) as any as S.Schema<SourceControlSyncJobListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSourceControlSyncJobByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListSourceControlSyncJobStreamBySyncJobError = AzureOpError;
 /** Retrieve a list of sync job streams identified by sync job id. */
-export const ListSourceControlSyncJobStreamBySyncJob: API.OperationMethod<
+export const ListSourceControlSyncJobStreamBySyncJob: API.PaginatedOperationMethod<
   ListSourceControlSyncJobStreamBySyncJobRequest,
   SourceControlSyncJobStreamsListBySyncJob,
   ListSourceControlSyncJobStreamBySyncJobError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SourceControlSyncJobStream
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(720, __c45, 0) as any as S.Schema<ListSourceControlSyncJobStreamBySyncJobRequest>,
   output: __S(724, __c45, 4) as any as S.Schema<SourceControlSyncJobStreamsListBySyncJob>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListSourceControlSyncJobStreamBySyncJob",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListStatisticsByAutomationAccountError = AzureOpError;
 /** Retrieve the statistics for the account. */
-export const ListStatisticsByAutomationAccount: API.OperationMethod<
+export const ListStatisticsByAutomationAccount: API.PaginatedOperationMethod<
   ListStatisticsByAutomationAccountRequest,
   StatisticsListResult,
   ListStatisticsByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Statistics
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(736, __c46, 0) as any as S.Schema<ListStatisticsByAutomationAccountRequest>,
   output: __S(739, __c46, 3) as any as S.Schema<StatisticsListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListStatisticsByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListTestJobStreamByTestJobError = AzureOpError;
 /** Retrieve a list of test job streams identified by runbook name. */
-export const ListTestJobStreamByTestJob: API.OperationMethod<
+export const ListTestJobStreamByTestJob: API.PaginatedOperationMethod<
   ListTestJobStreamByTestJobRequest,
   JobStreamListResult,
   ListTestJobStreamByTestJobError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  JobStream
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(752, __c47, 0) as any as S.Schema<ListTestJobStreamByTestJobRequest>,
   output: __S(353, __c22, 1) as any as S.Schema<JobStreamListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTestJobStreamByTestJob",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListUsageByAutomationAccountError = AzureOpError;
 /** Retrieve the usage for the account id. */
-export const ListUsageByAutomationAccount: API.OperationMethod<
+export const ListUsageByAutomationAccount: API.PaginatedOperationMethod<
   ListUsageByAutomationAccountRequest,
   UsageListResult,
   ListUsageByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Usage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(768, __c48, 0) as any as S.Schema<ListUsageByAutomationAccountRequest>,
   output: __S(772, __c48, 4) as any as S.Schema<UsageListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListUsageByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListVariableByAutomationAccountError = AzureOpError;
 /** Retrieve a list of variables. */
-export const ListVariableByAutomationAccount: API.OperationMethod<
+export const ListVariableByAutomationAccount: API.PaginatedOperationMethod<
   ListVariableByAutomationAccountRequest,
   VariableListResult,
   ListVariableByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Variable
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(784, __c49, 0) as any as S.Schema<ListVariableByAutomationAccountRequest>,
   output: __S(786, __c49, 2) as any as S.Schema<VariableListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListVariableByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWatcherByAutomationAccountError = AzureOpError;
 /** Retrieve a list of watchers. */
-export const ListWatcherByAutomationAccount: API.OperationMethod<
+export const ListWatcherByAutomationAccount: API.PaginatedOperationMethod<
   ListWatcherByAutomationAccountRequest,
   WatcherListResult,
   ListWatcherByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Watcher
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(800, __c50, 0) as any as S.Schema<ListWatcherByAutomationAccountRequest>,
   output: __S(802, __c50, 2) as any as S.Schema<WatcherListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWatcherByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListWebhookByAutomationAccountError = AzureOpError;
 /** Retrieve a list of webhooks. */
-export const ListWebhookByAutomationAccount: API.OperationMethod<
+export const ListWebhookByAutomationAccount: API.PaginatedOperationMethod<
   ListWebhookByAutomationAccountRequest,
   WebhookListResult,
   ListWebhookByAutomationAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Webhook
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(816, __c51, 0) as any as S.Schema<ListWebhookByAutomationAccountRequest>,
   output: __S(818, __c51, 2) as any as S.Schema<WebhookListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListWebhookByAutomationAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ModuleCreateOrUpdateError = AzureOpError;
 /** Create or Update the module identified by module name. */
@@ -8276,7 +8748,8 @@ export const ModuleCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(832, __c52, 0) as any as S.Schema<ModuleCreateOrUpdateRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<ModuleCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8293,7 +8766,8 @@ export const MoveHybridRunbookWorker: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(864, __c54, 0) as any as S.Schema<MoveHybridRunbookWorkerRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<MoveHybridRunbookWorkerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8302,20 +8776,28 @@ export const MoveHybridRunbookWorker: API.OperationMethod<
 
 export type ObjectDataTypesListFieldsByModuleAndTypeError = AzureOpError;
 /** Retrieve a list of fields of a given type identified by module name. */
-export const ObjectDataTypesListFieldsByModuleAndType: API.OperationMethod<
+export const ObjectDataTypesListFieldsByModuleAndType: API.PaginatedOperationMethod<
   ObjectDataTypesListFieldsByModuleAndTypeRequest,
   TypeFieldListResult,
   ObjectDataTypesListFieldsByModuleAndTypeError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  TypeField
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(912, __c57, 0) as any as S.Schema<ObjectDataTypesListFieldsByModuleAndTypeRequest>,
   output: __S(3744, __c234, 0) as any as S.Schema<TypeFieldListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ObjectDataTypesListFieldsByModuleAndType",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type PackageCreateOrUpdateError = AzureOpError;
 /** Create or update the package identified by package name. */
@@ -8327,7 +8809,8 @@ export const PackageCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(928, __c58, 0) as any as S.Schema<PackageCreateOrUpdateRequest>,
   output: __S(2929, __c183, 1) as any as S.Schema<PackageCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8344,7 +8827,8 @@ export const PatchHybridRunbookWorker: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(960, __c60, 0) as any as S.Schema<PatchHybridRunbookWorkerRequest>,
   output: __S(2497, __c156, 1) as any as S.Schema<PatchHybridRunbookWorkerResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8361,7 +8845,8 @@ export const PrivateEndpointConnectionsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(978, __c61, 2) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateRequest>,
   output: __S(979, __c61, 3) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8370,20 +8855,28 @@ export const PrivateEndpointConnectionsCreateOrUpdate: API.OperationMethod<
 
 export type PrivateLinkResourcesAutomationError = AzureOpError;
 /** Gets the private link resources that need to be created for Automation account. */
-export const PrivateLinkResourcesAutomation: API.OperationMethod<
+export const PrivateLinkResourcesAutomation: API.PaginatedOperationMethod<
   PrivateLinkResourcesAutomationRequest,
   PrivateLinkResourceListResult,
   PrivateLinkResourcesAutomationError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateLinkResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(992, __c62, 0) as any as S.Schema<PrivateLinkResourcesAutomationRequest>,
   output: __S(996, __c62, 4) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "PrivateLinkResourcesAutomation",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type PublishRunbookError = AzureOpError;
 /** Publish runbook draft. */
@@ -8395,7 +8888,8 @@ export const PublishRunbook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1008, __c63, 0) as any as S.Schema<PublishRunbookRequest>,
   output: __S(1904, __c119, 0) as any as S.Schema<PublishRunbookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8412,7 +8906,8 @@ export const Python2PackageCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1024, __c64, 0) as any as S.Schema<Python2PackageCreateOrUpdateRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<Python2PackageCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8429,7 +8924,8 @@ export const Python3PackageCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1040, __c65, 0) as any as S.Schema<Python3PackageCreateOrUpdateRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<Python3PackageCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8446,7 +8942,8 @@ export const RegenerateAgentRegistrationInformationKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1056, __c66, 0) as any as S.Schema<RegenerateAgentRegistrationInformationKeyRequest>,
   output: __S(2353, __c147, 1) as any as S.Schema<AgentRegistration>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8463,7 +8960,8 @@ export const ReplaceRunbookDraftContent: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1072, __c67, 0) as any as S.Schema<ReplaceRunbookDraftContentRequest>,
   output: __S(1073, __c67, 1) as any as S.Schema<ReplaceRunbookDraftContentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8480,7 +8978,8 @@ export const ResumeJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1104, __c69, 0) as any as S.Schema<ResumeJobRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<ResumeJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8497,7 +8996,8 @@ export const ResumeTestJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1120, __c70, 0) as any as S.Schema<ResumeTestJobRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<ResumeTestJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8514,7 +9014,8 @@ export const RunbookCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1137, __c71, 1) as any as S.Schema<RunbookCreateOrUpdateRequest>,
   output: __S(3009, __c188, 1) as any as S.Schema<RunbookCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8531,7 +9032,8 @@ export const ScheduleCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1153, __c72, 1) as any as S.Schema<ScheduleCreateOrUpdateRequest>,
   output: __S(3169, __c198, 1) as any as S.Schema<ScheduleCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8548,7 +9050,8 @@ export const SourceControlCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1169, __c73, 1) as any as S.Schema<SourceControlCreateOrUpdateRequest>,
   output: __S(3281, __c205, 1) as any as S.Schema<SourceControlCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8565,7 +9068,8 @@ export const StartWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1200, __c75, 0) as any as S.Schema<StartWatcherRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<StartWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8582,7 +9086,8 @@ export const StopJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1216, __c76, 0) as any as S.Schema<StopJobRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<StopJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8599,7 +9104,8 @@ export const StopTestJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1232, __c77, 0) as any as S.Schema<StopTestJobRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<StopTestJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8616,7 +9122,8 @@ export const StopWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1248, __c78, 0) as any as S.Schema<StopWatcherRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<StopWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8633,7 +9140,8 @@ export const SuspendJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1264, __c79, 0) as any as S.Schema<SuspendJobRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<SuspendJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8650,7 +9158,8 @@ export const SuspendTestJob: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1296, __c81, 0) as any as S.Schema<SuspendTestJobRequest>,
   output: __S(48, __c3, 0) as any as S.Schema<SuspendTestJobResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8667,7 +9176,8 @@ export const UpdateAutomationAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1313, __c82, 1) as any as S.Schema<UpdateAutomationAccountRequest>,
   output: __S(168, __c10, 8) as any as S.Schema<UpdateAutomationAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8684,7 +9194,8 @@ export const UpdateCertificate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1329, __c83, 1) as any as S.Schema<UpdateCertificateRequest>,
   output: __S(193, __c12, 1) as any as S.Schema<UpdateCertificateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8701,7 +9212,8 @@ export const UpdateConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1345, __c84, 1) as any as S.Schema<UpdateConnectionRequest>,
   output: __S(1745, __c109, 1) as any as S.Schema<UpdateConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8718,7 +9230,8 @@ export const UpdateCredential: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1361, __c85, 1) as any as S.Schema<UpdateCredentialRequest>,
   output: __S(897, __c56, 1) as any as S.Schema<UpdateCredentialResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8735,7 +9248,8 @@ export const UpdateDscConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1376, __c86, 0) as any as S.Schema<UpdateDscConfigurationRequest>,
   output: __S(2193, __c137, 1) as any as S.Schema<UpdateDscConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8752,7 +9266,8 @@ export const UpdateDscNode: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1393, __c87, 1) as any as S.Schema<UpdateDscNodeRequest>,
   output: __S(2547, __c159, 3) as any as S.Schema<UpdateDscNodeResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8769,7 +9284,8 @@ export const UpdateHybridRunbookWorkerGroup: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1408, __c88, 0) as any as S.Schema<UpdateHybridRunbookWorkerGroupRequest>,
   output: __S(2769, __c173, 1) as any as S.Schema<UpdateHybridRunbookWorkerGroupResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8786,7 +9302,8 @@ export const UpdateModule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1424, __c89, 0) as any as S.Schema<UpdateModuleRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<UpdateModuleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8803,7 +9320,8 @@ export const UpdatePackage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1456, __c91, 0) as any as S.Schema<UpdatePackageRequest>,
   output: __S(2929, __c183, 1) as any as S.Schema<UpdatePackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8820,7 +9338,8 @@ export const UpdatePython2Package: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1488, __c93, 0) as any as S.Schema<UpdatePython2PackageRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<UpdatePython2PackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8837,7 +9356,8 @@ export const UpdatePython3Package: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1504, __c94, 0) as any as S.Schema<UpdatePython3PackageRequest>,
   output: __S(2833, __c177, 1) as any as S.Schema<UpdatePython3PackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8854,7 +9374,8 @@ export const UpdateRunbook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1521, __c95, 1) as any as S.Schema<UpdateRunbookRequest>,
   output: __S(3009, __c188, 1) as any as S.Schema<UpdateRunbookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8871,7 +9392,8 @@ export const UpdateRuntimeEnvironment: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1537, __c96, 1) as any as S.Schema<UpdateRuntimeEnvironmentRequest>,
   output: __S(3586, __c224, 2) as any as S.Schema<UpdateRuntimeEnvironmentResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8888,7 +9410,8 @@ export const UpdateSchedule: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1553, __c97, 1) as any as S.Schema<UpdateScheduleRequest>,
   output: __S(3169, __c198, 1) as any as S.Schema<UpdateScheduleResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8905,7 +9428,8 @@ export const UpdateSourceControl: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1569, __c98, 1) as any as S.Schema<UpdateSourceControlRequest>,
   output: __S(3281, __c205, 1) as any as S.Schema<UpdateSourceControlResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8922,7 +9446,8 @@ export const UpdateVariable: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1585, __c99, 1) as any as S.Schema<UpdateVariableRequest>,
   output: __S(3409, __c213, 1) as any as S.Schema<UpdateVariableResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8939,7 +9464,8 @@ export const UpdateWatcher: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1601, __c100, 1) as any as S.Schema<UpdateWatcherRequest>,
   output: __S(3441, __c215, 1) as any as S.Schema<UpdateWatcherResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8956,7 +9482,8 @@ export const UpdateWebhook: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1617, __c101, 1) as any as S.Schema<UpdateWebhookRequest>,
   output: __S(3473, __c217, 1) as any as S.Schema<UpdateWebhookResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8973,7 +9500,8 @@ export const VariableCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1633, __c102, 1) as any as S.Schema<VariableCreateOrUpdateRequest>,
   output: __S(3409, __c213, 1) as any as S.Schema<VariableCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -8990,7 +9518,8 @@ export const WatcherCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1665, __c104, 1) as any as S.Schema<WatcherCreateOrUpdateRequest>,
   output: __S(3441, __c215, 1) as any as S.Schema<WatcherCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9007,7 +9536,8 @@ export const WebhookCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1681, __c105, 1) as any as S.Schema<WebhookCreateOrUpdateRequest>,
   output: __S(3473, __c217, 1) as any as S.Schema<WebhookCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -9507,12 +10037,14 @@ function __c18(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/hybridRunbookWorkerGroups",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListHybridRunbookWorkerGroupByAutomationAccountRequest" });
@@ -9536,12 +10068,14 @@ function __c19(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/jobs",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListJobByAutomationAccountRequest" });
@@ -9591,12 +10125,14 @@ function __c20(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/jobSchedules",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListJobScheduleByAutomationAccountRequest" });
@@ -9621,12 +10157,14 @@ function __c21(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           jobName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/jobs/{jobName}/streams",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListJobStreamByJobRequest" });
@@ -9688,12 +10226,14 @@ function __c24(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/modules",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListModuleByAutomationAccountRequest" });
@@ -9722,12 +10262,14 @@ function __c26(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           nodeId: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/nodes/{nodeId}/reports",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListNodeReportByNodeRequest" });
@@ -9751,12 +10293,14 @@ function __c27(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           typeName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/objectDataTypes/{typeName}/fields",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListObjectDataTypeFieldsByTypeRequest" });
@@ -9766,12 +10310,15 @@ function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.Automation/operations",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -9858,12 +10405,14 @@ function __c29(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           runtimeEnvironmentName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/runtimeEnvironments/{runtimeEnvironmentName}/packages",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPackageByRuntimeEnvironmentRequest" });
@@ -9938,19 +10487,21 @@ function __c32(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/privateEndpointConnections",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateEndpointConnectionByAutomationAccountRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(144, __c9, 0)),
+          value: __S(144, __c9, 0),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateEndpointConnectionListResult" });
@@ -9964,12 +10515,14 @@ function __c33(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/python2Packages",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPython2PackageByAutomationAccountRequest" });
@@ -9983,12 +10536,14 @@ function __c34(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/python3Packages",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPython3PackageByAutomationAccountRequest" });
@@ -10002,12 +10557,14 @@ function __c35(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/runbooks",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRunbookByAutomationAccountRequest" });
@@ -10030,12 +10587,14 @@ function __c36(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/runtimeEnvironments",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListRuntimeEnvironmentByAutomationAccountRequest" });
@@ -10058,12 +10617,14 @@ function __c37(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/schedules",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListScheduleByAutomationAccountRequest" });
@@ -10198,12 +10759,14 @@ function __c41(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/sourceControls",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSourceControlByAutomationAccountRequest" });
@@ -10271,12 +10834,14 @@ function __c44(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           sourceControlName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/sourceControls/{sourceControlName}/sourceControlSyncJobs",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSourceControlSyncJobByAutomationAccountRequest" });
@@ -10302,12 +10867,14 @@ function __c45(j: number): any {
           sourceControlName: S.String.pipe(T.Label()),
           sourceControlSyncJobId: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/sourceControls/{sourceControlName}/sourceControlSyncJobs/{sourceControlSyncJobId}/streams",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListSourceControlSyncJobStreamBySyncJobRequest" });
@@ -10347,12 +10914,14 @@ function __c46(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/statistics",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListStatisticsByAutomationAccountRequest" });
@@ -10371,7 +10940,7 @@ function __c46(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(738, __c46, 2)),
+          value: __S(738, __c46, 2),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatisticsListResult" });
@@ -10387,12 +10956,14 @@ function __c47(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           runbookName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/runbooks/{runbookName}/draft/testJob/streams",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListTestJobStreamByTestJobRequest" });
@@ -10406,12 +10977,14 @@ function __c48(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/usages",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListUsageByAutomationAccountRequest" });
@@ -10438,7 +11011,7 @@ function __c48(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(771, __c48, 3)),
+          value: __S(771, __c48, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsageListResult" });
@@ -10452,12 +11025,14 @@ function __c49(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/variables",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListVariableByAutomationAccountRequest" });
@@ -10481,12 +11056,14 @@ function __c50(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/watchers",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWatcherByAutomationAccountRequest" });
@@ -10510,12 +11087,14 @@ function __c51(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/webhooks",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListWebhookByAutomationAccountRequest" });
@@ -10648,12 +11227,14 @@ function __c57(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           moduleName: S.String.pipe(T.Label()),
           typeName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/modules/{moduleName}/objectDataTypes/{typeName}/fields",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ObjectDataTypesListFieldsByModuleAndTypeRequest" });
@@ -10771,12 +11352,14 @@ function __c62(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/privateLinkResources",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "PrivateLinkResourcesAutomationRequest" });
@@ -10802,7 +11385,7 @@ function __c62(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(995, __c62, 3)),
+          value: __S(995, __c62, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateLinkResourceListResult" });
@@ -10908,6 +11491,7 @@ function __c67(j: number): any {
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/runbooks/{runbookName}/draft/content",
             code: 200,
             apiVersion: "2024-10-23",
+            bodyMediaType: "text/powershell",
           }),
         ),
       ).annotate({ identifier: "ReplaceRunbookDraftContentRequest" });
@@ -14447,12 +15031,14 @@ function __c218(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
           moduleName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/modules/{moduleName}/activities",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListActivityByModuleRequest" });
@@ -14473,12 +15059,14 @@ function __c219(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Automation/automationAccounts",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAutomationAccountRequest" });
@@ -14504,12 +15092,14 @@ function __c221(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAutomationAccountByResourceGroupRequest" });
@@ -14523,12 +15113,14 @@ function __c222(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/listDeletedRunbooks",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAutomationAccountDeletedRunbooksRequest" });
@@ -14625,12 +15217,14 @@ function __c225(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/certificates",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCertificateByAutomationAccountRequest" });
@@ -14653,12 +15247,14 @@ function __c226(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/connections",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListConnectionByAutomationAccountRequest" });
@@ -14681,12 +15277,14 @@ function __c227(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/connectionTypes",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListConnectionTypeByAutomationAccountRequest" });
@@ -14709,12 +15307,14 @@ function __c228(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           automationAccountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/credentials",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListCredentialByAutomationAccountRequest" });
@@ -14787,12 +15387,14 @@ function __c230(j: number): any {
           _skip: S.optional(S.Number.pipe(T.Query("$skip"))),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
           _inlinecount: S.optional(S.String.pipe(T.Query("$inlinecount"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/configurations",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDscConfigurationByAutomationAccountRequest" });
@@ -14801,7 +15403,7 @@ function __c230(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3681, __c230, 1)),
+          value: __S(3681, __c230, 1),
           nextLink: S.optional(S.String),
           totalCount: S.optional(S.Number),
         }),
@@ -14820,12 +15422,14 @@ function __c231(j: number): any {
           _skip: S.optional(S.Number.pipe(T.Query("$skip"))),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
           _inlinecount: S.optional(S.String.pipe(T.Query("$inlinecount"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/nodes",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDscNodeByAutomationAccountRequest" });
@@ -14834,7 +15438,7 @@ function __c231(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3697, __c231, 1)),
+          value: __S(3697, __c231, 1),
           nextLink: S.optional(S.String),
           totalCount: S.optional(S.Number),
         }),
@@ -14853,12 +15457,14 @@ function __c232(j: number): any {
           _skip: S.optional(S.Number.pipe(T.Query("$skip"))),
           _top: S.optional(S.Number.pipe(T.Query("$top"))),
           _inlinecount: S.optional(S.String.pipe(T.Query("$inlinecount"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/nodeConfigurations",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListDscNodeConfigurationByAutomationAccountRequest" });
@@ -14867,7 +15473,7 @@ function __c232(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(3713, __c232, 1)),
+          value: __S(3713, __c232, 1),
           nextLink: S.optional(S.String),
           totalCount: S.optional(S.Number),
         }),
@@ -14884,12 +15490,14 @@ function __c233(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           moduleName: S.String.pipe(T.Label()),
           typeName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/modules/{moduleName}/types/{typeName}/fields",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListFieldByTypeRequest" });
@@ -14900,7 +15508,7 @@ function __c234(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(2321, __c145, 1)),
+          value: __S(2321, __c145, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "TypeFieldListResult" });
@@ -14916,12 +15524,14 @@ function __c235(j: number): any {
           automationAccountName: S.String.pipe(T.Label()),
           hybridRunbookWorkerGroupName: S.String.pipe(T.Label()),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Automation/automationAccounts/{automationAccountName}/hybridRunbookWorkerGroups/{hybridRunbookWorkerGroupName}/hybridRunbookWorkers",
             code: 200,
             apiVersion: "2024-10-23",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListHybridRunbookWorkerByHybridRunbookWorkerGroupRequest" });

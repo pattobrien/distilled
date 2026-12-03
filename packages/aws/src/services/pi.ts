@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import type * as redacted from "effect/Redacted";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -116,12 +118,12 @@ export interface CreatePerformanceAnalysisReportRequest {
   ServiceType: ServiceType;
   Identifier: string;
   StartTime: Date;
-  EndTime?: Date;
-  Tags?: Tag[];
+  EndTime?: Date | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type AnalysisReportId = string;
 export interface CreatePerformanceAnalysisReportResponse {
-  AnalysisReportId?: string;
+  AnalysisReportId?: string | undefined;
 }
 export interface DeletePerformanceAnalysisReportRequest {
   ServiceType: ServiceType;
@@ -135,8 +137,8 @@ export type SanitizedStringList = string[];
 export type Limit = number;
 export interface DimensionGroup {
   Group: string;
-  Dimensions?: string[];
-  Limit?: number;
+  Dimensions?: string[] | undefined;
+  Limit?: number | undefined;
 }
 export type AdditionalMetricsList = string[];
 export type MetricQueryFilterMap = { [key: string]: string | undefined };
@@ -148,13 +150,13 @@ export interface DescribeDimensionKeysRequest {
   StartTime: Date;
   EndTime: Date;
   Metric: string;
-  PeriodInSeconds?: number;
+  PeriodInSeconds?: number | undefined;
   GroupBy: DimensionGroup;
-  AdditionalMetrics?: string[];
-  PartitionBy?: DimensionGroup;
-  Filter?: { [key: string]: string | undefined };
-  MaxResults?: number;
-  NextToken?: string;
+  AdditionalMetrics?: string[] | undefined;
+  PartitionBy?: DimensionGroup | undefined;
+  Filter?: { [key: string]: string | undefined } | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type DimensionMap = { [key: string]: string | undefined };
 export interface ResponsePartitionKey {
@@ -164,18 +166,18 @@ export type ResponsePartitionKeyList = ResponsePartitionKey[];
 export type AdditionalMetricsMap = { [key: string]: number | undefined };
 export type MetricValuesList = number[];
 export interface DimensionKeyDescription {
-  Dimensions?: { [key: string]: string | undefined };
-  Total?: number;
-  AdditionalMetrics?: { [key: string]: number | undefined };
-  Partitions?: number[];
+  Dimensions?: { [key: string]: string | undefined } | undefined;
+  Total?: number | undefined;
+  AdditionalMetrics?: { [key: string]: number | undefined } | undefined;
+  Partitions?: number[] | undefined;
 }
 export type DimensionKeyDescriptionList = DimensionKeyDescription[];
 export interface DescribeDimensionKeysResponse {
-  AlignedStartTime?: Date;
-  AlignedEndTime?: Date;
-  PartitionKeys?: ResponsePartitionKey[];
-  Keys?: DimensionKeyDescription[];
-  NextToken?: string;
+  AlignedStartTime?: Date | undefined;
+  AlignedEndTime?: Date | undefined;
+  PartitionKeys?: ResponsePartitionKey[] | undefined;
+  Keys?: DimensionKeyDescription[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RequestedDimensionList = string[];
 export interface GetDimensionKeyDetailsRequest {
@@ -183,17 +185,17 @@ export interface GetDimensionKeyDetailsRequest {
   Identifier: string;
   Group: string;
   GroupIdentifier: string;
-  RequestedDimensions?: string[];
+  RequestedDimensions?: string[] | undefined;
 }
 export type DetailStatus = "AVAILABLE" | "PROCESSING" | "UNAVAILABLE" | (string & {});
 export interface DimensionKeyDetail {
-  Value?: string;
-  Dimension?: string;
-  Status?: DetailStatus;
+  Value?: string | undefined;
+  Dimension?: string | undefined;
+  Status?: DetailStatus | undefined;
 }
 export type DimensionKeyDetailList = DimensionKeyDetail[];
 export interface GetDimensionKeyDetailsResponse {
-  Dimensions?: DimensionKeyDetail[];
+  Dimensions?: DimensionKeyDetail[] | undefined;
 }
 export type TextFormat = "PLAIN_TEXT" | "MARKDOWN" | (string & {});
 export type AcceptLanguage = "EN_US" | (string & {});
@@ -201,58 +203,58 @@ export interface GetPerformanceAnalysisReportRequest {
   ServiceType: ServiceType;
   Identifier: string;
   AnalysisReportId: string;
-  TextFormat?: TextFormat;
-  AcceptLanguage?: AcceptLanguage;
+  TextFormat?: TextFormat | undefined;
+  AcceptLanguage?: AcceptLanguage | undefined;
 }
 export type AnalysisStatus = "RUNNING" | "SUCCEEDED" | "FAILED" | (string & {});
 export type ContextType = "CAUSAL" | "CONTEXTUAL" | (string & {});
 export type Severity = "LOW" | "MEDIUM" | "HIGH" | (string & {});
 export type MarkdownString = string | redacted.Redacted<string>;
 export interface Recommendation {
-  RecommendationId?: string;
-  RecommendationDescription?: string | redacted.Redacted<string>;
-  RecommendationDetails?: string | redacted.Redacted<string>;
+  RecommendationId?: string | undefined;
+  RecommendationDescription?: string | redacted.Redacted<string> | undefined;
+  RecommendationDetails?: string | redacted.Redacted<string> | undefined;
 }
 export type RecommendationList = Recommendation[];
 export type DescriptiveString = string;
 export type DescriptiveMap = { [key: string]: string | undefined };
 export interface PerformanceInsightsMetric {
-  Metric?: string;
-  DisplayName?: string;
-  Dimensions?: { [key: string]: string | undefined };
-  Filter?: { [key: string]: string | undefined };
-  Value?: number;
+  Metric?: string | undefined;
+  DisplayName?: string | undefined;
+  Dimensions?: { [key: string]: string | undefined } | undefined;
+  Filter?: { [key: string]: string | undefined } | undefined;
+  Value?: number | undefined;
 }
 export interface Data {
-  PerformanceInsightsMetric?: PerformanceInsightsMetric;
+  PerformanceInsightsMetric?: PerformanceInsightsMetric | undefined;
 }
 export type DataList = Data[];
 export interface Insight {
   InsightId: string;
-  InsightType?: string;
-  Context?: ContextType;
-  StartTime?: Date;
-  EndTime?: Date;
-  Severity?: Severity;
-  SupportingInsights?: Insight[];
-  Description?: string | redacted.Redacted<string>;
-  Recommendations?: Recommendation[];
-  InsightData?: Data[];
-  BaselineData?: Data[];
+  InsightType?: string | undefined;
+  Context?: ContextType | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Severity?: Severity | undefined;
+  SupportingInsights?: Insight[] | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  Recommendations?: Recommendation[] | undefined;
+  InsightData?: Data[] | undefined;
+  BaselineData?: Data[] | undefined;
 }
 export type InsightList = Insight[];
 export interface AnalysisReport {
   AnalysisReportId: string;
-  Identifier?: string;
-  ServiceType?: ServiceType;
-  CreateTime?: Date;
-  StartTime?: Date;
-  EndTime?: Date;
-  Status?: AnalysisStatus;
-  Insights?: Insight[];
+  Identifier?: string | undefined;
+  ServiceType?: ServiceType | undefined;
+  CreateTime?: Date | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Status?: AnalysisStatus | undefined;
+  Insights?: Insight[] | undefined;
 }
 export interface GetPerformanceAnalysisReportResponse {
-  AnalysisReport?: AnalysisReport;
+  AnalysisReport?: AnalysisReport | undefined;
 }
 export interface GetResourceMetadataRequest {
   ServiceType: ServiceType;
@@ -267,17 +269,17 @@ export type FeatureStatus =
   | "UNKNOWN"
   | (string & {});
 export interface FeatureMetadata {
-  Status?: FeatureStatus;
+  Status?: FeatureStatus | undefined;
 }
 export type FeatureMetadataMap = { [key: string]: FeatureMetadata | undefined };
 export interface GetResourceMetadataResponse {
-  Identifier?: string;
-  Features?: { [key: string]: FeatureMetadata | undefined };
+  Identifier?: string | undefined;
+  Features?: { [key: string]: FeatureMetadata | undefined } | undefined;
 }
 export interface MetricQuery {
   Metric: string;
-  GroupBy?: DimensionGroup;
-  Filter?: { [key: string]: string | undefined };
+  GroupBy?: DimensionGroup | undefined;
+  Filter?: { [key: string]: string | undefined } | undefined;
 }
 export type MetricQueryList = MetricQuery[];
 export type PeriodAlignment = "END_TIME" | "START_TIME" | (string & {});
@@ -287,14 +289,14 @@ export interface GetResourceMetricsRequest {
   MetricQueries: MetricQuery[];
   StartTime: Date;
   EndTime: Date;
-  PeriodInSeconds?: number;
-  MaxResults?: number;
-  NextToken?: string;
-  PeriodAlignment?: PeriodAlignment;
+  PeriodInSeconds?: number | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  PeriodAlignment?: PeriodAlignment | undefined;
 }
 export interface ResponseResourceMetricKey {
   Metric: string;
-  Dimensions?: { [key: string]: string | undefined };
+  Dimensions?: { [key: string]: string | undefined } | undefined;
 }
 export interface DataPoint {
   Timestamp: Date;
@@ -302,16 +304,16 @@ export interface DataPoint {
 }
 export type DataPointsList = DataPoint[];
 export interface MetricKeyDataPoints {
-  Key?: ResponseResourceMetricKey;
-  DataPoints?: DataPoint[];
+  Key?: ResponseResourceMetricKey | undefined;
+  DataPoints?: DataPoint[] | undefined;
 }
 export type MetricKeyDataPointsList = MetricKeyDataPoints[];
 export interface GetResourceMetricsResponse {
-  AlignedStartTime?: Date;
-  AlignedEndTime?: Date;
-  Identifier?: string;
-  MetricList?: MetricKeyDataPoints[];
-  NextToken?: string;
+  AlignedStartTime?: Date | undefined;
+  AlignedEndTime?: Date | undefined;
+  Identifier?: string | undefined;
+  MetricList?: MetricKeyDataPoints[] | undefined;
+  NextToken?: string | undefined;
 }
 export type DimensionsMetricList = string[];
 export type FineGrainedAction =
@@ -324,79 +326,79 @@ export interface ListAvailableResourceDimensionsRequest {
   ServiceType: ServiceType;
   Identifier: string;
   Metrics: string[];
-  MaxResults?: number;
-  NextToken?: string;
-  AuthorizedActions?: FineGrainedAction[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  AuthorizedActions?: FineGrainedAction[] | undefined;
 }
 export interface DimensionDetail {
-  Identifier?: string;
+  Identifier?: string | undefined;
 }
 export type DimensionDetailList = DimensionDetail[];
 export interface DimensionGroupDetail {
-  Group?: string;
-  Dimensions?: DimensionDetail[];
+  Group?: string | undefined;
+  Dimensions?: DimensionDetail[] | undefined;
 }
 export type DimensionGroupDetailList = DimensionGroupDetail[];
 export interface MetricDimensionGroups {
-  Metric?: string;
-  Groups?: DimensionGroupDetail[];
+  Metric?: string | undefined;
+  Groups?: DimensionGroupDetail[] | undefined;
 }
 export type MetricDimensionsList = MetricDimensionGroups[];
 export interface ListAvailableResourceDimensionsResponse {
-  MetricDimensions?: MetricDimensionGroups[];
-  NextToken?: string;
+  MetricDimensions?: MetricDimensionGroups[] | undefined;
+  NextToken?: string | undefined;
 }
 export type MetricTypeList = string[];
 export interface ListAvailableResourceMetricsRequest {
   ServiceType: ServiceType;
   Identifier: string;
   MetricTypes: string[];
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type Description = string;
 export interface ResponseResourceMetric {
-  Metric?: string;
-  Description?: string;
-  Unit?: string;
+  Metric?: string | undefined;
+  Description?: string | undefined;
+  Unit?: string | undefined;
 }
 export type ResponseResourceMetricList = ResponseResourceMetric[];
 export interface ListAvailableResourceMetricsResponse {
-  Metrics?: ResponseResourceMetric[];
-  NextToken?: string;
+  Metrics?: ResponseResourceMetric[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RecommendationIdList = string[];
 export interface ListPerformanceAnalysisReportRecommendationsRequest {
   ServiceType: ServiceType;
   Identifier: string;
   AnalysisReportId: string;
-  RecommendationIds?: string[];
-  MaxResults?: number;
-  NextToken?: string;
+  RecommendationIds?: string[] | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPerformanceAnalysisReportRecommendationsResponse {
-  Recommendations?: Recommendation[];
-  NextToken?: string;
+  Recommendations?: Recommendation[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListPerformanceAnalysisReportsRequest {
   ServiceType: ServiceType;
   Identifier: string;
-  NextToken?: string;
-  MaxResults?: number;
-  ListTags?: boolean;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ListTags?: boolean | undefined;
 }
 export interface AnalysisReportSummary {
-  AnalysisReportId?: string;
-  CreateTime?: Date;
-  StartTime?: Date;
-  EndTime?: Date;
-  Status?: AnalysisStatus;
-  Tags?: Tag[];
+  AnalysisReportId?: string | undefined;
+  CreateTime?: Date | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  Status?: AnalysisStatus | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type AnalysisReportSummaryList = AnalysisReportSummary[];
 export interface ListPerformanceAnalysisReportsResponse {
-  AnalysisReports?: AnalysisReportSummary[];
-  NextToken?: string;
+  AnalysisReports?: AnalysisReportSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type AmazonResourceName = string;
 export interface ListTagsForResourceRequest {
@@ -404,7 +406,7 @@ export interface ListTagsForResourceRequest {
   ResourceARN: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface TagResourceRequest {
   ServiceType: ServiceType;
@@ -430,7 +432,7 @@ export type CreatePerformanceAnalysisReportError =
  * DB instance.
  */
 export const createPerformanceAnalysisReport: API.OperationMethod<
-  CreatePerformanceAnalysisReportRequest,
+  CreatePerformanceAnalysisReportRequest & RegionInput,
   CreatePerformanceAnalysisReportResponse,
   CreatePerformanceAnalysisReportError,
   Credentials | HttpClient.HttpClient
@@ -438,6 +440,7 @@ export const createPerformanceAnalysisReport: API.OperationMethod<
   input: __S(112, __c7, 0) as any as S.Schema<CreatePerformanceAnalysisReportRequest>,
   output: __S(113, __c7, 1) as any as S.Schema<CreatePerformanceAnalysisReportResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreatePerformanceAnalysisReport",
@@ -454,7 +457,7 @@ export type DeletePerformanceAnalysisReportError =
  * Deletes a performance analysis report.
  */
 export const deletePerformanceAnalysisReport: API.OperationMethod<
-  DeletePerformanceAnalysisReportRequest,
+  DeletePerformanceAnalysisReportRequest & RegionInput,
   DeletePerformanceAnalysisReportResponse,
   DeletePerformanceAnalysisReportError,
   Credentials | HttpClient.HttpClient
@@ -462,6 +465,7 @@ export const deletePerformanceAnalysisReport: API.OperationMethod<
   input: __S(144, __c9, 0) as any as S.Schema<DeletePerformanceAnalysisReportRequest>,
   output: __S(160, __c10, 0) as any as S.Schema<DeletePerformanceAnalysisReportResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePerformanceAnalysisReport",
@@ -481,7 +485,7 @@ export type DescribeDimensionKeysError =
  * only the first 500 bytes are returned.
  */
 export const describeDimensionKeys: API.PaginatedOperationMethod<
-  DescribeDimensionKeysRequest,
+  DescribeDimensionKeysRequest & RegionInput,
   DescribeDimensionKeysResponse,
   DescribeDimensionKeysError,
   Credentials | HttpClient.HttpClient,
@@ -490,6 +494,7 @@ export const describeDimensionKeys: API.PaginatedOperationMethod<
   input: __S(176, __c11, 0) as any as S.Schema<DescribeDimensionKeysRequest>,
   output: __S(183, __c11, 7) as any as S.Schema<DescribeDimensionKeysResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDimensionKeys",
@@ -514,7 +519,7 @@ export type GetDimensionKeyDetailsError =
  * SQL statement text, lock snapshots, and execution plans.
  */
 export const getDimensionKeyDetails: API.OperationMethod<
-  GetDimensionKeyDetailsRequest,
+  GetDimensionKeyDetailsRequest & RegionInput,
   GetDimensionKeyDetailsResponse,
   GetDimensionKeyDetailsError,
   Credentials | HttpClient.HttpClient
@@ -522,6 +527,7 @@ export const getDimensionKeyDetails: API.OperationMethod<
   input: __S(240, __c15, 0) as any as S.Schema<GetDimensionKeyDetailsRequest>,
   output: __S(243, __c15, 3) as any as S.Schema<GetDimensionKeyDetailsResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDimensionKeyDetails",
@@ -541,7 +547,7 @@ export type GetPerformanceAnalysisReportError =
  * `description` and `recommendation` fields.
  */
 export const getPerformanceAnalysisReport: API.OperationMethod<
-  GetPerformanceAnalysisReportRequest,
+  GetPerformanceAnalysisReportRequest & RegionInput,
   GetPerformanceAnalysisReportResponse,
   GetPerformanceAnalysisReportError,
   Credentials | HttpClient.HttpClient
@@ -549,6 +555,7 @@ export const getPerformanceAnalysisReport: API.OperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<GetPerformanceAnalysisReportRequest>,
   output: __S(263, __c16, 7) as any as S.Schema<GetPerformanceAnalysisReportResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPerformanceAnalysisReport",
@@ -566,7 +573,7 @@ export type GetResourceMetadataError =
  * that a feature is turned on or off on a specific DB instance.
  */
 export const getResourceMetadata: API.OperationMethod<
-  GetResourceMetadataRequest,
+  GetResourceMetadataRequest & RegionInput,
   GetResourceMetadataResponse,
   GetResourceMetadataError,
   Credentials | HttpClient.HttpClient
@@ -574,6 +581,7 @@ export const getResourceMetadata: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<GetResourceMetadataRequest>,
   output: __S(291, __c18, 3) as any as S.Schema<GetResourceMetadataResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourceMetadata",
@@ -595,7 +603,7 @@ export type GetResourceMetricsError =
  * only the first 500 bytes are returned.
  */
 export const getResourceMetrics: API.PaginatedOperationMethod<
-  GetResourceMetricsRequest,
+  GetResourceMetricsRequest & RegionInput,
   GetResourceMetricsResponse,
   GetResourceMetricsError,
   Credentials | HttpClient.HttpClient,
@@ -604,6 +612,7 @@ export const getResourceMetrics: API.PaginatedOperationMethod<
   input: __S(306, __c19, 2) as any as S.Schema<GetResourceMetricsRequest>,
   output: __S(312, __c19, 8) as any as S.Schema<GetResourceMetricsResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourceMetrics",
@@ -625,7 +634,7 @@ export type ListAvailableResourceDimensionsError =
  * Retrieve the dimensions that can be queried for each specified metric type on a specified DB instance.
  */
 export const listAvailableResourceDimensions: API.PaginatedOperationMethod<
-  ListAvailableResourceDimensionsRequest,
+  ListAvailableResourceDimensionsRequest & RegionInput,
   ListAvailableResourceDimensionsResponse,
   ListAvailableResourceDimensionsError,
   Credentials | HttpClient.HttpClient,
@@ -634,6 +643,7 @@ export const listAvailableResourceDimensions: API.PaginatedOperationMethod<
   input: __S(1, __c0, 1) as any as S.Schema<ListAvailableResourceDimensionsRequest>,
   output: __S(8, __c0, 8) as any as S.Schema<ListAvailableResourceDimensionsResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAvailableResourceDimensions",
@@ -655,7 +665,7 @@ export type ListAvailableResourceMetricsError =
  * Retrieve metrics of the specified types that can be queried for a specified DB instance.
  */
 export const listAvailableResourceMetrics: API.PaginatedOperationMethod<
-  ListAvailableResourceMetricsRequest,
+  ListAvailableResourceMetricsRequest & RegionInput,
   ListAvailableResourceMetricsResponse,
   ListAvailableResourceMetricsError,
   Credentials | HttpClient.HttpClient,
@@ -664,6 +674,7 @@ export const listAvailableResourceMetrics: API.PaginatedOperationMethod<
   input: __S(16, __c1, 0) as any as S.Schema<ListAvailableResourceMetricsRequest>,
   output: __S(19, __c1, 3) as any as S.Schema<ListAvailableResourceMetricsResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAvailableResourceMetrics",
@@ -685,7 +696,7 @@ export type ListPerformanceAnalysisReportRecommendationsError =
  * Retrieves recommendations for a performance analysis report.
  */
 export const listPerformanceAnalysisReportRecommendations: API.PaginatedOperationMethod<
-  ListPerformanceAnalysisReportRecommendationsRequest,
+  ListPerformanceAnalysisReportRecommendationsRequest & RegionInput,
   ListPerformanceAnalysisReportRecommendationsResponse,
   ListPerformanceAnalysisReportRecommendationsError,
   Credentials | HttpClient.HttpClient,
@@ -694,6 +705,7 @@ export const listPerformanceAnalysisReportRecommendations: API.PaginatedOperatio
   input: __S(32, __c2, 0) as any as S.Schema<ListPerformanceAnalysisReportRecommendationsRequest>,
   output: __S(33, __c2, 1) as any as S.Schema<ListPerformanceAnalysisReportRecommendationsResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPerformanceAnalysisReportRecommendations",
@@ -716,7 +728,7 @@ export type ListPerformanceAnalysisReportsError =
  * Lists all the analysis reports created for the DB instance. The reports are sorted based on the start time of each report.
  */
 export const listPerformanceAnalysisReports: API.PaginatedOperationMethod<
-  ListPerformanceAnalysisReportsRequest,
+  ListPerformanceAnalysisReportsRequest & RegionInput,
   ListPerformanceAnalysisReportsResponse,
   ListPerformanceAnalysisReportsError,
   Credentials | HttpClient.HttpClient,
@@ -725,6 +737,7 @@ export const listPerformanceAnalysisReports: API.PaginatedOperationMethod<
   input: __S(48, __c3, 0) as any as S.Schema<ListPerformanceAnalysisReportsRequest>,
   output: __S(51, __c3, 3) as any as S.Schema<ListPerformanceAnalysisReportsResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListPerformanceAnalysisReports",
@@ -746,7 +759,7 @@ export type ListTagsForResourceError =
  * Retrieves all the metadata tags associated with Amazon RDS Performance Insights resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -754,6 +767,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(64, __c4, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(65, __c4, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -770,7 +784,7 @@ export type TagResourceError =
  * Adds metadata tags to the Amazon RDS Performance Insights resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -778,6 +792,7 @@ export const tagResource: API.OperationMethod<
   input: __S(80, __c5, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(160, __c10, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -794,7 +809,7 @@ export type UntagResourceError =
  * Deletes the metadata tags from the Amazon RDS Performance Insights resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -802,6 +817,7 @@ export const untagResource: API.OperationMethod<
   input: __S(96, __c6, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(160, __c10, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InternalServiceError, InvalidArgumentException, NotAuthorizedException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",

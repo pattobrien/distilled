@@ -42,7 +42,7 @@ const executorSpec: SdkSpec = {
   operationDecl: {
     contextType: "ExecutorOpContext",
     commonErrorType: "ExecutorOpError",
-    commonErrorClasses: ["UnknownExecutorError"],
+    serviceErrors: "ExecutorServiceErrors",
     protocol: "ExecutorProtocol",
     retry: "Retry.Retry",
   },

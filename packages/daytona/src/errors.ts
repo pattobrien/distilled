@@ -36,6 +36,7 @@ import type {
   NotFound as CoreNotFound,
   UnprocessableEntity as CoreUnprocessableEntity,
 } from "@distilled.cloud/core/errors";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /**
@@ -43,11 +44,10 @@ import * as Schema from "@distilled.cloud/core/schema-lite-typed";
  * no mapped error class.
  */
 export class UnknownDaytonaError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownDaytonaError>()("UnknownDaytonaError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownDaytonaError>()(
+    "UnknownDaytonaError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper. */
 export class DaytonaParseError
@@ -78,3 +78,11 @@ export type DefaultErrors =
   | CoreUnprocessableEntity
   | CoreLocked
   | ClientErrors;
+
+/**
+ * The errors declared on the Daytona service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`. Today that
+ * is each of core's status classes (401, 403, 404, 429, the 5xx ...).
+ */
+export const DaytonaServiceErrors = API_ERRORS;
+export type DaytonaServiceError = InstanceType<(typeof DaytonaServiceErrors)[number]>;

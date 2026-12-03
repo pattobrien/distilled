@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -216,57 +218,57 @@ export interface AcceptPrimaryEmailUpdateRequest {
 }
 export type PrimaryEmailUpdateStatus = string;
 export interface AcceptPrimaryEmailUpdateResponse {
-  Status?: string;
+  Status?: string | undefined;
 }
 export type AlternateContactType = string;
 export interface DeleteAlternateContactRequest {
   AlternateContactType: string;
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface DeleteAlternateContactResponse {}
 export type RegionName = string;
 export interface DisableRegionRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
   RegionName: string;
 }
 export interface DisableRegionResponse {}
 export interface EnableRegionRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
   RegionName: string;
 }
 export interface EnableRegionResponse {}
 export interface GetAccountInformationRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export type AccountName = string | redacted.Redacted<string>;
 export type AccountCreatedDate = Date;
 export type AccountState = string;
 export interface GetAccountInformationResponse {
-  AccountId?: string;
-  AccountName?: string | redacted.Redacted<string>;
-  AccountCreatedDate?: Date;
-  AccountState?: string;
+  AccountId?: string | undefined;
+  AccountName?: string | redacted.Redacted<string> | undefined;
+  AccountCreatedDate?: Date | undefined;
+  AccountState?: string | undefined;
 }
 export interface GetAlternateContactRequest {
   AlternateContactType: string;
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export type Name = string | redacted.Redacted<string>;
 export type Title = string | redacted.Redacted<string>;
 export type EmailAddress = string | redacted.Redacted<string>;
 export type PhoneNumber = string | redacted.Redacted<string>;
 export interface AlternateContact {
-  Name?: string | redacted.Redacted<string>;
-  Title?: string | redacted.Redacted<string>;
-  EmailAddress?: string | redacted.Redacted<string>;
-  PhoneNumber?: string | redacted.Redacted<string>;
-  AlternateContactType?: string;
+  Name?: string | redacted.Redacted<string> | undefined;
+  Title?: string | redacted.Redacted<string> | undefined;
+  EmailAddress?: string | redacted.Redacted<string> | undefined;
+  PhoneNumber?: string | redacted.Redacted<string> | undefined;
+  AlternateContactType?: string | undefined;
 }
 export interface GetAlternateContactResponse {
-  AlternateContact?: AlternateContact;
+  AlternateContact?: AlternateContact | undefined;
 }
 export interface GetContactInformationRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export type FullName = string | redacted.Redacted<string>;
 export type AddressLine = string | redacted.Redacted<string>;
@@ -281,24 +283,24 @@ export type WebsiteUrl = string | redacted.Redacted<string>;
 export interface ContactInformation {
   FullName: string | redacted.Redacted<string>;
   AddressLine1: string | redacted.Redacted<string>;
-  AddressLine2?: string | redacted.Redacted<string>;
-  AddressLine3?: string | redacted.Redacted<string>;
+  AddressLine2?: string | redacted.Redacted<string> | undefined;
+  AddressLine3?: string | redacted.Redacted<string> | undefined;
   City: string | redacted.Redacted<string>;
-  StateOrRegion?: string | redacted.Redacted<string>;
-  DistrictOrCounty?: string | redacted.Redacted<string>;
+  StateOrRegion?: string | redacted.Redacted<string> | undefined;
+  DistrictOrCounty?: string | redacted.Redacted<string> | undefined;
   PostalCode: string | redacted.Redacted<string>;
   CountryCode: string | redacted.Redacted<string>;
   PhoneNumber: string | redacted.Redacted<string>;
-  CompanyName?: string | redacted.Redacted<string>;
-  WebsiteUrl?: string | redacted.Redacted<string>;
+  CompanyName?: string | redacted.Redacted<string> | undefined;
+  WebsiteUrl?: string | redacted.Redacted<string> | undefined;
 }
 export type PhoneNumberVerificationStatus = string;
 export interface GetContactInformationResponse {
-  ContactInformation?: ContactInformation;
-  VerificationStatus?: string;
+  ContactInformation?: ContactInformation | undefined;
+  VerificationStatus?: string | undefined;
 }
 export interface GetGovCloudAccountInformationRequest {
-  StandardAccountId?: string;
+  StandardAccountId?: string | undefined;
 }
 export type AwsAccountState = string;
 export interface GetGovCloudAccountInformationResponse {
@@ -309,44 +311,44 @@ export interface GetPrimaryEmailRequest {
   AccountId: string;
 }
 export interface GetPrimaryEmailResponse {
-  PrimaryEmail?: string | redacted.Redacted<string>;
+  PrimaryEmail?: string | redacted.Redacted<string> | undefined;
 }
 export interface GetPrimaryEmailUpdateStatusRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface GetPrimaryEmailUpdateStatusResponse {
   Status: string;
-  UpdatedAt?: Date;
+  UpdatedAt?: Date | undefined;
 }
 export interface GetRegionOptStatusRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
   RegionName: string;
 }
 export type RegionOptStatus = string;
 export interface GetRegionOptStatusResponse {
-  RegionName?: string;
-  RegionOptStatus?: string;
+  RegionName?: string | undefined;
+  RegionOptStatus?: string | undefined;
 }
 export type RegionOptStatusList = string[];
 export interface ListRegionsRequest {
-  AccountId?: string;
-  MaxResults?: number;
-  NextToken?: string;
-  RegionOptStatusContains?: string[];
+  AccountId?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  RegionOptStatusContains?: string[] | undefined;
 }
 export interface Region {
-  RegionName?: string;
-  RegionOptStatus?: string;
+  RegionName?: string | undefined;
+  RegionOptStatus?: string | undefined;
 }
 const Region = __S(76, __c19, 0) as any as S.Schema<Region>;
 export type RegionOptList = Region[];
 export interface ListRegionsResponse {
-  NextToken?: string;
-  Regions?: Region[];
+  NextToken?: string | undefined;
+  Regions?: Region[] | undefined;
 }
 export interface PutAccountNameRequest {
   AccountName: string | redacted.Redacted<string>;
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface PutAccountNameResponse {}
 export interface PutAlternateContactRequest {
@@ -355,33 +357,33 @@ export interface PutAlternateContactRequest {
   EmailAddress: string | redacted.Redacted<string>;
   PhoneNumber: string | redacted.Redacted<string>;
   AlternateContactType: string;
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface PutAlternateContactResponse {}
 export interface PutContactInformationRequest {
   ContactInformation: ContactInformation;
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface PutContactInformationResponse {}
 export interface SendPhoneNumberVerificationRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
 }
 export interface SendPhoneNumberVerificationResponse {
-  Status?: string;
+  Status?: string | undefined;
 }
 export interface StartPrimaryEmailUpdateRequest {
   AccountId: string;
   PrimaryEmail: string | redacted.Redacted<string>;
 }
 export interface StartPrimaryEmailUpdateResponse {
-  Status?: string;
+  Status?: string | undefined;
 }
 export interface VerifyPhoneNumberRequest {
-  AccountId?: string;
+  AccountId?: string | undefined;
   Otp: string | redacted.Redacted<string>;
 }
 export interface VerifyPhoneNumberResponse {
-  Status?: string;
+  Status?: string | undefined;
 }
 export type SensitiveString = string | redacted.Redacted<string>;
 export type ValidationExceptionReason = string;
@@ -402,7 +404,7 @@ export type AcceptPrimaryEmailUpdateError =
  * Accepts the request that originated from StartPrimaryEmailUpdate to update the primary email address (also known as the root user email address) for the specified account.
  */
 export const acceptPrimaryEmailUpdate: API.OperationMethod<
-  AcceptPrimaryEmailUpdateRequest,
+  AcceptPrimaryEmailUpdateRequest & RegionInput,
   AcceptPrimaryEmailUpdateResponse,
   AcceptPrimaryEmailUpdateError,
   Credentials | HttpClient.HttpClient
@@ -417,6 +419,7 @@ export const acceptPrimaryEmailUpdate: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AcceptPrimaryEmailUpdate",
@@ -439,7 +442,7 @@ export type DeleteAlternateContactError =
  * Before you can update the alternate contact information for an Amazon Web Services account that is managed by Organizations, you must first enable integration between Amazon Web Services Account Management and Organizations. For more information, see Enable trusted access for Amazon Web Services Account Management.
  */
 export const deleteAlternateContact: API.OperationMethod<
-  DeleteAlternateContactRequest,
+  DeleteAlternateContactRequest & RegionInput,
   DeleteAlternateContactResponse,
   DeleteAlternateContactError,
   Credentials | HttpClient.HttpClient
@@ -453,6 +456,7 @@ export const deleteAlternateContact: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAlternateContact",
@@ -473,7 +477,7 @@ export type DisableRegionError =
  * The act of disabling a Region will remove all IAM access to any resources that reside in that Region.
  */
 export const disableRegion: API.OperationMethod<
-  DisableRegionRequest,
+  DisableRegionRequest & RegionInput,
   DisableRegionResponse,
   DisableRegionError,
   Credentials | HttpClient.HttpClient
@@ -487,6 +491,7 @@ export const disableRegion: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableRegion",
@@ -505,7 +510,7 @@ export type EnableRegionError =
  * Enables (opts-in) a particular Region for an account.
  */
 export const enableRegion: API.OperationMethod<
-  EnableRegionRequest,
+  EnableRegionRequest & RegionInput,
   EnableRegionResponse,
   EnableRegionError,
   Credentials | HttpClient.HttpClient
@@ -519,6 +524,7 @@ export const enableRegion: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableRegion",
@@ -536,7 +542,7 @@ export type GetAccountInformationError =
  * Retrieves information about the specified account including its account name, account ID, account creation date and time, and account state. To use this API, an IAM user or role must have the `account:GetAccountInformation` IAM permission.
  */
 export const getAccountInformation: API.OperationMethod<
-  GetAccountInformationRequest,
+  GetAccountInformationRequest & RegionInput,
   GetAccountInformationResponse,
   GetAccountInformationError,
   Credentials | HttpClient.HttpClient
@@ -549,6 +555,7 @@ export const getAccountInformation: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAccountInformation",
@@ -571,7 +578,7 @@ export type GetAlternateContactError =
  * Before you can update the alternate contact information for an Amazon Web Services account that is managed by Organizations, you must first enable integration between Amazon Web Services Account Management and Organizations. For more information, see Enable trusted access for Amazon Web Services Account Management.
  */
 export const getAlternateContact: API.OperationMethod<
-  GetAlternateContactRequest,
+  GetAlternateContactRequest & RegionInput,
   GetAlternateContactResponse,
   GetAlternateContactError,
   Credentials | HttpClient.HttpClient
@@ -585,6 +592,7 @@ export const getAlternateContact: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAlternateContact",
@@ -605,7 +613,7 @@ export type GetContactInformationError =
  * For complete details about how to use the primary contact operations, see Update the primary contact for your Amazon Web Services account.
  */
 export const getContactInformation: API.OperationMethod<
-  GetContactInformationRequest,
+  GetContactInformationRequest & RegionInput,
   GetContactInformationResponse,
   GetContactInformationError,
   Credentials | HttpClient.HttpClient
@@ -619,6 +627,7 @@ export const getContactInformation: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetContactInformation",
@@ -638,7 +647,7 @@ export type GetGovCloudAccountInformationError =
  * Retrieves information about the GovCloud account linked to the specified standard account (if it exists) including the GovCloud account ID and state. To use this API, an IAM user or role must have the `account:GetGovCloudAccountInformation` IAM permission.
  */
 export const getGovCloudAccountInformation: API.OperationMethod<
-  GetGovCloudAccountInformationRequest,
+  GetGovCloudAccountInformationRequest & RegionInput,
   GetGovCloudAccountInformationResponse,
   GetGovCloudAccountInformationError,
   Credentials | HttpClient.HttpClient
@@ -653,6 +662,7 @@ export const getGovCloudAccountInformation: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetGovCloudAccountInformation",
@@ -671,7 +681,7 @@ export type GetPrimaryEmailError =
  * Retrieves the primary email address for the specified account.
  */
 export const getPrimaryEmail: API.OperationMethod<
-  GetPrimaryEmailRequest,
+  GetPrimaryEmailRequest & RegionInput,
   GetPrimaryEmailResponse,
   GetPrimaryEmailError,
   Credentials | HttpClient.HttpClient
@@ -685,6 +695,7 @@ export const getPrimaryEmail: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPrimaryEmail",
@@ -703,7 +714,7 @@ export type GetPrimaryEmailUpdateStatusError =
  * Retrieves the status of the most recent primary email update for the specified account. For complete details about how to update the primary email address, see Update the primary email address for your AWS account.
  */
 export const getPrimaryEmailUpdateStatus: API.OperationMethod<
-  GetPrimaryEmailUpdateStatusRequest,
+  GetPrimaryEmailUpdateStatusRequest & RegionInput,
   GetPrimaryEmailUpdateStatusResponse,
   GetPrimaryEmailUpdateStatusError,
   Credentials | HttpClient.HttpClient
@@ -717,6 +728,7 @@ export const getPrimaryEmailUpdateStatus: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPrimaryEmailUpdateStatus",
@@ -734,7 +746,7 @@ export type GetRegionOptStatusError =
  * Retrieves the opt-in status of a particular Region.
  */
 export const getRegionOptStatus: API.OperationMethod<
-  GetRegionOptStatusRequest,
+  GetRegionOptStatusRequest & RegionInput,
   GetRegionOptStatusResponse,
   GetRegionOptStatusError,
   Credentials | HttpClient.HttpClient
@@ -747,6 +759,7 @@ export const getRegionOptStatus: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRegionOptStatus",
@@ -764,7 +777,7 @@ export type ListRegionsError =
  * Lists all the Regions for a given account and their respective opt-in statuses. Optionally, this list can be filtered by the `region-opt-status-contains` parameter.
  */
 export const listRegions: API.PaginatedOperationMethod<
-  ListRegionsRequest,
+  ListRegionsRequest & RegionInput,
   ListRegionsResponse,
   ListRegionsError,
   Credentials | HttpClient.HttpClient,
@@ -778,6 +791,7 @@ export const listRegions: API.PaginatedOperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegions",
@@ -801,7 +815,7 @@ export type PutAccountNameError =
  * Updates the account name of the specified account. To use this API, IAM principals must have the `account:PutAccountName` IAM permission.
  */
 export const putAccountName: API.OperationMethod<
-  PutAccountNameRequest,
+  PutAccountNameRequest & RegionInput,
   PutAccountNameResponse,
   PutAccountNameError,
   Credentials | HttpClient.HttpClient
@@ -814,6 +828,7 @@ export const putAccountName: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAccountName",
@@ -835,7 +850,7 @@ export type PutAlternateContactError =
  * Before you can update the alternate contact information for an Amazon Web Services account that is managed by Organizations, you must first enable integration between Amazon Web Services Account Management and Organizations. For more information, see Enable trusted access for Amazon Web Services Account Management.
  */
 export const putAlternateContact: API.OperationMethod<
-  PutAlternateContactRequest,
+  PutAlternateContactRequest & RegionInput,
   PutAlternateContactResponse,
   PutAlternateContactError,
   Credentials | HttpClient.HttpClient
@@ -848,6 +863,7 @@ export const putAlternateContact: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutAlternateContact",
@@ -867,7 +883,7 @@ export type PutContactInformationError =
  * For complete details about how to use the primary contact operations, see Update the primary contact for your Amazon Web Services account.
  */
 export const putContactInformation: API.OperationMethod<
-  PutContactInformationRequest,
+  PutContactInformationRequest & RegionInput,
   PutContactInformationResponse,
   PutContactInformationError,
   Credentials | HttpClient.HttpClient
@@ -880,6 +896,7 @@ export const putContactInformation: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutContactInformation",
@@ -901,7 +918,7 @@ export type SendPhoneNumberVerificationError =
  * For complete details about how to use the primary contact operations, see Update the primary contact for your Amazon Web Services account.
  */
 export const sendPhoneNumberVerification: API.OperationMethod<
-  SendPhoneNumberVerificationRequest,
+  SendPhoneNumberVerificationRequest & RegionInput,
   SendPhoneNumberVerificationResponse,
   SendPhoneNumberVerificationError,
   Credentials | HttpClient.HttpClient
@@ -916,6 +933,7 @@ export const sendPhoneNumberVerification: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendPhoneNumberVerification",
@@ -935,7 +953,7 @@ export type StartPrimaryEmailUpdateError =
  * Starts the process to update the primary email address for the specified account.
  */
 export const startPrimaryEmailUpdate: API.OperationMethod<
-  StartPrimaryEmailUpdateRequest,
+  StartPrimaryEmailUpdateRequest & RegionInput,
   StartPrimaryEmailUpdateResponse,
   StartPrimaryEmailUpdateError,
   Credentials | HttpClient.HttpClient
@@ -950,6 +968,7 @@ export const startPrimaryEmailUpdate: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartPrimaryEmailUpdate",
@@ -971,7 +990,7 @@ export type VerifyPhoneNumberError =
  * For complete details about how to use the primary contact operations, see Update the primary contact for your Amazon Web Services account.
  */
 export const verifyPhoneNumber: API.OperationMethod<
-  VerifyPhoneNumberRequest,
+  VerifyPhoneNumberRequest & RegionInput,
   VerifyPhoneNumberResponse,
   VerifyPhoneNumberError,
   Credentials | HttpClient.HttpClient
@@ -986,6 +1005,7 @@ export const verifyPhoneNumber: API.OperationMethod<
     TooManyRequestsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyPhoneNumber",

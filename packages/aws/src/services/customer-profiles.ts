@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -108,7 +110,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -120,7 +122,7 @@ export class ThrottlingException
     "ThrottlingException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export type Uuid = string;
 export type Name = string;
 export type String1To255 = string;
@@ -132,8 +134,8 @@ export interface AddProfileKeyRequest {
   DomainName: string;
 }
 export interface AddProfileKeyResponse {
-  KeyName?: string;
-  Values?: string[];
+  KeyName?: string | undefined;
+  Values?: string[] | undefined;
 }
 export type DestinationArnString = string;
 export type DestinationRoleArn = string;
@@ -150,17 +152,17 @@ export type End = number;
 export type RangeUnit = "DAYS" | (string & {});
 export interface RangeOverride {
   Start: number;
-  End?: number;
+  End?: number | undefined;
   Unit: RangeUnit;
 }
 export interface ConditionOverrides {
-  Range?: RangeOverride;
+  Range?: RangeOverride | undefined;
 }
 export interface BatchGetCalculatedAttributeForProfileRequest {
   CalculatedAttributeName: string;
   DomainName: string;
   ProfileIds: string[];
-  ConditionOverrides?: ConditionOverrides;
+  ConditionOverrides?: ConditionOverrides | undefined;
 }
 export type String1To1000 = string;
 export interface BatchGetCalculatedAttributeForProfileError_ {
@@ -172,18 +174,60 @@ export type BatchGetCalculatedAttributeForProfileErrorList =
   BatchGetCalculatedAttributeForProfileError_[];
 export type DisplayName = string;
 export interface CalculatedAttributeValue {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  IsDataPartial?: string;
-  ProfileId?: string;
-  Value?: string;
-  LastObjectTimestamp?: Date;
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  IsDataPartial?: string | undefined;
+  ProfileId?: string | undefined;
+  Value?: string | undefined;
+  LastObjectTimestamp?: Date | undefined;
 }
 export type CalculatedAttributeValueList = CalculatedAttributeValue[];
 export interface BatchGetCalculatedAttributeForProfileResponse {
-  Errors?: BatchGetCalculatedAttributeForProfileError_[];
-  CalculatedAttributeValues?: CalculatedAttributeValue[];
-  ConditionOverrides?: ConditionOverrides;
+  Errors?: BatchGetCalculatedAttributeForProfileError_[] | undefined;
+  CalculatedAttributeValues?: CalculatedAttributeValue[] | undefined;
+  ConditionOverrides?: ConditionOverrides | undefined;
+}
+export type IntentDomain = "DEFAULT" | (string & {});
+export type IntentType =
+  | "PRICE_SENSITIVITY"
+  | "WEB_SESSION_SUMMARY"
+  | "UPGRADE_UPSELL_PROPENSITY"
+  | "LAST_SEARCH_INTENT"
+  | (string & {});
+export type IntentTypeList = IntentType[];
+export type BatchGetIntentForProfileRequestKeyNameString = string;
+export type KeyValueMember = string;
+export type KeyValues = string[];
+export interface BatchGetIntentForProfileRequest {
+  DomainName: string;
+  IntentDomain: IntentDomain;
+  Intents: IntentType[];
+  KeyName: string;
+  KeyValues: string[];
+}
+export type SensitiveString1To4000 = string | redacted.Redacted<string>;
+export type SensitiveString1To255 = string | redacted.Redacted<string>;
+export interface IntentResult {
+  IntentType: IntentType;
+  Summary?: string | redacted.Redacted<string> | undefined;
+  Value?: string | redacted.Redacted<string> | undefined;
+}
+export type IntentResultList = IntentResult[];
+export type IntentErrorCode =
+  | "INSUFFICIENT_DATA"
+  | "INTENT_NOT_ENABLED"
+  | "INTERNAL_SERVER_ERROR"
+  | (string & {});
+export type IntentErrorMessageString = string;
+export interface IntentError {
+  IntentType: IntentType;
+  Code: IntentErrorCode;
+  Message?: string | undefined;
+}
+export type IntentErrorList = IntentError[];
+export interface BatchGetIntentForProfileResponse {
+  Intents: IntentResult[];
+  Errors: IntentError[];
 }
 export type BatchGetProfileIdList = string[];
 export interface BatchGetProfileRequest {
@@ -196,26 +240,25 @@ export interface BatchGetProfileError_ {
   ProfileId: string;
 }
 export type BatchGetProfileErrorList = BatchGetProfileError_[];
-export type SensitiveString1To255 = string | redacted.Redacted<string>;
 export type SensitiveString1To1000 = string | redacted.Redacted<string>;
 export type PartyType = "INDIVIDUAL" | "BUSINESS" | "OTHER" | (string & {});
 export type Gender = "MALE" | "FEMALE" | "UNSPECIFIED" | (string & {});
 export interface Address {
-  Address1?: string;
-  Address2?: string;
-  Address3?: string;
-  Address4?: string;
-  City?: string;
-  County?: string;
-  State?: string;
-  Province?: string;
-  Country?: string;
-  PostalCode?: string;
+  Address1?: string | undefined;
+  Address2?: string | undefined;
+  Address3?: string | undefined;
+  Address4?: string | undefined;
+  City?: string | undefined;
+  County?: string | undefined;
+  State?: string | undefined;
+  Province?: string | undefined;
+  Country?: string | undefined;
+  PostalCode?: string | undefined;
 }
 export type Attributes = { [key: string]: string | undefined };
 export interface FoundByKeyValue {
-  KeyName?: string;
-  Values?: string[];
+  KeyName?: string | undefined;
+  Values?: string[] | undefined;
 }
 export type FoundByList = FoundByKeyValue[];
 export type ProfileType = "ACCOUNT_PROFILE" | "PROFILE" | (string & {});
@@ -229,50 +272,50 @@ export type ContactType =
   | "BusinessEmailAddress"
   | (string & {});
 export interface ContactPreference {
-  KeyName?: string;
-  KeyValue?: string;
-  ProfileId?: string;
-  ContactType?: ContactType;
+  KeyName?: string | undefined;
+  KeyValue?: string | undefined;
+  ProfileId?: string | undefined;
+  ContactType?: ContactType | undefined;
 }
 export type PhonePreferenceList = ContactPreference[];
 export type EmailPreferenceList = ContactPreference[];
 export interface EngagementPreferences {
-  Phone?: ContactPreference[];
-  Email?: ContactPreference[];
+  Phone?: ContactPreference[] | undefined;
+  Email?: ContactPreference[] | undefined;
 }
 export interface Profile {
-  ProfileId?: string;
-  AccountNumber?: string | redacted.Redacted<string>;
-  AdditionalInformation?: string | redacted.Redacted<string>;
-  PartyType?: PartyType;
-  BusinessName?: string | redacted.Redacted<string>;
-  FirstName?: string | redacted.Redacted<string>;
-  MiddleName?: string | redacted.Redacted<string>;
-  LastName?: string | redacted.Redacted<string>;
-  BirthDate?: string | redacted.Redacted<string>;
-  Gender?: Gender;
-  PhoneNumber?: string | redacted.Redacted<string>;
-  MobilePhoneNumber?: string | redacted.Redacted<string>;
-  HomePhoneNumber?: string | redacted.Redacted<string>;
-  BusinessPhoneNumber?: string | redacted.Redacted<string>;
-  EmailAddress?: string | redacted.Redacted<string>;
-  PersonalEmailAddress?: string | redacted.Redacted<string>;
-  BusinessEmailAddress?: string | redacted.Redacted<string>;
-  Address?: Address;
-  ShippingAddress?: Address;
-  MailingAddress?: Address;
-  BillingAddress?: Address;
-  Attributes?: { [key: string]: string | undefined };
-  FoundByItems?: FoundByKeyValue[];
-  PartyTypeString?: string | redacted.Redacted<string>;
-  GenderString?: string | redacted.Redacted<string>;
-  ProfileType?: ProfileType;
-  EngagementPreferences?: EngagementPreferences;
+  ProfileId?: string | undefined;
+  AccountNumber?: string | redacted.Redacted<string> | undefined;
+  AdditionalInformation?: string | redacted.Redacted<string> | undefined;
+  PartyType?: PartyType | undefined;
+  BusinessName?: string | redacted.Redacted<string> | undefined;
+  FirstName?: string | redacted.Redacted<string> | undefined;
+  MiddleName?: string | redacted.Redacted<string> | undefined;
+  LastName?: string | redacted.Redacted<string> | undefined;
+  BirthDate?: string | redacted.Redacted<string> | undefined;
+  Gender?: Gender | undefined;
+  PhoneNumber?: string | redacted.Redacted<string> | undefined;
+  MobilePhoneNumber?: string | redacted.Redacted<string> | undefined;
+  HomePhoneNumber?: string | redacted.Redacted<string> | undefined;
+  BusinessPhoneNumber?: string | redacted.Redacted<string> | undefined;
+  EmailAddress?: string | redacted.Redacted<string> | undefined;
+  PersonalEmailAddress?: string | redacted.Redacted<string> | undefined;
+  BusinessEmailAddress?: string | redacted.Redacted<string> | undefined;
+  Address?: Address | undefined;
+  ShippingAddress?: Address | undefined;
+  MailingAddress?: Address | undefined;
+  BillingAddress?: Address | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  FoundByItems?: FoundByKeyValue[] | undefined;
+  PartyTypeString?: string | redacted.Redacted<string> | undefined;
+  GenderString?: string | redacted.Redacted<string> | undefined;
+  ProfileType?: ProfileType | undefined;
+  EngagementPreferences?: EngagementPreferences | undefined;
 }
 export type ProfileList = Profile[];
 export interface BatchGetProfileResponse {
-  Errors?: BatchGetProfileError_[];
-  Profiles?: Profile[];
+  Errors?: BatchGetProfileError_[] | undefined;
+  Profiles?: Profile[] | undefined;
 }
 export type StringifiedJson = string | redacted.Redacted<string>;
 export interface BatchPutProfileObjectRequestItem {
@@ -295,12 +338,12 @@ export type Text = string;
 export interface BatchPutProfileObjectErrorItem {
   Id: string;
   Code: number;
-  Message?: string;
+  Message?: string | undefined;
 }
 export type BatchPutProfileObjectErrorList = BatchPutProfileObjectErrorItem[];
 export interface BatchPutProfileObjectResponse {
-  Successful?: BatchPutProfileObjectResponseItem[];
-  Failed?: BatchPutProfileObjectErrorItem[];
+  Successful?: BatchPutProfileObjectResponseItem[] | undefined;
+  Failed?: BatchPutProfileObjectErrorItem[] | undefined;
 }
 export type SensitiveText = string | redacted.Redacted<string>;
 export type AttributeName = string;
@@ -321,11 +364,11 @@ export interface ValueRange {
   End: number;
 }
 export interface Range {
-  Value?: number;
-  Unit?: Unit;
-  ValueRange?: ValueRange;
-  TimestampSource?: string;
-  TimestampFormat?: string;
+  Value?: number | undefined;
+  Unit?: Unit | undefined;
+  ValueRange?: ValueRange | undefined;
+  TimestampSource?: string | undefined;
+  TimestampFormat?: string | undefined;
 }
 export type ObjectCount = number;
 export type Operator = "EQUAL_TO" | "GREATER_THAN" | "LESS_THAN" | "NOT_EQUAL_TO" | (string & {});
@@ -334,9 +377,9 @@ export interface Threshold {
   Operator: Operator;
 }
 export interface Conditions {
-  Range?: Range;
-  ObjectCount?: number;
-  Threshold?: Threshold;
+  Range?: Range | undefined;
+  ObjectCount?: number | undefined;
+  Threshold?: Threshold | undefined;
 }
 export type Include = "ALL" | "ANY" | "NONE" | (string & {});
 export type Type = "ALL" | "ANY" | "NONE" | (string & {});
@@ -394,35 +437,35 @@ export type TagMap = { [key: string]: string | undefined };
 export interface CreateCalculatedAttributeDefinitionRequest {
   DomainName: string;
   CalculatedAttributeName: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
   AttributeDetails: AttributeDetails;
-  Conditions?: Conditions;
-  Filter?: Filter;
+  Conditions?: Conditions | undefined;
+  Filter?: Filter | undefined;
   Statistic: Statistic;
-  UseHistoricalData?: boolean;
-  Tags?: { [key: string]: string | undefined };
+  UseHistoricalData?: boolean | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ReadinessStatus = "PREPARING" | "IN_PROGRESS" | "COMPLETED" | "FAILED" | (string & {});
 export type PercentageInteger = number;
 export interface Readiness {
-  ProgressPercentage?: number;
-  Message?: string;
+  ProgressPercentage?: number | undefined;
+  Message?: string | undefined;
 }
 export interface CreateCalculatedAttributeDefinitionResponse {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  AttributeDetails?: AttributeDetails;
-  Conditions?: Conditions;
-  Filter?: Filter;
-  Statistic?: Statistic;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  UseHistoricalData?: boolean;
-  Status?: ReadinessStatus;
-  Readiness?: Readiness;
-  Tags?: { [key: string]: string | undefined };
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  AttributeDetails?: AttributeDetails | undefined;
+  Conditions?: Conditions | undefined;
+  Filter?: Filter | undefined;
+  Statistic?: Statistic | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  UseHistoricalData?: boolean | undefined;
+  Status?: ReadinessStatus | undefined;
+  Readiness?: Readiness | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ExpirationDaysInteger = number;
 export type EncryptionKey = string;
@@ -449,29 +492,29 @@ export interface Consolidation {
 export type ConflictResolvingModel = "RECENCY" | "SOURCE" | (string & {});
 export interface ConflictResolution {
   ConflictResolvingModel: ConflictResolvingModel;
-  SourceName?: string;
+  SourceName?: string | undefined;
 }
 export type Double0To1 = number;
 export interface AutoMerging {
   Enabled: boolean;
-  Consolidation?: Consolidation;
-  ConflictResolution?: ConflictResolution;
-  MinAllowedConfidenceScoreForMerging?: number;
+  Consolidation?: Consolidation | undefined;
+  ConflictResolution?: ConflictResolution | undefined;
+  MinAllowedConfidenceScoreForMerging?: number | undefined;
 }
 export type S3BucketName = string;
 export type S3KeyNameCustomerOutputConfig = string;
 export interface S3ExportingConfig {
   S3BucketName: string;
-  S3KeyName?: string;
+  S3KeyName?: string | undefined;
 }
 export interface ExportingConfig {
-  S3Exporting?: S3ExportingConfig;
+  S3Exporting?: S3ExportingConfig | undefined;
 }
 export interface MatchingRequest {
   Enabled: boolean;
-  JobSchedule?: JobSchedule;
-  AutoMerging?: AutoMerging;
-  ExportingConfig?: ExportingConfig;
+  JobSchedule?: JobSchedule | undefined;
+  AutoMerging?: AutoMerging | undefined;
+  ExportingConfig?: ExportingConfig | undefined;
 }
 export type MatchingRuleAttributeList = string[];
 export interface MatchingRule {
@@ -486,64 +529,64 @@ export type PhoneNumberList = string[];
 export type EmailList = string[];
 export interface AttributeTypesSelector {
   AttributeMatchingModel: AttributeMatchingModel;
-  Address?: string[];
-  PhoneNumber?: string[];
-  EmailAddress?: string[];
+  Address?: string[] | undefined;
+  PhoneNumber?: string[] | undefined;
+  EmailAddress?: string[] | undefined;
 }
 export interface RuleBasedMatchingRequest {
   Enabled: boolean;
-  MatchingRules?: MatchingRule[];
-  MaxAllowedRuleLevelForMerging?: number;
-  MaxAllowedRuleLevelForMatching?: number;
-  AttributeTypesSelector?: AttributeTypesSelector;
-  ConflictResolution?: ConflictResolution;
-  ExportingConfig?: ExportingConfig;
+  MatchingRules?: MatchingRule[] | undefined;
+  MaxAllowedRuleLevelForMerging?: number | undefined;
+  MaxAllowedRuleLevelForMatching?: number | undefined;
+  AttributeTypesSelector?: AttributeTypesSelector | undefined;
+  ConflictResolution?: ConflictResolution | undefined;
+  ExportingConfig?: ExportingConfig | undefined;
 }
 export interface DataStoreRequest {
-  Enabled?: boolean;
+  Enabled?: boolean | undefined;
 }
 export interface CreateDomainRequest {
   DomainName: string;
   DefaultExpirationDays: number;
-  DefaultEncryptionKey?: string;
-  DeadLetterQueueUrl?: string;
-  Matching?: MatchingRequest;
-  RuleBasedMatching?: RuleBasedMatchingRequest;
-  DataStore?: DataStoreRequest;
-  Tags?: { [key: string]: string | undefined };
+  DefaultEncryptionKey?: string | undefined;
+  DeadLetterQueueUrl?: string | undefined;
+  Matching?: MatchingRequest | undefined;
+  RuleBasedMatching?: RuleBasedMatchingRequest | undefined;
+  DataStore?: DataStoreRequest | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface MatchingResponse {
-  Enabled?: boolean;
-  JobSchedule?: JobSchedule;
-  AutoMerging?: AutoMerging;
-  ExportingConfig?: ExportingConfig;
+  Enabled?: boolean | undefined;
+  JobSchedule?: JobSchedule | undefined;
+  AutoMerging?: AutoMerging | undefined;
+  ExportingConfig?: ExportingConfig | undefined;
 }
 export type RuleBasedMatchingStatus = "PENDING" | "IN_PROGRESS" | "ACTIVE" | (string & {});
 export interface RuleBasedMatchingResponse {
-  Enabled?: boolean;
-  MatchingRules?: MatchingRule[];
-  Status?: RuleBasedMatchingStatus;
-  MaxAllowedRuleLevelForMerging?: number;
-  MaxAllowedRuleLevelForMatching?: number;
-  AttributeTypesSelector?: AttributeTypesSelector;
-  ConflictResolution?: ConflictResolution;
-  ExportingConfig?: ExportingConfig;
+  Enabled?: boolean | undefined;
+  MatchingRules?: MatchingRule[] | undefined;
+  Status?: RuleBasedMatchingStatus | undefined;
+  MaxAllowedRuleLevelForMerging?: number | undefined;
+  MaxAllowedRuleLevelForMatching?: number | undefined;
+  AttributeTypesSelector?: AttributeTypesSelector | undefined;
+  ConflictResolution?: ConflictResolution | undefined;
+  ExportingConfig?: ExportingConfig | undefined;
 }
 export interface DataStoreResponse {
-  Enabled?: boolean;
-  Readiness?: Readiness;
+  Enabled?: boolean | undefined;
+  Readiness?: Readiness | undefined;
 }
 export interface CreateDomainResponse {
   DomainName: string;
   DefaultExpirationDays: number;
-  DefaultEncryptionKey?: string;
-  DeadLetterQueueUrl?: string;
-  Matching?: MatchingResponse;
-  RuleBasedMatching?: RuleBasedMatchingResponse;
-  DataStore?: DataStoreResponse;
+  DefaultEncryptionKey?: string | undefined;
+  DeadLetterQueueUrl?: string | undefined;
+  Matching?: MatchingResponse | undefined;
+  RuleBasedMatching?: RuleBasedMatchingResponse | undefined;
+  DataStore?: DataStoreResponse | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type LayoutType = "PROFILE_EXPLORER" | (string & {});
 export type SensitiveString1To2000000 = string | redacted.Redacted<string>;
@@ -552,32 +595,32 @@ export interface CreateDomainLayoutRequest {
   LayoutDefinitionName: string;
   Description: string | redacted.Redacted<string>;
   DisplayName: string;
-  IsDefault?: boolean;
+  IsDefault?: boolean | undefined;
   LayoutType: LayoutType;
   Layout: string | redacted.Redacted<string>;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateDomainLayoutResponse {
   LayoutDefinitionName: string;
   Description: string | redacted.Redacted<string>;
   DisplayName: string;
-  IsDefault?: boolean;
+  IsDefault?: boolean | undefined;
   LayoutType: LayoutType;
   Layout: string | redacted.Redacted<string>;
   Version: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
   CreatedAt: Date;
-  LastUpdatedAt?: Date;
+  LastUpdatedAt?: Date | undefined;
 }
 export interface CreateEventStreamRequest {
   DomainName: string;
   Uri: string;
   EventStreamName: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateEventStreamResponse {
   EventStreamArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type FieldName = string;
 export type ComparisonOperator =
@@ -599,8 +642,8 @@ export type ComparisonOperator =
   | (string & {});
 export type EventTriggerValues = string[];
 export interface ObjectAttribute {
-  Source?: string;
-  FieldName?: string;
+  Source?: string | undefined;
+  FieldName?: string | undefined;
   ComparisonOperator: ComparisonOperator;
   Values: string[];
 }
@@ -615,6 +658,36 @@ export interface EventTriggerCondition {
   LogicalOperator: EventTriggerLogicalOperator;
 }
 export type EventTriggerConditions = EventTriggerCondition[];
+export interface Intent {
+  IntentDomain: IntentDomain;
+  Type: IntentType;
+}
+export type IntentFilterComparisonOperator =
+  | "INCLUSIVE"
+  | "EXCLUSIVE"
+  | "CONTAINS"
+  | "GREATER_THAN"
+  | "LESS_THAN"
+  | "GREATER_THAN_OR_EQUAL"
+  | "LESS_THAN_OR_EQUAL"
+  | "EQUAL"
+  | (string & {});
+export type IntentFilterValues = string[];
+export interface IntentFilterCondition {
+  Intent: Intent;
+  ComparisonOperator: IntentFilterComparisonOperator;
+  Values: string[];
+}
+export type IntentFilterConditions = IntentFilterCondition[];
+export interface IntentFilterGroup {
+  Conditions: IntentFilterCondition[];
+  LogicalOperator: EventTriggerLogicalOperator;
+}
+export type IntentFilterGroups = IntentFilterGroup[];
+export interface IntentFilterDefinition {
+  Groups: IntentFilterGroup[];
+  LogicalOperator: EventTriggerLogicalOperator;
+}
 export type OptionalLong = number;
 export type PeriodUnit = "MINUTES" | "HOURS" | "DAYS" | "WEEKS" | "MONTHS" | (string & {});
 export type MaxSize60 = number;
@@ -622,34 +695,36 @@ export type MaxSize1000 = number;
 export interface Period {
   Unit: PeriodUnit;
   Value: number;
-  MaxInvocationsPerProfile?: number;
-  Unlimited?: boolean;
+  MaxInvocationsPerProfile?: number | undefined;
+  Unlimited?: boolean | undefined;
 }
 export type Periods = Period[];
 export interface EventTriggerLimits {
-  EventExpiration?: number;
-  Periods?: Period[];
+  EventExpiration?: number | undefined;
+  Periods?: Period[] | undefined;
 }
 export interface CreateEventTriggerRequest {
   DomainName: string;
   EventTriggerName: string;
   ObjectTypeName: string;
-  Description?: string | redacted.Redacted<string>;
+  Description?: string | redacted.Redacted<string> | undefined;
   EventTriggerConditions: EventTriggerCondition[];
-  SegmentFilter?: string;
-  EventTriggerLimits?: EventTriggerLimits;
-  Tags?: { [key: string]: string | undefined };
+  SegmentFilter?: string | undefined;
+  IntentFilterDefinition?: IntentFilterDefinition | undefined;
+  EventTriggerLimits?: EventTriggerLimits | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateEventTriggerResponse {
-  EventTriggerName?: string;
-  ObjectTypeName?: string;
-  Description?: string | redacted.Redacted<string>;
-  EventTriggerConditions?: EventTriggerCondition[];
-  SegmentFilter?: string;
-  EventTriggerLimits?: EventTriggerLimits;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  EventTriggerName?: string | undefined;
+  ObjectTypeName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  EventTriggerConditions?: EventTriggerCondition[] | undefined;
+  SegmentFilter?: string | undefined;
+  IntentFilterDefinition?: IntentFilterDefinition | undefined;
+  EventTriggerLimits?: EventTriggerLimits | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type WorkflowType = "APPFLOW_INTEGRATION" | (string & {});
 export type FlowDescription = string;
@@ -665,7 +740,7 @@ export type SourceConnectorType =
   | (string & {});
 export type DatetimeTypeFieldName = string;
 export interface IncrementalPullConfig {
-  DatetimeTypeFieldName?: string;
+  DatetimeTypeFieldName?: string | undefined;
 }
 export interface MarketoSourceProperties {
   Object: string;
@@ -674,12 +749,12 @@ export type BucketName = string;
 export type BucketPrefix = string;
 export interface S3SourceProperties {
   BucketName: string;
-  BucketPrefix?: string;
+  BucketPrefix?: string | undefined;
 }
 export interface SalesforceSourceProperties {
   Object: string;
-  EnableDynamicFieldUpdate?: boolean;
-  IncludeDeletedRecords?: boolean;
+  EnableDynamicFieldUpdate?: boolean | undefined;
+  IncludeDeletedRecords?: boolean | undefined;
 }
 export interface ServiceNowSourceProperties {
   Object: string;
@@ -688,16 +763,16 @@ export interface ZendeskSourceProperties {
   Object: string;
 }
 export interface SourceConnectorProperties {
-  Marketo?: MarketoSourceProperties;
-  S3?: S3SourceProperties;
-  Salesforce?: SalesforceSourceProperties;
-  ServiceNow?: ServiceNowSourceProperties;
-  Zendesk?: ZendeskSourceProperties;
+  Marketo?: MarketoSourceProperties | undefined;
+  S3?: S3SourceProperties | undefined;
+  Salesforce?: SalesforceSourceProperties | undefined;
+  ServiceNow?: ServiceNowSourceProperties | undefined;
+  Zendesk?: ZendeskSourceProperties | undefined;
 }
 export interface SourceFlowConfig {
-  ConnectorProfileName?: string;
+  ConnectorProfileName?: string | undefined;
   ConnectorType: SourceConnectorType;
-  IncrementalPullConfig?: IncrementalPullConfig;
+  IncrementalPullConfig?: IncrementalPullConfig | undefined;
   SourceConnectorProperties: SourceConnectorProperties;
 }
 export type MarketoConnectorOperator =
@@ -803,11 +878,11 @@ export type ZendeskConnectorOperator =
   | "NO_OP"
   | (string & {});
 export interface ConnectorOperator {
-  Marketo?: MarketoConnectorOperator;
-  S3?: S3ConnectorOperator;
-  Salesforce?: SalesforceConnectorOperator;
-  ServiceNow?: ServiceNowConnectorOperator;
-  Zendesk?: ZendeskConnectorOperator;
+  Marketo?: MarketoConnectorOperator | undefined;
+  S3?: S3ConnectorOperator | undefined;
+  Salesforce?: SalesforceConnectorOperator | undefined;
+  ServiceNow?: ServiceNowConnectorOperator | undefined;
+  Zendesk?: ZendeskConnectorOperator | undefined;
 }
 export type DestinationField = string;
 export type StringTo2048 = string;
@@ -829,7 +904,7 @@ export type OperatorPropertiesKeys =
   | "SUBFIELD_CATEGORY_MAP"
   | (string & {});
 export type Property = string;
-export type TaskPropertiesMap = { [key in OperatorPropertiesKeys]?: string };
+export type TaskPropertiesMap = { [key in OperatorPropertiesKeys]?: string | undefined };
 export type TaskType =
   | "Arithmetic"
   | "Filter"
@@ -840,10 +915,10 @@ export type TaskType =
   | "Validate"
   | (string & {});
 export interface Task {
-  ConnectorOperator?: ConnectorOperator;
-  DestinationField?: string;
+  ConnectorOperator?: ConnectorOperator | undefined;
+  DestinationField?: string | undefined;
   SourceFields: string[];
-  TaskProperties?: { [key: string]: string | undefined };
+  TaskProperties?: { [key: string]: string | undefined } | undefined;
   TaskType: TaskType;
 }
 export type Tasks = Task[];
@@ -854,22 +929,22 @@ export type Timezone = string;
 export type ScheduleOffset = number;
 export interface ScheduledTriggerProperties {
   ScheduleExpression: string;
-  DataPullMode?: DataPullMode;
-  ScheduleStartTime?: Date;
-  ScheduleEndTime?: Date;
-  Timezone?: string;
-  ScheduleOffset?: number;
-  FirstExecutionFrom?: Date;
+  DataPullMode?: DataPullMode | undefined;
+  ScheduleStartTime?: Date | undefined;
+  ScheduleEndTime?: Date | undefined;
+  Timezone?: string | undefined;
+  ScheduleOffset?: number | undefined;
+  FirstExecutionFrom?: Date | undefined;
 }
 export interface TriggerProperties {
-  Scheduled?: ScheduledTriggerProperties;
+  Scheduled?: ScheduledTriggerProperties | undefined;
 }
 export interface TriggerConfig {
   TriggerType: TriggerType;
-  TriggerProperties?: TriggerProperties;
+  TriggerProperties?: TriggerProperties | undefined;
 }
 export interface FlowDefinition {
-  Description?: string;
+  Description?: string | undefined;
   FlowName: string;
   KmsArn: string;
   SourceFlowConfig: SourceFlowConfig;
@@ -883,10 +958,10 @@ export interface Batch {
 export type Batches = Batch[];
 export interface AppflowIntegration {
   FlowDefinition: FlowDefinition;
-  Batches?: Batch[];
+  Batches?: Batch[] | undefined;
 }
 export interface IntegrationConfig {
-  AppflowIntegration?: AppflowIntegration;
+  AppflowIntegration?: AppflowIntegration | undefined;
 }
 export type RoleArn = string;
 export interface CreateIntegrationWorkflowRequest {
@@ -895,7 +970,7 @@ export interface CreateIntegrationWorkflowRequest {
   IntegrationConfig: IntegrationConfig;
   ObjectTypeName: string;
   RoleArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateIntegrationWorkflowResponse {
   WorkflowId: string;
@@ -903,31 +978,31 @@ export interface CreateIntegrationWorkflowResponse {
 }
 export interface CreateProfileRequest {
   DomainName: string;
-  AccountNumber?: string | redacted.Redacted<string>;
-  AdditionalInformation?: string | redacted.Redacted<string>;
-  PartyType?: PartyType;
-  BusinessName?: string | redacted.Redacted<string>;
-  FirstName?: string | redacted.Redacted<string>;
-  MiddleName?: string | redacted.Redacted<string>;
-  LastName?: string | redacted.Redacted<string>;
-  BirthDate?: string | redacted.Redacted<string>;
-  Gender?: Gender;
-  PhoneNumber?: string | redacted.Redacted<string>;
-  MobilePhoneNumber?: string | redacted.Redacted<string>;
-  HomePhoneNumber?: string | redacted.Redacted<string>;
-  BusinessPhoneNumber?: string | redacted.Redacted<string>;
-  EmailAddress?: string | redacted.Redacted<string>;
-  PersonalEmailAddress?: string | redacted.Redacted<string>;
-  BusinessEmailAddress?: string | redacted.Redacted<string>;
-  Address?: Address;
-  ShippingAddress?: Address;
-  MailingAddress?: Address;
-  BillingAddress?: Address;
-  Attributes?: { [key: string]: string | undefined };
-  PartyTypeString?: string | redacted.Redacted<string>;
-  GenderString?: string | redacted.Redacted<string>;
-  ProfileType?: ProfileType;
-  EngagementPreferences?: EngagementPreferences;
+  AccountNumber?: string | redacted.Redacted<string> | undefined;
+  AdditionalInformation?: string | redacted.Redacted<string> | undefined;
+  PartyType?: PartyType | undefined;
+  BusinessName?: string | redacted.Redacted<string> | undefined;
+  FirstName?: string | redacted.Redacted<string> | undefined;
+  MiddleName?: string | redacted.Redacted<string> | undefined;
+  LastName?: string | redacted.Redacted<string> | undefined;
+  BirthDate?: string | redacted.Redacted<string> | undefined;
+  Gender?: Gender | undefined;
+  PhoneNumber?: string | redacted.Redacted<string> | undefined;
+  MobilePhoneNumber?: string | redacted.Redacted<string> | undefined;
+  HomePhoneNumber?: string | redacted.Redacted<string> | undefined;
+  BusinessPhoneNumber?: string | redacted.Redacted<string> | undefined;
+  EmailAddress?: string | redacted.Redacted<string> | undefined;
+  PersonalEmailAddress?: string | redacted.Redacted<string> | undefined;
+  BusinessEmailAddress?: string | redacted.Redacted<string> | undefined;
+  Address?: Address | undefined;
+  ShippingAddress?: Address | undefined;
+  MailingAddress?: Address | undefined;
+  BillingAddress?: Address | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  PartyTypeString?: string | redacted.Redacted<string> | undefined;
+  GenderString?: string | redacted.Redacted<string> | undefined;
+  ProfileType?: ProfileType | undefined;
+  EngagementPreferences?: EngagementPreferences | undefined;
 }
 export interface CreateProfileResponse {
   ProfileId: string;
@@ -944,8 +1019,8 @@ export type EventParametersEventTypeString = string;
 export type EventParametersEventWeightDouble = number;
 export interface EventParameters {
   EventType: string;
-  EventValueThreshold?: number;
-  EventWeight?: number;
+  EventValueThreshold?: number | undefined;
+  EventWeight?: number | undefined;
 }
 export type EventParametersList = EventParameters[];
 export interface EventsConfig {
@@ -954,7 +1029,7 @@ export interface EventsConfig {
 export type RecommenderConfigTrainingFrequencyInteger = number;
 export type InferenceConfigMinProvisionedTPSInteger = number;
 export interface InferenceConfig {
-  MinProvisionedTPS?: number;
+  MinProvisionedTPS?: number | undefined;
 }
 export type ColumnNamesList = string[];
 export type IncludedColumns = { [key: string]: string[] | undefined };
@@ -967,29 +1042,29 @@ export interface DiversityColumn {
 }
 export type DiversityColumnsList = DiversityColumn[];
 export interface DiversityConfig {
-  DiversityColumns?: DiversityColumn[];
+  DiversityColumns?: DiversityColumn[] | undefined;
 }
 export interface RecommenderConfig {
-  EventsConfig?: EventsConfig;
-  TrainingFrequency?: number;
-  InferenceConfig?: InferenceConfig;
-  IncludedColumns?: { [key: string]: string[] | undefined };
-  ExcludedColumns?: { [key: string]: string[] | undefined };
-  DiversityConfig?: DiversityConfig;
+  EventsConfig?: EventsConfig | undefined;
+  TrainingFrequency?: number | undefined;
+  InferenceConfig?: InferenceConfig | undefined;
+  IncludedColumns?: { [key: string]: string[] | undefined } | undefined;
+  ExcludedColumns?: { [key: string]: string[] | undefined } | undefined;
+  DiversityConfig?: DiversityConfig | undefined;
 }
 export interface CreateRecommenderRequest {
   DomainName: string;
   RecommenderName: string;
   RecommenderRecipeName: RecommenderRecipeName;
-  RecommenderConfig?: RecommenderConfig;
-  Description?: string | redacted.Redacted<string>;
-  RecommenderSchemaName?: string;
-  Tags?: { [key: string]: string | undefined };
+  RecommenderConfig?: RecommenderConfig | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  RecommenderSchemaName?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type Arn = string;
 export interface CreateRecommenderResponse {
   RecommenderArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type RecommenderFilterName = string;
 export type RecommenderFilterExpression = string | redacted.Redacted<string>;
@@ -997,20 +1072,20 @@ export interface CreateRecommenderFilterRequest {
   DomainName: string;
   RecommenderFilterName: string;
   RecommenderFilterExpression: string | redacted.Redacted<string>;
-  RecommenderSchemaName?: string;
-  Description?: string | redacted.Redacted<string>;
-  Tags?: { [key: string]: string | undefined };
+  RecommenderSchemaName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateRecommenderFilterResponse {
   RecommenderFilterArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ContentType = "STRING" | "NUMBER" | (string & {});
 export type FeatureType = "TEXTUAL" | "CATEGORICAL" | (string & {});
 export interface RecommenderSchemaField {
   TargetFieldName: string;
-  ContentType?: ContentType;
-  FeatureType?: FeatureType;
+  ContentType?: ContentType | undefined;
+  FeatureType?: FeatureType | undefined;
 }
 export type RecommenderSchemaFieldList = RecommenderSchemaField[];
 export type RecommenderSchemaFields = { [key: string]: RecommenderSchemaField[] | undefined };
@@ -1018,7 +1093,7 @@ export interface CreateRecommenderSchemaRequest {
   DomainName: string;
   RecommenderSchemaName: string;
   Fields: { [key: string]: RecommenderSchemaField[] | undefined };
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type RecommenderSchemaStatus = "ACTIVE" | "DELETING" | (string & {});
 export interface CreateRecommenderSchemaResponse {
@@ -1027,9 +1102,8 @@ export interface CreateRecommenderSchemaResponse {
   Fields: { [key: string]: RecommenderSchemaField[] | undefined };
   CreatedAt: Date;
   Status: RecommenderSchemaStatus;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
-export type SensitiveString1To4000 = string | redacted.Redacted<string>;
 export type StringDimensionType =
   | "INCLUSIVE"
   | "EXCLUSIVE"
@@ -1060,12 +1134,12 @@ export interface DateDimension {
   Values: string[];
 }
 export interface AddressDimension {
-  City?: ProfileDimension;
-  Country?: ProfileDimension;
-  County?: ProfileDimension;
-  PostalCode?: ProfileDimension;
-  Province?: ProfileDimension;
-  State?: ProfileDimension;
+  City?: ProfileDimension | undefined;
+  Country?: ProfileDimension | undefined;
+  County?: ProfileDimension | undefined;
+  PostalCode?: ProfileDimension | undefined;
+  Province?: ProfileDimension | undefined;
+  State?: ProfileDimension | undefined;
 }
 export type AttributeDimensionType =
   | "INCLUSIVE"
@@ -1098,59 +1172,59 @@ export interface ProfileTypeDimension {
   Values: ProfileType[];
 }
 export interface ProfileAttributes {
-  AccountNumber?: ProfileDimension;
-  AdditionalInformation?: ExtraLengthValueProfileDimension;
-  FirstName?: ProfileDimension;
-  LastName?: ProfileDimension;
-  MiddleName?: ProfileDimension;
-  GenderString?: ProfileDimension;
-  PartyTypeString?: ProfileDimension;
-  BirthDate?: DateDimension;
-  PhoneNumber?: ProfileDimension;
-  BusinessName?: ProfileDimension;
-  BusinessPhoneNumber?: ProfileDimension;
-  HomePhoneNumber?: ProfileDimension;
-  MobilePhoneNumber?: ProfileDimension;
-  EmailAddress?: ProfileDimension;
-  PersonalEmailAddress?: ProfileDimension;
-  BusinessEmailAddress?: ProfileDimension;
-  Address?: AddressDimension;
-  ShippingAddress?: AddressDimension;
-  MailingAddress?: AddressDimension;
-  BillingAddress?: AddressDimension;
-  Attributes?: { [key: string]: AttributeDimension | undefined };
-  ProfileType?: ProfileTypeDimension;
+  AccountNumber?: ProfileDimension | undefined;
+  AdditionalInformation?: ExtraLengthValueProfileDimension | undefined;
+  FirstName?: ProfileDimension | undefined;
+  LastName?: ProfileDimension | undefined;
+  MiddleName?: ProfileDimension | undefined;
+  GenderString?: ProfileDimension | undefined;
+  PartyTypeString?: ProfileDimension | undefined;
+  BirthDate?: DateDimension | undefined;
+  PhoneNumber?: ProfileDimension | undefined;
+  BusinessName?: ProfileDimension | undefined;
+  BusinessPhoneNumber?: ProfileDimension | undefined;
+  HomePhoneNumber?: ProfileDimension | undefined;
+  MobilePhoneNumber?: ProfileDimension | undefined;
+  EmailAddress?: ProfileDimension | undefined;
+  PersonalEmailAddress?: ProfileDimension | undefined;
+  BusinessEmailAddress?: ProfileDimension | undefined;
+  Address?: AddressDimension | undefined;
+  ShippingAddress?: AddressDimension | undefined;
+  MailingAddress?: AddressDimension | undefined;
+  BillingAddress?: AddressDimension | undefined;
+  Attributes?: { [key: string]: AttributeDimension | undefined } | undefined;
+  ProfileType?: ProfileTypeDimension | undefined;
 }
 export interface CalculatedAttributeDimension {
   DimensionType: AttributeDimensionType;
   Values: string[];
-  ConditionOverrides?: ConditionOverrides;
+  ConditionOverrides?: ConditionOverrides | undefined;
 }
 export type CalculatedCustomAttributes = {
   [key: string]: CalculatedAttributeDimension | undefined;
 };
 export type Dimension =
-  | { ProfileAttributes: ProfileAttributes; CalculatedAttributes?: never }
+  | { ProfileAttributes: ProfileAttributes; CalculatedAttributes?: undefined }
   | {
-      ProfileAttributes?: never;
+      ProfileAttributes?: undefined;
       CalculatedAttributes: { [key: string]: CalculatedAttributeDimension | undefined };
     };
 export type DimensionList = Dimension[];
 export interface SourceSegment {
-  SegmentDefinitionName?: string;
+  SegmentDefinitionName?: string | undefined;
 }
 export type SourceSegmentList = SourceSegment[];
 export type IncludeOptions = "ALL" | "ANY" | "NONE" | (string & {});
 export interface Group {
-  Dimensions?: Dimension[];
-  SourceSegments?: SourceSegment[];
-  SourceType?: IncludeOptions;
-  Type?: IncludeOptions;
+  Dimensions?: Dimension[] | undefined;
+  SourceSegments?: SourceSegment[] | undefined;
+  SourceType?: IncludeOptions | undefined;
+  Type?: IncludeOptions | undefined;
 }
 export type SegmentGroupList = Group[];
 export interface SegmentGroup {
-  Groups?: Group[];
-  Include?: IncludeOptions;
+  Groups?: Group[] | undefined;
+  Include?: IncludeOptions | undefined;
 }
 export type SensitiveString1To50000 = string | redacted.Redacted<string>;
 export type SegmentSortDataType = "STRING" | "NUMBER" | "DATE" | (string & {});
@@ -1158,9 +1232,9 @@ export type SegmentSortOrder = "ASC" | "DESC" | (string & {});
 export type SortAttributeType = "PROFILE" | "CALCULATED" | (string & {});
 export interface SortAttribute {
   Name: string;
-  DataType?: SegmentSortDataType;
+  DataType?: SegmentSortDataType | undefined;
   Order: SegmentSortOrder;
-  Type?: SortAttributeType;
+  Type?: SortAttributeType | undefined;
 }
 export type SortAttributeList = SortAttribute[];
 export interface SegmentSort {
@@ -1170,44 +1244,44 @@ export interface CreateSegmentDefinitionRequest {
   DomainName: string;
   SegmentDefinitionName: string;
   DisplayName: string;
-  Description?: string | redacted.Redacted<string>;
-  SegmentGroups?: SegmentGroup;
-  SegmentSqlQuery?: string | redacted.Redacted<string>;
-  SegmentSort?: SegmentSort;
-  Tags?: { [key: string]: string | undefined };
+  Description?: string | redacted.Redacted<string> | undefined;
+  SegmentGroups?: SegmentGroup | undefined;
+  SegmentSqlQuery?: string | redacted.Redacted<string> | undefined;
+  SegmentSort?: SegmentSort | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type SegmentDefinitionArn = string;
 export interface CreateSegmentDefinitionResponse {
   SegmentDefinitionName: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  SegmentDefinitionArn?: string;
-  Tags?: { [key: string]: string | undefined };
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  SegmentDefinitionArn?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface SegmentGroupStructure {
-  Groups?: Group[];
-  Include?: IncludeOptions;
+  Groups?: Group[] | undefined;
+  Include?: IncludeOptions | undefined;
 }
 export interface CreateSegmentEstimateRequest {
   DomainName: string;
-  SegmentQuery?: SegmentGroupStructure;
-  SegmentSqlQuery?: string | redacted.Redacted<string>;
+  SegmentQuery?: SegmentGroupStructure | undefined;
+  SegmentSqlQuery?: string | redacted.Redacted<string> | undefined;
 }
 export type StatusCode = number;
 export interface CreateSegmentEstimateResponse {
-  DomainName?: string;
-  EstimateId?: string;
-  StatusCode?: number;
+  DomainName?: string | undefined;
+  EstimateId?: string | undefined;
+  StatusCode?: number | undefined;
 }
 export type DataFormat = "CSV" | "JSONL" | "ORC" | (string & {});
 export interface CreateSegmentSnapshotRequest {
   DomainName: string;
   SegmentDefinitionName: string;
   DataFormat: DataFormat;
-  EncryptionKey?: string;
-  RoleArn?: string;
-  DestinationUri?: string;
+  EncryptionKey?: string | undefined;
+  RoleArn?: string | undefined;
+  DestinationUri?: string | undefined;
 }
 export interface CreateSegmentSnapshotResponse {
   SnapshotId: string;
@@ -1220,9 +1294,9 @@ export type FieldContentType =
   | "NAME"
   | (string & {});
 export interface ObjectTypeField {
-  Source?: string;
-  Target?: string;
-  ContentType?: FieldContentType;
+  Source?: string | undefined;
+  Target?: string | undefined;
+  ContentType?: FieldContentType | undefined;
 }
 export type FieldMap = { [key: string]: ObjectTypeField | undefined };
 export interface CreateUploadJobRequest {
@@ -1230,7 +1304,7 @@ export interface CreateUploadJobRequest {
   DisplayName: string;
   Fields: { [key: string]: ObjectTypeField | undefined };
   UniqueKey: string;
-  DataExpiry?: number;
+  DataExpiry?: number | undefined;
 }
 export interface CreateUploadJobResponse {
   JobId: string;
@@ -1278,12 +1352,17 @@ export interface DeleteIntegrationRequest {
 export interface DeleteIntegrationResponse {
   Message: string;
 }
+export interface DeleteIntentDefinitionRequest {
+  DomainName: string;
+  IntentDomain: IntentDomain;
+}
+export interface DeleteIntentDefinitionResponse {}
 export interface DeleteProfileRequest {
   ProfileId: string;
   DomainName: string;
 }
 export interface DeleteProfileResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface DeleteProfileKeyRequest {
   ProfileId: string;
@@ -1292,7 +1371,7 @@ export interface DeleteProfileKeyRequest {
   DomainName: string;
 }
 export interface DeleteProfileKeyResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface DeleteProfileObjectRequest {
   ProfileId: string;
@@ -1301,7 +1380,7 @@ export interface DeleteProfileObjectRequest {
   DomainName: string;
 }
 export interface DeleteProfileObjectResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface DeleteProfileObjectTypeRequest {
   DomainName: string;
@@ -1332,14 +1411,14 @@ export interface DeleteSegmentDefinitionRequest {
   SegmentDefinitionName: string;
 }
 export interface DeleteSegmentDefinitionResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface DeleteSegmentSubscriptionRequest {
   DomainName: string;
   SegmentDefinitionName: string;
 }
 export interface DeleteSegmentSubscriptionResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface DeleteWorkflowRequest {
   DomainName: string;
@@ -1376,56 +1455,56 @@ export type StandardIdentifier =
 export type StandardIdentifierList = StandardIdentifier[];
 export type FieldNameList = string[];
 export interface ObjectTypeKey {
-  StandardIdentifiers?: StandardIdentifier[];
-  FieldNames?: string[];
+  StandardIdentifiers?: StandardIdentifier[] | undefined;
+  FieldNames?: string[] | undefined;
 }
 export type ObjectTypeKeyList = ObjectTypeKey[];
 export type KeyMap = { [key: string]: ObjectTypeKey[] | undefined };
 export interface DetectedProfileObjectType {
-  SourceLastUpdatedTimestampFormat?: string;
-  Fields?: { [key: string]: ObjectTypeField | undefined };
-  Keys?: { [key: string]: ObjectTypeKey[] | undefined };
+  SourceLastUpdatedTimestampFormat?: string | undefined;
+  Fields?: { [key: string]: ObjectTypeField | undefined } | undefined;
+  Keys?: { [key: string]: ObjectTypeKey[] | undefined } | undefined;
 }
 export type DetectedProfileObjectTypes = DetectedProfileObjectType[];
 export interface DetectProfileObjectTypeResponse {
-  DetectedProfileObjectTypes?: DetectedProfileObjectType[];
+  DetectedProfileObjectTypes?: DetectedProfileObjectType[] | undefined;
 }
 export interface DisassociateStreamForSegmentsRequest {
   DomainName: string;
 }
 export interface DisassociateStreamForSegmentsResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface GetAutoMergingPreviewRequest {
   DomainName: string;
   Consolidation: Consolidation;
   ConflictResolution: ConflictResolution;
-  MinAllowedConfidenceScoreForMerging?: number;
+  MinAllowedConfidenceScoreForMerging?: number | undefined;
 }
 export interface GetAutoMergingPreviewResponse {
   DomainName: string;
-  NumberOfMatchesInSample?: number;
-  NumberOfProfilesInSample?: number;
-  NumberOfProfilesWillBeMerged?: number;
+  NumberOfMatchesInSample?: number | undefined;
+  NumberOfProfilesInSample?: number | undefined;
+  NumberOfProfilesWillBeMerged?: number | undefined;
 }
 export interface GetCalculatedAttributeDefinitionRequest {
   DomainName: string;
   CalculatedAttributeName: string;
 }
 export interface GetCalculatedAttributeDefinitionResponse {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Statistic?: Statistic;
-  Filter?: Filter;
-  Conditions?: Conditions;
-  AttributeDetails?: AttributeDetails;
-  UseHistoricalData?: boolean;
-  Status?: ReadinessStatus;
-  Readiness?: Readiness;
-  Tags?: { [key: string]: string | undefined };
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Statistic?: Statistic | undefined;
+  Filter?: Filter | undefined;
+  Conditions?: Conditions | undefined;
+  AttributeDetails?: AttributeDetails | undefined;
+  UseHistoricalData?: boolean | undefined;
+  Status?: ReadinessStatus | undefined;
+  Readiness?: Readiness | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetCalculatedAttributeForProfileRequest {
   DomainName: string;
@@ -1433,33 +1512,33 @@ export interface GetCalculatedAttributeForProfileRequest {
   CalculatedAttributeName: string;
 }
 export interface GetCalculatedAttributeForProfileResponse {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  IsDataPartial?: string;
-  Value?: string;
-  LastObjectTimestamp?: Date;
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  IsDataPartial?: string | undefined;
+  Value?: string | undefined;
+  LastObjectTimestamp?: Date | undefined;
 }
 export interface GetDomainRequest {
   DomainName: string;
 }
 export interface DomainStats {
-  ProfileCount?: number;
-  MeteringProfileCount?: number;
-  ObjectCount?: number;
-  TotalSize?: number;
+  ProfileCount?: number | undefined;
+  MeteringProfileCount?: number | undefined;
+  ObjectCount?: number | undefined;
+  TotalSize?: number | undefined;
 }
 export interface GetDomainResponse {
   DomainName: string;
-  DefaultExpirationDays?: number;
-  DefaultEncryptionKey?: string;
-  DeadLetterQueueUrl?: string;
-  Stats?: DomainStats;
-  Matching?: MatchingResponse;
-  RuleBasedMatching?: RuleBasedMatchingResponse;
-  DataStore?: DataStoreResponse;
+  DefaultExpirationDays?: number | undefined;
+  DefaultEncryptionKey?: string | undefined;
+  DeadLetterQueueUrl?: string | undefined;
+  Stats?: DomainStats | undefined;
+  Matching?: MatchingResponse | undefined;
+  RuleBasedMatching?: RuleBasedMatchingResponse | undefined;
+  DataStore?: DataStoreResponse | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetDomainLayoutRequest {
   DomainName: string;
@@ -1469,13 +1548,13 @@ export interface GetDomainLayoutResponse {
   LayoutDefinitionName: string;
   Description: string | redacted.Redacted<string>;
   DisplayName: string;
-  IsDefault?: boolean;
+  IsDefault?: boolean | undefined;
   LayoutType: LayoutType;
   Layout: string | redacted.Redacted<string>;
   Version: string;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetDomainObjectTypeRequest {
   DomainName: string;
@@ -1486,18 +1565,18 @@ export type DomainObjectTypeFieldName = string;
 export interface DomainObjectTypeField {
   Source: string;
   Target: string;
-  ContentType?: ContentType;
-  FeatureType?: FeatureType;
+  ContentType?: ContentType | undefined;
+  FeatureType?: FeatureType | undefined;
 }
 export type DomainObjectTypeFields = { [key: string]: DomainObjectTypeField | undefined };
 export interface GetDomainObjectTypeResponse {
   ObjectTypeName: string;
-  Description?: string | redacted.Redacted<string>;
-  EncryptionKey?: string;
-  Fields?: { [key: string]: DomainObjectTypeField | undefined };
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  Description?: string | redacted.Redacted<string> | undefined;
+  EncryptionKey?: string | undefined;
+  Fields?: { [key: string]: DomainObjectTypeField | undefined } | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetEventStreamRequest {
   DomainName: string;
@@ -1508,32 +1587,33 @@ export type EventStreamDestinationStatus = "HEALTHY" | "UNHEALTHY" | (string & {
 export interface EventStreamDestinationDetails {
   Uri: string;
   Status: EventStreamDestinationStatus;
-  UnhealthySince?: Date;
-  Message?: string;
+  UnhealthySince?: Date | undefined;
+  Message?: string | undefined;
 }
 export interface GetEventStreamResponse {
   DomainName: string;
   EventStreamArn: string;
   CreatedAt: Date;
   State: EventStreamState;
-  StoppedSince?: Date;
+  StoppedSince?: Date | undefined;
   DestinationDetails: EventStreamDestinationDetails;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetEventTriggerRequest {
   DomainName: string;
   EventTriggerName: string;
 }
 export interface GetEventTriggerResponse {
-  EventTriggerName?: string;
-  ObjectTypeName?: string;
-  Description?: string | redacted.Redacted<string>;
-  EventTriggerConditions?: EventTriggerCondition[];
-  SegmentFilter?: string;
-  EventTriggerLimits?: EventTriggerLimits;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  EventTriggerName?: string | undefined;
+  ObjectTypeName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  EventTriggerConditions?: EventTriggerCondition[] | undefined;
+  SegmentFilter?: string | undefined;
+  IntentFilterDefinition?: IntentFilterDefinition | undefined;
+  EventTriggerLimits?: EventTriggerLimits | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetIdentityResolutionJobRequest {
   DomainName: string;
@@ -1550,29 +1630,29 @@ export type IdentityResolutionJobStatus =
   | (string & {});
 export type S3KeyName = string;
 export interface S3ExportingLocation {
-  S3BucketName?: string;
-  S3KeyName?: string;
+  S3BucketName?: string | undefined;
+  S3KeyName?: string | undefined;
 }
 export interface ExportingLocation {
-  S3Exporting?: S3ExportingLocation;
+  S3Exporting?: S3ExportingLocation | undefined;
 }
 export interface JobStats {
-  NumberOfProfilesReviewed?: number;
-  NumberOfMatchesFound?: number;
-  NumberOfMergesDone?: number;
+  NumberOfProfilesReviewed?: number | undefined;
+  NumberOfMatchesFound?: number | undefined;
+  NumberOfMergesDone?: number | undefined;
 }
 export interface GetIdentityResolutionJobResponse {
-  DomainName?: string;
-  JobId?: string;
-  Status?: IdentityResolutionJobStatus;
-  Message?: string;
-  JobStartTime?: Date;
-  JobEndTime?: Date;
-  LastUpdatedAt?: Date;
-  JobExpirationTime?: Date;
-  AutoMerging?: AutoMerging;
-  ExportingLocation?: ExportingLocation;
-  JobStats?: JobStats;
+  DomainName?: string | undefined;
+  JobId?: string | undefined;
+  Status?: IdentityResolutionJobStatus | undefined;
+  Message?: string | undefined;
+  JobStartTime?: Date | undefined;
+  JobEndTime?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  JobExpirationTime?: Date | undefined;
+  AutoMerging?: AutoMerging | undefined;
+  ExportingLocation?: ExportingLocation | undefined;
+  JobStats?: JobStats | undefined;
 }
 export interface GetIntegrationRequest {
   DomainName: string;
@@ -1584,37 +1664,86 @@ export type Scope = "PROFILE" | "DOMAIN" | (string & {});
 export interface GetIntegrationResponse {
   DomainName: string;
   Uri: string;
-  ObjectTypeName?: string;
+  ObjectTypeName?: string | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
-  ObjectTypeNames?: { [key: string]: string | undefined };
-  WorkflowId?: string;
-  IsUnstructured?: boolean;
-  RoleArn?: string;
-  EventTriggerNames?: string[];
-  Scope?: Scope;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  ObjectTypeNames?: { [key: string]: string | undefined } | undefined;
+  WorkflowId?: string | undefined;
+  IsUnstructured?: boolean | undefined;
+  RoleArn?: string | undefined;
+  EventTriggerNames?: string[] | undefined;
+  Scope?: Scope | undefined;
+}
+export interface GetIntentDefinitionRequest {
+  DomainName: string;
+  IntentDomain: IntentDomain;
+}
+export interface PriceSensitivityConfig {
+  Enabled: boolean;
+}
+export interface WebSessionSummaryConfig {
+  Enabled: boolean;
+}
+export interface UpgradeUpsellPropensityConfig {
+  Enabled: boolean;
+}
+export interface LastSearchIntentConfig {
+  Enabled: boolean;
+}
+export type IntentConfig =
+  | {
+      PriceSensitivityConfig: PriceSensitivityConfig;
+      WebSessionSummaryConfig?: undefined;
+      UpgradeUpsellPropensityConfig?: undefined;
+      LastSearchIntentConfig?: undefined;
+    }
+  | {
+      PriceSensitivityConfig?: undefined;
+      WebSessionSummaryConfig: WebSessionSummaryConfig;
+      UpgradeUpsellPropensityConfig?: undefined;
+      LastSearchIntentConfig?: undefined;
+    }
+  | {
+      PriceSensitivityConfig?: undefined;
+      WebSessionSummaryConfig?: undefined;
+      UpgradeUpsellPropensityConfig: UpgradeUpsellPropensityConfig;
+      LastSearchIntentConfig?: undefined;
+    }
+  | {
+      PriceSensitivityConfig?: undefined;
+      WebSessionSummaryConfig?: undefined;
+      UpgradeUpsellPropensityConfig?: undefined;
+      LastSearchIntentConfig: LastSearchIntentConfig;
+    };
+export type IntentConfigList = IntentConfig[];
+export interface GetIntentDefinitionResponse {
+  DomainName: string;
+  IntentDomain: IntentDomain;
+  Intents: IntentConfig[];
+  CreatedAt: Date;
+  LastUpdatedAt: Date;
 }
 export type Token = string;
 export type MaxSize100 = number;
 export interface GetMatchesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
 }
 export type MatchesNumber = number;
 export type ProfileIdList = string[];
 export interface MatchItem {
-  MatchId?: string;
-  ProfileIds?: string[];
-  ConfidenceScore?: number;
+  MatchId?: string | undefined;
+  ProfileIds?: string[] | undefined;
+  ConfidenceScore?: number | undefined;
 }
 export type MatchesList = MatchItem[];
 export interface GetMatchesResponse {
-  NextToken?: string;
-  MatchGenerationDate?: Date;
-  PotentialMatches?: number;
-  Matches?: MatchItem[];
+  NextToken?: string | undefined;
+  MatchGenerationDate?: Date | undefined;
+  PotentialMatches?: number | undefined;
+  Matches?: MatchItem[] | undefined;
 }
 export interface GetObjectTypeAttributeStatisticsRequest {
   DomainName: string;
@@ -1659,11 +1788,11 @@ export interface GetProfileHistoryRecordResponse {
   Id: string;
   ObjectTypeName: string;
   CreatedAt: Date;
-  LastUpdatedAt?: Date;
+  LastUpdatedAt?: Date | undefined;
   ActionType: ActionType;
-  ProfileObjectUniqueKey?: string;
-  Content?: string | redacted.Redacted<string>;
-  PerformedBy?: string;
+  ProfileObjectUniqueKey?: string | undefined;
+  Content?: string | redacted.Redacted<string> | undefined;
+  PerformedBy?: string | undefined;
 }
 export interface GetProfileObjectTypeRequest {
   DomainName: string;
@@ -1674,31 +1803,34 @@ export type MinSize1 = number;
 export interface GetProfileObjectTypeResponse {
   ObjectTypeName: string;
   Description: string | redacted.Redacted<string>;
-  TemplateId?: string;
-  ExpirationDays?: number;
-  EncryptionKey?: string;
-  AllowProfileCreation?: boolean;
-  SourceLastUpdatedTimestampFormat?: string;
-  MaxAvailableProfileObjectCount?: number;
-  MaxProfileObjectCount?: number;
-  SourcePriority?: number;
-  Fields?: { [key: string]: ObjectTypeField | undefined };
-  Keys?: { [key: string]: ObjectTypeKey[] | undefined };
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  TemplateId?: string | undefined;
+  ExpirationDays?: number | undefined;
+  EncryptionKey?: string | undefined;
+  AllowProfileCreation?: boolean | undefined;
+  SourceLastUpdatedTimestampFormat?: string | undefined;
+  MaxAvailableProfileObjectCount?: number | undefined;
+  MaxProfileObjectCount?: number | undefined;
+  SourcePriority?: number | undefined;
+  Fields?: { [key: string]: ObjectTypeField | undefined } | undefined;
+  Keys?: { [key: string]: ObjectTypeKey[] | undefined } | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetProfileObjectTypeTemplateRequest {
   TemplateId: string;
 }
 export interface GetProfileObjectTypeTemplateResponse {
-  TemplateId?: string;
-  SourceName?: string;
-  SourceObject?: string;
-  AllowProfileCreation?: boolean;
-  SourceLastUpdatedTimestampFormat?: string;
-  Fields?: { [key: string]: ObjectTypeField | undefined };
-  Keys?: { [key: string]: ObjectTypeKey[] | undefined };
+  TemplateId?: string | undefined;
+  SourceName?: string | undefined;
+  SourceObject?: string | undefined;
+  DefaultMaxProfileObjectCount?: number | undefined;
+  DefaultMaxProfileObjectCountEffectiveAfter?: Date | undefined;
+  StoreOnly?: boolean | undefined;
+  AllowProfileCreation?: boolean | undefined;
+  SourceLastUpdatedTimestampFormat?: string | undefined;
+  Fields?: { [key: string]: ObjectTypeField | undefined } | undefined;
+  Keys?: { [key: string]: ObjectTypeKey[] | undefined } | undefined;
 }
 export type ContextKey = string;
 export type RecommenderContext = { [key: string]: string | undefined };
@@ -1708,16 +1840,16 @@ export type RecommenderFilterValues = {
   [key: string]: string | redacted.Redacted<string> | undefined;
 };
 export interface RecommenderFilter {
-  Name?: string;
-  Values?: { [key: string]: string | redacted.Redacted<string> | undefined };
+  Name?: string | undefined;
+  Values?: { [key: string]: string | redacted.Redacted<string> | undefined } | undefined;
 }
 export type RecommenderFilters = RecommenderFilter[];
 export type PercentPromotedItems = number;
 export interface RecommenderPromotionalFilter {
-  Name?: string;
-  Values?: { [key: string]: string | redacted.Redacted<string> | undefined };
-  PromotionName?: string;
-  PercentPromotedItems?: number;
+  Name?: string | undefined;
+  Values?: { [key: string]: string | redacted.Redacted<string> | undefined } | undefined;
+  PromotionName?: string | undefined;
+  PercentPromotedItems?: number | undefined;
 }
 export type RecommenderPromotionalFilters = RecommenderPromotionalFilter[];
 export type CandidateIdList = string[];
@@ -1725,55 +1857,55 @@ export type MaxSize500 = number;
 export type MetadataColumnName = string;
 export type MetadataColumnsList = string[];
 export interface MetadataConfig {
-  MetadataColumns?: string[];
+  MetadataColumns?: string[] | undefined;
 }
 export type DiversityPlaceholderName = string;
 export type DiversityCapValue = number;
 export type DiversityValuesMap = { [key: string]: number | undefined };
 export interface RecommendationDiversityConfig {
   Enabled: boolean;
-  Values?: { [key: string]: number | undefined };
+  Values?: { [key: string]: number | undefined } | undefined;
 }
 export interface GetProfileRecommendationsRequest {
   DomainName: string;
   ProfileId: string;
   RecommenderName: string;
-  Context?: { [key: string]: string | undefined };
-  RecommenderFilters?: RecommenderFilter[];
-  RecommenderPromotionalFilters?: RecommenderPromotionalFilter[];
-  CandidateIds?: string[];
-  MaxResults?: number;
-  MetadataConfig?: MetadataConfig;
-  DiversityConfig?: RecommendationDiversityConfig;
+  Context?: { [key: string]: string | undefined } | undefined;
+  RecommenderFilters?: RecommenderFilter[] | undefined;
+  RecommenderPromotionalFilters?: RecommenderPromotionalFilter[] | undefined;
+  CandidateIds?: string[] | undefined;
+  MaxResults?: number | undefined;
+  MetadataConfig?: MetadataConfig | undefined;
+  DiversityConfig?: RecommendationDiversityConfig | undefined;
 }
 export interface CatalogItem {
-  Id?: string | redacted.Redacted<string>;
-  Name?: string | redacted.Redacted<string>;
-  Code?: string | redacted.Redacted<string>;
-  Type?: string | redacted.Redacted<string>;
-  Category?: string | redacted.Redacted<string>;
-  Description?: string | redacted.Redacted<string>;
-  AdditionalInformation?: string | redacted.Redacted<string>;
-  ImageLink?: string | redacted.Redacted<string>;
-  Link?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  UpdatedAt?: Date;
-  Price?: string | redacted.Redacted<string>;
-  Attributes?: { [key: string]: string | undefined };
+  Id?: string | redacted.Redacted<string> | undefined;
+  Name?: string | redacted.Redacted<string> | undefined;
+  Code?: string | redacted.Redacted<string> | undefined;
+  Type?: string | redacted.Redacted<string> | undefined;
+  Category?: string | redacted.Redacted<string> | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  AdditionalInformation?: string | redacted.Redacted<string> | undefined;
+  ImageLink?: string | redacted.Redacted<string> | undefined;
+  Link?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  UpdatedAt?: Date | undefined;
+  Price?: string | redacted.Redacted<string> | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
 }
 export interface Recommendation {
-  CatalogItem?: CatalogItem;
-  Score?: number;
+  CatalogItem?: CatalogItem | undefined;
+  Score?: number | undefined;
 }
 export type Recommendations = Recommendation[];
 export interface GetProfileRecommendationsResponse {
-  Recommendations?: Recommendation[];
+  Recommendations?: Recommendation[] | undefined;
 }
 export type GetRecommenderRequestTrainingMetricsCountInteger = number;
 export interface GetRecommenderRequest {
   DomainName: string;
   RecommenderName: string;
-  TrainingMetricsCount?: number;
+  TrainingMetricsCount?: number | undefined;
 }
 export type RecommenderStatus =
   | "PENDING"
@@ -1787,12 +1919,12 @@ export type RecommenderStatus =
   | (string & {});
 export type RecommenderVersionName = string;
 export interface RecommenderUpdate {
-  RecommenderConfig?: RecommenderConfig;
-  Status?: RecommenderStatus;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  FailureReason?: string;
-  RecommenderVersionName?: string;
+  RecommenderConfig?: RecommenderConfig | undefined;
+  Status?: RecommenderStatus | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  FailureReason?: string | undefined;
+  RecommenderVersionName?: string | undefined;
 }
 export type TrainingMetricName =
   | "hit"
@@ -1809,27 +1941,27 @@ export type TrainingMetricName =
   | "precision_at_10"
   | "precision_at_25"
   | (string & {});
-export type Metrics = { [key in TrainingMetricName]?: number };
+export type Metrics = { [key in TrainingMetricName]?: number | undefined };
 export interface TrainingMetrics {
-  Time?: Date;
-  Metrics?: { [key: string]: number | undefined };
-  RecommenderVersionName?: string;
+  Time?: Date | undefined;
+  Metrics?: { [key: string]: number | undefined } | undefined;
+  RecommenderVersionName?: string | undefined;
 }
 export type TrainingMetricsList = TrainingMetrics[];
 export interface GetRecommenderResponse {
   RecommenderName: string;
   RecommenderRecipeName: RecommenderRecipeName;
-  RecommenderSchemaName?: string;
-  RecommenderConfig?: RecommenderConfig;
-  Description?: string | redacted.Redacted<string>;
-  Status?: RecommenderStatus;
-  LastUpdatedAt?: Date;
-  CreatedAt?: Date;
-  FailureReason?: string;
-  LatestRecommenderUpdate?: RecommenderUpdate;
-  ActiveRecommenderVersionName?: string;
-  TrainingMetrics?: TrainingMetrics[];
-  Tags?: { [key: string]: string | undefined };
+  RecommenderSchemaName?: string | undefined;
+  RecommenderConfig?: RecommenderConfig | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  Status?: RecommenderStatus | undefined;
+  LastUpdatedAt?: Date | undefined;
+  CreatedAt?: Date | undefined;
+  FailureReason?: string | undefined;
+  LatestRecommenderUpdate?: RecommenderUpdate | undefined;
+  ActiveRecommenderVersionName?: string | undefined;
+  TrainingMetrics?: TrainingMetrics[] | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetRecommenderFilterRequest {
   DomainName: string;
@@ -1845,11 +1977,11 @@ export type RecommenderFilterStatus =
 export interface GetRecommenderFilterResponse {
   RecommenderFilterName: string;
   RecommenderFilterExpression: string | redacted.Redacted<string>;
-  RecommenderSchemaName?: string;
+  RecommenderSchemaName?: string | undefined;
   CreatedAt: Date;
   Status: RecommenderFilterStatus;
-  Description?: string | redacted.Redacted<string>;
-  FailureReason?: string;
+  Description?: string | redacted.Redacted<string> | undefined;
+  FailureReason?: string | undefined;
   Tags: { [key: string]: string | undefined };
 }
 export interface GetRecommenderSchemaRequest {
@@ -1868,16 +2000,16 @@ export interface GetSegmentDefinitionRequest {
 }
 export type SegmentType = "CLASSIC" | "ENHANCED" | (string & {});
 export interface GetSegmentDefinitionResponse {
-  SegmentDefinitionName?: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  SegmentGroups?: SegmentGroup;
-  SegmentSort?: SegmentSort;
+  SegmentDefinitionName?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  SegmentGroups?: SegmentGroup | undefined;
+  SegmentSort?: SegmentSort | undefined;
   SegmentDefinitionArn: string;
-  CreatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
-  SegmentSqlQuery?: string | redacted.Redacted<string>;
-  SegmentType?: SegmentType;
+  CreatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  SegmentSqlQuery?: string | redacted.Redacted<string> | undefined;
+  SegmentType?: SegmentType | undefined;
 }
 export interface GetSegmentEstimateRequest {
   DomainName: string;
@@ -1885,12 +2017,12 @@ export interface GetSegmentEstimateRequest {
 }
 export type EstimateStatus = "RUNNING" | "SUCCEEDED" | "FAILED" | (string & {});
 export interface GetSegmentEstimateResponse {
-  DomainName?: string;
-  EstimateId?: string;
-  Status?: EstimateStatus;
-  Estimate?: string;
-  Message?: string;
-  StatusCode?: number;
+  DomainName?: string | undefined;
+  EstimateId?: string | undefined;
+  Status?: EstimateStatus | undefined;
+  Estimate?: string | undefined;
+  Message?: string | undefined;
+  StatusCode?: number | undefined;
 }
 export type ProfileIds = string[];
 export interface GetSegmentMembershipRequest {
@@ -1903,7 +2035,7 @@ export type QueryResult = "PRESENT" | "ABSENT" | (string & {});
 export interface ProfileQueryResult {
   ProfileId: string;
   QueryResult: QueryResult;
-  Profile?: Profile;
+  Profile?: Profile | undefined;
 }
 export type Profiles = ProfileQueryResult[];
 export type GetSegmentMembershipMessage = string;
@@ -1911,14 +2043,14 @@ export type GetSegmentMembershipStatus = number;
 export interface ProfileQueryFailures {
   ProfileId: string;
   Message: string;
-  Status?: number;
+  Status?: number | undefined;
 }
 export type Failures = ProfileQueryFailures[];
 export interface GetSegmentMembershipResponse {
-  SegmentDefinitionName?: string;
-  Profiles?: ProfileQueryResult[];
-  Failures?: ProfileQueryFailures[];
-  LastComputedAt?: Date;
+  SegmentDefinitionName?: string | undefined;
+  Profiles?: ProfileQueryResult[] | undefined;
+  Failures?: ProfileQueryFailures[] | undefined;
+  LastComputedAt?: Date | undefined;
 }
 export interface GetSegmentSnapshotRequest {
   DomainName: string;
@@ -1929,11 +2061,11 @@ export type SegmentSnapshotStatus = "COMPLETED" | "IN_PROGRESS" | "FAILED" | (st
 export interface GetSegmentSnapshotResponse {
   SnapshotId: string;
   Status: SegmentSnapshotStatus;
-  StatusMessage?: string;
+  StatusMessage?: string | undefined;
   DataFormat: DataFormat;
-  EncryptionKey?: string;
-  RoleArn?: string;
-  DestinationUri?: string;
+  EncryptionKey?: string | undefined;
+  RoleArn?: string | undefined;
+  DestinationUri?: string | undefined;
 }
 export interface GetSegmentSubscriptionRequest {
   DomainName: string;
@@ -1949,24 +2081,24 @@ export type IntervalValue = number;
 export type ScheduleConfigurationUnit = "HOURLY" | (string & {});
 export interface ScheduleConfiguration {
   Interval: number;
-  Unit?: ScheduleConfigurationUnit;
+  Unit?: ScheduleConfigurationUnit | undefined;
 }
 export interface ScheduledExecutions {
-  NextExecutedAt?: Date;
-  LastExecutedAt?: Date;
+  NextExecutedAt?: Date | undefined;
+  LastExecutedAt?: Date | undefined;
 }
 export interface GetSegmentSubscriptionResponse {
-  Status?: SegmentSubscriptionStatus;
-  Message?: string;
-  ScheduleConfiguration?: ScheduleConfiguration;
-  ScheduledExecutions?: ScheduledExecutions;
-  StartedAt?: Date;
-  LastUpdatedAt?: Date;
+  Status?: SegmentSubscriptionStatus | undefined;
+  Message?: string | undefined;
+  ScheduleConfiguration?: ScheduleConfiguration | undefined;
+  ScheduledExecutions?: ScheduledExecutions | undefined;
+  StartedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
 }
 export type MatchType = "RULE_BASED_MATCHING" | "ML_BASED_MATCHING" | (string & {});
 export interface GetSimilarProfilesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
   MatchType: MatchType;
   SearchKey: string;
@@ -1974,12 +2106,12 @@ export interface GetSimilarProfilesRequest {
 }
 export type RuleLevel = number;
 export interface GetSimilarProfilesResponse {
-  ProfileIds?: string[];
-  MatchId?: string;
-  MatchType?: MatchType;
-  RuleLevel?: number;
-  ConfidenceScore?: number;
-  NextToken?: string;
+  ProfileIds?: string[] | undefined;
+  MatchId?: string | undefined;
+  MatchType?: MatchType | undefined;
+  RuleLevel?: number | undefined;
+  ConfidenceScore?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface GetStreamForSegmentsRequest {
   DomainName: string;
@@ -1991,21 +2123,21 @@ export type EventSubscriptionSegmentStatus =
   | "FAILED"
   | (string & {});
 export interface AssociatedSegment {
-  SegmentName?: string;
-  Status?: EventSubscriptionSegmentStatus;
-  Message?: string;
+  SegmentName?: string | undefined;
+  Status?: EventSubscriptionSegmentStatus | undefined;
+  Message?: string | undefined;
 }
 export type AssociatedSegmentsList = AssociatedSegment[];
 export type EventSubscriptionState = "RUNNING" | "UNHEALTHY" | "STOPPED" | (string & {});
 export interface GetStreamForSegmentsResponse {
-  AssociatedAt?: Date;
-  AssociatedSegments?: AssociatedSegment[];
-  DomainName?: string;
-  DestinationArn?: string;
-  DestinationRoleArn?: string;
-  State?: EventSubscriptionState;
-  DisassociatedAt?: Date;
-  FailureReason?: string;
+  AssociatedAt?: Date | undefined;
+  AssociatedSegments?: AssociatedSegment[] | undefined;
+  DomainName?: string | undefined;
+  DestinationArn?: string | undefined;
+  DestinationRoleArn?: string | undefined;
+  State?: EventSubscriptionState | undefined;
+  DisassociatedAt?: Date | undefined;
+  FailureReason?: string | undefined;
 }
 export interface GetUploadJobRequest {
   DomainName: string;
@@ -2021,21 +2153,21 @@ export type UploadJobStatus =
   | (string & {});
 export type StatusReason = "VALIDATION_FAILURE" | "INTERNAL_FAILURE" | (string & {});
 export interface ResultsSummary {
-  UpdatedRecords?: number;
-  CreatedRecords?: number;
-  FailedRecords?: number;
+  UpdatedRecords?: number | undefined;
+  CreatedRecords?: number | undefined;
+  FailedRecords?: number | undefined;
 }
 export interface GetUploadJobResponse {
-  JobId?: string;
-  DisplayName?: string;
-  Status?: UploadJobStatus;
-  StatusReason?: StatusReason;
-  CreatedAt?: Date;
-  CompletedAt?: Date;
-  Fields?: { [key: string]: ObjectTypeField | undefined };
-  UniqueKey?: string;
-  ResultsSummary?: ResultsSummary;
-  DataExpiry?: number;
+  JobId?: string | undefined;
+  DisplayName?: string | undefined;
+  Status?: UploadJobStatus | undefined;
+  StatusReason?: StatusReason | undefined;
+  CreatedAt?: Date | undefined;
+  CompletedAt?: Date | undefined;
+  Fields?: { [key: string]: ObjectTypeField | undefined } | undefined;
+  UniqueKey?: string | undefined;
+  ResultsSummary?: ResultsSummary | undefined;
+  DataExpiry?: number | undefined;
 }
 export interface GetUploadJobPathRequest {
   DomainName: string;
@@ -2043,8 +2175,8 @@ export interface GetUploadJobPathRequest {
 }
 export interface GetUploadJobPathResponse {
   Url: string;
-  ClientToken?: string;
-  ValidUntil?: Date;
+  ClientToken?: string | undefined;
+  ValidUntil?: Date | undefined;
 }
 export interface GetWorkflowRequest {
   DomainName: string;
@@ -2062,10 +2194,10 @@ export type Status =
 export interface AppflowIntegrationWorkflowAttributes {
   SourceConnectorType: SourceConnectorType;
   ConnectorProfileName: string;
-  RoleArn?: string;
+  RoleArn?: string | undefined;
 }
 export interface WorkflowAttributes {
-  AppflowIntegration?: AppflowIntegrationWorkflowAttributes;
+  AppflowIntegration?: AppflowIntegrationWorkflowAttributes | undefined;
 }
 export interface AppflowIntegrationWorkflowMetrics {
   RecordsProcessed: number;
@@ -2073,23 +2205,23 @@ export interface AppflowIntegrationWorkflowMetrics {
   TotalSteps: number;
 }
 export interface WorkflowMetrics {
-  AppflowIntegration?: AppflowIntegrationWorkflowMetrics;
+  AppflowIntegration?: AppflowIntegrationWorkflowMetrics | undefined;
 }
 export interface GetWorkflowResponse {
-  WorkflowId?: string;
-  WorkflowType?: WorkflowType;
-  Status?: Status;
-  ErrorDescription?: string;
-  StartDate?: Date;
-  LastUpdatedAt?: Date;
-  Attributes?: WorkflowAttributes;
-  Metrics?: WorkflowMetrics;
+  WorkflowId?: string | undefined;
+  WorkflowType?: WorkflowType | undefined;
+  Status?: Status | undefined;
+  ErrorDescription?: string | undefined;
+  StartDate?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Attributes?: WorkflowAttributes | undefined;
+  Metrics?: WorkflowMetrics | undefined;
 }
 export interface GetWorkflowStepsRequest {
   DomainName: string;
   WorkflowId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface AppflowIntegrationWorkflowStep {
   FlowName: string;
@@ -2102,205 +2234,225 @@ export interface AppflowIntegrationWorkflowStep {
   LastUpdatedAt: Date;
 }
 export interface WorkflowStepItem {
-  AppflowIntegration?: AppflowIntegrationWorkflowStep;
+  AppflowIntegration?: AppflowIntegrationWorkflowStep | undefined;
 }
 export type WorkflowStepsList = WorkflowStepItem[];
 export interface GetWorkflowStepsResponse {
-  WorkflowId?: string;
-  WorkflowType?: WorkflowType;
-  Items?: WorkflowStepItem[];
-  NextToken?: string;
+  WorkflowId?: string | undefined;
+  WorkflowType?: WorkflowType | undefined;
+  Items?: WorkflowStepItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccountIntegrationsRequest {
   Uri: string;
-  NextToken?: string;
-  MaxResults?: number;
-  IncludeHidden?: boolean;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  IncludeHidden?: boolean | undefined;
 }
 export interface ListIntegrationItem {
   DomainName: string;
   Uri: string;
-  ObjectTypeName?: string;
+  ObjectTypeName?: string | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
-  ObjectTypeNames?: { [key: string]: string | undefined };
-  WorkflowId?: string;
-  IsUnstructured?: boolean;
-  RoleArn?: string;
-  EventTriggerNames?: string[];
-  Scope?: Scope;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  ObjectTypeNames?: { [key: string]: string | undefined } | undefined;
+  WorkflowId?: string | undefined;
+  IsUnstructured?: boolean | undefined;
+  RoleArn?: string | undefined;
+  EventTriggerNames?: string[] | undefined;
+  Scope?: Scope | undefined;
 }
 export type IntegrationList = ListIntegrationItem[];
 export interface ListAccountIntegrationsResponse {
-  Items?: ListIntegrationItem[];
-  NextToken?: string;
+  Items?: ListIntegrationItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCalculatedAttributeDefinitionsRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListCalculatedAttributeDefinitionItem {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  UseHistoricalData?: boolean;
-  Status?: ReadinessStatus;
-  Tags?: { [key: string]: string | undefined };
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  UseHistoricalData?: boolean | undefined;
+  Status?: ReadinessStatus | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type CalculatedAttributeDefinitionsList = ListCalculatedAttributeDefinitionItem[];
 export interface ListCalculatedAttributeDefinitionsResponse {
-  Items?: ListCalculatedAttributeDefinitionItem[];
-  NextToken?: string;
+  Items?: ListCalculatedAttributeDefinitionItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCalculatedAttributesForProfileRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
   ProfileId: string;
 }
 export interface ListCalculatedAttributeForProfileItem {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  IsDataPartial?: string;
-  Value?: string;
-  LastObjectTimestamp?: Date;
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  IsDataPartial?: string | undefined;
+  Value?: string | undefined;
+  LastObjectTimestamp?: Date | undefined;
 }
 export type CalculatedAttributesForProfileList = ListCalculatedAttributeForProfileItem[];
 export interface ListCalculatedAttributesForProfileResponse {
-  Items?: ListCalculatedAttributeForProfileItem[];
-  NextToken?: string;
+  Items?: ListCalculatedAttributeForProfileItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDomainLayoutsRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface LayoutItem {
   LayoutDefinitionName: string;
   Description: string | redacted.Redacted<string>;
   DisplayName: string;
-  IsDefault?: boolean;
+  IsDefault?: boolean | undefined;
   LayoutType: LayoutType;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
 }
 export type LayoutList = LayoutItem[];
 export interface ListDomainLayoutsResponse {
-  Items?: LayoutItem[];
-  NextToken?: string;
+  Items?: LayoutItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDomainObjectTypesRequest {
   DomainName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface DomainObjectTypesListItem {
   ObjectTypeName: string;
-  Description?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  Description?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type DomainObjectTypesList = DomainObjectTypesListItem[];
 export interface ListDomainObjectTypesResponse {
-  Items?: DomainObjectTypesListItem[];
-  NextToken?: string;
+  Items?: DomainObjectTypesListItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListDomainsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListDomainItem {
   DomainName: string;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type DomainList = ListDomainItem[];
 export interface ListDomainsResponse {
-  Items?: ListDomainItem[];
-  NextToken?: string;
+  Items?: ListDomainItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListEventStreamsRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface DestinationSummary {
   Uri: string;
   Status: EventStreamDestinationStatus;
-  UnhealthySince?: Date;
+  UnhealthySince?: Date | undefined;
 }
 export interface EventStreamSummary {
   DomainName: string;
   EventStreamName: string;
   EventStreamArn: string;
   State: EventStreamState;
-  StoppedSince?: Date;
-  DestinationSummary?: DestinationSummary;
-  Tags?: { [key: string]: string | undefined };
+  StoppedSince?: Date | undefined;
+  DestinationSummary?: DestinationSummary | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type EventStreamSummaryList = EventStreamSummary[];
 export interface ListEventStreamsResponse {
-  Items?: EventStreamSummary[];
-  NextToken?: string;
+  Items?: EventStreamSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListEventTriggersRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface EventTriggerSummaryItem {
-  ObjectTypeName?: string;
-  EventTriggerName?: string;
-  Description?: string;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  ObjectTypeName?: string | undefined;
+  EventTriggerName?: string | undefined;
+  Description?: string | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type EventTriggerSummaryList = EventTriggerSummaryItem[];
 export interface ListEventTriggersResponse {
-  Items?: EventTriggerSummaryItem[];
-  NextToken?: string;
+  Items?: EventTriggerSummaryItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListIdentityResolutionJobsRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface IdentityResolutionJob {
-  DomainName?: string;
-  JobId?: string;
-  Status?: IdentityResolutionJobStatus;
-  JobStartTime?: Date;
-  JobEndTime?: Date;
-  JobStats?: JobStats;
-  ExportingLocation?: ExportingLocation;
-  Message?: string;
+  DomainName?: string | undefined;
+  JobId?: string | undefined;
+  Status?: IdentityResolutionJobStatus | undefined;
+  JobStartTime?: Date | undefined;
+  JobEndTime?: Date | undefined;
+  JobStats?: JobStats | undefined;
+  ExportingLocation?: ExportingLocation | undefined;
+  Message?: string | undefined;
 }
 export type IdentityResolutionJobsList = IdentityResolutionJob[];
 export interface ListIdentityResolutionJobsResponse {
-  IdentityResolutionJobsList?: IdentityResolutionJob[];
-  NextToken?: string;
+  IdentityResolutionJobsList?: IdentityResolutionJob[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListIntegrationsRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
-  IncludeHidden?: boolean;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  IncludeHidden?: boolean | undefined;
 }
 export interface ListIntegrationsResponse {
-  Items?: ListIntegrationItem[];
-  NextToken?: string;
+  Items?: ListIntegrationItem[] | undefined;
+  NextToken?: string | undefined;
+}
+export type ListIntentTypesRequestMaxResultsInteger = number;
+export interface ListIntentTypesRequest {
+  IntentDomain?: IntentDomain | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+}
+export interface IntentTypeInfo {
+  IntentType: IntentType;
+  Description: string;
+}
+export type IntentTypeInfoList = IntentTypeInfo[];
+export interface IntentTypeGroup {
+  IntentDomain: IntentDomain;
+  Types: IntentTypeInfo[];
+}
+export type IntentTypeGroupList = IntentTypeGroup[];
+export interface ListIntentTypesResponse {
+  Items: IntentTypeGroup[];
+  NextToken?: string | undefined;
 }
 export interface ListObjectTypeAttributesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
   ObjectTypeName: string;
 }
@@ -2310,12 +2462,12 @@ export interface ListObjectTypeAttributeItem {
 }
 export type ListObjectTypeAttributesList = ListObjectTypeAttributeItem[];
 export interface ListObjectTypeAttributesResponse {
-  Items?: ListObjectTypeAttributeItem[];
-  NextToken?: string;
+  Items?: ListObjectTypeAttributeItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListObjectTypeAttributeValuesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
   ObjectTypeName: string;
   AttributeName: string;
@@ -2326,164 +2478,164 @@ export interface ListObjectTypeAttributeValuesItem {
 }
 export type ListObjectTypeAttributeValuesList = ListObjectTypeAttributeValuesItem[];
 export interface ListObjectTypeAttributeValuesResponse {
-  Items?: ListObjectTypeAttributeValuesItem[];
-  NextToken?: string;
+  Items?: ListObjectTypeAttributeValuesItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ProfileAttributeValuesRequest {
   DomainName: string;
   AttributeName: string;
 }
 export interface AttributeValueItem {
-  Value?: string;
+  Value?: string | undefined;
 }
 export type AttributeValueItemList = AttributeValueItem[];
 export interface ProfileAttributeValuesResponse {
-  DomainName?: string;
-  AttributeName?: string;
-  Items?: AttributeValueItem[];
-  StatusCode?: number;
+  DomainName?: string | undefined;
+  AttributeName?: string | undefined;
+  Items?: AttributeValueItem[] | undefined;
+  StatusCode?: number | undefined;
 }
 export interface ListProfileHistoryRecordsRequest {
   DomainName: string;
   ProfileId: string;
-  ObjectTypeName?: string;
-  NextToken?: string;
-  MaxResults?: number;
-  ActionType?: ActionType;
-  PerformedBy?: string;
+  ObjectTypeName?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ActionType?: ActionType | undefined;
+  PerformedBy?: string | undefined;
 }
 export interface ProfileHistoryRecord {
   Id: string;
   ObjectTypeName: string;
   CreatedAt: Date;
-  LastUpdatedAt?: Date;
+  LastUpdatedAt?: Date | undefined;
   ActionType: ActionType;
-  ProfileObjectUniqueKey?: string;
-  PerformedBy?: string;
+  ProfileObjectUniqueKey?: string | undefined;
+  PerformedBy?: string | undefined;
 }
 export type ProfileHistoryRecords = ProfileHistoryRecord[];
 export interface ListProfileHistoryRecordsResponse {
-  ProfileHistoryRecords?: ProfileHistoryRecord[];
-  NextToken?: string;
+  ProfileHistoryRecords?: ProfileHistoryRecord[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ObjectFilter {
   KeyName: string;
   Values: string[];
 }
 export interface ListProfileObjectsRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
   ObjectTypeName: string;
   ProfileId: string;
-  ObjectFilter?: ObjectFilter;
+  ObjectFilter?: ObjectFilter | undefined;
 }
 export interface ListProfileObjectsItem {
-  ObjectTypeName?: string;
-  ProfileObjectUniqueKey?: string;
-  Object?: string | redacted.Redacted<string>;
+  ObjectTypeName?: string | undefined;
+  ProfileObjectUniqueKey?: string | undefined;
+  Object?: string | redacted.Redacted<string> | undefined;
 }
 export type ProfileObjectList = ListProfileObjectsItem[];
 export interface ListProfileObjectsResponse {
-  Items?: ListProfileObjectsItem[];
-  NextToken?: string;
+  Items?: ListProfileObjectsItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListProfileObjectTypesRequest {
   DomainName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListProfileObjectTypeItem {
   ObjectTypeName: string;
   Description: string;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  MaxProfileObjectCount?: number;
-  MaxAvailableProfileObjectCount?: number;
-  SourcePriority?: number;
-  Tags?: { [key: string]: string | undefined };
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  MaxProfileObjectCount?: number | undefined;
+  MaxAvailableProfileObjectCount?: number | undefined;
+  SourcePriority?: number | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ProfileObjectTypeList = ListProfileObjectTypeItem[];
 export interface ListProfileObjectTypesResponse {
-  Items?: ListProfileObjectTypeItem[];
-  NextToken?: string;
+  Items?: ListProfileObjectTypeItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListProfileObjectTypeTemplatesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListProfileObjectTypeTemplateItem {
-  TemplateId?: string;
-  SourceName?: string;
-  SourceObject?: string;
+  TemplateId?: string | undefined;
+  SourceName?: string | undefined;
+  SourceObject?: string | undefined;
 }
 export type ProfileObjectTypeTemplateList = ListProfileObjectTypeTemplateItem[];
 export interface ListProfileObjectTypeTemplatesResponse {
-  Items?: ListProfileObjectTypeTemplateItem[];
-  NextToken?: string;
+  Items?: ListProfileObjectTypeTemplateItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRecommenderFiltersRequest {
   DomainName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RecommenderFilterSummary {
-  RecommenderFilterName?: string;
-  RecommenderSchemaName?: string;
-  RecommenderFilterExpression?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  Description?: string | redacted.Redacted<string>;
-  Status?: RecommenderFilterStatus;
-  FailureReason?: string;
-  Tags?: { [key: string]: string | undefined };
+  RecommenderFilterName?: string | undefined;
+  RecommenderSchemaName?: string | undefined;
+  RecommenderFilterExpression?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  Status?: RecommenderFilterStatus | undefined;
+  FailureReason?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type RecommenderFilterSummaryList = RecommenderFilterSummary[];
 export interface ListRecommenderFiltersResponse {
-  NextToken?: string;
-  RecommenderFilters?: RecommenderFilterSummary[];
+  NextToken?: string | undefined;
+  RecommenderFilters?: RecommenderFilterSummary[] | undefined;
 }
 export type ListRecommenderRecipesRequestMaxResultsInteger = number;
 export interface ListRecommenderRecipesRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RecommenderRecipe {
-  name?: RecommenderRecipeName;
-  description?: string;
+  name?: RecommenderRecipeName | undefined;
+  description?: string | undefined;
 }
 export type RecommenderRecipesList = RecommenderRecipe[];
 export interface ListRecommenderRecipesResponse {
-  NextToken?: string;
-  RecommenderRecipes?: RecommenderRecipe[];
+  NextToken?: string | undefined;
+  RecommenderRecipes?: RecommenderRecipe[] | undefined;
 }
 export type ListRecommendersRequestMaxResultsInteger = number;
 export interface ListRecommendersRequest {
   DomainName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RecommenderSummary {
-  RecommenderName?: string;
-  RecipeName?: RecommenderRecipeName;
-  RecommenderSchemaName?: string;
-  RecommenderConfig?: RecommenderConfig;
-  CreatedAt?: Date;
-  Description?: string | redacted.Redacted<string>;
-  Status?: RecommenderStatus;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
-  FailureReason?: string;
-  LatestRecommenderUpdate?: RecommenderUpdate;
+  RecommenderName?: string | undefined;
+  RecipeName?: RecommenderRecipeName | undefined;
+  RecommenderSchemaName?: string | undefined;
+  RecommenderConfig?: RecommenderConfig | undefined;
+  CreatedAt?: Date | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  Status?: RecommenderStatus | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  FailureReason?: string | undefined;
+  LatestRecommenderUpdate?: RecommenderUpdate | undefined;
 }
 export type RecommenderSummaryList = RecommenderSummary[];
 export interface ListRecommendersResponse {
-  NextToken?: string;
-  Recommenders?: RecommenderSummary[];
+  NextToken?: string | undefined;
+  Recommenders?: RecommenderSummary[] | undefined;
 }
 export interface ListRecommenderSchemasRequest {
   DomainName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RecommenderSchemaSummary {
   RecommenderSchemaName: string;
@@ -2493,91 +2645,91 @@ export interface RecommenderSchemaSummary {
 }
 export type RecommenderSchemaSummaryList = RecommenderSchemaSummary[];
 export interface ListRecommenderSchemasResponse {
-  NextToken?: string;
-  RecommenderSchemas?: RecommenderSchemaSummary[];
+  NextToken?: string | undefined;
+  RecommenderSchemas?: RecommenderSchemaSummary[] | undefined;
 }
 export interface ListRuleBasedMatchesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
 }
 export type MatchIdList = string[];
 export interface ListRuleBasedMatchesResponse {
-  MatchIds?: string[];
-  NextToken?: string;
+  MatchIds?: string[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListSegmentDefinitionsRequest {
   DomainName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface SegmentDefinitionItem {
-  SegmentDefinitionName?: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  SegmentDefinitionArn?: string;
-  CreatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
-  SegmentType?: SegmentType;
+  SegmentDefinitionName?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  SegmentDefinitionArn?: string | undefined;
+  CreatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  SegmentType?: SegmentType | undefined;
 }
 export type SegmentDefinitionsList = SegmentDefinitionItem[];
 export interface ListSegmentDefinitionsResponse {
-  NextToken?: string;
-  Items?: SegmentDefinitionItem[];
+  NextToken?: string | undefined;
+  Items?: SegmentDefinitionItem[] | undefined;
 }
 export interface ListSegmentSubscriptionEventsRequest {
   DomainName: string;
   SegmentDefinitionName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type SubscriptionEventType = "LIVE" | "SCHEDULE" | (string & {});
 export type SubscriptionEvent = "JOINED" | "LEFT" | (string & {});
 export interface SubscriptionEventItem {
-  ProfileId?: string;
-  UpdatedAt?: Date;
-  EventType?: SubscriptionEventType;
-  Event?: SubscriptionEvent;
+  ProfileId?: string | undefined;
+  UpdatedAt?: Date | undefined;
+  EventType?: SubscriptionEventType | undefined;
+  Event?: SubscriptionEvent | undefined;
 }
 export type SubscriptionEventsList = SubscriptionEventItem[];
 export interface ListSegmentSubscriptionEventsResponse {
-  Events?: SubscriptionEventItem[];
-  NextToken?: string;
+  Events?: SubscriptionEventItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TagArn = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ListUploadJobsRequest {
   DomainName: string;
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface UploadJobItem {
-  JobId?: string;
-  DisplayName?: string;
-  Status?: UploadJobStatus;
-  StatusReason?: StatusReason;
-  CreatedAt?: Date;
-  CompletedAt?: Date;
-  DataExpiry?: number;
+  JobId?: string | undefined;
+  DisplayName?: string | undefined;
+  Status?: UploadJobStatus | undefined;
+  StatusReason?: StatusReason | undefined;
+  CreatedAt?: Date | undefined;
+  CompletedAt?: Date | undefined;
+  DataExpiry?: number | undefined;
 }
 export type UploadJobsList = UploadJobItem[];
 export interface ListUploadJobsResponse {
-  NextToken?: string;
-  Items?: UploadJobItem[];
+  NextToken?: string | undefined;
+  Items?: UploadJobItem[] | undefined;
 }
 export interface ListWorkflowsRequest {
   DomainName: string;
-  WorkflowType?: WorkflowType;
-  Status?: Status;
-  QueryStartDate?: Date;
-  QueryEndDate?: Date;
-  NextToken?: string;
-  MaxResults?: number;
+  WorkflowType?: WorkflowType | undefined;
+  Status?: Status | undefined;
+  QueryStartDate?: Date | undefined;
+  QueryEndDate?: Date | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListWorkflowsItem {
   WorkflowType: WorkflowType;
@@ -2589,86 +2741,101 @@ export interface ListWorkflowsItem {
 }
 export type WorkflowList = ListWorkflowsItem[];
 export interface ListWorkflowsResponse {
-  Items?: ListWorkflowsItem[];
-  NextToken?: string;
+  Items?: ListWorkflowsItem[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ProfileIdToBeMergedList = string[];
 export type AttributeSourceIdMap = { [key: string]: string | undefined };
 export interface FieldSourceProfileIds {
-  AccountNumber?: string;
-  AdditionalInformation?: string;
-  PartyType?: string;
-  BusinessName?: string;
-  FirstName?: string;
-  MiddleName?: string;
-  LastName?: string;
-  BirthDate?: string;
-  Gender?: string;
-  PhoneNumber?: string;
-  MobilePhoneNumber?: string;
-  HomePhoneNumber?: string;
-  BusinessPhoneNumber?: string;
-  EmailAddress?: string;
-  PersonalEmailAddress?: string;
-  BusinessEmailAddress?: string;
-  Address?: string;
-  ShippingAddress?: string;
-  MailingAddress?: string;
-  BillingAddress?: string;
-  Attributes?: { [key: string]: string | undefined };
-  ProfileType?: string;
-  EngagementPreferences?: string;
+  AccountNumber?: string | undefined;
+  AdditionalInformation?: string | undefined;
+  PartyType?: string | undefined;
+  BusinessName?: string | undefined;
+  FirstName?: string | undefined;
+  MiddleName?: string | undefined;
+  LastName?: string | undefined;
+  BirthDate?: string | undefined;
+  Gender?: string | undefined;
+  PhoneNumber?: string | undefined;
+  MobilePhoneNumber?: string | undefined;
+  HomePhoneNumber?: string | undefined;
+  BusinessPhoneNumber?: string | undefined;
+  EmailAddress?: string | undefined;
+  PersonalEmailAddress?: string | undefined;
+  BusinessEmailAddress?: string | undefined;
+  Address?: string | undefined;
+  ShippingAddress?: string | undefined;
+  MailingAddress?: string | undefined;
+  BillingAddress?: string | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  ProfileType?: string | undefined;
+  EngagementPreferences?: string | undefined;
 }
 export interface MergeProfilesRequest {
   DomainName: string;
   MainProfileId: string;
   ProfileIdsToBeMerged: string[];
-  FieldSourceProfileIds?: FieldSourceProfileIds;
+  FieldSourceProfileIds?: FieldSourceProfileIds | undefined;
 }
 export interface MergeProfilesResponse {
-  Message?: string;
+  Message?: string | undefined;
 }
 export interface PutDomainObjectTypeRequest {
   DomainName: string;
   ObjectTypeName: string;
-  Description?: string | redacted.Redacted<string>;
-  EncryptionKey?: string;
+  Description?: string | redacted.Redacted<string> | undefined;
+  EncryptionKey?: string | undefined;
   Fields: { [key: string]: DomainObjectTypeField | undefined };
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutDomainObjectTypeResponse {
-  ObjectTypeName?: string;
-  Description?: string | redacted.Redacted<string>;
-  EncryptionKey?: string;
-  Fields?: { [key: string]: DomainObjectTypeField | undefined };
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  ObjectTypeName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  EncryptionKey?: string | undefined;
+  Fields?: { [key: string]: DomainObjectTypeField | undefined } | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutIntegrationRequest {
   DomainName: string;
-  Uri?: string;
-  ObjectTypeName?: string;
-  ObjectTypeNames?: { [key: string]: string | undefined };
-  Tags?: { [key: string]: string | undefined };
-  FlowDefinition?: FlowDefinition;
-  RoleArn?: string;
-  EventTriggerNames?: string[];
-  Scope?: Scope;
+  Uri?: string | undefined;
+  ObjectTypeName?: string | undefined;
+  ObjectTypeNames?: { [key: string]: string | undefined } | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  FlowDefinition?: FlowDefinition | undefined;
+  RoleArn?: string | undefined;
+  EventTriggerNames?: string[] | undefined;
+  Scope?: Scope | undefined;
 }
 export interface PutIntegrationResponse {
   DomainName: string;
   Uri: string;
-  ObjectTypeName?: string;
+  ObjectTypeName?: string | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
-  ObjectTypeNames?: { [key: string]: string | undefined };
-  WorkflowId?: string;
-  IsUnstructured?: boolean;
-  RoleArn?: string;
-  EventTriggerNames?: string[];
-  Scope?: Scope;
+  Tags?: { [key: string]: string | undefined } | undefined;
+  ObjectTypeNames?: { [key: string]: string | undefined } | undefined;
+  WorkflowId?: string | undefined;
+  IsUnstructured?: boolean | undefined;
+  RoleArn?: string | undefined;
+  EventTriggerNames?: string[] | undefined;
+  Scope?: Scope | undefined;
+}
+export interface PutIntentDefinitionRequest {
+  DomainName: string;
+  IntentDomain: IntentDomain;
+  Intents: IntentConfig[];
+  Tags?: { [key: string]: string | undefined } | undefined;
+}
+export interface PutIntentDefinitionResponse {
+  DomainName: string;
+  IntentDomain: IntentDomain;
+  IntentDefinitionArn: string;
+  Intents: IntentConfig[];
+  CreatedAt: Date;
+  LastUpdatedAt: Date;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutProfileObjectRequest {
   ObjectTypeName: string;
@@ -2676,49 +2843,49 @@ export interface PutProfileObjectRequest {
   DomainName: string;
 }
 export interface PutProfileObjectResponse {
-  ProfileObjectUniqueKey?: string;
+  ProfileObjectUniqueKey?: string | undefined;
 }
 export interface PutProfileObjectTypeRequest {
   DomainName: string;
   ObjectTypeName: string;
   Description: string | redacted.Redacted<string>;
-  TemplateId?: string;
-  ExpirationDays?: number;
-  EncryptionKey?: string;
-  AllowProfileCreation?: boolean;
-  SourceLastUpdatedTimestampFormat?: string;
-  MaxProfileObjectCount?: number;
-  SourcePriority?: number;
-  Fields?: { [key: string]: ObjectTypeField | undefined };
-  Keys?: { [key: string]: ObjectTypeKey[] | undefined };
-  Tags?: { [key: string]: string | undefined };
+  TemplateId?: string | undefined;
+  ExpirationDays?: number | undefined;
+  EncryptionKey?: string | undefined;
+  AllowProfileCreation?: boolean | undefined;
+  SourceLastUpdatedTimestampFormat?: string | undefined;
+  MaxProfileObjectCount?: number | undefined;
+  SourcePriority?: number | undefined;
+  Fields?: { [key: string]: ObjectTypeField | undefined } | undefined;
+  Keys?: { [key: string]: ObjectTypeKey[] | undefined } | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutProfileObjectTypeResponse {
   ObjectTypeName: string;
   Description: string | redacted.Redacted<string>;
-  TemplateId?: string;
-  ExpirationDays?: number;
-  EncryptionKey?: string;
-  AllowProfileCreation?: boolean;
-  SourceLastUpdatedTimestampFormat?: string;
-  MaxProfileObjectCount?: number;
-  MaxAvailableProfileObjectCount?: number;
-  SourcePriority?: number;
-  Fields?: { [key: string]: ObjectTypeField | undefined };
-  Keys?: { [key: string]: ObjectTypeKey[] | undefined };
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  TemplateId?: string | undefined;
+  ExpirationDays?: number | undefined;
+  EncryptionKey?: string | undefined;
+  AllowProfileCreation?: boolean | undefined;
+  SourceLastUpdatedTimestampFormat?: string | undefined;
+  MaxProfileObjectCount?: number | undefined;
+  MaxAvailableProfileObjectCount?: number | undefined;
+  SourcePriority?: number | undefined;
+  Fields?: { [key: string]: ObjectTypeField | undefined } | undefined;
+  Keys?: { [key: string]: ObjectTypeKey[] | undefined } | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface PutSegmentSubscriptionRequest {
   DomainName: string;
   SegmentDefinitionName: string;
-  ScheduleConfiguration?: ScheduleConfiguration;
+  ScheduleConfiguration?: ScheduleConfiguration | undefined;
 }
 export interface PutSegmentSubscriptionResponse {
-  Status?: SegmentSubscriptionStatus;
-  ScheduleConfiguration?: ScheduleConfiguration;
-  StartedAt?: Date;
+  Status?: SegmentSubscriptionStatus | undefined;
+  ScheduleConfiguration?: ScheduleConfiguration | undefined;
+  StartedAt?: Date | undefined;
 }
 export interface AdditionalSearchKey {
   KeyName: string;
@@ -2727,41 +2894,41 @@ export interface AdditionalSearchKey {
 export type AdditionalSearchKeysList = AdditionalSearchKey[];
 export type LogicalOperator = "AND" | "OR" | (string & {});
 export interface SearchProfilesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
   DomainName: string;
   KeyName: string;
   Values: string[];
-  AdditionalSearchKeys?: AdditionalSearchKey[];
-  LogicalOperator?: LogicalOperator;
+  AdditionalSearchKeys?: AdditionalSearchKey[] | undefined;
+  LogicalOperator?: LogicalOperator | undefined;
 }
 export interface SearchProfilesResponse {
-  Items?: Profile[];
-  NextToken?: string;
+  Items?: Profile[] | undefined;
+  NextToken?: string | undefined;
 }
 export type KeyValuesList = string[];
 export interface Recommender {
   Name: string;
-  Filters?: RecommenderFilter[];
-  PromotionalFilters?: RecommenderPromotionalFilter[];
+  Filters?: RecommenderFilter[] | undefined;
+  PromotionalFilters?: RecommenderPromotionalFilter[] | undefined;
 }
 export interface RecommendationMetadata {
-  Columns?: string[];
+  Columns?: string[] | undefined;
 }
 export interface SearchRecommendationsRequest {
   DomainName: string;
   KeyName: string;
   KeyValues: string[];
   Recommender: Recommender;
-  CandidateIds?: string[];
-  Context?: { [key: string]: string | undefined };
-  Diversity?: RecommendationDiversityConfig;
-  Metadata?: RecommendationMetadata;
-  MaxRecommendations?: number;
+  CandidateIds?: string[] | undefined;
+  Context?: { [key: string]: string | undefined } | undefined;
+  Diversity?: RecommendationDiversityConfig | undefined;
+  Metadata?: RecommendationMetadata | undefined;
+  MaxRecommendations?: number | undefined;
 }
 export interface SearchRecommendationsResponse {
-  ProfileId?: string;
-  Recommendations?: Recommendation[];
+  ProfileId?: string | undefined;
+  Recommendations?: Recommendation[] | undefined;
 }
 export interface StartRecommenderRequest {
   DomainName: string;
@@ -2797,131 +2964,133 @@ export interface UntagResourceResponse {}
 export interface UpdateCalculatedAttributeDefinitionRequest {
   DomainName: string;
   CalculatedAttributeName: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  Conditions?: Conditions;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  Conditions?: Conditions | undefined;
 }
 export interface UpdateCalculatedAttributeDefinitionResponse {
-  CalculatedAttributeName?: string;
-  DisplayName?: string;
-  Description?: string | redacted.Redacted<string>;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Statistic?: Statistic;
-  Conditions?: Conditions;
-  AttributeDetails?: AttributeDetails;
-  UseHistoricalData?: boolean;
-  Status?: ReadinessStatus;
-  Readiness?: Readiness;
-  Tags?: { [key: string]: string | undefined };
+  CalculatedAttributeName?: string | undefined;
+  DisplayName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Statistic?: Statistic | undefined;
+  Conditions?: Conditions | undefined;
+  AttributeDetails?: AttributeDetails | undefined;
+  UseHistoricalData?: boolean | undefined;
+  Status?: ReadinessStatus | undefined;
+  Readiness?: Readiness | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateDomainRequest {
   DomainName: string;
-  DefaultExpirationDays?: number;
-  DefaultEncryptionKey?: string;
-  DeadLetterQueueUrl?: string;
-  Matching?: MatchingRequest;
-  RuleBasedMatching?: RuleBasedMatchingRequest;
-  DataStore?: DataStoreRequest;
-  Tags?: { [key: string]: string | undefined };
+  DefaultExpirationDays?: number | undefined;
+  DefaultEncryptionKey?: string | undefined;
+  DeadLetterQueueUrl?: string | undefined;
+  Matching?: MatchingRequest | undefined;
+  RuleBasedMatching?: RuleBasedMatchingRequest | undefined;
+  DataStore?: DataStoreRequest | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateDomainResponse {
   DomainName: string;
-  DefaultExpirationDays?: number;
-  DefaultEncryptionKey?: string;
-  DeadLetterQueueUrl?: string;
-  Matching?: MatchingResponse;
-  RuleBasedMatching?: RuleBasedMatchingResponse;
-  DataStore?: DataStoreResponse;
+  DefaultExpirationDays?: number | undefined;
+  DefaultEncryptionKey?: string | undefined;
+  DeadLetterQueueUrl?: string | undefined;
+  Matching?: MatchingResponse | undefined;
+  RuleBasedMatching?: RuleBasedMatchingResponse | undefined;
+  DataStore?: DataStoreResponse | undefined;
   CreatedAt: Date;
   LastUpdatedAt: Date;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateDomainLayoutRequest {
   DomainName: string;
   LayoutDefinitionName: string;
-  Description?: string | redacted.Redacted<string>;
-  DisplayName?: string;
-  IsDefault?: boolean;
-  LayoutType?: LayoutType;
-  Layout?: string | redacted.Redacted<string>;
+  Description?: string | redacted.Redacted<string> | undefined;
+  DisplayName?: string | undefined;
+  IsDefault?: boolean | undefined;
+  LayoutType?: LayoutType | undefined;
+  Layout?: string | redacted.Redacted<string> | undefined;
 }
 export interface UpdateDomainLayoutResponse {
-  LayoutDefinitionName?: string;
-  Description?: string | redacted.Redacted<string>;
-  DisplayName?: string;
-  IsDefault?: boolean;
-  LayoutType?: LayoutType;
-  Layout?: string | redacted.Redacted<string>;
-  Version?: string;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  LayoutDefinitionName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  DisplayName?: string | undefined;
+  IsDefault?: boolean | undefined;
+  LayoutType?: LayoutType | undefined;
+  Layout?: string | redacted.Redacted<string> | undefined;
+  Version?: string | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateEventTriggerRequest {
   DomainName: string;
   EventTriggerName: string;
-  ObjectTypeName?: string;
-  Description?: string | redacted.Redacted<string>;
-  EventTriggerConditions?: EventTriggerCondition[];
-  SegmentFilter?: string;
-  EventTriggerLimits?: EventTriggerLimits;
+  ObjectTypeName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  EventTriggerConditions?: EventTriggerCondition[] | undefined;
+  SegmentFilter?: string | undefined;
+  IntentFilterDefinition?: IntentFilterDefinition | undefined;
+  EventTriggerLimits?: EventTriggerLimits | undefined;
 }
 export interface UpdateEventTriggerResponse {
-  EventTriggerName?: string;
-  ObjectTypeName?: string;
-  Description?: string | redacted.Redacted<string>;
-  EventTriggerConditions?: EventTriggerCondition[];
-  SegmentFilter?: string;
-  EventTriggerLimits?: EventTriggerLimits;
-  CreatedAt?: Date;
-  LastUpdatedAt?: Date;
-  Tags?: { [key: string]: string | undefined };
+  EventTriggerName?: string | undefined;
+  ObjectTypeName?: string | undefined;
+  Description?: string | redacted.Redacted<string> | undefined;
+  EventTriggerConditions?: EventTriggerCondition[] | undefined;
+  SegmentFilter?: string | undefined;
+  IntentFilterDefinition?: IntentFilterDefinition | undefined;
+  EventTriggerLimits?: EventTriggerLimits | undefined;
+  CreatedAt?: Date | undefined;
+  LastUpdatedAt?: Date | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type SensitiveString0To1000 = string | redacted.Redacted<string>;
 export type SensitiveString0To255 = string | redacted.Redacted<string>;
 export type String0To255 = string;
 export interface UpdateAddress {
-  Address1?: string;
-  Address2?: string;
-  Address3?: string;
-  Address4?: string;
-  City?: string;
-  County?: string;
-  State?: string;
-  Province?: string;
-  Country?: string;
-  PostalCode?: string;
+  Address1?: string | undefined;
+  Address2?: string | undefined;
+  Address3?: string | undefined;
+  Address4?: string | undefined;
+  City?: string | undefined;
+  County?: string | undefined;
+  State?: string | undefined;
+  Province?: string | undefined;
+  Country?: string | undefined;
+  PostalCode?: string | undefined;
 }
 export type UpdateAttributes = { [key: string]: string | undefined };
 export interface UpdateProfileRequest {
   DomainName: string;
   ProfileId: string;
-  AdditionalInformation?: string | redacted.Redacted<string>;
-  AccountNumber?: string | redacted.Redacted<string>;
-  PartyType?: PartyType;
-  BusinessName?: string | redacted.Redacted<string>;
-  FirstName?: string | redacted.Redacted<string>;
-  MiddleName?: string | redacted.Redacted<string>;
-  LastName?: string | redacted.Redacted<string>;
-  BirthDate?: string | redacted.Redacted<string>;
-  Gender?: Gender;
-  PhoneNumber?: string | redacted.Redacted<string>;
-  MobilePhoneNumber?: string | redacted.Redacted<string>;
-  HomePhoneNumber?: string | redacted.Redacted<string>;
-  BusinessPhoneNumber?: string | redacted.Redacted<string>;
-  EmailAddress?: string | redacted.Redacted<string>;
-  PersonalEmailAddress?: string | redacted.Redacted<string>;
-  BusinessEmailAddress?: string | redacted.Redacted<string>;
-  Address?: UpdateAddress;
-  ShippingAddress?: UpdateAddress;
-  MailingAddress?: UpdateAddress;
-  BillingAddress?: UpdateAddress;
-  Attributes?: { [key: string]: string | undefined };
-  PartyTypeString?: string | redacted.Redacted<string>;
-  GenderString?: string | redacted.Redacted<string>;
-  ProfileType?: ProfileType;
-  EngagementPreferences?: EngagementPreferences;
+  AdditionalInformation?: string | redacted.Redacted<string> | undefined;
+  AccountNumber?: string | redacted.Redacted<string> | undefined;
+  PartyType?: PartyType | undefined;
+  BusinessName?: string | redacted.Redacted<string> | undefined;
+  FirstName?: string | redacted.Redacted<string> | undefined;
+  MiddleName?: string | redacted.Redacted<string> | undefined;
+  LastName?: string | redacted.Redacted<string> | undefined;
+  BirthDate?: string | redacted.Redacted<string> | undefined;
+  Gender?: Gender | undefined;
+  PhoneNumber?: string | redacted.Redacted<string> | undefined;
+  MobilePhoneNumber?: string | redacted.Redacted<string> | undefined;
+  HomePhoneNumber?: string | redacted.Redacted<string> | undefined;
+  BusinessPhoneNumber?: string | redacted.Redacted<string> | undefined;
+  EmailAddress?: string | redacted.Redacted<string> | undefined;
+  PersonalEmailAddress?: string | redacted.Redacted<string> | undefined;
+  BusinessEmailAddress?: string | redacted.Redacted<string> | undefined;
+  Address?: UpdateAddress | undefined;
+  ShippingAddress?: UpdateAddress | undefined;
+  MailingAddress?: UpdateAddress | undefined;
+  BillingAddress?: UpdateAddress | undefined;
+  Attributes?: { [key: string]: string | undefined } | undefined;
+  PartyTypeString?: string | redacted.Redacted<string> | undefined;
+  GenderString?: string | redacted.Redacted<string> | undefined;
+  ProfileType?: ProfileType | undefined;
+  EngagementPreferences?: EngagementPreferences | undefined;
 }
 export interface UpdateProfileResponse {
   ProfileId: string;
@@ -2929,9 +3098,9 @@ export interface UpdateProfileResponse {
 export interface UpdateRecommenderRequest {
   DomainName: string;
   RecommenderName: string;
-  Description?: string | redacted.Redacted<string>;
-  RecommenderConfig?: RecommenderConfig;
-  RecommenderVersionName?: string;
+  Description?: string | redacted.Redacted<string> | undefined;
+  RecommenderConfig?: RecommenderConfig | undefined;
+  RecommenderVersionName?: string | undefined;
 }
 export interface UpdateRecommenderResponse {
   RecommenderName: string;
@@ -2951,13 +3120,13 @@ export type AddProfileKeyError =
  * be used to identify the profile that it belongs to.
  */
 export const addProfileKey: API.OperationMethod<
-  AddProfileKeyRequest,
+  AddProfileKeyRequest & RegionInput,
   AddProfileKeyResponse,
   AddProfileKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<AddProfileKeyRequest>,
-  output: __S(1344, __c84, 0) as any as S.Schema<AddProfileKeyResponse>,
+  input: __S(1360, __c85, 0) as any as S.Schema<AddProfileKeyRequest>,
+  output: __S(1392, __c87, 0) as any as S.Schema<AddProfileKeyResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -2965,6 +3134,7 @@ export const addProfileKey: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddProfileKey",
@@ -2985,13 +3155,13 @@ export type AssociateStreamForSegmentsError =
  * subscriptions within the domain. A domain can have only one associated stream at a time.
  */
 export const associateStreamForSegments: API.OperationMethod<
-  AssociateStreamForSegmentsRequest,
+  AssociateStreamForSegmentsRequest & RegionInput,
   AssociateStreamForSegmentsResponse,
   AssociateStreamForSegmentsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1584, __c99, 0) as any as S.Schema<AssociateStreamForSegmentsRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<AssociateStreamForSegmentsResponse>,
+  input: __S(1632, __c102, 0) as any as S.Schema<AssociateStreamForSegmentsRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<AssociateStreamForSegmentsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -2999,6 +3169,7 @@ export const associateStreamForSegments: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateStreamForSegments",
@@ -3017,13 +3188,13 @@ export type BatchGetCalculatedAttributeForProfileError =
  * Fetch the possible attribute values given the attribute name.
  */
 export const batchGetCalculatedAttributeForProfile: API.OperationMethod<
-  BatchGetCalculatedAttributeForProfileRequest,
+  BatchGetCalculatedAttributeForProfileRequest & RegionInput,
   BatchGetCalculatedAttributeForProfileResponse,
   BatchGetCalculatedAttributeForProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1808, __c113, 0) as any as S.Schema<BatchGetCalculatedAttributeForProfileRequest>,
-  output: __S(1813, __c113, 5) as any as S.Schema<BatchGetCalculatedAttributeForProfileResponse>,
+  input: __S(1888, __c118, 0) as any as S.Schema<BatchGetCalculatedAttributeForProfileRequest>,
+  output: __S(1893, __c118, 5) as any as S.Schema<BatchGetCalculatedAttributeForProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3031,11 +3202,49 @@ export const batchGetCalculatedAttributeForProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetCalculatedAttributeForProfile",
   telemetry: TELEMETRY,
   span: "BatchGetCalculatedAttributeForProfile",
+}));
+
+export type BatchGetIntentForProfileError =
+  | AccessDeniedException
+  | BadRequestException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | CommonErrors;
+/**
+ * Returns intents for a profile. Predictive Intent analyzes the recent web clickstream activity of the profile to generate the requested intents. The profile is identified using a search key, which consists of a `KeyName` and a `KeyValues` list.
+ *
+ * The search key must match exactly one profile. If no profile matches the search key, the operation returns a `ResourceNotFoundException`. If more than one profile matches the search key, the operation returns a `BadRequestException`.
+ *
+ * The operation supports partial success. Intents that can't be generated, for example because the intent type isn't enabled in the intent definition or the profile doesn't have enough recent activity, are returned in `Errors`.
+ */
+export const batchGetIntentForProfile: API.OperationMethod<
+  BatchGetIntentForProfileRequest & RegionInput,
+  BatchGetIntentForProfileResponse,
+  BatchGetIntentForProfileError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2096, __c131, 0) as any as S.Schema<BatchGetIntentForProfileRequest>,
+  output: __S(2101, __c131, 5) as any as S.Schema<BatchGetIntentForProfileResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "BatchGetIntentForProfile",
+  telemetry: TELEMETRY,
+  span: "BatchGetIntentForProfile",
 }));
 
 export type BatchGetProfileError =
@@ -3049,13 +3258,13 @@ export type BatchGetProfileError =
  * Get a batch of profiles.
  */
 export const batchGetProfile: API.OperationMethod<
-  BatchGetProfileRequest,
+  BatchGetProfileRequest & RegionInput,
   BatchGetProfileResponse,
   BatchGetProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c126, 0) as any as S.Schema<BatchGetProfileRequest>,
-  output: __S(2019, __c126, 3) as any as S.Schema<BatchGetProfileResponse>,
+  input: __S(2288, __c143, 0) as any as S.Schema<BatchGetProfileRequest>,
+  output: __S(2291, __c143, 3) as any as S.Schema<BatchGetProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3063,6 +3272,7 @@ export const batchGetProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchGetProfile",
@@ -3093,13 +3303,13 @@ export type BatchPutProfileObjectError =
  * PutProfileObjectType.
  */
 export const batchPutProfileObject: API.OperationMethod<
-  BatchPutProfileObjectRequest,
+  BatchPutProfileObjectRequest & RegionInput,
   BatchPutProfileObjectResponse,
   BatchPutProfileObjectError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2274, __c142, 2) as any as S.Schema<BatchPutProfileObjectRequest>,
-  output: __S(2279, __c142, 7) as any as S.Schema<BatchPutProfileObjectResponse>,
+  input: __S(2, __c0, 2) as any as S.Schema<BatchPutProfileObjectRequest>,
+  output: __S(7, __c0, 7) as any as S.Schema<BatchPutProfileObjectResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3107,6 +3317,7 @@ export const batchPutProfileObject: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "BatchPutProfileObject",
@@ -3130,13 +3341,13 @@ export type CreateCalculatedAttributeDefinitionError =
  * `ObjectType`.
  */
 export const createCalculatedAttributeDefinition: API.OperationMethod<
-  CreateCalculatedAttributeDefinitionRequest,
+  CreateCalculatedAttributeDefinitionRequest & RegionInput,
   CreateCalculatedAttributeDefinitionResponse,
   CreateCalculatedAttributeDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateCalculatedAttributeDefinitionRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<CreateCalculatedAttributeDefinitionResponse>,
+  input: __S(176, __c11, 0) as any as S.Schema<CreateCalculatedAttributeDefinitionRequest>,
+  output: __S(177, __c11, 1) as any as S.Schema<CreateCalculatedAttributeDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3144,6 +3355,7 @@ export const createCalculatedAttributeDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCalculatedAttributeDefinition",
@@ -3181,13 +3393,13 @@ export type CreateDomainError =
  * can be associated with one domain.
  */
 export const createDomain: API.OperationMethod<
-  CreateDomainRequest,
+  CreateDomainRequest & RegionInput,
   CreateDomainResponse,
   CreateDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<CreateDomainRequest>,
-  output: __S(241, __c15, 1) as any as S.Schema<CreateDomainResponse>,
+  input: __S(416, __c26, 0) as any as S.Schema<CreateDomainRequest>,
+  output: __S(417, __c26, 1) as any as S.Schema<CreateDomainResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3195,6 +3407,7 @@ export const createDomain: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDomain",
@@ -3214,13 +3427,13 @@ export type CreateDomainLayoutError =
  * the Amazon Connect admin website.
  */
 export const createDomainLayout: API.OperationMethod<
-  CreateDomainLayoutRequest,
+  CreateDomainLayoutRequest & RegionInput,
   CreateDomainLayoutResponse,
   CreateDomainLayoutError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<CreateDomainLayoutRequest>,
-  output: __S(481, __c30, 1) as any as S.Schema<CreateDomainLayoutResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<CreateDomainLayoutRequest>,
+  output: __S(577, __c36, 1) as any as S.Schema<CreateDomainLayoutResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3228,6 +3441,7 @@ export const createDomainLayout: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDomainLayout",
@@ -3250,13 +3464,13 @@ export type CreateEventStreamError =
  * same region and Amazon Web Services account as the customer profiles domain
  */
 export const createEventStream: API.OperationMethod<
-  CreateEventStreamRequest,
+  CreateEventStreamRequest & RegionInput,
   CreateEventStreamResponse,
   CreateEventStreamError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<CreateEventStreamRequest>,
-  output: __S(497, __c31, 1) as any as S.Schema<CreateEventStreamResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<CreateEventStreamRequest>,
+  output: __S(593, __c37, 1) as any as S.Schema<CreateEventStreamResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3264,6 +3478,7 @@ export const createEventStream: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEventStream",
@@ -3286,13 +3501,13 @@ export type CreateEventTriggerError =
  * account as the event stream.
  */
 export const createEventTrigger: API.OperationMethod<
-  CreateEventTriggerRequest,
+  CreateEventTriggerRequest & RegionInput,
   CreateEventTriggerResponse,
   CreateEventTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<CreateEventTriggerRequest>,
-  output: __S(537, __c33, 9) as any as S.Schema<CreateEventTriggerResponse>,
+  input: __S(608, __c38, 0) as any as S.Schema<CreateEventTriggerRequest>,
+  output: __S(639, __c39, 15) as any as S.Schema<CreateEventTriggerResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3300,6 +3515,7 @@ export const createEventTrigger: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEventTrigger",
@@ -3319,13 +3535,13 @@ export type CreateIntegrationWorkflowError =
  * ingests historic data and sets up an integration for ongoing updates. The supported Amazon AppFlow sources are Salesforce, ServiceNow, and Marketo.
  */
 export const createIntegrationWorkflow: API.OperationMethod<
-  CreateIntegrationWorkflowRequest,
+  CreateIntegrationWorkflowRequest & RegionInput,
   CreateIntegrationWorkflowResponse,
   CreateIntegrationWorkflowError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(548, __c34, 4) as any as S.Schema<CreateIntegrationWorkflowRequest>,
-  output: __S(549, __c34, 5) as any as S.Schema<CreateIntegrationWorkflowResponse>,
+  input: __S(644, __c40, 4) as any as S.Schema<CreateIntegrationWorkflowRequest>,
+  output: __S(645, __c40, 5) as any as S.Schema<CreateIntegrationWorkflowResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3333,6 +3549,7 @@ export const createIntegrationWorkflow: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateIntegrationWorkflow",
@@ -3354,13 +3571,13 @@ export type CreateProfileError =
  * domain.
  */
 export const createProfile: API.OperationMethod<
-  CreateProfileRequest,
+  CreateProfileRequest & RegionInput,
   CreateProfileResponse,
   CreateProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<CreateProfileRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<CreateProfileResponse>,
+  input: __S(672, __c42, 0) as any as S.Schema<CreateProfileRequest>,
+  output: __S(688, __c43, 0) as any as S.Schema<CreateProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3368,6 +3585,7 @@ export const createProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateProfile",
@@ -3386,13 +3604,13 @@ export type CreateRecommenderError =
  * Creates a recommender
  */
 export const createRecommender: API.OperationMethod<
-  CreateRecommenderRequest,
+  CreateRecommenderRequest & RegionInput,
   CreateRecommenderResponse,
   CreateRecommenderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<CreateRecommenderRequest>,
-  output: __S(609, __c38, 1) as any as S.Schema<CreateRecommenderResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<CreateRecommenderRequest>,
+  output: __S(705, __c44, 1) as any as S.Schema<CreateRecommenderResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3400,6 +3618,7 @@ export const createRecommender: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRecommender",
@@ -3418,13 +3637,13 @@ export type CreateRecommenderFilterError =
  * Creates a recommender filter. A recommender filter specifies which items to include or exclude from recommendations.
  */
 export const createRecommenderFilter: API.OperationMethod<
-  CreateRecommenderFilterRequest,
+  CreateRecommenderFilterRequest & RegionInput,
   CreateRecommenderFilterResponse,
   CreateRecommenderFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<CreateRecommenderFilterRequest>,
-  output: __S(641, __c40, 1) as any as S.Schema<CreateRecommenderFilterResponse>,
+  input: __S(736, __c46, 0) as any as S.Schema<CreateRecommenderFilterRequest>,
+  output: __S(737, __c46, 1) as any as S.Schema<CreateRecommenderFilterResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3432,6 +3651,7 @@ export const createRecommenderFilter: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRecommenderFilter",
@@ -3450,13 +3670,13 @@ export type CreateRecommenderSchemaError =
  * Creates a recommender schema. A recommender schema defines the set of data columns available for training recommenders and filters under a domain.
  */
 export const createRecommenderSchema: API.OperationMethod<
-  CreateRecommenderSchemaRequest,
+  CreateRecommenderSchemaRequest & RegionInput,
   CreateRecommenderSchemaResponse,
   CreateRecommenderSchemaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<CreateRecommenderSchemaRequest>,
-  output: __S(657, __c41, 1) as any as S.Schema<CreateRecommenderSchemaResponse>,
+  input: __S(752, __c47, 0) as any as S.Schema<CreateRecommenderSchemaRequest>,
+  output: __S(753, __c47, 1) as any as S.Schema<CreateRecommenderSchemaResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3464,6 +3684,7 @@ export const createRecommenderSchema: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRecommenderSchema",
@@ -3482,13 +3703,13 @@ export type CreateSegmentDefinitionError =
  * Creates a segment definition associated to the given domain.
  */
 export const createSegmentDefinition: API.OperationMethod<
-  CreateSegmentDefinitionRequest,
+  CreateSegmentDefinitionRequest & RegionInput,
   CreateSegmentDefinitionResponse,
   CreateSegmentDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<CreateSegmentDefinitionRequest>,
-  output: __S(689, __c43, 1) as any as S.Schema<CreateSegmentDefinitionResponse>,
+  input: __S(784, __c49, 0) as any as S.Schema<CreateSegmentDefinitionRequest>,
+  output: __S(785, __c49, 1) as any as S.Schema<CreateSegmentDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3496,6 +3717,7 @@ export const createSegmentDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSegmentDefinition",
@@ -3514,13 +3736,13 @@ export type CreateSegmentEstimateError =
  * Creates a segment estimate query.
  */
 export const createSegmentEstimate: API.OperationMethod<
-  CreateSegmentEstimateRequest,
+  CreateSegmentEstimateRequest & RegionInput,
   CreateSegmentEstimateResponse,
   CreateSegmentEstimateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c47, 0) as any as S.Schema<CreateSegmentEstimateRequest>,
-  output: __S(753, __c47, 1) as any as S.Schema<CreateSegmentEstimateResponse>,
+  input: __S(832, __c52, 0) as any as S.Schema<CreateSegmentEstimateRequest>,
+  output: __S(833, __c52, 1) as any as S.Schema<CreateSegmentEstimateResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3528,6 +3750,7 @@ export const createSegmentEstimate: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSegmentEstimate",
@@ -3546,13 +3769,13 @@ export type CreateSegmentSnapshotError =
  * Triggers a job to export a segment to a specified destination.
  */
 export const createSegmentSnapshot: API.OperationMethod<
-  CreateSegmentSnapshotRequest,
+  CreateSegmentSnapshotRequest & RegionInput,
   CreateSegmentSnapshotResponse,
   CreateSegmentSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c48, 0) as any as S.Schema<CreateSegmentSnapshotRequest>,
-  output: __S(769, __c48, 1) as any as S.Schema<CreateSegmentSnapshotResponse>,
+  input: __S(848, __c53, 0) as any as S.Schema<CreateSegmentSnapshotRequest>,
+  output: __S(849, __c53, 1) as any as S.Schema<CreateSegmentSnapshotResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3560,6 +3783,7 @@ export const createSegmentSnapshot: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSegmentSnapshot",
@@ -3579,13 +3803,13 @@ export type CreateUploadJobError =
  * the job with the provided field mapping and unique key.
  */
 export const createUploadJob: API.OperationMethod<
-  CreateUploadJobRequest,
+  CreateUploadJobRequest & RegionInput,
   CreateUploadJobResponse,
   CreateUploadJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<CreateUploadJobRequest>,
-  output: __S(785, __c49, 1) as any as S.Schema<CreateUploadJobResponse>,
+  input: __S(864, __c54, 0) as any as S.Schema<CreateUploadJobRequest>,
+  output: __S(865, __c54, 1) as any as S.Schema<CreateUploadJobResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3593,6 +3817,7 @@ export const createUploadJob: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUploadJob",
@@ -3614,13 +3839,13 @@ export type DeleteCalculatedAttributeDefinitionError =
  * CreateCalculatedAttributeDefinition API if you want it back.
  */
 export const deleteCalculatedAttributeDefinition: API.OperationMethod<
-  DeleteCalculatedAttributeDefinitionRequest,
+  DeleteCalculatedAttributeDefinitionRequest & RegionInput,
   DeleteCalculatedAttributeDefinitionResponse,
   DeleteCalculatedAttributeDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<DeleteCalculatedAttributeDefinitionRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<DeleteCalculatedAttributeDefinitionResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<DeleteCalculatedAttributeDefinitionRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteCalculatedAttributeDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3628,6 +3853,7 @@ export const deleteCalculatedAttributeDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCalculatedAttributeDefinition",
@@ -3647,13 +3873,13 @@ export type DeleteDomainError =
  * attributes and their related objects.
  */
 export const deleteDomain: API.OperationMethod<
-  DeleteDomainRequest,
+  DeleteDomainRequest & RegionInput,
   DeleteDomainResponse,
   DeleteDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<DeleteDomainRequest>,
-  output: __S(848, __c53, 0) as any as S.Schema<DeleteDomainResponse>,
+  input: __S(912, __c57, 0) as any as S.Schema<DeleteDomainRequest>,
+  output: __S(928, __c58, 0) as any as S.Schema<DeleteDomainResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3661,6 +3887,7 @@ export const deleteDomain: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDomain",
@@ -3680,13 +3907,13 @@ export type DeleteDomainLayoutError =
  * from the Amazon Connect admin website.
  */
 export const deleteDomainLayout: API.OperationMethod<
-  DeleteDomainLayoutRequest,
+  DeleteDomainLayoutRequest & RegionInput,
   DeleteDomainLayoutResponse,
   DeleteDomainLayoutError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c54, 0) as any as S.Schema<DeleteDomainLayoutRequest>,
-  output: __S(848, __c53, 0) as any as S.Schema<DeleteDomainLayoutResponse>,
+  input: __S(944, __c59, 0) as any as S.Schema<DeleteDomainLayoutRequest>,
+  output: __S(928, __c58, 0) as any as S.Schema<DeleteDomainLayoutResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3694,6 +3921,7 @@ export const deleteDomainLayout: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDomainLayout",
@@ -3712,13 +3940,13 @@ export type DeleteDomainObjectTypeError =
  * Delete a DomainObjectType for the given Domain and ObjectType name.
  */
 export const deleteDomainObjectType: API.OperationMethod<
-  DeleteDomainObjectTypeRequest,
+  DeleteDomainObjectTypeRequest & RegionInput,
   DeleteDomainObjectTypeResponse,
   DeleteDomainObjectTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<DeleteDomainObjectTypeRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<DeleteDomainObjectTypeResponse>,
+  input: __S(960, __c60, 0) as any as S.Schema<DeleteDomainObjectTypeRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteDomainObjectTypeResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3726,6 +3954,7 @@ export const deleteDomainObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDomainObjectType",
@@ -3744,13 +3973,13 @@ export type DeleteEventStreamError =
  * Disables and deletes the specified event stream.
  */
 export const deleteEventStream: API.OperationMethod<
-  DeleteEventStreamRequest,
+  DeleteEventStreamRequest & RegionInput,
   DeleteEventStreamResponse,
   DeleteEventStreamError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<DeleteEventStreamRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<DeleteEventStreamResponse>,
+  input: __S(976, __c61, 0) as any as S.Schema<DeleteEventStreamRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteEventStreamResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3758,6 +3987,7 @@ export const deleteEventStream: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEventStream",
@@ -3778,13 +4008,13 @@ export type DeleteEventTriggerError =
  * You cannot delete an Event Trigger with an active Integration associated.
  */
 export const deleteEventTrigger: API.OperationMethod<
-  DeleteEventTriggerRequest,
+  DeleteEventTriggerRequest & RegionInput,
   DeleteEventTriggerResponse,
   DeleteEventTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(912, __c57, 0) as any as S.Schema<DeleteEventTriggerRequest>,
-  output: __S(848, __c53, 0) as any as S.Schema<DeleteEventTriggerResponse>,
+  input: __S(992, __c62, 0) as any as S.Schema<DeleteEventTriggerRequest>,
+  output: __S(928, __c58, 0) as any as S.Schema<DeleteEventTriggerResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3792,6 +4022,7 @@ export const deleteEventTrigger: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEventTrigger",
@@ -3810,13 +4041,13 @@ export type DeleteIntegrationError =
  * Removes an integration from a specific domain.
  */
 export const deleteIntegration: API.OperationMethod<
-  DeleteIntegrationRequest,
+  DeleteIntegrationRequest & RegionInput,
   DeleteIntegrationResponse,
   DeleteIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<DeleteIntegrationRequest>,
-  output: __S(848, __c53, 0) as any as S.Schema<DeleteIntegrationResponse>,
+  input: __S(1008, __c63, 0) as any as S.Schema<DeleteIntegrationRequest>,
+  output: __S(928, __c58, 0) as any as S.Schema<DeleteIntegrationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3824,11 +4055,45 @@ export const deleteIntegration: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIntegration",
   telemetry: TELEMETRY,
   span: "DeleteIntegration",
+}));
+
+export type DeleteIntentDefinitionError =
+  | AccessDeniedException
+  | BadRequestException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | CommonErrors;
+/**
+ * Deletes the intent definition for an intent domain in a domain.
+ */
+export const deleteIntentDefinition: API.OperationMethod<
+  DeleteIntentDefinitionRequest & RegionInput,
+  DeleteIntentDefinitionResponse,
+  DeleteIntentDefinitionError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1024, __c64, 0) as any as S.Schema<DeleteIntentDefinitionRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteIntentDefinitionResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteIntentDefinition",
+  telemetry: TELEMETRY,
+  span: "DeleteIntentDefinition",
 }));
 
 export type DeleteProfileError =
@@ -3842,13 +4107,13 @@ export type DeleteProfileError =
  * Deletes the standard customer profile and all data pertaining to the profile.
  */
 export const deleteProfile: API.OperationMethod<
-  DeleteProfileRequest,
+  DeleteProfileRequest & RegionInput,
   DeleteProfileResponse,
   DeleteProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<DeleteProfileRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DeleteProfileResponse>,
+  input: __S(1040, __c65, 0) as any as S.Schema<DeleteProfileRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DeleteProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3856,6 +4121,7 @@ export const deleteProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProfile",
@@ -3874,13 +4140,13 @@ export type DeleteProfileKeyError =
  * Removes a searchable key from a customer profile.
  */
 export const deleteProfileKey: API.OperationMethod<
-  DeleteProfileKeyRequest,
+  DeleteProfileKeyRequest & RegionInput,
   DeleteProfileKeyResponse,
   DeleteProfileKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(976, __c61, 0) as any as S.Schema<DeleteProfileKeyRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DeleteProfileKeyResponse>,
+  input: __S(1072, __c67, 0) as any as S.Schema<DeleteProfileKeyRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DeleteProfileKeyResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3888,6 +4154,7 @@ export const deleteProfileKey: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProfileKey",
@@ -3906,13 +4173,13 @@ export type DeleteProfileObjectError =
  * Removes an object associated with a profile of a given ProfileObjectType.
  */
 export const deleteProfileObject: API.OperationMethod<
-  DeleteProfileObjectRequest,
+  DeleteProfileObjectRequest & RegionInput,
   DeleteProfileObjectResponse,
   DeleteProfileObjectError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<DeleteProfileObjectRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DeleteProfileObjectResponse>,
+  input: __S(1088, __c68, 0) as any as S.Schema<DeleteProfileObjectRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DeleteProfileObjectResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3920,6 +4187,7 @@ export const deleteProfileObject: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProfileObject",
@@ -3941,13 +4209,13 @@ export type DeleteProfileObjectTypeError =
  * were populated from this ProfileObjectType.
  */
 export const deleteProfileObjectType: API.OperationMethod<
-  DeleteProfileObjectTypeRequest,
+  DeleteProfileObjectTypeRequest & RegionInput,
   DeleteProfileObjectTypeResponse,
   DeleteProfileObjectTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1008, __c63, 0) as any as S.Schema<DeleteProfileObjectTypeRequest>,
-  output: __S(848, __c53, 0) as any as S.Schema<DeleteProfileObjectTypeResponse>,
+  input: __S(1104, __c69, 0) as any as S.Schema<DeleteProfileObjectTypeRequest>,
+  output: __S(928, __c58, 0) as any as S.Schema<DeleteProfileObjectTypeResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3955,6 +4223,7 @@ export const deleteProfileObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteProfileObjectType",
@@ -3973,13 +4242,13 @@ export type DeleteRecommenderError =
  * Deletes a recommender.
  */
 export const deleteRecommender: API.OperationMethod<
-  DeleteRecommenderRequest,
+  DeleteRecommenderRequest & RegionInput,
   DeleteRecommenderResponse,
   DeleteRecommenderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<DeleteRecommenderRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<DeleteRecommenderResponse>,
+  input: __S(1120, __c70, 0) as any as S.Schema<DeleteRecommenderRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteRecommenderResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -3987,6 +4256,7 @@ export const deleteRecommender: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRecommender",
@@ -4005,13 +4275,13 @@ export type DeleteRecommenderFilterError =
  * Deletes a recommender filter from a domain.
  */
 export const deleteRecommenderFilter: API.OperationMethod<
-  DeleteRecommenderFilterRequest,
+  DeleteRecommenderFilterRequest & RegionInput,
   DeleteRecommenderFilterResponse,
   DeleteRecommenderFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<DeleteRecommenderFilterRequest>,
-  output: __S(848, __c53, 0) as any as S.Schema<DeleteRecommenderFilterResponse>,
+  input: __S(1136, __c71, 0) as any as S.Schema<DeleteRecommenderFilterRequest>,
+  output: __S(928, __c58, 0) as any as S.Schema<DeleteRecommenderFilterResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4019,6 +4289,7 @@ export const deleteRecommenderFilter: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRecommenderFilter",
@@ -4037,13 +4308,13 @@ export type DeleteRecommenderSchemaError =
  * Deletes a recommender schema from a domain.
  */
 export const deleteRecommenderSchema: API.OperationMethod<
-  DeleteRecommenderSchemaRequest,
+  DeleteRecommenderSchemaRequest & RegionInput,
   DeleteRecommenderSchemaResponse,
   DeleteRecommenderSchemaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c66, 0) as any as S.Schema<DeleteRecommenderSchemaRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<DeleteRecommenderSchemaResponse>,
+  input: __S(1152, __c72, 0) as any as S.Schema<DeleteRecommenderSchemaRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteRecommenderSchemaResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4051,6 +4322,7 @@ export const deleteRecommenderSchema: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRecommenderSchema",
@@ -4069,13 +4341,13 @@ export type DeleteSegmentDefinitionError =
  * Deletes a segment definition from the domain.
  */
 export const deleteSegmentDefinition: API.OperationMethod<
-  DeleteSegmentDefinitionRequest,
+  DeleteSegmentDefinitionRequest & RegionInput,
   DeleteSegmentDefinitionResponse,
   DeleteSegmentDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1072, __c67, 0) as any as S.Schema<DeleteSegmentDefinitionRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DeleteSegmentDefinitionResponse>,
+  input: __S(1168, __c73, 0) as any as S.Schema<DeleteSegmentDefinitionRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DeleteSegmentDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4083,6 +4355,7 @@ export const deleteSegmentDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSegmentDefinition",
@@ -4102,13 +4375,13 @@ export type DeleteSegmentSubscriptionError =
  * this segment are stopped.
  */
 export const deleteSegmentSubscription: API.OperationMethod<
-  DeleteSegmentSubscriptionRequest,
+  DeleteSegmentSubscriptionRequest & RegionInput,
   DeleteSegmentSubscriptionResponse,
   DeleteSegmentSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<DeleteSegmentSubscriptionRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DeleteSegmentSubscriptionResponse>,
+  input: __S(1184, __c74, 0) as any as S.Schema<DeleteSegmentSubscriptionRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DeleteSegmentSubscriptionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4116,6 +4389,7 @@ export const deleteSegmentSubscription: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSegmentSubscription",
@@ -4135,13 +4409,13 @@ export type DeleteWorkflowError =
  * process.
  */
 export const deleteWorkflow: API.OperationMethod<
-  DeleteWorkflowRequest,
+  DeleteWorkflowRequest & RegionInput,
   DeleteWorkflowResponse,
   DeleteWorkflowError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1104, __c69, 0) as any as S.Schema<DeleteWorkflowRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<DeleteWorkflowResponse>,
+  input: __S(1200, __c75, 0) as any as S.Schema<DeleteWorkflowRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<DeleteWorkflowResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4149,6 +4423,7 @@ export const deleteWorkflow: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWorkflow",
@@ -4167,13 +4442,13 @@ export type DetectProfileObjectTypeError =
  * The process of detecting profile object type mapping by using given objects.
  */
 export const detectProfileObjectType: API.OperationMethod<
-  DetectProfileObjectTypeRequest,
+  DetectProfileObjectTypeRequest & RegionInput,
   DetectProfileObjectTypeResponse,
   DetectProfileObjectTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1121, __c70, 1) as any as S.Schema<DetectProfileObjectTypeRequest>,
-  output: __S(1124, __c70, 4) as any as S.Schema<DetectProfileObjectTypeResponse>,
+  input: __S(1217, __c76, 1) as any as S.Schema<DetectProfileObjectTypeRequest>,
+  output: __S(1220, __c76, 4) as any as S.Schema<DetectProfileObjectTypeResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4181,6 +4456,7 @@ export const detectProfileObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DetectProfileObjectType",
@@ -4200,13 +4476,13 @@ export type DisassociateStreamForSegmentsError =
  * active segment subscriptions delivering events to this stream are eventually stopped.
  */
 export const disassociateStreamForSegments: API.OperationMethod<
-  DisassociateStreamForSegmentsRequest,
+  DisassociateStreamForSegmentsRequest & RegionInput,
   DisassociateStreamForSegmentsResponse,
   DisassociateStreamForSegmentsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c72, 0) as any as S.Schema<DisassociateStreamForSegmentsRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<DisassociateStreamForSegmentsResponse>,
+  input: __S(1248, __c78, 0) as any as S.Schema<DisassociateStreamForSegmentsRequest>,
+  output: __S(1056, __c66, 0) as any as S.Schema<DisassociateStreamForSegmentsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4214,6 +4490,7 @@ export const disassociateStreamForSegments: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateStreamForSegments",
@@ -4244,13 +4521,13 @@ export type GetAutoMergingPreviewError =
  * matches. This increases the chances of erroneous merges.
  */
 export const getAutoMergingPreview: API.OperationMethod<
-  GetAutoMergingPreviewRequest,
+  GetAutoMergingPreviewRequest & RegionInput,
   GetAutoMergingPreviewResponse,
   GetAutoMergingPreviewError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<GetAutoMergingPreviewRequest>,
-  output: __S(1169, __c73, 1) as any as S.Schema<GetAutoMergingPreviewResponse>,
+  input: __S(1264, __c79, 0) as any as S.Schema<GetAutoMergingPreviewRequest>,
+  output: __S(1265, __c79, 1) as any as S.Schema<GetAutoMergingPreviewResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4258,6 +4535,7 @@ export const getAutoMergingPreview: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAutoMergingPreview",
@@ -4277,13 +4555,13 @@ export type GetCalculatedAttributeDefinitionError =
  * Profiles.
  */
 export const getCalculatedAttributeDefinition: API.OperationMethod<
-  GetCalculatedAttributeDefinitionRequest,
+  GetCalculatedAttributeDefinitionRequest & RegionInput,
   GetCalculatedAttributeDefinitionResponse,
   GetCalculatedAttributeDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<GetCalculatedAttributeDefinitionRequest>,
-  output: __S(1185, __c74, 1) as any as S.Schema<GetCalculatedAttributeDefinitionResponse>,
+  input: __S(1280, __c80, 0) as any as S.Schema<GetCalculatedAttributeDefinitionRequest>,
+  output: __S(1281, __c80, 1) as any as S.Schema<GetCalculatedAttributeDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4291,6 +4569,7 @@ export const getCalculatedAttributeDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCalculatedAttributeDefinition",
@@ -4309,13 +4588,13 @@ export type GetCalculatedAttributeForProfileError =
  * Retrieve a calculated attribute for a customer profile.
  */
 export const getCalculatedAttributeForProfile: API.OperationMethod<
-  GetCalculatedAttributeForProfileRequest,
+  GetCalculatedAttributeForProfileRequest & RegionInput,
   GetCalculatedAttributeForProfileResponse,
   GetCalculatedAttributeForProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1200, __c75, 0) as any as S.Schema<GetCalculatedAttributeForProfileRequest>,
-  output: __S(1216, __c76, 0) as any as S.Schema<GetCalculatedAttributeForProfileResponse>,
+  input: __S(1296, __c81, 0) as any as S.Schema<GetCalculatedAttributeForProfileRequest>,
+  output: __S(1312, __c82, 0) as any as S.Schema<GetCalculatedAttributeForProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4323,6 +4602,7 @@ export const getCalculatedAttributeForProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCalculatedAttributeForProfile",
@@ -4341,13 +4621,13 @@ export type GetDomainError =
  * Returns information about a specific domain.
  */
 export const getDomain: API.OperationMethod<
-  GetDomainRequest,
+  GetDomainRequest & RegionInput,
   GetDomainResponse,
   GetDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1232, __c77, 0) as any as S.Schema<GetDomainRequest>,
-  output: __S(1234, __c77, 2) as any as S.Schema<GetDomainResponse>,
+  input: __S(1328, __c83, 0) as any as S.Schema<GetDomainRequest>,
+  output: __S(1330, __c83, 2) as any as S.Schema<GetDomainResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4355,6 +4635,7 @@ export const getDomain: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDomain",
@@ -4374,13 +4655,13 @@ export type GetDomainLayoutError =
  * the Amazon Connect admin website.
  */
 export const getDomainLayout: API.OperationMethod<
-  GetDomainLayoutRequest,
+  GetDomainLayoutRequest & RegionInput,
   GetDomainLayoutResponse,
   GetDomainLayoutError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c78, 0) as any as S.Schema<GetDomainLayoutRequest>,
-  output: __S(1249, __c78, 1) as any as S.Schema<GetDomainLayoutResponse>,
+  input: __S(1344, __c84, 0) as any as S.Schema<GetDomainLayoutRequest>,
+  output: __S(1345, __c84, 1) as any as S.Schema<GetDomainLayoutResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4388,6 +4669,7 @@ export const getDomainLayout: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDomainLayout",
@@ -4406,13 +4688,13 @@ export type GetDomainObjectTypeError =
  * Return a DomainObjectType for the input Domain and ObjectType names.
  */
 export const getDomainObjectType: API.OperationMethod<
-  GetDomainObjectTypeRequest,
+  GetDomainObjectTypeRequest & RegionInput,
   GetDomainObjectTypeResponse,
   GetDomainObjectTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<GetDomainObjectTypeRequest>,
-  output: __S(1265, __c79, 1) as any as S.Schema<GetDomainObjectTypeResponse>,
+  input: __S(1408, __c88, 0) as any as S.Schema<GetDomainObjectTypeRequest>,
+  output: __S(1409, __c88, 1) as any as S.Schema<GetDomainObjectTypeResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4420,6 +4702,7 @@ export const getDomainObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDomainObjectType",
@@ -4438,13 +4721,13 @@ export type GetEventStreamError =
  * Returns information about the specified event stream in a specific domain.
  */
 export const getEventStream: API.OperationMethod<
-  GetEventStreamRequest,
+  GetEventStreamRequest & RegionInput,
   GetEventStreamResponse,
   GetEventStreamError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1296, __c81, 0) as any as S.Schema<GetEventStreamRequest>,
-  output: __S(1298, __c81, 2) as any as S.Schema<GetEventStreamResponse>,
+  input: __S(1440, __c90, 0) as any as S.Schema<GetEventStreamRequest>,
+  output: __S(1442, __c90, 2) as any as S.Schema<GetEventStreamResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4452,6 +4735,7 @@ export const getEventStream: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEventStream",
@@ -4470,13 +4754,13 @@ export type GetEventTriggerError =
  * Get a specific Event Trigger from the domain.
  */
 export const getEventTrigger: API.OperationMethod<
-  GetEventTriggerRequest,
+  GetEventTriggerRequest & RegionInput,
   GetEventTriggerResponse,
   GetEventTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1360, __c85, 0) as any as S.Schema<GetEventTriggerRequest>,
-  output: __S(537, __c33, 9) as any as S.Schema<GetEventTriggerResponse>,
+  input: __S(1456, __c91, 0) as any as S.Schema<GetEventTriggerRequest>,
+  output: __S(639, __c39, 15) as any as S.Schema<GetEventTriggerResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4484,6 +4768,7 @@ export const getEventTrigger: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEventTrigger",
@@ -4505,13 +4790,13 @@ export type GetIdentityResolutionJobError =
  * Identity Resolution to consolidate similar profiles.
  */
 export const getIdentityResolutionJob: API.OperationMethod<
-  GetIdentityResolutionJobRequest,
+  GetIdentityResolutionJobRequest & RegionInput,
   GetIdentityResolutionJobResponse,
   GetIdentityResolutionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c86, 0) as any as S.Schema<GetIdentityResolutionJobRequest>,
-  output: __S(1377, __c86, 1) as any as S.Schema<GetIdentityResolutionJobResponse>,
+  input: __S(1472, __c92, 0) as any as S.Schema<GetIdentityResolutionJobRequest>,
+  output: __S(1473, __c92, 1) as any as S.Schema<GetIdentityResolutionJobResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4519,6 +4804,7 @@ export const getIdentityResolutionJob: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityResolutionJob",
@@ -4537,13 +4823,13 @@ export type GetIntegrationError =
  * Returns an integration for a domain.
  */
 export const getIntegration: API.OperationMethod<
-  GetIntegrationRequest,
+  GetIntegrationRequest & RegionInput,
   GetIntegrationResponse,
   GetIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<GetIntegrationRequest>,
-  output: __S(1424, __c89, 0) as any as S.Schema<GetIntegrationResponse>,
+  input: __S(1504, __c94, 0) as any as S.Schema<GetIntegrationRequest>,
+  output: __S(1520, __c95, 0) as any as S.Schema<GetIntegrationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4551,11 +4837,45 @@ export const getIntegration: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIntegration",
   telemetry: TELEMETRY,
   span: "GetIntegration",
+}));
+
+export type GetIntentDefinitionError =
+  | AccessDeniedException
+  | BadRequestException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | CommonErrors;
+/**
+ * Returns the intent definition for an intent domain in a domain.
+ */
+export const getIntentDefinition: API.OperationMethod<
+  GetIntentDefinitionRequest & RegionInput,
+  GetIntentDefinitionResponse,
+  GetIntentDefinitionError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1536, __c96, 0) as any as S.Schema<GetIntentDefinitionRequest>,
+  output: __S(1537, __c96, 1) as any as S.Schema<GetIntentDefinitionResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetIntentDefinition",
+  telemetry: TELEMETRY,
+  span: "GetIntentDefinition",
 }));
 
 export type GetMatchesError =
@@ -4606,13 +4926,13 @@ export type GetMatchesError =
  * formats such as **555-010-0000** and **+1-555-010-0000**--can be detected as belonging to the same customer **John Doe** and merged into a unified profile.
  */
 export const getMatches: API.OperationMethod<
-  GetMatchesRequest,
+  GetMatchesRequest & RegionInput,
   GetMatchesResponse,
   GetMatchesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c90, 0) as any as S.Schema<GetMatchesRequest>,
-  output: __S(1443, __c90, 3) as any as S.Schema<GetMatchesResponse>,
+  input: __S(1568, __c98, 0) as any as S.Schema<GetMatchesRequest>,
+  output: __S(1571, __c98, 3) as any as S.Schema<GetMatchesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4620,6 +4940,7 @@ export const getMatches: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMatches",
@@ -4644,13 +4965,13 @@ export type GetObjectTypeAttributeStatisticsError =
  * For attributes that don't contain numeric values.
  */
 export const getObjectTypeAttributeStatistics: API.OperationMethod<
-  GetObjectTypeAttributeStatisticsRequest,
+  GetObjectTypeAttributeStatisticsRequest & RegionInput,
   GetObjectTypeAttributeStatisticsResponse,
   GetObjectTypeAttributeStatisticsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<GetObjectTypeAttributeStatisticsRequest>,
-  output: __S(1459, __c91, 3) as any as S.Schema<GetObjectTypeAttributeStatisticsResponse>,
+  input: __S(1584, __c99, 0) as any as S.Schema<GetObjectTypeAttributeStatisticsRequest>,
+  output: __S(1587, __c99, 3) as any as S.Schema<GetObjectTypeAttributeStatisticsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4658,6 +4979,7 @@ export const getObjectTypeAttributeStatistics: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectTypeAttributeStatistics",
@@ -4676,13 +4998,13 @@ export type GetProfileHistoryRecordError =
  * Returns a history record for a specific profile, for a specific domain.
  */
 export const getProfileHistoryRecord: API.OperationMethod<
-  GetProfileHistoryRecordRequest,
+  GetProfileHistoryRecordRequest & RegionInput,
   GetProfileHistoryRecordResponse,
   GetProfileHistoryRecordError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c92, 0) as any as S.Schema<GetProfileHistoryRecordRequest>,
-  output: __S(1473, __c92, 1) as any as S.Schema<GetProfileHistoryRecordResponse>,
+  input: __S(1600, __c100, 0) as any as S.Schema<GetProfileHistoryRecordRequest>,
+  output: __S(1601, __c100, 1) as any as S.Schema<GetProfileHistoryRecordResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4690,6 +5012,7 @@ export const getProfileHistoryRecord: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfileHistoryRecord",
@@ -4708,13 +5031,13 @@ export type GetProfileObjectTypeError =
  * Returns the object types for a specific domain.
  */
 export const getProfileObjectType: API.OperationMethod<
-  GetProfileObjectTypeRequest,
+  GetProfileObjectTypeRequest & RegionInput,
   GetProfileObjectTypeResponse,
   GetProfileObjectTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<GetProfileObjectTypeRequest>,
-  output: __S(1489, __c93, 1) as any as S.Schema<GetProfileObjectTypeResponse>,
+  input: __S(1616, __c101, 0) as any as S.Schema<GetProfileObjectTypeRequest>,
+  output: __S(1617, __c101, 1) as any as S.Schema<GetProfileObjectTypeResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4722,6 +5045,7 @@ export const getProfileObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfileObjectType",
@@ -4745,13 +5069,13 @@ export type GetProfileObjectTypeTemplateError =
  * template.
  */
 export const getProfileObjectTypeTemplate: API.OperationMethod<
-  GetProfileObjectTypeTemplateRequest,
+  GetProfileObjectTypeTemplateRequest & RegionInput,
   GetProfileObjectTypeTemplateResponse,
   GetProfileObjectTypeTemplateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c94, 0) as any as S.Schema<GetProfileObjectTypeTemplateRequest>,
-  output: __S(1505, __c94, 1) as any as S.Schema<GetProfileObjectTypeTemplateResponse>,
+  input: __S(1664, __c104, 0) as any as S.Schema<GetProfileObjectTypeTemplateRequest>,
+  output: __S(1665, __c104, 1) as any as S.Schema<GetProfileObjectTypeTemplateResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4759,6 +5083,7 @@ export const getProfileObjectTypeTemplate: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfileObjectTypeTemplate",
@@ -4777,13 +5102,13 @@ export type GetProfileRecommendationsError =
  * Fetches the recommendations for a profile in the input Customer Profiles domain. Fetches all the profile recommendations
  */
 export const getProfileRecommendations: API.OperationMethod<
-  GetProfileRecommendationsRequest,
+  GetProfileRecommendationsRequest & RegionInput,
   GetProfileRecommendationsResponse,
   GetProfileRecommendationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1521, __c95, 1) as any as S.Schema<GetProfileRecommendationsRequest>,
-  output: __S(1522, __c95, 2) as any as S.Schema<GetProfileRecommendationsResponse>,
+  input: __S(1681, __c105, 1) as any as S.Schema<GetProfileRecommendationsRequest>,
+  output: __S(1682, __c105, 2) as any as S.Schema<GetProfileRecommendationsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4791,6 +5116,7 @@ export const getProfileRecommendations: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetProfileRecommendations",
@@ -4809,13 +5135,13 @@ export type GetRecommenderError =
  * Retrieves a recommender.
  */
 export const getRecommender: API.OperationMethod<
-  GetRecommenderRequest,
+  GetRecommenderRequest & RegionInput,
   GetRecommenderResponse,
   GetRecommenderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1552, __c97, 0) as any as S.Schema<GetRecommenderRequest>,
-  output: __S(1556, __c97, 4) as any as S.Schema<GetRecommenderResponse>,
+  input: __S(1712, __c107, 0) as any as S.Schema<GetRecommenderRequest>,
+  output: __S(1716, __c107, 4) as any as S.Schema<GetRecommenderResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4823,6 +5149,7 @@ export const getRecommender: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecommender",
@@ -4841,13 +5168,13 @@ export type GetRecommenderFilterError =
  * Retrieves information about a specific recommender filter in a domain.
  */
 export const getRecommenderFilter: API.OperationMethod<
-  GetRecommenderFilterRequest,
+  GetRecommenderFilterRequest & RegionInput,
   GetRecommenderFilterResponse,
   GetRecommenderFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1616, __c101, 0) as any as S.Schema<GetRecommenderFilterRequest>,
-  output: __S(1617, __c101, 1) as any as S.Schema<GetRecommenderFilterResponse>,
+  input: __S(1744, __c109, 0) as any as S.Schema<GetRecommenderFilterRequest>,
+  output: __S(1745, __c109, 1) as any as S.Schema<GetRecommenderFilterResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4855,6 +5182,7 @@ export const getRecommenderFilter: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecommenderFilter",
@@ -4873,13 +5201,13 @@ export type GetRecommenderSchemaError =
  * Retrieves information about a specific recommender schema in a domain.
  */
 export const getRecommenderSchema: API.OperationMethod<
-  GetRecommenderSchemaRequest,
+  GetRecommenderSchemaRequest & RegionInput,
   GetRecommenderSchemaResponse,
   GetRecommenderSchemaError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c102, 0) as any as S.Schema<GetRecommenderSchemaRequest>,
-  output: __S(1648, __c103, 0) as any as S.Schema<GetRecommenderSchemaResponse>,
+  input: __S(1760, __c110, 0) as any as S.Schema<GetRecommenderSchemaRequest>,
+  output: __S(1776, __c111, 0) as any as S.Schema<GetRecommenderSchemaResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4887,6 +5215,7 @@ export const getRecommenderSchema: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecommenderSchema",
@@ -4905,13 +5234,13 @@ export type GetSegmentDefinitionError =
  * Gets a segment definition from the domain.
  */
 export const getSegmentDefinition: API.OperationMethod<
-  GetSegmentDefinitionRequest,
+  GetSegmentDefinitionRequest & RegionInput,
   GetSegmentDefinitionResponse,
   GetSegmentDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c104, 0) as any as S.Schema<GetSegmentDefinitionRequest>,
-  output: __S(1665, __c104, 1) as any as S.Schema<GetSegmentDefinitionResponse>,
+  input: __S(1792, __c112, 0) as any as S.Schema<GetSegmentDefinitionRequest>,
+  output: __S(1793, __c112, 1) as any as S.Schema<GetSegmentDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4919,6 +5248,7 @@ export const getSegmentDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSegmentDefinition",
@@ -4937,13 +5267,13 @@ export type GetSegmentEstimateError =
  * Gets the result of a segment estimate query.
  */
 export const getSegmentEstimate: API.OperationMethod<
-  GetSegmentEstimateRequest,
+  GetSegmentEstimateRequest & RegionInput,
   GetSegmentEstimateResponse,
   GetSegmentEstimateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1680, __c105, 0) as any as S.Schema<GetSegmentEstimateRequest>,
-  output: __S(1681, __c105, 1) as any as S.Schema<GetSegmentEstimateResponse>,
+  input: __S(1808, __c113, 0) as any as S.Schema<GetSegmentEstimateRequest>,
+  output: __S(1809, __c113, 1) as any as S.Schema<GetSegmentEstimateResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4951,6 +5281,7 @@ export const getSegmentEstimate: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSegmentEstimate",
@@ -4969,13 +5300,13 @@ export type GetSegmentMembershipError =
  * Determines if the given profiles are within a segment.
  */
 export const getSegmentMembership: API.OperationMethod<
-  GetSegmentMembershipRequest,
+  GetSegmentMembershipRequest & RegionInput,
   GetSegmentMembershipResponse,
   GetSegmentMembershipError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c106, 0) as any as S.Schema<GetSegmentMembershipRequest>,
-  output: __S(1701, __c106, 5) as any as S.Schema<GetSegmentMembershipResponse>,
+  input: __S(1824, __c114, 0) as any as S.Schema<GetSegmentMembershipRequest>,
+  output: __S(1829, __c114, 5) as any as S.Schema<GetSegmentMembershipResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -4983,6 +5314,7 @@ export const getSegmentMembership: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSegmentMembership",
@@ -5001,13 +5333,13 @@ export type GetSegmentSnapshotError =
  * Retrieve the latest status of a segment snapshot.
  */
 export const getSegmentSnapshot: API.OperationMethod<
-  GetSegmentSnapshotRequest,
+  GetSegmentSnapshotRequest & RegionInput,
   GetSegmentSnapshotResponse,
   GetSegmentSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1712, __c107, 0) as any as S.Schema<GetSegmentSnapshotRequest>,
-  output: __S(1713, __c107, 1) as any as S.Schema<GetSegmentSnapshotResponse>,
+  input: __S(1840, __c115, 0) as any as S.Schema<GetSegmentSnapshotRequest>,
+  output: __S(1841, __c115, 1) as any as S.Schema<GetSegmentSnapshotResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5015,6 +5347,7 @@ export const getSegmentSnapshot: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSegmentSnapshot",
@@ -5034,13 +5367,13 @@ export type GetSegmentSubscriptionError =
  * segment membership events.
  */
 export const getSegmentSubscription: API.OperationMethod<
-  GetSegmentSubscriptionRequest,
+  GetSegmentSubscriptionRequest & RegionInput,
   GetSegmentSubscriptionResponse,
   GetSegmentSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1728, __c108, 0) as any as S.Schema<GetSegmentSubscriptionRequest>,
-  output: __S(1730, __c108, 2) as any as S.Schema<GetSegmentSubscriptionResponse>,
+  input: __S(1856, __c116, 0) as any as S.Schema<GetSegmentSubscriptionRequest>,
+  output: __S(1858, __c116, 2) as any as S.Schema<GetSegmentSubscriptionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5048,6 +5381,7 @@ export const getSegmentSubscription: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSegmentSubscription",
@@ -5069,14 +5403,14 @@ export type GetSimilarProfilesError =
  * `RULE_BASED_MATCHING` or `ML_BASED_MATCHING`.
  */
 export const getSimilarProfiles: API.PaginatedOperationMethod<
-  GetSimilarProfilesRequest,
+  GetSimilarProfilesRequest & RegionInput,
   GetSimilarProfilesResponse,
   GetSimilarProfilesError,
   Credentials | HttpClient.HttpClient,
   Uuid
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1760, __c110, 0) as any as S.Schema<GetSimilarProfilesRequest>,
-  output: __S(1761, __c110, 1) as any as S.Schema<GetSimilarProfilesResponse>,
+  input: __S(1920, __c120, 0) as any as S.Schema<GetSimilarProfilesRequest>,
+  output: __S(1921, __c120, 1) as any as S.Schema<GetSimilarProfilesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5084,6 +5418,7 @@ export const getSimilarProfiles: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSimilarProfiles",
@@ -5109,13 +5444,13 @@ export type GetStreamForSegmentsError =
  * domain, including the stream state and associated segments.
  */
 export const getStreamForSegments: API.OperationMethod<
-  GetStreamForSegmentsRequest,
+  GetStreamForSegmentsRequest & RegionInput,
   GetStreamForSegmentsResponse,
   GetStreamForSegmentsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1776, __c111, 0) as any as S.Schema<GetStreamForSegmentsRequest>,
-  output: __S(1779, __c111, 3) as any as S.Schema<GetStreamForSegmentsResponse>,
+  input: __S(1936, __c121, 0) as any as S.Schema<GetStreamForSegmentsRequest>,
+  output: __S(1939, __c121, 3) as any as S.Schema<GetStreamForSegmentsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5123,6 +5458,7 @@ export const getStreamForSegments: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetStreamForSegments",
@@ -5141,13 +5477,13 @@ export type GetUploadJobError =
  * This API retrieves the details of a specific upload job.
  */
 export const getUploadJob: API.OperationMethod<
-  GetUploadJobRequest,
+  GetUploadJobRequest & RegionInput,
   GetUploadJobResponse,
   GetUploadJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c112, 0) as any as S.Schema<GetUploadJobRequest>,
-  output: __S(1794, __c112, 2) as any as S.Schema<GetUploadJobResponse>,
+  input: __S(1952, __c122, 0) as any as S.Schema<GetUploadJobRequest>,
+  output: __S(1954, __c122, 2) as any as S.Schema<GetUploadJobResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5155,6 +5491,7 @@ export const getUploadJob: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUploadJob",
@@ -5174,13 +5511,13 @@ export type GetUploadJobPathError =
  * with the upload job.
  */
 export const getUploadJobPath: API.OperationMethod<
-  GetUploadJobPathRequest,
+  GetUploadJobPathRequest & RegionInput,
   GetUploadJobPathResponse,
   GetUploadJobPathError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1840, __c115, 0) as any as S.Schema<GetUploadJobPathRequest>,
-  output: __S(1841, __c115, 1) as any as S.Schema<GetUploadJobPathResponse>,
+  input: __S(1968, __c123, 0) as any as S.Schema<GetUploadJobPathRequest>,
+  output: __S(1969, __c123, 1) as any as S.Schema<GetUploadJobPathResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5188,6 +5525,7 @@ export const getUploadJobPath: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUploadJobPath",
@@ -5206,13 +5544,13 @@ export type GetWorkflowError =
  * Get details of specified workflow.
  */
 export const getWorkflow: API.OperationMethod<
-  GetWorkflowRequest,
+  GetWorkflowRequest & RegionInput,
   GetWorkflowResponse,
   GetWorkflowError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c116, 0) as any as S.Schema<GetWorkflowRequest>,
-  output: __S(1861, __c116, 5) as any as S.Schema<GetWorkflowResponse>,
+  input: __S(1984, __c124, 0) as any as S.Schema<GetWorkflowRequest>,
+  output: __S(1989, __c124, 5) as any as S.Schema<GetWorkflowResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5220,6 +5558,7 @@ export const getWorkflow: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWorkflow",
@@ -5238,13 +5577,13 @@ export type GetWorkflowStepsError =
  * Get granular list of steps in workflow.
  */
 export const getWorkflowSteps: API.OperationMethod<
-  GetWorkflowStepsRequest,
+  GetWorkflowStepsRequest & RegionInput,
   GetWorkflowStepsResponse,
   GetWorkflowStepsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1872, __c117, 0) as any as S.Schema<GetWorkflowStepsRequest>,
-  output: __S(1876, __c117, 4) as any as S.Schema<GetWorkflowStepsResponse>,
+  input: __S(2000, __c125, 0) as any as S.Schema<GetWorkflowStepsRequest>,
+  output: __S(2004, __c125, 4) as any as S.Schema<GetWorkflowStepsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5252,6 +5591,7 @@ export const getWorkflowSteps: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWorkflowSteps",
@@ -5270,13 +5610,13 @@ export type ListAccountIntegrationsError =
  * Lists all of the integrations associated to a specific URI in the AWS account.
  */
 export const listAccountIntegrations: API.OperationMethod<
-  ListAccountIntegrationsRequest,
+  ListAccountIntegrationsRequest & RegionInput,
   ListAccountIntegrationsResponse,
   ListAccountIntegrationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c118, 0) as any as S.Schema<ListAccountIntegrationsRequest>,
-  output: __S(1905, __c119, 1) as any as S.Schema<ListAccountIntegrationsResponse>,
+  input: __S(2016, __c126, 0) as any as S.Schema<ListAccountIntegrationsRequest>,
+  output: __S(2033, __c127, 1) as any as S.Schema<ListAccountIntegrationsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5284,6 +5624,7 @@ export const listAccountIntegrations: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAccountIntegrations",
@@ -5302,13 +5643,13 @@ export type ListCalculatedAttributeDefinitionsError =
  * Lists calculated attribute definitions for Customer Profiles
  */
 export const listCalculatedAttributeDefinitions: API.OperationMethod<
-  ListCalculatedAttributeDefinitionsRequest,
+  ListCalculatedAttributeDefinitionsRequest & RegionInput,
   ListCalculatedAttributeDefinitionsResponse,
   ListCalculatedAttributeDefinitionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c120, 0) as any as S.Schema<ListCalculatedAttributeDefinitionsRequest>,
-  output: __S(1923, __c120, 3) as any as S.Schema<ListCalculatedAttributeDefinitionsResponse>,
+  input: __S(2048, __c128, 0) as any as S.Schema<ListCalculatedAttributeDefinitionsRequest>,
+  output: __S(2051, __c128, 3) as any as S.Schema<ListCalculatedAttributeDefinitionsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5316,6 +5657,7 @@ export const listCalculatedAttributeDefinitions: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCalculatedAttributeDefinitions",
@@ -5334,13 +5676,13 @@ export type ListCalculatedAttributesForProfileError =
  * Retrieve a list of calculated attributes for a customer profile.
  */
 export const listCalculatedAttributesForProfile: API.OperationMethod<
-  ListCalculatedAttributesForProfileRequest,
+  ListCalculatedAttributesForProfileRequest & RegionInput,
   ListCalculatedAttributesForProfileResponse,
   ListCalculatedAttributesForProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1936, __c121, 0) as any as S.Schema<ListCalculatedAttributesForProfileRequest>,
-  output: __S(1938, __c121, 2) as any as S.Schema<ListCalculatedAttributesForProfileResponse>,
+  input: __S(2064, __c129, 0) as any as S.Schema<ListCalculatedAttributesForProfileRequest>,
+  output: __S(2066, __c129, 2) as any as S.Schema<ListCalculatedAttributesForProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5348,6 +5690,7 @@ export const listCalculatedAttributesForProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCalculatedAttributesForProfile",
@@ -5367,14 +5710,14 @@ export type ListDomainLayoutsError =
  * can only be invoked from the Amazon Connect admin website.
  */
 export const listDomainLayouts: API.PaginatedOperationMethod<
-  ListDomainLayoutsRequest,
+  ListDomainLayoutsRequest & RegionInput,
   ListDomainLayoutsResponse,
   ListDomainLayoutsError,
   Credentials | HttpClient.HttpClient,
   LayoutItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1952, __c122, 0) as any as S.Schema<ListDomainLayoutsRequest>,
-  output: __S(1955, __c122, 3) as any as S.Schema<ListDomainLayoutsResponse>,
+  input: __S(2080, __c130, 0) as any as S.Schema<ListDomainLayoutsRequest>,
+  output: __S(2083, __c130, 3) as any as S.Schema<ListDomainLayoutsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5382,6 +5725,7 @@ export const listDomainLayouts: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDomainLayouts",
@@ -5406,14 +5750,14 @@ export type ListDomainObjectTypesError =
  * List all DomainObjectType(s) in a Customer Profiles domain.
  */
 export const listDomainObjectTypes: API.PaginatedOperationMethod<
-  ListDomainObjectTypesRequest,
+  ListDomainObjectTypesRequest & RegionInput,
   ListDomainObjectTypesResponse,
   ListDomainObjectTypesError,
   Credentials | HttpClient.HttpClient,
   DomainObjectTypesListItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1968, __c123, 0) as any as S.Schema<ListDomainObjectTypesRequest>,
-  output: __S(1971, __c123, 3) as any as S.Schema<ListDomainObjectTypesResponse>,
+  input: __S(2128, __c133, 0) as any as S.Schema<ListDomainObjectTypesRequest>,
+  output: __S(2131, __c133, 3) as any as S.Schema<ListDomainObjectTypesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5421,6 +5765,7 @@ export const listDomainObjectTypes: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDomainObjectTypes",
@@ -5445,13 +5790,13 @@ export type ListDomainsError =
  * Returns a list of all the domains for an AWS account that have been created.
  */
 export const listDomains: API.OperationMethod<
-  ListDomainsRequest,
+  ListDomainsRequest & RegionInput,
   ListDomainsResponse,
   ListDomainsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1984, __c124, 0) as any as S.Schema<ListDomainsRequest>,
-  output: __S(1987, __c124, 3) as any as S.Schema<ListDomainsResponse>,
+  input: __S(2144, __c134, 0) as any as S.Schema<ListDomainsRequest>,
+  output: __S(2147, __c134, 3) as any as S.Schema<ListDomainsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5459,6 +5804,7 @@ export const listDomains: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDomains",
@@ -5477,14 +5823,14 @@ export type ListEventStreamsError =
  * Returns a list of all the event streams in a specific domain.
  */
 export const listEventStreams: API.PaginatedOperationMethod<
-  ListEventStreamsRequest,
+  ListEventStreamsRequest & RegionInput,
   ListEventStreamsResponse,
   ListEventStreamsError,
   Credentials | HttpClient.HttpClient,
   EventStreamSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2000, __c125, 0) as any as S.Schema<ListEventStreamsRequest>,
-  output: __S(2004, __c125, 4) as any as S.Schema<ListEventStreamsResponse>,
+  input: __S(2160, __c135, 0) as any as S.Schema<ListEventStreamsRequest>,
+  output: __S(2164, __c135, 4) as any as S.Schema<ListEventStreamsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5492,6 +5838,7 @@ export const listEventStreams: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEventStreams",
@@ -5516,14 +5863,14 @@ export type ListEventTriggersError =
  * List all Event Triggers under a domain.
  */
 export const listEventTriggers: API.PaginatedOperationMethod<
-  ListEventTriggersRequest,
+  ListEventTriggersRequest & RegionInput,
   ListEventTriggersResponse,
   ListEventTriggersError,
   Credentials | HttpClient.HttpClient,
   EventTriggerSummaryItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2096, __c131, 0) as any as S.Schema<ListEventTriggersRequest>,
-  output: __S(2099, __c131, 3) as any as S.Schema<ListEventTriggersResponse>,
+  input: __S(2176, __c136, 0) as any as S.Schema<ListEventTriggersRequest>,
+  output: __S(2179, __c136, 3) as any as S.Schema<ListEventTriggersResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5531,6 +5878,7 @@ export const listEventTriggers: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEventTriggers",
@@ -5556,13 +5904,13 @@ export type ListIdentityResolutionJobsError =
  * `JobStartTime`.
  */
 export const listIdentityResolutionJobs: API.OperationMethod<
-  ListIdentityResolutionJobsRequest,
+  ListIdentityResolutionJobsRequest & RegionInput,
   ListIdentityResolutionJobsResponse,
   ListIdentityResolutionJobsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c132, 0) as any as S.Schema<ListIdentityResolutionJobsRequest>,
-  output: __S(2115, __c132, 3) as any as S.Schema<ListIdentityResolutionJobsResponse>,
+  input: __S(2192, __c137, 0) as any as S.Schema<ListIdentityResolutionJobsRequest>,
+  output: __S(2195, __c137, 3) as any as S.Schema<ListIdentityResolutionJobsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5570,6 +5918,7 @@ export const listIdentityResolutionJobs: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIdentityResolutionJobs",
@@ -5588,13 +5937,13 @@ export type ListIntegrationsError =
  * Lists all of the integrations in your domain.
  */
 export const listIntegrations: API.OperationMethod<
-  ListIntegrationsRequest,
+  ListIntegrationsRequest & RegionInput,
   ListIntegrationsResponse,
   ListIntegrationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2128, __c133, 0) as any as S.Schema<ListIntegrationsRequest>,
-  output: __S(1905, __c119, 1) as any as S.Schema<ListIntegrationsResponse>,
+  input: __S(2208, __c138, 0) as any as S.Schema<ListIntegrationsRequest>,
+  output: __S(2033, __c127, 1) as any as S.Schema<ListIntegrationsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5602,12 +5951,51 @@ export const listIntegrations: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIntegrations",
   telemetry: TELEMETRY,
   span: "ListIntegrations",
 }));
+
+export type ListIntentTypesError =
+  | AccessDeniedException
+  | BadRequestException
+  | InternalServerException
+  | ThrottlingException
+  | CommonErrors;
+/**
+ * Returns the Predictive Intent types that you can enable in an intent definition, grouped by intent domain.
+ */
+export const listIntentTypes: API.PaginatedOperationMethod<
+  ListIntentTypesRequest & RegionInput,
+  ListIntentTypesResponse,
+  ListIntentTypesError,
+  Credentials | HttpClient.HttpClient,
+  IntentTypeGroup
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(2224, __c139, 0) as any as S.Schema<ListIntentTypesRequest>,
+  output: __S(2229, __c139, 5) as any as S.Schema<ListIntentTypesResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    InternalServerException,
+    ThrottlingException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListIntentTypes",
+  pagination: {
+    inputToken: "NextToken",
+    outputToken: "NextToken",
+    items: "Items",
+    pageSize: "MaxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListIntentTypes",
+})) as any;
 
 export type ListObjectTypeAttributesError =
   | AccessDeniedException
@@ -5620,14 +6008,14 @@ export type ListObjectTypeAttributesError =
  * Fetch the possible attribute values given the attribute name.
  */
 export const listObjectTypeAttributes: API.PaginatedOperationMethod<
-  ListObjectTypeAttributesRequest,
+  ListObjectTypeAttributesRequest & RegionInput,
   ListObjectTypeAttributesResponse,
   ListObjectTypeAttributesError,
   Credentials | HttpClient.HttpClient,
   ListObjectTypeAttributeItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2144, __c134, 0) as any as S.Schema<ListObjectTypeAttributesRequest>,
-  output: __S(2147, __c134, 3) as any as S.Schema<ListObjectTypeAttributesResponse>,
+  input: __S(2240, __c140, 0) as any as S.Schema<ListObjectTypeAttributesRequest>,
+  output: __S(2243, __c140, 3) as any as S.Schema<ListObjectTypeAttributesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5635,6 +6023,7 @@ export const listObjectTypeAttributes: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectTypeAttributes",
@@ -5659,13 +6048,13 @@ export type ListObjectTypeAttributeValuesError =
  * The ListObjectTypeAttributeValues API provides access to the most recent distinct values for any specified attribute, making it valuable for real-time data validation and consistency checks within your object types. This API works across domain, supporting both custom and standard object types. The API accepts the object type name, attribute name, and domain name as input parameters and returns values up to the storage limit of approximately 350KB.
  */
 export const listObjectTypeAttributeValues: API.OperationMethod<
-  ListObjectTypeAttributeValuesRequest,
+  ListObjectTypeAttributeValuesRequest & RegionInput,
   ListObjectTypeAttributeValuesResponse,
   ListObjectTypeAttributeValuesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2160, __c135, 0) as any as S.Schema<ListObjectTypeAttributeValuesRequest>,
-  output: __S(2163, __c135, 3) as any as S.Schema<ListObjectTypeAttributeValuesResponse>,
+  input: __S(2256, __c141, 0) as any as S.Schema<ListObjectTypeAttributeValuesRequest>,
+  output: __S(2259, __c141, 3) as any as S.Schema<ListObjectTypeAttributeValuesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5673,6 +6062,7 @@ export const listObjectTypeAttributeValues: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectTypeAttributeValues",
@@ -5691,13 +6081,13 @@ export type ListProfileAttributeValuesError =
  * Fetch the possible attribute values given the attribute name.
  */
 export const listProfileAttributeValues: API.OperationMethod<
-  ProfileAttributeValuesRequest,
+  ProfileAttributeValuesRequest & RegionInput,
   ProfileAttributeValuesResponse,
   ListProfileAttributeValuesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c136, 0) as any as S.Schema<ProfileAttributeValuesRequest>,
-  output: __S(2179, __c136, 3) as any as S.Schema<ProfileAttributeValuesResponse>,
+  input: __S(2272, __c142, 0) as any as S.Schema<ProfileAttributeValuesRequest>,
+  output: __S(2275, __c142, 3) as any as S.Schema<ProfileAttributeValuesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5705,6 +6095,7 @@ export const listProfileAttributeValues: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileAttributeValues",
@@ -5723,13 +6114,13 @@ export type ListProfileHistoryRecordsError =
  * Returns a list of history records for a specific profile, for a specific domain.
  */
 export const listProfileHistoryRecords: API.OperationMethod<
-  ListProfileHistoryRecordsRequest,
+  ListProfileHistoryRecordsRequest & RegionInput,
   ListProfileHistoryRecordsResponse,
   ListProfileHistoryRecordsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2192, __c137, 0) as any as S.Schema<ListProfileHistoryRecordsRequest>,
-  output: __S(2195, __c137, 3) as any as S.Schema<ListProfileHistoryRecordsResponse>,
+  input: __S(2368, __c148, 0) as any as S.Schema<ListProfileHistoryRecordsRequest>,
+  output: __S(2371, __c148, 3) as any as S.Schema<ListProfileHistoryRecordsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5737,6 +6128,7 @@ export const listProfileHistoryRecords: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileHistoryRecords",
@@ -5755,13 +6147,13 @@ export type ListProfileObjectsError =
  * Returns a list of objects associated with a profile of a given ProfileObjectType.
  */
 export const listProfileObjects: API.OperationMethod<
-  ListProfileObjectsRequest,
+  ListProfileObjectsRequest & RegionInput,
   ListProfileObjectsResponse,
   ListProfileObjectsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c138, 0) as any as S.Schema<ListProfileObjectsRequest>,
-  output: __S(2211, __c138, 3) as any as S.Schema<ListProfileObjectsResponse>,
+  input: __S(2384, __c149, 0) as any as S.Schema<ListProfileObjectsRequest>,
+  output: __S(2387, __c149, 3) as any as S.Schema<ListProfileObjectsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5769,6 +6161,7 @@ export const listProfileObjects: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileObjects",
@@ -5787,13 +6180,13 @@ export type ListProfileObjectTypesError =
  * Lists all of the templates available within the service.
  */
 export const listProfileObjectTypes: API.OperationMethod<
-  ListProfileObjectTypesRequest,
+  ListProfileObjectTypesRequest & RegionInput,
   ListProfileObjectTypesResponse,
   ListProfileObjectTypesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c140, 0) as any as S.Schema<ListProfileObjectTypesRequest>,
-  output: __S(2243, __c140, 3) as any as S.Schema<ListProfileObjectTypesResponse>,
+  input: __S(2416, __c151, 0) as any as S.Schema<ListProfileObjectTypesRequest>,
+  output: __S(2419, __c151, 3) as any as S.Schema<ListProfileObjectTypesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5801,6 +6194,7 @@ export const listProfileObjectTypes: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileObjectTypes",
@@ -5819,13 +6213,13 @@ export type ListProfileObjectTypeTemplatesError =
  * Lists all of the template information for object types.
  */
 export const listProfileObjectTypeTemplates: API.OperationMethod<
-  ListProfileObjectTypeTemplatesRequest,
+  ListProfileObjectTypeTemplatesRequest & RegionInput,
   ListProfileObjectTypeTemplatesResponse,
   ListProfileObjectTypeTemplatesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2256, __c141, 0) as any as S.Schema<ListProfileObjectTypeTemplatesRequest>,
-  output: __S(2259, __c141, 3) as any as S.Schema<ListProfileObjectTypeTemplatesResponse>,
+  input: __S(2432, __c152, 0) as any as S.Schema<ListProfileObjectTypeTemplatesRequest>,
+  output: __S(2435, __c152, 3) as any as S.Schema<ListProfileObjectTypeTemplatesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5833,6 +6227,7 @@ export const listProfileObjectTypeTemplates: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProfileObjectTypeTemplates",
@@ -5851,14 +6246,14 @@ export type ListRecommenderFiltersError =
  * Returns a list of recommender filters in the specified domain.
  */
 export const listRecommenderFilters: API.PaginatedOperationMethod<
-  ListRecommenderFiltersRequest,
+  ListRecommenderFiltersRequest & RegionInput,
   ListRecommenderFiltersResponse,
   ListRecommenderFiltersError,
   Credentials | HttpClient.HttpClient,
   RecommenderFilterSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2288, __c143, 0) as any as S.Schema<ListRecommenderFiltersRequest>,
-  output: __S(2291, __c143, 3) as any as S.Schema<ListRecommenderFiltersResponse>,
+  input: __S(2448, __c153, 0) as any as S.Schema<ListRecommenderFiltersRequest>,
+  output: __S(2451, __c153, 3) as any as S.Schema<ListRecommenderFiltersResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5866,6 +6261,7 @@ export const listRecommenderFilters: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommenderFilters",
@@ -5889,20 +6285,21 @@ export type ListRecommenderRecipesError =
  * Returns a list of available recommender recipes that can be used to create recommenders.
  */
 export const listRecommenderRecipes: API.PaginatedOperationMethod<
-  ListRecommenderRecipesRequest,
+  ListRecommenderRecipesRequest & RegionInput,
   ListRecommenderRecipesResponse,
   ListRecommenderRecipesError,
   Credentials | HttpClient.HttpClient,
   RecommenderRecipe
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2304, __c144, 0) as any as S.Schema<ListRecommenderRecipesRequest>,
-  output: __S(2307, __c144, 3) as any as S.Schema<ListRecommenderRecipesResponse>,
+  input: __S(2464, __c154, 0) as any as S.Schema<ListRecommenderRecipesRequest>,
+  output: __S(2467, __c154, 3) as any as S.Schema<ListRecommenderRecipesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
     InternalServerException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommenderRecipes",
@@ -5927,14 +6324,14 @@ export type ListRecommendersError =
  * Returns a list of recommenders in the specified domain.
  */
 export const listRecommenders: API.PaginatedOperationMethod<
-  ListRecommendersRequest,
+  ListRecommendersRequest & RegionInput,
   ListRecommendersResponse,
   ListRecommendersError,
   Credentials | HttpClient.HttpClient,
   RecommenderSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2320, __c145, 0) as any as S.Schema<ListRecommendersRequest>,
-  output: __S(2323, __c145, 3) as any as S.Schema<ListRecommendersResponse>,
+  input: __S(2480, __c155, 0) as any as S.Schema<ListRecommendersRequest>,
+  output: __S(2483, __c155, 3) as any as S.Schema<ListRecommendersResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5942,6 +6339,7 @@ export const listRecommenders: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommenders",
@@ -5966,14 +6364,14 @@ export type ListRecommenderSchemasError =
  * Returns a list of recommender schemas in the specified domain.
  */
 export const listRecommenderSchemas: API.PaginatedOperationMethod<
-  ListRecommenderSchemasRequest,
+  ListRecommenderSchemasRequest & RegionInput,
   ListRecommenderSchemasResponse,
   ListRecommenderSchemasError,
   Credentials | HttpClient.HttpClient,
   RecommenderSchemaSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2336, __c146, 0) as any as S.Schema<ListRecommenderSchemasRequest>,
-  output: __S(2338, __c146, 2) as any as S.Schema<ListRecommenderSchemasResponse>,
+  input: __S(2496, __c156, 0) as any as S.Schema<ListRecommenderSchemasRequest>,
+  output: __S(2498, __c156, 2) as any as S.Schema<ListRecommenderSchemasResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -5981,6 +6379,7 @@ export const listRecommenderSchemas: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommenderSchemas",
@@ -6005,14 +6404,14 @@ export type ListRuleBasedMatchesError =
  * Returns a set of `MatchIds` that belong to the given domain.
  */
 export const listRuleBasedMatches: API.PaginatedOperationMethod<
-  ListRuleBasedMatchesRequest,
+  ListRuleBasedMatchesRequest & RegionInput,
   ListRuleBasedMatchesResponse,
   ListRuleBasedMatchesError,
   Credentials | HttpClient.HttpClient,
   String1To255
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2352, __c147, 0) as any as S.Schema<ListRuleBasedMatchesRequest>,
-  output: __S(2353, __c147, 1) as any as S.Schema<ListRuleBasedMatchesResponse>,
+  input: __S(2512, __c157, 0) as any as S.Schema<ListRuleBasedMatchesRequest>,
+  output: __S(2513, __c157, 1) as any as S.Schema<ListRuleBasedMatchesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6020,6 +6419,7 @@ export const listRuleBasedMatches: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRuleBasedMatches",
@@ -6044,14 +6444,14 @@ export type ListSegmentDefinitionsError =
  * Lists all segment definitions under a domain.
  */
 export const listSegmentDefinitions: API.PaginatedOperationMethod<
-  ListSegmentDefinitionsRequest,
+  ListSegmentDefinitionsRequest & RegionInput,
   ListSegmentDefinitionsResponse,
   ListSegmentDefinitionsError,
   Credentials | HttpClient.HttpClient,
   SegmentDefinitionItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2368, __c148, 0) as any as S.Schema<ListSegmentDefinitionsRequest>,
-  output: __S(2371, __c148, 3) as any as S.Schema<ListSegmentDefinitionsResponse>,
+  input: __S(2528, __c158, 0) as any as S.Schema<ListSegmentDefinitionsRequest>,
+  output: __S(2531, __c158, 3) as any as S.Schema<ListSegmentDefinitionsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6059,6 +6459,7 @@ export const listSegmentDefinitions: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSegmentDefinitions",
@@ -6086,14 +6487,14 @@ export type ListSegmentSubscriptionEventsError =
  * This operation is paginated.
  */
 export const listSegmentSubscriptionEvents: API.PaginatedOperationMethod<
-  ListSegmentSubscriptionEventsRequest,
+  ListSegmentSubscriptionEventsRequest & RegionInput,
   ListSegmentSubscriptionEventsResponse,
   ListSegmentSubscriptionEventsError,
   Credentials | HttpClient.HttpClient,
   SubscriptionEventItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2384, __c149, 0) as any as S.Schema<ListSegmentSubscriptionEventsRequest>,
-  output: __S(2387, __c149, 3) as any as S.Schema<ListSegmentSubscriptionEventsResponse>,
+  input: __S(16, __c1, 0) as any as S.Schema<ListSegmentSubscriptionEventsRequest>,
+  output: __S(19, __c1, 3) as any as S.Schema<ListSegmentSubscriptionEventsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6101,6 +6502,7 @@ export const listSegmentSubscriptionEvents: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSegmentSubscriptionEvents",
@@ -6124,14 +6526,15 @@ export type ListTagsForResourceError =
  * Customer Profiles, domains, profile object types, and integrations can be tagged.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2400, __c150, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(2401, __c150, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(32, __c2, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(33, __c2, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [BadRequestException, InternalServerException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -6150,14 +6553,14 @@ export type ListUploadJobsError =
  * This API retrieves a list of upload jobs for the specified domain.
  */
 export const listUploadJobs: API.PaginatedOperationMethod<
-  ListUploadJobsRequest,
+  ListUploadJobsRequest & RegionInput,
   ListUploadJobsResponse,
   ListUploadJobsError,
   Credentials | HttpClient.HttpClient,
   UploadJobItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(2416, __c151, 0) as any as S.Schema<ListUploadJobsRequest>,
-  output: __S(2419, __c151, 3) as any as S.Schema<ListUploadJobsResponse>,
+  input: __S(48, __c3, 0) as any as S.Schema<ListUploadJobsRequest>,
+  output: __S(51, __c3, 3) as any as S.Schema<ListUploadJobsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6165,6 +6568,7 @@ export const listUploadJobs: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUploadJobs",
@@ -6189,13 +6593,13 @@ export type ListWorkflowsError =
  * Query to list all workflows.
  */
 export const listWorkflows: API.OperationMethod<
-  ListWorkflowsRequest,
+  ListWorkflowsRequest & RegionInput,
   ListWorkflowsResponse,
   ListWorkflowsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c152, 0) as any as S.Schema<ListWorkflowsRequest>,
-  output: __S(2435, __c152, 3) as any as S.Schema<ListWorkflowsResponse>,
+  input: __S(64, __c4, 0) as any as S.Schema<ListWorkflowsRequest>,
+  output: __S(67, __c4, 3) as any as S.Schema<ListWorkflowsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6203,6 +6607,7 @@ export const listWorkflows: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWorkflows",
@@ -6248,19 +6653,20 @@ export type MergeProfilesError =
  * system. After profiles have been merged, they cannot be separated (unmerged).
  */
 export const mergeProfiles: API.OperationMethod<
-  MergeProfilesRequest,
+  MergeProfilesRequest & RegionInput,
   MergeProfilesResponse,
   MergeProfilesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(81, __c5, 1) as any as S.Schema<MergeProfilesRequest>,
-  output: __S(960, __c60, 0) as any as S.Schema<MergeProfilesResponse>,
+  output: __S(1056, __c66, 0) as any as S.Schema<MergeProfilesResponse>,
   errors: [
     BadRequestException,
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "MergeProfiles",
@@ -6279,7 +6685,7 @@ export type PutDomainObjectTypeError =
  * Create/Update a DomainObjectType in a Customer Profiles domain. To create a new DomainObjectType, Data Store needs to be enabled on the Domain.
  */
 export const putDomainObjectType: API.OperationMethod<
-  PutDomainObjectTypeRequest,
+  PutDomainObjectTypeRequest & RegionInput,
   PutDomainObjectTypeResponse,
   PutDomainObjectTypeError,
   Credentials | HttpClient.HttpClient
@@ -6293,6 +6699,7 @@ export const putDomainObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutDomainObjectType",
@@ -6318,13 +6725,13 @@ export type PutIntegrationError =
  * UntagResource.
  */
 export const putIntegration: API.OperationMethod<
-  PutIntegrationRequest,
+  PutIntegrationRequest & RegionInput,
   PutIntegrationResponse,
   PutIntegrationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(112, __c7, 0) as any as S.Schema<PutIntegrationRequest>,
-  output: __S(1424, __c89, 0) as any as S.Schema<PutIntegrationResponse>,
+  output: __S(1520, __c95, 0) as any as S.Schema<PutIntegrationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6332,11 +6739,47 @@ export const putIntegration: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutIntegration",
   telemetry: TELEMETRY,
   span: "PutIntegration",
+}));
+
+export type PutIntentDefinitionError =
+  | AccessDeniedException
+  | BadRequestException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | CommonErrors;
+/**
+ * Creates or updates the intent definition for an intent domain in a domain. The intent definition specifies which Predictive Intent types are enabled. Each request replaces the full set of intent configurations, so include every intent type that you want to keep.
+ *
+ * To add or remove tags on an existing intent definition, see TagResource/UntagResource.
+ */
+export const putIntentDefinition: API.OperationMethod<
+  PutIntentDefinitionRequest & RegionInput,
+  PutIntentDefinitionResponse,
+  PutIntentDefinitionError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(128, __c8, 0) as any as S.Schema<PutIntentDefinitionRequest>,
+  output: __S(129, __c8, 1) as any as S.Schema<PutIntentDefinitionResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "PutIntentDefinition",
+  telemetry: TELEMETRY,
+  span: "PutIntentDefinition",
 }));
 
 export type PutProfileObjectError =
@@ -6362,13 +6805,13 @@ export type PutProfileObjectError =
  * PutProfileObjectType.
  */
 export const putProfileObject: API.OperationMethod<
-  PutProfileObjectRequest,
+  PutProfileObjectRequest & RegionInput,
   PutProfileObjectResponse,
   PutProfileObjectError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<PutProfileObjectRequest>,
-  output: __S(129, __c8, 1) as any as S.Schema<PutProfileObjectResponse>,
+  input: __S(144, __c9, 0) as any as S.Schema<PutProfileObjectRequest>,
+  output: __S(145, __c9, 1) as any as S.Schema<PutProfileObjectResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6376,6 +6819,7 @@ export const putProfileObject: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutProfileObject",
@@ -6397,13 +6841,13 @@ export type PutProfileObjectTypeError =
  * TagResource/UntagResource.
  */
 export const putProfileObjectType: API.OperationMethod<
-  PutProfileObjectTypeRequest,
+  PutProfileObjectTypeRequest & RegionInput,
   PutProfileObjectTypeResponse,
   PutProfileObjectTypeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<PutProfileObjectTypeRequest>,
-  output: __S(145, __c9, 1) as any as S.Schema<PutProfileObjectTypeResponse>,
+  input: __S(160, __c10, 0) as any as S.Schema<PutProfileObjectTypeRequest>,
+  output: __S(161, __c10, 1) as any as S.Schema<PutProfileObjectTypeResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6411,6 +6855,7 @@ export const putProfileObjectType: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutProfileObjectType",
@@ -6442,13 +6887,13 @@ export type PutSegmentSubscriptionError =
  * events are generated only from the scheduled snapshots.
  */
 export const putSegmentSubscription: API.OperationMethod<
-  PutSegmentSubscriptionRequest,
+  PutSegmentSubscriptionRequest & RegionInput,
   PutSegmentSubscriptionResponse,
   PutSegmentSubscriptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<PutSegmentSubscriptionRequest>,
-  output: __S(161, __c10, 1) as any as S.Schema<PutSegmentSubscriptionResponse>,
+  input: __S(256, __c16, 0) as any as S.Schema<PutSegmentSubscriptionRequest>,
+  output: __S(257, __c16, 1) as any as S.Schema<PutSegmentSubscriptionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6456,6 +6901,7 @@ export const putSegmentSubscription: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutSegmentSubscription",
@@ -6480,13 +6926,13 @@ export type SearchProfilesError =
  * up to 5 key-value(s) pairs using either `AND` or `OR` logic.
  */
 export const searchProfiles: API.OperationMethod<
-  SearchProfilesRequest,
+  SearchProfilesRequest & RegionInput,
   SearchProfilesResponse,
   SearchProfilesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(177, __c11, 1) as any as S.Schema<SearchProfilesRequest>,
-  output: __S(178, __c11, 2) as any as S.Schema<SearchProfilesResponse>,
+  input: __S(273, __c17, 1) as any as S.Schema<SearchProfilesRequest>,
+  output: __S(274, __c17, 2) as any as S.Schema<SearchProfilesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6494,6 +6940,7 @@ export const searchProfiles: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SearchProfiles",
@@ -6520,13 +6967,13 @@ export type SearchRecommendationsError =
  * SearchProfiles API to review the matching profiles.
  */
 export const searchRecommendations: API.OperationMethod<
-  SearchRecommendationsRequest,
+  SearchRecommendationsRequest & RegionInput,
   SearchRecommendationsResponse,
   SearchRecommendationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(194, __c12, 2) as any as S.Schema<SearchRecommendationsRequest>,
-  output: __S(195, __c12, 3) as any as S.Schema<SearchRecommendationsResponse>,
+  input: __S(290, __c18, 2) as any as S.Schema<SearchRecommendationsRequest>,
+  output: __S(291, __c18, 3) as any as S.Schema<SearchRecommendationsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6534,6 +6981,7 @@ export const searchRecommendations: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SearchRecommendations",
@@ -6552,13 +7000,13 @@ export type StartRecommenderError =
  * Starts a recommender that was previously stopped. Starting a recommender resumes its ability to generate recommendations.
  */
 export const startRecommender: API.OperationMethod<
-  StartRecommenderRequest,
+  StartRecommenderRequest & RegionInput,
   StartRecommenderResponse,
   StartRecommenderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<StartRecommenderRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<StartRecommenderResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<StartRecommenderRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<StartRecommenderResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6566,6 +7014,7 @@ export const startRecommender: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartRecommender",
@@ -6584,13 +7033,13 @@ export type StartUploadJobError =
  * This API starts the processing of an upload job to ingest profile data.
  */
 export const startUploadJob: API.OperationMethod<
-  StartUploadJobRequest,
+  StartUploadJobRequest & RegionInput,
   StartUploadJobResponse,
   StartUploadJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<StartUploadJobRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<StartUploadJobResponse>,
+  input: __S(320, __c20, 0) as any as S.Schema<StartUploadJobRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<StartUploadJobResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6598,6 +7047,7 @@ export const startUploadJob: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartUploadJob",
@@ -6616,13 +7066,13 @@ export type StopRecommenderError =
  * Stops a recommender, suspending its ability to generate recommendations. The recommender can be restarted later using StartRecommender.
  */
 export const stopRecommender: API.OperationMethod<
-  StopRecommenderRequest,
+  StopRecommenderRequest & RegionInput,
   StopRecommenderResponse,
   StopRecommenderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<StopRecommenderRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<StopRecommenderResponse>,
+  input: __S(336, __c21, 0) as any as S.Schema<StopRecommenderRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<StopRecommenderResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6630,6 +7080,7 @@ export const stopRecommender: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopRecommender",
@@ -6648,13 +7099,13 @@ export type StopUploadJobError =
  * This API stops the processing of an upload job.
  */
 export const stopUploadJob: API.OperationMethod<
-  StopUploadJobRequest,
+  StopUploadJobRequest & RegionInput,
   StopUploadJobResponse,
   StopUploadJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<StopUploadJobRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<StopUploadJobResponse>,
+  input: __S(352, __c22, 0) as any as S.Schema<StopUploadJobRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<StopUploadJobResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6662,6 +7113,7 @@ export const stopUploadJob: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopUploadJob",
@@ -6692,14 +7144,15 @@ export type TagResourceError =
  * You can associate as many as 50 tags with a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(368, __c23, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<TagResourceResponse>,
   errors: [BadRequestException, InternalServerException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -6717,14 +7170,15 @@ export type UntagResourceError =
  * Customer Profiles, domains, profile object types, and integrations can be tagged.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(1600, __c100, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(384, __c24, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(1648, __c103, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [BadRequestException, InternalServerException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -6745,13 +7199,13 @@ export type UpdateCalculatedAttributeDefinitionError =
  * historical data greater than the current date range.
  */
 export const updateCalculatedAttributeDefinition: API.OperationMethod<
-  UpdateCalculatedAttributeDefinitionRequest,
+  UpdateCalculatedAttributeDefinitionRequest & RegionInput,
   UpdateCalculatedAttributeDefinitionResponse,
   UpdateCalculatedAttributeDefinitionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<UpdateCalculatedAttributeDefinitionRequest>,
-  output: __S(385, __c24, 1) as any as S.Schema<UpdateCalculatedAttributeDefinitionResponse>,
+  input: __S(400, __c25, 0) as any as S.Schema<UpdateCalculatedAttributeDefinitionRequest>,
+  output: __S(401, __c25, 1) as any as S.Schema<UpdateCalculatedAttributeDefinitionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6759,6 +7213,7 @@ export const updateCalculatedAttributeDefinition: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCalculatedAttributeDefinition",
@@ -6789,13 +7244,13 @@ export type UpdateDomainError =
  * To add or remove tags on an existing Domain, see TagResource/UntagResource.
  */
 export const updateDomain: API.OperationMethod<
-  UpdateDomainRequest,
+  UpdateDomainRequest & RegionInput,
   UpdateDomainResponse,
   UpdateDomainError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<UpdateDomainRequest>,
-  output: __S(401, __c25, 1) as any as S.Schema<UpdateDomainResponse>,
+  input: __S(496, __c31, 0) as any as S.Schema<UpdateDomainRequest>,
+  output: __S(497, __c31, 1) as any as S.Schema<UpdateDomainResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6803,6 +7258,7 @@ export const updateDomain: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDomain",
@@ -6822,13 +7278,13 @@ export type UpdateDomainLayoutError =
  * from the Amazon Connect admin website.
  */
 export const updateDomainLayout: API.OperationMethod<
-  UpdateDomainLayoutRequest,
+  UpdateDomainLayoutRequest & RegionInput,
   UpdateDomainLayoutResponse,
   UpdateDomainLayoutError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<UpdateDomainLayoutRequest>,
-  output: __S(417, __c26, 1) as any as S.Schema<UpdateDomainLayoutResponse>,
+  input: __S(512, __c32, 0) as any as S.Schema<UpdateDomainLayoutRequest>,
+  output: __S(513, __c32, 1) as any as S.Schema<UpdateDomainLayoutResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6836,6 +7292,7 @@ export const updateDomainLayout: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDomainLayout",
@@ -6854,13 +7311,13 @@ export type UpdateEventTriggerError =
  * Update the properties of an Event Trigger.
  */
 export const updateEventTrigger: API.OperationMethod<
-  UpdateEventTriggerRequest,
+  UpdateEventTriggerRequest & RegionInput,
   UpdateEventTriggerResponse,
   UpdateEventTriggerError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<UpdateEventTriggerRequest>,
-  output: __S(537, __c33, 9) as any as S.Schema<UpdateEventTriggerResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<UpdateEventTriggerRequest>,
+  output: __S(639, __c39, 15) as any as S.Schema<UpdateEventTriggerResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6868,6 +7325,7 @@ export const updateEventTrigger: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateEventTrigger",
@@ -6891,13 +7349,13 @@ export type UpdateProfileError =
  * there will be kept.
  */
 export const updateProfile: API.OperationMethod<
-  UpdateProfileRequest,
+  UpdateProfileRequest & RegionInput,
   UpdateProfileResponse,
   UpdateProfileError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<UpdateProfileRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<UpdateProfileResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<UpdateProfileRequest>,
+  output: __S(688, __c43, 0) as any as S.Schema<UpdateProfileResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6905,6 +7363,7 @@ export const updateProfile: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateProfile",
@@ -6923,13 +7382,13 @@ export type UpdateRecommenderError =
  * Updates the properties of an existing recommender, allowing you to modify its configuration and description.
  */
 export const updateRecommender: API.OperationMethod<
-  UpdateRecommenderRequest,
+  UpdateRecommenderRequest & RegionInput,
   UpdateRecommenderResponse,
   UpdateRecommenderError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<UpdateRecommenderRequest>,
-  output: __S(465, __c29, 1) as any as S.Schema<UpdateRecommenderResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<UpdateRecommenderRequest>,
+  output: __S(561, __c35, 1) as any as S.Schema<UpdateRecommenderResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -6937,6 +7396,7 @@ export const updateRecommender: API.OperationMethod<
     ResourceNotFoundException,
     ThrottlingException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRecommender",
@@ -6948,23 +7408,22 @@ export const updateRecommender: API.OperationMethod<
 function __c0(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ Id: S.String, Object: SensitiveString })).annotate({
+        identifier: "BatchPutProfileObjectRequestItem",
+      });
+    case 1:
+      return S.Array(__S(0, __c0, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          CalculatedAttributeName: S.String.pipe(T.HttpLabel("CalculatedAttributeName")),
-          DisplayName: S.optional(S.String),
-          Description: S.optional(SensitiveString),
-          AttributeDetails: __S(66, __c4, 2),
-          Conditions: S.optional(__S(70, __c4, 6)),
-          Filter: S.optional(__S(52, __c3, 4)),
-          Statistic: S.String,
-          UseHistoricalData: S.optional(S.Boolean),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          ObjectTypeName: S.String,
+          Items: __S(1, __c0, 1),
         }).pipe(
           T.all(
             T.Http({
-              method: "POST",
-              uri: "/domains/{DomainName}/calculated-attributes/{CalculatedAttributeName}",
+              method: "PUT",
+              uri: "/domains/{DomainName}/profiles/objects/batch-put-profile-object",
             }),
             svc,
             auth,
@@ -6973,103 +7432,165 @@ function __c0(j: number): any {
             rules,
           ),
         ),
-      ).annotate({ identifier: "CreateCalculatedAttributeDefinitionRequest" });
-    case 1:
+      ).annotate({ identifier: "BatchPutProfileObjectRequest" });
+    case 3:
+      return S.suspend(() => S.Struct({ Id: S.String, ProfileObjectUniqueKey: S.String })).annotate(
+        { identifier: "BatchPutProfileObjectResponseItem" },
+      );
+    case 4:
+      return S.Array(__S(3, __c0, 3));
+    case 5:
       return S.suspend(() =>
-        S.Struct({
-          CalculatedAttributeName: S.optional(S.String),
-          DisplayName: S.optional(S.String),
-          Description: S.optional(SensitiveString),
-          AttributeDetails: S.optional(__S(66, __c4, 2)),
-          Conditions: S.optional(__S(70, __c4, 6)),
-          Filter: S.optional(__S(52, __c3, 4)),
-          Statistic: S.optional(S.String),
-          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          UseHistoricalData: S.optional(S.Boolean),
-          Status: S.optional(S.String),
-          Readiness: S.optional(__S(16, __c1, 0)),
-          Tags: S.optional(__S(2032, __c127, 0)),
-        }),
-      ).annotate({ identifier: "CreateCalculatedAttributeDefinitionResponse" });
+        S.Struct({ Id: S.String, Code: S.Number, Message: S.optional(S.String) }),
+      ).annotate({ identifier: "BatchPutProfileObjectErrorItem" });
+    case 6:
+      return S.Array(__S(5, __c0, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({ Successful: S.optional(__S(4, __c0, 4)), Failed: S.optional(__S(6, __c0, 6)) }),
+      ).annotate({ identifier: "BatchPutProfileObjectResponse" });
   }
 }
 function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ProgressPercentage: S.optional(S.Number), Message: S.optional(S.String) }),
-      ).annotate({ identifier: "Readiness" });
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          SegmentDefinitionName: S.String.pipe(T.HttpLabel("SegmentDefinitionName")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "GET",
+              uri: "/domains/{DomainName}/segment-definitions/{SegmentDefinitionName}/subscription-events",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListSegmentSubscriptionEventsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ProfileId: S.optional(S.String),
+          UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          EventType: S.optional(S.String),
+          Event: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SubscriptionEventItem" });
+    case 2:
+      return S.Array(__S(17, __c1, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ Events: S.optional(__S(18, __c1, 2)), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListSegmentSubscriptionEventsResponse" });
   }
 }
 function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ DimensionType: S.String, Values: __S(1328, __c83, 0) }),
-      ).annotate({ identifier: "FilterAttributeDimension" });
+        S.Struct({ resourceArn: S.String.pipe(T.HttpLabel("resourceArn")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/tags/{resourceArn}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(32, __c2, 0).pipe(S.optional));
+      return S.suspend(() => S.Struct({ tags: S.optional(__S(2304, __c144, 0)) })).annotate({
+        identifier: "ListTagsForResourceResponse",
+      });
   }
 }
 function __c3(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ Attributes: __S(33, __c2, 1) })).annotate({
-        identifier: "FilterDimension",
-      });
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/domains/{DomainName}/upload-jobs" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListUploadJobsRequest" });
     case 1:
-      return S.Array(__S(48, __c3, 0));
+      return S.suspend(() =>
+        S.Struct({
+          JobId: S.optional(S.String),
+          DisplayName: S.optional(S.String),
+          Status: S.optional(S.String),
+          StatusReason: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          CompletedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          DataExpiry: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "UploadJobItem" });
     case 2:
-      return S.suspend(() => S.Struct({ Type: S.String, Dimensions: __S(49, __c3, 1) })).annotate({
-        identifier: "FilterGroup",
-      });
+      return S.Array(__S(49, __c3, 1));
     case 3:
-      return S.Array(__S(50, __c3, 2));
-    case 4:
-      return S.suspend(() => S.Struct({ Include: S.String, Groups: __S(51, __c3, 3) })).annotate({
-        identifier: "Filter",
-      });
+      return S.suspend(() =>
+        S.Struct({ NextToken: S.optional(S.String), Items: S.optional(__S(50, __c3, 2)) }),
+      ).annotate({ identifier: "ListUploadJobsResponse" });
   }
 }
 function __c4(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ Name: S.String })).annotate({
-        identifier: "AttributeItem",
-      });
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          WorkflowType: S.optional(S.String),
+          Status: S.optional(S.String),
+          QueryStartDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          QueryEndDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/domains/{DomainName}/workflows" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListWorkflowsRequest" });
     case 1:
-      return S.Array(__S(64, __c4, 0));
+      return S.suspend(() =>
+        S.Struct({
+          WorkflowType: S.String,
+          WorkflowId: S.String,
+          Status: S.String,
+          StatusDescription: S.String,
+          CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+        }),
+      ).annotate({ identifier: "ListWorkflowsItem" });
     case 2:
-      return S.suspend(() =>
-        S.Struct({ Attributes: __S(65, __c4, 1), Expression: S.String }),
-      ).annotate({ identifier: "AttributeDetails" });
+      return S.Array(__S(65, __c4, 1));
     case 3:
-      return S.suspend(() => S.Struct({ Start: S.Number, End: S.Number })).annotate({
-        identifier: "ValueRange",
-      });
-    case 4:
       return S.suspend(() =>
-        S.Struct({
-          Value: S.optional(S.Number),
-          Unit: S.optional(S.String),
-          ValueRange: S.optional(__S(67, __c4, 3)),
-          TimestampSource: S.optional(S.String),
-          TimestampFormat: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "Range" });
-    case 5:
-      return S.suspend(() => S.Struct({ Value: S.String, Operator: S.String })).annotate({
-        identifier: "Threshold",
-      });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          Range: S.optional(__S(68, __c4, 4)),
-          ObjectCount: S.optional(S.Number),
-          Threshold: S.optional(__S(69, __c4, 5)),
-        }),
-      ).annotate({ identifier: "Conditions" });
+        S.Struct({ Items: S.optional(__S(66, __c4, 2)), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListWorkflowsResponse" });
   }
 }
 function __c5(j: number): any {
@@ -7097,7 +7618,7 @@ function __c5(j: number): any {
           ShippingAddress: S.optional(S.String),
           MailingAddress: S.optional(S.String),
           BillingAddress: S.optional(S.String),
-          Attributes: S.optional(__S(2032, __c127, 0)),
+          Attributes: S.optional(__S(2304, __c144, 0)),
           ProfileType: S.optional(S.String),
           EngagementPreferences: S.optional(S.String),
         }),
@@ -7107,7 +7628,7 @@ function __c5(j: number): any {
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           MainProfileId: S.String,
-          ProfileIdsToBeMerged: __S(1328, __c83, 0),
+          ProfileIdsToBeMerged: __S(1376, __c86, 0),
           FieldSourceProfileIds: S.optional(__S(80, __c5, 0)),
         }).pipe(
           T.all(
@@ -7131,8 +7652,8 @@ function __c6(j: number): any {
           ObjectTypeName: S.String.pipe(T.HttpLabel("ObjectTypeName")),
           Description: S.optional(SensitiveString),
           EncryptionKey: S.optional(S.String),
-          Fields: __S(1281, __c80, 1),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Fields: __S(1425, __c89, 1),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -7153,10 +7674,10 @@ function __c6(j: number): any {
           ObjectTypeName: S.optional(S.String),
           Description: S.optional(SensitiveString),
           EncryptionKey: S.optional(S.String),
-          Fields: S.optional(__S(1281, __c80, 1)),
+          Fields: S.optional(__S(1425, __c89, 1)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "PutDomainObjectTypeResponse" });
   }
@@ -7169,11 +7690,11 @@ function __c7(j: number): any {
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           Uri: S.optional(S.String),
           ObjectTypeName: S.optional(S.String),
-          ObjectTypeNames: S.optional(__S(2032, __c127, 0)),
-          Tags: S.optional(__S(2032, __c127, 0)),
-          FlowDefinition: S.optional(__S(573, __c35, 13)),
+          ObjectTypeNames: S.optional(__S(2304, __c144, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
+          FlowDefinition: S.optional(__S(669, __c41, 13)),
           RoleArn: S.optional(S.String),
-          EventTriggerNames: S.optional(__S(1328, __c83, 0)),
+          EventTriggerNames: S.optional(__S(1376, __c86, 0)),
           Scope: S.optional(S.String),
         }).pipe(
           T.all(
@@ -7189,6 +7710,40 @@ function __c7(j: number): any {
   }
 }
 function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          IntentDomain: S.String.pipe(T.HttpLabel("IntentDomain")),
+          Intents: __S(1554, __c97, 2),
+          Tags: S.optional(__S(2304, __c144, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/domains/{DomainName}/intents/{IntentDomain}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "PutIntentDefinitionRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String,
+          IntentDomain: S.String,
+          IntentDefinitionArn: S.String,
+          Intents: __S(1554, __c97, 2),
+          CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          Tags: S.optional(__S(2304, __c144, 0)),
+        }),
+      ).annotate({ identifier: "PutIntentDefinitionResponse" });
+  }
+}
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7213,7 +7768,7 @@ function __c8(j: number): any {
       });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7228,9 +7783,9 @@ function __c9(j: number): any {
           SourceLastUpdatedTimestampFormat: S.optional(S.String),
           MaxProfileObjectCount: S.optional(S.Number),
           SourcePriority: S.optional(S.Number),
-          Fields: S.optional(__S(801, __c50, 1)),
-          Keys: S.optional(__S(1138, __c71, 2)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Fields: S.optional(__S(881, __c55, 1)),
+          Keys: S.optional(__S(1234, __c77, 2)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/domains/{DomainName}/object-types/{ObjectTypeName}" }),
@@ -7255,23 +7810,150 @@ function __c9(j: number): any {
           MaxProfileObjectCount: S.optional(S.Number),
           MaxAvailableProfileObjectCount: S.optional(S.Number),
           SourcePriority: S.optional(S.Number),
-          Fields: S.optional(__S(801, __c50, 1)),
-          Keys: S.optional(__S(1138, __c71, 2)),
+          Fields: S.optional(__S(881, __c55, 1)),
+          Keys: S.optional(__S(1234, __c77, 2)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "PutProfileObjectTypeResponse" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          CalculatedAttributeName: S.String.pipe(T.HttpLabel("CalculatedAttributeName")),
+          DisplayName: S.optional(S.String),
+          Description: S.optional(SensitiveString),
+          AttributeDetails: __S(242, __c15, 2),
+          Conditions: S.optional(__S(246, __c15, 6)),
+          Filter: S.optional(__S(228, __c14, 4)),
+          Statistic: S.String,
+          UseHistoricalData: S.optional(S.Boolean),
+          Tags: S.optional(__S(2304, __c144, 0)),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/domains/{DomainName}/calculated-attributes/{CalculatedAttributeName}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateCalculatedAttributeDefinitionRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          CalculatedAttributeName: S.optional(S.String),
+          DisplayName: S.optional(S.String),
+          Description: S.optional(SensitiveString),
+          AttributeDetails: S.optional(__S(242, __c15, 2)),
+          Conditions: S.optional(__S(246, __c15, 6)),
+          Filter: S.optional(__S(228, __c14, 4)),
+          Statistic: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          UseHistoricalData: S.optional(S.Boolean),
+          Status: S.optional(S.String),
+          Readiness: S.optional(__S(192, __c12, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
+        }),
+      ).annotate({ identifier: "CreateCalculatedAttributeDefinitionResponse" });
+  }
+}
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ ProgressPercentage: S.optional(S.Number), Message: S.optional(S.String) }),
+      ).annotate({ identifier: "Readiness" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ DimensionType: S.String, Values: __S(1376, __c86, 0) }),
+      ).annotate({ identifier: "FilterAttributeDimension" });
+    case 1:
+      return S.Record(S.String, /*@__PURE__*/ __S(208, __c13, 0).pipe(S.optional));
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Attributes: __S(209, __c13, 1) })).annotate({
+        identifier: "FilterDimension",
+      });
+    case 1:
+      return S.Array(__S(224, __c14, 0));
+    case 2:
+      return S.suspend(() => S.Struct({ Type: S.String, Dimensions: __S(225, __c14, 1) })).annotate(
+        { identifier: "FilterGroup" },
+      );
+    case 3:
+      return S.Array(__S(226, __c14, 2));
+    case 4:
+      return S.suspend(() => S.Struct({ Include: S.String, Groups: __S(227, __c14, 3) })).annotate({
+        identifier: "Filter",
+      });
+  }
+}
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Name: S.String })).annotate({
+        identifier: "AttributeItem",
+      });
+    case 1:
+      return S.Array(__S(240, __c15, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ Attributes: __S(241, __c15, 1), Expression: S.String }),
+      ).annotate({ identifier: "AttributeDetails" });
+    case 3:
+      return S.suspend(() => S.Struct({ Start: S.Number, End: S.Number })).annotate({
+        identifier: "ValueRange",
+      });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Value: S.optional(S.Number),
+          Unit: S.optional(S.String),
+          ValueRange: S.optional(__S(243, __c15, 3)),
+          TimestampSource: S.optional(S.String),
+          TimestampFormat: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "Range" });
+    case 5:
+      return S.suspend(() => S.Struct({ Value: S.String, Operator: S.String })).annotate({
+        identifier: "Threshold",
+      });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          Range: S.optional(__S(244, __c15, 4)),
+          ObjectCount: S.optional(S.Number),
+          Threshold: S.optional(__S(245, __c15, 5)),
+        }),
+      ).annotate({ identifier: "Conditions" });
+  }
+}
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           SegmentDefinitionName: S.String.pipe(T.HttpLabel("SegmentDefinitionName")),
-          ScheduleConfiguration: S.optional(__S(1744, __c109, 0)),
+          ScheduleConfiguration: S.optional(__S(1872, __c117, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -7290,16 +7972,16 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
-          ScheduleConfiguration: S.optional(__S(1744, __c109, 0)),
+          ScheduleConfiguration: S.optional(__S(1872, __c117, 0)),
           StartedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
       ).annotate({ identifier: "PutSegmentSubscriptionResponse" });
   }
 }
-function __c11(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(2224, __c139, 0));
+      return S.Array(__S(2400, __c150, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -7307,8 +7989,8 @@ function __c11(j: number): any {
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           KeyName: S.String,
-          Values: __S(1328, __c83, 0),
-          AdditionalSearchKeys: S.optional(__S(176, __c11, 0)),
+          Values: __S(1376, __c86, 0),
+          AdditionalSearchKeys: S.optional(__S(272, __c17, 0)),
           LogicalOperator: S.optional(S.String),
         }).pipe(
           T.all(
@@ -7323,22 +8005,22 @@ function __c11(j: number): any {
       ).annotate({ identifier: "SearchProfilesRequest" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2048, __c128, 0)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2320, __c145, 0)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "SearchProfilesResponse" });
   }
 }
-function __c12(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
-          Filters: S.optional(__S(1538, __c96, 2)),
-          PromotionalFilters: S.optional(__S(1540, __c96, 4)),
+          Filters: S.optional(__S(1698, __c106, 2)),
+          PromotionalFilters: S.optional(__S(1700, __c106, 4)),
         }),
       ).annotate({ identifier: "Recommender" });
     case 1:
-      return S.suspend(() => S.Struct({ Columns: S.optional(__S(1328, __c83, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ Columns: S.optional(__S(1376, __c86, 0)) })).annotate({
         identifier: "RecommendationMetadata",
       });
     case 2:
@@ -7346,12 +8028,12 @@ function __c12(j: number): any {
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           KeyName: S.String,
-          KeyValues: __S(1328, __c83, 0),
-          Recommender: __S(192, __c12, 0),
-          CandidateIds: S.optional(__S(1328, __c83, 0)),
-          Context: S.optional(__S(2032, __c127, 0)),
-          Diversity: S.optional(__S(1542, __c96, 6)),
-          Metadata: S.optional(__S(193, __c12, 1)),
+          KeyValues: __S(1376, __c86, 0),
+          Recommender: __S(288, __c18, 0),
+          CandidateIds: S.optional(__S(1376, __c86, 0)),
+          Context: S.optional(__S(2304, __c144, 0)),
+          Diversity: S.optional(__S(1702, __c106, 6)),
+          Metadata: S.optional(__S(289, __c18, 1)),
           MaxRecommendations: S.optional(S.Number),
         }).pipe(
           T.all(
@@ -7368,12 +8050,12 @@ function __c12(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ProfileId: S.optional(S.String),
-          Recommendations: S.optional(__S(1545, __c96, 9)),
+          Recommendations: S.optional(__S(1705, __c106, 9)),
         }),
       ).annotate({ identifier: "SearchRecommendationsResponse" });
   }
 }
-function __c13(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7396,7 +8078,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "StartRecommenderRequest" });
   }
 }
-function __c14(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7416,161 +8098,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "StartUploadJobRequest" });
   }
 }
-function __c15(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          DefaultExpirationDays: S.Number,
-          DefaultEncryptionKey: S.optional(S.String),
-          DeadLetterQueueUrl: S.optional(S.String),
-          Matching: S.optional(__S(256, __c16, 0)),
-          RuleBasedMatching: S.optional(__S(257, __c16, 1)),
-          DataStore: S.optional(__S(258, __c16, 2)),
-          Tags: S.optional(__S(2032, __c127, 0)),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/domains/{DomainName}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "CreateDomainRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String,
-          DefaultExpirationDays: S.Number,
-          DefaultEncryptionKey: S.optional(S.String),
-          DeadLetterQueueUrl: S.optional(S.String),
-          Matching: S.optional(__S(294, __c18, 6)),
-          RuleBasedMatching: S.optional(__S(295, __c18, 7)),
-          DataStore: S.optional(__S(296, __c18, 8)),
-          CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          Tags: S.optional(__S(2032, __c127, 0)),
-        }),
-      ).annotate({ identifier: "CreateDomainResponse" });
-  }
-}
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Enabled: S.Boolean,
-          JobSchedule: S.optional(__S(288, __c18, 0)),
-          AutoMerging: S.optional(__S(304, __c19, 0)),
-          ExportingConfig: S.optional(__S(290, __c18, 2)),
-        }),
-      ).annotate({ identifier: "MatchingRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Enabled: S.Boolean,
-          MatchingRules: S.optional(__S(292, __c18, 4)),
-          MaxAllowedRuleLevelForMerging: S.optional(S.Number),
-          MaxAllowedRuleLevelForMatching: S.optional(S.Number),
-          AttributeTypesSelector: S.optional(__S(293, __c18, 5)),
-          ConflictResolution: S.optional(__S(274, __c17, 2)),
-          ExportingConfig: S.optional(__S(290, __c18, 2)),
-        }),
-      ).annotate({ identifier: "RuleBasedMatchingRequest" });
-    case 2:
-      return S.suspend(() => S.Struct({ Enabled: S.optional(S.Boolean) })).annotate({
-        identifier: "DataStoreRequest",
-      });
-  }
-}
-function __c17(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(1328, __c83, 0));
-    case 1:
-      return S.suspend(() => S.Struct({ MatchingAttributesList: __S(272, __c17, 0) })).annotate({
-        identifier: "Consolidation",
-      });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({ ConflictResolvingModel: S.String, SourceName: S.optional(S.String) }),
-      ).annotate({ identifier: "ConflictResolution" });
-  }
-}
-function __c18(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ DayOfTheWeek: S.String, Time: S.String })).annotate({
-        identifier: "JobSchedule",
-      });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ S3BucketName: S.String, S3KeyName: S.optional(S.String) }),
-      ).annotate({ identifier: "S3ExportingConfig" });
-    case 2:
-      return S.suspend(() => S.Struct({ S3Exporting: S.optional(__S(289, __c18, 1)) })).annotate({
-        identifier: "ExportingConfig",
-      });
-    case 3:
-      return S.suspend(() => S.Struct({ Rule: __S(1328, __c83, 0) })).annotate({
-        identifier: "MatchingRule",
-      });
-    case 4:
-      return S.Array(__S(291, __c18, 3));
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          AttributeMatchingModel: S.String,
-          Address: S.optional(__S(1328, __c83, 0)),
-          PhoneNumber: S.optional(__S(1328, __c83, 0)),
-          EmailAddress: S.optional(__S(1328, __c83, 0)),
-        }),
-      ).annotate({ identifier: "AttributeTypesSelector" });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          Enabled: S.optional(S.Boolean),
-          JobSchedule: S.optional(__S(288, __c18, 0)),
-          AutoMerging: S.optional(__S(304, __c19, 0)),
-          ExportingConfig: S.optional(__S(290, __c18, 2)),
-        }),
-      ).annotate({ identifier: "MatchingResponse" });
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          Enabled: S.optional(S.Boolean),
-          MatchingRules: S.optional(__S(292, __c18, 4)),
-          Status: S.optional(S.String),
-          MaxAllowedRuleLevelForMerging: S.optional(S.Number),
-          MaxAllowedRuleLevelForMatching: S.optional(S.Number),
-          AttributeTypesSelector: S.optional(__S(293, __c18, 5)),
-          ConflictResolution: S.optional(__S(274, __c17, 2)),
-          ExportingConfig: S.optional(__S(290, __c18, 2)),
-        }),
-      ).annotate({ identifier: "RuleBasedMatchingResponse" });
-    case 8:
-      return S.suspend(() =>
-        S.Struct({ Enabled: S.optional(S.Boolean), Readiness: S.optional(__S(16, __c1, 0)) }),
-      ).annotate({ identifier: "DataStoreResponse" });
-  }
-}
-function __c19(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Enabled: S.Boolean,
-          Consolidation: S.optional(__S(273, __c17, 1)),
-          ConflictResolution: S.optional(__S(274, __c17, 2)),
-          MinAllowedConfidenceScoreForMerging: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "AutoMerging" });
-  }
-}
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7593,7 +8121,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "StopRecommenderRequest" });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7613,13 +8141,13 @@ function __c21(j: number): any {
       ).annotate({ identifier: "StopUploadJobRequest" });
   }
 }
-function __c22(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tags: __S(2032, __c127, 0),
+          tags: __S(2304, __c144, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/tags/{resourceArn}" }),
@@ -7633,13 +8161,13 @@ function __c22(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c23(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tagKeys: __S(1328, __c83, 0).pipe(T.HttpQuery("tagKeys")),
+          tagKeys: __S(1376, __c86, 0).pipe(T.HttpQuery("tagKeys")),
         }).pipe(
           T.all(
             T.Http({ method: "DELETE", uri: "/tags/{resourceArn}" }),
@@ -7653,7 +8181,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c24(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7662,7 +8190,7 @@ function __c24(j: number): any {
           CalculatedAttributeName: S.String.pipe(T.HttpLabel("CalculatedAttributeName")),
           DisplayName: S.optional(S.String),
           Description: S.optional(SensitiveString),
-          Conditions: S.optional(__S(70, __c4, 6)),
+          Conditions: S.optional(__S(246, __c15, 6)),
         }).pipe(
           T.all(
             T.Http({
@@ -7686,17 +8214,171 @@ function __c24(j: number): any {
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Statistic: S.optional(S.String),
-          Conditions: S.optional(__S(70, __c4, 6)),
-          AttributeDetails: S.optional(__S(66, __c4, 2)),
+          Conditions: S.optional(__S(246, __c15, 6)),
+          AttributeDetails: S.optional(__S(242, __c15, 2)),
           UseHistoricalData: S.optional(S.Boolean),
           Status: S.optional(S.String),
-          Readiness: S.optional(__S(16, __c1, 0)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Readiness: S.optional(__S(192, __c12, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "UpdateCalculatedAttributeDefinitionResponse" });
   }
 }
-function __c25(j: number): any {
+function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          DefaultExpirationDays: S.Number,
+          DefaultEncryptionKey: S.optional(S.String),
+          DeadLetterQueueUrl: S.optional(S.String),
+          Matching: S.optional(__S(432, __c27, 0)),
+          RuleBasedMatching: S.optional(__S(433, __c27, 1)),
+          DataStore: S.optional(__S(434, __c27, 2)),
+          Tags: S.optional(__S(2304, __c144, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/domains/{DomainName}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateDomainRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String,
+          DefaultExpirationDays: S.Number,
+          DefaultEncryptionKey: S.optional(S.String),
+          DeadLetterQueueUrl: S.optional(S.String),
+          Matching: S.optional(__S(470, __c29, 6)),
+          RuleBasedMatching: S.optional(__S(471, __c29, 7)),
+          DataStore: S.optional(__S(472, __c29, 8)),
+          CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          Tags: S.optional(__S(2304, __c144, 0)),
+        }),
+      ).annotate({ identifier: "CreateDomainResponse" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Enabled: S.Boolean,
+          JobSchedule: S.optional(__S(464, __c29, 0)),
+          AutoMerging: S.optional(__S(480, __c30, 0)),
+          ExportingConfig: S.optional(__S(466, __c29, 2)),
+        }),
+      ).annotate({ identifier: "MatchingRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Enabled: S.Boolean,
+          MatchingRules: S.optional(__S(468, __c29, 4)),
+          MaxAllowedRuleLevelForMerging: S.optional(S.Number),
+          MaxAllowedRuleLevelForMatching: S.optional(S.Number),
+          AttributeTypesSelector: S.optional(__S(469, __c29, 5)),
+          ConflictResolution: S.optional(__S(450, __c28, 2)),
+          ExportingConfig: S.optional(__S(466, __c29, 2)),
+        }),
+      ).annotate({ identifier: "RuleBasedMatchingRequest" });
+    case 2:
+      return S.suspend(() => S.Struct({ Enabled: S.optional(S.Boolean) })).annotate({
+        identifier: "DataStoreRequest",
+      });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(1376, __c86, 0));
+    case 1:
+      return S.suspend(() => S.Struct({ MatchingAttributesList: __S(448, __c28, 0) })).annotate({
+        identifier: "Consolidation",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ ConflictResolvingModel: S.String, SourceName: S.optional(S.String) }),
+      ).annotate({ identifier: "ConflictResolution" });
+  }
+}
+function __c29(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ DayOfTheWeek: S.String, Time: S.String })).annotate({
+        identifier: "JobSchedule",
+      });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ S3BucketName: S.String, S3KeyName: S.optional(S.String) }),
+      ).annotate({ identifier: "S3ExportingConfig" });
+    case 2:
+      return S.suspend(() => S.Struct({ S3Exporting: S.optional(__S(465, __c29, 1)) })).annotate({
+        identifier: "ExportingConfig",
+      });
+    case 3:
+      return S.suspend(() => S.Struct({ Rule: __S(1376, __c86, 0) })).annotate({
+        identifier: "MatchingRule",
+      });
+    case 4:
+      return S.Array(__S(467, __c29, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          AttributeMatchingModel: S.String,
+          Address: S.optional(__S(1376, __c86, 0)),
+          PhoneNumber: S.optional(__S(1376, __c86, 0)),
+          EmailAddress: S.optional(__S(1376, __c86, 0)),
+        }),
+      ).annotate({ identifier: "AttributeTypesSelector" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          Enabled: S.optional(S.Boolean),
+          JobSchedule: S.optional(__S(464, __c29, 0)),
+          AutoMerging: S.optional(__S(480, __c30, 0)),
+          ExportingConfig: S.optional(__S(466, __c29, 2)),
+        }),
+      ).annotate({ identifier: "MatchingResponse" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          Enabled: S.optional(S.Boolean),
+          MatchingRules: S.optional(__S(468, __c29, 4)),
+          Status: S.optional(S.String),
+          MaxAllowedRuleLevelForMerging: S.optional(S.Number),
+          MaxAllowedRuleLevelForMatching: S.optional(S.Number),
+          AttributeTypesSelector: S.optional(__S(469, __c29, 5)),
+          ConflictResolution: S.optional(__S(450, __c28, 2)),
+          ExportingConfig: S.optional(__S(466, __c29, 2)),
+        }),
+      ).annotate({ identifier: "RuleBasedMatchingResponse" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({ Enabled: S.optional(S.Boolean), Readiness: S.optional(__S(192, __c12, 0)) }),
+      ).annotate({ identifier: "DataStoreResponse" });
+  }
+}
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Enabled: S.Boolean,
+          Consolidation: S.optional(__S(449, __c28, 1)),
+          ConflictResolution: S.optional(__S(450, __c28, 2)),
+          MinAllowedConfidenceScoreForMerging: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "AutoMerging" });
+  }
+}
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7705,10 +8387,10 @@ function __c25(j: number): any {
           DefaultExpirationDays: S.optional(S.Number),
           DefaultEncryptionKey: S.optional(S.String),
           DeadLetterQueueUrl: S.optional(S.String),
-          Matching: S.optional(__S(256, __c16, 0)),
-          RuleBasedMatching: S.optional(__S(257, __c16, 1)),
-          DataStore: S.optional(__S(258, __c16, 2)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Matching: S.optional(__S(432, __c27, 0)),
+          RuleBasedMatching: S.optional(__S(433, __c27, 1)),
+          DataStore: S.optional(__S(434, __c27, 2)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/domains/{DomainName}" }),
@@ -7727,17 +8409,17 @@ function __c25(j: number): any {
           DefaultExpirationDays: S.optional(S.Number),
           DefaultEncryptionKey: S.optional(S.String),
           DeadLetterQueueUrl: S.optional(S.String),
-          Matching: S.optional(__S(294, __c18, 6)),
-          RuleBasedMatching: S.optional(__S(295, __c18, 7)),
-          DataStore: S.optional(__S(296, __c18, 8)),
+          Matching: S.optional(__S(470, __c29, 6)),
+          RuleBasedMatching: S.optional(__S(471, __c29, 7)),
+          DataStore: S.optional(__S(472, __c29, 8)),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "UpdateDomainResponse" });
   }
 }
-function __c26(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7772,12 +8454,12 @@ function __c26(j: number): any {
           Version: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "UpdateDomainLayoutResponse" });
   }
 }
-function __c27(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7786,9 +8468,10 @@ function __c27(j: number): any {
           EventTriggerName: S.String.pipe(T.HttpLabel("EventTriggerName")),
           ObjectTypeName: S.optional(S.String),
           Description: S.optional(SensitiveString),
-          EventTriggerConditions: S.optional(__S(533, __c33, 5)),
+          EventTriggerConditions: S.optional(__S(629, __c39, 5)),
           SegmentFilter: S.optional(S.String),
-          EventTriggerLimits: S.optional(__S(536, __c33, 8)),
+          IntentFilterDefinition: S.optional(__S(635, __c39, 11)),
+          EventTriggerLimits: S.optional(__S(638, __c39, 14)),
         }).pipe(
           T.all(
             T.Http({
@@ -7805,7 +8488,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "UpdateEventTriggerRequest" });
   }
 }
-function __c28(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7828,15 +8511,15 @@ function __c28(j: number): any {
           EmailAddress: S.optional(SensitiveString),
           PersonalEmailAddress: S.optional(SensitiveString),
           BusinessEmailAddress: S.optional(SensitiveString),
-          Address: S.optional(__S(2064, __c129, 0)),
-          ShippingAddress: S.optional(__S(2064, __c129, 0)),
-          MailingAddress: S.optional(__S(2064, __c129, 0)),
-          BillingAddress: S.optional(__S(2064, __c129, 0)),
-          Attributes: S.optional(__S(2032, __c127, 0)),
+          Address: S.optional(__S(2336, __c146, 0)),
+          ShippingAddress: S.optional(__S(2336, __c146, 0)),
+          MailingAddress: S.optional(__S(2336, __c146, 0)),
+          BillingAddress: S.optional(__S(2336, __c146, 0)),
+          Attributes: S.optional(__S(2304, __c144, 0)),
           PartyTypeString: S.optional(SensitiveString),
           GenderString: S.optional(SensitiveString),
           ProfileType: S.optional(S.String),
-          EngagementPreferences: S.optional(__S(2067, __c129, 3)),
+          EngagementPreferences: S.optional(__S(2339, __c146, 3)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/domains/{DomainName}/profiles" }),
@@ -7850,7 +8533,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "UpdateProfileRequest" });
   }
 }
-function __c29(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7858,7 +8541,7 @@ function __c29(j: number): any {
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           RecommenderName: S.String.pipe(T.HttpLabel("RecommenderName")),
           Description: S.optional(SensitiveString),
-          RecommenderConfig: S.optional(__S(632, __c39, 8)),
+          RecommenderConfig: S.optional(__S(728, __c45, 8)),
           RecommenderVersionName: S.optional(S.String),
         }).pipe(
           T.all(
@@ -7880,7 +8563,7 @@ function __c29(j: number): any {
       });
   }
 }
-function __c30(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7892,7 +8575,7 @@ function __c30(j: number): any {
           IsDefault: S.optional(S.Boolean),
           LayoutType: S.String,
           Layout: SensitiveString,
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/domains/{DomainName}/layouts/{LayoutDefinitionName}" }),
@@ -7914,14 +8597,14 @@ function __c30(j: number): any {
           LayoutType: S.String,
           Layout: SensitiveString,
           Version: S.String,
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
       ).annotate({ identifier: "CreateDomainLayoutResponse" });
   }
 }
-function __c31(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7929,7 +8612,7 @@ function __c31(j: number): any {
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           Uri: S.String,
           EventStreamName: S.String.pipe(T.HttpLabel("EventStreamName")),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -7946,11 +8629,11 @@ function __c31(j: number): any {
       ).annotate({ identifier: "CreateEventStreamRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ EventStreamArn: S.String, Tags: S.optional(__S(2032, __c127, 0)) }),
+        S.Struct({ EventStreamArn: S.String, Tags: S.optional(__S(2304, __c144, 0)) }),
       ).annotate({ identifier: "CreateEventStreamResponse" });
   }
 }
-function __c32(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7959,10 +8642,11 @@ function __c32(j: number): any {
           EventTriggerName: S.String.pipe(T.HttpLabel("EventTriggerName")),
           ObjectTypeName: S.String,
           Description: S.optional(SensitiveString),
-          EventTriggerConditions: __S(533, __c33, 5),
+          EventTriggerConditions: __S(629, __c39, 5),
           SegmentFilter: S.optional(S.String),
-          EventTriggerLimits: S.optional(__S(536, __c33, 8)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          IntentFilterDefinition: S.optional(__S(635, __c39, 11)),
+          EventTriggerLimits: S.optional(__S(638, __c39, 14)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -7979,7 +8663,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "CreateEventTriggerRequest" });
   }
 }
-function __c33(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7987,24 +8671,48 @@ function __c33(j: number): any {
           Source: S.optional(S.String),
           FieldName: S.optional(S.String),
           ComparisonOperator: S.String,
-          Values: __S(1328, __c83, 0),
+          Values: __S(1376, __c86, 0),
         }),
       ).annotate({ identifier: "ObjectAttribute" });
     case 1:
-      return S.Array(__S(528, __c33, 0));
+      return S.Array(__S(624, __c39, 0));
     case 2:
-      return S.suspend(() => S.Struct({ ObjectAttributes: __S(529, __c33, 1) })).annotate({
+      return S.suspend(() => S.Struct({ ObjectAttributes: __S(625, __c39, 1) })).annotate({
         identifier: "EventTriggerDimension",
       });
     case 3:
-      return S.Array(__S(530, __c33, 2));
+      return S.Array(__S(626, __c39, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ EventTriggerDimensions: __S(531, __c33, 3), LogicalOperator: S.String }),
+        S.Struct({ EventTriggerDimensions: __S(627, __c39, 3), LogicalOperator: S.String }),
       ).annotate({ identifier: "EventTriggerCondition" });
     case 5:
-      return S.Array(__S(532, __c33, 4));
+      return S.Array(__S(628, __c39, 4));
     case 6:
+      return S.suspend(() => S.Struct({ IntentDomain: S.String, Type: S.String })).annotate({
+        identifier: "Intent",
+      });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          Intent: __S(630, __c39, 6),
+          ComparisonOperator: S.String,
+          Values: __S(1376, __c86, 0),
+        }),
+      ).annotate({ identifier: "IntentFilterCondition" });
+    case 8:
+      return S.Array(__S(631, __c39, 7));
+    case 9:
+      return S.suspend(() =>
+        S.Struct({ Conditions: __S(632, __c39, 8), LogicalOperator: S.String }),
+      ).annotate({ identifier: "IntentFilterGroup" });
+    case 10:
+      return S.Array(__S(633, __c39, 9));
+    case 11:
+      return S.suspend(() =>
+        S.Struct({ Groups: __S(634, __c39, 10), LogicalOperator: S.String }),
+      ).annotate({ identifier: "IntentFilterDefinition" });
+    case 12:
       return S.suspend(() =>
         S.Struct({
           Unit: S.String,
@@ -8013,32 +8721,33 @@ function __c33(j: number): any {
           Unlimited: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "Period" });
-    case 7:
-      return S.Array(__S(534, __c33, 6));
-    case 8:
+    case 13:
+      return S.Array(__S(636, __c39, 12));
+    case 14:
       return S.suspend(() =>
         S.Struct({
           EventExpiration: S.optional(S.Number),
-          Periods: S.optional(__S(535, __c33, 7)),
+          Periods: S.optional(__S(637, __c39, 13)),
         }),
       ).annotate({ identifier: "EventTriggerLimits" });
-    case 9:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           EventTriggerName: S.optional(S.String),
           ObjectTypeName: S.optional(S.String),
           Description: S.optional(SensitiveString),
-          EventTriggerConditions: S.optional(__S(533, __c33, 5)),
+          EventTriggerConditions: S.optional(__S(629, __c39, 5)),
           SegmentFilter: S.optional(S.String),
-          EventTriggerLimits: S.optional(__S(536, __c33, 8)),
+          IntentFilterDefinition: S.optional(__S(635, __c39, 11)),
+          EventTriggerLimits: S.optional(__S(638, __c39, 14)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "CreateEventTriggerResponse" });
   }
 }
-function __c34(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8048,24 +8757,24 @@ function __c34(j: number): any {
         }),
       ).annotate({ identifier: "Batch" });
     case 1:
-      return S.Array(__S(544, __c34, 0));
+      return S.Array(__S(640, __c40, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ FlowDefinition: __S(573, __c35, 13), Batches: S.optional(__S(545, __c34, 1)) }),
+        S.Struct({ FlowDefinition: __S(669, __c41, 13), Batches: S.optional(__S(641, __c40, 1)) }),
       ).annotate({ identifier: "AppflowIntegration" });
     case 3:
       return S.suspend(() =>
-        S.Struct({ AppflowIntegration: S.optional(__S(546, __c34, 2)) }),
+        S.Struct({ AppflowIntegration: S.optional(__S(642, __c40, 2)) }),
       ).annotate({ identifier: "IntegrationConfig" });
     case 4:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           WorkflowType: S.String,
-          IntegrationConfig: __S(547, __c34, 3),
+          IntegrationConfig: __S(643, __c40, 3),
           ObjectTypeName: S.String,
           RoleArn: S.String,
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/domains/{DomainName}/workflows/integrations" }),
@@ -8083,7 +8792,7 @@ function __c34(j: number): any {
       });
   }
 }
-function __c35(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ DatetimeTypeFieldName: S.optional(S.String) })).annotate({
@@ -8108,11 +8817,11 @@ function __c35(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Marketo: S.optional(__S(561, __c35, 1)),
-          S3: S.optional(__S(562, __c35, 2)),
-          Salesforce: S.optional(__S(563, __c35, 3)),
-          ServiceNow: S.optional(__S(561, __c35, 1)),
-          Zendesk: S.optional(__S(561, __c35, 1)),
+          Marketo: S.optional(__S(657, __c41, 1)),
+          S3: S.optional(__S(658, __c41, 2)),
+          Salesforce: S.optional(__S(659, __c41, 3)),
+          ServiceNow: S.optional(__S(657, __c41, 1)),
+          Zendesk: S.optional(__S(657, __c41, 1)),
         }),
       ).annotate({ identifier: "SourceConnectorProperties" });
     case 5:
@@ -8120,8 +8829,8 @@ function __c35(j: number): any {
         S.Struct({
           ConnectorProfileName: S.optional(S.String),
           ConnectorType: S.String,
-          IncrementalPullConfig: S.optional(__S(560, __c35, 0)),
-          SourceConnectorProperties: __S(564, __c35, 4),
+          IncrementalPullConfig: S.optional(__S(656, __c41, 0)),
+          SourceConnectorProperties: __S(660, __c41, 4),
         }),
       ).annotate({ identifier: "SourceFlowConfig" });
     case 6:
@@ -8139,15 +8848,15 @@ function __c35(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          ConnectorOperator: S.optional(__S(566, __c35, 6)),
+          ConnectorOperator: S.optional(__S(662, __c41, 6)),
           DestinationField: S.optional(S.String),
-          SourceFields: __S(1328, __c83, 0),
-          TaskProperties: S.optional(__S(567, __c35, 7)),
+          SourceFields: __S(1376, __c86, 0),
+          TaskProperties: S.optional(__S(663, __c41, 7)),
           TaskType: S.String,
         }),
       ).annotate({ identifier: "Task" });
     case 9:
-      return S.Array(__S(568, __c35, 8));
+      return S.Array(__S(664, __c41, 8));
     case 10:
       return S.suspend(() =>
         S.Struct({
@@ -8161,12 +8870,12 @@ function __c35(j: number): any {
         }),
       ).annotate({ identifier: "ScheduledTriggerProperties" });
     case 11:
-      return S.suspend(() => S.Struct({ Scheduled: S.optional(__S(570, __c35, 10)) })).annotate({
+      return S.suspend(() => S.Struct({ Scheduled: S.optional(__S(666, __c41, 10)) })).annotate({
         identifier: "TriggerProperties",
       });
     case 12:
       return S.suspend(() =>
-        S.Struct({ TriggerType: S.String, TriggerProperties: S.optional(__S(571, __c35, 11)) }),
+        S.Struct({ TriggerType: S.String, TriggerProperties: S.optional(__S(667, __c41, 11)) }),
       ).annotate({ identifier: "TriggerConfig" });
     case 13:
       return S.suspend(() =>
@@ -8174,14 +8883,14 @@ function __c35(j: number): any {
           Description: S.optional(S.String),
           FlowName: S.String,
           KmsArn: S.String,
-          SourceFlowConfig: __S(565, __c35, 5),
-          Tasks: __S(569, __c35, 9),
-          TriggerConfig: __S(572, __c35, 12),
+          SourceFlowConfig: __S(661, __c41, 5),
+          Tasks: __S(665, __c41, 9),
+          TriggerConfig: __S(668, __c41, 12),
         }),
       ).annotate({ identifier: "FlowDefinition" });
   }
 }
-function __c36(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8203,15 +8912,15 @@ function __c36(j: number): any {
           EmailAddress: S.optional(SensitiveString),
           PersonalEmailAddress: S.optional(SensitiveString),
           BusinessEmailAddress: S.optional(SensitiveString),
-          Address: S.optional(__S(2064, __c129, 0)),
-          ShippingAddress: S.optional(__S(2064, __c129, 0)),
-          MailingAddress: S.optional(__S(2064, __c129, 0)),
-          BillingAddress: S.optional(__S(2064, __c129, 0)),
-          Attributes: S.optional(__S(2032, __c127, 0)),
+          Address: S.optional(__S(2336, __c146, 0)),
+          ShippingAddress: S.optional(__S(2336, __c146, 0)),
+          MailingAddress: S.optional(__S(2336, __c146, 0)),
+          BillingAddress: S.optional(__S(2336, __c146, 0)),
+          Attributes: S.optional(__S(2304, __c144, 0)),
           PartyTypeString: S.optional(SensitiveString),
           GenderString: S.optional(SensitiveString),
           ProfileType: S.optional(S.String),
-          EngagementPreferences: S.optional(__S(2067, __c129, 3)),
+          EngagementPreferences: S.optional(__S(2339, __c146, 3)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/domains/{DomainName}/profiles" }),
@@ -8225,7 +8934,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "CreateProfileRequest" });
   }
 }
-function __c37(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ProfileId: S.String })).annotate({
@@ -8233,7 +8942,7 @@ function __c37(j: number): any {
       });
   }
 }
-function __c38(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8241,10 +8950,10 @@ function __c38(j: number): any {
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           RecommenderName: S.String.pipe(T.HttpLabel("RecommenderName")),
           RecommenderRecipeName: S.String,
-          RecommenderConfig: S.optional(__S(632, __c39, 8)),
+          RecommenderConfig: S.optional(__S(728, __c45, 8)),
           Description: S.optional(SensitiveString),
           RecommenderSchemaName: S.optional(S.String),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/domains/{DomainName}/recommenders/{RecommenderName}" }),
@@ -8258,11 +8967,11 @@ function __c38(j: number): any {
       ).annotate({ identifier: "CreateRecommenderRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RecommenderArn: S.String, Tags: S.optional(__S(2032, __c127, 0)) }),
+        S.Struct({ RecommenderArn: S.String, Tags: S.optional(__S(2304, __c144, 0)) }),
       ).annotate({ identifier: "CreateRecommenderResponse" });
   }
 }
-function __c39(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8273,9 +8982,9 @@ function __c39(j: number): any {
         }),
       ).annotate({ identifier: "EventParameters" });
     case 1:
-      return S.Array(__S(624, __c39, 0));
+      return S.Array(__S(720, __c45, 0));
     case 2:
-      return S.suspend(() => S.Struct({ EventParametersList: __S(625, __c39, 1) })).annotate({
+      return S.suspend(() => S.Struct({ EventParametersList: __S(721, __c45, 1) })).annotate({
         identifier: "EventsConfig",
       });
     case 3:
@@ -8283,31 +8992,31 @@ function __c39(j: number): any {
         identifier: "InferenceConfig",
       });
     case 4:
-      return S.Record(S.String, /*@__PURE__*/ __S(1328, __c83, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(1376, __c86, 0).pipe(S.optional));
     case 5:
       return S.suspend(() =>
         S.Struct({ Name: S.String, CapType: S.String, Target: S.String }),
       ).annotate({ identifier: "DiversityColumn" });
     case 6:
-      return S.Array(__S(629, __c39, 5));
+      return S.Array(__S(725, __c45, 5));
     case 7:
       return S.suspend(() =>
-        S.Struct({ DiversityColumns: S.optional(__S(630, __c39, 6)) }),
+        S.Struct({ DiversityColumns: S.optional(__S(726, __c45, 6)) }),
       ).annotate({ identifier: "DiversityConfig" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          EventsConfig: S.optional(__S(626, __c39, 2)),
+          EventsConfig: S.optional(__S(722, __c45, 2)),
           TrainingFrequency: S.optional(S.Number),
-          InferenceConfig: S.optional(__S(627, __c39, 3)),
-          IncludedColumns: S.optional(__S(628, __c39, 4)),
-          ExcludedColumns: S.optional(__S(628, __c39, 4)),
-          DiversityConfig: S.optional(__S(631, __c39, 7)),
+          InferenceConfig: S.optional(__S(723, __c45, 3)),
+          IncludedColumns: S.optional(__S(724, __c45, 4)),
+          ExcludedColumns: S.optional(__S(724, __c45, 4)),
+          DiversityConfig: S.optional(__S(727, __c45, 7)),
         }),
       ).annotate({ identifier: "RecommenderConfig" });
   }
 }
-function __c40(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8317,7 +9026,7 @@ function __c40(j: number): any {
           RecommenderFilterExpression: SensitiveString,
           RecommenderSchemaName: S.optional(S.String),
           Description: S.optional(SensitiveString),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -8334,19 +9043,19 @@ function __c40(j: number): any {
       ).annotate({ identifier: "CreateRecommenderFilterRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ RecommenderFilterArn: S.String, Tags: S.optional(__S(2032, __c127, 0)) }),
+        S.Struct({ RecommenderFilterArn: S.String, Tags: S.optional(__S(2304, __c144, 0)) }),
       ).annotate({ identifier: "CreateRecommenderFilterResponse" });
   }
 }
-function __c41(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           RecommenderSchemaName: S.String.pipe(T.HttpLabel("RecommenderSchemaName")),
-          Fields: __S(674, __c42, 2),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Fields: __S(770, __c48, 2),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -8366,15 +9075,15 @@ function __c41(j: number): any {
         S.Struct({
           RecommenderSchemaArn: S.String,
           RecommenderSchemaName: S.String,
-          Fields: __S(674, __c42, 2),
+          Fields: __S(770, __c48, 2),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           Status: S.String,
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "CreateRecommenderSchemaResponse" });
   }
 }
-function __c42(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8385,12 +9094,12 @@ function __c42(j: number): any {
         }),
       ).annotate({ identifier: "RecommenderSchemaField" });
     case 1:
-      return S.Array(__S(672, __c42, 0));
+      return S.Array(__S(768, __c48, 0));
     case 2:
-      return S.Record(S.String, /*@__PURE__*/ __S(673, __c42, 1).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(769, __c48, 1).pipe(S.optional));
   }
 }
-function __c43(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8399,10 +9108,10 @@ function __c43(j: number): any {
           SegmentDefinitionName: S.String.pipe(T.HttpLabel("SegmentDefinitionName")),
           DisplayName: S.String,
           Description: S.optional(SensitiveString),
-          SegmentGroups: S.optional(__S(731, __c45, 11)),
+          SegmentGroups: S.optional(__S(811, __c50, 11)),
           SegmentSqlQuery: S.optional(SensitiveString),
-          SegmentSort: S.optional(__S(738, __c46, 2)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          SegmentSort: S.optional(__S(818, __c51, 2)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -8425,102 +9134,96 @@ function __c43(j: number): any {
           Description: S.optional(SensitiveString),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           SegmentDefinitionArn: S.optional(S.String),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "CreateSegmentDefinitionResponse" });
   }
 }
-function __c44(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c45(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          City: S.optional(__S(32, __c2, 0)),
-          Country: S.optional(__S(32, __c2, 0)),
-          County: S.optional(__S(32, __c2, 0)),
-          PostalCode: S.optional(__S(32, __c2, 0)),
-          Province: S.optional(__S(32, __c2, 0)),
-          State: S.optional(__S(32, __c2, 0)),
+          City: S.optional(__S(208, __c13, 0)),
+          Country: S.optional(__S(208, __c13, 0)),
+          County: S.optional(__S(208, __c13, 0)),
+          PostalCode: S.optional(__S(208, __c13, 0)),
+          Province: S.optional(__S(208, __c13, 0)),
+          State: S.optional(__S(208, __c13, 0)),
         }),
       ).annotate({ identifier: "AddressDimension" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ DimensionType: S.String, Values: __S(704, __c44, 0) }),
+        S.Struct({ DimensionType: S.String, Values: __S(2112, __c132, 0) }),
       ).annotate({ identifier: "ProfileTypeDimension" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          AccountNumber: S.optional(__S(32, __c2, 0)),
-          AdditionalInformation: S.optional(__S(32, __c2, 0)),
-          FirstName: S.optional(__S(32, __c2, 0)),
-          LastName: S.optional(__S(32, __c2, 0)),
-          MiddleName: S.optional(__S(32, __c2, 0)),
-          GenderString: S.optional(__S(32, __c2, 0)),
-          PartyTypeString: S.optional(__S(32, __c2, 0)),
-          BirthDate: S.optional(__S(32, __c2, 0)),
-          PhoneNumber: S.optional(__S(32, __c2, 0)),
-          BusinessName: S.optional(__S(32, __c2, 0)),
-          BusinessPhoneNumber: S.optional(__S(32, __c2, 0)),
-          HomePhoneNumber: S.optional(__S(32, __c2, 0)),
-          MobilePhoneNumber: S.optional(__S(32, __c2, 0)),
-          EmailAddress: S.optional(__S(32, __c2, 0)),
-          PersonalEmailAddress: S.optional(__S(32, __c2, 0)),
-          BusinessEmailAddress: S.optional(__S(32, __c2, 0)),
-          Address: S.optional(__S(720, __c45, 0)),
-          ShippingAddress: S.optional(__S(720, __c45, 0)),
-          MailingAddress: S.optional(__S(720, __c45, 0)),
-          BillingAddress: S.optional(__S(720, __c45, 0)),
-          Attributes: S.optional(__S(33, __c2, 1)),
-          ProfileType: S.optional(__S(721, __c45, 1)),
+          AccountNumber: S.optional(__S(208, __c13, 0)),
+          AdditionalInformation: S.optional(__S(208, __c13, 0)),
+          FirstName: S.optional(__S(208, __c13, 0)),
+          LastName: S.optional(__S(208, __c13, 0)),
+          MiddleName: S.optional(__S(208, __c13, 0)),
+          GenderString: S.optional(__S(208, __c13, 0)),
+          PartyTypeString: S.optional(__S(208, __c13, 0)),
+          BirthDate: S.optional(__S(208, __c13, 0)),
+          PhoneNumber: S.optional(__S(208, __c13, 0)),
+          BusinessName: S.optional(__S(208, __c13, 0)),
+          BusinessPhoneNumber: S.optional(__S(208, __c13, 0)),
+          HomePhoneNumber: S.optional(__S(208, __c13, 0)),
+          MobilePhoneNumber: S.optional(__S(208, __c13, 0)),
+          EmailAddress: S.optional(__S(208, __c13, 0)),
+          PersonalEmailAddress: S.optional(__S(208, __c13, 0)),
+          BusinessEmailAddress: S.optional(__S(208, __c13, 0)),
+          Address: S.optional(__S(800, __c50, 0)),
+          ShippingAddress: S.optional(__S(800, __c50, 0)),
+          MailingAddress: S.optional(__S(800, __c50, 0)),
+          BillingAddress: S.optional(__S(800, __c50, 0)),
+          Attributes: S.optional(__S(209, __c13, 1)),
+          ProfileType: S.optional(__S(801, __c50, 1)),
         }),
       ).annotate({ identifier: "ProfileAttributes" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           DimensionType: S.String,
-          Values: __S(1328, __c83, 0),
-          ConditionOverrides: S.optional(__S(1825, __c114, 1)),
+          Values: __S(1376, __c86, 0),
+          ConditionOverrides: S.optional(__S(1905, __c119, 1)),
         }),
       ).annotate({ identifier: "CalculatedAttributeDimension" });
     case 4:
-      return S.Record(S.String, /*@__PURE__*/ __S(723, __c45, 3).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(803, __c50, 3).pipe(S.optional));
     case 5:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ ProfileAttributes: __S(722, __c45, 2) }),
-        /*@__PURE__*/ S.Struct({ CalculatedAttributes: __S(724, __c45, 4) }),
+        /*@__PURE__*/ S.Struct({ ProfileAttributes: __S(802, __c50, 2) }),
+        /*@__PURE__*/ S.Struct({ CalculatedAttributes: __S(804, __c50, 4) }),
       ]);
     case 6:
-      return S.Array(__S(725, __c45, 5));
+      return S.Array(__S(805, __c50, 5));
     case 7:
       return S.suspend(() => S.Struct({ SegmentDefinitionName: S.optional(S.String) })).annotate({
         identifier: "SourceSegment",
       });
     case 8:
-      return S.Array(__S(727, __c45, 7));
+      return S.Array(__S(807, __c50, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          Dimensions: S.optional(__S(726, __c45, 6)),
-          SourceSegments: S.optional(__S(728, __c45, 8)),
+          Dimensions: S.optional(__S(806, __c50, 6)),
+          SourceSegments: S.optional(__S(808, __c50, 8)),
           SourceType: S.optional(S.String),
           Type: S.optional(S.String),
         }),
       ).annotate({ identifier: "Group" });
     case 10:
-      return S.Array(__S(729, __c45, 9));
+      return S.Array(__S(809, __c50, 9));
     case 11:
       return S.suspend(() =>
-        S.Struct({ Groups: S.optional(__S(730, __c45, 10)), Include: S.optional(S.String) }),
+        S.Struct({ Groups: S.optional(__S(810, __c50, 10)), Include: S.optional(S.String) }),
       ).annotate({ identifier: "SegmentGroup" });
   }
 }
-function __c46(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8532,20 +9235,20 @@ function __c46(j: number): any {
         }),
       ).annotate({ identifier: "SortAttribute" });
     case 1:
-      return S.Array(__S(736, __c46, 0));
+      return S.Array(__S(816, __c51, 0));
     case 2:
-      return S.suspend(() => S.Struct({ Attributes: __S(737, __c46, 1) })).annotate({
+      return S.suspend(() => S.Struct({ Attributes: __S(817, __c51, 1) })).annotate({
         identifier: "SegmentSort",
       });
   }
 }
-function __c47(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          SegmentQuery: S.optional(__S(731, __c45, 11)),
+          SegmentQuery: S.optional(__S(811, __c50, 11)),
           SegmentSqlQuery: S.optional(SensitiveString),
         }).pipe(
           T.all(
@@ -8568,7 +9271,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "CreateSegmentEstimateResponse" });
   }
 }
-function __c48(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8599,14 +9302,14 @@ function __c48(j: number): any {
       });
   }
 }
-function __c49(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           DisplayName: S.String,
-          Fields: __S(801, __c50, 1),
+          Fields: __S(881, __c55, 1),
           UniqueKey: S.String,
           DataExpiry: S.optional(S.Number),
         }).pipe(
@@ -8626,7 +9329,7 @@ function __c49(j: number): any {
       });
   }
 }
-function __c50(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8637,10 +9340,10 @@ function __c50(j: number): any {
         }),
       ).annotate({ identifier: "ObjectTypeField" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(800, __c50, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(880, __c55, 0).pipe(S.optional));
   }
 }
-function __c51(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8663,7 +9366,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "DeleteCalculatedAttributeDefinitionRequest" });
   }
 }
-function __c52(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8680,7 +9383,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "DeleteDomainRequest" });
   }
 }
-function __c53(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Message: S.String })).annotate({
@@ -8688,7 +9391,7 @@ function __c53(j: number): any {
       });
   }
 }
-function __c54(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8711,7 +9414,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "DeleteDomainLayoutRequest" });
   }
 }
-function __c55(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8734,7 +9437,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "DeleteDomainObjectTypeRequest" });
   }
 }
-function __c56(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8757,7 +9460,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "DeleteEventStreamRequest" });
   }
 }
-function __c57(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8780,7 +9483,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "DeleteEventTriggerRequest" });
   }
 }
-function __c58(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8797,7 +9500,27 @@ function __c58(j: number): any {
       ).annotate({ identifier: "DeleteIntegrationRequest" });
   }
 }
-function __c59(j: number): any {
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          IntentDomain: S.String.pipe(T.HttpLabel("IntentDomain")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "DELETE", uri: "/domains/{DomainName}/intents/{IntentDomain}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteIntentDefinitionRequest" });
+  }
+}
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8817,7 +9540,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "DeleteProfileRequest" });
   }
 }
-function __c60(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Message: S.optional(S.String) })).annotate({
@@ -8825,14 +9548,14 @@ function __c60(j: number): any {
       });
   }
 }
-function __c61(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ProfileId: S.String,
           KeyName: S.String,
-          Values: __S(1328, __c83, 0),
+          Values: __S(1376, __c86, 0),
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
         }).pipe(
           T.all(
@@ -8847,7 +9570,7 @@ function __c61(j: number): any {
       ).annotate({ identifier: "DeleteProfileKeyRequest" });
   }
 }
-function __c62(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8869,7 +9592,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "DeleteProfileObjectRequest" });
   }
 }
-function __c63(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8892,7 +9615,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "DeleteProfileObjectTypeRequest" });
   }
 }
-function __c64(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8915,7 +9638,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "DeleteRecommenderRequest" });
   }
 }
-function __c65(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8938,7 +9661,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "DeleteRecommenderFilterRequest" });
   }
 }
-function __c66(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8961,7 +9684,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "DeleteRecommenderSchemaRequest" });
   }
 }
-function __c67(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8984,7 +9707,7 @@ function __c67(j: number): any {
       ).annotate({ identifier: "DeleteSegmentDefinitionRequest" });
   }
 }
-function __c68(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9007,7 +9730,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "DeleteSegmentSubscriptionRequest" });
   }
 }
-function __c69(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9027,14 +9750,14 @@ function __c69(j: number): any {
       ).annotate({ identifier: "DeleteWorkflowRequest" });
   }
 }
-function __c70(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.Array(SensitiveString);
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Objects: __S(1120, __c70, 0),
+          Objects: __S(1216, __c76, 0),
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
         }).pipe(
           T.all(
@@ -9051,34 +9774,34 @@ function __c70(j: number): any {
       return S.suspend(() =>
         S.Struct({
           SourceLastUpdatedTimestampFormat: S.optional(S.String),
-          Fields: S.optional(__S(801, __c50, 1)),
-          Keys: S.optional(__S(1138, __c71, 2)),
+          Fields: S.optional(__S(881, __c55, 1)),
+          Keys: S.optional(__S(1234, __c77, 2)),
         }),
       ).annotate({ identifier: "DetectedProfileObjectType" });
     case 3:
-      return S.Array(__S(1122, __c70, 2));
+      return S.Array(__S(1218, __c76, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ DetectedProfileObjectTypes: S.optional(__S(1123, __c70, 3)) }),
+        S.Struct({ DetectedProfileObjectTypes: S.optional(__S(1219, __c76, 3)) }),
       ).annotate({ identifier: "DetectProfileObjectTypeResponse" });
   }
 }
-function __c71(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          StandardIdentifiers: S.optional(__S(704, __c44, 0)),
-          FieldNames: S.optional(__S(1328, __c83, 0)),
+          StandardIdentifiers: S.optional(__S(2112, __c132, 0)),
+          FieldNames: S.optional(__S(1376, __c86, 0)),
         }),
       ).annotate({ identifier: "ObjectTypeKey" });
     case 1:
-      return S.Array(__S(1136, __c71, 0));
+      return S.Array(__S(1232, __c77, 0));
     case 2:
-      return S.Record(S.String, /*@__PURE__*/ __S(1137, __c71, 1).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(1233, __c77, 1).pipe(S.optional));
   }
 }
-function __c72(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9095,14 +9818,14 @@ function __c72(j: number): any {
       ).annotate({ identifier: "DisassociateStreamForSegmentsRequest" });
   }
 }
-function __c73(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          Consolidation: __S(273, __c17, 1),
-          ConflictResolution: __S(274, __c17, 2),
+          Consolidation: __S(449, __c28, 1),
+          ConflictResolution: __S(450, __c28, 2),
           MinAllowedConfidenceScoreForMerging: S.optional(S.Number),
         }).pipe(
           T.all(
@@ -9129,7 +9852,7 @@ function __c73(j: number): any {
       ).annotate({ identifier: "GetAutoMergingPreviewResponse" });
   }
 }
-function __c74(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9159,18 +9882,18 @@ function __c74(j: number): any {
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Statistic: S.optional(S.String),
-          Filter: S.optional(__S(52, __c3, 4)),
-          Conditions: S.optional(__S(70, __c4, 6)),
-          AttributeDetails: S.optional(__S(66, __c4, 2)),
+          Filter: S.optional(__S(228, __c14, 4)),
+          Conditions: S.optional(__S(246, __c15, 6)),
+          AttributeDetails: S.optional(__S(242, __c15, 2)),
           UseHistoricalData: S.optional(S.Boolean),
           Status: S.optional(S.String),
-          Readiness: S.optional(__S(16, __c1, 0)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Readiness: S.optional(__S(192, __c12, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetCalculatedAttributeDefinitionResponse" });
   }
 }
-function __c75(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9194,7 +9917,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "GetCalculatedAttributeForProfileRequest" });
   }
 }
-function __c76(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9208,7 +9931,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "GetCalculatedAttributeForProfileResponse" });
   }
 }
-function __c77(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9239,18 +9962,18 @@ function __c77(j: number): any {
           DefaultExpirationDays: S.optional(S.Number),
           DefaultEncryptionKey: S.optional(S.String),
           DeadLetterQueueUrl: S.optional(S.String),
-          Stats: S.optional(__S(1233, __c77, 1)),
-          Matching: S.optional(__S(294, __c18, 6)),
-          RuleBasedMatching: S.optional(__S(295, __c18, 7)),
-          DataStore: S.optional(__S(296, __c18, 8)),
+          Stats: S.optional(__S(1329, __c83, 1)),
+          Matching: S.optional(__S(470, __c29, 6)),
+          RuleBasedMatching: S.optional(__S(471, __c29, 7)),
+          DataStore: S.optional(__S(472, __c29, 8)),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetDomainResponse" });
   }
 }
-function __c78(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9280,12 +10003,48 @@ function __c78(j: number): any {
           Version: S.String,
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetDomainLayoutResponse" });
   }
 }
-function __c79(j: number): any {
+function __c85(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ProfileId: S.String,
+          KeyName: S.String,
+          Values: __S(1376, __c86, 0),
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/domains/{DomainName}/profiles/keys" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "AddProfileKeyRequest" });
+  }
+}
+function __c86(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c87(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ KeyName: S.optional(S.String), Values: S.optional(__S(1376, __c86, 0)) }),
+      ).annotate({ identifier: "AddProfileKeyResponse" });
+  }
+}
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9312,15 +10071,15 @@ function __c79(j: number): any {
           ObjectTypeName: S.String,
           Description: S.optional(SensitiveString),
           EncryptionKey: S.optional(S.String),
-          Fields: S.optional(__S(1281, __c80, 1)),
+          Fields: S.optional(__S(1425, __c89, 1)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetDomainObjectTypeResponse" });
   }
 }
-function __c80(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9332,10 +10091,10 @@ function __c80(j: number): any {
         }),
       ).annotate({ identifier: "DomainObjectTypeField" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(1280, __c80, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(1424, __c89, 0).pipe(S.optional));
   }
 }
-function __c81(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9370,49 +10129,13 @@ function __c81(j: number): any {
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           State: S.String,
           StoppedSince: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          DestinationDetails: __S(1297, __c81, 1),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          DestinationDetails: __S(1441, __c90, 1),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetEventStreamResponse" });
   }
 }
-function __c82(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ProfileId: S.String,
-          KeyName: S.String,
-          Values: __S(1328, __c83, 0),
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/domains/{DomainName}/profiles/keys" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "AddProfileKeyRequest" });
-  }
-}
-function __c83(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c84(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ KeyName: S.optional(S.String), Values: S.optional(__S(1328, __c83, 0)) }),
-      ).annotate({ identifier: "AddProfileKeyResponse" });
-  }
-}
-function __c85(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9435,7 +10158,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "GetEventTriggerRequest" });
   }
 }
-function __c86(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9467,21 +10190,21 @@ function __c86(j: number): any {
           JobEndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           JobExpirationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          AutoMerging: S.optional(__S(304, __c19, 0)),
-          ExportingLocation: S.optional(__S(1393, __c87, 1)),
-          JobStats: S.optional(__S(1394, __c87, 2)),
+          AutoMerging: S.optional(__S(480, __c30, 0)),
+          ExportingLocation: S.optional(__S(1489, __c93, 1)),
+          JobStats: S.optional(__S(1490, __c93, 2)),
         }),
       ).annotate({ identifier: "GetIdentityResolutionJobResponse" });
   }
 }
-function __c87(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ S3BucketName: S.optional(S.String), S3KeyName: S.optional(S.String) }),
       ).annotate({ identifier: "S3ExportingLocation" });
     case 1:
-      return S.suspend(() => S.Struct({ S3Exporting: S.optional(__S(1392, __c87, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ S3Exporting: S.optional(__S(1488, __c93, 0)) })).annotate({
         identifier: "ExportingLocation",
       });
     case 2:
@@ -9494,7 +10217,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "JobStats" });
   }
 }
-function __c88(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9511,7 +10234,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "GetIntegrationRequest" });
   }
 }
-function __c89(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9521,18 +10244,65 @@ function __c89(j: number): any {
           ObjectTypeName: S.optional(S.String),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          Tags: S.optional(__S(2032, __c127, 0)),
-          ObjectTypeNames: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
+          ObjectTypeNames: S.optional(__S(2304, __c144, 0)),
           WorkflowId: S.optional(S.String),
           IsUnstructured: S.optional(S.Boolean),
           RoleArn: S.optional(S.String),
-          EventTriggerNames: S.optional(__S(1328, __c83, 0)),
+          EventTriggerNames: S.optional(__S(1376, __c86, 0)),
           Scope: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetIntegrationResponse" });
   }
 }
-function __c90(j: number): any {
+function __c96(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          IntentDomain: S.String.pipe(T.HttpLabel("IntentDomain")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/domains/{DomainName}/intents/{IntentDomain}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetIntentDefinitionRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String,
+          IntentDomain: S.String,
+          Intents: __S(1554, __c97, 2),
+          CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+        }),
+      ).annotate({ identifier: "GetIntentDefinitionResponse" });
+  }
+}
+function __c97(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Enabled: S.Boolean })).annotate({
+        identifier: "PriceSensitivityConfig",
+      });
+    case 1:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ PriceSensitivityConfig: __S(1552, __c97, 0) }),
+        /*@__PURE__*/ S.Struct({ WebSessionSummaryConfig: __S(1552, __c97, 0) }),
+        /*@__PURE__*/ S.Struct({ UpgradeUpsellPropensityConfig: __S(1552, __c97, 0) }),
+        /*@__PURE__*/ S.Struct({ LastSearchIntentConfig: __S(1552, __c97, 0) }),
+      ]);
+    case 2:
+      return S.Array(__S(1553, __c97, 1));
+  }
+}
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9555,24 +10325,24 @@ function __c90(j: number): any {
       return S.suspend(() =>
         S.Struct({
           MatchId: S.optional(S.String),
-          ProfileIds: S.optional(__S(1328, __c83, 0)),
+          ProfileIds: S.optional(__S(1376, __c86, 0)),
           ConfidenceScore: S.optional(S.Number),
         }),
       ).annotate({ identifier: "MatchItem" });
     case 2:
-      return S.Array(__S(1441, __c90, 1));
+      return S.Array(__S(1569, __c98, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
           MatchGenerationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           PotentialMatches: S.optional(S.Number),
-          Matches: S.optional(__S(1442, __c90, 2)),
+          Matches: S.optional(__S(1570, __c98, 2)),
         }),
       ).annotate({ identifier: "GetMatchesResponse" });
   }
 }
-function __c91(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9605,19 +10375,19 @@ function __c91(j: number): any {
           Minimum: S.Number,
           Average: S.Number,
           StandardDeviation: S.Number,
-          Percentiles: __S(1457, __c91, 1),
+          Percentiles: __S(1585, __c99, 1),
         }),
       ).annotate({ identifier: "GetObjectTypeAttributeStatisticsStats" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Statistics: __S(1458, __c91, 2),
+          Statistics: __S(1586, __c99, 2),
           CalculatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "GetObjectTypeAttributeStatisticsResponse" });
   }
 }
-function __c92(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9654,7 +10424,7 @@ function __c92(j: number): any {
       ).annotate({ identifier: "GetProfileHistoryRecordResponse" });
   }
 }
-function __c93(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9685,16 +10455,45 @@ function __c93(j: number): any {
           MaxAvailableProfileObjectCount: S.optional(S.Number),
           MaxProfileObjectCount: S.optional(S.Number),
           SourcePriority: S.optional(S.Number),
-          Fields: S.optional(__S(801, __c50, 1)),
-          Keys: S.optional(__S(1138, __c71, 2)),
+          Fields: S.optional(__S(881, __c55, 1)),
+          Keys: S.optional(__S(1234, __c77, 2)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetProfileObjectTypeResponse" });
   }
 }
-function __c94(j: number): any {
+function __c102(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          DestinationArn: S.String,
+          DestinationRoleArn: S.String,
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/domains/{DomainName}/segment-streams" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "AssociateStreamForSegmentsRequest" });
+  }
+}
+function __c103(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({})).annotate({
+        identifier: "AssociateStreamForSegmentsResponse",
+      });
+  }
+}
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9715,19 +10514,24 @@ function __c94(j: number): any {
           TemplateId: S.optional(S.String),
           SourceName: S.optional(S.String),
           SourceObject: S.optional(S.String),
+          DefaultMaxProfileObjectCount: S.optional(S.Number),
+          DefaultMaxProfileObjectCountEffectiveAfter: S.optional(
+            S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+          ),
+          StoreOnly: S.optional(S.Boolean),
           AllowProfileCreation: S.optional(S.Boolean),
           SourceLastUpdatedTimestampFormat: S.optional(S.String),
-          Fields: S.optional(__S(801, __c50, 1)),
-          Keys: S.optional(__S(1138, __c71, 2)),
+          Fields: S.optional(__S(881, __c55, 1)),
+          Keys: S.optional(__S(1234, __c77, 2)),
         }),
       ).annotate({ identifier: "GetProfileObjectTypeTemplateResponse" });
   }
 }
-function __c95(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ MetadataColumns: S.optional(__S(1328, __c83, 0)) }),
+        S.Struct({ MetadataColumns: S.optional(__S(1376, __c86, 0)) }),
       ).annotate({ identifier: "MetadataConfig" });
     case 1:
       return S.suspend(() =>
@@ -9735,13 +10539,13 @@ function __c95(j: number): any {
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           ProfileId: S.String.pipe(T.HttpLabel("ProfileId")),
           RecommenderName: S.String,
-          Context: S.optional(__S(2032, __c127, 0)),
-          RecommenderFilters: S.optional(__S(1538, __c96, 2)),
-          RecommenderPromotionalFilters: S.optional(__S(1540, __c96, 4)),
-          CandidateIds: S.optional(__S(1328, __c83, 0)),
+          Context: S.optional(__S(2304, __c144, 0)),
+          RecommenderFilters: S.optional(__S(1698, __c106, 2)),
+          RecommenderPromotionalFilters: S.optional(__S(1700, __c106, 4)),
+          CandidateIds: S.optional(__S(1376, __c86, 0)),
           MaxResults: S.optional(S.Number),
-          MetadataConfig: S.optional(__S(1520, __c95, 0)),
-          DiversityConfig: S.optional(__S(1542, __c96, 6)),
+          MetadataConfig: S.optional(__S(1680, __c105, 0)),
+          DiversityConfig: S.optional(__S(1702, __c106, 6)),
         }).pipe(
           T.all(
             T.Http({
@@ -9758,36 +10562,36 @@ function __c95(j: number): any {
       ).annotate({ identifier: "GetProfileRecommendationsRequest" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ Recommendations: S.optional(__S(1545, __c96, 9)) }),
+        S.Struct({ Recommendations: S.optional(__S(1705, __c106, 9)) }),
       ).annotate({ identifier: "GetProfileRecommendationsResponse" });
   }
 }
-function __c96(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ SensitiveString.pipe(S.optional));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(1536, __c96, 0)) }),
+        S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(1696, __c106, 0)) }),
       ).annotate({ identifier: "RecommenderFilter" });
     case 2:
-      return S.Array(__S(1537, __c96, 1));
+      return S.Array(__S(1697, __c106, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Name: S.optional(S.String),
-          Values: S.optional(__S(1536, __c96, 0)),
+          Values: S.optional(__S(1696, __c106, 0)),
           PromotionName: S.optional(S.String),
           PercentPromotedItems: S.optional(S.Number),
         }),
       ).annotate({ identifier: "RecommenderPromotionalFilter" });
     case 4:
-      return S.Array(__S(1539, __c96, 3));
+      return S.Array(__S(1699, __c106, 3));
     case 5:
       return S.Record(S.String, /*@__PURE__*/ S.Number.pipe(S.optional));
     case 6:
       return S.suspend(() =>
-        S.Struct({ Enabled: S.Boolean, Values: S.optional(__S(1541, __c96, 5)) }),
+        S.Struct({ Enabled: S.Boolean, Values: S.optional(__S(1701, __c106, 5)) }),
       ).annotate({ identifier: "RecommendationDiversityConfig" });
     case 7:
       return S.suspend(() =>
@@ -9804,18 +10608,18 @@ function __c96(j: number): any {
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Price: S.optional(SensitiveString),
-          Attributes: S.optional(__S(2032, __c127, 0)),
+          Attributes: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "CatalogItem" });
     case 8:
       return S.suspend(() =>
-        S.Struct({ CatalogItem: S.optional(__S(1543, __c96, 7)), Score: S.optional(S.Number) }),
+        S.Struct({ CatalogItem: S.optional(__S(1703, __c106, 7)), Score: S.optional(S.Number) }),
       ).annotate({ identifier: "Recommendation" });
     case 9:
-      return S.Array(__S(1544, __c96, 8));
+      return S.Array(__S(1704, __c106, 8));
   }
 }
-function __c97(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9840,38 +10644,38 @@ function __c97(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Time: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Metrics: S.optional(__S(1553, __c97, 1)),
+          Metrics: S.optional(__S(1713, __c107, 1)),
           RecommenderVersionName: S.optional(S.String),
         }),
       ).annotate({ identifier: "TrainingMetrics" });
     case 3:
-      return S.Array(__S(1554, __c97, 2));
+      return S.Array(__S(1714, __c107, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           RecommenderName: S.String,
           RecommenderRecipeName: S.String,
           RecommenderSchemaName: S.optional(S.String),
-          RecommenderConfig: S.optional(__S(632, __c39, 8)),
+          RecommenderConfig: S.optional(__S(728, __c45, 8)),
           Description: S.optional(SensitiveString),
           Status: S.optional(S.String),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           FailureReason: S.optional(S.String),
-          LatestRecommenderUpdate: S.optional(__S(1568, __c98, 0)),
+          LatestRecommenderUpdate: S.optional(__S(1728, __c108, 0)),
           ActiveRecommenderVersionName: S.optional(S.String),
-          TrainingMetrics: S.optional(__S(1555, __c97, 3)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          TrainingMetrics: S.optional(__S(1715, __c107, 3)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "GetRecommenderResponse" });
   }
 }
-function __c98(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          RecommenderConfig: S.optional(__S(632, __c39, 8)),
+          RecommenderConfig: S.optional(__S(728, __c45, 8)),
           Status: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -9881,36 +10685,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "RecommenderUpdate" });
   }
 }
-function __c99(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          DestinationArn: S.String,
-          DestinationRoleArn: S.String,
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/domains/{DomainName}/segment-streams" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "AssociateStreamForSegmentsRequest" });
-  }
-}
-function __c100(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({})).annotate({
-        identifier: "AssociateStreamForSegmentsResponse",
-      });
-  }
-}
-function __c101(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9941,12 +10716,12 @@ function __c101(j: number): any {
           Status: S.String,
           Description: S.optional(SensitiveString),
           FailureReason: S.optional(S.String),
-          Tags: __S(2032, __c127, 0),
+          Tags: __S(2304, __c144, 0),
         }),
       ).annotate({ identifier: "GetRecommenderFilterResponse" });
   }
 }
-function __c102(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9969,20 +10744,20 @@ function __c102(j: number): any {
       ).annotate({ identifier: "GetRecommenderSchemaRequest" });
   }
 }
-function __c103(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           RecommenderSchemaName: S.String,
-          Fields: __S(674, __c42, 2),
+          Fields: __S(770, __c48, 2),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           Status: S.String,
         }),
       ).annotate({ identifier: "GetRecommenderSchemaResponse" });
   }
 }
-function __c104(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10009,18 +10784,18 @@ function __c104(j: number): any {
           SegmentDefinitionName: S.optional(S.String),
           DisplayName: S.optional(S.String),
           Description: S.optional(SensitiveString),
-          SegmentGroups: S.optional(__S(731, __c45, 11)),
-          SegmentSort: S.optional(__S(738, __c46, 2)),
+          SegmentGroups: S.optional(__S(811, __c50, 11)),
+          SegmentSort: S.optional(__S(818, __c51, 2)),
           SegmentDefinitionArn: S.String,
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
           SegmentSqlQuery: S.optional(SensitiveString),
           SegmentType: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetSegmentDefinitionResponse" });
   }
 }
-function __c105(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10051,14 +10826,14 @@ function __c105(j: number): any {
       ).annotate({ identifier: "GetSegmentEstimateResponse" });
   }
 }
-function __c106(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           SegmentDefinitionName: S.String.pipe(T.HttpLabel("SegmentDefinitionName")),
-          ProfileIds: __S(1328, __c83, 0),
+          ProfileIds: __S(1376, __c86, 0),
         }).pipe(
           T.all(
             T.Http({
@@ -10078,29 +10853,29 @@ function __c106(j: number): any {
         S.Struct({
           ProfileId: S.String,
           QueryResult: S.String,
-          Profile: S.optional(__S(2081, __c130, 1)),
+          Profile: S.optional(__S(2353, __c147, 1)),
         }),
       ).annotate({ identifier: "ProfileQueryResult" });
     case 2:
-      return S.Array(__S(1697, __c106, 1));
+      return S.Array(__S(1825, __c114, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({ ProfileId: S.String, Message: S.String, Status: S.optional(S.Number) }),
       ).annotate({ identifier: "ProfileQueryFailures" });
     case 4:
-      return S.Array(__S(1699, __c106, 3));
+      return S.Array(__S(1827, __c114, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           SegmentDefinitionName: S.optional(S.String),
-          Profiles: S.optional(__S(1698, __c106, 2)),
-          Failures: S.optional(__S(1700, __c106, 4)),
+          Profiles: S.optional(__S(1826, __c114, 2)),
+          Failures: S.optional(__S(1828, __c114, 4)),
           LastComputedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
       ).annotate({ identifier: "GetSegmentMembershipResponse" });
   }
 }
-function __c107(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10136,7 +10911,7 @@ function __c107(j: number): any {
       ).annotate({ identifier: "GetSegmentSnapshotResponse" });
   }
 }
-function __c108(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10169,15 +10944,15 @@ function __c108(j: number): any {
         S.Struct({
           Status: S.optional(S.String),
           Message: S.optional(S.String),
-          ScheduleConfiguration: S.optional(__S(1744, __c109, 0)),
-          ScheduledExecutions: S.optional(__S(1729, __c108, 1)),
+          ScheduleConfiguration: S.optional(__S(1872, __c117, 0)),
+          ScheduledExecutions: S.optional(__S(1857, __c116, 1)),
           StartedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
       ).annotate({ identifier: "GetSegmentSubscriptionResponse" });
   }
 }
-function __c109(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Interval: S.Number, Unit: S.optional(S.String) })).annotate(
@@ -10185,7 +10960,71 @@ function __c109(j: number): any {
       );
   }
 }
-function __c110(j: number): any {
+function __c118(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          CalculatedAttributeName: S.String.pipe(T.HttpLabel("CalculatedAttributeName")),
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          ProfileIds: __S(1376, __c86, 0),
+          ConditionOverrides: S.optional(__S(1905, __c119, 1)),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/domains/{DomainName}/calculated-attributes/{CalculatedAttributeName}/batch-get-for-profiles",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "BatchGetCalculatedAttributeForProfileRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Code: S.String, Message: S.String, ProfileId: S.String }),
+      ).annotate({ identifier: "BatchGetCalculatedAttributeForProfileError" });
+    case 2:
+      return S.Array(__S(1889, __c118, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          CalculatedAttributeName: S.optional(S.String),
+          DisplayName: S.optional(S.String),
+          IsDataPartial: S.optional(S.String),
+          ProfileId: S.optional(S.String),
+          Value: S.optional(S.String),
+          LastObjectTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "CalculatedAttributeValue" });
+    case 4:
+      return S.Array(__S(1891, __c118, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          Errors: S.optional(__S(1890, __c118, 2)),
+          CalculatedAttributeValues: S.optional(__S(1892, __c118, 4)),
+          ConditionOverrides: S.optional(__S(1905, __c119, 1)),
+        }),
+      ).annotate({ identifier: "BatchGetCalculatedAttributeForProfileResponse" });
+  }
+}
+function __c119(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Start: S.Number, End: S.optional(S.Number), Unit: S.String }),
+      ).annotate({ identifier: "RangeOverride" });
+    case 1:
+      return S.suspend(() => S.Struct({ Range: S.optional(__S(1904, __c119, 0)) })).annotate({
+        identifier: "ConditionOverrides",
+      });
+  }
+}
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10210,7 +11049,7 @@ function __c110(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ProfileIds: S.optional(__S(1328, __c83, 0)),
+          ProfileIds: S.optional(__S(1376, __c86, 0)),
           MatchId: S.optional(S.String),
           MatchType: S.optional(S.String),
           RuleLevel: S.optional(S.Number),
@@ -10220,7 +11059,7 @@ function __c110(j: number): any {
       ).annotate({ identifier: "GetSimilarProfilesResponse" });
   }
 }
-function __c111(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10244,12 +11083,12 @@ function __c111(j: number): any {
         }),
       ).annotate({ identifier: "AssociatedSegment" });
     case 2:
-      return S.Array(__S(1777, __c111, 1));
+      return S.Array(__S(1937, __c121, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           AssociatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          AssociatedSegments: S.optional(__S(1778, __c111, 2)),
+          AssociatedSegments: S.optional(__S(1938, __c121, 2)),
           DomainName: S.optional(S.String),
           DestinationArn: S.optional(S.String),
           DestinationRoleArn: S.optional(S.String),
@@ -10260,7 +11099,7 @@ function __c111(j: number): any {
       ).annotate({ identifier: "GetStreamForSegmentsResponse" });
   }
 }
-function __c112(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10295,79 +11134,15 @@ function __c112(j: number): any {
           StatusReason: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Fields: S.optional(__S(801, __c50, 1)),
+          Fields: S.optional(__S(881, __c55, 1)),
           UniqueKey: S.optional(S.String),
-          ResultsSummary: S.optional(__S(1793, __c112, 1)),
+          ResultsSummary: S.optional(__S(1953, __c122, 1)),
           DataExpiry: S.optional(S.Number),
         }),
       ).annotate({ identifier: "GetUploadJobResponse" });
   }
 }
-function __c113(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          CalculatedAttributeName: S.String.pipe(T.HttpLabel("CalculatedAttributeName")),
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          ProfileIds: __S(1328, __c83, 0),
-          ConditionOverrides: S.optional(__S(1825, __c114, 1)),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "POST",
-              uri: "/domains/{DomainName}/calculated-attributes/{CalculatedAttributeName}/batch-get-for-profiles",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "BatchGetCalculatedAttributeForProfileRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ Code: S.String, Message: S.String, ProfileId: S.String }),
-      ).annotate({ identifier: "BatchGetCalculatedAttributeForProfileError" });
-    case 2:
-      return S.Array(__S(1809, __c113, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          CalculatedAttributeName: S.optional(S.String),
-          DisplayName: S.optional(S.String),
-          IsDataPartial: S.optional(S.String),
-          ProfileId: S.optional(S.String),
-          Value: S.optional(S.String),
-          LastObjectTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-        }),
-      ).annotate({ identifier: "CalculatedAttributeValue" });
-    case 4:
-      return S.Array(__S(1811, __c113, 3));
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          Errors: S.optional(__S(1810, __c113, 2)),
-          CalculatedAttributeValues: S.optional(__S(1812, __c113, 4)),
-          ConditionOverrides: S.optional(__S(1825, __c114, 1)),
-        }),
-      ).annotate({ identifier: "BatchGetCalculatedAttributeForProfileResponse" });
-  }
-}
-function __c114(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ Start: S.Number, End: S.optional(S.Number), Unit: S.String }),
-      ).annotate({ identifier: "RangeOverride" });
-    case 1:
-      return S.suspend(() => S.Struct({ Range: S.optional(__S(1824, __c114, 0)) })).annotate({
-        identifier: "ConditionOverrides",
-      });
-  }
-}
-function __c115(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10395,7 +11170,7 @@ function __c115(j: number): any {
       ).annotate({ identifier: "GetUploadJobPathResponse" });
   }
 }
-function __c116(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10423,7 +11198,7 @@ function __c116(j: number): any {
       ).annotate({ identifier: "AppflowIntegrationWorkflowAttributes" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ AppflowIntegration: S.optional(__S(1857, __c116, 1)) }),
+        S.Struct({ AppflowIntegration: S.optional(__S(1985, __c124, 1)) }),
       ).annotate({ identifier: "WorkflowAttributes" });
     case 3:
       return S.suspend(() =>
@@ -10431,7 +11206,7 @@ function __c116(j: number): any {
       ).annotate({ identifier: "AppflowIntegrationWorkflowMetrics" });
     case 4:
       return S.suspend(() =>
-        S.Struct({ AppflowIntegration: S.optional(__S(1859, __c116, 3)) }),
+        S.Struct({ AppflowIntegration: S.optional(__S(1987, __c124, 3)) }),
       ).annotate({ identifier: "WorkflowMetrics" });
     case 5:
       return S.suspend(() =>
@@ -10442,13 +11217,13 @@ function __c116(j: number): any {
           ErrorDescription: S.optional(S.String),
           StartDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Attributes: S.optional(__S(1858, __c116, 2)),
-          Metrics: S.optional(__S(1860, __c116, 4)),
+          Attributes: S.optional(__S(1986, __c124, 2)),
+          Metrics: S.optional(__S(1988, __c124, 4)),
         }),
       ).annotate({ identifier: "GetWorkflowResponse" });
   }
 }
-function __c117(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10483,22 +11258,22 @@ function __c117(j: number): any {
       ).annotate({ identifier: "AppflowIntegrationWorkflowStep" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ AppflowIntegration: S.optional(__S(1873, __c117, 1)) }),
+        S.Struct({ AppflowIntegration: S.optional(__S(2001, __c125, 1)) }),
       ).annotate({ identifier: "WorkflowStepItem" });
     case 3:
-      return S.Array(__S(1874, __c117, 2));
+      return S.Array(__S(2002, __c125, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           WorkflowId: S.optional(S.String),
           WorkflowType: S.optional(S.String),
-          Items: S.optional(__S(1875, __c117, 3)),
+          Items: S.optional(__S(2003, __c125, 3)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetWorkflowStepsResponse" });
   }
 }
-function __c118(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10513,17 +11288,17 @@ function __c118(j: number): any {
       ).annotate({ identifier: "ListAccountIntegrationsRequest" });
   }
 }
-function __c119(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(1424, __c89, 0));
+      return S.Array(__S(1520, __c95, 0));
     case 1:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(1904, __c119, 0)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2032, __c127, 0)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListAccountIntegrationsResponse" });
   }
 }
-function __c120(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10552,18 +11327,18 @@ function __c120(j: number): any {
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           UseHistoricalData: S.optional(S.Boolean),
           Status: S.optional(S.String),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "ListCalculatedAttributeDefinitionItem" });
     case 2:
-      return S.Array(__S(1921, __c120, 1));
+      return S.Array(__S(2049, __c128, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(1922, __c120, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2050, __c128, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListCalculatedAttributeDefinitionsResponse" });
   }
 }
-function __c121(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10587,14 +11362,14 @@ function __c121(j: number): any {
         ),
       ).annotate({ identifier: "ListCalculatedAttributesForProfileRequest" });
     case 1:
-      return S.Array(__S(1216, __c76, 0));
+      return S.Array(__S(1312, __c82, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(1937, __c121, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2065, __c129, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListCalculatedAttributesForProfileResponse" });
   }
 }
-function __c122(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10621,20 +11396,72 @@ function __c122(j: number): any {
           DisplayName: S.String,
           IsDefault: S.optional(S.Boolean),
           LayoutType: S.String,
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
         }),
       ).annotate({ identifier: "LayoutItem" });
     case 2:
-      return S.Array(__S(1953, __c122, 1));
+      return S.Array(__S(2081, __c130, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(1954, __c122, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2082, __c130, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListDomainLayoutsResponse" });
   }
 }
-function __c123(j: number): any {
+function __c131(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          IntentDomain: S.String.pipe(T.HttpLabel("IntentDomain")),
+          Intents: __S(2112, __c132, 0),
+          KeyName: S.String,
+          KeyValues: __S(1376, __c86, 0),
+        }).pipe(
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/domains/{DomainName}/intents/{IntentDomain}/batch-get-for-profile",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "BatchGetIntentForProfileRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          IntentType: S.String,
+          Summary: S.optional(SensitiveString),
+          Value: S.optional(SensitiveString),
+        }),
+      ).annotate({ identifier: "IntentResult" });
+    case 2:
+      return S.Array(__S(2097, __c131, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ IntentType: S.String, Code: S.String, Message: S.optional(S.String) }),
+      ).annotate({ identifier: "IntentError" });
+    case 4:
+      return S.Array(__S(2099, __c131, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({ Intents: __S(2098, __c131, 2), Errors: __S(2100, __c131, 4) }),
+      ).annotate({ identifier: "BatchGetIntentForProfileResponse" });
+  }
+}
+function __c132(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10660,18 +11487,18 @@ function __c123(j: number): any {
           Description: S.optional(SensitiveString),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "DomainObjectTypesListItem" });
     case 2:
-      return S.Array(__S(1969, __c123, 1));
+      return S.Array(__S(2129, __c133, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(1970, __c123, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2130, __c133, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListDomainObjectTypesResponse" });
   }
 }
-function __c124(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10686,18 +11513,18 @@ function __c124(j: number): any {
           DomainName: S.String,
           CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "ListDomainItem" });
     case 2:
-      return S.Array(__S(1985, __c124, 1));
+      return S.Array(__S(2145, __c134, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(1986, __c124, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2146, __c134, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListDomainsResponse" });
   }
 }
-function __c125(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10732,139 +11559,19 @@ function __c125(j: number): any {
           EventStreamArn: S.String,
           State: S.String,
           StoppedSince: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          DestinationSummary: S.optional(__S(2001, __c125, 1)),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          DestinationSummary: S.optional(__S(2161, __c135, 1)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "EventStreamSummary" });
     case 3:
-      return S.Array(__S(2002, __c125, 2));
+      return S.Array(__S(2162, __c135, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2003, __c125, 3)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2163, __c135, 3)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListEventStreamsResponse" });
   }
 }
-function __c126(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          ProfileIds: __S(1328, __c83, 0),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/domains/{DomainName}/batch-get-profiles" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "BatchGetProfileRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ Code: S.String, Message: S.String, ProfileId: S.String }),
-      ).annotate({ identifier: "BatchGetProfileError" });
-    case 2:
-      return S.Array(__S(2017, __c126, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          Errors: S.optional(__S(2018, __c126, 2)),
-          Profiles: S.optional(__S(2048, __c128, 0)),
-        }),
-      ).annotate({ identifier: "BatchGetProfileResponse" });
-  }
-}
-function __c127(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
-  }
-}
-function __c128(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(2081, __c130, 1));
-  }
-}
-function __c129(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Address1: S.optional(S.String),
-          Address2: S.optional(S.String),
-          Address3: S.optional(S.String),
-          Address4: S.optional(S.String),
-          City: S.optional(S.String),
-          County: S.optional(S.String),
-          State: S.optional(S.String),
-          Province: S.optional(S.String),
-          Country: S.optional(S.String),
-          PostalCode: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "Address" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          KeyName: S.optional(S.String),
-          KeyValue: S.optional(S.String),
-          ProfileId: S.optional(S.String),
-          ContactType: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ContactPreference" });
-    case 2:
-      return S.Array(__S(2065, __c129, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          Phone: S.optional(__S(2066, __c129, 2)),
-          Email: S.optional(__S(2066, __c129, 2)),
-        }),
-      ).annotate({ identifier: "EngagementPreferences" });
-  }
-}
-function __c130(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(1344, __c84, 0));
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          ProfileId: S.optional(S.String),
-          AccountNumber: S.optional(SensitiveString),
-          AdditionalInformation: S.optional(SensitiveString),
-          PartyType: S.optional(S.String),
-          BusinessName: S.optional(SensitiveString),
-          FirstName: S.optional(SensitiveString),
-          MiddleName: S.optional(SensitiveString),
-          LastName: S.optional(SensitiveString),
-          BirthDate: S.optional(SensitiveString),
-          Gender: S.optional(S.String),
-          PhoneNumber: S.optional(SensitiveString),
-          MobilePhoneNumber: S.optional(SensitiveString),
-          HomePhoneNumber: S.optional(SensitiveString),
-          BusinessPhoneNumber: S.optional(SensitiveString),
-          EmailAddress: S.optional(SensitiveString),
-          PersonalEmailAddress: S.optional(SensitiveString),
-          BusinessEmailAddress: S.optional(SensitiveString),
-          Address: S.optional(__S(2064, __c129, 0)),
-          ShippingAddress: S.optional(__S(2064, __c129, 0)),
-          MailingAddress: S.optional(__S(2064, __c129, 0)),
-          BillingAddress: S.optional(__S(2064, __c129, 0)),
-          Attributes: S.optional(__S(2032, __c127, 0)),
-          FoundByItems: S.optional(__S(2080, __c130, 0)),
-          PartyTypeString: S.optional(SensitiveString),
-          GenderString: S.optional(SensitiveString),
-          ProfileType: S.optional(S.String),
-          EngagementPreferences: S.optional(__S(2067, __c129, 3)),
-        }),
-      ).annotate({ identifier: "Profile" });
-  }
-}
-function __c131(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10891,18 +11598,18 @@ function __c131(j: number): any {
           Description: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "EventTriggerSummaryItem" });
     case 2:
-      return S.Array(__S(2097, __c131, 1));
+      return S.Array(__S(2177, __c136, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2098, __c131, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2178, __c136, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListEventTriggersResponse" });
   }
 }
-function __c132(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10929,23 +11636,23 @@ function __c132(j: number): any {
           Status: S.optional(S.String),
           JobStartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           JobEndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          JobStats: S.optional(__S(1394, __c87, 2)),
-          ExportingLocation: S.optional(__S(1393, __c87, 1)),
+          JobStats: S.optional(__S(1490, __c93, 2)),
+          ExportingLocation: S.optional(__S(1489, __c93, 1)),
           Message: S.optional(S.String),
         }),
       ).annotate({ identifier: "IdentityResolutionJob" });
     case 2:
-      return S.Array(__S(2113, __c132, 1));
+      return S.Array(__S(2193, __c137, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          IdentityResolutionJobsList: S.optional(__S(2114, __c132, 2)),
+          IdentityResolutionJobsList: S.optional(__S(2194, __c137, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListIdentityResolutionJobsResponse" });
   }
 }
-function __c133(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10967,7 +11674,37 @@ function __c133(j: number): any {
       ).annotate({ identifier: "ListIntegrationsRequest" });
   }
 }
-function __c134(j: number): any {
+function __c139(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          IntentDomain: S.optional(S.String).pipe(T.HttpQuery("intent-domain")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
+        }).pipe(
+          T.all(T.Http({ method: "GET", uri: "/intent-types" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListIntentTypesRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ IntentType: S.String, Description: S.String })).annotate({
+        identifier: "IntentTypeInfo",
+      });
+    case 2:
+      return S.Array(__S(2225, __c139, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ IntentDomain: S.String, Types: __S(2226, __c139, 2) }),
+      ).annotate({ identifier: "IntentTypeGroup" });
+    case 4:
+      return S.Array(__S(2227, __c139, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({ Items: __S(2228, __c139, 4), NextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListIntentTypesResponse" });
+  }
+}
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10998,14 +11735,14 @@ function __c134(j: number): any {
         }),
       ).annotate({ identifier: "ListObjectTypeAttributeItem" });
     case 2:
-      return S.Array(__S(2145, __c134, 1));
+      return S.Array(__S(2241, __c140, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2146, __c134, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2242, __c140, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListObjectTypeAttributesResponse" });
   }
 }
-function __c135(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11037,14 +11774,14 @@ function __c135(j: number): any {
         }),
       ).annotate({ identifier: "ListObjectTypeAttributeValuesItem" });
     case 2:
-      return S.Array(__S(2161, __c135, 1));
+      return S.Array(__S(2257, __c141, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2162, __c135, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2258, __c141, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListObjectTypeAttributeValuesResponse" });
   }
 }
-function __c136(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11070,19 +11807,139 @@ function __c136(j: number): any {
         identifier: "AttributeValueItem",
       });
     case 2:
-      return S.Array(__S(2177, __c136, 1));
+      return S.Array(__S(2273, __c142, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           DomainName: S.optional(S.String),
           AttributeName: S.optional(S.String),
-          Items: S.optional(__S(2178, __c136, 2)),
+          Items: S.optional(__S(2274, __c142, 2)),
           StatusCode: S.optional(S.Number).pipe(T.HttpResponseCode()),
         }),
       ).annotate({ identifier: "ProfileAttributeValuesResponse" });
   }
 }
-function __c137(j: number): any {
+function __c143(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
+          ProfileIds: __S(1376, __c86, 0),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/domains/{DomainName}/batch-get-profiles" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "BatchGetProfileRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Code: S.String, Message: S.String, ProfileId: S.String }),
+      ).annotate({ identifier: "BatchGetProfileError" });
+    case 2:
+      return S.Array(__S(2289, __c143, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Errors: S.optional(__S(2290, __c143, 2)),
+          Profiles: S.optional(__S(2320, __c145, 0)),
+        }),
+      ).annotate({ identifier: "BatchGetProfileResponse" });
+  }
+}
+function __c144(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+  }
+}
+function __c145(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(2353, __c147, 1));
+  }
+}
+function __c146(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Address1: S.optional(S.String),
+          Address2: S.optional(S.String),
+          Address3: S.optional(S.String),
+          Address4: S.optional(S.String),
+          City: S.optional(S.String),
+          County: S.optional(S.String),
+          State: S.optional(S.String),
+          Province: S.optional(S.String),
+          Country: S.optional(S.String),
+          PostalCode: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "Address" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          KeyName: S.optional(S.String),
+          KeyValue: S.optional(S.String),
+          ProfileId: S.optional(S.String),
+          ContactType: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ContactPreference" });
+    case 2:
+      return S.Array(__S(2337, __c146, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Phone: S.optional(__S(2338, __c146, 2)),
+          Email: S.optional(__S(2338, __c146, 2)),
+        }),
+      ).annotate({ identifier: "EngagementPreferences" });
+  }
+}
+function __c147(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(1392, __c87, 0));
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ProfileId: S.optional(S.String),
+          AccountNumber: S.optional(SensitiveString),
+          AdditionalInformation: S.optional(SensitiveString),
+          PartyType: S.optional(S.String),
+          BusinessName: S.optional(SensitiveString),
+          FirstName: S.optional(SensitiveString),
+          MiddleName: S.optional(SensitiveString),
+          LastName: S.optional(SensitiveString),
+          BirthDate: S.optional(SensitiveString),
+          Gender: S.optional(S.String),
+          PhoneNumber: S.optional(SensitiveString),
+          MobilePhoneNumber: S.optional(SensitiveString),
+          HomePhoneNumber: S.optional(SensitiveString),
+          BusinessPhoneNumber: S.optional(SensitiveString),
+          EmailAddress: S.optional(SensitiveString),
+          PersonalEmailAddress: S.optional(SensitiveString),
+          BusinessEmailAddress: S.optional(SensitiveString),
+          Address: S.optional(__S(2336, __c146, 0)),
+          ShippingAddress: S.optional(__S(2336, __c146, 0)),
+          MailingAddress: S.optional(__S(2336, __c146, 0)),
+          BillingAddress: S.optional(__S(2336, __c146, 0)),
+          Attributes: S.optional(__S(2304, __c144, 0)),
+          FoundByItems: S.optional(__S(2352, __c147, 0)),
+          PartyTypeString: S.optional(SensitiveString),
+          GenderString: S.optional(SensitiveString),
+          ProfileType: S.optional(S.String),
+          EngagementPreferences: S.optional(__S(2339, __c146, 3)),
+        }),
+      ).annotate({ identifier: "Profile" });
+  }
+}
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11118,17 +11975,17 @@ function __c137(j: number): any {
         }),
       ).annotate({ identifier: "ProfileHistoryRecord" });
     case 2:
-      return S.Array(__S(2193, __c137, 1));
+      return S.Array(__S(2369, __c148, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ProfileHistoryRecords: S.optional(__S(2194, __c137, 2)),
+          ProfileHistoryRecords: S.optional(__S(2370, __c148, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListProfileHistoryRecordsResponse" });
   }
 }
-function __c138(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11138,7 +11995,7 @@ function __c138(j: number): any {
           DomainName: S.String.pipe(T.HttpLabel("DomainName")),
           ObjectTypeName: S.String,
           ProfileId: S.String,
-          ObjectFilter: S.optional(__S(2224, __c139, 0)),
+          ObjectFilter: S.optional(__S(2400, __c150, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/domains/{DomainName}/profiles/objects" }),
@@ -11159,22 +12016,22 @@ function __c138(j: number): any {
         }),
       ).annotate({ identifier: "ListProfileObjectsItem" });
     case 2:
-      return S.Array(__S(2209, __c138, 1));
+      return S.Array(__S(2385, __c149, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2210, __c138, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2386, __c149, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListProfileObjectsResponse" });
   }
 }
-function __c139(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ KeyName: S.String, Values: __S(1328, __c83, 0) })).annotate(
+      return S.suspend(() => S.Struct({ KeyName: S.String, Values: __S(1376, __c86, 0) })).annotate(
         { identifier: "ObjectFilter" },
       );
   }
 }
-function __c140(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11203,18 +12060,18 @@ function __c140(j: number): any {
           MaxProfileObjectCount: S.optional(S.Number),
           MaxAvailableProfileObjectCount: S.optional(S.Number),
           SourcePriority: S.optional(S.Number),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "ListProfileObjectTypeItem" });
     case 2:
-      return S.Array(__S(2241, __c140, 1));
+      return S.Array(__S(2417, __c151, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2242, __c140, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2418, __c151, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListProfileObjectTypesResponse" });
   }
 }
-function __c141(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11232,63 +12089,14 @@ function __c141(j: number): any {
         }),
       ).annotate({ identifier: "ListProfileObjectTypeTemplateItem" });
     case 2:
-      return S.Array(__S(2257, __c141, 1));
+      return S.Array(__S(2433, __c152, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2258, __c141, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Items: S.optional(__S(2434, __c152, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListProfileObjectTypeTemplatesResponse" });
   }
 }
-function __c142(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ Id: S.String, Object: SensitiveString })).annotate({
-        identifier: "BatchPutProfileObjectRequestItem",
-      });
-    case 1:
-      return S.Array(__S(2272, __c142, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          ObjectTypeName: S.String,
-          Items: __S(2273, __c142, 1),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "PUT",
-              uri: "/domains/{DomainName}/profiles/objects/batch-put-profile-object",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "BatchPutProfileObjectRequest" });
-    case 3:
-      return S.suspend(() => S.Struct({ Id: S.String, ProfileObjectUniqueKey: S.String })).annotate(
-        { identifier: "BatchPutProfileObjectResponseItem" },
-      );
-    case 4:
-      return S.Array(__S(2275, __c142, 3));
-    case 5:
-      return S.suspend(() =>
-        S.Struct({ Id: S.String, Code: S.Number, Message: S.optional(S.String) }),
-      ).annotate({ identifier: "BatchPutProfileObjectErrorItem" });
-    case 6:
-      return S.Array(__S(2277, __c142, 5));
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          Successful: S.optional(__S(2276, __c142, 4)),
-          Failed: S.optional(__S(2278, __c142, 6)),
-        }),
-      ).annotate({ identifier: "BatchPutProfileObjectResponse" });
-  }
-}
-function __c143(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11317,21 +12125,21 @@ function __c143(j: number): any {
           Description: S.optional(SensitiveString),
           Status: S.optional(S.String),
           FailureReason: S.optional(S.String),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
         }),
       ).annotate({ identifier: "RecommenderFilterSummary" });
     case 2:
-      return S.Array(__S(2289, __c143, 1));
+      return S.Array(__S(2449, __c153, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RecommenderFilters: S.optional(__S(2290, __c143, 2)),
+          RecommenderFilters: S.optional(__S(2450, __c153, 2)),
         }),
       ).annotate({ identifier: "ListRecommenderFiltersResponse" });
   }
 }
-function __c144(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11354,17 +12162,17 @@ function __c144(j: number): any {
         S.Struct({ name: S.optional(S.String), description: S.optional(S.String) }),
       ).annotate({ identifier: "RecommenderRecipe" });
     case 2:
-      return S.Array(__S(2305, __c144, 1));
+      return S.Array(__S(2465, __c154, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RecommenderRecipes: S.optional(__S(2306, __c144, 2)),
+          RecommenderRecipes: S.optional(__S(2466, __c154, 2)),
         }),
       ).annotate({ identifier: "ListRecommenderRecipesResponse" });
   }
 }
-function __c145(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11389,28 +12197,28 @@ function __c145(j: number): any {
           RecommenderName: S.optional(S.String),
           RecipeName: S.optional(S.String),
           RecommenderSchemaName: S.optional(S.String),
-          RecommenderConfig: S.optional(__S(632, __c39, 8)),
+          RecommenderConfig: S.optional(__S(728, __c45, 8)),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Description: S.optional(SensitiveString),
           Status: S.optional(S.String),
           LastUpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
           FailureReason: S.optional(S.String),
-          LatestRecommenderUpdate: S.optional(__S(1568, __c98, 0)),
+          LatestRecommenderUpdate: S.optional(__S(1728, __c108, 0)),
         }),
       ).annotate({ identifier: "RecommenderSummary" });
     case 2:
-      return S.Array(__S(2321, __c145, 1));
+      return S.Array(__S(2481, __c155, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          Recommenders: S.optional(__S(2322, __c145, 2)),
+          Recommenders: S.optional(__S(2482, __c155, 2)),
         }),
       ).annotate({ identifier: "ListRecommendersResponse" });
   }
 }
-function __c146(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11430,17 +12238,17 @@ function __c146(j: number): any {
         ),
       ).annotate({ identifier: "ListRecommenderSchemasRequest" });
     case 1:
-      return S.Array(__S(1648, __c103, 0));
+      return S.Array(__S(1776, __c111, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RecommenderSchemas: S.optional(__S(2337, __c146, 1)),
+          RecommenderSchemas: S.optional(__S(2497, __c156, 1)),
         }),
       ).annotate({ identifier: "ListRecommenderSchemasResponse" });
   }
 }
-function __c147(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11461,11 +12269,11 @@ function __c147(j: number): any {
       ).annotate({ identifier: "ListRuleBasedMatchesRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ MatchIds: S.optional(__S(1328, __c83, 0)), NextToken: S.optional(S.String) }),
+        S.Struct({ MatchIds: S.optional(__S(1376, __c86, 0)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListRuleBasedMatchesResponse" });
   }
 }
-function __c148(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11492,158 +12300,16 @@ function __c148(j: number): any {
           Description: S.optional(SensitiveString),
           SegmentDefinitionArn: S.optional(S.String),
           CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(2032, __c127, 0)),
+          Tags: S.optional(__S(2304, __c144, 0)),
           SegmentType: S.optional(S.String),
         }),
       ).annotate({ identifier: "SegmentDefinitionItem" });
     case 2:
-      return S.Array(__S(2369, __c148, 1));
+      return S.Array(__S(2529, __c158, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), Items: S.optional(__S(2370, __c148, 2)) }),
+        S.Struct({ NextToken: S.optional(S.String), Items: S.optional(__S(2530, __c158, 2)) }),
       ).annotate({ identifier: "ListSegmentDefinitionsResponse" });
-  }
-}
-function __c149(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          SegmentDefinitionName: S.String.pipe(T.HttpLabel("SegmentDefinitionName")),
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "GET",
-              uri: "/domains/{DomainName}/segment-definitions/{SegmentDefinitionName}/subscription-events",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListSegmentSubscriptionEventsRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          ProfileId: S.optional(S.String),
-          UpdatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          EventType: S.optional(S.String),
-          Event: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "SubscriptionEventItem" });
-    case 2:
-      return S.Array(__S(2385, __c149, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({ Events: S.optional(__S(2386, __c149, 2)), NextToken: S.optional(S.String) }),
-      ).annotate({ identifier: "ListSegmentSubscriptionEventsResponse" });
-  }
-}
-function __c150(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ resourceArn: S.String.pipe(T.HttpLabel("resourceArn")) }).pipe(
-          T.all(
-            T.Http({ method: "GET", uri: "/tags/{resourceArn}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListTagsForResourceRequest" });
-    case 1:
-      return S.suspend(() => S.Struct({ tags: S.optional(__S(2032, __c127, 0)) })).annotate({
-        identifier: "ListTagsForResourceResponse",
-      });
-  }
-}
-function __c151(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "GET", uri: "/domains/{DomainName}/upload-jobs" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListUploadJobsRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          JobId: S.optional(S.String),
-          DisplayName: S.optional(S.String),
-          Status: S.optional(S.String),
-          StatusReason: S.optional(S.String),
-          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          CompletedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          DataExpiry: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "UploadJobItem" });
-    case 2:
-      return S.Array(__S(2417, __c151, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), Items: S.optional(__S(2418, __c151, 2)) }),
-      ).annotate({ identifier: "ListUploadJobsResponse" });
-  }
-}
-function __c152(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          DomainName: S.String.pipe(T.HttpLabel("DomainName")),
-          WorkflowType: S.optional(S.String),
-          Status: S.optional(S.String),
-          QueryStartDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          QueryEndDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("next-token")),
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("max-results")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/domains/{DomainName}/workflows" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListWorkflowsRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          WorkflowType: S.String,
-          WorkflowId: S.String,
-          Status: S.String,
-          StatusDescription: S.String,
-          CreatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          LastUpdatedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-        }),
-      ).annotate({ identifier: "ListWorkflowsItem" });
-    case 2:
-      return S.Array(__S(2433, __c152, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({ Items: S.optional(__S(2434, __c152, 2)), NextToken: S.optional(S.String) }),
-      ).annotate({ identifier: "ListWorkflowsResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

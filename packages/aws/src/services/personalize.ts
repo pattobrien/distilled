@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -111,7 +113,7 @@ export class LimitExceededException
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(409),
-  ).pipe(C.withConflictError) {}
+  ).pipe(C.withConflictError, C.withThrottlingError, C.withRetryableError) {}
 export class ResourceAlreadyExistsException
   extends /*@__PURE__*/ S.TaggedError<ResourceAlreadyExistsException>()(
     "ResourceAlreadyExistsException",
@@ -149,7 +151,7 @@ export type S3Location = string;
 export type KmsKeyArn = string;
 export interface S3DataConfig {
   path: string;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export interface BatchInferenceJobInput {
   s3DataSource: S3DataConfig;
@@ -163,10 +165,10 @@ export type ParameterValue = string;
 export type HyperParameters = { [key: string]: string | undefined };
 export type RankingInfluenceType = "POPULARITY" | "FRESHNESS" | (string & {});
 export type RankingInfluenceWeight = number;
-export type RankingInfluence = { [key in RankingInfluenceType]?: number };
+export type RankingInfluence = { [key in RankingInfluenceType]?: number | undefined };
 export interface BatchInferenceJobConfig {
-  itemExplorationConfig?: { [key: string]: string | undefined };
-  rankingInfluence?: { [key: string]: number | undefined };
+  itemExplorationConfig?: { [key: string]: string | undefined } | undefined;
+  rankingInfluence?: { [key: string]: number | undefined } | undefined;
 }
 export type TagKey = string | redacted.Redacted<string>;
 export type TagValue = string | redacted.Redacted<string>;
@@ -186,18 +188,18 @@ export interface ThemeGenerationConfig {
 export interface CreateBatchInferenceJobRequest {
   jobName: string;
   solutionVersionArn: string;
-  filterArn?: string;
-  numResults?: number;
+  filterArn?: string | undefined;
+  numResults?: number | undefined;
   jobInput: BatchInferenceJobInput;
   jobOutput: BatchInferenceJobOutput;
   roleArn: string;
-  batchInferenceJobConfig?: BatchInferenceJobConfig;
-  tags?: Tag[];
-  batchInferenceJobMode?: BatchInferenceJobMode;
-  themeGenerationConfig?: ThemeGenerationConfig;
+  batchInferenceJobConfig?: BatchInferenceJobConfig | undefined;
+  tags?: Tag[] | undefined;
+  batchInferenceJobMode?: BatchInferenceJobMode | undefined;
+  themeGenerationConfig?: ThemeGenerationConfig | undefined;
 }
 export interface CreateBatchInferenceJobResponse {
-  batchInferenceJobArn?: string;
+  batchInferenceJobArn?: string | undefined;
 }
 export interface BatchSegmentJobInput {
   s3DataSource: S3DataConfig;
@@ -208,45 +210,45 @@ export interface BatchSegmentJobOutput {
 export interface CreateBatchSegmentJobRequest {
   jobName: string;
   solutionVersionArn: string;
-  filterArn?: string;
-  numResults?: number;
+  filterArn?: string | undefined;
+  numResults?: number | undefined;
   jobInput: BatchSegmentJobInput;
   jobOutput: BatchSegmentJobOutput;
   roleArn: string;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface CreateBatchSegmentJobResponse {
-  batchSegmentJobArn?: string;
+  batchSegmentJobArn?: string | undefined;
 }
 export type TransactionsPerSecond = number;
 export interface CampaignConfig {
-  itemExplorationConfig?: { [key: string]: string | undefined };
-  enableMetadataWithRecommendations?: boolean;
-  syncWithLatestSolutionVersion?: boolean;
-  rankingInfluence?: { [key: string]: number | undefined };
+  itemExplorationConfig?: { [key: string]: string | undefined } | undefined;
+  enableMetadataWithRecommendations?: boolean | undefined;
+  syncWithLatestSolutionVersion?: boolean | undefined;
+  rankingInfluence?: { [key: string]: number | undefined } | undefined;
 }
 export interface CreateCampaignRequest {
   name: string;
   solutionVersionArn: string;
-  minProvisionedTPS?: number;
-  campaignConfig?: CampaignConfig;
-  tags?: Tag[];
+  minProvisionedTPS?: number | undefined;
+  campaignConfig?: CampaignConfig | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateCampaignResponse {
-  campaignArn?: string;
+  campaignArn?: string | undefined;
 }
 export interface DataSource {
-  dataLocation?: string;
+  dataLocation?: string | undefined;
 }
 export interface CreateDataDeletionJobRequest {
   jobName: string;
   datasetGroupArn: string;
   dataSource: DataSource;
   roleArn: string;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface CreateDataDeletionJobResponse {
-  dataDeletionJobArn?: string;
+  dataDeletionJobArn?: string | undefined;
 }
 export type DatasetType = string;
 export interface CreateDatasetRequest {
@@ -254,10 +256,10 @@ export interface CreateDatasetRequest {
   schemaArn: string;
   datasetGroupArn: string;
   datasetType: string;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface CreateDatasetResponse {
-  datasetArn?: string;
+  datasetArn?: string | undefined;
 }
 export type IngestionMode = "BULK" | "PUT" | "ALL" | (string & {});
 export interface DatasetExportJobOutput {
@@ -266,58 +268,58 @@ export interface DatasetExportJobOutput {
 export interface CreateDatasetExportJobRequest {
   jobName: string;
   datasetArn: string;
-  ingestionMode?: IngestionMode;
+  ingestionMode?: IngestionMode | undefined;
   roleArn: string;
   jobOutput: DatasetExportJobOutput;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface CreateDatasetExportJobResponse {
-  datasetExportJobArn?: string;
+  datasetExportJobArn?: string | undefined;
 }
 export type Domain = "ECOMMERCE" | "VIDEO_ON_DEMAND" | (string & {});
 export interface CreateDatasetGroupRequest {
   name: string;
-  roleArn?: string;
-  kmsKeyArn?: string;
-  domain?: Domain;
-  tags?: Tag[];
+  roleArn?: string | undefined;
+  kmsKeyArn?: string | undefined;
+  domain?: Domain | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateDatasetGroupResponse {
-  datasetGroupArn?: string;
-  domain?: Domain;
+  datasetGroupArn?: string | undefined;
+  domain?: Domain | undefined;
 }
 export type ImportMode = "FULL" | "INCREMENTAL" | (string & {});
 export interface CreateDatasetImportJobRequest {
   jobName: string;
   datasetArn: string;
   dataSource: DataSource;
-  roleArn?: string;
-  tags?: Tag[];
-  importMode?: ImportMode;
-  publishAttributionMetricsToS3?: boolean;
+  roleArn?: string | undefined;
+  tags?: Tag[] | undefined;
+  importMode?: ImportMode | undefined;
+  publishAttributionMetricsToS3?: boolean | undefined;
 }
 export interface CreateDatasetImportJobResponse {
-  datasetImportJobArn?: string;
+  datasetImportJobArn?: string | undefined;
 }
 export interface CreateEventTrackerRequest {
   name: string;
   datasetGroupArn: string;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export type TrackingId = string;
 export interface CreateEventTrackerResponse {
-  eventTrackerArn?: string;
-  trackingId?: string;
+  eventTrackerArn?: string | undefined;
+  trackingId?: string | undefined;
 }
 export type FilterExpression = string | redacted.Redacted<string>;
 export interface CreateFilterRequest {
   name: string;
   datasetGroupArn: string;
   filterExpression: string | redacted.Redacted<string>;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface CreateFilterResponse {
-  filterArn?: string;
+  filterArn?: string | undefined;
 }
 export type EventType = string;
 export type MetricName = string;
@@ -329,7 +331,7 @@ export interface MetricAttribute {
 }
 export type MetricAttributes = MetricAttribute[];
 export interface MetricAttributionOutput {
-  s3DataDestination?: S3DataConfig;
+  s3DataDestination?: S3DataConfig | undefined;
   roleArn: string;
 }
 export interface CreateMetricAttributionRequest {
@@ -339,39 +341,39 @@ export interface CreateMetricAttributionRequest {
   metricsOutputConfig: MetricAttributionOutput;
 }
 export interface CreateMetricAttributionResponse {
-  metricAttributionArn?: string;
+  metricAttributionArn?: string | undefined;
 }
 export type ColumnNamesList = string[];
 export type ExcludedDatasetColumns = { [key: string]: string[] | undefined };
 export type IncludedDatasetColumns = { [key: string]: string[] | undefined };
 export interface TrainingDataConfig {
-  excludedDatasetColumns?: { [key: string]: string[] | undefined };
-  includedDatasetColumns?: { [key: string]: string[] | undefined };
+  excludedDatasetColumns?: { [key: string]: string[] | undefined } | undefined;
+  includedDatasetColumns?: { [key: string]: string[] | undefined } | undefined;
 }
 export interface RecommenderConfig {
-  itemExplorationConfig?: { [key: string]: string | undefined };
-  minRecommendationRequestsPerSecond?: number;
-  trainingDataConfig?: TrainingDataConfig;
-  enableMetadataWithRecommendations?: boolean;
+  itemExplorationConfig?: { [key: string]: string | undefined } | undefined;
+  minRecommendationRequestsPerSecond?: number | undefined;
+  trainingDataConfig?: TrainingDataConfig | undefined;
+  enableMetadataWithRecommendations?: boolean | undefined;
 }
 export interface CreateRecommenderRequest {
   name: string;
   datasetGroupArn: string;
   recipeArn: string;
-  recommenderConfig?: RecommenderConfig;
-  tags?: Tag[];
+  recommenderConfig?: RecommenderConfig | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateRecommenderResponse {
-  recommenderArn?: string;
+  recommenderArn?: string | undefined;
 }
 export type AvroSchema = string;
 export interface CreateSchemaRequest {
   name: string;
   schema: string;
-  domain?: Domain;
+  domain?: Domain | undefined;
 }
 export interface CreateSchemaResponse {
-  schemaArn?: string;
+  schemaArn?: string | undefined;
 }
 export type PerformAutoML = boolean;
 export type PerformAutoTraining = boolean;
@@ -380,110 +382,110 @@ export type EventValueThreshold = string;
 export type HPOObjectiveType = string;
 export type MetricRegex = string;
 export interface HPOObjective {
-  type?: string;
-  metricName?: string;
-  metricRegex?: string;
+  type?: string | undefined;
+  metricName?: string | undefined;
+  metricRegex?: string | undefined;
 }
 export type HPOResource = string;
 export interface HPOResourceConfig {
-  maxNumberOfTrainingJobs?: string;
-  maxParallelTrainingJobs?: string;
+  maxNumberOfTrainingJobs?: string | undefined;
+  maxParallelTrainingJobs?: string | undefined;
 }
 export type IntegerMinValue = number;
 export type IntegerMaxValue = number;
 export interface IntegerHyperParameterRange {
-  name?: string;
-  minValue?: number;
-  maxValue?: number;
+  name?: string | undefined;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
 }
 export type IntegerHyperParameterRanges = IntegerHyperParameterRange[];
 export type ContinuousMinValue = number;
 export type ContinuousMaxValue = number;
 export interface ContinuousHyperParameterRange {
-  name?: string;
-  minValue?: number;
-  maxValue?: number;
+  name?: string | undefined;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
 }
 export type ContinuousHyperParameterRanges = ContinuousHyperParameterRange[];
 export type CategoricalValue = string;
 export type CategoricalValues = string[];
 export interface CategoricalHyperParameterRange {
-  name?: string;
-  values?: string[];
+  name?: string | undefined;
+  values?: string[] | undefined;
 }
 export type CategoricalHyperParameterRanges = CategoricalHyperParameterRange[];
 export interface HyperParameterRanges {
-  integerHyperParameterRanges?: IntegerHyperParameterRange[];
-  continuousHyperParameterRanges?: ContinuousHyperParameterRange[];
-  categoricalHyperParameterRanges?: CategoricalHyperParameterRange[];
+  integerHyperParameterRanges?: IntegerHyperParameterRange[] | undefined;
+  continuousHyperParameterRanges?: ContinuousHyperParameterRange[] | undefined;
+  categoricalHyperParameterRanges?: CategoricalHyperParameterRange[] | undefined;
 }
 export interface HPOConfig {
-  hpoObjective?: HPOObjective;
-  hpoResourceConfig?: HPOResourceConfig;
-  algorithmHyperParameterRanges?: HyperParameterRanges;
+  hpoObjective?: HPOObjective | undefined;
+  hpoResourceConfig?: HPOResourceConfig | undefined;
+  algorithmHyperParameterRanges?: HyperParameterRanges | undefined;
 }
 export type FeatureTransformationParameters = { [key: string]: string | undefined };
 export type ArnList = string[];
 export interface AutoMLConfig {
-  metricName?: string;
-  recipeList?: string[];
+  metricName?: string | undefined;
+  recipeList?: string[] | undefined;
 }
 export type EventTypeThresholdValue = number;
 export type EventTypeWeight = number;
 export interface EventParameters {
-  eventType?: string;
-  eventValueThreshold?: number;
-  weight?: number;
+  eventType?: string | undefined;
+  eventValueThreshold?: number | undefined;
+  weight?: number | undefined;
 }
 export type EventParametersList = EventParameters[];
 export interface EventsConfig {
-  eventParametersList?: EventParameters[];
+  eventParametersList?: EventParameters[] | undefined;
 }
 export type ItemAttribute = string;
 export type ObjectiveSensitivity = "LOW" | "MEDIUM" | "HIGH" | "OFF" | (string & {});
 export interface OptimizationObjective {
-  itemAttribute?: string;
-  objectiveSensitivity?: ObjectiveSensitivity;
+  itemAttribute?: string | undefined;
+  objectiveSensitivity?: ObjectiveSensitivity | undefined;
 }
 export type SchedulingExpression = string;
 export interface AutoTrainingConfig {
-  schedulingExpression?: string;
+  schedulingExpression?: string | undefined;
 }
 export interface SolutionConfig {
-  eventValueThreshold?: string;
-  hpoConfig?: HPOConfig;
-  algorithmHyperParameters?: { [key: string]: string | undefined };
-  featureTransformationParameters?: { [key: string]: string | undefined };
-  autoMLConfig?: AutoMLConfig;
-  eventsConfig?: EventsConfig;
-  optimizationObjective?: OptimizationObjective;
-  trainingDataConfig?: TrainingDataConfig;
-  autoTrainingConfig?: AutoTrainingConfig;
+  eventValueThreshold?: string | undefined;
+  hpoConfig?: HPOConfig | undefined;
+  algorithmHyperParameters?: { [key: string]: string | undefined } | undefined;
+  featureTransformationParameters?: { [key: string]: string | undefined } | undefined;
+  autoMLConfig?: AutoMLConfig | undefined;
+  eventsConfig?: EventsConfig | undefined;
+  optimizationObjective?: OptimizationObjective | undefined;
+  trainingDataConfig?: TrainingDataConfig | undefined;
+  autoTrainingConfig?: AutoTrainingConfig | undefined;
 }
 export interface CreateSolutionRequest {
   name: string;
-  performHPO?: boolean;
-  performAutoML?: boolean;
-  performAutoTraining?: boolean;
-  performIncrementalUpdate?: boolean;
-  recipeArn?: string;
+  performHPO?: boolean | undefined;
+  performAutoML?: boolean | undefined;
+  performAutoTraining?: boolean | undefined;
+  performIncrementalUpdate?: boolean | undefined;
+  recipeArn?: string | undefined;
   datasetGroupArn: string;
-  eventType?: string;
-  solutionConfig?: SolutionConfig;
-  tags?: Tag[];
+  eventType?: string | undefined;
+  solutionConfig?: SolutionConfig | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateSolutionResponse {
-  solutionArn?: string;
+  solutionArn?: string | undefined;
 }
 export type TrainingMode = "FULL" | "UPDATE" | "AUTOTRAIN" | (string & {});
 export interface CreateSolutionVersionRequest {
-  name?: string;
+  name?: string | undefined;
   solutionArn: string;
-  trainingMode?: TrainingMode;
-  tags?: Tag[];
+  trainingMode?: TrainingMode | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateSolutionVersionResponse {
-  solutionVersionArn?: string;
+  solutionVersionArn?: string | undefined;
 }
 export interface DeleteCampaignRequest {
   campaignArn: string;
@@ -526,51 +528,51 @@ export interface DescribeAlgorithmRequest {
 }
 export type DockerURI = string;
 export interface AlgorithmImage {
-  name?: string;
+  name?: string | undefined;
   dockerURI: string;
 }
 export type Tunable = boolean;
 export interface DefaultIntegerHyperParameterRange {
-  name?: string;
-  minValue?: number;
-  maxValue?: number;
-  isTunable?: boolean;
+  name?: string | undefined;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
+  isTunable?: boolean | undefined;
 }
 export type DefaultIntegerHyperParameterRanges = DefaultIntegerHyperParameterRange[];
 export interface DefaultContinuousHyperParameterRange {
-  name?: string;
-  minValue?: number;
-  maxValue?: number;
-  isTunable?: boolean;
+  name?: string | undefined;
+  minValue?: number | undefined;
+  maxValue?: number | undefined;
+  isTunable?: boolean | undefined;
 }
 export type DefaultContinuousHyperParameterRanges = DefaultContinuousHyperParameterRange[];
 export interface DefaultCategoricalHyperParameterRange {
-  name?: string;
-  values?: string[];
-  isTunable?: boolean;
+  name?: string | undefined;
+  values?: string[] | undefined;
+  isTunable?: boolean | undefined;
 }
 export type DefaultCategoricalHyperParameterRanges = DefaultCategoricalHyperParameterRange[];
 export interface DefaultHyperParameterRanges {
-  integerHyperParameterRanges?: DefaultIntegerHyperParameterRange[];
-  continuousHyperParameterRanges?: DefaultContinuousHyperParameterRange[];
-  categoricalHyperParameterRanges?: DefaultCategoricalHyperParameterRange[];
+  integerHyperParameterRanges?: DefaultIntegerHyperParameterRange[] | undefined;
+  continuousHyperParameterRanges?: DefaultContinuousHyperParameterRange[] | undefined;
+  categoricalHyperParameterRanges?: DefaultCategoricalHyperParameterRange[] | undefined;
 }
 export type ResourceConfig = { [key: string]: string | undefined };
 export type TrainingInputMode = string;
 export interface Algorithm {
-  name?: string;
-  algorithmArn?: string;
-  algorithmImage?: AlgorithmImage;
-  defaultHyperParameters?: { [key: string]: string | undefined };
-  defaultHyperParameterRanges?: DefaultHyperParameterRanges;
-  defaultResourceConfig?: { [key: string]: string | undefined };
-  trainingInputMode?: string;
-  roleArn?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  name?: string | undefined;
+  algorithmArn?: string | undefined;
+  algorithmImage?: AlgorithmImage | undefined;
+  defaultHyperParameters?: { [key: string]: string | undefined } | undefined;
+  defaultHyperParameterRanges?: DefaultHyperParameterRanges | undefined;
+  defaultResourceConfig?: { [key: string]: string | undefined } | undefined;
+  trainingInputMode?: string | undefined;
+  roleArn?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface DescribeAlgorithmResponse {
-  algorithm?: Algorithm;
+  algorithm?: Algorithm | undefined;
 }
 export interface DescribeBatchInferenceJobRequest {
   batchInferenceJobArn: string;
@@ -578,232 +580,232 @@ export interface DescribeBatchInferenceJobRequest {
 export type FailureReason = string;
 export type Status = string;
 export interface BatchInferenceJob {
-  jobName?: string;
-  batchInferenceJobArn?: string;
-  filterArn?: string;
-  failureReason?: string;
-  solutionVersionArn?: string;
-  numResults?: number;
-  jobInput?: BatchInferenceJobInput;
-  jobOutput?: BatchInferenceJobOutput;
-  batchInferenceJobConfig?: BatchInferenceJobConfig;
-  roleArn?: string;
-  batchInferenceJobMode?: BatchInferenceJobMode;
-  themeGenerationConfig?: ThemeGenerationConfig;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  jobName?: string | undefined;
+  batchInferenceJobArn?: string | undefined;
+  filterArn?: string | undefined;
+  failureReason?: string | undefined;
+  solutionVersionArn?: string | undefined;
+  numResults?: number | undefined;
+  jobInput?: BatchInferenceJobInput | undefined;
+  jobOutput?: BatchInferenceJobOutput | undefined;
+  batchInferenceJobConfig?: BatchInferenceJobConfig | undefined;
+  roleArn?: string | undefined;
+  batchInferenceJobMode?: BatchInferenceJobMode | undefined;
+  themeGenerationConfig?: ThemeGenerationConfig | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface DescribeBatchInferenceJobResponse {
-  batchInferenceJob?: BatchInferenceJob;
+  batchInferenceJob?: BatchInferenceJob | undefined;
 }
 export interface DescribeBatchSegmentJobRequest {
   batchSegmentJobArn: string;
 }
 export interface BatchSegmentJob {
-  jobName?: string;
-  batchSegmentJobArn?: string;
-  filterArn?: string;
-  failureReason?: string;
-  solutionVersionArn?: string;
-  numResults?: number;
-  jobInput?: BatchSegmentJobInput;
-  jobOutput?: BatchSegmentJobOutput;
-  roleArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  jobName?: string | undefined;
+  batchSegmentJobArn?: string | undefined;
+  filterArn?: string | undefined;
+  failureReason?: string | undefined;
+  solutionVersionArn?: string | undefined;
+  numResults?: number | undefined;
+  jobInput?: BatchSegmentJobInput | undefined;
+  jobOutput?: BatchSegmentJobOutput | undefined;
+  roleArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface DescribeBatchSegmentJobResponse {
-  batchSegmentJob?: BatchSegmentJob;
+  batchSegmentJob?: BatchSegmentJob | undefined;
 }
 export interface DescribeCampaignRequest {
   campaignArn: string;
 }
 export interface CampaignUpdateSummary {
-  solutionVersionArn?: string;
-  minProvisionedTPS?: number;
-  campaignConfig?: CampaignConfig;
-  status?: string;
-  failureReason?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  solutionVersionArn?: string | undefined;
+  minProvisionedTPS?: number | undefined;
+  campaignConfig?: CampaignConfig | undefined;
+  status?: string | undefined;
+  failureReason?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface Campaign {
-  name?: string;
-  campaignArn?: string;
-  solutionVersionArn?: string;
-  minProvisionedTPS?: number;
-  campaignConfig?: CampaignConfig;
-  status?: string;
-  failureReason?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  latestCampaignUpdate?: CampaignUpdateSummary;
+  name?: string | undefined;
+  campaignArn?: string | undefined;
+  solutionVersionArn?: string | undefined;
+  minProvisionedTPS?: number | undefined;
+  campaignConfig?: CampaignConfig | undefined;
+  status?: string | undefined;
+  failureReason?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  latestCampaignUpdate?: CampaignUpdateSummary | undefined;
 }
 export interface DescribeCampaignResponse {
-  campaign?: Campaign;
+  campaign?: Campaign | undefined;
 }
 export interface DescribeDataDeletionJobRequest {
   dataDeletionJobArn: string;
 }
 export interface DataDeletionJob {
-  jobName?: string;
-  dataDeletionJobArn?: string;
-  datasetGroupArn?: string;
-  dataSource?: DataSource;
-  roleArn?: string;
-  status?: string;
-  numDeleted?: number;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  jobName?: string | undefined;
+  dataDeletionJobArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  dataSource?: DataSource | undefined;
+  roleArn?: string | undefined;
+  status?: string | undefined;
+  numDeleted?: number | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export interface DescribeDataDeletionJobResponse {
-  dataDeletionJob?: DataDeletionJob;
+  dataDeletionJob?: DataDeletionJob | undefined;
 }
 export interface DescribeDatasetRequest {
   datasetArn: string;
 }
 export interface DatasetUpdateSummary {
-  schemaArn?: string;
-  status?: string;
-  failureReason?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  schemaArn?: string | undefined;
+  status?: string | undefined;
+  failureReason?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface Dataset {
-  name?: string;
-  datasetArn?: string;
-  datasetGroupArn?: string;
-  datasetType?: string;
-  schemaArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  latestDatasetUpdate?: DatasetUpdateSummary;
-  trackingId?: string;
+  name?: string | undefined;
+  datasetArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  datasetType?: string | undefined;
+  schemaArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  latestDatasetUpdate?: DatasetUpdateSummary | undefined;
+  trackingId?: string | undefined;
 }
 export interface DescribeDatasetResponse {
-  dataset?: Dataset;
+  dataset?: Dataset | undefined;
 }
 export interface DescribeDatasetExportJobRequest {
   datasetExportJobArn: string;
 }
 export interface DatasetExportJob {
-  jobName?: string;
-  datasetExportJobArn?: string;
-  datasetArn?: string;
-  ingestionMode?: IngestionMode;
-  roleArn?: string;
-  status?: string;
-  jobOutput?: DatasetExportJobOutput;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  jobName?: string | undefined;
+  datasetExportJobArn?: string | undefined;
+  datasetArn?: string | undefined;
+  ingestionMode?: IngestionMode | undefined;
+  roleArn?: string | undefined;
+  status?: string | undefined;
+  jobOutput?: DatasetExportJobOutput | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export interface DescribeDatasetExportJobResponse {
-  datasetExportJob?: DatasetExportJob;
+  datasetExportJob?: DatasetExportJob | undefined;
 }
 export interface DescribeDatasetGroupRequest {
   datasetGroupArn: string;
 }
 export interface DatasetGroup {
-  name?: string;
-  datasetGroupArn?: string;
-  status?: string;
-  roleArn?: string;
-  kmsKeyArn?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
-  domain?: Domain;
+  name?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  status?: string | undefined;
+  roleArn?: string | undefined;
+  kmsKeyArn?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
+  domain?: Domain | undefined;
 }
 export interface DescribeDatasetGroupResponse {
-  datasetGroup?: DatasetGroup;
+  datasetGroup?: DatasetGroup | undefined;
 }
 export interface DescribeDatasetImportJobRequest {
   datasetImportJobArn: string;
 }
 export interface DatasetImportJob {
-  jobName?: string;
-  datasetImportJobArn?: string;
-  datasetArn?: string;
-  dataSource?: DataSource;
-  roleArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
-  importMode?: ImportMode;
-  publishAttributionMetricsToS3?: boolean;
+  jobName?: string | undefined;
+  datasetImportJobArn?: string | undefined;
+  datasetArn?: string | undefined;
+  dataSource?: DataSource | undefined;
+  roleArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
+  importMode?: ImportMode | undefined;
+  publishAttributionMetricsToS3?: boolean | undefined;
 }
 export interface DescribeDatasetImportJobResponse {
-  datasetImportJob?: DatasetImportJob;
+  datasetImportJob?: DatasetImportJob | undefined;
 }
 export interface DescribeEventTrackerRequest {
   eventTrackerArn: string;
 }
 export type AccountId = string;
 export interface EventTracker {
-  name?: string;
-  eventTrackerArn?: string;
-  accountId?: string;
-  trackingId?: string;
-  datasetGroupArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  name?: string | undefined;
+  eventTrackerArn?: string | undefined;
+  accountId?: string | undefined;
+  trackingId?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface DescribeEventTrackerResponse {
-  eventTracker?: EventTracker;
+  eventTracker?: EventTracker | undefined;
 }
 export interface DescribeFeatureTransformationRequest {
   featureTransformationArn: string;
 }
 export type FeaturizationParameters = { [key: string]: string | undefined };
 export interface FeatureTransformation {
-  name?: string;
-  featureTransformationArn?: string;
-  defaultParameters?: { [key: string]: string | undefined };
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  status?: string;
+  name?: string | undefined;
+  featureTransformationArn?: string | undefined;
+  defaultParameters?: { [key: string]: string | undefined } | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  status?: string | undefined;
 }
 export interface DescribeFeatureTransformationResponse {
-  featureTransformation?: FeatureTransformation;
+  featureTransformation?: FeatureTransformation | undefined;
 }
 export interface DescribeFilterRequest {
   filterArn: string;
 }
 export interface Filter {
-  name?: string;
-  filterArn?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  datasetGroupArn?: string;
-  failureReason?: string;
-  filterExpression?: string | redacted.Redacted<string>;
-  status?: string;
+  name?: string | undefined;
+  filterArn?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  datasetGroupArn?: string | undefined;
+  failureReason?: string | undefined;
+  filterExpression?: string | redacted.Redacted<string> | undefined;
+  status?: string | undefined;
 }
 export interface DescribeFilterResponse {
-  filter?: Filter;
+  filter?: Filter | undefined;
 }
 export interface DescribeMetricAttributionRequest {
   metricAttributionArn: string;
 }
 export interface MetricAttribution {
-  name?: string;
-  metricAttributionArn?: string;
-  datasetGroupArn?: string;
-  metricsOutputConfig?: MetricAttributionOutput;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  name?: string | undefined;
+  metricAttributionArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  metricsOutputConfig?: MetricAttributionOutput | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export interface DescribeMetricAttributionResponse {
-  metricAttribution?: MetricAttribution;
+  metricAttribution?: MetricAttribution | undefined;
 }
 export interface DescribeRecipeRequest {
   recipeArn: string;
@@ -811,464 +813,464 @@ export interface DescribeRecipeRequest {
 export type Description = string;
 export type RecipeType = string;
 export interface Recipe {
-  name?: string;
-  recipeArn?: string;
-  algorithmArn?: string;
-  featureTransformationArn?: string;
-  status?: string;
-  description?: string;
-  creationDateTime?: Date;
-  recipeType?: string;
-  lastUpdatedDateTime?: Date;
+  name?: string | undefined;
+  recipeArn?: string | undefined;
+  algorithmArn?: string | undefined;
+  featureTransformationArn?: string | undefined;
+  status?: string | undefined;
+  description?: string | undefined;
+  creationDateTime?: Date | undefined;
+  recipeType?: string | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export interface DescribeRecipeResponse {
-  recipe?: Recipe;
+  recipe?: Recipe | undefined;
 }
 export interface DescribeRecommenderRequest {
   recommenderArn: string;
 }
 export interface RecommenderUpdateSummary {
-  recommenderConfig?: RecommenderConfig;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  status?: string;
-  failureReason?: string;
+  recommenderConfig?: RecommenderConfig | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  status?: string | undefined;
+  failureReason?: string | undefined;
 }
 export type MetricValue = number;
 export type Metrics = { [key: string]: number | undefined };
 export interface Recommender {
-  recommenderArn?: string;
-  datasetGroupArn?: string;
-  name?: string;
-  recipeArn?: string;
-  recommenderConfig?: RecommenderConfig;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  status?: string;
-  failureReason?: string;
-  latestRecommenderUpdate?: RecommenderUpdateSummary;
-  modelMetrics?: { [key: string]: number | undefined };
+  recommenderArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  name?: string | undefined;
+  recipeArn?: string | undefined;
+  recommenderConfig?: RecommenderConfig | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  status?: string | undefined;
+  failureReason?: string | undefined;
+  latestRecommenderUpdate?: RecommenderUpdateSummary | undefined;
+  modelMetrics?: { [key: string]: number | undefined } | undefined;
 }
 export interface DescribeRecommenderResponse {
-  recommender?: Recommender;
+  recommender?: Recommender | undefined;
 }
 export interface DescribeSchemaRequest {
   schemaArn: string;
 }
 export interface DatasetSchema {
-  name?: string;
-  schemaArn?: string;
-  schema?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  domain?: Domain;
+  name?: string | undefined;
+  schemaArn?: string | undefined;
+  schema?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  domain?: Domain | undefined;
 }
 export interface DescribeSchemaResponse {
-  schema?: DatasetSchema;
+  schema?: DatasetSchema | undefined;
 }
 export interface DescribeSolutionRequest {
   solutionArn: string;
 }
 export type PerformHPO = boolean;
 export interface AutoMLResult {
-  bestRecipeArn?: string;
+  bestRecipeArn?: string | undefined;
 }
 export type TrainingType = "AUTOMATIC" | "MANUAL" | (string & {});
 export interface SolutionVersionSummary {
-  solutionVersionArn?: string;
-  status?: string;
-  trainingMode?: TrainingMode;
-  trainingType?: TrainingType;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  solutionVersionArn?: string | undefined;
+  status?: string | undefined;
+  trainingMode?: TrainingMode | undefined;
+  trainingType?: TrainingType | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export interface SolutionUpdateConfig {
-  autoTrainingConfig?: AutoTrainingConfig;
-  eventsConfig?: EventsConfig;
+  autoTrainingConfig?: AutoTrainingConfig | undefined;
+  eventsConfig?: EventsConfig | undefined;
 }
 export interface SolutionUpdateSummary {
-  solutionUpdateConfig?: SolutionUpdateConfig;
-  status?: string;
-  performAutoTraining?: boolean;
-  performIncrementalUpdate?: boolean;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  solutionUpdateConfig?: SolutionUpdateConfig | undefined;
+  status?: string | undefined;
+  performAutoTraining?: boolean | undefined;
+  performIncrementalUpdate?: boolean | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export interface Solution {
-  name?: string;
-  solutionArn?: string;
-  performHPO?: boolean;
-  performAutoML?: boolean;
-  performAutoTraining?: boolean;
-  performIncrementalUpdate?: boolean;
-  recipeArn?: string;
-  datasetGroupArn?: string;
-  eventType?: string;
-  solutionConfig?: SolutionConfig;
-  autoMLResult?: AutoMLResult;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  latestSolutionVersion?: SolutionVersionSummary;
-  latestSolutionUpdate?: SolutionUpdateSummary;
+  name?: string | undefined;
+  solutionArn?: string | undefined;
+  performHPO?: boolean | undefined;
+  performAutoML?: boolean | undefined;
+  performAutoTraining?: boolean | undefined;
+  performIncrementalUpdate?: boolean | undefined;
+  recipeArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  eventType?: string | undefined;
+  solutionConfig?: SolutionConfig | undefined;
+  autoMLResult?: AutoMLResult | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  latestSolutionVersion?: SolutionVersionSummary | undefined;
+  latestSolutionUpdate?: SolutionUpdateSummary | undefined;
 }
 export interface DescribeSolutionResponse {
-  solution?: Solution;
+  solution?: Solution | undefined;
 }
 export interface DescribeSolutionVersionRequest {
   solutionVersionArn: string;
 }
 export type TrainingHours = number;
 export interface TunedHPOParams {
-  algorithmHyperParameters?: { [key: string]: string | undefined };
+  algorithmHyperParameters?: { [key: string]: string | undefined } | undefined;
 }
 export interface SolutionVersion {
-  name?: string;
-  solutionVersionArn?: string;
-  solutionArn?: string;
-  performHPO?: boolean;
-  performAutoML?: boolean;
-  performIncrementalUpdate?: boolean;
-  recipeArn?: string;
-  eventType?: string;
-  datasetGroupArn?: string;
-  solutionConfig?: SolutionConfig;
-  trainingHours?: number;
-  trainingMode?: TrainingMode;
-  tunedHPOParams?: TunedHPOParams;
-  status?: string;
-  failureReason?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  trainingType?: TrainingType;
+  name?: string | undefined;
+  solutionVersionArn?: string | undefined;
+  solutionArn?: string | undefined;
+  performHPO?: boolean | undefined;
+  performAutoML?: boolean | undefined;
+  performIncrementalUpdate?: boolean | undefined;
+  recipeArn?: string | undefined;
+  eventType?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  solutionConfig?: SolutionConfig | undefined;
+  trainingHours?: number | undefined;
+  trainingMode?: TrainingMode | undefined;
+  tunedHPOParams?: TunedHPOParams | undefined;
+  status?: string | undefined;
+  failureReason?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  trainingType?: TrainingType | undefined;
 }
 export interface DescribeSolutionVersionResponse {
-  solutionVersion?: SolutionVersion;
+  solutionVersion?: SolutionVersion | undefined;
 }
 export interface GetSolutionMetricsRequest {
   solutionVersionArn: string;
 }
 export interface GetSolutionMetricsResponse {
-  solutionVersionArn?: string;
-  metrics?: { [key: string]: number | undefined };
+  solutionVersionArn?: string | undefined;
+  metrics?: { [key: string]: number | undefined } | undefined;
 }
 export type NextToken = string;
 export type MaxResults = number;
 export interface ListBatchInferenceJobsRequest {
-  solutionVersionArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  solutionVersionArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface BatchInferenceJobSummary {
-  batchInferenceJobArn?: string;
-  jobName?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
-  solutionVersionArn?: string;
-  batchInferenceJobMode?: BatchInferenceJobMode;
+  batchInferenceJobArn?: string | undefined;
+  jobName?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
+  solutionVersionArn?: string | undefined;
+  batchInferenceJobMode?: BatchInferenceJobMode | undefined;
 }
 export type BatchInferenceJobs = BatchInferenceJobSummary[];
 export interface ListBatchInferenceJobsResponse {
-  batchInferenceJobs?: BatchInferenceJobSummary[];
-  nextToken?: string;
+  batchInferenceJobs?: BatchInferenceJobSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListBatchSegmentJobsRequest {
-  solutionVersionArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  solutionVersionArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface BatchSegmentJobSummary {
-  batchSegmentJobArn?: string;
-  jobName?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
-  solutionVersionArn?: string;
+  batchSegmentJobArn?: string | undefined;
+  jobName?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
+  solutionVersionArn?: string | undefined;
 }
 export type BatchSegmentJobs = BatchSegmentJobSummary[];
 export interface ListBatchSegmentJobsResponse {
-  batchSegmentJobs?: BatchSegmentJobSummary[];
-  nextToken?: string;
+  batchSegmentJobs?: BatchSegmentJobSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListCampaignsRequest {
-  solutionArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  solutionArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface CampaignSummary {
-  name?: string;
-  campaignArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  name?: string | undefined;
+  campaignArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export type Campaigns = CampaignSummary[];
 export interface ListCampaignsResponse {
-  campaigns?: CampaignSummary[];
-  nextToken?: string;
+  campaigns?: CampaignSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListDataDeletionJobsRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DataDeletionJobSummary {
-  dataDeletionJobArn?: string;
-  datasetGroupArn?: string;
-  jobName?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  dataDeletionJobArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  jobName?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export type DataDeletionJobs = DataDeletionJobSummary[];
 export interface ListDataDeletionJobsResponse {
-  dataDeletionJobs?: DataDeletionJobSummary[];
-  nextToken?: string;
+  dataDeletionJobs?: DataDeletionJobSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListDatasetExportJobsRequest {
-  datasetArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetExportJobSummary {
-  datasetExportJobArn?: string;
-  jobName?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  datasetExportJobArn?: string | undefined;
+  jobName?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export type DatasetExportJobs = DatasetExportJobSummary[];
 export interface ListDatasetExportJobsResponse {
-  datasetExportJobs?: DatasetExportJobSummary[];
-  nextToken?: string;
+  datasetExportJobs?: DatasetExportJobSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListDatasetGroupsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetGroupSummary {
-  name?: string;
-  datasetGroupArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
-  domain?: Domain;
+  name?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
+  domain?: Domain | undefined;
 }
 export type DatasetGroups = DatasetGroupSummary[];
 export interface ListDatasetGroupsResponse {
-  datasetGroups?: DatasetGroupSummary[];
-  nextToken?: string;
+  datasetGroups?: DatasetGroupSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListDatasetImportJobsRequest {
-  datasetArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetImportJobSummary {
-  datasetImportJobArn?: string;
-  jobName?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
-  importMode?: ImportMode;
+  datasetImportJobArn?: string | undefined;
+  jobName?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
+  importMode?: ImportMode | undefined;
 }
 export type DatasetImportJobs = DatasetImportJobSummary[];
 export interface ListDatasetImportJobsResponse {
-  datasetImportJobs?: DatasetImportJobSummary[];
-  nextToken?: string;
+  datasetImportJobs?: DatasetImportJobSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListDatasetsRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetSummary {
-  name?: string;
-  datasetArn?: string;
-  datasetType?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  name?: string | undefined;
+  datasetArn?: string | undefined;
+  datasetType?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export type Datasets = DatasetSummary[];
 export interface ListDatasetsResponse {
-  datasets?: DatasetSummary[];
-  nextToken?: string;
+  datasets?: DatasetSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListEventTrackersRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface EventTrackerSummary {
-  name?: string;
-  eventTrackerArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  name?: string | undefined;
+  eventTrackerArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export type EventTrackers = EventTrackerSummary[];
 export interface ListEventTrackersResponse {
-  eventTrackers?: EventTrackerSummary[];
-  nextToken?: string;
+  eventTrackers?: EventTrackerSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListFiltersRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface FilterSummary {
-  name?: string;
-  filterArn?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  datasetGroupArn?: string;
-  failureReason?: string;
-  status?: string;
+  name?: string | undefined;
+  filterArn?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  datasetGroupArn?: string | undefined;
+  failureReason?: string | undefined;
+  status?: string | undefined;
 }
 export type Filters = FilterSummary[];
 export interface ListFiltersResponse {
-  Filters?: FilterSummary[];
-  nextToken?: string;
+  Filters?: FilterSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListMetricAttributionMetricsRequest {
-  metricAttributionArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  metricAttributionArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ListMetricAttributionMetricsResponse {
-  metrics?: MetricAttribute[];
-  nextToken?: string;
+  metrics?: MetricAttribute[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListMetricAttributionsRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface MetricAttributionSummary {
-  name?: string;
-  metricAttributionArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  failureReason?: string;
+  name?: string | undefined;
+  metricAttributionArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  failureReason?: string | undefined;
 }
 export type MetricAttributions = MetricAttributionSummary[];
 export interface ListMetricAttributionsResponse {
-  metricAttributions?: MetricAttributionSummary[];
-  nextToken?: string;
+  metricAttributions?: MetricAttributionSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export type RecipeProvider = "SERVICE" | (string & {});
 export interface ListRecipesRequest {
-  recipeProvider?: RecipeProvider;
-  nextToken?: string;
-  maxResults?: number;
-  domain?: Domain;
+  recipeProvider?: RecipeProvider | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  domain?: Domain | undefined;
 }
 export interface RecipeSummary {
-  name?: string;
-  recipeArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  domain?: Domain;
+  name?: string | undefined;
+  recipeArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  domain?: Domain | undefined;
 }
 export type Recipes = RecipeSummary[];
 export interface ListRecipesResponse {
-  recipes?: RecipeSummary[];
-  nextToken?: string;
+  recipes?: RecipeSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListRecommendersRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface RecommenderSummary {
-  name?: string;
-  recommenderArn?: string;
-  datasetGroupArn?: string;
-  recipeArn?: string;
-  recommenderConfig?: RecommenderConfig;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
+  name?: string | undefined;
+  recommenderArn?: string | undefined;
+  datasetGroupArn?: string | undefined;
+  recipeArn?: string | undefined;
+  recommenderConfig?: RecommenderConfig | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
 }
 export type Recommenders = RecommenderSummary[];
 export interface ListRecommendersResponse {
-  recommenders?: RecommenderSummary[];
-  nextToken?: string;
+  recommenders?: RecommenderSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListSchemasRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface DatasetSchemaSummary {
-  name?: string;
-  schemaArn?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  domain?: Domain;
+  name?: string | undefined;
+  schemaArn?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  domain?: Domain | undefined;
 }
 export type Schemas = DatasetSchemaSummary[];
 export interface ListSchemasResponse {
-  schemas?: DatasetSchemaSummary[];
-  nextToken?: string;
+  schemas?: DatasetSchemaSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListSolutionsRequest {
-  datasetGroupArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  datasetGroupArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface SolutionSummary {
-  name?: string;
-  solutionArn?: string;
-  status?: string;
-  creationDateTime?: Date;
-  lastUpdatedDateTime?: Date;
-  recipeArn?: string;
+  name?: string | undefined;
+  solutionArn?: string | undefined;
+  status?: string | undefined;
+  creationDateTime?: Date | undefined;
+  lastUpdatedDateTime?: Date | undefined;
+  recipeArn?: string | undefined;
 }
 export type Solutions = SolutionSummary[];
 export interface ListSolutionsResponse {
-  solutions?: SolutionSummary[];
-  nextToken?: string;
+  solutions?: SolutionSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListSolutionVersionsRequest {
-  solutionArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  solutionArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type SolutionVersions = SolutionVersionSummary[];
 export interface ListSolutionVersionsResponse {
-  solutionVersions?: SolutionVersionSummary[];
-  nextToken?: string;
+  solutionVersions?: SolutionVersionSummary[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface StartRecommenderRequest {
   recommenderArn: string;
 }
 export interface StartRecommenderResponse {
-  recommenderArn?: string;
+  recommenderArn?: string | undefined;
 }
 export interface StopRecommenderRequest {
   recommenderArn: string;
 }
 export interface StopRecommenderResponse {
-  recommenderArn?: string;
+  recommenderArn?: string | undefined;
 }
 export interface StopSolutionVersionCreationRequest {
   solutionVersionArn: string;
@@ -1287,45 +1289,45 @@ export interface UntagResourceRequest {
 export interface UntagResourceResponse {}
 export interface UpdateCampaignRequest {
   campaignArn: string;
-  solutionVersionArn?: string;
-  minProvisionedTPS?: number;
-  campaignConfig?: CampaignConfig;
+  solutionVersionArn?: string | undefined;
+  minProvisionedTPS?: number | undefined;
+  campaignConfig?: CampaignConfig | undefined;
 }
 export interface UpdateCampaignResponse {
-  campaignArn?: string;
+  campaignArn?: string | undefined;
 }
 export interface UpdateDatasetRequest {
   datasetArn: string;
   schemaArn: string;
 }
 export interface UpdateDatasetResponse {
-  datasetArn?: string;
+  datasetArn?: string | undefined;
 }
 export type MetricAttributesNamesList = string[];
 export interface UpdateMetricAttributionRequest {
-  addMetrics?: MetricAttribute[];
-  removeMetrics?: string[];
-  metricsOutputConfig?: MetricAttributionOutput;
-  metricAttributionArn?: string;
+  addMetrics?: MetricAttribute[] | undefined;
+  removeMetrics?: string[] | undefined;
+  metricsOutputConfig?: MetricAttributionOutput | undefined;
+  metricAttributionArn?: string | undefined;
 }
 export interface UpdateMetricAttributionResponse {
-  metricAttributionArn?: string;
+  metricAttributionArn?: string | undefined;
 }
 export interface UpdateRecommenderRequest {
   recommenderArn: string;
   recommenderConfig: RecommenderConfig;
 }
 export interface UpdateRecommenderResponse {
-  recommenderArn?: string;
+  recommenderArn?: string | undefined;
 }
 export interface UpdateSolutionRequest {
   solutionArn: string;
-  performAutoTraining?: boolean;
-  performIncrementalUpdate?: boolean;
-  solutionUpdateConfig?: SolutionUpdateConfig;
+  performAutoTraining?: boolean | undefined;
+  performIncrementalUpdate?: boolean | undefined;
+  solutionUpdateConfig?: SolutionUpdateConfig | undefined;
 }
 export interface UpdateSolutionResponse {
-  solutionArn?: string;
+  solutionArn?: string | undefined;
 }
 export type ErrorMessage = string;
 export type CreateBatchInferenceJobError =
@@ -1359,7 +1361,7 @@ export type CreateBatchInferenceJobError =
  * You can't get batch recommendations with the Trending-Now or Next-Best-Action recipes.
  */
 export const createBatchInferenceJob: API.OperationMethod<
-  CreateBatchInferenceJobRequest,
+  CreateBatchInferenceJobRequest & RegionInput,
   CreateBatchInferenceJobResponse,
   CreateBatchInferenceJobError,
   Credentials | HttpClient.HttpClient
@@ -1374,6 +1376,7 @@ export const createBatchInferenceJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBatchInferenceJob",
@@ -1395,7 +1398,7 @@ export type CreateBatchSegmentJobError =
  * Getting batch recommendations and user segments.
  */
 export const createBatchSegmentJob: API.OperationMethod<
-  CreateBatchSegmentJobRequest,
+  CreateBatchSegmentJobRequest & RegionInput,
   CreateBatchSegmentJobResponse,
   CreateBatchSegmentJobError,
   Credentials | HttpClient.HttpClient
@@ -1410,6 +1413,7 @@ export const createBatchSegmentJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBatchSegmentJob",
@@ -1483,7 +1487,7 @@ export type CreateCampaignError =
  * - DeleteCampaign
  */
 export const createCampaign: API.OperationMethod<
-  CreateCampaignRequest,
+  CreateCampaignRequest & RegionInput,
   CreateCampaignResponse,
   CreateCampaignError,
   Credentials | HttpClient.HttpClient
@@ -1498,6 +1502,7 @@ export const createCampaign: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCampaign",
@@ -1551,7 +1556,7 @@ export type CreateDataDeletionJobError =
  * - DescribeDataDeletionJob
  */
 export const createDataDeletionJob: API.OperationMethod<
-  CreateDataDeletionJobRequest,
+  CreateDataDeletionJobRequest & RegionInput,
   CreateDataDeletionJobResponse,
   CreateDataDeletionJobError,
   Credentials | HttpClient.HttpClient
@@ -1566,6 +1571,7 @@ export const createDataDeletionJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDataDeletionJob",
@@ -1622,7 +1628,7 @@ export type CreateDatasetError =
  * - DeleteDataset
  */
 export const createDataset: API.OperationMethod<
-  CreateDatasetRequest,
+  CreateDatasetRequest & RegionInput,
   CreateDatasetResponse,
   CreateDatasetError,
   Credentials | HttpClient.HttpClient
@@ -1637,6 +1643,7 @@ export const createDataset: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDataset",
@@ -1672,7 +1679,7 @@ export type CreateDatasetExportJobError =
  * failed.
  */
 export const createDatasetExportJob: API.OperationMethod<
-  CreateDatasetExportJobRequest,
+  CreateDatasetExportJobRequest & RegionInput,
   CreateDatasetExportJobResponse,
   CreateDatasetExportJobError,
   Credentials | HttpClient.HttpClient
@@ -1687,6 +1694,7 @@ export const createDatasetExportJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDatasetExportJob",
@@ -1758,7 +1766,7 @@ export type CreateDatasetGroupError =
  * - DeleteDatasetGroup
  */
 export const createDatasetGroup: API.OperationMethod<
-  CreateDatasetGroupRequest,
+  CreateDatasetGroupRequest & RegionInput,
   CreateDatasetGroupResponse,
   CreateDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -1771,6 +1779,7 @@ export const createDatasetGroup: API.OperationMethod<
     ResourceAlreadyExistsException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDatasetGroup",
@@ -1827,7 +1836,7 @@ export type CreateDatasetImportJobError =
  * - DescribeDatasetImportJob
  */
 export const createDatasetImportJob: API.OperationMethod<
-  CreateDatasetImportJobRequest,
+  CreateDatasetImportJobRequest & RegionInput,
   CreateDatasetImportJobResponse,
   CreateDatasetImportJobError,
   Credentials | HttpClient.HttpClient
@@ -1842,6 +1851,7 @@ export const createDatasetImportJob: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDatasetImportJob",
@@ -1890,7 +1900,7 @@ export type CreateEventTrackerError =
  * - DeleteEventTracker
  */
 export const createEventTracker: API.OperationMethod<
-  CreateEventTrackerRequest,
+  CreateEventTrackerRequest & RegionInput,
   CreateEventTrackerResponse,
   CreateEventTrackerError,
   Credentials | HttpClient.HttpClient
@@ -1905,6 +1915,7 @@ export const createEventTracker: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEventTracker",
@@ -1923,7 +1934,7 @@ export type CreateFilterError =
  * Creates a recommendation filter. For more information, see Filtering recommendations and user segments.
  */
 export const createFilter: API.OperationMethod<
-  CreateFilterRequest,
+  CreateFilterRequest & RegionInput,
   CreateFilterResponse,
   CreateFilterError,
   Credentials | HttpClient.HttpClient
@@ -1937,6 +1948,7 @@ export const createFilter: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFilter",
@@ -1957,7 +1969,7 @@ export type CreateMetricAttributionError =
  * For more information, see Measuring impact of recommendations.
  */
 export const createMetricAttribution: API.OperationMethod<
-  CreateMetricAttributionRequest,
+  CreateMetricAttributionRequest & RegionInput,
   CreateMetricAttributionResponse,
   CreateMetricAttributionError,
   Credentials | HttpClient.HttpClient
@@ -1971,6 +1983,7 @@ export const createMetricAttribution: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMetricAttribution",
@@ -2043,7 +2056,7 @@ export type CreateRecommenderError =
  * - DeleteRecommender
  */
 export const createRecommender: API.OperationMethod<
-  CreateRecommenderRequest,
+  CreateRecommenderRequest & RegionInput,
   CreateRecommenderResponse,
   CreateRecommenderError,
   Credentials | HttpClient.HttpClient
@@ -2058,6 +2071,7 @@ export const createRecommender: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRecommender",
@@ -2088,7 +2102,7 @@ export type CreateSchemaError =
  * - DeleteSchema
  */
 export const createSchema: API.OperationMethod<
-  CreateSchemaRequest,
+  CreateSchemaRequest & RegionInput,
   CreateSchemaResponse,
   CreateSchemaError,
   Credentials | HttpClient.HttpClient
@@ -2096,6 +2110,7 @@ export const createSchema: API.OperationMethod<
   input: __S(336, __c21, 0) as any as S.Schema<CreateSchemaRequest>,
   output: __S(337, __c21, 1) as any as S.Schema<CreateSchemaResponse>,
   errors: [InvalidInputException, LimitExceededException, ResourceAlreadyExistsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSchema",
@@ -2171,7 +2186,7 @@ export type CreateSolutionError =
  * - DescribeSolutionVersion
  */
 export const createSolution: API.OperationMethod<
-  CreateSolutionRequest,
+  CreateSolutionRequest & RegionInput,
   CreateSolutionResponse,
   CreateSolutionError,
   Credentials | HttpClient.HttpClient
@@ -2186,6 +2201,7 @@ export const createSolution: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSolution",
@@ -2244,7 +2260,7 @@ export type CreateSolutionVersionError =
  * - DeleteSolution
  */
 export const createSolutionVersion: API.OperationMethod<
-  CreateSolutionVersionRequest,
+  CreateSolutionVersionRequest & RegionInput,
   CreateSolutionVersionResponse,
   CreateSolutionVersionError,
   Credentials | HttpClient.HttpClient
@@ -2259,6 +2275,7 @@ export const createSolutionVersion: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSolutionVersion",
@@ -2280,7 +2297,7 @@ export type DeleteCampaignError =
  * For information on creating campaigns, see CreateCampaign.
  */
 export const deleteCampaign: API.OperationMethod<
-  DeleteCampaignRequest,
+  DeleteCampaignRequest & RegionInput,
   DeleteCampaignResponse,
   DeleteCampaignError,
   Credentials | HttpClient.HttpClient
@@ -2288,6 +2305,7 @@ export const deleteCampaign: API.OperationMethod<
   input: __S(432, __c27, 0) as any as S.Schema<DeleteCampaignRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteCampaignResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCampaign",
@@ -2307,7 +2325,7 @@ export type DeleteDatasetError =
  * see Deleting a dataset.
  */
 export const deleteDataset: API.OperationMethod<
-  DeleteDatasetRequest,
+  DeleteDatasetRequest & RegionInput,
   DeleteDatasetResponse,
   DeleteDatasetError,
   Credentials | HttpClient.HttpClient
@@ -2315,6 +2333,7 @@ export const deleteDataset: API.OperationMethod<
   input: __S(464, __c29, 0) as any as S.Schema<DeleteDatasetRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteDatasetResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDataset",
@@ -2338,7 +2357,7 @@ export type DeleteDatasetGroupError =
  * - All datasets in the dataset group.
  */
 export const deleteDatasetGroup: API.OperationMethod<
-  DeleteDatasetGroupRequest,
+  DeleteDatasetGroupRequest & RegionInput,
   DeleteDatasetGroupResponse,
   DeleteDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -2346,6 +2365,7 @@ export const deleteDatasetGroup: API.OperationMethod<
   input: __S(480, __c30, 0) as any as S.Schema<DeleteDatasetGroupRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteDatasetGroupResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDatasetGroup",
@@ -2364,7 +2384,7 @@ export type DeleteEventTrackerError =
  * information on event trackers, see CreateEventTracker.
  */
 export const deleteEventTracker: API.OperationMethod<
-  DeleteEventTrackerRequest,
+  DeleteEventTrackerRequest & RegionInput,
   DeleteEventTrackerResponse,
   DeleteEventTrackerError,
   Credentials | HttpClient.HttpClient
@@ -2372,6 +2392,7 @@ export const deleteEventTracker: API.OperationMethod<
   input: __S(496, __c31, 0) as any as S.Schema<DeleteEventTrackerRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteEventTrackerResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEventTracker",
@@ -2388,7 +2409,7 @@ export type DeleteFilterError =
  * Deletes a filter.
  */
 export const deleteFilter: API.OperationMethod<
-  DeleteFilterRequest,
+  DeleteFilterRequest & RegionInput,
   DeleteFilterResponse,
   DeleteFilterError,
   Credentials | HttpClient.HttpClient
@@ -2396,6 +2417,7 @@ export const deleteFilter: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<DeleteFilterRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteFilterResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFilter",
@@ -2412,7 +2434,7 @@ export type DeleteMetricAttributionError =
  * Deletes a metric attribution.
  */
 export const deleteMetricAttribution: API.OperationMethod<
-  DeleteMetricAttributionRequest,
+  DeleteMetricAttributionRequest & RegionInput,
   DeleteMetricAttributionResponse,
   DeleteMetricAttributionError,
   Credentials | HttpClient.HttpClient
@@ -2420,6 +2442,7 @@ export const deleteMetricAttribution: API.OperationMethod<
   input: __S(528, __c33, 0) as any as S.Schema<DeleteMetricAttributionRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteMetricAttributionResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMetricAttribution",
@@ -2437,7 +2460,7 @@ export type DeleteRecommenderError =
  * request.
  */
 export const deleteRecommender: API.OperationMethod<
-  DeleteRecommenderRequest,
+  DeleteRecommenderRequest & RegionInput,
   DeleteRecommenderResponse,
   DeleteRecommenderError,
   Credentials | HttpClient.HttpClient
@@ -2445,6 +2468,7 @@ export const deleteRecommender: API.OperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<DeleteRecommenderRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteRecommenderResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRecommender",
@@ -2463,7 +2487,7 @@ export type DeleteSchemaError =
  * CreateSchema.
  */
 export const deleteSchema: API.OperationMethod<
-  DeleteSchemaRequest,
+  DeleteSchemaRequest & RegionInput,
   DeleteSchemaResponse,
   DeleteSchemaError,
   Credentials | HttpClient.HttpClient
@@ -2471,6 +2495,7 @@ export const deleteSchema: API.OperationMethod<
   input: __S(560, __c35, 0) as any as S.Schema<DeleteSchemaRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteSchemaResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSchema",
@@ -2493,7 +2518,7 @@ export type DeleteSolutionError =
  * For more information on solutions, see CreateSolution.
  */
 export const deleteSolution: API.OperationMethod<
-  DeleteSolutionRequest,
+  DeleteSolutionRequest & RegionInput,
   DeleteSolutionResponse,
   DeleteSolutionError,
   Credentials | HttpClient.HttpClient
@@ -2501,6 +2526,7 @@ export const deleteSolution: API.OperationMethod<
   input: __S(576, __c36, 0) as any as S.Schema<DeleteSolutionRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<DeleteSolutionResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSolution",
@@ -2516,7 +2542,7 @@ export type DescribeAlgorithmError =
  * Describes the given algorithm.
  */
 export const describeAlgorithm: API.OperationMethod<
-  DescribeAlgorithmRequest,
+  DescribeAlgorithmRequest & RegionInput,
   DescribeAlgorithmResponse,
   DescribeAlgorithmError,
   Credentials | HttpClient.HttpClient
@@ -2524,6 +2550,7 @@ export const describeAlgorithm: API.OperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<DescribeAlgorithmRequest>,
   output: __S(600, __c37, 8) as any as S.Schema<DescribeAlgorithmResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAlgorithm",
@@ -2541,7 +2568,7 @@ export type DescribeBatchInferenceJobError =
  * the recommendations.
  */
 export const describeBatchInferenceJob: API.OperationMethod<
-  DescribeBatchInferenceJobRequest,
+  DescribeBatchInferenceJobRequest & RegionInput,
   DescribeBatchInferenceJobResponse,
   DescribeBatchInferenceJobError,
   Credentials | HttpClient.HttpClient
@@ -2549,6 +2576,7 @@ export const describeBatchInferenceJob: API.OperationMethod<
   input: __S(608, __c38, 0) as any as S.Schema<DescribeBatchInferenceJobRequest>,
   output: __S(610, __c38, 2) as any as S.Schema<DescribeBatchInferenceJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBatchInferenceJob",
@@ -2566,7 +2594,7 @@ export type DescribeBatchSegmentJobError =
  * segments.
  */
 export const describeBatchSegmentJob: API.OperationMethod<
-  DescribeBatchSegmentJobRequest,
+  DescribeBatchSegmentJobRequest & RegionInput,
   DescribeBatchSegmentJobResponse,
   DescribeBatchSegmentJobError,
   Credentials | HttpClient.HttpClient
@@ -2574,6 +2602,7 @@ export const describeBatchSegmentJob: API.OperationMethod<
   input: __S(624, __c39, 0) as any as S.Schema<DescribeBatchSegmentJobRequest>,
   output: __S(626, __c39, 2) as any as S.Schema<DescribeBatchSegmentJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBatchSegmentJob",
@@ -2600,7 +2629,7 @@ export type DescribeCampaignError =
  * For more information on campaigns, see CreateCampaign.
  */
 export const describeCampaign: API.OperationMethod<
-  DescribeCampaignRequest,
+  DescribeCampaignRequest & RegionInput,
   DescribeCampaignResponse,
   DescribeCampaignError,
   Credentials | HttpClient.HttpClient
@@ -2608,6 +2637,7 @@ export const describeCampaign: API.OperationMethod<
   input: __S(640, __c40, 0) as any as S.Schema<DescribeCampaignRequest>,
   output: __S(643, __c40, 3) as any as S.Schema<DescribeCampaignResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCampaign",
@@ -2623,7 +2653,7 @@ export type DescribeDataDeletionJobError =
  * Describes the data deletion job created by CreateDataDeletionJob, including the job status.
  */
 export const describeDataDeletionJob: API.OperationMethod<
-  DescribeDataDeletionJobRequest,
+  DescribeDataDeletionJobRequest & RegionInput,
   DescribeDataDeletionJobResponse,
   DescribeDataDeletionJobError,
   Credentials | HttpClient.HttpClient
@@ -2631,6 +2661,7 @@ export const describeDataDeletionJob: API.OperationMethod<
   input: __S(656, __c41, 0) as any as S.Schema<DescribeDataDeletionJobRequest>,
   output: __S(658, __c41, 2) as any as S.Schema<DescribeDataDeletionJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDataDeletionJob",
@@ -2644,7 +2675,7 @@ export type DescribeDatasetError = InvalidInputException | ResourceNotFoundExcep
  * CreateDataset.
  */
 export const describeDataset: API.OperationMethod<
-  DescribeDatasetRequest,
+  DescribeDatasetRequest & RegionInput,
   DescribeDatasetResponse,
   DescribeDatasetError,
   Credentials | HttpClient.HttpClient
@@ -2652,6 +2683,7 @@ export const describeDataset: API.OperationMethod<
   input: __S(672, __c42, 0) as any as S.Schema<DescribeDatasetRequest>,
   output: __S(675, __c42, 3) as any as S.Schema<DescribeDatasetResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDataset",
@@ -2667,7 +2699,7 @@ export type DescribeDatasetExportJobError =
  * Describes the dataset export job created by CreateDatasetExportJob, including the export job status.
  */
 export const describeDatasetExportJob: API.OperationMethod<
-  DescribeDatasetExportJobRequest,
+  DescribeDatasetExportJobRequest & RegionInput,
   DescribeDatasetExportJobResponse,
   DescribeDatasetExportJobError,
   Credentials | HttpClient.HttpClient
@@ -2675,6 +2707,7 @@ export const describeDatasetExportJob: API.OperationMethod<
   input: __S(688, __c43, 0) as any as S.Schema<DescribeDatasetExportJobRequest>,
   output: __S(690, __c43, 2) as any as S.Schema<DescribeDatasetExportJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDatasetExportJob",
@@ -2691,7 +2724,7 @@ export type DescribeDatasetGroupError =
  * groups, see CreateDatasetGroup.
  */
 export const describeDatasetGroup: API.OperationMethod<
-  DescribeDatasetGroupRequest,
+  DescribeDatasetGroupRequest & RegionInput,
   DescribeDatasetGroupResponse,
   DescribeDatasetGroupError,
   Credentials | HttpClient.HttpClient
@@ -2699,6 +2732,7 @@ export const describeDatasetGroup: API.OperationMethod<
   input: __S(704, __c44, 0) as any as S.Schema<DescribeDatasetGroupRequest>,
   output: __S(706, __c44, 2) as any as S.Schema<DescribeDatasetGroupResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDatasetGroup",
@@ -2714,7 +2748,7 @@ export type DescribeDatasetImportJobError =
  * Describes the dataset import job created by CreateDatasetImportJob, including the import job status.
  */
 export const describeDatasetImportJob: API.OperationMethod<
-  DescribeDatasetImportJobRequest,
+  DescribeDatasetImportJobRequest & RegionInput,
   DescribeDatasetImportJobResponse,
   DescribeDatasetImportJobError,
   Credentials | HttpClient.HttpClient
@@ -2722,6 +2756,7 @@ export const describeDatasetImportJob: API.OperationMethod<
   input: __S(720, __c45, 0) as any as S.Schema<DescribeDatasetImportJobRequest>,
   output: __S(722, __c45, 2) as any as S.Schema<DescribeDatasetImportJobResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDatasetImportJob",
@@ -2739,7 +2774,7 @@ export type DescribeEventTrackerError =
  * For more information on event trackers, see CreateEventTracker.
  */
 export const describeEventTracker: API.OperationMethod<
-  DescribeEventTrackerRequest,
+  DescribeEventTrackerRequest & RegionInput,
   DescribeEventTrackerResponse,
   DescribeEventTrackerError,
   Credentials | HttpClient.HttpClient
@@ -2747,6 +2782,7 @@ export const describeEventTracker: API.OperationMethod<
   input: __S(736, __c46, 0) as any as S.Schema<DescribeEventTrackerRequest>,
   output: __S(738, __c46, 2) as any as S.Schema<DescribeEventTrackerResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventTracker",
@@ -2762,7 +2798,7 @@ export type DescribeFeatureTransformationError =
  * Describes the given feature transformation.
  */
 export const describeFeatureTransformation: API.OperationMethod<
-  DescribeFeatureTransformationRequest,
+  DescribeFeatureTransformationRequest & RegionInput,
   DescribeFeatureTransformationResponse,
   DescribeFeatureTransformationError,
   Credentials | HttpClient.HttpClient
@@ -2770,6 +2806,7 @@ export const describeFeatureTransformation: API.OperationMethod<
   input: __S(752, __c47, 0) as any as S.Schema<DescribeFeatureTransformationRequest>,
   output: __S(754, __c47, 2) as any as S.Schema<DescribeFeatureTransformationResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeFeatureTransformation",
@@ -2782,7 +2819,7 @@ export type DescribeFilterError = InvalidInputException | ResourceNotFoundExcept
  * Describes a filter's properties.
  */
 export const describeFilter: API.OperationMethod<
-  DescribeFilterRequest,
+  DescribeFilterRequest & RegionInput,
   DescribeFilterResponse,
   DescribeFilterError,
   Credentials | HttpClient.HttpClient
@@ -2790,6 +2827,7 @@ export const describeFilter: API.OperationMethod<
   input: __S(768, __c48, 0) as any as S.Schema<DescribeFilterRequest>,
   output: __S(770, __c48, 2) as any as S.Schema<DescribeFilterResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeFilter",
@@ -2805,7 +2843,7 @@ export type DescribeMetricAttributionError =
  * Describes a metric attribution.
  */
 export const describeMetricAttribution: API.OperationMethod<
-  DescribeMetricAttributionRequest,
+  DescribeMetricAttributionRequest & RegionInput,
   DescribeMetricAttributionResponse,
   DescribeMetricAttributionError,
   Credentials | HttpClient.HttpClient
@@ -2813,6 +2851,7 @@ export const describeMetricAttribution: API.OperationMethod<
   input: __S(784, __c49, 0) as any as S.Schema<DescribeMetricAttributionRequest>,
   output: __S(786, __c49, 2) as any as S.Schema<DescribeMetricAttributionResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeMetricAttribution",
@@ -2840,7 +2879,7 @@ export type DescribeRecipeError = InvalidInputException | ResourceNotFoundExcept
  * GetRecommendations API.
  */
 export const describeRecipe: API.OperationMethod<
-  DescribeRecipeRequest,
+  DescribeRecipeRequest & RegionInput,
   DescribeRecipeResponse,
   DescribeRecipeError,
   Credentials | HttpClient.HttpClient
@@ -2848,6 +2887,7 @@ export const describeRecipe: API.OperationMethod<
   input: __S(800, __c50, 0) as any as S.Schema<DescribeRecipeRequest>,
   output: __S(802, __c50, 2) as any as S.Schema<DescribeRecipeResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRecipe",
@@ -2879,7 +2919,7 @@ export type DescribeRecommenderError =
  * For more information on recommenders, see CreateRecommender.
  */
 export const describeRecommender: API.OperationMethod<
-  DescribeRecommenderRequest,
+  DescribeRecommenderRequest & RegionInput,
   DescribeRecommenderResponse,
   DescribeRecommenderError,
   Credentials | HttpClient.HttpClient
@@ -2887,6 +2927,7 @@ export const describeRecommender: API.OperationMethod<
   input: __S(816, __c51, 0) as any as S.Schema<DescribeRecommenderRequest>,
   output: __S(819, __c51, 3) as any as S.Schema<DescribeRecommenderResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRecommender",
@@ -2900,7 +2941,7 @@ export type DescribeSchemaError = InvalidInputException | ResourceNotFoundExcept
  * CreateSchema.
  */
 export const describeSchema: API.OperationMethod<
-  DescribeSchemaRequest,
+  DescribeSchemaRequest & RegionInput,
   DescribeSchemaResponse,
   DescribeSchemaError,
   Credentials | HttpClient.HttpClient
@@ -2908,6 +2949,7 @@ export const describeSchema: API.OperationMethod<
   input: __S(848, __c53, 0) as any as S.Schema<DescribeSchemaRequest>,
   output: __S(850, __c53, 2) as any as S.Schema<DescribeSchemaResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSchema",
@@ -2924,7 +2966,7 @@ export type DescribeSolutionError =
  * For more information on solutions, see CreateSolution.
  */
 export const describeSolution: API.OperationMethod<
-  DescribeSolutionRequest,
+  DescribeSolutionRequest & RegionInput,
   DescribeSolutionResponse,
   DescribeSolutionError,
   Credentials | HttpClient.HttpClient
@@ -2932,6 +2974,7 @@ export const describeSolution: API.OperationMethod<
   input: __S(864, __c54, 0) as any as S.Schema<DescribeSolutionRequest>,
   output: __S(868, __c54, 4) as any as S.Schema<DescribeSolutionResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSolution",
@@ -2947,7 +2990,7 @@ export type DescribeSolutionVersionError =
  * Describes a specific version of a solution. For more information on solutions, see CreateSolution
  */
 export const describeSolutionVersion: API.OperationMethod<
-  DescribeSolutionVersionRequest,
+  DescribeSolutionVersionRequest & RegionInput,
   DescribeSolutionVersionResponse,
   DescribeSolutionVersionError,
   Credentials | HttpClient.HttpClient
@@ -2955,6 +2998,7 @@ export const describeSolutionVersion: API.OperationMethod<
   input: __S(912, __c57, 0) as any as S.Schema<DescribeSolutionVersionRequest>,
   output: __S(915, __c57, 3) as any as S.Schema<DescribeSolutionVersionResponse>,
   errors: [InvalidInputException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSolutionVersion",
@@ -2971,7 +3015,7 @@ export type GetSolutionMetricsError =
  * Gets the metrics for the specified solution version.
  */
 export const getSolutionMetrics: API.OperationMethod<
-  GetSolutionMetricsRequest,
+  GetSolutionMetricsRequest & RegionInput,
   GetSolutionMetricsResponse,
   GetSolutionMetricsError,
   Credentials | HttpClient.HttpClient
@@ -2979,6 +3023,7 @@ export const getSolutionMetrics: API.OperationMethod<
   input: __S(928, __c58, 0) as any as S.Schema<GetSolutionMetricsRequest>,
   output: __S(929, __c58, 1) as any as S.Schema<GetSolutionMetricsResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSolutionMetrics",
@@ -2995,7 +3040,7 @@ export type ListBatchInferenceJobsError =
  * version.
  */
 export const listBatchInferenceJobs: API.PaginatedOperationMethod<
-  ListBatchInferenceJobsRequest,
+  ListBatchInferenceJobsRequest & RegionInput,
   ListBatchInferenceJobsResponse,
   ListBatchInferenceJobsError,
   Credentials | HttpClient.HttpClient,
@@ -3004,6 +3049,7 @@ export const listBatchInferenceJobs: API.PaginatedOperationMethod<
   input: __S(944, __c59, 0) as any as S.Schema<ListBatchInferenceJobsRequest>,
   output: __S(947, __c59, 3) as any as S.Schema<ListBatchInferenceJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBatchInferenceJobs",
@@ -3026,7 +3072,7 @@ export type ListBatchSegmentJobsError =
  * version that you specify.
  */
 export const listBatchSegmentJobs: API.PaginatedOperationMethod<
-  ListBatchSegmentJobsRequest,
+  ListBatchSegmentJobsRequest & RegionInput,
   ListBatchSegmentJobsResponse,
   ListBatchSegmentJobsError,
   Credentials | HttpClient.HttpClient,
@@ -3035,6 +3081,7 @@ export const listBatchSegmentJobs: API.PaginatedOperationMethod<
   input: __S(960, __c60, 0) as any as S.Schema<ListBatchSegmentJobsRequest>,
   output: __S(963, __c60, 3) as any as S.Schema<ListBatchSegmentJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBatchSegmentJobs",
@@ -3056,7 +3103,7 @@ export type ListCampaignsError = InvalidInputException | InvalidNextTokenExcepti
  * For more information on campaigns, see CreateCampaign.
  */
 export const listCampaigns: API.PaginatedOperationMethod<
-  ListCampaignsRequest,
+  ListCampaignsRequest & RegionInput,
   ListCampaignsResponse,
   ListCampaignsError,
   Credentials | HttpClient.HttpClient,
@@ -3065,6 +3112,7 @@ export const listCampaigns: API.PaginatedOperationMethod<
   input: __S(976, __c61, 0) as any as S.Schema<ListCampaignsRequest>,
   output: __S(979, __c61, 3) as any as S.Schema<ListCampaignsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCampaigns",
@@ -3092,7 +3140,7 @@ export type ListDataDeletionJobsError =
  * information on data deletion jobs, see Deleting users.
  */
 export const listDataDeletionJobs: API.OperationMethod<
-  ListDataDeletionJobsRequest,
+  ListDataDeletionJobsRequest & RegionInput,
   ListDataDeletionJobsResponse,
   ListDataDeletionJobsError,
   Credentials | HttpClient.HttpClient
@@ -3100,6 +3148,7 @@ export const listDataDeletionJobs: API.OperationMethod<
   input: __S(992, __c62, 0) as any as S.Schema<ListDataDeletionJobsRequest>,
   output: __S(995, __c62, 3) as any as S.Schema<ListDataDeletionJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDataDeletionJobs",
@@ -3120,7 +3169,7 @@ export type ListDatasetExportJobsError =
  * CreateDataset.
  */
 export const listDatasetExportJobs: API.PaginatedOperationMethod<
-  ListDatasetExportJobsRequest,
+  ListDatasetExportJobsRequest & RegionInput,
   ListDatasetExportJobsResponse,
   ListDatasetExportJobsError,
   Credentials | HttpClient.HttpClient,
@@ -3129,6 +3178,7 @@ export const listDatasetExportJobs: API.PaginatedOperationMethod<
   input: __S(1008, __c63, 0) as any as S.Schema<ListDatasetExportJobsRequest>,
   output: __S(1011, __c63, 3) as any as S.Schema<ListDatasetExportJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetExportJobs",
@@ -3149,7 +3199,7 @@ export type ListDatasetGroupsError = InvalidNextTokenException | CommonErrors;
  * information on dataset groups, see CreateDatasetGroup.
  */
 export const listDatasetGroups: API.PaginatedOperationMethod<
-  ListDatasetGroupsRequest,
+  ListDatasetGroupsRequest & RegionInput,
   ListDatasetGroupsResponse,
   ListDatasetGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -3158,6 +3208,7 @@ export const listDatasetGroups: API.PaginatedOperationMethod<
   input: __S(1024, __c64, 0) as any as S.Schema<ListDatasetGroupsRequest>,
   output: __S(1027, __c64, 3) as any as S.Schema<ListDatasetGroupsResponse>,
   errors: [InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetGroups",
@@ -3184,7 +3235,7 @@ export type ListDatasetImportJobsError =
  * CreateDataset.
  */
 export const listDatasetImportJobs: API.PaginatedOperationMethod<
-  ListDatasetImportJobsRequest,
+  ListDatasetImportJobsRequest & RegionInput,
   ListDatasetImportJobsResponse,
   ListDatasetImportJobsError,
   Credentials | HttpClient.HttpClient,
@@ -3193,6 +3244,7 @@ export const listDatasetImportJobs: API.PaginatedOperationMethod<
   input: __S(1040, __c65, 0) as any as S.Schema<ListDatasetImportJobsRequest>,
   output: __S(1043, __c65, 3) as any as S.Schema<ListDatasetImportJobsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasetImportJobs",
@@ -3213,7 +3265,7 @@ export type ListDatasetsError = InvalidInputException | InvalidNextTokenExceptio
  * Resource Name (ARN). For more information on datasets, see CreateDataset.
  */
 export const listDatasets: API.PaginatedOperationMethod<
-  ListDatasetsRequest,
+  ListDatasetsRequest & RegionInput,
   ListDatasetsResponse,
   ListDatasetsError,
   Credentials | HttpClient.HttpClient,
@@ -3222,6 +3274,7 @@ export const listDatasets: API.PaginatedOperationMethod<
   input: __S(1056, __c66, 0) as any as S.Schema<ListDatasetsRequest>,
   output: __S(1059, __c66, 3) as any as S.Schema<ListDatasetsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDatasets",
@@ -3246,7 +3299,7 @@ export type ListEventTrackersError =
  * information on event trackers, see CreateEventTracker.
  */
 export const listEventTrackers: API.PaginatedOperationMethod<
-  ListEventTrackersRequest,
+  ListEventTrackersRequest & RegionInput,
   ListEventTrackersResponse,
   ListEventTrackersError,
   Credentials | HttpClient.HttpClient,
@@ -3255,6 +3308,7 @@ export const listEventTrackers: API.PaginatedOperationMethod<
   input: __S(1072, __c67, 0) as any as S.Schema<ListEventTrackersRequest>,
   output: __S(1075, __c67, 3) as any as S.Schema<ListEventTrackersResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEventTrackers",
@@ -3273,7 +3327,7 @@ export type ListFiltersError = InvalidInputException | InvalidNextTokenException
  * Lists all filters that belong to a given dataset group.
  */
 export const listFilters: API.PaginatedOperationMethod<
-  ListFiltersRequest,
+  ListFiltersRequest & RegionInput,
   ListFiltersResponse,
   ListFiltersError,
   Credentials | HttpClient.HttpClient,
@@ -3282,6 +3336,7 @@ export const listFilters: API.PaginatedOperationMethod<
   input: __S(1088, __c68, 0) as any as S.Schema<ListFiltersRequest>,
   output: __S(1091, __c68, 3) as any as S.Schema<ListFiltersResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFilters",
@@ -3303,7 +3358,7 @@ export type ListMetricAttributionMetricsError =
  * Lists the metrics for the metric attribution.
  */
 export const listMetricAttributionMetrics: API.PaginatedOperationMethod<
-  ListMetricAttributionMetricsRequest,
+  ListMetricAttributionMetricsRequest & RegionInput,
   ListMetricAttributionMetricsResponse,
   ListMetricAttributionMetricsError,
   Credentials | HttpClient.HttpClient,
@@ -3312,6 +3367,7 @@ export const listMetricAttributionMetrics: API.PaginatedOperationMethod<
   input: __S(1104, __c69, 0) as any as S.Schema<ListMetricAttributionMetricsRequest>,
   output: __S(1105, __c69, 1) as any as S.Schema<ListMetricAttributionMetricsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMetricAttributionMetrics",
@@ -3333,7 +3389,7 @@ export type ListMetricAttributionsError =
  * Lists metric attributions.
  */
 export const listMetricAttributions: API.PaginatedOperationMethod<
-  ListMetricAttributionsRequest,
+  ListMetricAttributionsRequest & RegionInput,
   ListMetricAttributionsResponse,
   ListMetricAttributionsError,
   Credentials | HttpClient.HttpClient,
@@ -3342,6 +3398,7 @@ export const listMetricAttributions: API.PaginatedOperationMethod<
   input: __S(1120, __c70, 0) as any as S.Schema<ListMetricAttributionsRequest>,
   output: __S(1123, __c70, 3) as any as S.Schema<ListMetricAttributionsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMetricAttributions",
@@ -3361,7 +3418,7 @@ export type ListRecipesError = InvalidInputException | InvalidNextTokenException
  * for each recipe, including the recipe's Amazon Resource Name (ARN).
  */
 export const listRecipes: API.PaginatedOperationMethod<
-  ListRecipesRequest,
+  ListRecipesRequest & RegionInput,
   ListRecipesResponse,
   ListRecipesError,
   Credentials | HttpClient.HttpClient,
@@ -3370,6 +3427,7 @@ export const listRecipes: API.PaginatedOperationMethod<
   input: __S(1136, __c71, 0) as any as S.Schema<ListRecipesRequest>,
   output: __S(1139, __c71, 3) as any as S.Schema<ListRecipesResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecipes",
@@ -3394,7 +3452,7 @@ export type ListRecommendersError =
  * For more information on recommenders, see CreateRecommender.
  */
 export const listRecommenders: API.PaginatedOperationMethod<
-  ListRecommendersRequest,
+  ListRecommendersRequest & RegionInput,
   ListRecommendersResponse,
   ListRecommendersError,
   Credentials | HttpClient.HttpClient,
@@ -3403,6 +3461,7 @@ export const listRecommenders: API.PaginatedOperationMethod<
   input: __S(1152, __c72, 0) as any as S.Schema<ListRecommendersRequest>,
   output: __S(1155, __c72, 3) as any as S.Schema<ListRecommendersResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecommenders",
@@ -3423,7 +3482,7 @@ export type ListSchemasError = InvalidNextTokenException | CommonErrors;
  * For more information on schemas, see CreateSchema.
  */
 export const listSchemas: API.PaginatedOperationMethod<
-  ListSchemasRequest,
+  ListSchemasRequest & RegionInput,
   ListSchemasResponse,
   ListSchemasError,
   Credentials | HttpClient.HttpClient,
@@ -3432,6 +3491,7 @@ export const listSchemas: API.PaginatedOperationMethod<
   input: __S(1168, __c73, 0) as any as S.Schema<ListSchemasRequest>,
   output: __S(1171, __c73, 3) as any as S.Schema<ListSchemasResponse>,
   errors: [InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSchemas",
@@ -3453,7 +3513,7 @@ export type ListSolutionsError = InvalidInputException | InvalidNextTokenExcepti
  * For more information on solutions, see CreateSolution.
  */
 export const listSolutions: API.PaginatedOperationMethod<
-  ListSolutionsRequest,
+  ListSolutionsRequest & RegionInput,
   ListSolutionsResponse,
   ListSolutionsError,
   Credentials | HttpClient.HttpClient,
@@ -3462,6 +3522,7 @@ export const listSolutions: API.PaginatedOperationMethod<
   input: __S(1184, __c74, 0) as any as S.Schema<ListSolutionsRequest>,
   output: __S(1187, __c74, 3) as any as S.Schema<ListSolutionsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSolutions",
@@ -3486,7 +3547,7 @@ export type ListSolutionVersionsError =
  * provides the properties for each solution version, including the Amazon Resource Name (ARN).
  */
 export const listSolutionVersions: API.PaginatedOperationMethod<
-  ListSolutionVersionsRequest,
+  ListSolutionVersionsRequest & RegionInput,
   ListSolutionVersionsResponse,
   ListSolutionVersionsError,
   Credentials | HttpClient.HttpClient,
@@ -3495,6 +3556,7 @@ export const listSolutionVersions: API.PaginatedOperationMethod<
   input: __S(1200, __c75, 0) as any as S.Schema<ListSolutionVersionsRequest>,
   output: __S(1202, __c75, 2) as any as S.Schema<ListSolutionVersionsResponse>,
   errors: [InvalidInputException, InvalidNextTokenException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSolutionVersions",
@@ -3517,7 +3579,7 @@ export type ListTagsForResourceError =
  * Get a list of tags attached to a resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -3525,6 +3587,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(1216, __c76, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(1217, __c76, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3542,7 +3605,7 @@ export type StartRecommenderError =
  * create any new models, but resumes billing and automatic retraining for the recommender.
  */
 export const startRecommender: API.OperationMethod<
-  StartRecommenderRequest,
+  StartRecommenderRequest & RegionInput,
   StartRecommenderResponse,
   StartRecommenderError,
   Credentials | HttpClient.HttpClient
@@ -3550,6 +3613,7 @@ export const startRecommender: API.OperationMethod<
   input: __S(1232, __c77, 0) as any as S.Schema<StartRecommenderRequest>,
   output: __S(320, __c20, 0) as any as S.Schema<StartRecommenderResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartRecommender",
@@ -3566,7 +3630,7 @@ export type StopRecommenderError =
  * Stops a recommender that is ACTIVE. Stopping a recommender halts billing and automatic retraining for the recommender.
  */
 export const stopRecommender: API.OperationMethod<
-  StopRecommenderRequest,
+  StopRecommenderRequest & RegionInput,
   StopRecommenderResponse,
   StopRecommenderError,
   Credentials | HttpClient.HttpClient
@@ -3574,6 +3638,7 @@ export const stopRecommender: API.OperationMethod<
   input: __S(1248, __c78, 0) as any as S.Schema<StopRecommenderRequest>,
   output: __S(320, __c20, 0) as any as S.Schema<StopRecommenderResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopRecommender",
@@ -3601,7 +3666,7 @@ export type StopSolutionVersionCreationError =
  * until you stop the solution version creation. You cannot resume creating a solution version once it has been stopped.
  */
 export const stopSolutionVersionCreation: API.OperationMethod<
-  StopSolutionVersionCreationRequest,
+  StopSolutionVersionCreationRequest & RegionInput,
   StopSolutionVersionCreationResponse,
   StopSolutionVersionCreationError,
   Credentials | HttpClient.HttpClient
@@ -3609,6 +3674,7 @@ export const stopSolutionVersionCreation: API.OperationMethod<
   input: __S(1264, __c79, 0) as any as S.Schema<StopSolutionVersionCreationRequest>,
   output: __S(448, __c28, 0) as any as S.Schema<StopSolutionVersionCreationResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopSolutionVersionCreation",
@@ -3627,7 +3693,7 @@ export type TagResourceError =
  * Add a list of tags to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3641,6 +3707,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -3658,7 +3725,7 @@ export type UntagResourceError =
  * Removes the specified tags that are attached to a resource. For more information, see Removing tags from Amazon Personalize resources.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -3671,6 +3738,7 @@ export const untagResource: API.OperationMethod<
     ResourceNotFoundException,
     TooManyTagKeysException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -3704,7 +3772,7 @@ export type UpdateCampaignError =
  * For more information about campaigns, see Creating a campaign.
  */
 export const updateCampaign: API.OperationMethod<
-  UpdateCampaignRequest,
+  UpdateCampaignRequest & RegionInput,
   UpdateCampaignResponse,
   UpdateCampaignError,
   Credentials | HttpClient.HttpClient
@@ -3712,6 +3780,7 @@ export const updateCampaign: API.OperationMethod<
   input: __S(1312, __c82, 0) as any as S.Schema<UpdateCampaignRequest>,
   output: __S(32, __c2, 0) as any as S.Schema<UpdateCampaignResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCampaign",
@@ -3728,7 +3797,7 @@ export type UpdateDatasetError =
  * Update a dataset to replace its schema with a new or existing one. For more information, see Replacing a dataset's schema.
  */
 export const updateDataset: API.OperationMethod<
-  UpdateDatasetRequest,
+  UpdateDatasetRequest & RegionInput,
   UpdateDatasetResponse,
   UpdateDatasetError,
   Credentials | HttpClient.HttpClient
@@ -3736,6 +3805,7 @@ export const updateDataset: API.OperationMethod<
   input: __S(1328, __c83, 0) as any as S.Schema<UpdateDatasetRequest>,
   output: __S(96, __c6, 0) as any as S.Schema<UpdateDatasetResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDataset",
@@ -3753,7 +3823,7 @@ export type UpdateMetricAttributionError =
  * Updates a metric attribution.
  */
 export const updateMetricAttribution: API.OperationMethod<
-  UpdateMetricAttributionRequest,
+  UpdateMetricAttributionRequest & RegionInput,
   UpdateMetricAttributionResponse,
   UpdateMetricAttributionError,
   Credentials | HttpClient.HttpClient
@@ -3766,6 +3836,7 @@ export const updateMetricAttribution: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMetricAttribution",
@@ -3788,7 +3859,7 @@ export type UpdateRecommenderError =
  * operation.
  */
 export const updateRecommender: API.OperationMethod<
-  UpdateRecommenderRequest,
+  UpdateRecommenderRequest & RegionInput,
   UpdateRecommenderResponse,
   UpdateRecommenderError,
   Credentials | HttpClient.HttpClient
@@ -3796,6 +3867,7 @@ export const updateRecommender: API.OperationMethod<
   input: __S(1360, __c85, 0) as any as S.Schema<UpdateRecommenderRequest>,
   output: __S(320, __c20, 0) as any as S.Schema<UpdateRecommenderResponse>,
   errors: [InvalidInputException, ResourceInUseException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRecommender",
@@ -3825,7 +3897,7 @@ export type UpdateSolutionError =
  * in the `latestSolutionUpdate`.
  */
 export const updateSolution: API.OperationMethod<
-  UpdateSolutionRequest,
+  UpdateSolutionRequest & RegionInput,
   UpdateSolutionResponse,
   UpdateSolutionError,
   Credentials | HttpClient.HttpClient
@@ -3838,6 +3910,7 @@ export const updateSolution: API.OperationMethod<
     ResourceInUseException,
     ResourceNotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSolution",

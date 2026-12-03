@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -37,19 +37,19 @@ export interface CheckNameAvailabilityRequest {
   /** The Azure subscription ID. */
   subscriptionId: string;
   /** The name of the resource for which availability needs to be checked. */
-  name?: string;
+  name?: string | undefined;
   /** The resource type. */
-  type?: string;
+  type?: string | undefined;
 }
 /** The reason why the given name is not available. */
 export type CheckNameAvailabilityResponseReason = "Invalid" | "AlreadyExists";
 export interface CheckNameAvailabilityResponse {
   /** Indicates if the resource name is available. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** The reason why the given name is not available. */
-  reason?: CheckNameAvailabilityResponseReason;
+  reason?: CheckNameAvailabilityResponseReason | undefined;
   /** Detailed reason why the given name is available. */
-  message?: string;
+  message?: string | undefined;
 }
 /** Resource tags. */
 export type CreateAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -62,22 +62,22 @@ export type PrivateEndpointServiceConnectionStatus = "Pending" | "Approved" | "R
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus | (string & {});
+  status?: PrivateEndpointServiceConnectionStatus | (string & {}) | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** Array of group IDs. */
 export type PrivateEndpointConnectionPropertiesInputGroupIdsList = Array<string>;
 /** Properties of the PrivateEndpointConnectProperties. */
 export interface PrivateEndpointConnectionPropertiesInput {
   /** The resource of private end point. */
-  privateEndpoint?: PrivateEndpointInput;
+  privateEndpoint?: PrivateEndpointInput | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
   /** Array of group IDs. */
-  groupIds?: PrivateEndpointConnectionPropertiesInputGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesInputGroupIdsList | undefined;
 }
 /** The Private Endpoint Connection resource. */
 export interface CreateAccountRequestPropertiesPrivateEndpointConnectionsItem {
@@ -92,20 +92,25 @@ export type CreateAccountRequestPropertiesSku = "Free" | "Standard";
 /** The CMK encryption settings on the Device Update account. */
 export interface Encryption {
   /** The URI of the key vault */
-  keyVaultKeyUri?: string;
+  keyVaultKeyUri?: string | undefined;
   /** The full resourceId of the user assigned identity to be used for key vault access. Identity has to be also assigned to the Account */
-  userAssignedIdentity?: string;
+  userAssignedIdentity?: string | undefined;
 }
 /** Device Update account properties. */
 export interface CreateAccountRequestProperties {
   /** Whether or not public network access is allowed for the account. */
-  publicNetworkAccess?: CreateAccountRequestPropertiesPublicNetworkAccess | (string & {});
+  publicNetworkAccess?:
+    | CreateAccountRequestPropertiesPublicNetworkAccess
+    | (string & {})
+    | undefined;
   /** List of private endpoint connections associated with the account. */
-  privateEndpointConnections?: CreateAccountRequestPropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?:
+    | CreateAccountRequestPropertiesPrivateEndpointConnectionsList
+    | undefined;
   /** Device Update Sku */
-  sku?: CreateAccountRequestPropertiesSku | (string & {});
+  sku?: CreateAccountRequestPropertiesSku | (string & {}) | undefined;
   /** CMK encryption at rest properties */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
 }
 /** Type of managed service identity (where both SystemAssigned and UserAssigned types are allowed). */
 export type ManagedServiceIdentityType =
@@ -120,7 +125,7 @@ export type UserAssignedIdentitiesInput = { [key: string]: PrivateEndpointInput 
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface CreateAccountRequestIdentity {
   type: ManagedServiceIdentityType | (string & {});
-  userAssignedIdentities?: UserAssignedIdentitiesInput | null;
+  userAssignedIdentities?: UserAssignedIdentitiesInput | null | undefined;
 }
 export interface CreateAccountRequest {
   /** The Azure subscription ID. */
@@ -130,13 +135,13 @@ export interface CreateAccountRequest {
   /** Account name. */
   accountName: string;
   /** Resource tags. */
-  tags?: CreateAccountRequestTagsMap;
+  tags?: CreateAccountRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update account properties. */
-  properties?: CreateAccountRequestProperties;
+  properties?: CreateAccountRequestProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CreateAccountRequestIdentity;
+  identity?: CreateAccountRequestIdentity | undefined;
 }
 /** The type of identity that created the resource. */
 export type SystemDataCreatedByType = "User" | "Application" | "ManagedIdentity" | "Key";
@@ -145,17 +150,17 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** Resource tags. */
 export type CreateAccountResponseTagsMap = { [key: string]: string | undefined };
@@ -172,7 +177,7 @@ export type CreateAccountResponsePropertiesPublicNetworkAccess = "Enabled" | "Di
 /** The Private Endpoint resource. */
 export interface PrivateEndpoint {
   /** The ARM identifier for Private Endpoint */
-  id?: string;
+  id?: string | undefined;
 }
 /** Array of group IDs. */
 export type PrivateEndpointConnectionPropertiesGroupIdsList = Array<string>;
@@ -185,24 +190,24 @@ export type PrivateEndpointConnectionProvisioningState =
 /** Properties of the PrivateEndpointConnectProperties. */
 export interface PrivateEndpointConnectionProperties {
   /** The resource of private end point. */
-  privateEndpoint?: PrivateEndpoint;
+  privateEndpoint?: PrivateEndpoint | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
   privateLinkServiceConnectionState: PrivateLinkServiceConnectionState;
   /** Array of group IDs. */
-  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList | undefined;
   /** The provisioning state of the private endpoint connection resource. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  provisioningState?: PrivateEndpointConnectionProvisioningState | undefined;
 }
 /** The Private Endpoint Connection resource. */
 export interface CreateAccountResponsePropertiesPrivateEndpointConnectionsItem {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
   properties: PrivateEndpointConnectionProperties;
 }
@@ -214,64 +219,66 @@ export type CreateAccountResponsePropertiesSku = "Free" | "Standard";
 /** Whether the location is primary or failover */
 export type LocationRole = "Primary" | "Failover";
 export interface Location {
-  name?: string;
+  name?: string | undefined;
   /** Whether the location is primary or failover */
-  role?: LocationRole;
+  role?: LocationRole | undefined;
 }
 /** Device Update account primary and failover location details */
 export type CreateAccountResponsePropertiesLocationsList = Array<Location>;
 /** Device Update account properties. */
 export interface CreateAccountResponseProperties {
   /** Provisioning state. */
-  provisioningState?: CreateAccountResponsePropertiesProvisioningState;
+  provisioningState?: CreateAccountResponsePropertiesProvisioningState | undefined;
   /** API host name. */
-  hostName?: string;
+  hostName?: string | undefined;
   /** Whether or not public network access is allowed for the account. */
-  publicNetworkAccess?: CreateAccountResponsePropertiesPublicNetworkAccess;
+  publicNetworkAccess?: CreateAccountResponsePropertiesPublicNetworkAccess | undefined;
   /** List of private endpoint connections associated with the account. */
-  privateEndpointConnections?: CreateAccountResponsePropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?:
+    | CreateAccountResponsePropertiesPrivateEndpointConnectionsList
+    | undefined;
   /** Device Update Sku */
-  sku?: CreateAccountResponsePropertiesSku;
+  sku?: CreateAccountResponsePropertiesSku | undefined;
   /** CMK encryption at rest properties */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** Device Update account primary and failover location details */
-  locations?: CreateAccountResponsePropertiesLocationsList;
+  locations?: CreateAccountResponsePropertiesLocationsList | undefined;
 }
 /** User assigned identity properties */
 export interface UserAssignedIdentity {
   /** The principal ID of the assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client ID of the assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The set of user assigned identities associated with the resource. The userAssignedIdentities dictionary keys will be ARM resource ids in the form: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{identityName}. The dictionary values can be empty objects ({}) in requests. */
 export type UserAssignedIdentities = { [key: string]: UserAssignedIdentity | undefined };
 /** Managed service identity (system assigned and/or user assigned identities) */
 export interface CreateAccountResponseIdentity {
   /** The service principal ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant ID of the system assigned identity. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   type: ManagedServiceIdentityType;
-  userAssignedIdentities?: UserAssignedIdentities | null;
+  userAssignedIdentities?: UserAssignedIdentities | null | undefined;
 }
 export interface CreateAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateAccountResponseTagsMap;
+  tags?: CreateAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update account properties. */
-  properties?: CreateAccountResponseProperties;
+  properties?: CreateAccountResponseProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CreateAccountResponseIdentity;
+  identity?: CreateAccountResponseIdentity | undefined;
 }
 /** Resource tags. */
 export type CreateInstanceRequestTagsMap = { [key: string]: string | undefined };
@@ -289,17 +296,17 @@ export interface DiagnosticStorageProperties {
   /** Authentication Type */
   authenticationType: DiagnosticStoragePropertiesAuthenticationType | (string & {});
   /** ConnectionString of the diagnostic storage account */
-  connectionString?: string | Redacted.Redacted<string>;
+  connectionString?: string | Redacted.Redacted<string> | undefined;
   /** ResourceId of the diagnostic storage account */
   resourceId: string;
 }
 /** Device Update instance properties. */
 export interface CreateInstanceRequestProperties {
   /** List of IoT Hubs associated with the account. */
-  iotHubs?: CreateInstanceRequestPropertiesIotHubsList;
+  iotHubs?: CreateInstanceRequestPropertiesIotHubsList | undefined;
   /** Enables or Disables the diagnostic logs collection */
-  enableDiagnostics?: boolean;
-  diagnosticStorageProperties?: DiagnosticStorageProperties;
+  enableDiagnostics?: boolean | undefined;
+  diagnosticStorageProperties?: DiagnosticStorageProperties | undefined;
 }
 export interface CreateInstanceRequest {
   /** The Azure subscription ID. */
@@ -311,7 +318,7 @@ export interface CreateInstanceRequest {
   /** Instance name. */
   instanceName: string;
   /** Resource tags. */
-  tags?: CreateInstanceRequestTagsMap;
+  tags?: CreateInstanceRequestTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update instance properties. */
@@ -332,26 +339,26 @@ export type CreateInstanceResponsePropertiesIotHubsList = Array<IotHubSettings>;
 /** Device Update instance properties. */
 export interface CreateInstanceResponseProperties {
   /** Provisioning state. */
-  provisioningState?: CreateInstanceResponsePropertiesProvisioningState;
+  provisioningState?: CreateInstanceResponsePropertiesProvisioningState | undefined;
   /** Parent Device Update Account name which Instance belongs to. */
-  accountName?: string;
+  accountName?: string | undefined;
   /** List of IoT Hubs associated with the account. */
-  iotHubs?: CreateInstanceResponsePropertiesIotHubsList;
+  iotHubs?: CreateInstanceResponsePropertiesIotHubsList | undefined;
   /** Enables or Disables the diagnostic logs collection */
-  enableDiagnostics?: boolean;
-  diagnosticStorageProperties?: DiagnosticStorageProperties;
+  enableDiagnostics?: boolean | undefined;
+  diagnosticStorageProperties?: DiagnosticStorageProperties | undefined;
 }
 export interface CreateInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateInstanceResponseTagsMap;
+  tags?: CreateInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update instance properties. */
@@ -367,7 +374,7 @@ export interface DeleteAccountRequest {
 }
 export interface DeleteAccountResponse {
   /** Operation Status Location URI */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeleteInstanceRequest {
   /** The Azure subscription ID. */
@@ -381,7 +388,7 @@ export interface DeleteInstanceRequest {
 }
 export interface DeleteInstanceResponse {
   /** Operation Status Location URI */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeletePrivateEndpointConnectionRequest {
   /** The Azure subscription ID. */
@@ -395,7 +402,7 @@ export interface DeletePrivateEndpointConnectionRequest {
 }
 export interface DeletePrivateEndpointConnectionResponse {
   /** Operation Status Location URI */
-  location?: string;
+  location?: string | undefined;
 }
 export interface DeletePrivateEndpointConnectionProxyRequest {
   /** The Azure subscription ID. */
@@ -409,7 +416,7 @@ export interface DeletePrivateEndpointConnectionProxyRequest {
 }
 export interface DeletePrivateEndpointConnectionProxyResponse {
   /** Operation Status Location URI */
-  location?: string;
+  location?: string | undefined;
 }
 export interface GetAccountRequest {
   /** The Azure subscription ID. */
@@ -444,39 +451,41 @@ export type GetAccountResponsePropertiesLocationsList = Array<Location>;
 /** Device Update account properties. */
 export interface GetAccountResponseProperties {
   /** Provisioning state. */
-  provisioningState?: GetAccountResponsePropertiesProvisioningState;
+  provisioningState?: GetAccountResponsePropertiesProvisioningState | undefined;
   /** API host name. */
-  hostName?: string;
+  hostName?: string | undefined;
   /** Whether or not public network access is allowed for the account. */
-  publicNetworkAccess?: GetAccountResponsePropertiesPublicNetworkAccess;
+  publicNetworkAccess?: GetAccountResponsePropertiesPublicNetworkAccess | undefined;
   /** List of private endpoint connections associated with the account. */
-  privateEndpointConnections?: GetAccountResponsePropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?:
+    | GetAccountResponsePropertiesPrivateEndpointConnectionsList
+    | undefined;
   /** Device Update Sku */
-  sku?: GetAccountResponsePropertiesSku;
+  sku?: GetAccountResponsePropertiesSku | undefined;
   /** CMK encryption at rest properties */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** Device Update account primary and failover location details */
-  locations?: GetAccountResponsePropertiesLocationsList;
+  locations?: GetAccountResponsePropertiesLocationsList | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type GetAccountResponseIdentity = CreateAccountResponseIdentity;
 export interface GetAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetAccountResponseTagsMap;
+  tags?: GetAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update account properties. */
-  properties?: GetAccountResponseProperties;
+  properties?: GetAccountResponseProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CreateAccountResponseIdentity;
+  identity?: CreateAccountResponseIdentity | undefined;
 }
 export interface GetInstanceRequest {
   /** The Azure subscription ID. */
@@ -503,26 +512,26 @@ export type GetInstanceResponsePropertiesIotHubsList = Array<IotHubSettings>;
 /** Device Update instance properties. */
 export interface GetInstanceResponseProperties {
   /** Provisioning state. */
-  provisioningState?: GetInstanceResponsePropertiesProvisioningState;
+  provisioningState?: GetInstanceResponsePropertiesProvisioningState | undefined;
   /** Parent Device Update Account name which Instance belongs to. */
-  accountName?: string;
+  accountName?: string | undefined;
   /** List of IoT Hubs associated with the account. */
-  iotHubs?: GetInstanceResponsePropertiesIotHubsList;
+  iotHubs?: GetInstanceResponsePropertiesIotHubsList | undefined;
   /** Enables or Disables the diagnostic logs collection */
-  enableDiagnostics?: boolean;
-  diagnosticStorageProperties?: DiagnosticStorageProperties;
+  enableDiagnostics?: boolean | undefined;
+  diagnosticStorageProperties?: DiagnosticStorageProperties | undefined;
 }
 export interface GetInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetInstanceResponseTagsMap;
+  tags?: GetInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update instance properties. */
@@ -540,13 +549,13 @@ export interface GetPrivateEndpointConnectionRequest {
 }
 export interface GetPrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
   properties: PrivateEndpointConnectionProperties;
 }
@@ -565,11 +574,11 @@ export type PrivateLinkServiceConnectionGroupIdsList = Array<string>;
 /** Private link service connection details. */
 export interface PrivateLinkServiceConnection {
   /** Private link service connection name. */
-  name?: string;
+  name?: string | undefined;
   /** List of group IDs. */
-  groupIds?: PrivateLinkServiceConnectionGroupIdsList;
+  groupIds?: PrivateLinkServiceConnectionGroupIdsList | undefined;
   /** Request message. */
-  requestMessage?: string;
+  requestMessage?: string | undefined;
 }
 /** List of private link service connections that need manual approval. */
 export type RemotePrivateEndpointManualPrivateLinkServiceConnectionsList =
@@ -580,33 +589,33 @@ export type RemotePrivateEndpointPrivateLinkServiceConnectionsList =
 /** A collection of information about the state of the connection between service consumer and provider. */
 export interface PrivateLinkServiceProxyRemotePrivateLinkServiceConnectionState {
   /** Indicates whether the connection has been Approved/Rejected/Removed by the owner of the service. */
-  status?: PrivateEndpointServiceConnectionStatus;
+  status?: PrivateEndpointServiceConnectionStatus | undefined;
   /** The reason for approval/rejection of the connection. */
-  description?: string;
+  description?: string | undefined;
   /** A message indicating if changes on the service provider require any updates on the consumer. */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** Remote private endpoint connection details. */
 export interface RemotePrivateEndpointConnection {
   /** Remote private endpoint connection ID. */
-  id?: string;
+  id?: string | undefined;
 }
 /** List of customer visible FQDNs. */
 export type GroupConnectivityInformationCustomerVisibleFqdnsList = Array<string>;
 /** Group connectivity details. */
 export interface GroupConnectivityInformation {
   /** Group ID. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** Member name. */
-  memberName?: string;
+  memberName?: string | undefined;
   /** List of customer visible FQDNs. */
-  customerVisibleFqdns?: GroupConnectivityInformationCustomerVisibleFqdnsList;
+  customerVisibleFqdns?: GroupConnectivityInformationCustomerVisibleFqdnsList | undefined;
   /** Internal FQDN. */
-  internalFqdn?: string;
+  internalFqdn?: string | undefined;
   /** Redirect map ID. */
-  redirectMapId?: string;
+  redirectMapId?: string | undefined;
   /** PrivateLinkService ARM region. */
-  privateLinkServiceArmRegion?: string;
+  privateLinkServiceArmRegion?: string | undefined;
 }
 /** Group connectivity information. */
 export type PrivateLinkServiceProxyGroupConnectivityInformationList =
@@ -614,51 +623,59 @@ export type PrivateLinkServiceProxyGroupConnectivityInformationList =
 /** Private link service proxy details. */
 export interface PrivateLinkServiceProxy {
   /** NRP resource ID. */
-  id?: string;
+  id?: string | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
-  remotePrivateLinkServiceConnectionState?: PrivateLinkServiceProxyRemotePrivateLinkServiceConnectionState;
+  remotePrivateLinkServiceConnectionState?:
+    | PrivateLinkServiceProxyRemotePrivateLinkServiceConnectionState
+    | undefined;
   /** Remote private endpoint connection details. */
-  remotePrivateEndpointConnection?: RemotePrivateEndpointConnection;
+  remotePrivateEndpointConnection?: RemotePrivateEndpointConnection | undefined;
   /** Group connectivity information. */
-  groupConnectivityInformation?: PrivateLinkServiceProxyGroupConnectivityInformationList;
+  groupConnectivityInformation?:
+    | PrivateLinkServiceProxyGroupConnectivityInformationList
+    | undefined;
 }
 /** List of private link service proxies. */
 export type RemotePrivateEndpointPrivateLinkServiceProxiesList = Array<PrivateLinkServiceProxy>;
 /** Private endpoint connection proxy object properties. */
 export interface ConnectionDetails {
   /** Connection details ID. */
-  id?: string;
+  id?: string | undefined;
   /** Private IP address. */
-  privateIpAddress?: string;
+  privateIpAddress?: string | undefined;
   /** Link ID. */
-  linkIdentifier?: string;
+  linkIdentifier?: string | undefined;
   /** Group ID. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** Member name. */
-  memberName?: string;
+  memberName?: string | undefined;
 }
 /** List of connection details. */
 export type RemotePrivateEndpointConnectionDetailsList = Array<ConnectionDetails>;
 /** Remote private endpoint details. */
 export interface RemotePrivateEndpoint {
   /** Remote endpoint resource ID. */
-  id?: string;
+  id?: string | undefined;
   /** ARM location of the remote private endpoint. */
-  location?: string;
+  location?: string | undefined;
   /** Original subscription ID needed by Microsoft.Network. */
-  immutableSubscriptionId?: string;
+  immutableSubscriptionId?: string | undefined;
   /** Original resource ID needed by Microsoft.Network. */
-  immutableResourceId?: string;
+  immutableResourceId?: string | undefined;
   /** Virtual network traffic tag. */
-  vnetTrafficTag?: string;
+  vnetTrafficTag?: string | undefined;
   /** List of private link service connections that need manual approval. */
-  manualPrivateLinkServiceConnections?: RemotePrivateEndpointManualPrivateLinkServiceConnectionsList;
+  manualPrivateLinkServiceConnections?:
+    | RemotePrivateEndpointManualPrivateLinkServiceConnectionsList
+    | undefined;
   /** List of automatically approved private link service connections. */
-  privateLinkServiceConnections?: RemotePrivateEndpointPrivateLinkServiceConnectionsList;
+  privateLinkServiceConnections?:
+    | RemotePrivateEndpointPrivateLinkServiceConnectionsList
+    | undefined;
   /** List of private link service proxies. */
-  privateLinkServiceProxies?: RemotePrivateEndpointPrivateLinkServiceProxiesList;
+  privateLinkServiceProxies?: RemotePrivateEndpointPrivateLinkServiceProxiesList | undefined;
   /** List of connection details. */
-  connectionDetails?: RemotePrivateEndpointConnectionDetailsList;
+  connectionDetails?: RemotePrivateEndpointConnectionDetailsList | undefined;
 }
 /** The current provisioning state. */
 export type PrivateEndpointConnectionProxyProvisioningState =
@@ -669,25 +686,25 @@ export type PrivateEndpointConnectionProxyProvisioningState =
 /** Private endpoint connection proxy object property bag. */
 export interface GetPrivateEndpointConnectionProxyResponseProperties {
   /** The provisioning state of the private endpoint connection proxy resource. */
-  provisioningState?: PrivateEndpointConnectionProxyProvisioningState;
+  provisioningState?: PrivateEndpointConnectionProxyProvisioningState | undefined;
 }
 export interface GetPrivateEndpointConnectionProxyResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** ETag from NRP. */
-  eTag?: string;
+  eTag?: string | undefined;
   /** Remote private endpoint details. */
-  remotePrivateEndpoint?: RemotePrivateEndpoint;
+  remotePrivateEndpoint?: RemotePrivateEndpoint | undefined;
   /** Operation status. */
-  status?: string;
+  status?: string | undefined;
   /** Private endpoint connection proxy object property bag. */
-  properties?: GetPrivateEndpointConnectionProxyResponseProperties;
+  properties?: GetPrivateEndpointConnectionProxyResponseProperties | undefined;
 }
 export interface GetPrivateLinkResourceRequest {
   /** The Azure subscription ID. */
@@ -708,23 +725,23 @@ export type GroupInformationPropertiesProvisioningState = "Succeeded" | "Failed"
 /** The properties for a group information object */
 export interface GroupInformationProperties {
   /** The private link resource group id. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The private link resource required member names. */
-  requiredMembers?: GroupInformationPropertiesRequiredMembersList;
+  requiredMembers?: GroupInformationPropertiesRequiredMembersList | undefined;
   /** The private link resource Private link DNS zone name. */
-  requiredZoneNames?: GroupInformationPropertiesRequiredZoneNamesList;
+  requiredZoneNames?: GroupInformationPropertiesRequiredZoneNamesList | undefined;
   /** The provisioning state of private link group ID. */
-  provisioningState?: GroupInformationPropertiesProvisioningState;
+  provisioningState?: GroupInformationPropertiesProvisioningState | undefined;
 }
 export interface GetPrivateLinkResourceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties for a group information object */
   properties: GroupInformationProperties;
 }
@@ -733,6 +750,8 @@ export interface ListAccountByResourceGroupRequest {
   subscriptionId: string;
   /** The resource group name. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type AccountTagsMap = { [key: string]: string | undefined };
@@ -759,53 +778,55 @@ export type AccountPropertiesLocationsList = Array<Location>;
 /** Device Update account properties. */
 export interface AccountProperties {
   /** Provisioning state. */
-  provisioningState?: AccountPropertiesProvisioningState;
+  provisioningState?: AccountPropertiesProvisioningState | undefined;
   /** API host name. */
-  hostName?: string;
+  hostName?: string | undefined;
   /** Whether or not public network access is allowed for the account. */
-  publicNetworkAccess?: AccountPropertiesPublicNetworkAccess;
+  publicNetworkAccess?: AccountPropertiesPublicNetworkAccess | undefined;
   /** List of private endpoint connections associated with the account. */
-  privateEndpointConnections?: AccountPropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?: AccountPropertiesPrivateEndpointConnectionsList | undefined;
   /** Device Update Sku */
-  sku?: AccountPropertiesSku;
+  sku?: AccountPropertiesSku | undefined;
   /** CMK encryption at rest properties */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** Device Update account primary and failover location details */
-  locations?: AccountPropertiesLocationsList;
+  locations?: AccountPropertiesLocationsList | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type AccountIdentity = CreateAccountResponseIdentity;
 /** Device Update account details. */
 export interface Account {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: AccountTagsMap;
+  tags?: AccountTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update account properties. */
-  properties?: AccountProperties;
+  properties?: AccountProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CreateAccountResponseIdentity;
+  identity?: CreateAccountResponseIdentity | undefined;
 }
 /** List of Accounts. */
 export type AccountListValueList = Array<Account>;
 /** List of Accounts. */
 export interface AccountList {
   /** The link used to get the next page of Accounts list. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** List of Accounts. */
-  value?: AccountListValueList;
+  value: AccountListValueList;
 }
 export interface ListAccountBySubscriptionRequest {
   /** The Azure subscription ID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListInstanceByAccountRequest {
   /** The Azure subscription ID. */
@@ -814,6 +835,8 @@ export interface ListInstanceByAccountRequest {
   resourceGroupName: string;
   /** Account name. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type InstanceTagsMap = { [key: string]: string | undefined };
@@ -830,27 +853,27 @@ export type InstancePropertiesIotHubsList = Array<IotHubSettings>;
 /** Device Update instance properties. */
 export interface InstanceProperties {
   /** Provisioning state. */
-  provisioningState?: InstancePropertiesProvisioningState;
+  provisioningState?: InstancePropertiesProvisioningState | undefined;
   /** Parent Device Update Account name which Instance belongs to. */
-  accountName?: string;
+  accountName?: string | undefined;
   /** List of IoT Hubs associated with the account. */
-  iotHubs?: InstancePropertiesIotHubsList;
+  iotHubs?: InstancePropertiesIotHubsList | undefined;
   /** Enables or Disables the diagnostic logs collection */
-  enableDiagnostics?: boolean;
-  diagnosticStorageProperties?: DiagnosticStorageProperties;
+  enableDiagnostics?: boolean | undefined;
+  diagnosticStorageProperties?: DiagnosticStorageProperties | undefined;
 }
 /** Device Update instance details. */
 export interface Instance {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: InstanceTagsMap;
+  tags?: InstanceTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update instance properties. */
@@ -861,21 +884,24 @@ export type InstanceListValueList = Array<Instance>;
 /** List of Instances. */
 export interface InstanceList {
   /** The link used to get the next page of Instances list. */
-  nextLink?: string;
+  nextLink?: string | undefined;
   /** List of Instances. */
-  value?: InstanceListValueList;
+  value: InstanceListValueList;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** Localized display information for this particular operation. */
 export interface OperationDisplay {
   /** The localized friendly form of the resource provider name, e.g. "Microsoft Monitoring Insights" or "Microsoft Compute". */
-  provider?: string;
+  provider?: string | undefined;
   /** The localized friendly name of the resource type related to this operation. E.g. "Virtual Machines" or "Job Schedule Collections". */
-  resource?: string;
+  resource?: string | undefined;
   /** The concise, localized friendly name for the operation; suitable for dropdowns. E.g. "Create or Update Virtual Machine", "Restart Virtual Machine". */
-  operation?: string;
+  operation?: string | undefined;
   /** The short, localized friendly description of the operation; suitable for tool tips and detailed views. */
-  description?: string;
+  description?: string | undefined;
 }
 /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
 export type OperationOrigin = "user" | "system" | "user,system";
@@ -884,23 +910,23 @@ export type OperationActionType = "Internal";
 /** Details of a REST API operation, returned from the Resource Provider Operations API */
 export interface Operation {
   /** The name of the operation, as per Resource-Based Access Control (RBAC). Examples: "Microsoft.Compute/virtualMachines/write", "Microsoft.Compute/virtualMachines/capture/action" */
-  name?: string;
+  name?: string | undefined;
   /** Whether the operation applies to data-plane. This is "true" for data-plane operations and "false" for ARM/control-plane operations. */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** Localized display information for this particular operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation; as in Resource Based Access Control (RBAC) and audit logs UX. Default value is "user,system" */
-  origin?: OperationOrigin;
+  origin?: OperationOrigin | undefined;
   /** Enum. Indicates the action type. "Internal" refers to actions that are for internal only APIs. */
-  actionType?: OperationActionType;
+  actionType?: OperationActionType | undefined;
 }
 /** List of operations supported by the resource provider */
 export type ListOperationsResponseValueList = Array<Operation>;
 export interface ListOperationsResponse {
   /** List of operations supported by the resource provider */
-  value?: ListOperationsResponseValueList;
+  value: ListOperationsResponseValueList;
   /** URL to get the next set of operation list results (if there are any). */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByAccountRequest {
   /** The Azure subscription ID. */
@@ -918,7 +944,7 @@ export type ListPrivateEndpointConnectionByAccountResponseValueList =
   Array<CreateAccountResponsePropertiesPrivateEndpointConnectionsItem>;
 export interface ListPrivateEndpointConnectionByAccountResponse {
   /** Array of private endpoint connections */
-  value?: ListPrivateEndpointConnectionByAccountResponseValueList;
+  value: ListPrivateEndpointConnectionByAccountResponseValueList;
 }
 export interface ListPrivateEndpointConnectionProxyByAccountRequest {
   /** The Azure subscription ID. */
@@ -934,21 +960,21 @@ export type PrivateEndpointConnectionProxyProperties =
 /** Private endpoint connection proxy details. */
 export interface PrivateEndpointConnectionProxy {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** ETag from NRP. */
-  eTag?: string;
+  eTag?: string | undefined;
   /** Remote private endpoint details. */
-  remotePrivateEndpoint?: RemotePrivateEndpoint;
+  remotePrivateEndpoint?: RemotePrivateEndpoint | undefined;
   /** Operation status. */
-  status?: string;
+  status?: string | undefined;
   /** Private endpoint connection proxy object property bag. */
-  properties?: GetPrivateEndpointConnectionProxyResponseProperties;
+  properties?: GetPrivateEndpointConnectionProxyResponseProperties | undefined;
 }
 /** The list of available private endpoint connection proxies for an Account */
 export type PrivateEndpointConnectionProxyListResultValueList =
@@ -956,9 +982,9 @@ export type PrivateEndpointConnectionProxyListResultValueList =
 /** The available private endpoint connection proxies for an Account (not to be used by anyone, here because of ARM requirements) */
 export interface PrivateEndpointConnectionProxyListResult {
   /** The list of available private endpoint connection proxies for an Account */
-  value?: PrivateEndpointConnectionProxyListResultValueList;
+  value: PrivateEndpointConnectionProxyListResultValueList;
   /** The URI that can be used to request the next list of private endpoint connection proxies. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateLinkResourceByAccountRequest {
   /** The Azure subscription ID. */
@@ -971,13 +997,13 @@ export interface ListPrivateLinkResourceByAccountRequest {
 /** The group information for creating a private endpoint on an Account */
 export interface GroupInformation {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties for a group information object */
   properties: GroupInformationProperties;
 }
@@ -986,9 +1012,9 @@ export type PrivateLinkResourceListResultValueList = Array<GroupInformation>;
 /** The available private link resources for an Account */
 export interface PrivateLinkResourceListResult {
   /** The list of available private link resources for an Account */
-  value?: PrivateLinkResourceListResultValueList;
+  value: PrivateLinkResourceListResultValueList;
   /** The URI that can be used to request the next list of private link resources. */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 /** List of private link service connections that need manual approval. */
 export type RemotePrivateEndpointInputManualPrivateLinkServiceConnectionsList =
@@ -1006,11 +1032,11 @@ export type GroupConnectivityInformationInputCustomerVisibleFqdnsList = Array<st
 /** Group connectivity details. */
 export interface GroupConnectivityInformationInput {
   /** List of customer visible FQDNs. */
-  customerVisibleFqdns?: GroupConnectivityInformationInputCustomerVisibleFqdnsList;
+  customerVisibleFqdns?: GroupConnectivityInformationInputCustomerVisibleFqdnsList | undefined;
   /** Redirect map ID. */
-  redirectMapId?: string;
+  redirectMapId?: string | undefined;
   /** PrivateLinkService ARM region. */
-  privateLinkServiceArmRegion?: string;
+  privateLinkServiceArmRegion?: string | undefined;
 }
 /** Group connectivity information. */
 export type PrivateLinkServiceProxyInputGroupConnectivityInformationList =
@@ -1018,13 +1044,15 @@ export type PrivateLinkServiceProxyInputGroupConnectivityInformationList =
 /** Private link service proxy details. */
 export interface PrivateLinkServiceProxyInput {
   /** NRP resource ID. */
-  id?: string;
+  id?: string | undefined;
   /** A collection of information about the state of the connection between service consumer and provider. */
-  remotePrivateLinkServiceConnectionState?: PrivateLinkServiceConnectionState;
+  remotePrivateLinkServiceConnectionState?: PrivateLinkServiceConnectionState | undefined;
   /** Remote private endpoint connection details. */
-  remotePrivateEndpointConnection?: PrivateEndpointInput;
+  remotePrivateEndpointConnection?: PrivateEndpointInput | undefined;
   /** Group connectivity information. */
-  groupConnectivityInformation?: PrivateLinkServiceProxyInputGroupConnectivityInformationList;
+  groupConnectivityInformation?:
+    | PrivateLinkServiceProxyInputGroupConnectivityInformationList
+    | undefined;
 }
 /** List of private link service proxies. */
 export type RemotePrivateEndpointInputPrivateLinkServiceProxiesList =
@@ -1036,23 +1064,27 @@ export type RemotePrivateEndpointInputConnectionDetailsList = Array<PrivateEndpo
 /** Remote private endpoint details. */
 export interface RemotePrivateEndpointInput {
   /** Remote endpoint resource ID. */
-  id?: string;
+  id?: string | undefined;
   /** ARM location of the remote private endpoint. */
-  location?: string;
+  location?: string | undefined;
   /** Original subscription ID needed by Microsoft.Network. */
-  immutableSubscriptionId?: string;
+  immutableSubscriptionId?: string | undefined;
   /** Original resource ID needed by Microsoft.Network. */
-  immutableResourceId?: string;
+  immutableResourceId?: string | undefined;
   /** Virtual network traffic tag. */
-  vnetTrafficTag?: string;
+  vnetTrafficTag?: string | undefined;
   /** List of private link service connections that need manual approval. */
-  manualPrivateLinkServiceConnections?: RemotePrivateEndpointInputManualPrivateLinkServiceConnectionsList;
+  manualPrivateLinkServiceConnections?:
+    | RemotePrivateEndpointInputManualPrivateLinkServiceConnectionsList
+    | undefined;
   /** List of automatically approved private link service connections. */
-  privateLinkServiceConnections?: RemotePrivateEndpointInputPrivateLinkServiceConnectionsList;
+  privateLinkServiceConnections?:
+    | RemotePrivateEndpointInputPrivateLinkServiceConnectionsList
+    | undefined;
   /** List of private link service proxies. */
-  privateLinkServiceProxies?: RemotePrivateEndpointInputPrivateLinkServiceProxiesList;
+  privateLinkServiceProxies?: RemotePrivateEndpointInputPrivateLinkServiceProxiesList | undefined;
   /** List of connection details. */
-  connectionDetails?: RemotePrivateEndpointInputConnectionDetailsList;
+  connectionDetails?: RemotePrivateEndpointInputConnectionDetailsList | undefined;
 }
 /** Private endpoint connection proxy object property bag. */
 export type PrivateEndpointConnectionProxiesCreateOrUpdateRequestProperties = PrivateEndpointInput;
@@ -1066,32 +1098,32 @@ export interface PrivateEndpointConnectionProxiesCreateOrUpdateRequest {
   /** The ID of the private endpoint connection proxy object. */
   privateEndpointConnectionProxyId: string;
   /** Remote private endpoint details. */
-  remotePrivateEndpoint?: RemotePrivateEndpointInput;
+  remotePrivateEndpoint?: RemotePrivateEndpointInput | undefined;
   /** Operation status. */
-  status?: string;
+  status?: string | undefined;
   /** Private endpoint connection proxy object property bag. */
-  properties?: PrivateEndpointInput;
+  properties?: PrivateEndpointInput | undefined;
 }
 /** Private endpoint connection proxy object property bag. */
 export type PrivateEndpointConnectionProxiesCreateOrUpdateResponseProperties =
   GetPrivateEndpointConnectionProxyResponseProperties;
 export interface PrivateEndpointConnectionProxiesCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** ETag from NRP. */
-  eTag?: string;
+  eTag?: string | undefined;
   /** Remote private endpoint details. */
-  remotePrivateEndpoint?: RemotePrivateEndpoint;
+  remotePrivateEndpoint?: RemotePrivateEndpoint | undefined;
   /** Operation status. */
-  status?: string;
+  status?: string | undefined;
   /** Private endpoint connection proxy object property bag. */
-  properties?: GetPrivateEndpointConnectionProxyResponseProperties;
+  properties?: GetPrivateEndpointConnectionProxyResponseProperties | undefined;
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
   /** The Azure subscription ID. */
@@ -1107,13 +1139,13 @@ export interface PrivateEndpointConnectionsCreateOrUpdateRequest {
 }
 export interface PrivateEndpointConnectionsCreateOrUpdateResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource properties. */
   properties: PrivateEndpointConnectionProperties;
 }
@@ -1129,11 +1161,11 @@ export interface UpdateAccountRequest {
   /** Account name. */
   accountName: string;
   /** List of key value pairs that describe the resource. This will overwrite the existing tags. */
-  tags?: UpdateAccountRequestTagsMap;
+  tags?: UpdateAccountRequestTagsMap | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CreateAccountRequestIdentity;
+  identity?: CreateAccountRequestIdentity | undefined;
   /** The geo-location where the resource lives */
-  location?: string;
+  location?: string | undefined;
 }
 /** Resource tags. */
 export type UpdateAccountResponseTagsMap = { [key: string]: string | undefined };
@@ -1160,39 +1192,41 @@ export type UpdateAccountResponsePropertiesLocationsList = Array<Location>;
 /** Device Update account properties. */
 export interface UpdateAccountResponseProperties {
   /** Provisioning state. */
-  provisioningState?: UpdateAccountResponsePropertiesProvisioningState;
+  provisioningState?: UpdateAccountResponsePropertiesProvisioningState | undefined;
   /** API host name. */
-  hostName?: string;
+  hostName?: string | undefined;
   /** Whether or not public network access is allowed for the account. */
-  publicNetworkAccess?: UpdateAccountResponsePropertiesPublicNetworkAccess;
+  publicNetworkAccess?: UpdateAccountResponsePropertiesPublicNetworkAccess | undefined;
   /** List of private endpoint connections associated with the account. */
-  privateEndpointConnections?: UpdateAccountResponsePropertiesPrivateEndpointConnectionsList;
+  privateEndpointConnections?:
+    | UpdateAccountResponsePropertiesPrivateEndpointConnectionsList
+    | undefined;
   /** Device Update Sku */
-  sku?: UpdateAccountResponsePropertiesSku;
+  sku?: UpdateAccountResponsePropertiesSku | undefined;
   /** CMK encryption at rest properties */
-  encryption?: Encryption;
+  encryption?: Encryption | undefined;
   /** Device Update account primary and failover location details */
-  locations?: UpdateAccountResponsePropertiesLocationsList;
+  locations?: UpdateAccountResponsePropertiesLocationsList | undefined;
 }
 /** Managed service identity (system assigned and/or user assigned identities) */
 export type UpdateAccountResponseIdentity = CreateAccountResponseIdentity;
 export interface UpdateAccountResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateAccountResponseTagsMap;
+  tags?: UpdateAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update account properties. */
-  properties?: UpdateAccountResponseProperties;
+  properties?: UpdateAccountResponseProperties | undefined;
   /** Managed service identity (system assigned and/or user assigned identities) */
-  identity?: CreateAccountResponseIdentity;
+  identity?: CreateAccountResponseIdentity | undefined;
 }
 /** List of key value pairs that describe the resource. This will overwrite the existing tags. */
 export type UpdateInstanceRequestTagsMap = { [key: string]: string | undefined };
@@ -1206,7 +1240,7 @@ export interface UpdateInstanceRequest {
   /** Instance name. */
   instanceName: string;
   /** List of key value pairs that describe the resource. This will overwrite the existing tags. */
-  tags?: UpdateInstanceRequestTagsMap;
+  tags?: UpdateInstanceRequestTagsMap | undefined;
 }
 /** Resource tags. */
 export type UpdateInstanceResponseTagsMap = { [key: string]: string | undefined };
@@ -1223,26 +1257,26 @@ export type UpdateInstanceResponsePropertiesIotHubsList = Array<IotHubSettings>;
 /** Device Update instance properties. */
 export interface UpdateInstanceResponseProperties {
   /** Provisioning state. */
-  provisioningState?: UpdateInstanceResponsePropertiesProvisioningState;
+  provisioningState?: UpdateInstanceResponsePropertiesProvisioningState | undefined;
   /** Parent Device Update Account name which Instance belongs to. */
-  accountName?: string;
+  accountName?: string | undefined;
   /** List of IoT Hubs associated with the account. */
-  iotHubs?: UpdateInstanceResponsePropertiesIotHubsList;
+  iotHubs?: UpdateInstanceResponsePropertiesIotHubsList | undefined;
   /** Enables or Disables the diagnostic logs collection */
-  enableDiagnostics?: boolean;
-  diagnosticStorageProperties?: DiagnosticStorageProperties;
+  enableDiagnostics?: boolean | undefined;
+  diagnosticStorageProperties?: DiagnosticStorageProperties | undefined;
 }
 export interface UpdateInstanceResponse {
   /** Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName} */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateInstanceResponseTagsMap;
+  tags?: UpdateInstanceResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** Device Update instance properties. */
@@ -1258,15 +1292,15 @@ export interface UpdatePrivateEndpointConnectionProxyPrivateEndpointPropertiesRe
   /** The ID of the private endpoint connection proxy object. */
   privateEndpointConnectionProxyId: string;
   /** Remote endpoint resource ID. */
-  id?: string;
+  id?: string | undefined;
   /** ARM location of the remote private endpoint. */
-  location?: string;
+  location?: string | undefined;
   /** Original subscription ID needed by Microsoft.Network. */
-  immutableSubscriptionId?: string;
+  immutableSubscriptionId?: string | undefined;
   /** Original resource ID needed by Microsoft.Network. */
-  immutableResourceId?: string;
+  immutableResourceId?: string | undefined;
   /** Virtual network traffic tag. */
-  vnetTrafficTag?: string;
+  vnetTrafficTag?: string | undefined;
 }
 export interface UpdatePrivateEndpointConnectionProxyPrivateEndpointPropertiesResponse {}
 /** Private endpoint connection proxy object property bag. */
@@ -1281,11 +1315,11 @@ export interface ValidatePrivateEndpointConnectionProxyRequest {
   /** The ID of the private endpoint connection proxy object. */
   privateEndpointConnectionProxyId: string;
   /** Remote private endpoint details. */
-  remotePrivateEndpoint?: RemotePrivateEndpointInput;
+  remotePrivateEndpoint?: RemotePrivateEndpointInput | undefined;
   /** Operation status. */
-  status?: string;
+  status?: string | undefined;
   /** Private endpoint connection proxy object property bag. */
-  properties?: PrivateEndpointInput;
+  properties?: PrivateEndpointInput | undefined;
 }
 export interface ValidatePrivateEndpointConnectionProxyResponse {}
 export type CheckNameAvailabilityError = AzureOpError;
@@ -1298,7 +1332,8 @@ export const CheckNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CheckNameAvailabilityRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<CheckNameAvailabilityResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1315,7 +1350,8 @@ export const CreateAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(19, __c1, 3) as any as S.Schema<CreateAccountRequest>,
   output: __S(135, __c8, 7) as any as S.Schema<CreateAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1332,7 +1368,8 @@ export const CreateInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(449, __c28, 1) as any as S.Schema<CreateInstanceRequest>,
   output: __S(468, __c29, 4) as any as S.Schema<CreateInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1349,7 +1386,8 @@ export const DeleteAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(560, __c35, 0) as any as S.Schema<DeleteAccountRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<DeleteAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1366,7 +1404,8 @@ export const DeleteInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(592, __c37, 0) as any as S.Schema<DeleteInstanceRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<DeleteInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1383,7 +1422,8 @@ export const DeletePrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(608, __c38, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1400,7 +1440,8 @@ export const DeletePrivateEndpointConnectionProxy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(624, __c39, 0) as any as S.Schema<DeletePrivateEndpointConnectionProxyRequest>,
   output: __S(576, __c36, 0) as any as S.Schema<DeletePrivateEndpointConnectionProxyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1417,7 +1458,8 @@ export const GetAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(640, __c40, 0) as any as S.Schema<GetAccountRequest>,
   output: __S(135, __c8, 7) as any as S.Schema<GetAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1434,7 +1476,8 @@ export const GetInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(656, __c41, 0) as any as S.Schema<GetInstanceRequest>,
   output: __S(468, __c29, 4) as any as S.Schema<GetInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1451,7 +1494,8 @@ export const GetPrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(672, __c42, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
   output: __S(193, __c12, 1) as any as S.Schema<GetPrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1468,7 +1512,8 @@ export const GetPrivateEndpointConnectionProxy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(208, __c13, 0) as any as S.Schema<GetPrivateEndpointConnectionProxyRequest>,
   output: __S(232, __c14, 8) as any as S.Schema<GetPrivateEndpointConnectionProxyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1485,7 +1530,8 @@ export const GetPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c16, 0) as any as S.Schema<GetPrivateLinkResourceRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<GetPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1494,122 +1540,163 @@ export const GetPrivateLinkResource: API.OperationMethod<
 
 export type ListAccountByResourceGroupError = AzureOpError;
 /** Returns list of Accounts. */
-export const ListAccountByResourceGroup: API.OperationMethod<
+export const ListAccountByResourceGroup: API.PaginatedOperationMethod<
   ListAccountByResourceGroupRequest,
   AccountList,
   ListAccountByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Account
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(288, __c18, 0) as any as S.Schema<ListAccountByResourceGroupRequest>,
   output: __S(305, __c19, 1) as any as S.Schema<AccountList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListAccountBySubscriptionError = AzureOpError;
 /** Returns list of Accounts. */
-export const ListAccountBySubscription: API.OperationMethod<
+export const ListAccountBySubscription: API.PaginatedOperationMethod<
   ListAccountBySubscriptionRequest,
   AccountList,
   ListAccountBySubscriptionError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Account
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(320, __c20, 0) as any as S.Schema<ListAccountBySubscriptionRequest>,
   output: __S(305, __c19, 1) as any as S.Schema<AccountList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListAccountBySubscription",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListInstanceByAccountError = AzureOpError;
 /** Returns instances for the given account name. */
-export const ListInstanceByAccount: API.OperationMethod<
+export const ListInstanceByAccount: API.PaginatedOperationMethod<
   ListInstanceByAccountRequest,
   InstanceList,
   ListInstanceByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Instance
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(336, __c21, 0) as any as S.Schema<ListInstanceByAccountRequest>,
   output: __S(338, __c21, 2) as any as S.Schema<InstanceList>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListInstanceByAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Returns list of operations for Microsoft.DeviceUpdate resource provider. */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   ListOperationsResponse,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(352, __c22, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(356, __c22, 4) as any as S.Schema<ListOperationsResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByAccountError = AzureOpError;
 /** List all private endpoint connections in a device update account. */
-export const ListPrivateEndpointConnectionByAccount: API.OperationMethod<
+export const ListPrivateEndpointConnectionByAccount: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByAccountRequest,
   ListPrivateEndpointConnectionByAccountResponse,
   ListPrivateEndpointConnectionByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  CreateAccountResponsePropertiesPrivateEndpointConnectionsItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(368, __c23, 0) as any as S.Schema<ListPrivateEndpointConnectionByAccountRequest>,
   output: __S(369, __c23, 1) as any as S.Schema<ListPrivateEndpointConnectionByAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByAccount",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionProxyByAccountError = AzureOpError;
 /** (INTERNAL - DO NOT USE) List all private endpoint connection proxies in a device update account. */
-export const ListPrivateEndpointConnectionProxyByAccount: API.OperationMethod<
+export const ListPrivateEndpointConnectionProxyByAccount: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionProxyByAccountRequest,
   PrivateEndpointConnectionProxyListResult,
   ListPrivateEndpointConnectionProxyByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateEndpointConnectionProxy
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(384, __c24, 0) as any as S.Schema<ListPrivateEndpointConnectionProxyByAccountRequest>,
   output: __S(386, __c24, 2) as any as S.Schema<PrivateEndpointConnectionProxyListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionProxyByAccount",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type ListPrivateLinkResourceByAccountError = AzureOpError;
 /** List all private link resources in a device update account. */
-export const ListPrivateLinkResourceByAccount: API.OperationMethod<
+export const ListPrivateLinkResourceByAccount: API.PaginatedOperationMethod<
   ListPrivateLinkResourceByAccountRequest,
   PrivateLinkResourceListResult,
   ListPrivateLinkResourceByAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  GroupInformation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(400, __c25, 0) as any as S.Schema<ListPrivateLinkResourceByAccountRequest>,
   output: __S(402, __c25, 2) as any as S.Schema<PrivateLinkResourceListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateLinkResourceByAccount",
-}));
+  pagination: { mode: "single", items: "value" } as const,
+})) as any;
 
 export type PrivateEndpointConnectionProxiesCreateOrUpdateError = AzureOpError;
 /** (INTERNAL - DO NOT USE) Creates or updates the specified private endpoint connection proxy resource associated with the device update account. */
@@ -1629,7 +1716,8 @@ export const PrivateEndpointConnectionProxiesCreateOrUpdate: API.OperationMethod
     __c14,
     8,
   ) as any as S.Schema<PrivateEndpointConnectionProxiesCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1646,7 +1734,8 @@ export const PrivateEndpointConnectionsCreateOrUpdate: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c30, 0) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateRequest>,
   output: __S(193, __c12, 1) as any as S.Schema<PrivateEndpointConnectionsCreateOrUpdateResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1663,7 +1752,8 @@ export const UpdateAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(496, __c31, 0) as any as S.Schema<UpdateAccountRequest>,
   output: __S(135, __c8, 7) as any as S.Schema<UpdateAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1680,7 +1770,8 @@ export const UpdateInstance: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(512, __c32, 0) as any as S.Schema<UpdateInstanceRequest>,
   output: __S(468, __c29, 4) as any as S.Schema<UpdateInstanceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1705,7 +1796,8 @@ export const UpdatePrivateEndpointConnectionProxyPrivateEndpointProperties: API.
     __c2,
     0,
   ) as any as S.Schema<UpdatePrivateEndpointConnectionProxyPrivateEndpointPropertiesResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1722,7 +1814,8 @@ export const ValidatePrivateEndpointConnectionProxy: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(544, __c34, 0) as any as S.Schema<ValidatePrivateEndpointConnectionProxyRequest>,
   output: __S(32, __c2, 0) as any as S.Schema<ValidatePrivateEndpointConnectionProxyResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2126,12 +2219,14 @@ function __c18(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/accounts",
             code: 200,
             apiVersion: "2023-07-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountByResourceGroupRequest" });
@@ -2145,7 +2240,7 @@ function __c19(j: number): any {
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(304, __c19, 0)),
+          value: __S(304, __c19, 0),
         }),
       ).annotate({ identifier: "AccountList" });
   }
@@ -2156,12 +2251,14 @@ function __c20(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.DeviceUpdate/accounts",
             code: 200,
             apiVersion: "2023-07-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListAccountBySubscriptionRequest" });
@@ -2175,12 +2272,14 @@ function __c21(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DeviceUpdate/accounts/{accountName}/instances",
             code: 200,
             apiVersion: "2023-07-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListInstanceByAccountRequest" });
@@ -2190,7 +2289,7 @@ function __c21(j: number): any {
       return S.suspend(() =>
         S.Struct({
           nextLink: S.optional(S.String),
-          value: S.optional(__S(337, __c21, 1)),
+          value: __S(337, __c21, 1),
         }),
       ).annotate({ identifier: "InstanceList" });
   }
@@ -2199,12 +2298,15 @@ function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.DeviceUpdate/operations",
             code: 200,
             apiVersion: "2023-07-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -2232,7 +2334,7 @@ function __c22(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(355, __c22, 3)),
+          value: __S(355, __c22, 3),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListOperationsResponse" });
@@ -2258,7 +2360,7 @@ function __c23(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(112, __c7, 0)),
+          value: __S(112, __c7, 0),
         }),
       ).annotate({ identifier: "ListPrivateEndpointConnectionByAccountResponse" });
   }
@@ -2285,7 +2387,7 @@ function __c24(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(385, __c24, 1)),
+          value: __S(385, __c24, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateEndpointConnectionProxyListResult" });
@@ -2313,7 +2415,7 @@ function __c25(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.optional(__S(401, __c25, 1)),
+          value: __S(401, __c25, 1),
           nextLink: S.optional(S.String),
         }),
       ).annotate({ identifier: "PrivateLinkResourceListResult" });

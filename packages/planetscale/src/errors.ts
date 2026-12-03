@@ -28,6 +28,7 @@ export {
 export type { DefaultErrors } from "@distilled.cloud/core/errors";
 
 import * as Category from "@distilled.cloud/core/category";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /**
@@ -38,11 +39,10 @@ export { HTTP_STATUS_MAP as ERROR_CODE_MAP } from "@distilled.cloud/core/errors"
 
 /** Unknown PlanetScale error -- returned when nothing else matches the failure. */
 export class UnknownPlanetScaleError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownPlanetScaleError>()("UnknownPlanetScaleError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownPlanetScaleError>()(
+    "UnknownPlanetScaleError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper (kept for v0 surface parity). */
 export class PlanetScaleParseError
@@ -50,3 +50,11 @@ export class PlanetScaleParseError
     body: Schema.Unknown,
     cause: Schema.Unknown,
   }).pipe(Category.withParseError) {}
+
+/**
+ * The errors declared on the PlanetScale service: any operation can return
+ * them, and every generated operation lists them as its `serviceErrors`. Today
+ * that is each of core's status classes (401, 403, 404, 429, the 5xx ...).
+ */
+export const PlanetScaleServiceErrors = API_ERRORS;
+export type PlanetScaleServiceError = InstanceType<(typeof PlanetScaleServiceErrors)[number]>;

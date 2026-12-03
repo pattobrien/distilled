@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -190,38 +192,38 @@ export type TagList = Tag[];
 export interface ConvertRecoveryPointToSnapshotRequest {
   recoveryPointId: string;
   snapshotName: string;
-  retentionPeriod?: number;
-  tags?: Tag[];
+  retentionPeriod?: number | undefined;
+  tags?: Tag[] | undefined;
 }
 export type SnapshotStatus = string;
 export type KmsKeyId = string;
 export type AccountIdList = string[];
 export interface Snapshot {
-  namespaceName?: string;
-  namespaceArn?: string;
-  snapshotName?: string;
-  snapshotCreateTime?: Date;
-  adminUsername?: string;
-  status?: string;
-  kmsKeyId?: string;
-  ownerAccount?: string;
-  totalBackupSizeInMegaBytes?: number;
-  actualIncrementalBackupSizeInMegaBytes?: number;
-  backupProgressInMegaBytes?: number;
-  currentBackupRateInMegaBytesPerSecond?: number;
-  estimatedSecondsToCompletion?: number;
-  elapsedTimeInSeconds?: number;
-  snapshotRetentionPeriod?: number;
-  snapshotRemainingDays?: number;
-  snapshotRetentionStartTime?: Date;
-  snapshotArn?: string;
-  accountsWithRestoreAccess?: string[];
-  accountsWithProvisionedRestoreAccess?: string[];
-  adminPasswordSecretArn?: string;
-  adminPasswordSecretKmsKeyId?: string;
+  namespaceName?: string | undefined;
+  namespaceArn?: string | undefined;
+  snapshotName?: string | undefined;
+  snapshotCreateTime?: Date | undefined;
+  adminUsername?: string | undefined;
+  status?: string | undefined;
+  kmsKeyId?: string | undefined;
+  ownerAccount?: string | undefined;
+  totalBackupSizeInMegaBytes?: number | undefined;
+  actualIncrementalBackupSizeInMegaBytes?: number | undefined;
+  backupProgressInMegaBytes?: number | undefined;
+  currentBackupRateInMegaBytesPerSecond?: number | undefined;
+  estimatedSecondsToCompletion?: number | undefined;
+  elapsedTimeInSeconds?: number | undefined;
+  snapshotRetentionPeriod?: number | undefined;
+  snapshotRemainingDays?: number | undefined;
+  snapshotRetentionStartTime?: Date | undefined;
+  snapshotArn?: string | undefined;
+  accountsWithRestoreAccess?: string[] | undefined;
+  accountsWithProvisionedRestoreAccess?: string[] | undefined;
+  adminPasswordSecretArn?: string | undefined;
+  adminPasswordSecretKmsKeyId?: string | undefined;
 }
 export interface ConvertRecoveryPointToSnapshotResponse {
-  snapshot?: Snapshot;
+  snapshot?: Snapshot | undefined;
 }
 export type WorkgroupName = string;
 export type CustomDomainName = string;
@@ -232,10 +234,10 @@ export interface CreateCustomDomainAssociationRequest {
   customDomainCertificateArn: string;
 }
 export interface CreateCustomDomainAssociationResponse {
-  customDomainName?: string;
-  workgroupName?: string;
-  customDomainCertificateArn?: string;
-  customDomainCertificateExpiryTime?: Date;
+  customDomainName?: string | undefined;
+  workgroupName?: string | undefined;
+  customDomainCertificateArn?: string | undefined;
+  customDomainCertificateExpiryTime?: Date | undefined;
 }
 export type SubnetId = string;
 export type SubnetIdList = string[];
@@ -246,41 +248,41 @@ export interface CreateEndpointAccessRequest {
   endpointName: string;
   subnetIds: string[];
   workgroupName: string;
-  vpcSecurityGroupIds?: string[];
-  ownerAccount?: string;
+  vpcSecurityGroupIds?: string[] | undefined;
+  ownerAccount?: string | undefined;
 }
 export interface VpcSecurityGroupMembership {
-  vpcSecurityGroupId?: string;
-  status?: string;
+  vpcSecurityGroupId?: string | undefined;
+  status?: string | undefined;
 }
 export type VpcSecurityGroupMembershipList = VpcSecurityGroupMembership[];
 export interface NetworkInterface {
-  networkInterfaceId?: string;
-  subnetId?: string;
-  privateIpAddress?: string;
-  availabilityZone?: string;
-  ipv6Address?: string;
+  networkInterfaceId?: string | undefined;
+  subnetId?: string | undefined;
+  privateIpAddress?: string | undefined;
+  availabilityZone?: string | undefined;
+  ipv6Address?: string | undefined;
 }
 export type NetworkInterfaceList = NetworkInterface[];
 export interface VpcEndpoint {
-  vpcEndpointId?: string;
-  vpcId?: string;
-  networkInterfaces?: NetworkInterface[];
+  vpcEndpointId?: string | undefined;
+  vpcId?: string | undefined;
+  networkInterfaces?: NetworkInterface[] | undefined;
 }
 export interface EndpointAccess {
-  endpointName?: string;
-  endpointStatus?: string;
-  workgroupName?: string;
-  endpointCreateTime?: Date;
-  port?: number;
-  address?: string;
-  subnetIds?: string[];
-  vpcSecurityGroups?: VpcSecurityGroupMembership[];
-  vpcEndpoint?: VpcEndpoint;
-  endpointArn?: string;
+  endpointName?: string | undefined;
+  endpointStatus?: string | undefined;
+  workgroupName?: string | undefined;
+  endpointCreateTime?: Date | undefined;
+  port?: number | undefined;
+  address?: string | undefined;
+  subnetIds?: string[] | undefined;
+  vpcSecurityGroups?: VpcSecurityGroupMembership[] | undefined;
+  vpcEndpoint?: VpcEndpoint | undefined;
+  endpointArn?: string | undefined;
 }
 export interface CreateEndpointAccessResponse {
-  endpoint?: EndpointAccess;
+  endpoint?: EndpointAccess | undefined;
 }
 export type NamespaceName = string;
 export type DbUser = string | redacted.Redacted<string>;
@@ -290,19 +292,35 @@ export type IamRoleArnList = string[];
 export type LogExport = string;
 export type LogExportList = string[];
 export type RedshiftIdcApplicationArn = string;
+export type IdentityFederationMode = string;
+export interface IdentityFederationSetting {
+  mode?: string | undefined;
+  inherited?: boolean | undefined;
+}
+export type SystemRoleName = string;
+export type SystemRoleNameList = string[];
+export interface SystemRolesFederationSetting {
+  roles?: string[] | undefined;
+  inherited?: boolean | undefined;
+}
+export interface IdentityConfiguration {
+  identityFederation?: IdentityFederationSetting | undefined;
+  systemRolesFederation?: SystemRolesFederationSetting | undefined;
+}
 export interface CreateNamespaceRequest {
   namespaceName: string;
-  adminUsername?: string | redacted.Redacted<string>;
-  adminUserPassword?: string | redacted.Redacted<string>;
-  dbName?: string;
-  kmsKeyId?: string;
-  defaultIamRoleArn?: string;
-  iamRoles?: string[];
-  logExports?: string[];
-  tags?: Tag[];
-  manageAdminPassword?: boolean;
-  adminPasswordSecretKmsKeyId?: string;
-  redshiftIdcApplicationArn?: string;
+  adminUsername?: string | redacted.Redacted<string> | undefined;
+  adminUserPassword?: string | redacted.Redacted<string> | undefined;
+  dbName?: string | undefined;
+  kmsKeyId?: string | undefined;
+  defaultIamRoleArn?: string | undefined;
+  iamRoles?: string[] | undefined;
+  logExports?: string[] | undefined;
+  tags?: Tag[] | undefined;
+  manageAdminPassword?: boolean | undefined;
+  adminPasswordSecretKmsKeyId?: string | undefined;
+  redshiftIdcApplicationArn?: string | undefined;
+  identityConfiguration?: IdentityConfiguration | undefined;
 }
 export type NamespaceStatus = string;
 export type S3TableName = string;
@@ -310,39 +328,40 @@ export type S3TableNameList = string[];
 export type S3TableGranularity = string;
 export type S3TableLastIngestionTimeMap = { [key: string]: string | undefined };
 export interface S3TablePublishStatus {
-  s3Tables?: string[];
-  s3TableNamespace?: string;
-  s3TableGranularity?: string;
-  enabledAll?: boolean;
-  lastIngestionTimes?: { [key: string]: string | undefined };
+  s3Tables?: string[] | undefined;
+  s3TableNamespace?: string | undefined;
+  s3TableGranularity?: string | undefined;
+  enabledAll?: boolean | undefined;
+  lastIngestionTimes?: { [key: string]: string | undefined } | undefined;
 }
 export interface Namespace {
-  namespaceArn?: string;
-  namespaceId?: string;
-  namespaceName?: string;
-  adminUsername?: string | redacted.Redacted<string>;
-  dbName?: string;
-  kmsKeyId?: string;
-  defaultIamRoleArn?: string;
-  iamRoles?: string[];
-  logExports?: string[];
-  status?: string;
-  creationDate?: Date;
-  adminPasswordSecretArn?: string;
-  adminPasswordSecretKmsKeyId?: string;
-  lakehouseRegistrationStatus?: string;
-  catalogArn?: string;
-  s3TablePublishStatus?: S3TablePublishStatus;
+  namespaceArn?: string | undefined;
+  namespaceId?: string | undefined;
+  namespaceName?: string | undefined;
+  adminUsername?: string | redacted.Redacted<string> | undefined;
+  dbName?: string | undefined;
+  kmsKeyId?: string | undefined;
+  defaultIamRoleArn?: string | undefined;
+  iamRoles?: string[] | undefined;
+  logExports?: string[] | undefined;
+  status?: string | undefined;
+  creationDate?: Date | undefined;
+  adminPasswordSecretArn?: string | undefined;
+  adminPasswordSecretKmsKeyId?: string | undefined;
+  lakehouseRegistrationStatus?: string | undefined;
+  catalogArn?: string | undefined;
+  s3TablePublishStatus?: S3TablePublishStatus | undefined;
+  identityConfiguration?: IdentityConfiguration | undefined;
 }
 export interface CreateNamespaceResponse {
-  namespace?: Namespace;
+  namespace?: Namespace | undefined;
 }
 export type Capacity = number;
 export type OfferingId = string;
 export interface CreateReservationRequest {
   capacity: number;
   offeringId: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export type ReservationId = string;
 export type ReservationArn = string;
@@ -351,87 +370,109 @@ export type Charge = number;
 export type CurrencyCode = string;
 export type OfferingType = string;
 export interface ReservationOffering {
-  offeringId?: string;
-  duration?: number;
-  upfrontCharge?: number;
-  hourlyCharge?: number;
-  currencyCode?: string;
-  offeringType?: string;
+  offeringId?: string | undefined;
+  duration?: number | undefined;
+  upfrontCharge?: number | undefined;
+  hourlyCharge?: number | undefined;
+  currencyCode?: string | undefined;
+  offeringType?: string | undefined;
 }
 export type Status = string;
 export interface Reservation {
-  reservationId?: string;
-  reservationArn?: string;
-  startDate?: Date;
-  endDate?: Date;
-  capacity?: number;
-  offering?: ReservationOffering;
-  status?: string;
+  reservationId?: string | undefined;
+  reservationArn?: string | undefined;
+  startDate?: Date | undefined;
+  endDate?: Date | undefined;
+  capacity?: number | undefined;
+  offering?: ReservationOffering | undefined;
+  status?: string | undefined;
 }
 export interface CreateReservationResponse {
-  reservation?: Reservation;
+  reservation?: Reservation | undefined;
+}
+export type AmazonResourceName = string;
+export type RoleTypeName = string;
+export interface IamPrincipalInput {
+  arn: string;
+}
+export type PrincipalInput = { iam: IamPrincipalInput };
+export interface CreateRoleAssociationRequest {
+  targetArn: string;
+  roleType: string;
+  principal: PrincipalInput;
+}
+export type IamUniqueId = string;
+export interface IamPrincipalOutput {
+  arn: string;
+  resolvedUniqueId?: string | undefined;
+}
+export type PrincipalOutput = { iam: IamPrincipalOutput };
+export interface CreateRoleAssociationResponse {
+  targetArn?: string | undefined;
+  roleType?: string | undefined;
+  principal?: PrincipalOutput | undefined;
 }
 export type ScheduledActionName = string;
 export type SnapshotNamePrefix = string;
 export interface CreateSnapshotScheduleActionParameters {
   namespaceName: string;
   snapshotNamePrefix: string;
-  retentionPeriod?: number;
-  tags?: Tag[];
+  retentionPeriod?: number | undefined;
+  tags?: Tag[] | undefined;
 }
 export type TargetAction = { createSnapshot: CreateSnapshotScheduleActionParameters };
-export type Schedule = { at: Date; cron?: never } | { at?: never; cron: string };
+export type Schedule = { at: Date; cron?: undefined } | { at?: undefined; cron: string };
 export interface CreateScheduledActionRequest {
   scheduledActionName: string;
   targetAction: TargetAction;
   schedule: Schedule;
   roleArn: string;
   namespaceName: string;
-  enabled?: boolean;
-  scheduledActionDescription?: string;
-  startTime?: Date;
-  endTime?: Date;
+  enabled?: boolean | undefined;
+  scheduledActionDescription?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
 }
 export type NextInvocationsList = Date[];
 export type State = string;
 export interface ScheduledActionResponse {
-  scheduledActionName?: string;
-  schedule?: Schedule;
-  scheduledActionDescription?: string;
-  nextInvocations?: Date[];
-  roleArn?: string;
-  state?: string;
-  startTime?: Date;
-  endTime?: Date;
-  targetAction?: TargetAction;
-  namespaceName?: string;
-  scheduledActionUuid?: string;
+  scheduledActionName?: string | undefined;
+  schedule?: Schedule | undefined;
+  scheduledActionDescription?: string | undefined;
+  nextInvocations?: Date[] | undefined;
+  roleArn?: string | undefined;
+  state?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
+  targetAction?: TargetAction | undefined;
+  namespaceName?: string | undefined;
+  scheduledActionUuid?: string | undefined;
 }
 export interface CreateScheduledActionResponse {
-  scheduledAction?: ScheduledActionResponse;
+  scheduledAction?: ScheduledActionResponse | undefined;
 }
 export interface CreateSnapshotRequest {
   namespaceName: string;
   snapshotName: string;
-  retentionPeriod?: number;
-  tags?: Tag[];
+  retentionPeriod?: number | undefined;
+  tags?: Tag[] | undefined;
 }
 export interface CreateSnapshotResponse {
-  snapshot?: Snapshot;
+  snapshot?: Snapshot | undefined;
 }
 export interface CreateSnapshotCopyConfigurationRequest {
   namespaceName: string;
   destinationRegion: string;
-  snapshotRetentionPeriod?: number;
-  destinationKmsKeyId?: string;
+  snapshotRetentionPeriod?: number | undefined;
+  destinationKmsKeyId?: string | undefined;
 }
 export interface SnapshotCopyConfiguration {
-  snapshotCopyConfigurationId?: string;
-  snapshotCopyConfigurationArn?: string;
-  namespaceName?: string;
-  destinationRegion?: string;
-  snapshotRetentionPeriod?: number;
-  destinationKmsKeyId?: string;
+  snapshotCopyConfigurationId?: string | undefined;
+  snapshotCopyConfigurationArn?: string | undefined;
+  namespaceName?: string | undefined;
+  destinationRegion?: string | undefined;
+  snapshotRetentionPeriod?: number | undefined;
+  destinationKmsKeyId?: string | undefined;
 }
 export interface CreateSnapshotCopyConfigurationResponse {
   snapshotCopyConfiguration: SnapshotCopyConfiguration;
@@ -443,93 +484,93 @@ export interface CreateUsageLimitRequest {
   resourceArn: string;
   usageType: string;
   amount: number;
-  period?: string;
-  breachAction?: string;
+  period?: string | undefined;
+  breachAction?: string | undefined;
 }
 export interface UsageLimit {
-  usageLimitId?: string;
-  usageLimitArn?: string;
-  resourceArn?: string;
-  usageType?: string;
-  amount?: number;
-  period?: string;
-  breachAction?: string;
+  usageLimitId?: string | undefined;
+  usageLimitArn?: string | undefined;
+  resourceArn?: string | undefined;
+  usageType?: string | undefined;
+  amount?: number | undefined;
+  period?: string | undefined;
+  breachAction?: string | undefined;
 }
 export interface CreateUsageLimitResponse {
-  usageLimit?: UsageLimit;
+  usageLimit?: UsageLimit | undefined;
 }
 export type ParameterKey = string;
 export type ParameterValue = string;
 export interface ConfigParameter {
-  parameterKey?: string;
-  parameterValue?: string;
+  parameterKey?: string | undefined;
+  parameterValue?: string | undefined;
 }
 export type ConfigParameterList = ConfigParameter[];
 export type SecurityGroupId = string;
 export type SecurityGroupIdList = string[];
 export type PerformanceTargetStatus = string;
 export interface PerformanceTarget {
-  status?: string;
-  level?: number;
+  status?: string | undefined;
+  level?: number | undefined;
 }
 export type IpAddressType = string;
 export type TrackName = string;
 export interface CreateWorkgroupRequest {
   workgroupName: string;
   namespaceName: string;
-  baseCapacity?: number;
-  enhancedVpcRouting?: boolean;
-  configParameters?: ConfigParameter[];
-  securityGroupIds?: string[];
-  subnetIds?: string[];
-  publiclyAccessible?: boolean;
-  tags?: Tag[];
-  port?: number;
-  maxCapacity?: number;
-  pricePerformanceTarget?: PerformanceTarget;
-  ipAddressType?: string;
-  trackName?: string;
-  extraComputeForAutomaticOptimization?: boolean;
+  baseCapacity?: number | undefined;
+  enhancedVpcRouting?: boolean | undefined;
+  configParameters?: ConfigParameter[] | undefined;
+  securityGroupIds?: string[] | undefined;
+  subnetIds?: string[] | undefined;
+  publiclyAccessible?: boolean | undefined;
+  tags?: Tag[] | undefined;
+  port?: number | undefined;
+  maxCapacity?: number | undefined;
+  pricePerformanceTarget?: PerformanceTarget | undefined;
+  ipAddressType?: string | undefined;
+  trackName?: string | undefined;
+  extraComputeForAutomaticOptimization?: boolean | undefined;
 }
 export type WorkgroupStatus = string;
 export type VpcEndpointList = VpcEndpoint[];
 export interface Endpoint {
-  address?: string;
-  port?: number;
-  vpcEndpoints?: VpcEndpoint[];
+  address?: string | undefined;
+  port?: number | undefined;
+  vpcEndpoints?: VpcEndpoint[] | undefined;
 }
 const Endpoint = /*@__PURE__*/ __L.at(__c1, 4) as any as S.Schema<Endpoint>;
 export type VpcIds = string[];
 export interface Workgroup {
-  workgroupId?: string;
-  workgroupArn?: string;
-  workgroupName?: string;
-  namespaceName?: string;
-  baseCapacity?: number;
-  enhancedVpcRouting?: boolean;
-  configParameters?: ConfigParameter[];
-  securityGroupIds?: string[];
-  subnetIds?: string[];
-  status?: string;
-  endpoint?: Endpoint;
-  publiclyAccessible?: boolean;
-  creationDate?: Date;
-  port?: number;
-  customDomainName?: string;
-  customDomainCertificateArn?: string;
-  customDomainCertificateExpiryTime?: Date;
-  workgroupVersion?: string;
-  patchVersion?: string;
-  maxCapacity?: number;
-  crossAccountVpcs?: string[];
-  ipAddressType?: string;
-  pricePerformanceTarget?: PerformanceTarget;
-  trackName?: string;
-  pendingTrackName?: string;
-  extraComputeForAutomaticOptimization?: boolean;
+  workgroupId?: string | undefined;
+  workgroupArn?: string | undefined;
+  workgroupName?: string | undefined;
+  namespaceName?: string | undefined;
+  baseCapacity?: number | undefined;
+  enhancedVpcRouting?: boolean | undefined;
+  configParameters?: ConfigParameter[] | undefined;
+  securityGroupIds?: string[] | undefined;
+  subnetIds?: string[] | undefined;
+  status?: string | undefined;
+  endpoint?: Endpoint | undefined;
+  publiclyAccessible?: boolean | undefined;
+  creationDate?: Date | undefined;
+  port?: number | undefined;
+  customDomainName?: string | undefined;
+  customDomainCertificateArn?: string | undefined;
+  customDomainCertificateExpiryTime?: Date | undefined;
+  workgroupVersion?: string | undefined;
+  patchVersion?: string | undefined;
+  maxCapacity?: number | undefined;
+  crossAccountVpcs?: string[] | undefined;
+  ipAddressType?: string | undefined;
+  pricePerformanceTarget?: PerformanceTarget | undefined;
+  trackName?: string | undefined;
+  pendingTrackName?: string | undefined;
+  extraComputeForAutomaticOptimization?: boolean | undefined;
 }
 export interface CreateWorkgroupResponse {
-  workgroup?: Workgroup;
+  workgroup?: Workgroup | undefined;
 }
 export interface DeleteCustomDomainAssociationRequest {
   workgroupName: string;
@@ -540,12 +581,12 @@ export interface DeleteEndpointAccessRequest {
   endpointName: string;
 }
 export interface DeleteEndpointAccessResponse {
-  endpoint?: EndpointAccess;
+  endpoint?: EndpointAccess | undefined;
 }
 export interface DeleteNamespaceRequest {
   namespaceName: string;
-  finalSnapshotName?: string;
-  finalSnapshotRetentionPeriod?: number;
+  finalSnapshotName?: string | undefined;
+  finalSnapshotRetentionPeriod?: number | undefined;
 }
 export interface DeleteNamespaceResponse {
   namespace: Namespace;
@@ -554,17 +595,27 @@ export interface DeleteResourcePolicyRequest {
   resourceArn: string;
 }
 export interface DeleteResourcePolicyResponse {}
+export interface DeleteRoleAssociationRequest {
+  targetArn: string;
+  roleType: string;
+  principal: PrincipalInput;
+}
+export interface DeleteRoleAssociationResponse {
+  targetArn?: string | undefined;
+  roleType?: string | undefined;
+  principal?: PrincipalOutput | undefined;
+}
 export interface DeleteScheduledActionRequest {
   scheduledActionName: string;
 }
 export interface DeleteScheduledActionResponse {
-  scheduledAction?: ScheduledActionResponse;
+  scheduledAction?: ScheduledActionResponse | undefined;
 }
 export interface DeleteSnapshotRequest {
   snapshotName: string;
 }
 export interface DeleteSnapshotResponse {
-  snapshot?: Snapshot;
+  snapshot?: Snapshot | undefined;
 }
 export interface DeleteSnapshotCopyConfigurationRequest {
   snapshotCopyConfigurationId: string;
@@ -576,7 +627,7 @@ export interface DeleteUsageLimitRequest {
   usageLimitId: string;
 }
 export interface DeleteUsageLimitResponse {
-  usageLimit?: UsageLimit;
+  usageLimit?: UsageLimit | undefined;
 }
 export interface DeleteWorkgroupRequest {
   workgroupName: string;
@@ -586,40 +637,66 @@ export interface DeleteWorkgroupResponse {
 }
 export type DbName = string;
 export interface GetCredentialsRequest {
-  dbName?: string;
-  durationSeconds?: number;
-  workgroupName?: string;
-  customDomainName?: string;
+  dbName?: string | undefined;
+  durationSeconds?: number | undefined;
+  workgroupName?: string | undefined;
+  customDomainName?: string | undefined;
 }
 export interface GetCredentialsResponse {
-  dbUser?: string | redacted.Redacted<string>;
-  dbPassword?: string | redacted.Redacted<string>;
-  expiration?: Date;
-  nextRefreshTime?: Date;
+  dbUser?: string | redacted.Redacted<string> | undefined;
+  dbPassword?: string | redacted.Redacted<string> | undefined;
+  expiration?: Date | undefined;
+  nextRefreshTime?: Date | undefined;
 }
 export interface GetCustomDomainAssociationRequest {
   customDomainName: string;
   workgroupName: string;
 }
 export interface GetCustomDomainAssociationResponse {
-  customDomainName?: string;
-  workgroupName?: string;
-  customDomainCertificateArn?: string;
-  customDomainCertificateExpiryTime?: Date;
+  customDomainName?: string | undefined;
+  workgroupName?: string | undefined;
+  customDomainCertificateArn?: string | undefined;
+  customDomainCertificateExpiryTime?: Date | undefined;
 }
 export interface GetEndpointAccessRequest {
   endpointName: string;
 }
 export interface GetEndpointAccessResponse {
-  endpoint?: EndpointAccess;
+  endpoint?: EndpointAccess | undefined;
+}
+export interface GetExpressConfigurationRequest {}
+export type ExpressConfigurationName = string;
+export type ExpressS3TableGranularity = string;
+export interface ExpressS3TablePublishStatus {
+  s3Tables?: string[] | undefined;
+  s3TableNamespace?: string | undefined;
+  s3TableGranularity?: string | undefined;
+  enabledAll?: boolean | undefined;
+  lastIngestionTimes?: { [key: string]: string | undefined } | undefined;
+}
+export interface LoggingConfigurationStatus {
+  logExports?: string[] | undefined;
+  s3TablePublishStatus?: ExpressS3TablePublishStatus | undefined;
+}
+export interface ExpressConfiguration {
+  workgroupArn?: string | undefined;
+  workgroupName?: string | undefined;
+  configParameters?: ConfigParameter[] | undefined;
+  maxCapacity?: number | undefined;
+  endpoint?: Endpoint | undefined;
+  dbName?: string | undefined;
+  loggingConfiguration?: LoggingConfigurationStatus | undefined;
+}
+export interface GetExpressConfigurationResponse {
+  expressConfiguration: ExpressConfiguration;
 }
 export type WorkgroupNameList = string[];
 export interface GetIdentityCenterAuthTokenRequest {
   workgroupNames: string[];
 }
 export interface GetIdentityCenterAuthTokenResponse {
-  token?: string | redacted.Redacted<string>;
-  expirationTime?: Date;
+  token?: string | redacted.Redacted<string> | undefined;
+  expirationTime?: Date | undefined;
 }
 export interface GetNamespaceRequest {
   namespaceName: string;
@@ -631,15 +708,15 @@ export interface GetRecoveryPointRequest {
   recoveryPointId: string;
 }
 export interface RecoveryPoint {
-  recoveryPointId?: string;
-  recoveryPointCreateTime?: Date;
-  totalSizeInMegaBytes?: number;
-  namespaceName?: string;
-  workgroupName?: string;
-  namespaceArn?: string;
+  recoveryPointId?: string | undefined;
+  recoveryPointCreateTime?: Date | undefined;
+  totalSizeInMegaBytes?: number | undefined;
+  namespaceName?: string | undefined;
+  workgroupName?: string | undefined;
+  namespaceArn?: string | undefined;
 }
 export interface GetRecoveryPointResponse {
-  recoveryPoint?: RecoveryPoint;
+  recoveryPoint?: RecoveryPoint | undefined;
 }
 export interface GetReservationRequest {
   reservationId: string;
@@ -657,71 +734,71 @@ export interface GetResourcePolicyRequest {
   resourceArn: string;
 }
 export interface ResourcePolicy {
-  resourceArn?: string;
-  policy?: string;
+  resourceArn?: string | undefined;
+  policy?: string | undefined;
 }
 export interface GetResourcePolicyResponse {
-  resourcePolicy?: ResourcePolicy;
+  resourcePolicy?: ResourcePolicy | undefined;
 }
 export interface GetScheduledActionRequest {
   scheduledActionName: string;
 }
 export interface GetScheduledActionResponse {
-  scheduledAction?: ScheduledActionResponse;
+  scheduledAction?: ScheduledActionResponse | undefined;
 }
 export interface GetSnapshotRequest {
-  snapshotName?: string;
-  ownerAccount?: string;
-  snapshotArn?: string;
+  snapshotName?: string | undefined;
+  ownerAccount?: string | undefined;
+  snapshotArn?: string | undefined;
 }
 export interface GetSnapshotResponse {
-  snapshot?: Snapshot;
+  snapshot?: Snapshot | undefined;
 }
 export interface GetTableRestoreStatusRequest {
   tableRestoreRequestId: string;
 }
 export interface TableRestoreStatus {
-  tableRestoreRequestId?: string;
-  status?: string;
-  message?: string;
-  requestTime?: Date;
-  namespaceName?: string;
-  workgroupName?: string;
-  snapshotName?: string;
-  progressInMegaBytes?: number;
-  totalDataInMegaBytes?: number;
-  sourceDatabaseName?: string;
-  sourceSchemaName?: string;
-  sourceTableName?: string;
-  targetDatabaseName?: string;
-  targetSchemaName?: string;
-  newTableName?: string;
-  recoveryPointId?: string;
+  tableRestoreRequestId?: string | undefined;
+  status?: string | undefined;
+  message?: string | undefined;
+  requestTime?: Date | undefined;
+  namespaceName?: string | undefined;
+  workgroupName?: string | undefined;
+  snapshotName?: string | undefined;
+  progressInMegaBytes?: number | undefined;
+  totalDataInMegaBytes?: number | undefined;
+  sourceDatabaseName?: string | undefined;
+  sourceSchemaName?: string | undefined;
+  sourceTableName?: string | undefined;
+  targetDatabaseName?: string | undefined;
+  targetSchemaName?: string | undefined;
+  newTableName?: string | undefined;
+  recoveryPointId?: string | undefined;
 }
 export interface GetTableRestoreStatusResponse {
-  tableRestoreStatus?: TableRestoreStatus;
+  tableRestoreStatus?: TableRestoreStatus | undefined;
 }
 export interface GetTrackRequest {
   trackName: string;
 }
 export interface UpdateTarget {
-  trackName?: string;
-  workgroupVersion?: string;
+  trackName?: string | undefined;
+  workgroupVersion?: string | undefined;
 }
 export type UpdateTargetsList = UpdateTarget[];
 export interface ServerlessTrack {
-  trackName?: string;
-  workgroupVersion?: string;
-  updateTargets?: UpdateTarget[];
+  trackName?: string | undefined;
+  workgroupVersion?: string | undefined;
+  updateTargets?: UpdateTarget[] | undefined;
 }
 export interface GetTrackResponse {
-  track?: ServerlessTrack;
+  track?: ServerlessTrack | undefined;
 }
 export interface GetUsageLimitRequest {
   usageLimitId: string;
 }
 export interface GetUsageLimitResponse {
-  usageLimit?: UsageLimit;
+  usageLimit?: UsageLimit | undefined;
 }
 export interface GetWorkgroupRequest {
   workgroupName: string;
@@ -731,39 +808,39 @@ export interface GetWorkgroupResponse {
 }
 export type PaginationToken = string;
 export interface ListCustomDomainAssociationsRequest {
-  nextToken?: string;
-  maxResults?: number;
-  customDomainName?: string;
-  customDomainCertificateArn?: string;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  customDomainName?: string | undefined;
+  customDomainCertificateArn?: string | undefined;
 }
 export interface Association {
-  customDomainCertificateArn?: string;
-  customDomainCertificateExpiryTime?: Date;
-  customDomainName?: string;
-  workgroupName?: string;
+  customDomainCertificateArn?: string | undefined;
+  customDomainCertificateExpiryTime?: Date | undefined;
+  customDomainName?: string | undefined;
+  workgroupName?: string | undefined;
 }
 export type AssociationList = Association[];
 export interface ListCustomDomainAssociationsResponse {
-  nextToken?: string;
-  associations?: Association[];
+  nextToken?: string | undefined;
+  associations?: Association[] | undefined;
 }
 export interface ListEndpointAccessRequest {
-  nextToken?: string;
-  maxResults?: number;
-  workgroupName?: string;
-  vpcId?: string;
-  ownerAccount?: string;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  workgroupName?: string | undefined;
+  vpcId?: string | undefined;
+  ownerAccount?: string | undefined;
 }
 export type EndpointAccessList = EndpointAccess[];
 export interface ListEndpointAccessResponse {
-  nextToken?: string;
+  nextToken?: string | undefined;
   endpoints: EndpointAccess[];
 }
 export type SourceArn = string;
 export interface ListManagedWorkgroupsRequest {
-  sourceArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  sourceArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type ManagedWorkgroupName = string;
 export type ManagedWorkgroupStatus =
@@ -774,141 +851,154 @@ export type ManagedWorkgroupStatus =
   | "NOT_AVAILABLE"
   | (string & {});
 export interface ManagedWorkgroupListItem {
-  managedWorkgroupName?: string;
-  managedWorkgroupId?: string;
-  sourceArn?: string;
-  status?: ManagedWorkgroupStatus;
-  creationDate?: Date;
+  managedWorkgroupName?: string | undefined;
+  managedWorkgroupId?: string | undefined;
+  sourceArn?: string | undefined;
+  status?: ManagedWorkgroupStatus | undefined;
+  creationDate?: Date | undefined;
 }
 export type ManagedWorkgroups = ManagedWorkgroupListItem[];
 export interface ListManagedWorkgroupsResponse {
-  nextToken?: string;
-  managedWorkgroups?: ManagedWorkgroupListItem[];
+  nextToken?: string | undefined;
+  managedWorkgroups?: ManagedWorkgroupListItem[] | undefined;
 }
 export interface ListNamespacesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type NamespaceList = Namespace[];
 export interface ListNamespacesResponse {
-  nextToken?: string;
+  nextToken?: string | undefined;
   namespaces: Namespace[];
 }
 export interface ListRecoveryPointsRequest {
-  nextToken?: string;
-  maxResults?: number;
-  startTime?: Date;
-  endTime?: Date;
-  namespaceName?: string;
-  namespaceArn?: string;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
+  namespaceName?: string | undefined;
+  namespaceArn?: string | undefined;
 }
 export type RecoveryPointList = RecoveryPoint[];
 export interface ListRecoveryPointsResponse {
-  recoveryPoints?: RecoveryPoint[];
-  nextToken?: string;
+  recoveryPoints?: RecoveryPoint[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListReservationOfferingsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type ReservationOfferingsList = ReservationOffering[];
 export interface ListReservationOfferingsResponse {
   reservationOfferingsList: ReservationOffering[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListReservationsRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type ReservationsList = Reservation[];
 export interface ListReservationsResponse {
   reservationsList: Reservation[];
-  nextToken?: string;
+  nextToken?: string | undefined;
+}
+export interface ListRoleAssociationsRequest {
+  targetArn: string;
+  roleType?: string | undefined;
+}
+export type PrincipalOutputList = PrincipalOutput[];
+export interface RoleAssociationEntry {
+  roleType: string;
+  principals: PrincipalOutput[];
+}
+export type RoleAssociationList = RoleAssociationEntry[];
+export interface ListRoleAssociationsResponse {
+  targetArn?: string | undefined;
+  roleAssociations: RoleAssociationEntry[];
 }
 export interface ListScheduledActionsRequest {
-  nextToken?: string;
-  maxResults?: number;
-  namespaceName?: string;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  namespaceName?: string | undefined;
 }
 export interface ScheduledActionAssociation {
-  namespaceName?: string;
-  scheduledActionName?: string;
+  namespaceName?: string | undefined;
+  scheduledActionName?: string | undefined;
 }
 export type ScheduledActionsList = ScheduledActionAssociation[];
 export interface ListScheduledActionsResponse {
-  nextToken?: string;
-  scheduledActions?: ScheduledActionAssociation[];
+  nextToken?: string | undefined;
+  scheduledActions?: ScheduledActionAssociation[] | undefined;
 }
 export interface ListSnapshotCopyConfigurationsRequest {
-  namespaceName?: string;
-  nextToken?: string;
-  maxResults?: number;
+  namespaceName?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type SnapshotCopyConfigurations = SnapshotCopyConfiguration[];
 export interface ListSnapshotCopyConfigurationsResponse {
-  nextToken?: string;
+  nextToken?: string | undefined;
   snapshotCopyConfigurations: SnapshotCopyConfiguration[];
 }
 export interface ListSnapshotsRequest {
-  nextToken?: string;
-  maxResults?: number;
-  namespaceName?: string;
-  namespaceArn?: string;
-  ownerAccount?: string;
-  startTime?: Date;
-  endTime?: Date;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  namespaceName?: string | undefined;
+  namespaceArn?: string | undefined;
+  ownerAccount?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
 }
 export type SnapshotList = Snapshot[];
 export interface ListSnapshotsResponse {
-  nextToken?: string;
-  snapshots?: Snapshot[];
+  nextToken?: string | undefined;
+  snapshots?: Snapshot[] | undefined;
 }
 export interface ListTableRestoreStatusRequest {
-  nextToken?: string;
-  maxResults?: number;
-  namespaceName?: string;
-  workgroupName?: string;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  namespaceName?: string | undefined;
+  workgroupName?: string | undefined;
 }
 export type TableRestoreStatusList = TableRestoreStatus[];
 export interface ListTableRestoreStatusResponse {
-  nextToken?: string;
-  tableRestoreStatuses?: TableRestoreStatus[];
+  nextToken?: string | undefined;
+  tableRestoreStatuses?: TableRestoreStatus[] | undefined;
 }
-export type AmazonResourceName = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface ListTracksRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type TrackList = ServerlessTrack[];
 export interface ListTracksResponse {
-  tracks?: ServerlessTrack[];
-  nextToken?: string;
+  tracks?: ServerlessTrack[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListUsageLimitsRequest {
-  resourceArn?: string;
-  usageType?: string;
-  nextToken?: string;
-  maxResults?: number;
+  resourceArn?: string | undefined;
+  usageType?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type UsageLimits = UsageLimit[];
 export interface ListUsageLimitsResponse {
-  usageLimits?: UsageLimit[];
-  nextToken?: string;
+  usageLimits?: UsageLimit[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface ListWorkgroupsRequest {
-  nextToken?: string;
-  maxResults?: number;
-  ownerAccount?: string;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  ownerAccount?: string | undefined;
 }
 export type WorkgroupList = Workgroup[];
 export interface ListWorkgroupsResponse {
-  nextToken?: string;
+  nextToken?: string | undefined;
   workgroups: Workgroup[];
 }
 export interface PutResourcePolicyRequest {
@@ -916,62 +1006,62 @@ export interface PutResourcePolicyRequest {
   policy: string;
 }
 export interface PutResourcePolicyResponse {
-  resourcePolicy?: ResourcePolicy;
+  resourcePolicy?: ResourcePolicy | undefined;
 }
 export interface RestoreFromRecoveryPointRequest {
   recoveryPointId: string;
   namespaceName: string;
   workgroupName: string;
-  maintainIntegration?: boolean;
+  maintainIntegration?: boolean | undefined;
 }
 export interface RestoreFromRecoveryPointResponse {
-  recoveryPointId?: string;
-  namespace?: Namespace;
+  recoveryPointId?: string | undefined;
+  namespace?: Namespace | undefined;
 }
 export interface RestoreFromSnapshotRequest {
   namespaceName: string;
   workgroupName: string;
-  snapshotName?: string;
-  snapshotArn?: string;
-  ownerAccount?: string;
-  manageAdminPassword?: boolean;
-  adminPasswordSecretKmsKeyId?: string;
-  maintainIntegration?: boolean;
+  snapshotName?: string | undefined;
+  snapshotArn?: string | undefined;
+  ownerAccount?: string | undefined;
+  manageAdminPassword?: boolean | undefined;
+  adminPasswordSecretKmsKeyId?: string | undefined;
+  maintainIntegration?: boolean | undefined;
 }
 export interface RestoreFromSnapshotResponse {
-  snapshotName?: string;
-  ownerAccount?: string;
-  namespace?: Namespace;
+  snapshotName?: string | undefined;
+  ownerAccount?: string | undefined;
+  namespace?: Namespace | undefined;
 }
 export interface RestoreTableFromRecoveryPointRequest {
   namespaceName: string;
   workgroupName: string;
   recoveryPointId: string;
   sourceDatabaseName: string;
-  sourceSchemaName?: string;
+  sourceSchemaName?: string | undefined;
   sourceTableName: string;
-  targetDatabaseName?: string;
-  targetSchemaName?: string;
+  targetDatabaseName?: string | undefined;
+  targetSchemaName?: string | undefined;
   newTableName: string;
-  activateCaseSensitiveIdentifier?: boolean;
+  activateCaseSensitiveIdentifier?: boolean | undefined;
 }
 export interface RestoreTableFromRecoveryPointResponse {
-  tableRestoreStatus?: TableRestoreStatus;
+  tableRestoreStatus?: TableRestoreStatus | undefined;
 }
 export interface RestoreTableFromSnapshotRequest {
   namespaceName: string;
   workgroupName: string;
   snapshotName: string;
   sourceDatabaseName: string;
-  sourceSchemaName?: string;
+  sourceSchemaName?: string | undefined;
   sourceTableName: string;
-  targetDatabaseName?: string;
-  targetSchemaName?: string;
+  targetDatabaseName?: string | undefined;
+  targetSchemaName?: string | undefined;
   newTableName: string;
-  activateCaseSensitiveIdentifier?: boolean;
+  activateCaseSensitiveIdentifier?: boolean | undefined;
 }
 export interface RestoreTableFromSnapshotResponse {
-  tableRestoreStatus?: TableRestoreStatus;
+  tableRestoreStatus?: TableRestoreStatus | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -990,105 +1080,122 @@ export interface UpdateCustomDomainAssociationRequest {
   customDomainCertificateArn: string;
 }
 export interface UpdateCustomDomainAssociationResponse {
-  customDomainName?: string;
-  workgroupName?: string;
-  customDomainCertificateArn?: string;
-  customDomainCertificateExpiryTime?: Date;
+  customDomainName?: string | undefined;
+  workgroupName?: string | undefined;
+  customDomainCertificateArn?: string | undefined;
+  customDomainCertificateExpiryTime?: Date | undefined;
 }
 export interface UpdateEndpointAccessRequest {
   endpointName: string;
-  vpcSecurityGroupIds?: string[];
+  vpcSecurityGroupIds?: string[] | undefined;
 }
 export interface UpdateEndpointAccessResponse {
-  endpoint?: EndpointAccess;
+  endpoint?: EndpointAccess | undefined;
+}
+export type LogDestinationType = string;
+export type S3TableAction = string;
+export interface LoggingConfiguration {
+  logExports?: string[] | undefined;
+  logDestinationType?: string | undefined;
+  s3TableAction?: string | undefined;
+  s3TableNames?: string[] | undefined;
+  s3TableKmsKeyId?: string | undefined;
+  s3TableGranularity?: string | undefined;
+}
+export interface UpdateExpressConfigurationRequest {
+  configParameters?: ConfigParameter[] | undefined;
+  maxCapacity?: number | undefined;
+  loggingConfiguration?: LoggingConfiguration | undefined;
+}
+export interface UpdateExpressConfigurationResponse {
+  expressConfiguration: ExpressConfiguration;
 }
 export type LakehouseRegistration = string;
 export type CatalogNameString = string;
 export type LakehouseIdcRegistration = string;
 export interface UpdateLakehouseConfigurationRequest {
   namespaceName: string;
-  lakehouseRegistration?: string;
-  catalogName?: string;
-  lakehouseIdcRegistration?: string;
-  lakehouseIdcApplicationArn?: string;
-  dryRun?: boolean;
+  lakehouseRegistration?: string | undefined;
+  catalogName?: string | undefined;
+  lakehouseIdcRegistration?: string | undefined;
+  lakehouseIdcApplicationArn?: string | undefined;
+  dryRun?: boolean | undefined;
 }
 export interface UpdateLakehouseConfigurationResponse {
-  namespaceName?: string;
-  lakehouseIdcApplicationArn?: string;
-  lakehouseRegistrationStatus?: string;
-  catalogArn?: string;
+  namespaceName?: string | undefined;
+  lakehouseIdcApplicationArn?: string | undefined;
+  lakehouseRegistrationStatus?: string | undefined;
+  catalogArn?: string | undefined;
 }
-export type LogDestinationType = string;
-export type S3TableAction = string;
 export interface UpdateNamespaceRequest {
   namespaceName: string;
-  adminUserPassword?: string | redacted.Redacted<string>;
-  adminUsername?: string | redacted.Redacted<string>;
-  kmsKeyId?: string;
-  defaultIamRoleArn?: string;
-  iamRoles?: string[];
-  logExports?: string[];
-  manageAdminPassword?: boolean;
-  adminPasswordSecretKmsKeyId?: string;
-  logDestinationType?: string;
-  s3TableAction?: string;
-  s3TableNames?: string[];
-  s3TableKmsKeyId?: string;
-  s3TableGranularity?: string;
+  adminUserPassword?: string | redacted.Redacted<string> | undefined;
+  adminUsername?: string | redacted.Redacted<string> | undefined;
+  kmsKeyId?: string | undefined;
+  defaultIamRoleArn?: string | undefined;
+  iamRoles?: string[] | undefined;
+  logExports?: string[] | undefined;
+  manageAdminPassword?: boolean | undefined;
+  adminPasswordSecretKmsKeyId?: string | undefined;
+  logDestinationType?: string | undefined;
+  s3TableAction?: string | undefined;
+  s3TableNames?: string[] | undefined;
+  s3TableKmsKeyId?: string | undefined;
+  s3TableGranularity?: string | undefined;
+  identityConfiguration?: IdentityConfiguration | undefined;
 }
 export interface UpdateNamespaceResponse {
   namespace: Namespace;
 }
 export interface UpdateScheduledActionRequest {
   scheduledActionName: string;
-  targetAction?: TargetAction;
-  schedule?: Schedule;
-  roleArn?: string;
-  enabled?: boolean;
-  scheduledActionDescription?: string;
-  startTime?: Date;
-  endTime?: Date;
+  targetAction?: TargetAction | undefined;
+  schedule?: Schedule | undefined;
+  roleArn?: string | undefined;
+  enabled?: boolean | undefined;
+  scheduledActionDescription?: string | undefined;
+  startTime?: Date | undefined;
+  endTime?: Date | undefined;
 }
 export interface UpdateScheduledActionResponse {
-  scheduledAction?: ScheduledActionResponse;
+  scheduledAction?: ScheduledActionResponse | undefined;
 }
 export interface UpdateSnapshotRequest {
   snapshotName: string;
-  retentionPeriod?: number;
+  retentionPeriod?: number | undefined;
 }
 export interface UpdateSnapshotResponse {
-  snapshot?: Snapshot;
+  snapshot?: Snapshot | undefined;
 }
 export interface UpdateSnapshotCopyConfigurationRequest {
   snapshotCopyConfigurationId: string;
-  snapshotRetentionPeriod?: number;
+  snapshotRetentionPeriod?: number | undefined;
 }
 export interface UpdateSnapshotCopyConfigurationResponse {
   snapshotCopyConfiguration: SnapshotCopyConfiguration;
 }
 export interface UpdateUsageLimitRequest {
   usageLimitId: string;
-  amount?: number;
-  breachAction?: string;
+  amount?: number | undefined;
+  breachAction?: string | undefined;
 }
 export interface UpdateUsageLimitResponse {
-  usageLimit?: UsageLimit;
+  usageLimit?: UsageLimit | undefined;
 }
 export interface UpdateWorkgroupRequest {
   workgroupName: string;
-  baseCapacity?: number;
-  enhancedVpcRouting?: boolean;
-  configParameters?: ConfigParameter[];
-  publiclyAccessible?: boolean;
-  subnetIds?: string[];
-  securityGroupIds?: string[];
-  port?: number;
-  maxCapacity?: number;
-  ipAddressType?: string;
-  pricePerformanceTarget?: PerformanceTarget;
-  trackName?: string;
-  extraComputeForAutomaticOptimization?: boolean;
+  baseCapacity?: number | undefined;
+  enhancedVpcRouting?: boolean | undefined;
+  configParameters?: ConfigParameter[] | undefined;
+  publiclyAccessible?: boolean | undefined;
+  subnetIds?: string[] | undefined;
+  securityGroupIds?: string[] | undefined;
+  port?: number | undefined;
+  maxCapacity?: number | undefined;
+  ipAddressType?: string | undefined;
+  pricePerformanceTarget?: PerformanceTarget | undefined;
+  trackName?: string | undefined;
+  extraComputeForAutomaticOptimization?: boolean | undefined;
 }
 export interface UpdateWorkgroupResponse {
   workgroup: Workgroup;
@@ -1105,7 +1212,7 @@ export type ConvertRecoveryPointToSnapshotError =
  * Converts a recovery point to a snapshot. For more information about recovery points and snapshots, see Working with snapshots and recovery points.
  */
 export const convertRecoveryPointToSnapshot: API.OperationMethod<
-  ConvertRecoveryPointToSnapshotRequest,
+  ConvertRecoveryPointToSnapshotRequest & RegionInput,
   ConvertRecoveryPointToSnapshotResponse,
   ConvertRecoveryPointToSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -1120,6 +1227,7 @@ export const convertRecoveryPointToSnapshot: API.OperationMethod<
     TooManyTagsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConvertRecoveryPointToSnapshot",
@@ -1139,7 +1247,7 @@ export type CreateCustomDomainAssociationError =
  * Creates a custom domain association for Amazon Redshift Serverless.
  */
 export const createCustomDomainAssociation: API.OperationMethod<
-  CreateCustomDomainAssociationRequest,
+  CreateCustomDomainAssociationRequest & RegionInput,
   CreateCustomDomainAssociationResponse,
   CreateCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
@@ -1154,6 +1262,7 @@ export const createCustomDomainAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCustomDomainAssociation",
@@ -1173,7 +1282,7 @@ export type CreateEndpointAccessError =
  * Creates an Amazon Redshift Serverless managed VPC endpoint.
  */
 export const createEndpointAccess: API.OperationMethod<
-  CreateEndpointAccessRequest,
+  CreateEndpointAccessRequest & RegionInput,
   CreateEndpointAccessResponse,
   CreateEndpointAccessError,
   Credentials | HttpClient.HttpClient
@@ -1188,6 +1297,7 @@ export const createEndpointAccess: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateEndpointAccess",
@@ -1205,7 +1315,7 @@ export type CreateNamespaceError =
  * Creates a namespace in Amazon Redshift Serverless.
  */
 export const createNamespace: API.OperationMethod<
-  CreateNamespaceRequest,
+  CreateNamespaceRequest & RegionInput,
   CreateNamespaceResponse,
   CreateNamespaceError,
   Credentials | HttpClient.HttpClient
@@ -1213,6 +1323,7 @@ export const createNamespace: API.OperationMethod<
   input: __S(88, __c11, 0) as any as S.Schema<CreateNamespaceRequest>,
   output: __S(89, __c11, 1) as any as S.Schema<CreateNamespaceResponse>,
   errors: [ConflictException, InternalServerException, TooManyTagsException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateNamespace",
@@ -1233,13 +1344,13 @@ export type CreateReservationError =
  * Creates an Amazon Redshift Serverless reservation, which gives you the option to commit to a specified number of Redshift Processing Units (RPUs) for a year at a discount from Serverless on-demand (OD) rates.
  */
 export const createReservation: API.OperationMethod<
-  CreateReservationRequest,
+  CreateReservationRequest & RegionInput,
   CreateReservationResponse,
   CreateReservationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(104, __c13, 0) as any as S.Schema<CreateReservationRequest>,
-  output: __S(105, __c13, 1) as any as S.Schema<CreateReservationResponse>,
+  input: __S(112, __c14, 0) as any as S.Schema<CreateReservationRequest>,
+  output: __S(113, __c14, 1) as any as S.Schema<CreateReservationResponse>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1249,11 +1360,47 @@ export const createReservation: API.OperationMethod<
     TooManyTagsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReservation",
   telemetry: TELEMETRY,
   span: "CreateReservation",
+}));
+
+export type CreateRoleAssociationError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Associates an IAM principal with an Amazon Redshift system-defined role on Amazon Redshift Serverless with express configuration. When the principal connects to the regional endpoint, its database user gets the associated system-defined role for monitoring, operational, or administrative tasks. A role association doesn't give access to your data. You must also have separate permissions to obtain credentials and connect to the regional endpoint. To associate multiple principals or role types, submit a separate request for each association. You can associate up to 10 principals with each role type.
+ */
+export const createRoleAssociation: API.OperationMethod<
+  CreateRoleAssociationRequest & RegionInput,
+  CreateRoleAssociationResponse,
+  CreateRoleAssociationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(136, __c17, 0) as any as S.Schema<CreateRoleAssociationRequest>,
+  output: __S(146, __c18, 2) as any as S.Schema<CreateRoleAssociationResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateRoleAssociation",
+  telemetry: TELEMETRY,
+  span: "CreateRoleAssociation",
 }));
 
 export type CreateScheduledActionError =
@@ -1266,19 +1413,20 @@ export type CreateScheduledActionError =
  * Creates a scheduled action. A scheduled action contains a schedule and an Amazon Redshift API action. For example, you can create a schedule of when to run the `CreateSnapshot` API operation.
  */
 export const createScheduledAction: API.OperationMethod<
-  CreateScheduledActionRequest,
+  CreateScheduledActionRequest & RegionInput,
   CreateScheduledActionResponse,
   CreateScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<CreateScheduledActionRequest>,
-  output: __S(141, __c17, 5) as any as S.Schema<CreateScheduledActionResponse>,
+  input: __S(160, __c20, 0) as any as S.Schema<CreateScheduledActionRequest>,
+  output: __S(173, __c21, 5) as any as S.Schema<CreateScheduledActionResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateScheduledAction",
@@ -1298,12 +1446,12 @@ export type CreateSnapshotError =
  * Creates a snapshot of all databases in a namespace. For more information about snapshots, see Working with snapshots and recovery points.
  */
 export const createSnapshot: API.OperationMethod<
-  CreateSnapshotRequest,
+  CreateSnapshotRequest & RegionInput,
   CreateSnapshotResponse,
   CreateSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<CreateSnapshotRequest>,
+  input: __S(176, __c22, 0) as any as S.Schema<CreateSnapshotRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<CreateSnapshotResponse>,
   errors: [
     ConflictException,
@@ -1313,6 +1461,7 @@ export const createSnapshot: API.OperationMethod<
     TooManyTagsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSnapshot",
@@ -1332,13 +1481,13 @@ export type CreateSnapshotCopyConfigurationError =
  * Creates a snapshot copy configuration that lets you copy snapshots to another Amazon Web Services Region.
  */
 export const createSnapshotCopyConfiguration: API.OperationMethod<
-  CreateSnapshotCopyConfigurationRequest,
+  CreateSnapshotCopyConfigurationRequest & RegionInput,
   CreateSnapshotCopyConfigurationResponse,
   CreateSnapshotCopyConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(152, __c19, 0) as any as S.Schema<CreateSnapshotCopyConfigurationRequest>,
-  output: __S(168, __c21, 0) as any as S.Schema<CreateSnapshotCopyConfigurationResponse>,
+  input: __S(184, __c23, 0) as any as S.Schema<CreateSnapshotCopyConfigurationRequest>,
+  output: __S(200, __c25, 0) as any as S.Schema<CreateSnapshotCopyConfigurationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1347,6 +1496,7 @@ export const createSnapshotCopyConfiguration: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSnapshotCopyConfiguration",
@@ -1365,13 +1515,13 @@ export type CreateUsageLimitError =
  * Creates a usage limit for a specified Amazon Redshift Serverless usage type. The usage limit is identified by the returned usage limit identifier.
  */
 export const createUsageLimit: API.OperationMethod<
-  CreateUsageLimitRequest,
+  CreateUsageLimitRequest & RegionInput,
   CreateUsageLimitResponse,
   CreateUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<CreateUsageLimitRequest>,
-  output: __S(192, __c24, 0) as any as S.Schema<CreateUsageLimitResponse>,
+  input: __S(208, __c26, 0) as any as S.Schema<CreateUsageLimitRequest>,
+  output: __S(224, __c28, 0) as any as S.Schema<CreateUsageLimitResponse>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -1379,6 +1529,7 @@ export const createUsageLimit: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateUsageLimit",
@@ -1409,13 +1560,13 @@ export type CreateWorkgroupError =
  * For more information about VPC BPA, see Block public access to VPCs and subnets in the *Amazon VPC User Guide*.
  */
 export const createWorkgroup: API.OperationMethod<
-  CreateWorkgroupRequest,
+  CreateWorkgroupRequest & RegionInput,
   CreateWorkgroupResponse,
   CreateWorkgroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(200, __c25, 0) as any as S.Schema<CreateWorkgroupRequest>,
-  output: __S(201, __c25, 1) as any as S.Schema<CreateWorkgroupResponse>,
+  input: __S(232, __c29, 0) as any as S.Schema<CreateWorkgroupRequest>,
+  output: __S(233, __c29, 1) as any as S.Schema<CreateWorkgroupResponse>,
   errors: [
     ConflictException,
     InsufficientCapacityException,
@@ -1425,6 +1576,7 @@ export const createWorkgroup: API.OperationMethod<
     TooManyTagsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWorkgroup",
@@ -1444,13 +1596,13 @@ export type DeleteCustomDomainAssociationError =
  * Deletes a custom domain association for Amazon Redshift Serverless.
  */
 export const deleteCustomDomainAssociation: API.OperationMethod<
-  DeleteCustomDomainAssociationRequest,
+  DeleteCustomDomainAssociationRequest & RegionInput,
   DeleteCustomDomainAssociationResponse,
   DeleteCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(216, __c27, 0) as any as S.Schema<DeleteCustomDomainAssociationRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<DeleteCustomDomainAssociationResponse>,
+  input: __S(256, __c32, 0) as any as S.Schema<DeleteCustomDomainAssociationRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<DeleteCustomDomainAssociationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1459,6 +1611,7 @@ export const deleteCustomDomainAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCustomDomainAssociation",
@@ -1476,12 +1629,12 @@ export type DeleteEndpointAccessError =
  * Deletes an Amazon Redshift Serverless managed VPC endpoint.
  */
 export const deleteEndpointAccess: API.OperationMethod<
-  DeleteEndpointAccessRequest,
+  DeleteEndpointAccessRequest & RegionInput,
   DeleteEndpointAccessResponse,
   DeleteEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(232, __c29, 0) as any as S.Schema<DeleteEndpointAccessRequest>,
+  input: __S(272, __c34, 0) as any as S.Schema<DeleteEndpointAccessRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<DeleteEndpointAccessResponse>,
   errors: [
     ConflictException,
@@ -1489,6 +1642,7 @@ export const deleteEndpointAccess: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteEndpointAccess",
@@ -1506,19 +1660,20 @@ export type DeleteNamespaceError =
  * Deletes a namespace from Amazon Redshift Serverless. Before you delete the namespace, you can create a final snapshot that has all of the data within the namespace.
  */
 export const deleteNamespace: API.OperationMethod<
-  DeleteNamespaceRequest,
+  DeleteNamespaceRequest & RegionInput,
   DeleteNamespaceResponse,
   DeleteNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<DeleteNamespaceRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<DeleteNamespaceResponse>,
+  input: __S(280, __c35, 0) as any as S.Schema<DeleteNamespaceRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<DeleteNamespaceResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteNamespace",
@@ -1535,19 +1690,53 @@ export type DeleteResourcePolicyError =
  * Deletes the specified resource policy.
  */
 export const deleteResourcePolicy: API.OperationMethod<
-  DeleteResourcePolicyRequest,
+  DeleteResourcePolicyRequest & RegionInput,
   DeleteResourcePolicyResponse,
   DeleteResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c32, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<DeleteResourcePolicyResponse>,
+  input: __S(296, __c37, 0) as any as S.Schema<DeleteResourcePolicyRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<DeleteResourcePolicyResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteResourcePolicy",
   telemetry: TELEMETRY,
   span: "DeleteResourcePolicy",
+}));
+
+export type DeleteRoleAssociationError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Removes the association, if it exists, between an IAM principal and an Amazon Redshift system-defined role on Amazon Redshift Serverless with express configuration. This operation is idempotent. If the association doesn't exist, the request still succeeds.
+ */
+export const deleteRoleAssociation: API.OperationMethod<
+  DeleteRoleAssociationRequest & RegionInput,
+  DeleteRoleAssociationResponse,
+  DeleteRoleAssociationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(304, __c38, 0) as any as S.Schema<DeleteRoleAssociationRequest>,
+  output: __S(146, __c18, 2) as any as S.Schema<DeleteRoleAssociationResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteRoleAssociation",
+  telemetry: TELEMETRY,
+  span: "DeleteRoleAssociation",
 }));
 
 export type DeleteScheduledActionError =
@@ -1559,14 +1748,15 @@ export type DeleteScheduledActionError =
  * Deletes a scheduled action.
  */
 export const deleteScheduledAction: API.OperationMethod<
-  DeleteScheduledActionRequest,
+  DeleteScheduledActionRequest & RegionInput,
   DeleteScheduledActionResponse,
   DeleteScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<DeleteScheduledActionRequest>,
-  output: __S(141, __c17, 5) as any as S.Schema<DeleteScheduledActionResponse>,
+  input: __S(312, __c39, 0) as any as S.Schema<DeleteScheduledActionRequest>,
+  output: __S(173, __c21, 5) as any as S.Schema<DeleteScheduledActionResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteScheduledAction",
@@ -1584,12 +1774,12 @@ export type DeleteSnapshotError =
  * Deletes a snapshot from Amazon Redshift Serverless.
  */
 export const deleteSnapshot: API.OperationMethod<
-  DeleteSnapshotRequest,
+  DeleteSnapshotRequest & RegionInput,
   DeleteSnapshotResponse,
   DeleteSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c34, 0) as any as S.Schema<DeleteSnapshotRequest>,
+  input: __S(320, __c40, 0) as any as S.Schema<DeleteSnapshotRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<DeleteSnapshotResponse>,
   errors: [
     ConflictException,
@@ -1597,6 +1787,7 @@ export const deleteSnapshot: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSnapshot",
@@ -1615,13 +1806,13 @@ export type DeleteSnapshotCopyConfigurationError =
  * Deletes a snapshot copy configuration
  */
 export const deleteSnapshotCopyConfiguration: API.OperationMethod<
-  DeleteSnapshotCopyConfigurationRequest,
+  DeleteSnapshotCopyConfigurationRequest & RegionInput,
   DeleteSnapshotCopyConfigurationResponse,
   DeleteSnapshotCopyConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(280, __c35, 0) as any as S.Schema<DeleteSnapshotCopyConfigurationRequest>,
-  output: __S(168, __c21, 0) as any as S.Schema<DeleteSnapshotCopyConfigurationResponse>,
+  input: __S(328, __c41, 0) as any as S.Schema<DeleteSnapshotCopyConfigurationRequest>,
+  output: __S(200, __c25, 0) as any as S.Schema<DeleteSnapshotCopyConfigurationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1629,6 +1820,7 @@ export const deleteSnapshotCopyConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSnapshotCopyConfiguration",
@@ -1646,19 +1838,20 @@ export type DeleteUsageLimitError =
  * Deletes a usage limit from Amazon Redshift Serverless.
  */
 export const deleteUsageLimit: API.OperationMethod<
-  DeleteUsageLimitRequest,
+  DeleteUsageLimitRequest & RegionInput,
   DeleteUsageLimitResponse,
   DeleteUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c36, 0) as any as S.Schema<DeleteUsageLimitRequest>,
-  output: __S(192, __c24, 0) as any as S.Schema<DeleteUsageLimitResponse>,
+  input: __S(336, __c42, 0) as any as S.Schema<DeleteUsageLimitRequest>,
+  output: __S(224, __c28, 0) as any as S.Schema<DeleteUsageLimitResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteUsageLimit",
@@ -1676,19 +1869,20 @@ export type DeleteWorkgroupError =
  * Deletes a workgroup.
  */
 export const deleteWorkgroup: API.OperationMethod<
-  DeleteWorkgroupRequest,
+  DeleteWorkgroupRequest & RegionInput,
   DeleteWorkgroupResponse,
   DeleteWorkgroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<DeleteWorkgroupRequest>,
-  output: __S(304, __c38, 0) as any as S.Schema<DeleteWorkgroupResponse>,
+  input: __S(344, __c43, 0) as any as S.Schema<DeleteWorkgroupRequest>,
+  output: __S(352, __c44, 0) as any as S.Schema<DeleteWorkgroupResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWorkgroup",
@@ -1711,14 +1905,15 @@ export type GetCredentialsError =
  * If the `DbName` parameter is specified, the IAM policy must allow access to the resource dbname for the specified database name.
  */
 export const getCredentials: API.OperationMethod<
-  GetCredentialsRequest,
+  GetCredentialsRequest & RegionInput,
   GetCredentialsResponse,
   GetCredentialsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(312, __c39, 0) as any as S.Schema<GetCredentialsRequest>,
-  output: __S(313, __c39, 1) as any as S.Schema<GetCredentialsResponse>,
+  input: __S(360, __c45, 0) as any as S.Schema<GetCredentialsRequest>,
+  output: __S(361, __c45, 1) as any as S.Schema<GetCredentialsResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCredentials",
@@ -1738,12 +1933,12 @@ export type GetCustomDomainAssociationError =
  * Gets information about a specific custom domain association.
  */
 export const getCustomDomainAssociation: API.OperationMethod<
-  GetCustomDomainAssociationRequest,
+  GetCustomDomainAssociationRequest & RegionInput,
   GetCustomDomainAssociationResponse,
   GetCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c40, 0) as any as S.Schema<GetCustomDomainAssociationRequest>,
+  input: __S(368, __c46, 0) as any as S.Schema<GetCustomDomainAssociationRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<GetCustomDomainAssociationResponse>,
   errors: [
     AccessDeniedException,
@@ -1753,6 +1948,7 @@ export const getCustomDomainAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCustomDomainAssociation",
@@ -1770,12 +1966,12 @@ export type GetEndpointAccessError =
  * Returns information, such as the name, about a VPC endpoint.
  */
 export const getEndpointAccess: API.OperationMethod<
-  GetEndpointAccessRequest,
+  GetEndpointAccessRequest & RegionInput,
   GetEndpointAccessResponse,
   GetEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(328, __c41, 0) as any as S.Schema<GetEndpointAccessRequest>,
+  input: __S(376, __c47, 0) as any as S.Schema<GetEndpointAccessRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<GetEndpointAccessResponse>,
   errors: [
     ConflictException,
@@ -1783,11 +1979,45 @@ export const getEndpointAccess: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetEndpointAccess",
   telemetry: TELEMETRY,
   span: "GetEndpointAccess",
+}));
+
+export type GetExpressConfigurationError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the configuration of Amazon Redshift Serverless with express configuration. The first call in an Amazon Web Services account and Amazon Web Services Region activates Amazon Redshift Serverless with express configuration in that Region. To use this operation, you must have the `redshift-serverless:GetExpressConfiguration` permission, and the `iam:CreateServiceLinkedRole` permission if the account doesn't already have the Amazon Redshift service-linked role.
+ */
+export const getExpressConfiguration: API.OperationMethod<
+  GetExpressConfigurationRequest & RegionInput,
+  GetExpressConfigurationResponse,
+  GetExpressConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(384, __c48, 0) as any as S.Schema<GetExpressConfigurationRequest>,
+  output: __S(394, __c49, 2) as any as S.Schema<GetExpressConfigurationResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetExpressConfiguration",
+  telemetry: TELEMETRY,
+  span: "GetExpressConfiguration",
 }));
 
 export type GetIdentityCenterAuthTokenError =
@@ -1807,13 +2037,13 @@ export type GetIdentityCenterAuthTokenError =
  * The Identity and Access Management (IAM) user or role that runs GetIdentityCenterAuthToken must have appropriate permissions to access the specified workgroups and Identity Center integration must be configured for the workgroups.
  */
 export const getIdentityCenterAuthToken: API.OperationMethod<
-  GetIdentityCenterAuthTokenRequest,
+  GetIdentityCenterAuthTokenRequest & RegionInput,
   GetIdentityCenterAuthTokenResponse,
   GetIdentityCenterAuthTokenError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c42, 0) as any as S.Schema<GetIdentityCenterAuthTokenRequest>,
-  output: __S(337, __c42, 1) as any as S.Schema<GetIdentityCenterAuthTokenResponse>,
+  input: __S(400, __c50, 0) as any as S.Schema<GetIdentityCenterAuthTokenRequest>,
+  output: __S(401, __c50, 1) as any as S.Schema<GetIdentityCenterAuthTokenResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1823,6 +2053,7 @@ export const getIdentityCenterAuthToken: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIdentityCenterAuthToken",
@@ -1839,14 +2070,15 @@ export type GetNamespaceError =
  * Returns information about a namespace in Amazon Redshift Serverless.
  */
 export const getNamespace: API.OperationMethod<
-  GetNamespaceRequest,
+  GetNamespaceRequest & RegionInput,
   GetNamespaceResponse,
   GetNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(344, __c43, 0) as any as S.Schema<GetNamespaceRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<GetNamespaceResponse>,
+  input: __S(408, __c51, 0) as any as S.Schema<GetNamespaceRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<GetNamespaceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNamespace",
@@ -1864,19 +2096,20 @@ export type GetRecoveryPointError =
  * Returns information about a recovery point.
  */
 export const getRecoveryPoint: API.OperationMethod<
-  GetRecoveryPointRequest,
+  GetRecoveryPointRequest & RegionInput,
   GetRecoveryPointResponse,
   GetRecoveryPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<GetRecoveryPointRequest>,
-  output: __S(353, __c44, 1) as any as S.Schema<GetRecoveryPointResponse>,
+  input: __S(416, __c52, 0) as any as S.Schema<GetRecoveryPointRequest>,
+  output: __S(417, __c52, 1) as any as S.Schema<GetRecoveryPointResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecoveryPoint",
@@ -1894,19 +2127,20 @@ export type GetReservationError =
  * Gets an Amazon Redshift Serverless reservation. A reservation gives you the option to commit to a specified number of Redshift Processing Units (RPUs) for a year at a discount from Serverless on-demand (OD) rates.
  */
 export const getReservation: API.OperationMethod<
-  GetReservationRequest,
+  GetReservationRequest & RegionInput,
   GetReservationResponse,
   GetReservationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c46, 0) as any as S.Schema<GetReservationRequest>,
-  output: __S(369, __c46, 1) as any as S.Schema<GetReservationResponse>,
+  input: __S(432, __c54, 0) as any as S.Schema<GetReservationRequest>,
+  output: __S(433, __c54, 1) as any as S.Schema<GetReservationResponse>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservation",
@@ -1924,19 +2158,20 @@ export type GetReservationOfferingError =
  * Returns the reservation offering. The offering determines the payment schedule for the reservation.
  */
 export const getReservationOffering: API.OperationMethod<
-  GetReservationOfferingRequest,
+  GetReservationOfferingRequest & RegionInput,
   GetReservationOfferingResponse,
   GetReservationOfferingError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<GetReservationOfferingRequest>,
-  output: __S(377, __c47, 1) as any as S.Schema<GetReservationOfferingResponse>,
+  input: __S(440, __c55, 0) as any as S.Schema<GetReservationOfferingRequest>,
+  output: __S(441, __c55, 1) as any as S.Schema<GetReservationOfferingResponse>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetReservationOffering",
@@ -1953,14 +2188,15 @@ export type GetResourcePolicyError =
  * Returns a resource policy.
  */
 export const getResourcePolicy: API.OperationMethod<
-  GetResourcePolicyRequest,
+  GetResourcePolicyRequest & RegionInput,
   GetResourcePolicyResponse,
   GetResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c48, 0) as any as S.Schema<GetResourcePolicyRequest>,
-  output: __S(393, __c49, 1) as any as S.Schema<GetResourcePolicyResponse>,
+  input: __S(448, __c56, 0) as any as S.Schema<GetResourcePolicyRequest>,
+  output: __S(457, __c57, 1) as any as S.Schema<GetResourcePolicyResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetResourcePolicy",
@@ -1977,14 +2213,15 @@ export type GetScheduledActionError =
  * Returns information about a scheduled action.
  */
 export const getScheduledAction: API.OperationMethod<
-  GetScheduledActionRequest,
+  GetScheduledActionRequest & RegionInput,
   GetScheduledActionResponse,
   GetScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c50, 0) as any as S.Schema<GetScheduledActionRequest>,
-  output: __S(141, __c17, 5) as any as S.Schema<GetScheduledActionResponse>,
+  input: __S(464, __c58, 0) as any as S.Schema<GetScheduledActionRequest>,
+  output: __S(173, __c21, 5) as any as S.Schema<GetScheduledActionResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetScheduledAction",
@@ -2001,14 +2238,15 @@ export type GetSnapshotError =
  * Returns information about a specific snapshot.
  */
 export const getSnapshot: API.OperationMethod<
-  GetSnapshotRequest,
+  GetSnapshotRequest & RegionInput,
   GetSnapshotResponse,
   GetSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(408, __c51, 0) as any as S.Schema<GetSnapshotRequest>,
+  input: __S(472, __c59, 0) as any as S.Schema<GetSnapshotRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<GetSnapshotResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSnapshot",
@@ -2024,14 +2262,15 @@ export type GetTableRestoreStatusError =
  * Returns information about a `TableRestoreStatus` object.
  */
 export const getTableRestoreStatus: API.OperationMethod<
-  GetTableRestoreStatusRequest,
+  GetTableRestoreStatusRequest & RegionInput,
   GetTableRestoreStatusResponse,
   GetTableRestoreStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c52, 0) as any as S.Schema<GetTableRestoreStatusRequest>,
-  output: __S(432, __c54, 0) as any as S.Schema<GetTableRestoreStatusResponse>,
+  input: __S(480, __c60, 0) as any as S.Schema<GetTableRestoreStatusRequest>,
+  output: __S(496, __c62, 0) as any as S.Schema<GetTableRestoreStatusResponse>,
   errors: [ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableRestoreStatus",
@@ -2052,13 +2291,13 @@ export type GetTrackError =
  * Get the Redshift Serverless version for a specified track.
  */
 export const getTrack: API.OperationMethod<
-  GetTrackRequest,
+  GetTrackRequest & RegionInput,
   GetTrackResponse,
   GetTrackError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(440, __c55, 0) as any as S.Schema<GetTrackRequest>,
-  output: __S(441, __c55, 1) as any as S.Schema<GetTrackResponse>,
+  input: __S(504, __c63, 0) as any as S.Schema<GetTrackRequest>,
+  output: __S(505, __c63, 1) as any as S.Schema<GetTrackResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -2068,6 +2307,7 @@ export const getTrack: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTrack",
@@ -2085,19 +2325,20 @@ export type GetUsageLimitError =
  * Returns information about a usage limit.
  */
 export const getUsageLimit: API.OperationMethod<
-  GetUsageLimitRequest,
+  GetUsageLimitRequest & RegionInput,
   GetUsageLimitResponse,
   GetUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(456, __c57, 0) as any as S.Schema<GetUsageLimitRequest>,
-  output: __S(192, __c24, 0) as any as S.Schema<GetUsageLimitResponse>,
+  input: __S(520, __c65, 0) as any as S.Schema<GetUsageLimitRequest>,
+  output: __S(224, __c28, 0) as any as S.Schema<GetUsageLimitResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetUsageLimit",
@@ -2114,14 +2355,15 @@ export type GetWorkgroupError =
  * Returns information about a specific workgroup.
  */
 export const getWorkgroup: API.OperationMethod<
-  GetWorkgroupRequest,
+  GetWorkgroupRequest & RegionInput,
   GetWorkgroupResponse,
   GetWorkgroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c58, 0) as any as S.Schema<GetWorkgroupRequest>,
-  output: __S(304, __c38, 0) as any as S.Schema<GetWorkgroupResponse>,
+  input: __S(528, __c66, 0) as any as S.Schema<GetWorkgroupRequest>,
+  output: __S(352, __c44, 0) as any as S.Schema<GetWorkgroupResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWorkgroup",
@@ -2140,14 +2382,14 @@ export type ListCustomDomainAssociationsError =
  * Lists custom domain associations for Amazon Redshift Serverless.
  */
 export const listCustomDomainAssociations: API.PaginatedOperationMethod<
-  ListCustomDomainAssociationsRequest,
+  ListCustomDomainAssociationsRequest & RegionInput,
   ListCustomDomainAssociationsResponse,
   ListCustomDomainAssociationsError,
   Credentials | HttpClient.HttpClient,
   Association
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(472, __c59, 0) as any as S.Schema<ListCustomDomainAssociationsRequest>,
-  output: __S(475, __c59, 3) as any as S.Schema<ListCustomDomainAssociationsResponse>,
+  input: __S(536, __c67, 0) as any as S.Schema<ListCustomDomainAssociationsRequest>,
+  output: __S(539, __c67, 3) as any as S.Schema<ListCustomDomainAssociationsResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2155,6 +2397,7 @@ export const listCustomDomainAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCustomDomainAssociations",
@@ -2178,20 +2421,21 @@ export type ListEndpointAccessError =
  * Returns an array of `EndpointAccess` objects and relevant information.
  */
 export const listEndpointAccess: API.PaginatedOperationMethod<
-  ListEndpointAccessRequest,
+  ListEndpointAccessRequest & RegionInput,
   ListEndpointAccessResponse,
   ListEndpointAccessError,
   Credentials | HttpClient.HttpClient,
   EndpointAccess
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(480, __c60, 0) as any as S.Schema<ListEndpointAccessRequest>,
-  output: __S(482, __c60, 2) as any as S.Schema<ListEndpointAccessResponse>,
+  input: __S(544, __c68, 0) as any as S.Schema<ListEndpointAccessRequest>,
+  output: __S(546, __c68, 2) as any as S.Schema<ListEndpointAccessResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEndpointAccess",
@@ -2213,15 +2457,16 @@ export type ListManagedWorkgroupsError =
  * Returns information about a list of specified managed workgroups in your account.
  */
 export const listManagedWorkgroups: API.PaginatedOperationMethod<
-  ListManagedWorkgroupsRequest,
+  ListManagedWorkgroupsRequest & RegionInput,
   ListManagedWorkgroupsResponse,
   ListManagedWorkgroupsError,
   Credentials | HttpClient.HttpClient,
   ManagedWorkgroupListItem
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(488, __c61, 0) as any as S.Schema<ListManagedWorkgroupsRequest>,
-  output: __S(491, __c61, 3) as any as S.Schema<ListManagedWorkgroupsResponse>,
+  input: __S(552, __c69, 0) as any as S.Schema<ListManagedWorkgroupsRequest>,
+  output: __S(555, __c69, 3) as any as S.Schema<ListManagedWorkgroupsResponse>,
   errors: [AccessDeniedException, InternalServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListManagedWorkgroups",
@@ -2240,15 +2485,16 @@ export type ListNamespacesError = InternalServerException | ValidationException 
  * Returns information about a list of specified namespaces.
  */
 export const listNamespaces: API.PaginatedOperationMethod<
-  ListNamespacesRequest,
+  ListNamespacesRequest & RegionInput,
   ListNamespacesResponse,
   ListNamespacesError,
   Credentials | HttpClient.HttpClient,
   Namespace
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(496, __c62, 0) as any as S.Schema<ListNamespacesRequest>,
-  output: __S(498, __c62, 2) as any as S.Schema<ListNamespacesResponse>,
+  input: __S(560, __c70, 0) as any as S.Schema<ListNamespacesRequest>,
+  output: __S(562, __c70, 2) as any as S.Schema<ListNamespacesResponse>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListNamespaces",
@@ -2267,15 +2513,16 @@ export type ListRecoveryPointsError = InternalServerException | ValidationExcept
  * Returns an array of recovery points.
  */
 export const listRecoveryPoints: API.PaginatedOperationMethod<
-  ListRecoveryPointsRequest,
+  ListRecoveryPointsRequest & RegionInput,
   ListRecoveryPointsResponse,
   ListRecoveryPointsError,
   Credentials | HttpClient.HttpClient,
   RecoveryPoint
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<ListRecoveryPointsRequest>,
-  output: __S(506, __c63, 2) as any as S.Schema<ListRecoveryPointsResponse>,
+  input: __S(568, __c71, 0) as any as S.Schema<ListRecoveryPointsRequest>,
+  output: __S(570, __c71, 2) as any as S.Schema<ListRecoveryPointsResponse>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecoveryPoints",
@@ -2298,15 +2545,16 @@ export type ListReservationOfferingsError =
  * Returns the current reservation offerings in your account.
  */
 export const listReservationOfferings: API.PaginatedOperationMethod<
-  ListReservationOfferingsRequest,
+  ListReservationOfferingsRequest & RegionInput,
   ListReservationOfferingsResponse,
   ListReservationOfferingsError,
   Credentials | HttpClient.HttpClient,
   ReservationOffering
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(512, __c64, 0) as any as S.Schema<ListReservationOfferingsRequest>,
-  output: __S(514, __c64, 2) as any as S.Schema<ListReservationOfferingsResponse>,
+  input: __S(576, __c72, 0) as any as S.Schema<ListReservationOfferingsRequest>,
+  output: __S(578, __c72, 2) as any as S.Schema<ListReservationOfferingsResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReservationOfferings",
@@ -2329,15 +2577,16 @@ export type ListReservationsError =
  * Returns a list of Reservation objects.
  */
 export const listReservations: API.PaginatedOperationMethod<
-  ListReservationsRequest,
+  ListReservationsRequest & RegionInput,
   ListReservationsResponse,
   ListReservationsError,
   Credentials | HttpClient.HttpClient,
   Reservation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(520, __c65, 0) as any as S.Schema<ListReservationsRequest>,
-  output: __S(522, __c65, 2) as any as S.Schema<ListReservationsResponse>,
+  input: __S(584, __c73, 0) as any as S.Schema<ListReservationsRequest>,
+  output: __S(586, __c73, 2) as any as S.Schema<ListReservationsResponse>,
   errors: [InternalServerException, ThrottlingException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReservations",
@@ -2351,6 +2600,39 @@ export const listReservations: API.PaginatedOperationMethod<
   span: "ListReservations",
 })) as any;
 
+export type ListRoleAssociationsError =
+  | AccessDeniedException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ThrottlingException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Returns the role associations on Amazon Redshift Serverless with express configuration, grouped by role type. The response isn't paginated: it contains at most five role types with up to 10 principals each.
+ */
+export const listRoleAssociations: API.OperationMethod<
+  ListRoleAssociationsRequest & RegionInput,
+  ListRoleAssociationsResponse,
+  ListRoleAssociationsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(592, __c74, 0) as any as S.Schema<ListRoleAssociationsRequest>,
+  output: __S(596, __c74, 4) as any as S.Schema<ListRoleAssociationsResponse>,
+  errors: [
+    AccessDeniedException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ThrottlingException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListRoleAssociations",
+  telemetry: TELEMETRY,
+  span: "ListRoleAssociations",
+}));
+
 export type ListScheduledActionsError =
   | InternalServerException
   | InvalidPaginationException
@@ -2361,20 +2643,21 @@ export type ListScheduledActionsError =
  * Returns a list of scheduled actions. You can use the flags to filter the list of returned scheduled actions.
  */
 export const listScheduledActions: API.PaginatedOperationMethod<
-  ListScheduledActionsRequest,
+  ListScheduledActionsRequest & RegionInput,
   ListScheduledActionsResponse,
   ListScheduledActionsError,
   Credentials | HttpClient.HttpClient,
   ScheduledActionAssociation
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(528, __c66, 0) as any as S.Schema<ListScheduledActionsRequest>,
-  output: __S(531, __c66, 3) as any as S.Schema<ListScheduledActionsResponse>,
+  input: __S(600, __c75, 0) as any as S.Schema<ListScheduledActionsRequest>,
+  output: __S(603, __c75, 3) as any as S.Schema<ListScheduledActionsResponse>,
   errors: [
     InternalServerException,
     InvalidPaginationException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListScheduledActions",
@@ -2399,14 +2682,14 @@ export type ListSnapshotCopyConfigurationsError =
  * Returns a list of snapshot copy configurations.
  */
 export const listSnapshotCopyConfigurations: API.PaginatedOperationMethod<
-  ListSnapshotCopyConfigurationsRequest,
+  ListSnapshotCopyConfigurationsRequest & RegionInput,
   ListSnapshotCopyConfigurationsResponse,
   ListSnapshotCopyConfigurationsError,
   Credentials | HttpClient.HttpClient,
   SnapshotCopyConfiguration
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(536, __c67, 0) as any as S.Schema<ListSnapshotCopyConfigurationsRequest>,
-  output: __S(538, __c67, 2) as any as S.Schema<ListSnapshotCopyConfigurationsResponse>,
+  input: __S(608, __c76, 0) as any as S.Schema<ListSnapshotCopyConfigurationsRequest>,
+  output: __S(610, __c76, 2) as any as S.Schema<ListSnapshotCopyConfigurationsResponse>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -2414,6 +2697,7 @@ export const listSnapshotCopyConfigurations: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSnapshotCopyConfigurations",
@@ -2436,15 +2720,16 @@ export type ListSnapshotsError =
  * Returns a list of snapshots.
  */
 export const listSnapshots: API.PaginatedOperationMethod<
-  ListSnapshotsRequest,
+  ListSnapshotsRequest & RegionInput,
   ListSnapshotsResponse,
   ListSnapshotsError,
   Credentials | HttpClient.HttpClient,
   Snapshot
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(544, __c68, 0) as any as S.Schema<ListSnapshotsRequest>,
-  output: __S(546, __c68, 2) as any as S.Schema<ListSnapshotsResponse>,
+  input: __S(616, __c77, 0) as any as S.Schema<ListSnapshotsRequest>,
+  output: __S(618, __c77, 2) as any as S.Schema<ListSnapshotsResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSnapshots",
@@ -2467,15 +2752,16 @@ export type ListTableRestoreStatusError =
  * Returns information about an array of `TableRestoreStatus` objects.
  */
 export const listTableRestoreStatus: API.PaginatedOperationMethod<
-  ListTableRestoreStatusRequest,
+  ListTableRestoreStatusRequest & RegionInput,
   ListTableRestoreStatusResponse,
   ListTableRestoreStatusError,
   Credentials | HttpClient.HttpClient,
   TableRestoreStatus
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(552, __c69, 0) as any as S.Schema<ListTableRestoreStatusRequest>,
-  output: __S(554, __c69, 2) as any as S.Schema<ListTableRestoreStatusResponse>,
+  input: __S(624, __c78, 0) as any as S.Schema<ListTableRestoreStatusRequest>,
+  output: __S(626, __c78, 2) as any as S.Schema<ListTableRestoreStatusResponse>,
   errors: [InvalidPaginationException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTableRestoreStatus",
@@ -2499,19 +2785,20 @@ export type ListTagsForResourceError =
  * Lists the tags assigned to a resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c70, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(561, __c70, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(632, __c79, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(633, __c79, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2530,14 +2817,14 @@ export type ListTracksError =
  * List the Amazon Redshift Serverless versions.
  */
 export const listTracks: API.PaginatedOperationMethod<
-  ListTracksRequest,
+  ListTracksRequest & RegionInput,
   ListTracksResponse,
   ListTracksError,
   Credentials | HttpClient.HttpClient,
   ServerlessTrack
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(568, __c71, 0) as any as S.Schema<ListTracksRequest>,
-  output: __S(570, __c71, 2) as any as S.Schema<ListTracksResponse>,
+  input: __S(640, __c80, 0) as any as S.Schema<ListTracksRequest>,
+  output: __S(642, __c80, 2) as any as S.Schema<ListTracksResponse>,
   errors: [
     AccessDeniedException,
     InternalServerException,
@@ -2545,6 +2832,7 @@ export const listTracks: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTracks",
@@ -2569,14 +2857,14 @@ export type ListUsageLimitsError =
  * Lists all usage limits within Amazon Redshift Serverless.
  */
 export const listUsageLimits: API.PaginatedOperationMethod<
-  ListUsageLimitsRequest,
+  ListUsageLimitsRequest & RegionInput,
   ListUsageLimitsResponse,
   ListUsageLimitsError,
   Credentials | HttpClient.HttpClient,
   UsageLimit
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(576, __c72, 0) as any as S.Schema<ListUsageLimitsRequest>,
-  output: __S(578, __c72, 2) as any as S.Schema<ListUsageLimitsResponse>,
+  input: __S(648, __c81, 0) as any as S.Schema<ListUsageLimitsRequest>,
+  output: __S(650, __c81, 2) as any as S.Schema<ListUsageLimitsResponse>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -2584,6 +2872,7 @@ export const listUsageLimits: API.PaginatedOperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUsageLimits",
@@ -2602,15 +2891,16 @@ export type ListWorkgroupsError = InternalServerException | ValidationException 
  * Returns information about a list of specified workgroups.
  */
 export const listWorkgroups: API.PaginatedOperationMethod<
-  ListWorkgroupsRequest,
+  ListWorkgroupsRequest & RegionInput,
   ListWorkgroupsResponse,
   ListWorkgroupsError,
   Credentials | HttpClient.HttpClient,
   Workgroup
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(584, __c73, 0) as any as S.Schema<ListWorkgroupsRequest>,
-  output: __S(586, __c73, 2) as any as S.Schema<ListWorkgroupsResponse>,
+  input: __S(656, __c82, 0) as any as S.Schema<ListWorkgroupsRequest>,
+  output: __S(658, __c82, 2) as any as S.Schema<ListWorkgroupsResponse>,
   errors: [InternalServerException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWorkgroups",
@@ -2635,13 +2925,13 @@ export type PutResourcePolicyError =
  * Creates or updates a resource policy. Currently, you can use policies to share snapshots across Amazon Web Services accounts.
  */
 export const putResourcePolicy: API.OperationMethod<
-  PutResourcePolicyRequest,
+  PutResourcePolicyRequest & RegionInput,
   PutResourcePolicyResponse,
   PutResourcePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c74, 0) as any as S.Schema<PutResourcePolicyRequest>,
-  output: __S(393, __c49, 1) as any as S.Schema<PutResourcePolicyResponse>,
+  input: __S(664, __c83, 0) as any as S.Schema<PutResourcePolicyRequest>,
+  output: __S(457, __c57, 1) as any as S.Schema<PutResourcePolicyResponse>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -2649,6 +2939,7 @@ export const putResourcePolicy: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutResourcePolicy",
@@ -2666,19 +2957,20 @@ export type RestoreFromRecoveryPointError =
  * Restore the data from a recovery point.
  */
 export const restoreFromRecoveryPoint: API.OperationMethod<
-  RestoreFromRecoveryPointRequest,
+  RestoreFromRecoveryPointRequest & RegionInput,
   RestoreFromRecoveryPointResponse,
   RestoreFromRecoveryPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(600, __c75, 0) as any as S.Schema<RestoreFromRecoveryPointRequest>,
-  output: __S(601, __c75, 1) as any as S.Schema<RestoreFromRecoveryPointResponse>,
+  input: __S(672, __c84, 0) as any as S.Schema<RestoreFromRecoveryPointRequest>,
+  output: __S(673, __c84, 1) as any as S.Schema<RestoreFromRecoveryPointResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreFromRecoveryPoint",
@@ -2697,13 +2989,13 @@ export type RestoreFromSnapshotError =
  * Restores a namespace from a snapshot.
  */
 export const restoreFromSnapshot: API.OperationMethod<
-  RestoreFromSnapshotRequest,
+  RestoreFromSnapshotRequest & RegionInput,
   RestoreFromSnapshotResponse,
   RestoreFromSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c76, 0) as any as S.Schema<RestoreFromSnapshotRequest>,
-  output: __S(609, __c76, 1) as any as S.Schema<RestoreFromSnapshotResponse>,
+  input: __S(680, __c85, 0) as any as S.Schema<RestoreFromSnapshotRequest>,
+  output: __S(681, __c85, 1) as any as S.Schema<RestoreFromSnapshotResponse>,
   errors: [
     ConflictException,
     InternalServerException,
@@ -2711,6 +3003,7 @@ export const restoreFromSnapshot: API.OperationMethod<
     ServiceQuotaExceededException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreFromSnapshot",
@@ -2728,19 +3021,20 @@ export type RestoreTableFromRecoveryPointError =
  * Restores a table from a recovery point to your Amazon Redshift Serverless instance. You can't use this operation to restore tables with interleaved sort keys.
  */
 export const restoreTableFromRecoveryPoint: API.OperationMethod<
-  RestoreTableFromRecoveryPointRequest,
+  RestoreTableFromRecoveryPointRequest & RegionInput,
   RestoreTableFromRecoveryPointResponse,
   RestoreTableFromRecoveryPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(616, __c77, 0) as any as S.Schema<RestoreTableFromRecoveryPointRequest>,
-  output: __S(432, __c54, 0) as any as S.Schema<RestoreTableFromRecoveryPointResponse>,
+  input: __S(688, __c86, 0) as any as S.Schema<RestoreTableFromRecoveryPointRequest>,
+  output: __S(496, __c62, 0) as any as S.Schema<RestoreTableFromRecoveryPointResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreTableFromRecoveryPoint",
@@ -2758,19 +3052,20 @@ export type RestoreTableFromSnapshotError =
  * Restores a table from a snapshot to your Amazon Redshift Serverless instance. You can't use this operation to restore tables with interleaved sort keys.
  */
 export const restoreTableFromSnapshot: API.OperationMethod<
-  RestoreTableFromSnapshotRequest,
+  RestoreTableFromSnapshotRequest & RegionInput,
   RestoreTableFromSnapshotResponse,
   RestoreTableFromSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c78, 0) as any as S.Schema<RestoreTableFromSnapshotRequest>,
-  output: __S(432, __c54, 0) as any as S.Schema<RestoreTableFromSnapshotResponse>,
+  input: __S(696, __c87, 0) as any as S.Schema<RestoreTableFromSnapshotRequest>,
+  output: __S(496, __c62, 0) as any as S.Schema<RestoreTableFromSnapshotResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreTableFromSnapshot",
@@ -2789,13 +3084,13 @@ export type TagResourceError =
  * Assigns one or more tags to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(632, __c79, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(704, __c88, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
@@ -2803,6 +3098,7 @@ export const tagResource: API.OperationMethod<
     TooManyTagsException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2820,19 +3116,20 @@ export type UntagResourceError =
  * Removes a tag or set of tags from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c80, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(712, __c89, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(264, __c33, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     InternalServerException,
     ResourceNotFoundException,
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2852,12 +3149,12 @@ export type UpdateCustomDomainAssociationError =
  * Updates an Amazon Redshift Serverless certificate associated with a custom domain.
  */
 export const updateCustomDomainAssociation: API.OperationMethod<
-  UpdateCustomDomainAssociationRequest,
+  UpdateCustomDomainAssociationRequest & RegionInput,
   UpdateCustomDomainAssociationResponse,
   UpdateCustomDomainAssociationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(648, __c81, 0) as any as S.Schema<UpdateCustomDomainAssociationRequest>,
+  input: __S(720, __c90, 0) as any as S.Schema<UpdateCustomDomainAssociationRequest>,
   output: __S(56, __c7, 0) as any as S.Schema<UpdateCustomDomainAssociationResponse>,
   errors: [
     AccessDeniedException,
@@ -2867,6 +3164,7 @@ export const updateCustomDomainAssociation: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCustomDomainAssociation",
@@ -2885,12 +3183,12 @@ export type UpdateEndpointAccessError =
  * Updates an Amazon Redshift Serverless managed endpoint.
  */
 export const updateEndpointAccess: API.OperationMethod<
-  UpdateEndpointAccessRequest,
+  UpdateEndpointAccessRequest & RegionInput,
   UpdateEndpointAccessResponse,
   UpdateEndpointAccessError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c82, 0) as any as S.Schema<UpdateEndpointAccessRequest>,
+  input: __S(728, __c91, 0) as any as S.Schema<UpdateEndpointAccessRequest>,
   output: __S(80, __c10, 0) as any as S.Schema<UpdateEndpointAccessResponse>,
   errors: [
     AccessDeniedException,
@@ -2899,11 +3197,45 @@ export const updateEndpointAccess: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateEndpointAccess",
   telemetry: TELEMETRY,
   span: "UpdateEndpointAccess",
+}));
+
+export type UpdateExpressConfigurationError =
+  | AccessDeniedException
+  | ConflictException
+  | InternalServerException
+  | ResourceNotFoundException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Updates the configuration of Amazon Redshift Serverless with express configuration. Each request can update only one of `configParameters`, `maxCapacity`, or `loggingConfiguration`.
+ */
+export const updateExpressConfiguration: API.OperationMethod<
+  UpdateExpressConfigurationRequest & RegionInput,
+  UpdateExpressConfigurationResponse,
+  UpdateExpressConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(737, __c92, 1) as any as S.Schema<UpdateExpressConfigurationRequest>,
+  output: __S(394, __c49, 2) as any as S.Schema<UpdateExpressConfigurationResponse>,
+  errors: [
+    AccessDeniedException,
+    ConflictException,
+    InternalServerException,
+    ResourceNotFoundException,
+    ValidationException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateExpressConfiguration",
+  telemetry: TELEMETRY,
+  span: "UpdateExpressConfiguration",
 }));
 
 export type UpdateLakehouseConfigurationError =
@@ -2917,13 +3249,13 @@ export type UpdateLakehouseConfigurationError =
  * Modifies the lakehouse configuration for a namespace. This operation allows you to manage Amazon Redshift federated permissions and Amazon Web Services IAM Identity Center trusted identity propagation.
  */
 export const updateLakehouseConfiguration: API.OperationMethod<
-  UpdateLakehouseConfigurationRequest,
+  UpdateLakehouseConfigurationRequest & RegionInput,
   UpdateLakehouseConfigurationResponse,
   UpdateLakehouseConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(664, __c83, 0) as any as S.Schema<UpdateLakehouseConfigurationRequest>,
-  output: __S(665, __c83, 1) as any as S.Schema<UpdateLakehouseConfigurationResponse>,
+  input: __S(744, __c93, 0) as any as S.Schema<UpdateLakehouseConfigurationRequest>,
+  output: __S(745, __c93, 1) as any as S.Schema<UpdateLakehouseConfigurationResponse>,
   errors: [
     ConflictException,
     DryRunException,
@@ -2931,6 +3263,7 @@ export const updateLakehouseConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLakehouseConfiguration",
@@ -2950,19 +3283,20 @@ export type UpdateNamespaceError =
  * Similarly, an S3 Tables log-publishing update (a request where `logDestinationType` is `s3table`) cannot be combined with any other namespace configuration change and must be submitted as its own request.
  */
 export const updateNamespace: API.OperationMethod<
-  UpdateNamespaceRequest,
+  UpdateNamespaceRequest & RegionInput,
   UpdateNamespaceResponse,
   UpdateNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c84, 0) as any as S.Schema<UpdateNamespaceRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<UpdateNamespaceResponse>,
+  input: __S(752, __c94, 0) as any as S.Schema<UpdateNamespaceRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<UpdateNamespaceResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateNamespace",
@@ -2980,19 +3314,20 @@ export type UpdateScheduledActionError =
  * Updates a scheduled action.
  */
 export const updateScheduledAction: API.OperationMethod<
-  UpdateScheduledActionRequest,
+  UpdateScheduledActionRequest & RegionInput,
   UpdateScheduledActionResponse,
   UpdateScheduledActionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(680, __c85, 0) as any as S.Schema<UpdateScheduledActionRequest>,
-  output: __S(141, __c17, 5) as any as S.Schema<UpdateScheduledActionResponse>,
+  input: __S(760, __c95, 0) as any as S.Schema<UpdateScheduledActionRequest>,
+  output: __S(173, __c21, 5) as any as S.Schema<UpdateScheduledActionResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateScheduledAction",
@@ -3010,12 +3345,12 @@ export type UpdateSnapshotError =
  * Updates a snapshot.
  */
 export const updateSnapshot: API.OperationMethod<
-  UpdateSnapshotRequest,
+  UpdateSnapshotRequest & RegionInput,
   UpdateSnapshotResponse,
   UpdateSnapshotError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c86, 0) as any as S.Schema<UpdateSnapshotRequest>,
+  input: __S(768, __c96, 0) as any as S.Schema<UpdateSnapshotRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<UpdateSnapshotResponse>,
   errors: [
     ConflictException,
@@ -3023,6 +3358,7 @@ export const updateSnapshot: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSnapshot",
@@ -3041,13 +3377,13 @@ export type UpdateSnapshotCopyConfigurationError =
  * Updates a snapshot copy configuration.
  */
 export const updateSnapshotCopyConfiguration: API.OperationMethod<
-  UpdateSnapshotCopyConfigurationRequest,
+  UpdateSnapshotCopyConfigurationRequest & RegionInput,
   UpdateSnapshotCopyConfigurationResponse,
   UpdateSnapshotCopyConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(696, __c87, 0) as any as S.Schema<UpdateSnapshotCopyConfigurationRequest>,
-  output: __S(168, __c21, 0) as any as S.Schema<UpdateSnapshotCopyConfigurationResponse>,
+  input: __S(776, __c97, 0) as any as S.Schema<UpdateSnapshotCopyConfigurationRequest>,
+  output: __S(200, __c25, 0) as any as S.Schema<UpdateSnapshotCopyConfigurationResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -3055,6 +3391,7 @@ export const updateSnapshotCopyConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSnapshotCopyConfiguration",
@@ -3072,19 +3409,20 @@ export type UpdateUsageLimitError =
  * Update a usage limit in Amazon Redshift Serverless. You can't update the usage type or period of a usage limit.
  */
 export const updateUsageLimit: API.OperationMethod<
-  UpdateUsageLimitRequest,
+  UpdateUsageLimitRequest & RegionInput,
   UpdateUsageLimitResponse,
   UpdateUsageLimitError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c88, 0) as any as S.Schema<UpdateUsageLimitRequest>,
-  output: __S(192, __c24, 0) as any as S.Schema<UpdateUsageLimitResponse>,
+  input: __S(784, __c98, 0) as any as S.Schema<UpdateUsageLimitRequest>,
+  output: __S(224, __c28, 0) as any as S.Schema<UpdateUsageLimitResponse>,
   errors: [
     ConflictException,
     InternalServerException,
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateUsageLimit",
@@ -3114,13 +3452,13 @@ export type UpdateWorkgroupError =
  * For more information about VPC BPA, see Block public access to VPCs and subnets in the *Amazon VPC User Guide*.
  */
 export const updateWorkgroup: API.OperationMethod<
-  UpdateWorkgroupRequest,
+  UpdateWorkgroupRequest & RegionInput,
   UpdateWorkgroupResponse,
   UpdateWorkgroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(712, __c89, 0) as any as S.Schema<UpdateWorkgroupRequest>,
-  output: __S(304, __c38, 0) as any as S.Schema<UpdateWorkgroupResponse>,
+  input: __S(792, __c99, 0) as any as S.Schema<UpdateWorkgroupRequest>,
+  output: __S(352, __c44, 0) as any as S.Schema<UpdateWorkgroupResponse>,
   errors: [
     ConflictException,
     InsufficientCapacityException,
@@ -3129,6 +3467,7 @@ export const updateWorkgroup: API.OperationMethod<
     ResourceNotFoundException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateWorkgroup",
@@ -3332,10 +3671,11 @@ function __c11(j: number): any {
           manageAdminPassword: S.optional(S.Boolean),
           adminPasswordSecretKmsKeyId: S.optional(S.String),
           redshiftIdcApplicationArn: S.optional(S.String),
+          identityConfiguration: S.optional(__S(106, __c13, 2)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateNamespaceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ namespace: S.optional(__S(98, __c12, 2)) })).annotate({
+      return S.suspend(() => S.Struct({ namespace: S.optional(__S(107, __c13, 3)) })).annotate({
         identifier: "CreateNamespaceResponse",
       });
   }
@@ -3354,7 +3694,26 @@ function __c12(j: number): any {
           lastIngestionTimes: S.optional(__S(96, __c12, 0)),
         }),
       ).annotate({ identifier: "S3TablePublishStatus" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ mode: S.optional(S.String), inherited: S.optional(S.Boolean) }),
+      ).annotate({ identifier: "IdentityFederationSetting" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ roles: S.optional(__S(16, __c2, 0)), inherited: S.optional(S.Boolean) }),
+      ).annotate({ identifier: "SystemRolesFederationSetting" });
     case 2:
+      return S.suspend(() =>
+        S.Struct({
+          identityFederation: S.optional(__S(104, __c13, 0)),
+          systemRolesFederation: S.optional(__S(105, __c13, 1)),
+        }),
+      ).annotate({ identifier: "IdentityConfiguration" });
+    case 3:
       return S.suspend(() =>
         S.Struct({
           namespaceArn: S.optional(S.String),
@@ -3373,11 +3732,12 @@ function __c12(j: number): any {
           lakehouseRegistrationStatus: S.optional(S.String),
           catalogArn: S.optional(S.String),
           s3TablePublishStatus: S.optional(__S(97, __c12, 1)),
+          identityConfiguration: S.optional(__S(106, __c13, 2)),
         }),
       ).annotate({ identifier: "Namespace" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3388,12 +3748,12 @@ function __c13(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateReservationRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ reservation: S.optional(__S(120, __c15, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ reservation: S.optional(__S(128, __c16, 0)) })).annotate({
         identifier: "CreateReservationResponse",
       });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3408,7 +3768,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "ReservationOffering" });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3418,20 +3778,58 @@ function __c15(j: number): any {
           startDate: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           endDate: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           capacity: S.optional(S.Number),
-          offering: S.optional(__S(112, __c14, 0)),
+          offering: S.optional(__S(120, __c15, 0)),
           status: S.optional(S.String),
         }),
       ).annotate({ identifier: "Reservation" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ targetArn: S.String, roleType: S.String, principal: __S(145, __c18, 1) }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "CreateRoleAssociationRequest" });
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ arn: S.String })).annotate({
+        identifier: "IamPrincipalInput",
+      });
+    case 1:
+      return S.Union([/*@__PURE__*/ S.Struct({ iam: __S(144, __c18, 0) })]);
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          targetArn: S.optional(S.String),
+          roleType: S.optional(S.String),
+          principal: S.optional(__S(153, __c19, 1)),
+        }),
+      ).annotate({ identifier: "CreateRoleAssociationResponse" });
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ arn: S.String, resolvedUniqueId: S.optional(S.String) }),
+      ).annotate({ identifier: "IamPrincipalOutput" });
+    case 1:
+      return S.Union([/*@__PURE__*/ S.Struct({ iam: __S(152, __c19, 0) })]);
+  }
+}
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           scheduledActionName: S.String,
-          targetAction: __S(137, __c17, 1),
-          schedule: __S(138, __c17, 2),
+          targetAction: __S(169, __c21, 1),
+          schedule: __S(170, __c21, 2),
           roleArn: S.String,
           namespaceName: S.String,
           enabled: S.optional(S.Boolean),
@@ -3442,7 +3840,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "CreateScheduledActionRequest" });
   }
 }
-function __c17(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3454,7 +3852,7 @@ function __c17(j: number): any {
         }),
       ).annotate({ identifier: "CreateSnapshotScheduleActionParameters" });
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ createSnapshot: __S(136, __c17, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ createSnapshot: __S(168, __c21, 0) })]);
     case 2:
       return S.Union([
         /*@__PURE__*/ S.Struct({
@@ -3468,25 +3866,25 @@ function __c17(j: number): any {
       return S.suspend(() =>
         S.Struct({
           scheduledActionName: S.optional(S.String),
-          schedule: S.optional(__S(138, __c17, 2)),
+          schedule: S.optional(__S(170, __c21, 2)),
           scheduledActionDescription: S.optional(S.String),
-          nextInvocations: S.optional(__S(139, __c17, 3)),
+          nextInvocations: S.optional(__S(171, __c21, 3)),
           roleArn: S.optional(S.String),
           state: S.optional(S.String),
           startTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           endTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          targetAction: S.optional(__S(137, __c17, 1)),
+          targetAction: S.optional(__S(169, __c21, 1)),
           namespaceName: S.optional(S.String),
           scheduledActionUuid: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScheduledActionResponse" });
     case 5:
       return S.suspend(() =>
-        S.Struct({ scheduledAction: S.optional(__S(140, __c17, 4)) }),
+        S.Struct({ scheduledAction: S.optional(__S(172, __c21, 4)) }),
       ).annotate({ identifier: "CreateScheduledActionResponse" });
   }
 }
-function __c18(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3499,7 +3897,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "CreateSnapshotRequest" });
   }
 }
-function __c19(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3512,7 +3910,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "CreateSnapshotCopyConfigurationRequest" });
   }
 }
-function __c20(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3527,15 +3925,15 @@ function __c20(j: number): any {
       ).annotate({ identifier: "SnapshotCopyConfiguration" });
   }
 }
-function __c21(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ snapshotCopyConfiguration: __S(160, __c20, 0) })).annotate({
+      return S.suspend(() => S.Struct({ snapshotCopyConfiguration: __S(192, __c24, 0) })).annotate({
         identifier: "CreateSnapshotCopyConfigurationResponse",
       });
   }
 }
-function __c22(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3549,7 +3947,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CreateUsageLimitRequest" });
   }
 }
-function __c23(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3565,15 +3963,15 @@ function __c23(j: number): any {
       ).annotate({ identifier: "UsageLimit" });
   }
 }
-function __c24(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ usageLimit: S.optional(__S(184, __c23, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ usageLimit: S.optional(__S(216, __c27, 0)) })).annotate({
         identifier: "CreateUsageLimitResponse",
       });
   }
 }
-function __c25(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3582,38 +3980,42 @@ function __c25(j: number): any {
           namespaceName: S.String,
           baseCapacity: S.optional(S.Number),
           enhancedVpcRouting: S.optional(S.Boolean),
-          configParameters: S.optional(__S(209, __c26, 1)),
+          configParameters: S.optional(__S(241, __c30, 1)),
           securityGroupIds: S.optional(__S(16, __c2, 0)),
           subnetIds: S.optional(__S(16, __c2, 0)),
           publiclyAccessible: S.optional(S.Boolean),
           tags: S.optional(__S(25, __c3, 1)),
           port: S.optional(S.Number),
           maxCapacity: S.optional(S.Number),
-          pricePerformanceTarget: S.optional(__S(210, __c26, 2)),
+          pricePerformanceTarget: S.optional(__S(248, __c31, 0)),
           ipAddressType: S.optional(S.String),
           trackName: S.optional(S.String),
           extraComputeForAutomaticOptimization: S.optional(S.Boolean),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateWorkgroupRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ workgroup: S.optional(__S(211, __c26, 3)) })).annotate({
+      return S.suspend(() => S.Struct({ workgroup: S.optional(__S(249, __c31, 1)) })).annotate({
         identifier: "CreateWorkgroupResponse",
       });
   }
 }
-function __c26(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ parameterKey: S.optional(S.String), parameterValue: S.optional(S.String) }),
       ).annotate({ identifier: "ConfigParameter" });
     case 1:
-      return S.Array(__S(208, __c26, 0));
-    case 2:
+      return S.Array(__S(240, __c30, 0));
+  }
+}
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({ status: S.optional(S.String), level: S.optional(S.Number) }),
       ).annotate({ identifier: "PerformanceTarget" });
-    case 3:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           workgroupId: S.optional(S.String),
@@ -3622,7 +4024,7 @@ function __c26(j: number): any {
           namespaceName: S.optional(S.String),
           baseCapacity: S.optional(S.Number),
           enhancedVpcRouting: S.optional(S.Boolean),
-          configParameters: S.optional(__S(209, __c26, 1)),
+          configParameters: S.optional(__S(241, __c30, 1)),
           securityGroupIds: S.optional(__S(16, __c2, 0)),
           subnetIds: S.optional(__S(16, __c2, 0)),
           status: S.optional(S.String),
@@ -3640,7 +4042,7 @@ function __c26(j: number): any {
           maxCapacity: S.optional(S.Number),
           crossAccountVpcs: S.optional(__S(16, __c2, 0)),
           ipAddressType: S.optional(S.String),
-          pricePerformanceTarget: S.optional(__S(210, __c26, 2)),
+          pricePerformanceTarget: S.optional(__S(248, __c31, 0)),
           trackName: S.optional(S.String),
           pendingTrackName: S.optional(S.String),
           extraComputeForAutomaticOptimization: S.optional(S.Boolean),
@@ -3648,7 +4050,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "Workgroup" });
   }
 }
-function __c27(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3658,7 +4060,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "DeleteCustomDomainAssociationRequest" });
   }
 }
-function __c28(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({
@@ -3666,7 +4068,7 @@ function __c28(j: number): any {
       });
   }
 }
-function __c29(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3676,7 +4078,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "DeleteEndpointAccessRequest" });
   }
 }
-function __c30(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3688,15 +4090,15 @@ function __c30(j: number): any {
       ).annotate({ identifier: "DeleteNamespaceRequest" });
   }
 }
-function __c31(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ namespace: __S(98, __c12, 2) })).annotate({
+      return S.suspend(() => S.Struct({ namespace: __S(107, __c13, 3) })).annotate({
         identifier: "DeleteNamespaceResponse",
       });
   }
 }
-function __c32(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3706,7 +4108,17 @@ function __c32(j: number): any {
       ).annotate({ identifier: "DeleteResourcePolicyRequest" });
   }
 }
-function __c33(j: number): any {
+function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ targetArn: S.String, roleType: S.String, principal: __S(145, __c18, 1) }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "DeleteRoleAssociationRequest" });
+  }
+}
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3716,7 +4128,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "DeleteScheduledActionRequest" });
   }
 }
-function __c34(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3726,7 +4138,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "DeleteSnapshotRequest" });
   }
 }
-function __c35(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3736,7 +4148,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "DeleteSnapshotCopyConfigurationRequest" });
   }
 }
-function __c36(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3746,7 +4158,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DeleteUsageLimitRequest" });
   }
 }
-function __c37(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3756,15 +4168,15 @@ function __c37(j: number): any {
       ).annotate({ identifier: "DeleteWorkgroupRequest" });
   }
 }
-function __c38(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ workgroup: __S(211, __c26, 3) })).annotate({
+      return S.suspend(() => S.Struct({ workgroup: __S(249, __c31, 1) })).annotate({
         identifier: "DeleteWorkgroupResponse",
       });
   }
 }
-function __c39(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3786,7 +4198,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetCredentialsResponse" });
   }
 }
-function __c40(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3796,7 +4208,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "GetCustomDomainAssociationRequest" });
   }
 }
-function __c41(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3806,7 +4218,44 @@ function __c41(j: number): any {
       ).annotate({ identifier: "GetEndpointAccessRequest" });
   }
 }
-function __c42(j: number): any {
+function __c48(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(
+          T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "GetExpressConfigurationRequest" });
+  }
+}
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          logExports: S.optional(__S(16, __c2, 0)),
+          s3TablePublishStatus: S.optional(__S(97, __c12, 1)),
+        }),
+      ).annotate({ identifier: "LoggingConfigurationStatus" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          workgroupArn: S.optional(S.String),
+          workgroupName: S.optional(S.String),
+          configParameters: S.optional(__S(241, __c30, 1)),
+          maxCapacity: S.optional(S.Number),
+          endpoint: S.optional(Endpoint),
+          dbName: S.optional(S.String),
+          loggingConfiguration: S.optional(__S(392, __c49, 0)),
+        }),
+      ).annotate({ identifier: "ExpressConfiguration" });
+    case 2:
+      return S.suspend(() => S.Struct({ expressConfiguration: __S(393, __c49, 1) })).annotate({
+        identifier: "GetExpressConfigurationResponse",
+      });
+  }
+}
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3819,11 +4268,11 @@ function __c42(j: number): any {
         S.Struct({
           token: S.optional(SensitiveString),
           expirationTime: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
-        }).pipe(S.encodeKeys({ token: "Token", expirationTime: "ExpirationTime" })),
+        }),
       ).annotate({ identifier: "GetIdentityCenterAuthTokenResponse" });
   }
 }
-function __c43(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3833,7 +4282,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "GetNamespaceRequest" });
   }
 }
-function __c44(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3842,12 +4291,12 @@ function __c44(j: number): any {
         ),
       ).annotate({ identifier: "GetRecoveryPointRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ recoveryPoint: S.optional(__S(360, __c45, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ recoveryPoint: S.optional(__S(424, __c53, 0)) })).annotate({
         identifier: "GetRecoveryPointResponse",
       });
   }
 }
-function __c45(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3864,7 +4313,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "RecoveryPoint" });
   }
 }
-function __c46(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3873,12 +4322,12 @@ function __c46(j: number): any {
         ),
       ).annotate({ identifier: "GetReservationRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ reservation: __S(120, __c15, 0) })).annotate({
+      return S.suspend(() => S.Struct({ reservation: __S(128, __c16, 0) })).annotate({
         identifier: "GetReservationResponse",
       });
   }
 }
-function __c47(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3887,12 +4336,12 @@ function __c47(j: number): any {
         ),
       ).annotate({ identifier: "GetReservationOfferingRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ reservationOffering: __S(112, __c14, 0) })).annotate({
+      return S.suspend(() => S.Struct({ reservationOffering: __S(120, __c15, 0) })).annotate({
         identifier: "GetReservationOfferingResponse",
       });
   }
 }
-function __c48(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3902,19 +4351,19 @@ function __c48(j: number): any {
       ).annotate({ identifier: "GetResourcePolicyRequest" });
   }
 }
-function __c49(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ resourceArn: S.optional(S.String), policy: S.optional(S.String) }),
       ).annotate({ identifier: "ResourcePolicy" });
     case 1:
-      return S.suspend(() => S.Struct({ resourcePolicy: S.optional(__S(392, __c49, 0)) })).annotate(
+      return S.suspend(() => S.Struct({ resourcePolicy: S.optional(__S(456, __c57, 0)) })).annotate(
         { identifier: "GetResourcePolicyResponse" },
       );
   }
 }
-function __c50(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3924,7 +4373,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "GetScheduledActionRequest" });
   }
 }
-function __c51(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3936,7 +4385,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "GetSnapshotRequest" });
   }
 }
-function __c52(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3946,7 +4395,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "GetTableRestoreStatusRequest" });
   }
 }
-function __c53(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3971,15 +4420,15 @@ function __c53(j: number): any {
       ).annotate({ identifier: "TableRestoreStatus" });
   }
 }
-function __c54(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ tableRestoreStatus: S.optional(__S(424, __c53, 0)) }),
+        S.Struct({ tableRestoreStatus: S.optional(__S(488, __c61, 0)) }),
       ).annotate({ identifier: "GetTableRestoreStatusResponse" });
   }
 }
-function __c55(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3988,30 +4437,30 @@ function __c55(j: number): any {
         ),
       ).annotate({ identifier: "GetTrackRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ track: S.optional(__S(450, __c56, 2)) })).annotate({
+      return S.suspend(() => S.Struct({ track: S.optional(__S(514, __c64, 2)) })).annotate({
         identifier: "GetTrackResponse",
       });
   }
 }
-function __c56(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ trackName: S.optional(S.String), workgroupVersion: S.optional(S.String) }),
       ).annotate({ identifier: "UpdateTarget" });
     case 1:
-      return S.Array(__S(448, __c56, 0));
+      return S.Array(__S(512, __c64, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           trackName: S.optional(S.String),
           workgroupVersion: S.optional(S.String),
-          updateTargets: S.optional(__S(449, __c56, 1)),
+          updateTargets: S.optional(__S(513, __c64, 1)),
         }),
       ).annotate({ identifier: "ServerlessTrack" });
   }
 }
-function __c57(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4021,7 +4470,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "GetUsageLimitRequest" });
   }
 }
-function __c58(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4031,7 +4480,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "GetWorkgroupRequest" });
   }
 }
-function __c59(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4054,14 +4503,14 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "Association" });
     case 2:
-      return S.Array(__S(473, __c59, 1));
+      return S.Array(__S(537, __c67, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), associations: S.optional(__S(474, __c59, 2)) }),
+        S.Struct({ nextToken: S.optional(S.String), associations: S.optional(__S(538, __c67, 2)) }),
       ).annotate({ identifier: "ListCustomDomainAssociationsResponse" });
   }
 }
-function __c60(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4077,11 +4526,11 @@ function __c60(j: number): any {
       return S.Array(__S(74, __c9, 2));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), endpoints: __S(481, __c60, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), endpoints: __S(545, __c68, 1) }),
       ).annotate({ identifier: "ListEndpointAccessResponse" });
   }
 }
-function __c61(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4102,17 +4551,17 @@ function __c61(j: number): any {
         }),
       ).annotate({ identifier: "ManagedWorkgroupListItem" });
     case 2:
-      return S.Array(__S(489, __c61, 1));
+      return S.Array(__S(553, __c69, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           nextToken: S.optional(S.String),
-          managedWorkgroups: S.optional(__S(490, __c61, 2)),
+          managedWorkgroups: S.optional(__S(554, __c69, 2)),
         }),
       ).annotate({ identifier: "ListManagedWorkgroupsResponse" });
   }
 }
-function __c62(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4122,14 +4571,14 @@ function __c62(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListNamespacesRequest" });
     case 1:
-      return S.Array(__S(98, __c12, 2));
+      return S.Array(__S(107, __c13, 3));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), namespaces: __S(497, __c62, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), namespaces: __S(561, __c70, 1) }),
       ).annotate({ identifier: "ListNamespacesResponse" });
   }
 }
-function __c63(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4143,17 +4592,17 @@ function __c63(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListRecoveryPointsRequest" });
     case 1:
-      return S.Array(__S(360, __c45, 0));
+      return S.Array(__S(424, __c53, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          recoveryPoints: S.optional(__S(505, __c63, 1)),
+          recoveryPoints: S.optional(__S(569, __c71, 1)),
           nextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListRecoveryPointsResponse" });
   }
 }
-function __c64(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4163,14 +4612,14 @@ function __c64(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListReservationOfferingsRequest" });
     case 1:
-      return S.Array(__S(112, __c14, 0));
+      return S.Array(__S(120, __c15, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ reservationOfferingsList: __S(513, __c64, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ reservationOfferingsList: __S(577, __c72, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListReservationOfferingsResponse" });
   }
 }
-function __c65(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4180,14 +4629,36 @@ function __c65(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListReservationsRequest" });
     case 1:
-      return S.Array(__S(120, __c15, 0));
+      return S.Array(__S(128, __c16, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ reservationsList: __S(521, __c65, 1), nextToken: S.optional(S.String) }),
+        S.Struct({ reservationsList: __S(585, __c73, 1), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListReservationsResponse" });
   }
 }
-function __c66(j: number): any {
+function __c74(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ targetArn: S.String, roleType: S.optional(S.String) }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListRoleAssociationsRequest" });
+    case 1:
+      return S.Array(__S(153, __c19, 1));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({ roleType: S.String, principals: __S(593, __c74, 1) }),
+      ).annotate({ identifier: "RoleAssociationEntry" });
+    case 3:
+      return S.Array(__S(594, __c74, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({ targetArn: S.optional(S.String), roleAssociations: __S(595, __c74, 3) }),
+      ).annotate({ identifier: "ListRoleAssociationsResponse" });
+  }
+}
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4205,17 +4676,17 @@ function __c66(j: number): any {
         }),
       ).annotate({ identifier: "ScheduledActionAssociation" });
     case 2:
-      return S.Array(__S(529, __c66, 1));
+      return S.Array(__S(601, __c75, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           nextToken: S.optional(S.String),
-          scheduledActions: S.optional(__S(530, __c66, 2)),
+          scheduledActions: S.optional(__S(602, __c75, 2)),
         }),
       ).annotate({ identifier: "ListScheduledActionsResponse" });
   }
 }
-function __c67(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4226,17 +4697,17 @@ function __c67(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListSnapshotCopyConfigurationsRequest" });
     case 1:
-      return S.Array(__S(160, __c20, 0));
+      return S.Array(__S(192, __c24, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextToken: S.optional(S.String),
-          snapshotCopyConfigurations: __S(537, __c67, 1),
+          snapshotCopyConfigurations: __S(609, __c76, 1),
         }),
       ).annotate({ identifier: "ListSnapshotCopyConfigurationsResponse" });
   }
 }
-function __c68(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4254,11 +4725,11 @@ function __c68(j: number): any {
       return S.Array(__S(32, __c4, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), snapshots: S.optional(__S(545, __c68, 1)) }),
+        S.Struct({ nextToken: S.optional(S.String), snapshots: S.optional(__S(617, __c77, 1)) }),
       ).annotate({ identifier: "ListSnapshotsResponse" });
   }
 }
-function __c69(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4270,17 +4741,17 @@ function __c69(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListTableRestoreStatusRequest" });
     case 1:
-      return S.Array(__S(424, __c53, 0));
+      return S.Array(__S(488, __c61, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           nextToken: S.optional(S.String),
-          tableRestoreStatuses: S.optional(__S(553, __c69, 1)),
+          tableRestoreStatuses: S.optional(__S(625, __c78, 1)),
         }),
       ).annotate({ identifier: "ListTableRestoreStatusResponse" });
   }
 }
-function __c70(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4294,7 +4765,7 @@ function __c70(j: number): any {
       });
   }
 }
-function __c71(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4304,14 +4775,14 @@ function __c71(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListTracksRequest" });
     case 1:
-      return S.Array(__S(450, __c56, 2));
+      return S.Array(__S(514, __c64, 2));
     case 2:
       return S.suspend(() =>
-        S.Struct({ tracks: S.optional(__S(569, __c71, 1)), nextToken: S.optional(S.String) }),
+        S.Struct({ tracks: S.optional(__S(641, __c80, 1)), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListTracksResponse" });
   }
 }
-function __c72(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4323,14 +4794,14 @@ function __c72(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListUsageLimitsRequest" });
     case 1:
-      return S.Array(__S(184, __c23, 0));
+      return S.Array(__S(216, __c27, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ usageLimits: S.optional(__S(577, __c72, 1)), nextToken: S.optional(S.String) }),
+        S.Struct({ usageLimits: S.optional(__S(649, __c81, 1)), nextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListUsageLimitsResponse" });
   }
 }
-function __c73(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4341,14 +4812,14 @@ function __c73(j: number): any {
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListWorkgroupsRequest" });
     case 1:
-      return S.Array(__S(211, __c26, 3));
+      return S.Array(__S(249, __c31, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), workgroups: __S(585, __c73, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), workgroups: __S(657, __c82, 1) }),
       ).annotate({ identifier: "ListWorkgroupsResponse" });
   }
 }
-function __c74(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4358,7 +4829,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "PutResourcePolicyRequest" });
   }
 }
-function __c75(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4373,12 +4844,12 @@ function __c75(j: number): any {
       return S.suspend(() =>
         S.Struct({
           recoveryPointId: S.optional(S.String),
-          namespace: S.optional(__S(98, __c12, 2)),
+          namespace: S.optional(__S(107, __c13, 3)),
         }),
       ).annotate({ identifier: "RestoreFromRecoveryPointResponse" });
   }
 }
-function __c76(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4398,12 +4869,12 @@ function __c76(j: number): any {
         S.Struct({
           snapshotName: S.optional(S.String),
           ownerAccount: S.optional(S.String),
-          namespace: S.optional(__S(98, __c12, 2)),
+          namespace: S.optional(__S(107, __c13, 3)),
         }),
       ).annotate({ identifier: "RestoreFromSnapshotResponse" });
   }
 }
-function __c77(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4422,7 +4893,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "RestoreTableFromRecoveryPointRequest" });
   }
 }
-function __c78(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4441,7 +4912,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "RestoreTableFromSnapshotRequest" });
   }
 }
-function __c79(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4451,7 +4922,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c80(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4461,7 +4932,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c81(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4473,7 +4944,7 @@ function __c81(j: number): any {
       ).annotate({ identifier: "UpdateCustomDomainAssociationRequest" });
   }
 }
-function __c82(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4484,7 +4955,30 @@ function __c82(j: number): any {
       ).annotate({ identifier: "UpdateEndpointAccessRequest" });
   }
 }
-function __c83(j: number): any {
+function __c92(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          logExports: S.optional(__S(16, __c2, 0)),
+          logDestinationType: S.optional(S.String),
+          s3TableAction: S.optional(S.String),
+          s3TableNames: S.optional(__S(16, __c2, 0)),
+          s3TableKmsKeyId: S.optional(S.String),
+          s3TableGranularity: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "LoggingConfiguration" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          configParameters: S.optional(__S(241, __c30, 1)),
+          maxCapacity: S.optional(S.Number),
+          loggingConfiguration: S.optional(__S(736, __c92, 0)),
+        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "UpdateExpressConfigurationRequest" });
+  }
+}
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4508,7 +5002,7 @@ function __c83(j: number): any {
       ).annotate({ identifier: "UpdateLakehouseConfigurationResponse" });
   }
 }
-function __c84(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4527,18 +5021,19 @@ function __c84(j: number): any {
           s3TableNames: S.optional(__S(16, __c2, 0)),
           s3TableKmsKeyId: S.optional(S.String),
           s3TableGranularity: S.optional(S.String),
+          identityConfiguration: S.optional(__S(106, __c13, 2)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateNamespaceRequest" });
   }
 }
-function __c85(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           scheduledActionName: S.String,
-          targetAction: S.optional(__S(137, __c17, 1)),
-          schedule: S.optional(__S(138, __c17, 2)),
+          targetAction: S.optional(__S(169, __c21, 1)),
+          schedule: S.optional(__S(170, __c21, 2)),
           roleArn: S.optional(S.String),
           enabled: S.optional(S.Boolean),
           scheduledActionDescription: S.optional(S.String),
@@ -4548,7 +5043,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "UpdateScheduledActionRequest" });
   }
 }
-function __c86(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4558,7 +5053,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "UpdateSnapshotRequest" });
   }
 }
-function __c87(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4569,7 +5064,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "UpdateSnapshotCopyConfigurationRequest" });
   }
 }
-function __c88(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4581,7 +5076,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "UpdateUsageLimitRequest" });
   }
 }
-function __c89(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4589,14 +5084,14 @@ function __c89(j: number): any {
           workgroupName: S.String,
           baseCapacity: S.optional(S.Number),
           enhancedVpcRouting: S.optional(S.Boolean),
-          configParameters: S.optional(__S(209, __c26, 1)),
+          configParameters: S.optional(__S(241, __c30, 1)),
           publiclyAccessible: S.optional(S.Boolean),
           subnetIds: S.optional(__S(16, __c2, 0)),
           securityGroupIds: S.optional(__S(16, __c2, 0)),
           port: S.optional(S.Number),
           maxCapacity: S.optional(S.Number),
           ipAddressType: S.optional(S.String),
-          pricePerformanceTarget: S.optional(__S(210, __c26, 2)),
+          pricePerformanceTarget: S.optional(__S(248, __c31, 0)),
           trackName: S.optional(S.String),
           extraComputeForAutomaticOptimization: S.optional(S.Boolean),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),

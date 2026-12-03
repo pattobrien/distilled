@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -110,7 +112,7 @@ export class WAFFeatureNotIncludedInPricingPlanException
     {
       message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
       DisallowedFeatures: /*@__PURE__*/ S.optional(
-        /*@__PURE__*/ S.suspend(() => __S(1153, __c36, 1)).annotate({
+        /*@__PURE__*/ S.suspend(() => __S(1185, __c37, 1)).annotate({
           identifier: "DisallowedFeatures",
         }),
       ),
@@ -217,15 +219,15 @@ export interface UriPath {}
 export interface QueryString {}
 export type OversizeHandling = "CONTINUE" | "MATCH" | "NO_MATCH" | (string & {});
 export interface Body {
-  OversizeHandling?: OversizeHandling;
+  OversizeHandling?: OversizeHandling | undefined;
 }
 export interface Method {}
 export interface All {}
 export type JsonPointerPath = string;
 export type JsonPointerPaths = string[];
 export interface JsonMatchPattern {
-  All?: All;
-  IncludedPaths?: string[];
+  All?: All | undefined;
+  IncludedPaths?: string[] | undefined;
 }
 export type JsonMatchScope = "ALL" | "KEY" | "VALUE" | (string & {});
 export type BodyParsingFallbackBehavior =
@@ -236,14 +238,14 @@ export type BodyParsingFallbackBehavior =
 export interface JsonBody {
   MatchPattern: JsonMatchPattern;
   MatchScope: JsonMatchScope;
-  InvalidFallbackBehavior?: BodyParsingFallbackBehavior;
-  OversizeHandling?: OversizeHandling;
+  InvalidFallbackBehavior?: BodyParsingFallbackBehavior | undefined;
+  OversizeHandling?: OversizeHandling | undefined;
 }
 export type HeaderNames = string[];
 export interface HeaderMatchPattern {
-  All?: All;
-  IncludedHeaders?: string[];
-  ExcludedHeaders?: string[];
+  All?: All | undefined;
+  IncludedHeaders?: string[] | undefined;
+  ExcludedHeaders?: string[] | undefined;
 }
 export type MapMatchScope = "ALL" | "KEY" | "VALUE" | (string & {});
 export interface Headers {
@@ -254,9 +256,9 @@ export interface Headers {
 export type SingleCookieName = string;
 export type CookieNames = string[];
 export interface CookieMatchPattern {
-  All?: All;
-  IncludedCookies?: string[];
-  ExcludedCookies?: string[];
+  All?: All | undefined;
+  IncludedCookies?: string[] | undefined;
+  ExcludedCookies?: string[] | undefined;
 }
 export interface Cookies {
   MatchPattern: CookieMatchPattern;
@@ -274,23 +276,23 @@ export interface JA4Fingerprint {
   FallbackBehavior: FallbackBehavior;
 }
 export interface UriFragment {
-  FallbackBehavior?: FallbackBehavior;
+  FallbackBehavior?: FallbackBehavior | undefined;
 }
 export interface FieldToMatch {
-  SingleHeader?: SingleHeader;
-  SingleQueryArgument?: SingleQueryArgument;
-  AllQueryArguments?: AllQueryArguments;
-  UriPath?: UriPath;
-  QueryString?: QueryString;
-  Body?: Body;
-  Method?: Method;
-  JsonBody?: JsonBody;
-  Headers?: Headers;
-  Cookies?: Cookies;
-  HeaderOrder?: HeaderOrder;
-  JA3Fingerprint?: JA3Fingerprint;
-  JA4Fingerprint?: JA4Fingerprint;
-  UriFragment?: UriFragment;
+  SingleHeader?: SingleHeader | undefined;
+  SingleQueryArgument?: SingleQueryArgument | undefined;
+  AllQueryArguments?: AllQueryArguments | undefined;
+  UriPath?: UriPath | undefined;
+  QueryString?: QueryString | undefined;
+  Body?: Body | undefined;
+  Method?: Method | undefined;
+  JsonBody?: JsonBody | undefined;
+  Headers?: Headers | undefined;
+  Cookies?: Cookies | undefined;
+  HeaderOrder?: HeaderOrder | undefined;
+  JA3Fingerprint?: JA3Fingerprint | undefined;
+  JA4Fingerprint?: JA4Fingerprint | undefined;
+  UriFragment?: UriFragment | undefined;
 }
 export type TextTransformationPriority = number;
 export type TextTransformationType =
@@ -355,20 +357,20 @@ export interface ByteMatchStatement {
   SearchString: Uint8Array;
   FieldToMatch: FieldToMatch;
   TextTransformations: TextTransformation[];
-  PreParseTextTransformations?: PreParseTextTransformation[];
+  PreParseTextTransformations?: PreParseTextTransformation[] | undefined;
   PositionalConstraint: PositionalConstraint;
 }
 export type SensitivityLevel = "LOW" | "HIGH" | (string & {});
 export interface SqliMatchStatement {
   FieldToMatch: FieldToMatch;
   TextTransformations: TextTransformation[];
-  PreParseTextTransformations?: PreParseTextTransformation[];
-  SensitivityLevel?: SensitivityLevel;
+  PreParseTextTransformations?: PreParseTextTransformation[] | undefined;
+  SensitivityLevel?: SensitivityLevel | undefined;
 }
 export interface XssMatchStatement {
   FieldToMatch: FieldToMatch;
   TextTransformations: TextTransformation[];
-  PreParseTextTransformations?: PreParseTextTransformation[];
+  PreParseTextTransformations?: PreParseTextTransformation[] | undefined;
 }
 export type ComparisonOperator = "EQ" | "NE" | "LE" | "LT" | "GE" | "GT" | (string & {});
 export type Size = number;
@@ -377,7 +379,7 @@ export interface SizeConstraintStatement {
   ComparisonOperator: ComparisonOperator;
   Size: number;
   TextTransformations: TextTransformation[];
-  PreParseTextTransformations?: PreParseTextTransformation[];
+  PreParseTextTransformations?: PreParseTextTransformation[] | undefined;
 }
 export type CountryCode =
   | "AF"
@@ -638,8 +640,8 @@ export interface ForwardedIPConfig {
   FallbackBehavior: FallbackBehavior;
 }
 export interface GeoMatchStatement {
-  CountryCodes?: CountryCode[];
-  ForwardedIPConfig?: ForwardedIPConfig;
+  CountryCodes?: CountryCode[] | undefined;
+  ForwardedIPConfig?: ForwardedIPConfig | undefined;
 }
 export interface ExcludedRule {
   Name: string;
@@ -655,38 +657,38 @@ export interface CustomHTTPHeader {
 export type CustomHTTPHeaders = CustomHTTPHeader[];
 export interface CustomResponse {
   ResponseCode: number;
-  CustomResponseBodyKey?: string;
-  ResponseHeaders?: CustomHTTPHeader[];
+  CustomResponseBodyKey?: string | undefined;
+  ResponseHeaders?: CustomHTTPHeader[] | undefined;
 }
 export interface BlockAction {
-  CustomResponse?: CustomResponse;
+  CustomResponse?: CustomResponse | undefined;
 }
 export interface CustomRequestHandling {
   InsertHeaders: CustomHTTPHeader[];
 }
 export interface AllowAction {
-  CustomRequestHandling?: CustomRequestHandling;
+  CustomRequestHandling?: CustomRequestHandling | undefined;
 }
 export interface CountAction {
-  CustomRequestHandling?: CustomRequestHandling;
+  CustomRequestHandling?: CustomRequestHandling | undefined;
 }
 export interface CaptchaAction {
-  CustomRequestHandling?: CustomRequestHandling;
+  CustomRequestHandling?: CustomRequestHandling | undefined;
 }
 export interface ChallengeAction {
-  CustomRequestHandling?: CustomRequestHandling;
+  CustomRequestHandling?: CustomRequestHandling | undefined;
 }
 export type PriceMultiplier = string;
 export interface MonetizeAction {
-  PriceMultiplier?: string;
+  PriceMultiplier?: string | undefined;
 }
 export interface RuleAction {
-  Block?: BlockAction;
-  Allow?: AllowAction;
-  Count?: CountAction;
-  Captcha?: CaptchaAction;
-  Challenge?: ChallengeAction;
-  Monetize?: MonetizeAction;
+  Block?: BlockAction | undefined;
+  Allow?: AllowAction | undefined;
+  Count?: CountAction | undefined;
+  Captcha?: CaptchaAction | undefined;
+  Challenge?: ChallengeAction | undefined;
+  Monetize?: MonetizeAction | undefined;
 }
 export interface RuleActionOverride {
   Name: string;
@@ -695,8 +697,8 @@ export interface RuleActionOverride {
 export type RuleActionOverrides = RuleActionOverride[];
 export interface RuleGroupReferenceStatement {
   ARN: string;
-  ExcludedRules?: ExcludedRule[];
-  RuleActionOverrides?: RuleActionOverride[];
+  ExcludedRules?: ExcludedRule[] | undefined;
+  RuleActionOverrides?: RuleActionOverride[] | undefined;
 }
 export type ForwardedIPPosition = "FIRST" | "LAST" | "ANY" | (string & {});
 export interface IPSetForwardedIPConfig {
@@ -706,13 +708,13 @@ export interface IPSetForwardedIPConfig {
 }
 export interface IPSetReferenceStatement {
   ARN: string;
-  IPSetForwardedIPConfig?: IPSetForwardedIPConfig;
+  IPSetForwardedIPConfig?: IPSetForwardedIPConfig | undefined;
 }
 export interface RegexPatternSetReferenceStatement {
   ARN: string;
   FieldToMatch: FieldToMatch;
   TextTransformations: TextTransformation[];
-  PreParseTextTransformations?: PreParseTextTransformation[];
+  PreParseTextTransformations?: PreParseTextTransformation[] | undefined;
 }
 export type RateLimit = number;
 export type EvaluationWindowSec = number;
@@ -755,27 +757,27 @@ export interface RateLimitJA4Fingerprint {
 }
 export interface RateLimitAsn {}
 export interface RateBasedStatementCustomKey {
-  Header?: RateLimitHeader;
-  Cookie?: RateLimitCookie;
-  QueryArgument?: RateLimitQueryArgument;
-  QueryString?: RateLimitQueryString;
-  HTTPMethod?: RateLimitHTTPMethod;
-  ForwardedIP?: RateLimitForwardedIP;
-  IP?: RateLimitIP;
-  LabelNamespace?: RateLimitLabelNamespace;
-  UriPath?: RateLimitUriPath;
-  JA3Fingerprint?: RateLimitJA3Fingerprint;
-  JA4Fingerprint?: RateLimitJA4Fingerprint;
-  ASN?: RateLimitAsn;
+  Header?: RateLimitHeader | undefined;
+  Cookie?: RateLimitCookie | undefined;
+  QueryArgument?: RateLimitQueryArgument | undefined;
+  QueryString?: RateLimitQueryString | undefined;
+  HTTPMethod?: RateLimitHTTPMethod | undefined;
+  ForwardedIP?: RateLimitForwardedIP | undefined;
+  IP?: RateLimitIP | undefined;
+  LabelNamespace?: RateLimitLabelNamespace | undefined;
+  UriPath?: RateLimitUriPath | undefined;
+  JA3Fingerprint?: RateLimitJA3Fingerprint | undefined;
+  JA4Fingerprint?: RateLimitJA4Fingerprint | undefined;
+  ASN?: RateLimitAsn | undefined;
 }
 export type RateBasedStatementCustomKeys = RateBasedStatementCustomKey[];
 export interface RateBasedStatement {
   Limit: number;
-  EvaluationWindowSec?: number;
+  EvaluationWindowSec?: number | undefined;
   AggregateKeyType: RateBasedStatementAggregateKeyType;
-  ScopeDownStatement?: Statement;
-  ForwardedIPConfig?: ForwardedIPConfig;
-  CustomKeys?: RateBasedStatementCustomKey[];
+  ScopeDownStatement?: Statement | undefined;
+  ForwardedIPConfig?: ForwardedIPConfig | undefined;
+  CustomKeys?: RateBasedStatementCustomKey[] | undefined;
 }
 export type Statements = Statement[];
 export interface AndStatement {
@@ -802,7 +804,7 @@ export type InspectionLevel = "COMMON" | "TARGETED" | (string & {});
 export type EnableMachineLearning = boolean;
 export interface AWSManagedRulesBotControlRuleSet {
   InspectionLevel: InspectionLevel;
-  EnableMachineLearning?: boolean;
+  EnableMachineLearning?: boolean | undefined;
 }
 export interface RequestInspection {
   PayloadType: PayloadType;
@@ -841,16 +843,16 @@ export interface ResponseInspectionJson {
   FailureValues: string[];
 }
 export interface ResponseInspection {
-  StatusCode?: ResponseInspectionStatusCode;
-  Header?: ResponseInspectionHeader;
-  BodyContains?: ResponseInspectionBodyContains;
-  Json?: ResponseInspectionJson;
+  StatusCode?: ResponseInspectionStatusCode | undefined;
+  Header?: ResponseInspectionHeader | undefined;
+  BodyContains?: ResponseInspectionBodyContains | undefined;
+  Json?: ResponseInspectionJson | undefined;
 }
 export interface AWSManagedRulesATPRuleSet {
   LoginPath: string;
-  RequestInspection?: RequestInspection;
-  ResponseInspection?: ResponseInspection;
-  EnableRegexInPath?: boolean;
+  RequestInspection?: RequestInspection | undefined;
+  ResponseInspection?: ResponseInspection | undefined;
+  EnableRegexInPath?: boolean | undefined;
 }
 export type CreationPathString = string;
 export type RegistrationPagePathString = string;
@@ -867,57 +869,74 @@ export interface AddressField {
 export type AddressFields = AddressField[];
 export interface RequestInspectionACFP {
   PayloadType: PayloadType;
-  UsernameField?: UsernameField;
-  PasswordField?: PasswordField;
-  EmailField?: EmailField;
-  PhoneNumberFields?: PhoneNumberField[];
-  AddressFields?: AddressField[];
+  UsernameField?: UsernameField | undefined;
+  PasswordField?: PasswordField | undefined;
+  EmailField?: EmailField | undefined;
+  PhoneNumberFields?: PhoneNumberField[] | undefined;
+  AddressFields?: AddressField[] | undefined;
 }
 export interface AWSManagedRulesACFPRuleSet {
   CreationPath: string;
   RegistrationPagePath: string;
   RequestInspection: RequestInspectionACFP;
-  ResponseInspection?: ResponseInspection;
-  EnableRegexInPath?: boolean;
+  ResponseInspection?: ResponseInspection | undefined;
+  EnableRegexInPath?: boolean | undefined;
 }
 export type UsageOfAction = "ENABLED" | "DISABLED" | (string & {});
 export type SensitivityToAct = "LOW" | "MEDIUM" | "HIGH" | (string & {});
 export type RegexPatternString = string;
 export interface Regex {
-  RegexString?: string;
+  RegexString?: string | undefined;
 }
 export type RegularExpressionList = Regex[];
 export interface ClientSideAction {
   UsageOfAction: UsageOfAction;
-  Sensitivity?: SensitivityToAct;
-  ExemptUriRegularExpressions?: Regex[];
+  Sensitivity?: SensitivityToAct | undefined;
+  ExemptUriRegularExpressions?: Regex[] | undefined;
 }
 export interface ClientSideActionConfig {
   Challenge: ClientSideAction;
 }
 export interface AWSManagedRulesAntiDDoSRuleSet {
   ClientSideActionConfig: ClientSideActionConfig;
-  SensitivityToBlock?: SensitivityToAct;
+  SensitivityToBlock?: SensitivityToAct | undefined;
+}
+export interface DisableBedrockGuardrails {}
+export type IAMRoleArn = string;
+export interface BedrockGuardrailsRequestOnly {
+  RoleArn: string;
+}
+export interface BedrockGuardrailsRequestAndResponse {
+  RoleArn: string;
+}
+export interface BedrockGuardrails {
+  Disable?: DisableBedrockGuardrails | undefined;
+  ProtectRequestOnly?: BedrockGuardrailsRequestOnly | undefined;
+  ProtectRequestAndResponse?: BedrockGuardrailsRequestAndResponse | undefined;
+}
+export interface AWSManagedRulesAISecurityRuleSet {
+  BedrockGuardrails: BedrockGuardrails;
 }
 export interface ManagedRuleGroupConfig {
-  LoginPath?: string;
-  PayloadType?: PayloadType;
-  UsernameField?: UsernameField;
-  PasswordField?: PasswordField;
-  AWSManagedRulesBotControlRuleSet?: AWSManagedRulesBotControlRuleSet;
-  AWSManagedRulesATPRuleSet?: AWSManagedRulesATPRuleSet;
-  AWSManagedRulesACFPRuleSet?: AWSManagedRulesACFPRuleSet;
-  AWSManagedRulesAntiDDoSRuleSet?: AWSManagedRulesAntiDDoSRuleSet;
+  LoginPath?: string | undefined;
+  PayloadType?: PayloadType | undefined;
+  UsernameField?: UsernameField | undefined;
+  PasswordField?: PasswordField | undefined;
+  AWSManagedRulesBotControlRuleSet?: AWSManagedRulesBotControlRuleSet | undefined;
+  AWSManagedRulesATPRuleSet?: AWSManagedRulesATPRuleSet | undefined;
+  AWSManagedRulesACFPRuleSet?: AWSManagedRulesACFPRuleSet | undefined;
+  AWSManagedRulesAntiDDoSRuleSet?: AWSManagedRulesAntiDDoSRuleSet | undefined;
+  AWSManagedRulesAISecurityRuleSet?: AWSManagedRulesAISecurityRuleSet | undefined;
 }
 export type ManagedRuleGroupConfigs = ManagedRuleGroupConfig[];
 export interface ManagedRuleGroupStatement {
   VendorName: string;
   Name: string;
-  Version?: string;
-  ExcludedRules?: ExcludedRule[];
-  ScopeDownStatement?: Statement;
-  ManagedRuleGroupConfigs?: ManagedRuleGroupConfig[];
-  RuleActionOverrides?: RuleActionOverride[];
+  Version?: string | undefined;
+  ExcludedRules?: ExcludedRule[] | undefined;
+  ScopeDownStatement?: Statement | undefined;
+  ManagedRuleGroupConfigs?: ManagedRuleGroupConfig[] | undefined;
+  RuleActionOverrides?: RuleActionOverride[] | undefined;
 }
 export type LabelMatchScope = "LABEL" | "NAMESPACE" | (string & {});
 export type LabelMatchKey = string;
@@ -929,36 +948,36 @@ export interface RegexMatchStatement {
   RegexString: string;
   FieldToMatch: FieldToMatch;
   TextTransformations: TextTransformation[];
-  PreParseTextTransformations?: PreParseTextTransformation[];
+  PreParseTextTransformations?: PreParseTextTransformation[] | undefined;
 }
 export type ASN = number;
 export type AsnList = number[];
 export interface AsnMatchStatement {
   AsnList: number[];
-  ForwardedIPConfig?: ForwardedIPConfig;
+  ForwardedIPConfig?: ForwardedIPConfig | undefined;
 }
 export interface Statement {
-  ByteMatchStatement?: ByteMatchStatement;
-  SqliMatchStatement?: SqliMatchStatement;
-  XssMatchStatement?: XssMatchStatement;
-  SizeConstraintStatement?: SizeConstraintStatement;
-  GeoMatchStatement?: GeoMatchStatement;
-  RuleGroupReferenceStatement?: RuleGroupReferenceStatement;
-  IPSetReferenceStatement?: IPSetReferenceStatement;
-  RegexPatternSetReferenceStatement?: RegexPatternSetReferenceStatement;
-  RateBasedStatement?: RateBasedStatement;
-  AndStatement?: AndStatement;
-  OrStatement?: OrStatement;
-  NotStatement?: NotStatement;
-  ManagedRuleGroupStatement?: ManagedRuleGroupStatement;
-  LabelMatchStatement?: LabelMatchStatement;
-  RegexMatchStatement?: RegexMatchStatement;
-  AsnMatchStatement?: AsnMatchStatement;
+  ByteMatchStatement?: ByteMatchStatement | undefined;
+  SqliMatchStatement?: SqliMatchStatement | undefined;
+  XssMatchStatement?: XssMatchStatement | undefined;
+  SizeConstraintStatement?: SizeConstraintStatement | undefined;
+  GeoMatchStatement?: GeoMatchStatement | undefined;
+  RuleGroupReferenceStatement?: RuleGroupReferenceStatement | undefined;
+  IPSetReferenceStatement?: IPSetReferenceStatement | undefined;
+  RegexPatternSetReferenceStatement?: RegexPatternSetReferenceStatement | undefined;
+  RateBasedStatement?: RateBasedStatement | undefined;
+  AndStatement?: AndStatement | undefined;
+  OrStatement?: OrStatement | undefined;
+  NotStatement?: NotStatement | undefined;
+  ManagedRuleGroupStatement?: ManagedRuleGroupStatement | undefined;
+  LabelMatchStatement?: LabelMatchStatement | undefined;
+  RegexMatchStatement?: RegexMatchStatement | undefined;
+  AsnMatchStatement?: AsnMatchStatement | undefined;
 }
 export interface NoneAction {}
 export interface OverrideAction {
-  Count?: CountAction;
-  None?: NoneAction;
+  Count?: CountAction | undefined;
+  None?: NoneAction | undefined;
 }
 export type LabelName = string;
 export interface Label {
@@ -976,21 +995,21 @@ export interface ImmunityTimeProperty {
   ImmunityTime: number;
 }
 export interface CaptchaConfig {
-  ImmunityTimeProperty?: ImmunityTimeProperty;
+  ImmunityTimeProperty?: ImmunityTimeProperty | undefined;
 }
 export interface ChallengeConfig {
-  ImmunityTimeProperty?: ImmunityTimeProperty;
+  ImmunityTimeProperty?: ImmunityTimeProperty | undefined;
 }
 export interface Rule {
   Name: string;
   Priority: number;
   Statement: Statement;
-  Action?: RuleAction;
-  OverrideAction?: OverrideAction;
-  RuleLabels?: Label[];
+  Action?: RuleAction | undefined;
+  OverrideAction?: OverrideAction | undefined;
+  RuleLabels?: Label[] | undefined;
   VisibilityConfig: VisibilityConfig;
-  CaptchaConfig?: CaptchaConfig;
-  ChallengeConfig?: ChallengeConfig;
+  CaptchaConfig?: CaptchaConfig | undefined;
+  ChallengeConfig?: ChallengeConfig | undefined;
 }
 export type Rules = Rule[];
 export interface CheckCapacityRequest {
@@ -999,7 +1018,7 @@ export interface CheckCapacityRequest {
 }
 export type ConsumedCapacity = number;
 export interface CheckCapacityResponse {
-  Capacity?: number;
+  Capacity?: number | undefined;
 }
 export type TokenDomain = string;
 export type APIKeyTokenDomains = string[];
@@ -1009,7 +1028,7 @@ export interface CreateAPIKeyRequest {
 }
 export type APIKey = string;
 export interface CreateAPIKeyResponse {
-  APIKey?: string;
+  APIKey?: string | undefined;
 }
 export type EntityDescription = string;
 export type IPAddressVersion = "IPV4" | "IPV6" | (string & {});
@@ -1025,39 +1044,39 @@ export type TagList = Tag[];
 export interface CreateIPSetRequest {
   Name: string;
   Scope: Scope;
-  Description?: string;
+  Description?: string | undefined;
   IPAddressVersion: IPAddressVersion;
   Addresses: string[];
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type EntityId = string;
 export type LockToken = string;
 export interface IPSetSummary {
-  Name?: string;
-  Id?: string;
-  Description?: string;
-  LockToken?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  Id?: string | undefined;
+  Description?: string | undefined;
+  LockToken?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface CreateIPSetResponse {
-  Summary?: IPSetSummary;
+  Summary?: IPSetSummary | undefined;
 }
 export interface CreateRegexPatternSetRequest {
   Name: string;
   Scope: Scope;
-  Description?: string;
+  Description?: string | undefined;
   RegularExpressionList: Regex[];
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface RegexPatternSetSummary {
-  Name?: string;
-  Id?: string;
-  Description?: string;
-  LockToken?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  Id?: string | undefined;
+  Description?: string | undefined;
+  LockToken?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface CreateRegexPatternSetResponse {
-  Summary?: RegexPatternSetSummary;
+  Summary?: RegexPatternSetSummary | undefined;
 }
 export type CapacityUnit = number;
 export type ResponseContentType = "TEXT_PLAIN" | "TEXT_HTML" | "APPLICATION_JSON" | (string & {});
@@ -1085,35 +1104,54 @@ export type PaymentNetworks = PaymentNetwork[];
 export interface CryptoConfig {
   PaymentNetworks: PaymentNetwork[];
 }
+export type ConnectedAccountArn = string;
+export type ConnectedAccountChain = "BASE" | "SOLANA" | (string & {});
+export type ConnectedAccountPriceAmount = string;
+export interface ConnectedAccountPrice {
+  Amount: string;
+  Currency: CryptoCurrency;
+}
+export type ConnectedAccountPrices = ConnectedAccountPrice[];
+export interface ConnectedAccountChainConfig {
+  Chain: ConnectedAccountChain;
+  Prices: ConnectedAccountPrice[];
+}
+export type ConnectedAccountPaymentNetworks = ConnectedAccountChainConfig[];
+export interface ConnectedAccountConfig {
+  ConnectedAccountArn: string;
+  PaymentNetworks: ConnectedAccountChainConfig[];
+}
+export type ConnectedAccountConfigs = ConnectedAccountConfig[];
 export type CurrencyMode = "REAL" | "TEST" | (string & {});
 export interface MonetizationConfig {
-  CryptoConfig?: CryptoConfig;
-  CurrencyMode?: CurrencyMode;
+  CryptoConfig?: CryptoConfig | undefined;
+  ConnectedAccountConfigs?: ConnectedAccountConfig[] | undefined;
+  CurrencyMode?: CurrencyMode | undefined;
 }
 export interface CreateRuleGroupRequest {
   Name: string;
   Scope: Scope;
   Capacity: number;
-  Description?: string;
-  Rules?: Rule[];
+  Description?: string | undefined;
+  Rules?: Rule[] | undefined;
   VisibilityConfig: VisibilityConfig;
-  Tags?: Tag[];
-  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined };
-  MonetizationConfig?: MonetizationConfig;
+  Tags?: Tag[] | undefined;
+  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined } | undefined;
+  MonetizationConfig?: MonetizationConfig | undefined;
 }
 export interface RuleGroupSummary {
-  Name?: string;
-  Id?: string;
-  Description?: string;
-  LockToken?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  Id?: string | undefined;
+  Description?: string | undefined;
+  LockToken?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface CreateRuleGroupResponse {
-  Summary?: RuleGroupSummary;
+  Summary?: RuleGroupSummary | undefined;
 }
 export interface DefaultAction {
-  Block?: BlockAction;
-  Allow?: AllowAction;
+  Block?: BlockAction | undefined;
+  Allow?: AllowAction | undefined;
 }
 export type FieldToProtectType =
   | "SINGLE_HEADER"
@@ -1126,14 +1164,14 @@ export type FieldToProtectKeyName = string;
 export type FieldToProtectKeys = string[];
 export interface FieldToProtect {
   FieldType: FieldToProtectType;
-  FieldKeys?: string[];
+  FieldKeys?: string[] | undefined;
 }
 export type DataProtectionAction = "SUBSTITUTION" | "HASH" | (string & {});
 export interface DataProtection {
   Field: FieldToProtect;
   Action: DataProtectionAction;
-  ExcludeRuleMatchDetails?: boolean;
-  ExcludeRateBasedDetails?: boolean;
+  ExcludeRuleMatchDetails?: boolean | undefined;
+  ExcludeRateBasedDetails?: boolean | undefined;
 }
 export type DataProtections = DataProtection[];
 export interface DataProtectionConfig {
@@ -1146,17 +1184,26 @@ export type AssociatedResourceType =
   | "COGNITO_USER_POOL"
   | "APP_RUNNER_SERVICE"
   | "VERIFIED_ACCESS_INSTANCE"
+  | "ELB_PROXY"
   | "AGENTCORE_GATEWAY"
+  | "APPLICATION_LOAD_BALANCER"
   | (string & {});
-export type SizeInspectionLimit = "KB_16" | "KB_32" | "KB_48" | "KB_64" | (string & {});
+export type SizeInspectionLimit = "KB_8" | "KB_16" | "KB_32" | "KB_48" | "KB_64" | (string & {});
 export interface RequestBodyAssociatedResourceTypeConfig {
   DefaultSizeInspectionLimit: SizeInspectionLimit;
 }
 export type RequestBody = {
-  [key in AssociatedResourceType]?: RequestBodyAssociatedResourceTypeConfig;
+  [key in AssociatedResourceType]?: RequestBodyAssociatedResourceTypeConfig | undefined;
+};
+export interface ChallengeJavascriptSdkInjectionConfig {}
+export type ChallengeJavascriptSdkInjection = {
+  [key in AssociatedResourceType]?: ChallengeJavascriptSdkInjectionConfig | undefined;
 };
 export interface AssociationConfig {
-  RequestBody?: { [key: string]: RequestBodyAssociatedResourceTypeConfig | undefined };
+  RequestBody?: { [key: string]: RequestBodyAssociatedResourceTypeConfig | undefined } | undefined;
+  ChallengeJavascriptSdkInjection?:
+    | { [key: string]: ChallengeJavascriptSdkInjectionConfig | undefined }
+    | undefined;
 }
 export type LowReputationMode = "ACTIVE_UNDER_DDOS" | "ALWAYS_ON" | (string & {});
 export interface OnSourceDDoSProtectionConfig {
@@ -1166,40 +1213,45 @@ export type AttributeName = string;
 export type AttributeValue = string;
 export type AttributeValues = string[];
 export interface ApplicationAttribute {
-  Name?: string;
-  Values?: string[];
+  Name?: string | undefined;
+  Values?: string[] | undefined;
 }
 export type ApplicationAttributes = ApplicationAttribute[];
 export interface ApplicationConfig {
-  Attributes?: ApplicationAttribute[];
+  Attributes?: ApplicationAttribute[] | undefined;
+}
+export type AnalyticsMode = "CROSS_REGION" | "DISABLED" | (string & {});
+export interface AnalyticsConfig {
+  Mode: AnalyticsMode;
 }
 export interface CreateWebACLRequest {
   Name: string;
   Scope: Scope;
   DefaultAction: DefaultAction;
-  Description?: string;
-  Rules?: Rule[];
+  Description?: string | undefined;
+  Rules?: Rule[] | undefined;
   VisibilityConfig: VisibilityConfig;
-  DataProtectionConfig?: DataProtectionConfig;
-  Tags?: Tag[];
-  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined };
-  CaptchaConfig?: CaptchaConfig;
-  ChallengeConfig?: ChallengeConfig;
-  TokenDomains?: string[];
-  AssociationConfig?: AssociationConfig;
-  OnSourceDDoSProtectionConfig?: OnSourceDDoSProtectionConfig;
-  ApplicationConfig?: ApplicationConfig;
-  MonetizationConfig?: MonetizationConfig;
+  DataProtectionConfig?: DataProtectionConfig | undefined;
+  Tags?: Tag[] | undefined;
+  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined } | undefined;
+  CaptchaConfig?: CaptchaConfig | undefined;
+  ChallengeConfig?: ChallengeConfig | undefined;
+  TokenDomains?: string[] | undefined;
+  AssociationConfig?: AssociationConfig | undefined;
+  OnSourceDDoSProtectionConfig?: OnSourceDDoSProtectionConfig | undefined;
+  ApplicationConfig?: ApplicationConfig | undefined;
+  MonetizationConfig?: MonetizationConfig | undefined;
+  AnalyticsConfig?: AnalyticsConfig | undefined;
 }
 export interface WebACLSummary {
-  Name?: string;
-  Id?: string;
-  Description?: string;
-  LockToken?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  Id?: string | undefined;
+  Description?: string | undefined;
+  LockToken?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface CreateWebACLResponse {
-  Summary?: WebACLSummary;
+  Summary?: WebACLSummary | undefined;
 }
 export interface DeleteAPIKeyRequest {
   Scope: Scope;
@@ -1211,7 +1263,7 @@ export interface DeleteFirewallManagerRuleGroupsRequest {
   WebACLLockToken: string;
 }
 export interface DeleteFirewallManagerRuleGroupsResponse {
-  NextWebACLLockToken?: string;
+  NextWebACLLockToken?: string | undefined;
 }
 export interface DeleteIPSetRequest {
   Name: string;
@@ -1228,8 +1280,8 @@ export type LogScope =
   | (string & {});
 export interface DeleteLoggingConfigurationRequest {
   ResourceArn: string;
-  LogType?: LogType;
-  LogScope?: LogScope;
+  LogType?: LogType | undefined;
+  LogScope?: LogScope | undefined;
 }
 export interface DeleteLoggingConfigurationResponse {}
 export interface DeletePermissionPolicyRequest {
@@ -1265,50 +1317,50 @@ export type ProductLink = string;
 export type ProductTitle = string;
 export type ProductDescription = string;
 export interface ManagedProductDescriptor {
-  VendorName?: string;
-  ManagedRuleSetName?: string;
-  ProductId?: string;
-  ProductLink?: string;
-  ProductTitle?: string;
-  ProductDescription?: string;
-  SnsTopicArn?: string;
-  IsVersioningSupported?: boolean;
-  IsAdvancedManagedRuleSet?: boolean;
+  VendorName?: string | undefined;
+  ManagedRuleSetName?: string | undefined;
+  ProductId?: string | undefined;
+  ProductLink?: string | undefined;
+  ProductTitle?: string | undefined;
+  ProductDescription?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  IsVersioningSupported?: boolean | undefined;
+  IsAdvancedManagedRuleSet?: boolean | undefined;
 }
 export type ManagedProductDescriptors = ManagedProductDescriptor[];
 export interface DescribeAllManagedProductsResponse {
-  ManagedProducts?: ManagedProductDescriptor[];
+  ManagedProducts?: ManagedProductDescriptor[] | undefined;
 }
 export interface DescribeManagedProductsByVendorRequest {
   VendorName: string;
   Scope: Scope;
 }
 export interface DescribeManagedProductsByVendorResponse {
-  ManagedProducts?: ManagedProductDescriptor[];
+  ManagedProducts?: ManagedProductDescriptor[] | undefined;
 }
 export interface DescribeManagedRuleGroupRequest {
   VendorName: string;
   Name: string;
   Scope: Scope;
-  VersionName?: string;
+  VersionName?: string | undefined;
 }
 export interface RuleSummary {
-  Name?: string;
-  Action?: RuleAction;
+  Name?: string | undefined;
+  Action?: RuleAction | undefined;
 }
 export type RuleSummaries = RuleSummary[];
 export interface LabelSummary {
-  Name?: string;
+  Name?: string | undefined;
 }
 export type LabelSummaries = LabelSummary[];
 export interface DescribeManagedRuleGroupResponse {
-  VersionName?: string;
-  SnsTopicArn?: string;
-  Capacity?: number;
-  Rules?: RuleSummary[];
-  LabelNamespace?: string;
-  AvailableLabels?: LabelSummary[];
-  ConsumedLabels?: LabelSummary[];
+  VersionName?: string | undefined;
+  SnsTopicArn?: string | undefined;
+  Capacity?: number | undefined;
+  Rules?: RuleSummary[] | undefined;
+  LabelNamespace?: string | undefined;
+  AvailableLabels?: LabelSummary[] | undefined;
+  ConsumedLabels?: LabelSummary[] | undefined;
 }
 export interface DisassociateWebACLRequest {
   ResourceArn: string;
@@ -1321,15 +1373,122 @@ export interface GenerateMobileSdkReleaseUrlRequest {
 }
 export type DownloadUrl = string;
 export interface GenerateMobileSdkReleaseUrlResponse {
-  Url?: string;
+  Url?: string | undefined;
 }
 export interface GetDecryptedAPIKeyRequest {
   Scope: Scope;
   APIKey: string;
 }
 export interface GetDecryptedAPIKeyResponse {
-  TokenDomains?: string[];
-  CreationTimestamp?: Date;
+  TokenDomains?: string[] | undefined;
+  CreationTimestamp?: Date | undefined;
+}
+export interface GetEventRequest {
+  Scope: Scope;
+  EventId: string;
+  WebAclArn: string;
+}
+export type EventStatus =
+  | "EVENT_STARTED"
+  | "EVENT_IN_PROGRESS"
+  | "EVENT_COMPLETED"
+  | "EVENT_ENDED"
+  | (string & {});
+export type EventCategory = "API_SECURITY" | (string & {});
+export type CategoryString = string;
+export type Confidence = "LOW" | "MEDIUM" | "HIGH" | (string & {});
+export type HttpMethodString = string;
+export type PathPatternString = string;
+export type PortNumber = number;
+export type DomainString = string;
+export type DomainList = string[];
+export interface ApiPattern {
+  Method?: string | undefined;
+  PathPattern?: string | undefined;
+  Port?: number | undefined;
+  Domains?: string[] | undefined;
+}
+export type ApiPatternList = ApiPattern[];
+export type EventActorValueString = string;
+export interface EventActorReference {
+  EventActorId?: string | undefined;
+  EventActorValue?: string | undefined;
+}
+export type EventActorReferenceList = EventActorReference[];
+export interface EventTimelineEntry {
+  ChangeTime?: Date | undefined;
+  Label?: string | undefined;
+  Confidence?: Confidence | undefined;
+  ApiPatterns?: ApiPattern[] | undefined;
+}
+export type EventTimelineEntryList = EventTimelineEntry[];
+export interface ApiSecurityEventDetail {
+  Label?: string | undefined;
+  Category?: string | undefined;
+  Confidence?: Confidence | undefined;
+  ApiPatterns?: ApiPattern[] | undefined;
+  EventActors?: EventActorReference[] | undefined;
+  Timeline?: EventTimelineEntry[] | undefined;
+}
+export interface EventDetailSummary {
+  EventId: string;
+  EventStatus?: EventStatus | undefined;
+  EventCategory?: EventCategory | undefined;
+  StartTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  ResourceArn?: string | undefined;
+  WebAclArn?: string | undefined;
+  ApiSecurityEventDetail?: ApiSecurityEventDetail | undefined;
+}
+export interface GetEventResponse {
+  Event?: EventDetailSummary | undefined;
+}
+export interface GetEventActorRequest {
+  Scope: Scope;
+  EventActorId: string;
+}
+export type IpAddressString = string;
+export type TlsFingerprintString = string;
+export type AsnString = string;
+export type AsnOrganizationString = string;
+export type CountryString = string;
+export type AuthFingerprintString = string;
+export interface EventActorDetailSummary {
+  EventActorId: string;
+  ClientIp?: string | undefined;
+  TlsFingerprint?: string | undefined;
+  Asn?: string | undefined;
+  AsnOrganization?: string | undefined;
+  Country?: string | undefined;
+  AuthFingerprint?: string | undefined;
+  CreatedAt?: Date | undefined;
+}
+export interface RelatedEvent {
+  EventId?: string | undefined;
+  StartTime?: Date | undefined;
+  Label?: string | undefined;
+  Category?: string | undefined;
+  Confidence?: Confidence | undefined;
+  ApiPatterns?: ApiPattern[] | undefined;
+}
+export type RelatedEventList = RelatedEvent[];
+export interface EventActorChange {
+  ChangeTime?: Date | undefined;
+  ClientIp?: string | undefined;
+  TlsFingerprint?: string | undefined;
+  Asn?: string | undefined;
+  AsnOrganization?: string | undefined;
+  Country?: string | undefined;
+}
+export type EventActorChangeList = EventActorChange[];
+export interface EventActorDetail {
+  Summary: EventActorDetailSummary;
+  Events?: RelatedEvent[] | undefined;
+  Changes?: EventActorChange[] | undefined;
+}
+export interface GetEventActorResponse {
+  EventActor?: EventActorDetail | undefined;
 }
 export interface GetIPSetRequest {
   Name: string;
@@ -1340,18 +1499,18 @@ export interface IPSet {
   Name: string;
   Id: string;
   ARN: string;
-  Description?: string;
+  Description?: string | undefined;
   IPAddressVersion: IPAddressVersion;
   Addresses: string[];
 }
 export interface GetIPSetResponse {
-  IPSet?: IPSet;
-  LockToken?: string;
+  IPSet?: IPSet | undefined;
+  LockToken?: string | undefined;
 }
 export interface GetLoggingConfigurationRequest {
   ResourceArn: string;
-  LogType?: LogType;
-  LogScope?: LogScope;
+  LogType?: LogType | undefined;
+  LogScope?: LogScope | undefined;
 }
 export type LogDestinationConfigs = string[];
 export type RedactedFields = FieldToMatch[];
@@ -1373,8 +1532,8 @@ export interface LabelNameCondition {
   LabelName: string;
 }
 export interface Condition {
-  ActionCondition?: ActionCondition;
-  LabelNameCondition?: LabelNameCondition;
+  ActionCondition?: ActionCondition | undefined;
+  LabelNameCondition?: LabelNameCondition | undefined;
 }
 export type Conditions = Condition[];
 export interface Filter {
@@ -1390,14 +1549,14 @@ export interface LoggingFilter {
 export interface LoggingConfiguration {
   ResourceArn: string;
   LogDestinationConfigs: string[];
-  RedactedFields?: FieldToMatch[];
-  ManagedByFirewallManager?: boolean;
-  LoggingFilter?: LoggingFilter;
-  LogType?: LogType;
-  LogScope?: LogScope;
+  RedactedFields?: FieldToMatch[] | undefined;
+  ManagedByFirewallManager?: boolean | undefined;
+  LoggingFilter?: LoggingFilter | undefined;
+  LogType?: LogType | undefined;
+  LogScope?: LogScope | undefined;
 }
 export interface GetLoggingConfigurationResponse {
-  LoggingConfiguration?: LoggingConfiguration;
+  LoggingConfiguration?: LoggingConfiguration | undefined;
 }
 export interface GetManagedRuleSetRequest {
   Name: string;
@@ -1406,26 +1565,26 @@ export interface GetManagedRuleSetRequest {
 }
 export type TimeWindowDay = number;
 export interface ManagedRuleSetVersion {
-  AssociatedRuleGroupArn?: string;
-  Capacity?: number;
-  ForecastedLifetime?: number;
-  PublishTimestamp?: Date;
-  LastUpdateTimestamp?: Date;
-  ExpiryTimestamp?: Date;
+  AssociatedRuleGroupArn?: string | undefined;
+  Capacity?: number | undefined;
+  ForecastedLifetime?: number | undefined;
+  PublishTimestamp?: Date | undefined;
+  LastUpdateTimestamp?: Date | undefined;
+  ExpiryTimestamp?: Date | undefined;
 }
 export type PublishedVersions = { [key: string]: ManagedRuleSetVersion | undefined };
 export interface ManagedRuleSet {
   Name: string;
   Id: string;
   ARN: string;
-  Description?: string;
-  PublishedVersions?: { [key: string]: ManagedRuleSetVersion | undefined };
-  RecommendedVersion?: string;
-  LabelNamespace?: string;
+  Description?: string | undefined;
+  PublishedVersions?: { [key: string]: ManagedRuleSetVersion | undefined } | undefined;
+  RecommendedVersion?: string | undefined;
+  LabelNamespace?: string | undefined;
 }
 export interface GetManagedRuleSetResponse {
-  ManagedRuleSet?: ManagedRuleSet;
-  LockToken?: string;
+  ManagedRuleSet?: ManagedRuleSet | undefined;
+  LockToken?: string | undefined;
 }
 export interface GetMobileSdkReleaseRequest {
   Platform: Platform;
@@ -1433,35 +1592,35 @@ export interface GetMobileSdkReleaseRequest {
 }
 export type ReleaseNotes = string;
 export interface MobileSdkRelease {
-  ReleaseVersion?: string;
-  Timestamp?: Date;
-  ReleaseNotes?: string;
-  Tags?: Tag[];
+  ReleaseVersion?: string | undefined;
+  Timestamp?: Date | undefined;
+  ReleaseNotes?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface GetMobileSdkReleaseResponse {
-  MobileSdkRelease?: MobileSdkRelease;
+  MobileSdkRelease?: MobileSdkRelease | undefined;
 }
 export interface GetPermissionPolicyRequest {
   ResourceArn: string;
 }
 export type PolicyString = string;
 export interface GetPermissionPolicyResponse {
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface GetRateBasedStatementManagedKeysRequest {
   Scope: Scope;
   WebACLName: string;
   WebACLId: string;
-  RuleGroupRuleName?: string;
+  RuleGroupRuleName?: string | undefined;
   RuleName: string;
 }
 export interface RateBasedStatementManagedKeysIPSet {
-  IPAddressVersion?: IPAddressVersion;
-  Addresses?: string[];
+  IPAddressVersion?: IPAddressVersion | undefined;
+  Addresses?: string[] | undefined;
 }
 export interface GetRateBasedStatementManagedKeysResponse {
-  ManagedKeysIPV4?: RateBasedStatementManagedKeysIPSet;
-  ManagedKeysIPV6?: RateBasedStatementManagedKeysIPSet;
+  ManagedKeysIPV4?: RateBasedStatementManagedKeysIPSet | undefined;
+  ManagedKeysIPV6?: RateBasedStatementManagedKeysIPSet | undefined;
 }
 export interface GetRegexPatternSetRequest {
   Name: string;
@@ -1469,15 +1628,15 @@ export interface GetRegexPatternSetRequest {
   Id: string;
 }
 export interface RegexPatternSet {
-  Name?: string;
-  Id?: string;
-  ARN?: string;
-  Description?: string;
-  RegularExpressionList?: Regex[];
+  Name?: string | undefined;
+  Id?: string | undefined;
+  ARN?: string | undefined;
+  Description?: string | undefined;
+  RegularExpressionList?: Regex[] | undefined;
 }
 export interface GetRegexPatternSetResponse {
-  RegexPatternSet?: RegexPatternSet;
-  LockToken?: string;
+  RegexPatternSet?: RegexPatternSet | undefined;
+  LockToken?: string | undefined;
 }
 export type RankingStatisticType =
   | "TOP_SOURCES_BY_REVENUE"
@@ -1512,12 +1671,12 @@ export interface GetRevenueStatisticsRequest {
   TimeWindow: TimeWindow;
   Scope: Scope;
   Currency: Currency;
-  GroupBy?: GroupByType;
-  Filters?: MonetizationFilter[];
-  NextMarker?: string;
-  Limit?: number;
-  SortBy?: RankingSortBy;
-  SortOrder?: SortOrder;
+  GroupBy?: GroupByType | undefined;
+  Filters?: MonetizationFilter[] | undefined;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
+  SortBy?: RankingSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
 }
 export type FilterString = string;
 export type PercentageValue = number;
@@ -1529,11 +1688,11 @@ export interface SourceStatistics {
   Percentage: number;
   Amount: string;
   RequestCount: number;
-  SourceCategory?: string;
-  Intent?: string;
-  Organization?: string;
-  Verified?: boolean;
-  GroupByValue?: string;
+  SourceCategory?: string | undefined;
+  Intent?: string | undefined;
+  Organization?: string | undefined;
+  Verified?: boolean | undefined;
+  GroupByValue?: string | undefined;
 }
 export type SourceStatisticsList = SourceStatistics[];
 export type PathString = string;
@@ -1545,26 +1704,26 @@ export interface RevenuePathStatistics {
 }
 export type RevenuePathStatisticsList = RevenuePathStatistics[];
 export interface GetRevenueStatisticsResponse {
-  SourceStatistics?: SourceStatistics[];
-  RevenuePathStatistics?: RevenuePathStatistics[];
-  NextMarker?: string;
+  SourceStatistics?: SourceStatistics[] | undefined;
+  RevenuePathStatistics?: RevenuePathStatistics[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface GetRevenueStatisticsSummaryRequest {
   TimeWindow: TimeWindow;
   Scope: Scope;
   Currency: Currency;
-  Filters?: MonetizationFilter[];
+  Filters?: MonetizationFilter[] | undefined;
 }
 export interface RevenueBreakdown {
-  TotalAmount?: string;
-  VerifiedAmount?: string;
-  UnverifiedAmount?: string;
-  Currency?: Currency;
-  TotalSettled?: number;
-  TotalMonetizeServed?: number;
+  TotalAmount?: string | undefined;
+  VerifiedAmount?: string | undefined;
+  UnverifiedAmount?: string | undefined;
+  Currency?: Currency | undefined;
+  TotalSettled?: number | undefined;
+  TotalMonetizeServed?: number | undefined;
 }
 export interface GetRevenueStatisticsSummaryResponse {
-  RevenueBreakdown?: RevenueBreakdown;
+  RevenueBreakdown?: RevenueBreakdown | undefined;
 }
 export type TimeSeriesStatisticType = "DATE_HISTOGRAM" | "PAYMENT_TRAFFIC" | (string & {});
 export type IntervalType = "MINUTELY" | "FIVE_MINUTELY" | "HOURLY" | "DAILY" | (string & {});
@@ -1575,48 +1734,48 @@ export interface GetRevenueStatisticsTimeSeriesRequest {
   Scope: Scope;
   Interval: IntervalType;
   Currency: Currency;
-  GroupBy?: GroupByType;
-  Filters?: MonetizationFilter[];
-  Limit?: number;
-  NextMarker?: string;
+  GroupBy?: GroupByType | undefined;
+  Filters?: MonetizationFilter[] | undefined;
+  Limit?: number | undefined;
+  NextMarker?: string | undefined;
 }
 export interface DataPointEntry {
-  Date?: Date;
-  MonetizeServedCount?: number;
-  SettledCount?: number;
-  TotalAmount?: string;
-  Category?: string;
-  Intent?: string;
-  GroupByValue?: string;
+  Date?: Date | undefined;
+  MonetizeServedCount?: number | undefined;
+  SettledCount?: number | undefined;
+  TotalAmount?: string | undefined;
+  Category?: string | undefined;
+  Intent?: string | undefined;
+  GroupByValue?: string | undefined;
 }
 export type DataPointsList = DataPointEntry[];
 export interface GetRevenueStatisticsTimeSeriesResponse {
-  DataPoints?: DataPointEntry[];
-  NextMarker?: string;
+  DataPoints?: DataPointEntry[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface GetRuleGroupRequest {
-  Name?: string;
-  Scope?: Scope;
-  Id?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  Scope?: Scope | undefined;
+  Id?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface RuleGroup {
   Name: string;
   Id: string;
   Capacity: number;
   ARN: string;
-  Description?: string;
-  Rules?: Rule[];
+  Description?: string | undefined;
+  Rules?: Rule[] | undefined;
   VisibilityConfig: VisibilityConfig;
-  LabelNamespace?: string;
-  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined };
-  AvailableLabels?: LabelSummary[];
-  ConsumedLabels?: LabelSummary[];
-  MonetizationConfig?: MonetizationConfig;
+  LabelNamespace?: string | undefined;
+  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined } | undefined;
+  AvailableLabels?: LabelSummary[] | undefined;
+  ConsumedLabels?: LabelSummary[] | undefined;
+  MonetizationConfig?: MonetizationConfig | undefined;
 }
 export interface GetRuleGroupResponse {
-  RuleGroup?: RuleGroup;
-  LockToken?: string;
+  RuleGroup?: RuleGroup | undefined;
+  LockToken?: string | undefined;
 }
 export type ListMaxItems = number;
 export interface GetSampledRequestsRequest {
@@ -1634,17 +1793,17 @@ export type HTTPVersion = string;
 export type HeaderName = string;
 export type HeaderValue = string;
 export interface HTTPHeader {
-  Name?: string;
-  Value?: string;
+  Name?: string | undefined;
+  Value?: string | undefined;
 }
 export type HTTPHeaders = HTTPHeader[];
 export interface HTTPRequest {
-  ClientIP?: string;
-  Country?: string;
-  URI?: string;
-  Method?: string;
-  HTTPVersion?: string;
-  Headers?: HTTPHeader[];
+  ClientIP?: string | undefined;
+  Country?: string | undefined;
+  URI?: string | undefined;
+  Method?: string | undefined;
+  HTTPVersion?: string | undefined;
+  Headers?: HTTPHeader[] | undefined;
 }
 export type SampleWeight = number;
 export type Action = string;
@@ -1657,53 +1816,53 @@ export type FailureReason =
   | "TOKEN_DOMAIN_MISMATCH"
   | (string & {});
 export interface CaptchaResponse {
-  ResponseCode?: number;
-  SolveTimestamp?: number;
-  FailureReason?: FailureReason;
+  ResponseCode?: number | undefined;
+  SolveTimestamp?: number | undefined;
+  FailureReason?: FailureReason | undefined;
 }
 export interface ChallengeResponse {
-  ResponseCode?: number;
-  SolveTimestamp?: number;
-  FailureReason?: FailureReason;
+  ResponseCode?: number | undefined;
+  SolveTimestamp?: number | undefined;
+  FailureReason?: FailureReason | undefined;
 }
 export interface SampledHTTPRequest {
   Request: HTTPRequest;
   Weight: number;
-  Timestamp?: Date;
-  Action?: string;
-  RuleNameWithinRuleGroup?: string;
-  RequestHeadersInserted?: HTTPHeader[];
-  ResponseCodeSent?: number;
-  Labels?: Label[];
-  CaptchaResponse?: CaptchaResponse;
-  ChallengeResponse?: ChallengeResponse;
-  OverriddenAction?: string;
+  Timestamp?: Date | undefined;
+  Action?: string | undefined;
+  RuleNameWithinRuleGroup?: string | undefined;
+  RequestHeadersInserted?: HTTPHeader[] | undefined;
+  ResponseCodeSent?: number | undefined;
+  Labels?: Label[] | undefined;
+  CaptchaResponse?: CaptchaResponse | undefined;
+  ChallengeResponse?: ChallengeResponse | undefined;
+  OverriddenAction?: string | undefined;
 }
 export type SampledHTTPRequests = SampledHTTPRequest[];
 export type PopulationSize = number;
 export interface GetSampledRequestsResponse {
-  SampledRequests?: SampledHTTPRequest[];
-  PopulationSize?: number;
-  TimeWindow?: TimeWindow;
+  SampledRequests?: SampledHTTPRequest[] | undefined;
+  PopulationSize?: number | undefined;
+  TimeWindow?: TimeWindow | undefined;
 }
 export type UriPathPrefixString = string;
 export type NumberOfTopTrafficBotsPerPath = number;
 export interface GetTopPathStatisticsByTrafficRequest {
   WebAclArn: string;
   Scope: Scope;
-  UriPathPrefix?: string;
+  UriPathPrefix?: string | undefined;
   TimeWindow: TimeWindow;
-  BotCategory?: string;
-  BotOrganization?: string;
-  BotName?: string;
+  BotCategory?: string | undefined;
+  BotOrganization?: string | undefined;
+  BotName?: string | undefined;
   Limit: number;
   NumberOfTopTrafficBotsPerPath: number;
-  NextMarker?: string;
+  NextMarker?: string | undefined;
 }
 export interface FilterSource {
-  BotCategory?: string;
-  BotOrganization?: string;
-  BotName?: string;
+  BotCategory?: string | undefined;
+  BotOrganization?: string | undefined;
+  BotName?: string | undefined;
 }
 export interface BotStatistics {
   BotName: string;
@@ -1712,28 +1871,28 @@ export interface BotStatistics {
 }
 export type BotStatisticsList = BotStatistics[];
 export interface PathStatistics {
-  Source?: FilterSource;
+  Source?: FilterSource | undefined;
   Path: string;
   RequestCount: number;
   Percentage: number;
-  TopBots?: BotStatistics[];
+  TopBots?: BotStatistics[] | undefined;
 }
 export type PathStatisticsList = PathStatistics[];
 export interface GetTopPathStatisticsByTrafficResponse {
   PathStatistics: PathStatistics[];
   TotalRequestCount: number;
-  NextMarker?: string;
-  TopCategories?: PathStatistics[];
+  NextMarker?: string | undefined;
+  TopCategories?: PathStatistics[] | undefined;
 }
 export interface GetWebACLRequest {
-  Name?: string;
-  Scope?: Scope;
-  Id?: string;
-  ARN?: string;
+  Name?: string | undefined;
+  Scope?: Scope | undefined;
+  Id?: string | undefined;
+  ARN?: string | undefined;
 }
 export interface FirewallManagerStatement {
-  ManagedRuleGroupStatement?: ManagedRuleGroupStatement;
-  RuleGroupReferenceStatement?: RuleGroupReferenceStatement;
+  ManagedRuleGroupStatement?: ManagedRuleGroupStatement | undefined;
+  RuleGroupReferenceStatement?: RuleGroupReferenceStatement | undefined;
 }
 export interface FirewallManagerRuleGroup {
   Name: string;
@@ -1748,151 +1907,230 @@ export interface WebACL {
   Id: string;
   ARN: string;
   DefaultAction: DefaultAction;
-  Description?: string;
-  Rules?: Rule[];
+  Description?: string | undefined;
+  Rules?: Rule[] | undefined;
   VisibilityConfig: VisibilityConfig;
-  DataProtectionConfig?: DataProtectionConfig;
-  Capacity?: number;
-  PreProcessFirewallManagerRuleGroups?: FirewallManagerRuleGroup[];
-  PostProcessFirewallManagerRuleGroups?: FirewallManagerRuleGroup[];
-  ManagedByFirewallManager?: boolean;
-  LabelNamespace?: string;
-  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined };
-  CaptchaConfig?: CaptchaConfig;
-  ChallengeConfig?: ChallengeConfig;
-  TokenDomains?: string[];
-  AssociationConfig?: AssociationConfig;
-  RetrofittedByFirewallManager?: boolean;
-  OnSourceDDoSProtectionConfig?: OnSourceDDoSProtectionConfig;
-  ApplicationConfig?: ApplicationConfig;
-  MonetizationConfig?: MonetizationConfig;
+  DataProtectionConfig?: DataProtectionConfig | undefined;
+  Capacity?: number | undefined;
+  PreProcessFirewallManagerRuleGroups?: FirewallManagerRuleGroup[] | undefined;
+  PostProcessFirewallManagerRuleGroups?: FirewallManagerRuleGroup[] | undefined;
+  ManagedByFirewallManager?: boolean | undefined;
+  LabelNamespace?: string | undefined;
+  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined } | undefined;
+  CaptchaConfig?: CaptchaConfig | undefined;
+  ChallengeConfig?: ChallengeConfig | undefined;
+  TokenDomains?: string[] | undefined;
+  AssociationConfig?: AssociationConfig | undefined;
+  RetrofittedByFirewallManager?: boolean | undefined;
+  OnSourceDDoSProtectionConfig?: OnSourceDDoSProtectionConfig | undefined;
+  ApplicationConfig?: ApplicationConfig | undefined;
+  MonetizationConfig?: MonetizationConfig | undefined;
+  AnalyticsConfig?: AnalyticsConfig | undefined;
 }
 export type OutputUrl = string;
 export interface GetWebACLResponse {
-  WebACL?: WebACL;
-  LockToken?: string;
-  ApplicationIntegrationURL?: string;
+  WebACL?: WebACL | undefined;
+  LockToken?: string | undefined;
+  ApplicationIntegrationURL?: string | undefined;
 }
 export interface GetWebACLForResourceRequest {
   ResourceArn: string;
 }
 export interface GetWebACLForResourceResponse {
-  WebACL?: WebACL;
+  WebACL?: WebACL | undefined;
 }
 export type PaginationLimit = number;
 export interface ListAPIKeysRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export type APIKeyVersion = number;
 export interface APIKeySummary {
-  TokenDomains?: string[];
-  APIKey?: string;
-  CreationTimestamp?: Date;
-  Version?: number;
+  TokenDomains?: string[] | undefined;
+  APIKey?: string | undefined;
+  CreationTimestamp?: Date | undefined;
+  Version?: number | undefined;
 }
 export type APIKeySummaries = APIKeySummary[];
 export interface ListAPIKeysResponse {
-  NextMarker?: string;
-  APIKeySummaries?: APIKeySummary[];
-  ApplicationIntegrationURL?: string;
+  NextMarker?: string | undefined;
+  APIKeySummaries?: APIKeySummary[] | undefined;
+  ApplicationIntegrationURL?: string | undefined;
 }
 export interface ListAvailableManagedRuleGroupsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ManagedRuleGroupSummary {
-  VendorName?: string;
-  Name?: string;
-  VersioningSupported?: boolean;
-  Description?: string;
+  VendorName?: string | undefined;
+  Name?: string | undefined;
+  VersioningSupported?: boolean | undefined;
+  Description?: string | undefined;
 }
 export type ManagedRuleGroupSummaries = ManagedRuleGroupSummary[];
 export interface ListAvailableManagedRuleGroupsResponse {
-  NextMarker?: string;
-  ManagedRuleGroups?: ManagedRuleGroupSummary[];
+  NextMarker?: string | undefined;
+  ManagedRuleGroups?: ManagedRuleGroupSummary[] | undefined;
 }
 export interface ListAvailableManagedRuleGroupVersionsRequest {
   VendorName: string;
   Name: string;
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ManagedRuleGroupVersion {
-  Name?: string;
-  LastUpdateTimestamp?: Date;
+  Name?: string | undefined;
+  LastUpdateTimestamp?: Date | undefined;
 }
 export type ManagedRuleGroupVersions = ManagedRuleGroupVersion[];
 export interface ListAvailableManagedRuleGroupVersionsResponse {
-  NextMarker?: string;
-  Versions?: ManagedRuleGroupVersion[];
-  CurrentDefaultVersion?: string;
+  NextMarker?: string | undefined;
+  Versions?: ManagedRuleGroupVersion[] | undefined;
+  CurrentDefaultVersion?: string | undefined;
+}
+export type EventActorSortBy = "EVENT_COUNT" | (string & {});
+export type EventNextMarker = string;
+export interface ListEventActorsRequest {
+  Scope: Scope;
+  TimeWindow: TimeWindow;
+  SortBy?: EventActorSortBy | undefined;
+  Limit?: number | undefined;
+  NextMarker?: string | undefined;
+}
+export type CountedValue = number;
+export interface EventActorSummary {
+  EventActorId: string;
+  ClientIp?: string | undefined;
+  TlsFingerprint?: string | undefined;
+  Asn?: string | undefined;
+  AsnOrganization?: string | undefined;
+  Country?: string | undefined;
+  AuthFingerprint?: string | undefined;
+  CreatedAt?: Date | undefined;
+  EventCount?: number | undefined;
+}
+export type EventActorSummaryList = EventActorSummary[];
+export interface ListEventActorsResponse {
+  EventActors: EventActorSummary[];
+  NextMarker?: string | undefined;
+}
+export type EventFilterKey = "EVENT_CATEGORY" | "RESOURCE_ARN" | (string & {});
+export type FilterValue = string;
+export type FilterValueList = string[];
+export interface EventFilter {
+  Name: EventFilterKey;
+  Values: string[];
+}
+export type EventFilterList = EventFilter[];
+export type ApiPatternDomainList = string[];
+export interface ApiPatternFilter {
+  Method?: string | undefined;
+  PathPattern?: string | undefined;
+  Port?: number | undefined;
+  Domains?: string[] | undefined;
+}
+export type ApiPatternFilterList = ApiPatternFilter[];
+export type EventPaginationLimit = number;
+export type EventSortBy = "START_TIME" | "END_TIME" | "CONFIDENCE" | (string & {});
+export type EventIncludeField = "TIMELINE" | (string & {});
+export type EventIncludeFieldList = EventIncludeField[];
+export interface ListEventsRequest {
+  Scope: Scope;
+  TimeWindow?: TimeWindow | undefined;
+  Filters?: EventFilter[] | undefined;
+  ApiPatternFilters?: ApiPatternFilter[] | undefined;
+  Limit?: number | undefined;
+  NextMarker?: string | undefined;
+  SortOrder?: SortOrder | undefined;
+  SortBy?: EventSortBy | undefined;
+  Include?: EventIncludeField[] | undefined;
+}
+export type EventDetailSummaryList = EventDetailSummary[];
+export interface ListEventsResponse {
+  Events: EventDetailSummary[];
+  NextMarker?: string | undefined;
+}
+export interface ListEventsByWebACLRequest {
+  Scope: Scope;
+  WebAclArn: string;
+  TimeWindow?: TimeWindow | undefined;
+  Filters?: EventFilter[] | undefined;
+  ApiPatternFilters?: ApiPatternFilter[] | undefined;
+  Limit?: number | undefined;
+  NextMarker?: string | undefined;
+  SortOrder?: SortOrder | undefined;
+  SortBy?: EventSortBy | undefined;
+  Include?: EventIncludeField[] | undefined;
+}
+export interface ListEventsByWebACLResponse {
+  Events: EventDetailSummary[];
+  NextMarker?: string | undefined;
 }
 export interface ListIPSetsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export type IPSetSummaries = IPSetSummary[];
 export interface ListIPSetsResponse {
-  NextMarker?: string;
-  IPSets?: IPSetSummary[];
+  NextMarker?: string | undefined;
+  IPSets?: IPSetSummary[] | undefined;
 }
 export interface ListLoggingConfigurationsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
-  LogScope?: LogScope;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
+  LogScope?: LogScope | undefined;
 }
 export type LoggingConfigurations = LoggingConfiguration[];
 export interface ListLoggingConfigurationsResponse {
-  LoggingConfigurations?: LoggingConfiguration[];
-  NextMarker?: string;
+  LoggingConfigurations?: LoggingConfiguration[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface ListManagedRuleSetsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ManagedRuleSetSummary {
-  Name?: string;
-  Id?: string;
-  Description?: string;
-  LockToken?: string;
-  ARN?: string;
-  LabelNamespace?: string;
+  Name?: string | undefined;
+  Id?: string | undefined;
+  Description?: string | undefined;
+  LockToken?: string | undefined;
+  ARN?: string | undefined;
+  LabelNamespace?: string | undefined;
 }
 export type ManagedRuleSetSummaries = ManagedRuleSetSummary[];
 export interface ListManagedRuleSetsResponse {
-  NextMarker?: string;
-  ManagedRuleSets?: ManagedRuleSetSummary[];
+  NextMarker?: string | undefined;
+  ManagedRuleSets?: ManagedRuleSetSummary[] | undefined;
 }
 export interface ListMobileSdkReleasesRequest {
   Platform: Platform;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ReleaseSummary {
-  ReleaseVersion?: string;
-  Timestamp?: Date;
+  ReleaseVersion?: string | undefined;
+  Timestamp?: Date | undefined;
 }
 export type ReleaseSummaries = ReleaseSummary[];
 export interface ListMobileSdkReleasesResponse {
-  ReleaseSummaries?: ReleaseSummary[];
-  NextMarker?: string;
+  ReleaseSummaries?: ReleaseSummary[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface ListRegexPatternSetsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export type RegexPatternSetSummaries = RegexPatternSetSummary[];
 export interface ListRegexPatternSetsResponse {
-  NextMarker?: string;
-  RegexPatternSets?: RegexPatternSetSummary[];
+  NextMarker?: string | undefined;
+  RegexPatternSets?: RegexPatternSetSummary[] | undefined;
 }
 export type ResourceType =
   | "APPLICATION_LOAD_BALANCER"
@@ -1902,25 +2140,27 @@ export type ResourceType =
   | "APP_RUNNER_SERVICE"
   | "VERIFIED_ACCESS_INSTANCE"
   | "AMPLIFY"
+  | "AMPLIFY_GEN_3"
+  | "ELB_PROXY"
   | "AGENTCORE_GATEWAY"
   | (string & {});
 export interface ListResourcesForWebACLRequest {
   WebACLArn: string;
-  ResourceType?: ResourceType;
+  ResourceType?: ResourceType | undefined;
 }
 export type ResourceArns = string[];
 export interface ListResourcesForWebACLResponse {
-  ResourceArns?: string[];
+  ResourceArns?: string[] | undefined;
 }
 export interface ListRuleGroupsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export type RuleGroupSummaries = RuleGroupSummary[];
 export interface ListRuleGroupsResponse {
-  NextMarker?: string;
-  RuleGroups?: RuleGroupSummary[];
+  NextMarker?: string | undefined;
+  RuleGroups?: RuleGroupSummary[] | undefined;
 }
 export type SettlementSortBy = "TIMESTAMP" | "AMOUNT" | "NAME" | "STATUS" | (string & {});
 export type SettlementRecordLimit = number;
@@ -1928,11 +2168,11 @@ export interface ListSettlementRecordsRequest {
   TimeWindow: TimeWindow;
   Scope: Scope;
   Currency: Currency;
-  Filters?: MonetizationFilter[];
-  SortBy?: SettlementSortBy;
-  SortOrder?: SortOrder;
-  Limit?: number;
-  NextMarker?: string;
+  Filters?: MonetizationFilter[] | undefined;
+  SortBy?: SettlementSortBy | undefined;
+  SortOrder?: SortOrder | undefined;
+  Limit?: number | undefined;
+  NextMarker?: string | undefined;
 }
 export type SettlementFilterString = string;
 export type SettlementStatus =
@@ -1946,60 +2186,60 @@ export type SettlementStatus =
 export type SettlementIdString = string;
 export interface SettlementRecord {
   Timestamp: Date;
-  PayerAddress?: string;
-  WalletAddress?: string;
+  PayerAddress?: string | undefined;
+  WalletAddress?: string | undefined;
   Status: SettlementStatus;
   Amount: string;
-  Currency?: Currency;
-  Network?: string;
-  TransactionId?: string;
-  RequestId?: string;
-  SourceName?: string;
-  Organization?: string;
-  SourceCategory?: string;
-  Intent?: string;
-  Verified?: boolean;
-  ContentPath?: string;
-  WebAclArn?: string;
-  RequestTimestamp?: Date;
+  Currency?: Currency | undefined;
+  Network?: string | undefined;
+  TransactionId?: string | undefined;
+  RequestId?: string | undefined;
+  SourceName?: string | undefined;
+  Organization?: string | undefined;
+  SourceCategory?: string | undefined;
+  Intent?: string | undefined;
+  Verified?: boolean | undefined;
+  ContentPath?: string | undefined;
+  WebAclArn?: string | undefined;
+  RequestTimestamp?: Date | undefined;
 }
 export type SettlementRecordList = SettlementRecord[];
 export interface ListSettlementRecordsResponse {
-  Settlements?: SettlementRecord[];
-  NextMarker?: string;
+  Settlements?: SettlementRecord[] | undefined;
+  NextMarker?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
   ResourceARN: string;
 }
 export interface TagInfoForResource {
-  ResourceARN?: string;
-  TagList?: Tag[];
+  ResourceARN?: string | undefined;
+  TagList?: Tag[] | undefined;
 }
 export interface ListTagsForResourceResponse {
-  NextMarker?: string;
-  TagInfoForResource?: TagInfoForResource;
+  NextMarker?: string | undefined;
+  TagInfoForResource?: TagInfoForResource | undefined;
 }
 export interface ListWebACLsRequest {
   Scope: Scope;
-  NextMarker?: string;
-  Limit?: number;
+  NextMarker?: string | undefined;
+  Limit?: number | undefined;
 }
 export type WebACLSummaries = WebACLSummary[];
 export interface ListWebACLsResponse {
-  NextMarker?: string;
-  WebACLs?: WebACLSummary[];
+  NextMarker?: string | undefined;
+  WebACLs?: WebACLSummary[] | undefined;
 }
 export interface PutLoggingConfigurationRequest {
   LoggingConfiguration: LoggingConfiguration;
 }
 export interface PutLoggingConfigurationResponse {
-  LoggingConfiguration?: LoggingConfiguration;
+  LoggingConfiguration?: LoggingConfiguration | undefined;
 }
 export interface VersionToPublish {
-  AssociatedRuleGroupArn?: string;
-  ForecastedLifetime?: number;
+  AssociatedRuleGroupArn?: string | undefined;
+  ForecastedLifetime?: number | undefined;
 }
 export type VersionsToPublish = { [key: string]: VersionToPublish | undefined };
 export interface PutManagedRuleSetVersionsRequest {
@@ -2007,11 +2247,11 @@ export interface PutManagedRuleSetVersionsRequest {
   Scope: Scope;
   Id: string;
   LockToken: string;
-  RecommendedVersion?: string;
-  VersionsToPublish?: { [key: string]: VersionToPublish | undefined };
+  RecommendedVersion?: string | undefined;
+  VersionsToPublish?: { [key: string]: VersionToPublish | undefined } | undefined;
 }
 export interface PutManagedRuleSetVersionsResponse {
-  NextLockToken?: string;
+  NextLockToken?: string | undefined;
 }
 export interface PutPermissionPolicyRequest {
   ResourceArn: string;
@@ -2033,12 +2273,12 @@ export interface UpdateIPSetRequest {
   Name: string;
   Scope: Scope;
   Id: string;
-  Description?: string;
+  Description?: string | undefined;
   Addresses: string[];
   LockToken: string;
 }
 export interface UpdateIPSetResponse {
-  NextLockToken?: string;
+  NextLockToken?: string | undefined;
 }
 export interface UpdateManagedRuleSetVersionExpiryDateRequest {
   Name: string;
@@ -2049,63 +2289,64 @@ export interface UpdateManagedRuleSetVersionExpiryDateRequest {
   ExpiryTimestamp: Date;
 }
 export interface UpdateManagedRuleSetVersionExpiryDateResponse {
-  ExpiringVersion?: string;
-  ExpiryTimestamp?: Date;
-  NextLockToken?: string;
+  ExpiringVersion?: string | undefined;
+  ExpiryTimestamp?: Date | undefined;
+  NextLockToken?: string | undefined;
 }
 export interface UpdateRegexPatternSetRequest {
   Name: string;
   Scope: Scope;
   Id: string;
-  Description?: string;
+  Description?: string | undefined;
   RegularExpressionList: Regex[];
   LockToken: string;
 }
 export interface UpdateRegexPatternSetResponse {
-  NextLockToken?: string;
+  NextLockToken?: string | undefined;
 }
 export interface UpdateRuleGroupRequest {
   Name: string;
   Scope: Scope;
   Id: string;
-  Description?: string;
-  Rules?: Rule[];
+  Description?: string | undefined;
+  Rules?: Rule[] | undefined;
   VisibilityConfig: VisibilityConfig;
   LockToken: string;
-  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined };
-  MonetizationConfig?: MonetizationConfig;
+  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined } | undefined;
+  MonetizationConfig?: MonetizationConfig | undefined;
 }
 export interface UpdateRuleGroupResponse {
-  NextLockToken?: string;
+  NextLockToken?: string | undefined;
 }
 export interface UpdateWebACLRequest {
   Name: string;
   Scope: Scope;
   Id: string;
   DefaultAction: DefaultAction;
-  Description?: string;
-  Rules?: Rule[];
+  Description?: string | undefined;
+  Rules?: Rule[] | undefined;
   VisibilityConfig: VisibilityConfig;
-  DataProtectionConfig?: DataProtectionConfig;
+  DataProtectionConfig?: DataProtectionConfig | undefined;
   LockToken: string;
-  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined };
-  CaptchaConfig?: CaptchaConfig;
-  ChallengeConfig?: ChallengeConfig;
-  TokenDomains?: string[];
-  AssociationConfig?: AssociationConfig;
-  OnSourceDDoSProtectionConfig?: OnSourceDDoSProtectionConfig;
-  ApplicationConfig?: ApplicationConfig;
-  MonetizationConfig?: MonetizationConfig;
+  CustomResponseBodies?: { [key: string]: CustomResponseBody | undefined } | undefined;
+  CaptchaConfig?: CaptchaConfig | undefined;
+  ChallengeConfig?: ChallengeConfig | undefined;
+  TokenDomains?: string[] | undefined;
+  AssociationConfig?: AssociationConfig | undefined;
+  OnSourceDDoSProtectionConfig?: OnSourceDDoSProtectionConfig | undefined;
+  ApplicationConfig?: ApplicationConfig | undefined;
+  MonetizationConfig?: MonetizationConfig | undefined;
+  AnalyticsConfig?: AnalyticsConfig | undefined;
 }
 export interface UpdateWebACLResponse {
-  NextLockToken?: string;
+  NextLockToken?: string | undefined;
 }
 export type ErrorMessage = string;
 export type PricingPlanFeatureName = string;
 export type RequiredPricingPlanName = string;
 export interface DisallowedFeature {
-  Feature?: string;
-  RequiredPricingPlan?: string;
+  Feature?: string | undefined;
+  RequiredPricingPlan?: string | undefined;
 }
 export type DisallowedFeatures = DisallowedFeature[];
 export type ParameterExceptionField =
@@ -2186,6 +2427,9 @@ export type ParameterExceptionField =
   | "PRICE_AMOUNT"
   | "PAYMENT_NETWORK"
   | "PRE_PARSE_TEXT_TRANSFORMATION"
+  | "CHALLENGE_JAVASCRIPT_SDK_INJECTION_CONFIG"
+  | "BEDROCK_GUARDRAILS"
+  | "ROLE_ARN"
   | (string & {});
 export type ParameterExceptionParameter = string;
 export type ErrorReason = string;
@@ -2224,7 +2468,7 @@ export type AssociateWebACLError =
  * - After you add an IP address to an IP set that is in use in a blocking rule, the new address might be blocked in one area while still allowed in another.
  */
 export const associateWebACL: API.OperationMethod<
-  AssociateWebACLRequest,
+  AssociateWebACLRequest & RegionInput,
   AssociateWebACLResponse,
   AssociateWebACLError,
   Credentials | HttpClient.HttpClient
@@ -2240,6 +2484,7 @@ export const associateWebACL: API.OperationMethod<
     WAFNonexistentItemException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateWebACL",
@@ -2273,7 +2518,7 @@ export type CheckCapacityError =
  * in the *WAF Developer Guide*.
  */
 export const checkCapacity: API.OperationMethod<
-  CheckCapacityRequest,
+  CheckCapacityRequest & RegionInput,
   CheckCapacityResponse,
   CheckCapacityError,
   Credentials | HttpClient.HttpClient
@@ -2291,6 +2536,7 @@ export const checkCapacity: API.OperationMethod<
     WAFSubscriptionNotFoundException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CheckCapacity",
@@ -2315,19 +2561,20 @@ export type CreateAPIKeyError =
  * integration.
  */
 export const createAPIKey: API.OperationMethod<
-  CreateAPIKeyRequest,
+  CreateAPIKeyRequest & RegionInput,
   CreateAPIKeyResponse,
   CreateAPIKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c11, 0) as any as S.Schema<CreateAPIKeyRequest>,
-  output: __S(353, __c11, 1) as any as S.Schema<CreateAPIKeyResponse>,
+  input: __S(384, __c12, 0) as any as S.Schema<CreateAPIKeyRequest>,
+  output: __S(385, __c12, 1) as any as S.Schema<CreateAPIKeyResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFLimitsExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAPIKey",
@@ -2352,13 +2599,13 @@ export type CreateIPSetError =
  * block them using an IPSet that lists those IP addresses.
  */
 export const createIPSet: API.OperationMethod<
-  CreateIPSetRequest,
+  CreateIPSetRequest & RegionInput,
   CreateIPSetResponse,
   CreateIPSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c12, 0) as any as S.Schema<CreateIPSetRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<CreateIPSetResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<CreateIPSetRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<CreateIPSetResponse>,
   errors: [
     WAFDuplicateItemException,
     WAFInternalErrorException,
@@ -2369,6 +2616,7 @@ export const createIPSet: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateIPSet",
@@ -2391,13 +2639,13 @@ export type CreateRegexPatternSetError =
  * component for the specified patterns.
  */
 export const createRegexPatternSet: API.OperationMethod<
-  CreateRegexPatternSetRequest,
+  CreateRegexPatternSetRequest & RegionInput,
   CreateRegexPatternSetResponse,
   CreateRegexPatternSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c16, 0) as any as S.Schema<CreateRegexPatternSetRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<CreateRegexPatternSetResponse>,
+  input: __S(544, __c17, 0) as any as S.Schema<CreateRegexPatternSetRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<CreateRegexPatternSetResponse>,
   errors: [
     WAFDuplicateItemException,
     WAFInternalErrorException,
@@ -2408,6 +2656,7 @@ export const createRegexPatternSet: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRegexPatternSet",
@@ -2434,13 +2683,13 @@ export type CreateRuleGroupError =
  * A rule group defines a collection of rules to inspect and control web requests that you can use in a WebACL. When you create a rule group, you define an immutable capacity limit. If you update a rule group, you must stay within the capacity. This allows others to reuse the rule group with confidence in its capacity requirements.
  */
 export const createRuleGroup: API.OperationMethod<
-  CreateRuleGroupRequest,
+  CreateRuleGroupRequest & RegionInput,
   CreateRuleGroupResponse,
   CreateRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c17, 0) as any as S.Schema<CreateRuleGroupRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<CreateRuleGroupResponse>,
+  input: __S(576, __c18, 0) as any as S.Schema<CreateRuleGroupRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<CreateRuleGroupResponse>,
   errors: [
     WAFDuplicateItemException,
     WAFInternalErrorException,
@@ -2454,6 +2703,7 @@ export const createRuleGroup: API.OperationMethod<
     WAFTagOperationInternalErrorException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRuleGroup",
@@ -2480,16 +2730,16 @@ export type CreateWebACLError =
 /**
  * Creates a WebACL per the specifications provided.
  *
- * A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types Rule, RuleGroup, and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
+ * A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types Rule, RuleGroup, and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, Elastic Load Balancing for Envoy proxy, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Amplify Gen 3 application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
  */
 export const createWebACL: API.OperationMethod<
-  CreateWebACLRequest,
+  CreateWebACLRequest & RegionInput,
   CreateWebACLResponse,
   CreateWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c19, 0) as any as S.Schema<CreateWebACLRequest>,
-  output: __S(416, __c13, 0) as any as S.Schema<CreateWebACLResponse>,
+  input: __S(640, __c20, 0) as any as S.Schema<CreateWebACLRequest>,
+  output: __S(448, __c14, 0) as any as S.Schema<CreateWebACLResponse>,
   errors: [
     WAFConfigurationWarningException,
     WAFDuplicateItemException,
@@ -2506,6 +2756,7 @@ export const createWebACL: API.OperationMethod<
     WAFTagOperationInternalErrorException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateWebACL",
@@ -2526,12 +2777,12 @@ export type DeleteAPIKeyError =
  * After you delete a key, it can take up to 24 hours for WAF to disallow use of the key in all regions.
  */
 export const deleteAPIKey: API.OperationMethod<
-  DeleteAPIKeyRequest,
+  DeleteAPIKeyRequest & RegionInput,
   DeleteAPIKeyResponse,
   DeleteAPIKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<DeleteAPIKeyRequest>,
+  input: __S(704, __c22, 0) as any as S.Schema<DeleteAPIKeyRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteAPIKeyResponse>,
   errors: [
     WAFInternalErrorException,
@@ -2540,6 +2791,7 @@ export const deleteAPIKey: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAPIKey",
@@ -2560,13 +2812,13 @@ export type DeleteFirewallManagerRuleGroupsError =
  * You can only use this if `ManagedByFirewallManager` and `RetrofittedByFirewallManager` are both false in the web ACL.
  */
 export const deleteFirewallManagerRuleGroups: API.OperationMethod<
-  DeleteFirewallManagerRuleGroupsRequest,
+  DeleteFirewallManagerRuleGroupsRequest & RegionInput,
   DeleteFirewallManagerRuleGroupsResponse,
   DeleteFirewallManagerRuleGroupsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c22, 0) as any as S.Schema<DeleteFirewallManagerRuleGroupsRequest>,
-  output: __S(705, __c22, 1) as any as S.Schema<DeleteFirewallManagerRuleGroupsResponse>,
+  input: __S(736, __c23, 0) as any as S.Schema<DeleteFirewallManagerRuleGroupsRequest>,
+  output: __S(737, __c23, 1) as any as S.Schema<DeleteFirewallManagerRuleGroupsResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -2574,6 +2826,7 @@ export const deleteFirewallManagerRuleGroups: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFirewallManagerRuleGroups",
@@ -2595,12 +2848,12 @@ export type DeleteIPSetError =
  * Deletes the specified IPSet.
  */
 export const deleteIPSet: API.OperationMethod<
-  DeleteIPSetRequest,
+  DeleteIPSetRequest & RegionInput,
   DeleteIPSetResponse,
   DeleteIPSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c23, 0) as any as S.Schema<DeleteIPSetRequest>,
+  input: __S(768, __c24, 0) as any as S.Schema<DeleteIPSetRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteIPSetResponse>,
   errors: [
     WAFAssociatedItemException,
@@ -2612,6 +2865,7 @@ export const deleteIPSet: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIPSet",
@@ -2630,12 +2884,12 @@ export type DeleteLoggingConfigurationError =
  * Deletes the LoggingConfiguration from the specified web ACL.
  */
 export const deleteLoggingConfiguration: API.OperationMethod<
-  DeleteLoggingConfigurationRequest,
+  DeleteLoggingConfigurationRequest & RegionInput,
   DeleteLoggingConfigurationResponse,
   DeleteLoggingConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<DeleteLoggingConfigurationRequest>,
+  input: __S(800, __c25, 0) as any as S.Schema<DeleteLoggingConfigurationRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteLoggingConfigurationResponse>,
   errors: [
     WAFInternalErrorException,
@@ -2644,6 +2898,7 @@ export const deleteLoggingConfiguration: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLoggingConfiguration",
@@ -2662,14 +2917,15 @@ export type DeletePermissionPolicyError =
  * You must be the owner of the rule group to perform this operation.
  */
 export const deletePermissionPolicy: API.OperationMethod<
-  DeletePermissionPolicyRequest,
+  DeletePermissionPolicyRequest & RegionInput,
   DeletePermissionPolicyResponse,
   DeletePermissionPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c25, 0) as any as S.Schema<DeletePermissionPolicyRequest>,
+  input: __S(832, __c26, 0) as any as S.Schema<DeletePermissionPolicyRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeletePermissionPolicyResponse>,
   errors: [WAFInternalErrorException, WAFInvalidParameterException, WAFNonexistentItemException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePermissionPolicy",
@@ -2691,12 +2947,12 @@ export type DeleteRegexPatternSetError =
  * Deletes the specified RegexPatternSet.
  */
 export const deleteRegexPatternSet: API.OperationMethod<
-  DeleteRegexPatternSetRequest,
+  DeleteRegexPatternSetRequest & RegionInput,
   DeleteRegexPatternSetResponse,
   DeleteRegexPatternSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<DeleteRegexPatternSetRequest>,
+  input: __S(864, __c27, 0) as any as S.Schema<DeleteRegexPatternSetRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteRegexPatternSetResponse>,
   errors: [
     WAFAssociatedItemException,
@@ -2708,6 +2964,7 @@ export const deleteRegexPatternSet: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRegexPatternSet",
@@ -2729,12 +2986,12 @@ export type DeleteRuleGroupError =
  * Deletes the specified RuleGroup.
  */
 export const deleteRuleGroup: API.OperationMethod<
-  DeleteRuleGroupRequest,
+  DeleteRuleGroupRequest & RegionInput,
   DeleteRuleGroupResponse,
   DeleteRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c27, 0) as any as S.Schema<DeleteRuleGroupRequest>,
+  input: __S(896, __c28, 0) as any as S.Schema<DeleteRuleGroupRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteRuleGroupResponse>,
   errors: [
     WAFAssociatedItemException,
@@ -2746,6 +3003,7 @@ export const deleteRuleGroup: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRuleGroup",
@@ -2788,12 +3046,12 @@ export type DeleteWebACLError =
  * - For all other resources, call DisassociateWebACL.
  */
 export const deleteWebACL: API.OperationMethod<
-  DeleteWebACLRequest,
+  DeleteWebACLRequest & RegionInput,
   DeleteWebACLResponse,
   DeleteWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<DeleteWebACLRequest>,
+  input: __S(928, __c29, 0) as any as S.Schema<DeleteWebACLRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DeleteWebACLResponse>,
   errors: [
     WAFAssociatedItemException,
@@ -2805,6 +3063,7 @@ export const deleteWebACL: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteWebACL",
@@ -2821,14 +3080,15 @@ export type DescribeAllManagedProductsError =
  * Provides high-level information for the Amazon Web Services Managed Rules rule groups and Amazon Web Services Marketplace managed rule groups.
  */
 export const describeAllManagedProducts: API.OperationMethod<
-  DescribeAllManagedProductsRequest,
+  DescribeAllManagedProductsRequest & RegionInput,
   DescribeAllManagedProductsResponse,
   DescribeAllManagedProductsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<DescribeAllManagedProductsRequest>,
-  output: __S(962, __c30, 2) as any as S.Schema<DescribeAllManagedProductsResponse>,
+  input: __S(960, __c30, 0) as any as S.Schema<DescribeAllManagedProductsRequest>,
+  output: __S(994, __c31, 2) as any as S.Schema<DescribeAllManagedProductsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAllManagedProducts",
@@ -2845,14 +3105,15 @@ export type DescribeManagedProductsByVendorError =
  * Provides high-level information for the managed rule groups owned by a specific vendor.
  */
 export const describeManagedProductsByVendor: API.OperationMethod<
-  DescribeManagedProductsByVendorRequest,
+  DescribeManagedProductsByVendorRequest & RegionInput,
   DescribeManagedProductsByVendorResponse,
   DescribeManagedProductsByVendorError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c31, 0) as any as S.Schema<DescribeManagedProductsByVendorRequest>,
-  output: __S(962, __c30, 2) as any as S.Schema<DescribeManagedProductsByVendorResponse>,
+  input: __S(1024, __c32, 0) as any as S.Schema<DescribeManagedProductsByVendorRequest>,
+  output: __S(994, __c31, 2) as any as S.Schema<DescribeManagedProductsByVendorResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeManagedProductsByVendor",
@@ -2872,13 +3133,13 @@ export type DescribeManagedRuleGroupError =
  * Provides high-level information for a managed rule group, including descriptions of the rules.
  */
 export const describeManagedRuleGroup: API.OperationMethod<
-  DescribeManagedRuleGroupRequest,
+  DescribeManagedRuleGroupRequest & RegionInput,
   DescribeManagedRuleGroupResponse,
   DescribeManagedRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<DescribeManagedRuleGroupRequest>,
-  output: __S(1027, __c32, 3) as any as S.Schema<DescribeManagedRuleGroupResponse>,
+  input: __S(1056, __c33, 0) as any as S.Schema<DescribeManagedRuleGroupRequest>,
+  output: __S(1059, __c33, 3) as any as S.Schema<DescribeManagedRuleGroupResponse>,
   errors: [
     WAFExpiredManagedRuleGroupVersionException,
     WAFInternalErrorException,
@@ -2887,6 +3148,7 @@ export const describeManagedRuleGroup: API.OperationMethod<
     WAFInvalidResourceException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeManagedRuleGroup",
@@ -2913,12 +3175,12 @@ export type DisassociateWebACLError =
  * For details, see Permissions for DisassociateWebACL in the *WAF Developer Guide*.
  */
 export const disassociateWebACL: API.OperationMethod<
-  DisassociateWebACLRequest,
+  DisassociateWebACLRequest & RegionInput,
   DisassociateWebACLResponse,
   DisassociateWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<DisassociateWebACLRequest>,
+  input: __S(1120, __c35, 0) as any as S.Schema<DisassociateWebACLRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<DisassociateWebACLResponse>,
   errors: [
     WAFInternalErrorException,
@@ -2927,6 +3189,7 @@ export const disassociateWebACL: API.OperationMethod<
     WAFNonexistentItemException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateWebACL",
@@ -2947,19 +3210,20 @@ export type GenerateMobileSdkReleaseUrlError =
  * WAF client application integration in the *WAF Developer Guide*.
  */
 export const generateMobileSdkReleaseUrl: API.OperationMethod<
-  GenerateMobileSdkReleaseUrlRequest,
+  GenerateMobileSdkReleaseUrlRequest & RegionInput,
   GenerateMobileSdkReleaseUrlResponse,
   GenerateMobileSdkReleaseUrlError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<GenerateMobileSdkReleaseUrlRequest>,
-  output: __S(1121, __c35, 1) as any as S.Schema<GenerateMobileSdkReleaseUrlResponse>,
+  input: __S(1152, __c36, 0) as any as S.Schema<GenerateMobileSdkReleaseUrlRequest>,
+  output: __S(1153, __c36, 1) as any as S.Schema<GenerateMobileSdkReleaseUrlResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GenerateMobileSdkReleaseUrl",
@@ -2982,13 +3246,13 @@ export type GetDecryptedAPIKeyError =
  * For more information about the CAPTCHA JavaScript integration, see WAF client application integration in the *WAF Developer Guide*.
  */
 export const getDecryptedAPIKey: API.OperationMethod<
-  GetDecryptedAPIKeyRequest,
+  GetDecryptedAPIKeyRequest & RegionInput,
   GetDecryptedAPIKeyResponse,
   GetDecryptedAPIKeyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<GetDecryptedAPIKeyRequest>,
-  output: __S(1185, __c37, 1) as any as S.Schema<GetDecryptedAPIKeyResponse>,
+  input: __S(1216, __c38, 0) as any as S.Schema<GetDecryptedAPIKeyRequest>,
+  output: __S(1217, __c38, 1) as any as S.Schema<GetDecryptedAPIKeyResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -2996,11 +3260,74 @@ export const getDecryptedAPIKey: API.OperationMethod<
     WAFInvalidResourceException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDecryptedAPIKey",
   telemetry: TELEMETRY,
   span: "GetDecryptedAPIKey",
+}));
+
+export type GetEventError =
+  | WAFInternalErrorException
+  | WAFInvalidOperationException
+  | WAFInvalidParameterException
+  | WAFNonexistentItemException
+  | CommonErrors;
+/**
+ * Retrieves the details of the specified event for the specified web ACL, including the event actors that are associated with the event and the event timeline. Currently, this operation supports API Security Amazon Web Services Managed Rules.
+ */
+export const getEvent: API.OperationMethod<
+  GetEventRequest & RegionInput,
+  GetEventResponse,
+  GetEventError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1248, __c39, 0) as any as S.Schema<GetEventRequest>,
+  output: __S(1249, __c39, 1) as any as S.Schema<GetEventResponse>,
+  errors: [
+    WAFInternalErrorException,
+    WAFInvalidOperationException,
+    WAFInvalidParameterException,
+    WAFNonexistentItemException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetEvent",
+  telemetry: TELEMETRY,
+  span: "GetEvent",
+}));
+
+export type GetEventActorError =
+  | WAFInternalErrorException
+  | WAFInvalidOperationException
+  | WAFInvalidParameterException
+  | WAFNonexistentItemException
+  | CommonErrors;
+/**
+ * Retrieves the details of the specified event actor. An event actor is a client that is associated with one or more events. The details include the latest observed attributes of the event actor, the events that it's associated with, and the history of changes to its attributes. Currently, this operation supports API Security Amazon Web Services Managed Rules.
+ */
+export const getEventActor: API.OperationMethod<
+  GetEventActorRequest & RegionInput,
+  GetEventActorResponse,
+  GetEventActorError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1344, __c42, 0) as any as S.Schema<GetEventActorRequest>,
+  output: __S(1351, __c42, 7) as any as S.Schema<GetEventActorResponse>,
+  errors: [
+    WAFInternalErrorException,
+    WAFInvalidOperationException,
+    WAFInvalidParameterException,
+    WAFNonexistentItemException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetEventActor",
+  telemetry: TELEMETRY,
+  span: "GetEventActor",
 }));
 
 export type GetIPSetError =
@@ -3013,19 +3340,20 @@ export type GetIPSetError =
  * Retrieves the specified IPSet.
  */
 export const getIPSet: API.OperationMethod<
-  GetIPSetRequest,
+  GetIPSetRequest & RegionInput,
   GetIPSetResponse,
   GetIPSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<GetIPSetRequest>,
-  output: __S(1218, __c38, 2) as any as S.Schema<GetIPSetResponse>,
+  input: __S(1376, __c43, 0) as any as S.Schema<GetIPSetRequest>,
+  output: __S(1378, __c43, 2) as any as S.Schema<GetIPSetResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIPSet",
@@ -3043,19 +3371,20 @@ export type GetLoggingConfigurationError =
  * Returns the LoggingConfiguration for the specified web ACL.
  */
 export const getLoggingConfiguration: API.OperationMethod<
-  GetLoggingConfigurationRequest,
+  GetLoggingConfigurationRequest & RegionInput,
   GetLoggingConfigurationResponse,
   GetLoggingConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<GetLoggingConfigurationRequest>,
-  output: __S(1312, __c41, 0) as any as S.Schema<GetLoggingConfigurationResponse>,
+  input: __S(1408, __c44, 0) as any as S.Schema<GetLoggingConfigurationRequest>,
+  output: __S(1472, __c46, 0) as any as S.Schema<GetLoggingConfigurationResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLoggingConfiguration",
@@ -3077,19 +3406,20 @@ export type GetManagedRuleSetError =
  * Vendors, you can use the managed rule set APIs to provide controlled rollout of your versioned managed rule group offerings for your customers. The APIs are `ListManagedRuleSets`, `GetManagedRuleSet`, `PutManagedRuleSetVersions`, and `UpdateManagedRuleSetVersionExpiryDate`.
  */
 export const getManagedRuleSet: API.OperationMethod<
-  GetManagedRuleSetRequest,
+  GetManagedRuleSetRequest & RegionInput,
   GetManagedRuleSetResponse,
   GetManagedRuleSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<GetManagedRuleSetRequest>,
-  output: __S(1348, __c42, 4) as any as S.Schema<GetManagedRuleSetResponse>,
+  input: __S(1504, __c47, 0) as any as S.Schema<GetManagedRuleSetRequest>,
+  output: __S(1508, __c47, 4) as any as S.Schema<GetManagedRuleSetResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetManagedRuleSet",
@@ -3111,19 +3441,20 @@ export type GetMobileSdkReleaseError =
  * WAF client application integration in the *WAF Developer Guide*.
  */
 export const getMobileSdkRelease: API.OperationMethod<
-  GetMobileSdkReleaseRequest,
+  GetMobileSdkReleaseRequest & RegionInput,
   GetMobileSdkReleaseResponse,
   GetMobileSdkReleaseError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<GetMobileSdkReleaseRequest>,
-  output: __S(1378, __c43, 2) as any as S.Schema<GetMobileSdkReleaseResponse>,
+  input: __S(1536, __c48, 0) as any as S.Schema<GetMobileSdkReleaseRequest>,
+  output: __S(1538, __c48, 2) as any as S.Schema<GetMobileSdkReleaseResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMobileSdkRelease",
@@ -3142,14 +3473,15 @@ export type GetPermissionPolicyError =
  * You must be the owner of the rule group to perform this operation.
  */
 export const getPermissionPolicy: API.OperationMethod<
-  GetPermissionPolicyRequest,
+  GetPermissionPolicyRequest & RegionInput,
   GetPermissionPolicyResponse,
   GetPermissionPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<GetPermissionPolicyRequest>,
-  output: __S(1409, __c44, 1) as any as S.Schema<GetPermissionPolicyResponse>,
+  input: __S(1568, __c49, 0) as any as S.Schema<GetPermissionPolicyRequest>,
+  output: __S(1569, __c49, 1) as any as S.Schema<GetPermissionPolicyResponse>,
   errors: [WAFInternalErrorException, WAFInvalidParameterException, WAFNonexistentItemException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPermissionPolicy",
@@ -3187,13 +3519,13 @@ export type GetRateBasedStatementManagedKeysError =
  * first.
  */
 export const getRateBasedStatementManagedKeys: API.OperationMethod<
-  GetRateBasedStatementManagedKeysRequest,
+  GetRateBasedStatementManagedKeysRequest & RegionInput,
   GetRateBasedStatementManagedKeysResponse,
   GetRateBasedStatementManagedKeysError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<GetRateBasedStatementManagedKeysRequest>,
-  output: __S(1442, __c45, 2) as any as S.Schema<GetRateBasedStatementManagedKeysResponse>,
+  input: __S(1600, __c50, 0) as any as S.Schema<GetRateBasedStatementManagedKeysRequest>,
+  output: __S(1602, __c50, 2) as any as S.Schema<GetRateBasedStatementManagedKeysResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -3201,6 +3533,7 @@ export const getRateBasedStatementManagedKeys: API.OperationMethod<
     WAFNonexistentItemException,
     WAFUnsupportedAggregateKeyTypeException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRateBasedStatementManagedKeys",
@@ -3218,19 +3551,20 @@ export type GetRegexPatternSetError =
  * Retrieves the specified RegexPatternSet.
  */
 export const getRegexPatternSet: API.OperationMethod<
-  GetRegexPatternSetRequest,
+  GetRegexPatternSetRequest & RegionInput,
   GetRegexPatternSetResponse,
   GetRegexPatternSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<GetRegexPatternSetRequest>,
-  output: __S(1474, __c46, 2) as any as S.Schema<GetRegexPatternSetResponse>,
+  input: __S(1632, __c51, 0) as any as S.Schema<GetRegexPatternSetRequest>,
+  output: __S(1634, __c51, 2) as any as S.Schema<GetRegexPatternSetResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRegexPatternSet",
@@ -3248,19 +3582,20 @@ export type GetRevenueStatisticsError =
  * Retrieves ranked monetization statistics. Use the `StatisticType` parameter to specify the ranking: `TOP_SOURCES_BY_REVENUE` for top sources by revenue, or `TOP_PATHS_BY_REVENUE` for top content paths by revenue. This operation is only available for `CLOUDFRONT` scope. The maximum supported time window is 90 days. When no `CurrencyMode` filter is provided, results default to `REAL`. To retrieve test data, include a `CurrencyMode` filter with the value `TEST`.
  */
 export const getRevenueStatistics: API.OperationMethod<
-  GetRevenueStatisticsRequest,
+  GetRevenueStatisticsRequest & RegionInput,
   GetRevenueStatisticsResponse,
   GetRevenueStatisticsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<GetRevenueStatisticsRequest>,
-  output: __S(1509, __c47, 5) as any as S.Schema<GetRevenueStatisticsResponse>,
+  input: __S(1664, __c52, 0) as any as S.Schema<GetRevenueStatisticsRequest>,
+  output: __S(1669, __c52, 5) as any as S.Schema<GetRevenueStatisticsResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRevenueStatistics",
@@ -3278,19 +3613,20 @@ export type GetRevenueStatisticsSummaryError =
  * Retrieves a summary of monetization revenue for the specified time window. Returns total revenue, revenue by verification tier, total settlements, and total HTTP 402 responses served. This operation is only available for `CLOUDFRONT` scope. The maximum supported time window is 90 days. When no `CurrencyMode` filter is provided, results default to `REAL`. To retrieve test data, include a `CurrencyMode` filter with the value `TEST`.
  */
 export const getRevenueStatisticsSummary: API.OperationMethod<
-  GetRevenueStatisticsSummaryRequest,
+  GetRevenueStatisticsSummaryRequest & RegionInput,
   GetRevenueStatisticsSummaryResponse,
   GetRevenueStatisticsSummaryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<GetRevenueStatisticsSummaryRequest>,
-  output: __S(1602, __c50, 2) as any as S.Schema<GetRevenueStatisticsSummaryResponse>,
+  input: __S(1760, __c55, 0) as any as S.Schema<GetRevenueStatisticsSummaryRequest>,
+  output: __S(1762, __c55, 2) as any as S.Schema<GetRevenueStatisticsSummaryResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRevenueStatisticsSummary",
@@ -3308,19 +3644,20 @@ export type GetRevenueStatisticsTimeSeriesError =
  * Retrieves time series data for monetization revenue. Returns data points aggregated at the specified interval for the given time window. This operation is only available for `CLOUDFRONT` scope. The maximum supported time window is 90 days. When no `CurrencyMode` filter is provided, results default to `REAL`. To retrieve test data, include a `CurrencyMode` filter with the value `TEST`.
  */
 export const getRevenueStatisticsTimeSeries: API.OperationMethod<
-  GetRevenueStatisticsTimeSeriesRequest,
+  GetRevenueStatisticsTimeSeriesRequest & RegionInput,
   GetRevenueStatisticsTimeSeriesResponse,
   GetRevenueStatisticsTimeSeriesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<GetRevenueStatisticsTimeSeriesRequest>,
-  output: __S(1635, __c51, 3) as any as S.Schema<GetRevenueStatisticsTimeSeriesResponse>,
+  input: __S(1792, __c56, 0) as any as S.Schema<GetRevenueStatisticsTimeSeriesRequest>,
+  output: __S(1795, __c56, 3) as any as S.Schema<GetRevenueStatisticsTimeSeriesResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRevenueStatisticsTimeSeries",
@@ -3338,19 +3675,20 @@ export type GetRuleGroupError =
  * Retrieves the specified RuleGroup.
  */
 export const getRuleGroup: API.OperationMethod<
-  GetRuleGroupRequest,
+  GetRuleGroupRequest & RegionInput,
   GetRuleGroupResponse,
   GetRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<GetRuleGroupRequest>,
-  output: __S(1666, __c52, 2) as any as S.Schema<GetRuleGroupResponse>,
+  input: __S(1824, __c57, 0) as any as S.Schema<GetRuleGroupRequest>,
+  output: __S(1826, __c57, 2) as any as S.Schema<GetRuleGroupResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRuleGroup",
@@ -3376,14 +3714,15 @@ export type GetSampledRequestsError =
  * selected the requests in the sample.
  */
 export const getSampledRequests: API.OperationMethod<
-  GetSampledRequestsRequest,
+  GetSampledRequestsRequest & RegionInput,
   GetSampledRequestsResponse,
   GetSampledRequestsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<GetSampledRequestsRequest>,
-  output: __S(1703, __c53, 7) as any as S.Schema<GetSampledRequestsResponse>,
+  input: __S(1856, __c58, 0) as any as S.Schema<GetSampledRequestsRequest>,
+  output: __S(1863, __c58, 7) as any as S.Schema<GetSampledRequestsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidParameterException, WAFNonexistentItemException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSampledRequests",
@@ -3404,13 +3743,13 @@ export type GetTopPathStatisticsByTrafficError =
  * The operation supports filtering by bot category, organization, or name, and allows you to drill down into specific path prefixes to view detailed URI-level statistics.
  */
 export const getTopPathStatisticsByTraffic: API.OperationMethod<
-  GetTopPathStatisticsByTrafficRequest,
+  GetTopPathStatisticsByTrafficRequest & RegionInput,
   GetTopPathStatisticsByTrafficResponse,
   GetTopPathStatisticsByTrafficError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1728, __c54, 0) as any as S.Schema<GetTopPathStatisticsByTrafficRequest>,
-  output: __S(1734, __c54, 6) as any as S.Schema<GetTopPathStatisticsByTrafficResponse>,
+  input: __S(1888, __c59, 0) as any as S.Schema<GetTopPathStatisticsByTrafficRequest>,
+  output: __S(1894, __c59, 6) as any as S.Schema<GetTopPathStatisticsByTrafficResponse>,
   errors: [
     WAFFeatureNotIncludedInPricingPlanException,
     WAFInternalErrorException,
@@ -3418,6 +3757,7 @@ export const getTopPathStatisticsByTraffic: API.OperationMethod<
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTopPathStatisticsByTraffic",
@@ -3435,19 +3775,20 @@ export type GetWebACLError =
  * Retrieves the specified WebACL.
  */
 export const getWebACL: API.OperationMethod<
-  GetWebACLRequest,
+  GetWebACLRequest & RegionInput,
   GetWebACLResponse,
   GetWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<GetWebACLRequest>,
-  output: __S(1761, __c55, 1) as any as S.Schema<GetWebACLResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<GetWebACLRequest>,
+  output: __S(1921, __c60, 1) as any as S.Schema<GetWebACLResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWebACL",
@@ -3478,13 +3819,13 @@ export type GetWebACLForResourceError =
  * For details, see Permissions for GetWebACLForResource in the *WAF Developer Guide*.
  */
 export const getWebACLForResource: API.OperationMethod<
-  GetWebACLForResourceRequest,
+  GetWebACLForResourceRequest & RegionInput,
   GetWebACLForResourceResponse,
   GetWebACLForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<GetWebACLForResourceRequest>,
-  output: __S(1825, __c57, 1) as any as S.Schema<GetWebACLForResourceResponse>,
+  input: __S(1984, __c62, 0) as any as S.Schema<GetWebACLForResourceRequest>,
+  output: __S(1985, __c62, 1) as any as S.Schema<GetWebACLForResourceResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -3492,6 +3833,7 @@ export const getWebACLForResource: API.OperationMethod<
     WAFNonexistentItemException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetWebACLForResource",
@@ -3513,19 +3855,20 @@ export type ListAPIKeysError =
  * For more information about the CAPTCHA JavaScript integration, see WAF client application integration in the *WAF Developer Guide*.
  */
 export const listAPIKeys: API.OperationMethod<
-  ListAPIKeysRequest,
+  ListAPIKeysRequest & RegionInput,
   ListAPIKeysResponse,
   ListAPIKeysError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<ListAPIKeysRequest>,
-  output: __S(1859, __c58, 3) as any as S.Schema<ListAPIKeysResponse>,
+  input: __S(2016, __c63, 0) as any as S.Schema<ListAPIKeysRequest>,
+  output: __S(2019, __c63, 3) as any as S.Schema<ListAPIKeysResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFInvalidResourceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAPIKeys",
@@ -3544,14 +3887,15 @@ export type ListAvailableManagedRuleGroupsError =
  * subscribed to.
  */
 export const listAvailableManagedRuleGroups: API.OperationMethod<
-  ListAvailableManagedRuleGroupsRequest,
+  ListAvailableManagedRuleGroupsRequest & RegionInput,
   ListAvailableManagedRuleGroupsResponse,
   ListAvailableManagedRuleGroupsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<ListAvailableManagedRuleGroupsRequest>,
-  output: __S(1891, __c59, 3) as any as S.Schema<ListAvailableManagedRuleGroupsResponse>,
+  input: __S(2048, __c64, 0) as any as S.Schema<ListAvailableManagedRuleGroupsRequest>,
+  output: __S(2051, __c64, 3) as any as S.Schema<ListAvailableManagedRuleGroupsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAvailableManagedRuleGroups",
@@ -3569,24 +3913,114 @@ export type ListAvailableManagedRuleGroupVersionsError =
  * Returns a list of the available versions for the specified managed rule group.
  */
 export const listAvailableManagedRuleGroupVersions: API.OperationMethod<
-  ListAvailableManagedRuleGroupVersionsRequest,
+  ListAvailableManagedRuleGroupVersionsRequest & RegionInput,
   ListAvailableManagedRuleGroupVersionsResponse,
   ListAvailableManagedRuleGroupVersionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c60, 0) as any as S.Schema<ListAvailableManagedRuleGroupVersionsRequest>,
-  output: __S(1923, __c60, 3) as any as S.Schema<ListAvailableManagedRuleGroupVersionsResponse>,
+  input: __S(2080, __c65, 0) as any as S.Schema<ListAvailableManagedRuleGroupVersionsRequest>,
+  output: __S(2083, __c65, 3) as any as S.Schema<ListAvailableManagedRuleGroupVersionsResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAvailableManagedRuleGroupVersions",
   telemetry: TELEMETRY,
   span: "ListAvailableManagedRuleGroupVersions",
+}));
+
+export type ListEventActorsError =
+  | WAFInternalErrorException
+  | WAFInvalidOperationException
+  | WAFInvalidParameterException
+  | CommonErrors;
+/**
+ * Retrieves a paginated list of the event actors in your account that are associated with events in the specified time window. An event actor is a client that is associated with one or more events. The operation returns up to the top 100 event actors by event count. Results are paginated. Use the `NextMarker` value from the response to retrieve the next batch of results. Currently, this operation supports API Security Amazon Web Services Managed Rules.
+ */
+export const listEventActors: API.OperationMethod<
+  ListEventActorsRequest & RegionInput,
+  ListEventActorsResponse,
+  ListEventActorsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2112, __c66, 0) as any as S.Schema<ListEventActorsRequest>,
+  output: __S(2115, __c66, 3) as any as S.Schema<ListEventActorsResponse>,
+  errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListEventActors",
+  telemetry: TELEMETRY,
+  span: "ListEventActors",
+}));
+
+export type ListEventsError =
+  | WAFInternalErrorException
+  | WAFInvalidOperationException
+  | WAFInvalidParameterException
+  | CommonErrors;
+/**
+ * Retrieves a paginated list of event summaries for your account. Use this operation to monitor and investigate potential threats to the resources that your web ACLs protect. Results are paginated. Use the `NextMarker` value from the response to retrieve the next batch of results. Currently, this operation supports API Security Amazon Web Services Managed Rules.
+ *
+ * You can filter the results by time window, event category, resource, and API pattern, and sort them by start time, end time, or confidence.
+ *
+ * To retrieve the events for a single web ACL, use ListEventsByWebACL. To retrieve the full details of a single event, use GetEvent.
+ */
+export const listEvents: API.OperationMethod<
+  ListEventsRequest & RegionInput,
+  ListEventsResponse,
+  ListEventsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2144, __c67, 0) as any as S.Schema<ListEventsRequest>,
+  output: __S(2179, __c68, 3) as any as S.Schema<ListEventsResponse>,
+  errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListEvents",
+  telemetry: TELEMETRY,
+  span: "ListEvents",
+}));
+
+export type ListEventsByWebACLError =
+  | WAFInternalErrorException
+  | WAFInvalidOperationException
+  | WAFInvalidParameterException
+  | WAFNonexistentItemException
+  | CommonErrors;
+/**
+ * Retrieves a paginated list of event summaries for the specified web ACL. Use this operation to monitor and investigate potential threats to the resources that the web ACL protects. Results are paginated. Use the `NextMarker` value from the response to retrieve the next batch of results. Currently, this operation supports API Security Amazon Web Services Managed Rules.
+ *
+ * You can filter the results by time window, event category, resource, and API pattern, and sort them by start time, end time, or confidence.
+ *
+ * To retrieve the events for all of the web ACLs in your account, use ListEvents. To retrieve the full details of a single event, use GetEvent.
+ */
+export const listEventsByWebACL: API.OperationMethod<
+  ListEventsByWebACLRequest & RegionInput,
+  ListEventsByWebACLResponse,
+  ListEventsByWebACLError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2208, __c69, 0) as any as S.Schema<ListEventsByWebACLRequest>,
+  output: __S(2179, __c68, 3) as any as S.Schema<ListEventsByWebACLResponse>,
+  errors: [
+    WAFInternalErrorException,
+    WAFInvalidOperationException,
+    WAFInvalidParameterException,
+    WAFNonexistentItemException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListEventsByWebACL",
+  telemetry: TELEMETRY,
+  span: "ListEventsByWebACL",
 }));
 
 export type ListIPSetsError =
@@ -3599,14 +4033,15 @@ export type ListIPSetsError =
  * manage.
  */
 export const listIPSets: API.OperationMethod<
-  ListIPSetsRequest,
+  ListIPSetsRequest & RegionInput,
   ListIPSetsResponse,
   ListIPSetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1952, __c61, 0) as any as S.Schema<ListIPSetsRequest>,
-  output: __S(1953, __c61, 1) as any as S.Schema<ListIPSetsResponse>,
+  input: __S(2240, __c70, 0) as any as S.Schema<ListIPSetsRequest>,
+  output: __S(2241, __c70, 1) as any as S.Schema<ListIPSetsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIPSets",
@@ -3623,14 +4058,15 @@ export type ListLoggingConfigurationsError =
  * Retrieves an array of your LoggingConfiguration objects.
  */
 export const listLoggingConfigurations: API.OperationMethod<
-  ListLoggingConfigurationsRequest,
+  ListLoggingConfigurationsRequest & RegionInput,
   ListLoggingConfigurationsResponse,
   ListLoggingConfigurationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<ListLoggingConfigurationsRequest>,
-  output: __S(2018, __c63, 2) as any as S.Schema<ListLoggingConfigurationsResponse>,
+  input: __S(2304, __c72, 0) as any as S.Schema<ListLoggingConfigurationsRequest>,
+  output: __S(2306, __c72, 2) as any as S.Schema<ListLoggingConfigurationsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLoggingConfigurations",
@@ -3651,14 +4087,15 @@ export type ListManagedRuleSetsError =
  * Vendors, you can use the managed rule set APIs to provide controlled rollout of your versioned managed rule group offerings for your customers. The APIs are `ListManagedRuleSets`, `GetManagedRuleSet`, `PutManagedRuleSetVersions`, and `UpdateManagedRuleSetVersionExpiryDate`.
  */
 export const listManagedRuleSets: API.OperationMethod<
-  ListManagedRuleSetsRequest,
+  ListManagedRuleSetsRequest & RegionInput,
   ListManagedRuleSetsResponse,
   ListManagedRuleSetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<ListManagedRuleSetsRequest>,
-  output: __S(2051, __c64, 3) as any as S.Schema<ListManagedRuleSetsResponse>,
+  input: __S(2336, __c73, 0) as any as S.Schema<ListManagedRuleSetsRequest>,
+  output: __S(2339, __c73, 3) as any as S.Schema<ListManagedRuleSetsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListManagedRuleSets",
@@ -3679,14 +4116,15 @@ export type ListMobileSdkReleasesError =
  * WAF client application integration in the *WAF Developer Guide*.
  */
 export const listMobileSdkReleases: API.OperationMethod<
-  ListMobileSdkReleasesRequest,
+  ListMobileSdkReleasesRequest & RegionInput,
   ListMobileSdkReleasesResponse,
   ListMobileSdkReleasesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<ListMobileSdkReleasesRequest>,
-  output: __S(2083, __c65, 3) as any as S.Schema<ListMobileSdkReleasesResponse>,
+  input: __S(2368, __c74, 0) as any as S.Schema<ListMobileSdkReleasesRequest>,
+  output: __S(2371, __c74, 3) as any as S.Schema<ListMobileSdkReleasesResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMobileSdkReleases",
@@ -3704,14 +4142,15 @@ export type ListRegexPatternSetsError =
  * pattern sets that you manage.
  */
 export const listRegexPatternSets: API.OperationMethod<
-  ListRegexPatternSetsRequest,
+  ListRegexPatternSetsRequest & RegionInput,
   ListRegexPatternSetsResponse,
   ListRegexPatternSetsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<ListRegexPatternSetsRequest>,
-  output: __S(2113, __c66, 1) as any as S.Schema<ListRegexPatternSetsResponse>,
+  input: __S(2400, __c75, 0) as any as S.Schema<ListRegexPatternSetsRequest>,
+  output: __S(2401, __c75, 1) as any as S.Schema<ListRegexPatternSetsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRegexPatternSets",
@@ -3739,19 +4178,20 @@ export type ListResourcesForWebACLError =
  * For details, see Permissions for ListResourcesForWebACL in the *WAF Developer Guide*.
  */
 export const listResourcesForWebACL: API.OperationMethod<
-  ListResourcesForWebACLRequest,
+  ListResourcesForWebACLRequest & RegionInput,
   ListResourcesForWebACLResponse,
   ListResourcesForWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2144, __c67, 0) as any as S.Schema<ListResourcesForWebACLRequest>,
-  output: __S(2145, __c67, 1) as any as S.Schema<ListResourcesForWebACLResponse>,
+  input: __S(2432, __c76, 0) as any as S.Schema<ListResourcesForWebACLRequest>,
+  output: __S(2433, __c76, 1) as any as S.Schema<ListResourcesForWebACLResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListResourcesForWebACL",
@@ -3769,14 +4209,15 @@ export type ListRuleGroupsError =
  * that you manage.
  */
 export const listRuleGroups: API.OperationMethod<
-  ListRuleGroupsRequest,
+  ListRuleGroupsRequest & RegionInput,
   ListRuleGroupsResponse,
   ListRuleGroupsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<ListRuleGroupsRequest>,
-  output: __S(2177, __c68, 1) as any as S.Schema<ListRuleGroupsResponse>,
+  input: __S(2464, __c77, 0) as any as S.Schema<ListRuleGroupsRequest>,
+  output: __S(2465, __c77, 1) as any as S.Schema<ListRuleGroupsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRuleGroups",
@@ -3794,19 +4235,20 @@ export type ListSettlementRecordsError =
  * Retrieves individual settlement transaction records for monetization. Each record represents a single payment transaction between a client and your protected resource. This operation is only available for `CLOUDFRONT` scope. The maximum supported time window is 90 days. When no `CurrencyMode` filter is provided, results default to `REAL`. To retrieve test data, include a `CurrencyMode` filter with the value `TEST`.
  */
 export const listSettlementRecords: API.OperationMethod<
-  ListSettlementRecordsRequest,
+  ListSettlementRecordsRequest & RegionInput,
   ListSettlementRecordsResponse,
   ListSettlementRecordsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<ListSettlementRecordsRequest>,
-  output: __S(2211, __c69, 3) as any as S.Schema<ListSettlementRecordsResponse>,
+  input: __S(2496, __c78, 0) as any as S.Schema<ListSettlementRecordsRequest>,
+  output: __S(2499, __c78, 3) as any as S.Schema<ListSettlementRecordsResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
     WAFInvalidParameterException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSettlementRecords",
@@ -3834,13 +4276,13 @@ export type ListTagsForResourceError =
  * console.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(2242, __c70, 2) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(2528, __c79, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(2530, __c79, 2) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -3849,6 +4291,7 @@ export const listTagsForResource: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3866,14 +4309,15 @@ export type ListWebACLsError =
  * manage.
  */
 export const listWebACLs: API.OperationMethod<
-  ListWebACLsRequest,
+  ListWebACLsRequest & RegionInput,
   ListWebACLsResponse,
   ListWebACLsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<ListWebACLsRequest>,
-  output: __S(2273, __c71, 1) as any as S.Schema<ListWebACLsResponse>,
+  input: __S(2560, __c80, 0) as any as S.Schema<ListWebACLsRequest>,
+  output: __S(2561, __c80, 1) as any as S.Schema<ListWebACLsResponse>,
   errors: [WAFInternalErrorException, WAFInvalidOperationException, WAFInvalidParameterException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListWebACLs",
@@ -3934,13 +4378,13 @@ export type PutLoggingConfigurationError =
  * in the *WAF Developer Guide*.
  */
 export const putLoggingConfiguration: API.OperationMethod<
-  PutLoggingConfigurationRequest,
+  PutLoggingConfigurationRequest & RegionInput,
   PutLoggingConfigurationResponse,
   PutLoggingConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2304, __c72, 0) as any as S.Schema<PutLoggingConfigurationRequest>,
-  output: __S(1312, __c41, 0) as any as S.Schema<PutLoggingConfigurationResponse>,
+  input: __S(2592, __c81, 0) as any as S.Schema<PutLoggingConfigurationRequest>,
+  output: __S(1472, __c46, 0) as any as S.Schema<PutLoggingConfigurationResponse>,
   errors: [
     WAFFeatureNotIncludedInPricingPlanException,
     WAFInternalErrorException,
@@ -3952,6 +4396,7 @@ export const putLoggingConfiguration: API.OperationMethod<
     WAFOptimisticLockException,
     WAFServiceLinkedRoleErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutLoggingConfiguration",
@@ -3983,13 +4428,13 @@ export type PutManagedRuleSetVersionsError =
  * To initiate the expiration of a managed rule group version, use UpdateManagedRuleSetVersionExpiryDate.
  */
 export const putManagedRuleSetVersions: API.OperationMethod<
-  PutManagedRuleSetVersionsRequest,
+  PutManagedRuleSetVersionsRequest & RegionInput,
   PutManagedRuleSetVersionsResponse,
   PutManagedRuleSetVersionsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2338, __c73, 2) as any as S.Schema<PutManagedRuleSetVersionsRequest>,
-  output: __S(2368, __c74, 0) as any as S.Schema<PutManagedRuleSetVersionsResponse>,
+  input: __S(2626, __c82, 2) as any as S.Schema<PutManagedRuleSetVersionsRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<PutManagedRuleSetVersionsResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -3997,6 +4442,7 @@ export const putManagedRuleSetVersions: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutManagedRuleSetVersions",
@@ -4030,12 +4476,12 @@ export type PutPermissionPolicyError =
  * Rule groups that are shared with you don't appear in your WAF console rule groups listing.
  */
 export const putPermissionPolicy: API.OperationMethod<
-  PutPermissionPolicyRequest,
+  PutPermissionPolicyRequest & RegionInput,
   PutPermissionPolicyResponse,
   PutPermissionPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2400, __c75, 0) as any as S.Schema<PutPermissionPolicyRequest>,
+  input: __S(2688, __c84, 0) as any as S.Schema<PutPermissionPolicyRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<PutPermissionPolicyResponse>,
   errors: [
     WAFInternalErrorException,
@@ -4043,6 +4489,7 @@ export const putPermissionPolicy: API.OperationMethod<
     WAFInvalidPermissionPolicyException,
     WAFNonexistentItemException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPermissionPolicy",
@@ -4071,12 +4518,12 @@ export type TagResourceError =
  * console.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<TagResourceRequest>,
+  input: __S(2720, __c85, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     WAFInternalErrorException,
@@ -4087,6 +4534,7 @@ export const tagResource: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -4109,12 +4557,12 @@ export type UntagResourceError =
  * can add up to 50 tags to each Amazon Web Services resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2464, __c77, 0) as any as S.Schema<UntagResourceRequest>,
+  input: __S(2752, __c86, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     WAFInternalErrorException,
@@ -4124,6 +4572,7 @@ export const untagResource: API.OperationMethod<
     WAFTagOperationException,
     WAFTagOperationInternalErrorException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -4168,13 +4617,13 @@ export type UpdateIPSetError =
  * - After you add an IP address to an IP set that is in use in a blocking rule, the new address might be blocked in one area while still allowed in another.
  */
 export const updateIPSet: API.OperationMethod<
-  UpdateIPSetRequest,
+  UpdateIPSetRequest & RegionInput,
   UpdateIPSetResponse,
   UpdateIPSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<UpdateIPSetRequest>,
-  output: __S(2368, __c74, 0) as any as S.Schema<UpdateIPSetResponse>,
+  input: __S(2784, __c87, 0) as any as S.Schema<UpdateIPSetRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<UpdateIPSetResponse>,
   errors: [
     WAFDuplicateItemException,
     WAFInternalErrorException,
@@ -4184,6 +4633,7 @@ export const updateIPSet: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIPSet",
@@ -4208,13 +4658,13 @@ export type UpdateManagedRuleSetVersionExpiryDateError =
  * Vendors, you can use the managed rule set APIs to provide controlled rollout of your versioned managed rule group offerings for your customers. The APIs are `ListManagedRuleSets`, `GetManagedRuleSet`, `PutManagedRuleSetVersions`, and `UpdateManagedRuleSetVersionExpiryDate`.
  */
 export const updateManagedRuleSetVersionExpiryDate: API.OperationMethod<
-  UpdateManagedRuleSetVersionExpiryDateRequest,
+  UpdateManagedRuleSetVersionExpiryDateRequest & RegionInput,
   UpdateManagedRuleSetVersionExpiryDateResponse,
   UpdateManagedRuleSetVersionExpiryDateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2528, __c79, 0) as any as S.Schema<UpdateManagedRuleSetVersionExpiryDateRequest>,
-  output: __S(2529, __c79, 1) as any as S.Schema<UpdateManagedRuleSetVersionExpiryDateResponse>,
+  input: __S(2816, __c88, 0) as any as S.Schema<UpdateManagedRuleSetVersionExpiryDateRequest>,
+  output: __S(2817, __c88, 1) as any as S.Schema<UpdateManagedRuleSetVersionExpiryDateResponse>,
   errors: [
     WAFInternalErrorException,
     WAFInvalidOperationException,
@@ -4222,6 +4672,7 @@ export const updateManagedRuleSetVersionExpiryDate: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateManagedRuleSetVersionExpiryDate",
@@ -4266,13 +4717,13 @@ export type UpdateRegexPatternSetError =
  * - After you add an IP address to an IP set that is in use in a blocking rule, the new address might be blocked in one area while still allowed in another.
  */
 export const updateRegexPatternSet: API.OperationMethod<
-  UpdateRegexPatternSetRequest,
+  UpdateRegexPatternSetRequest & RegionInput,
   UpdateRegexPatternSetResponse,
   UpdateRegexPatternSetError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2560, __c80, 0) as any as S.Schema<UpdateRegexPatternSetRequest>,
-  output: __S(2368, __c74, 0) as any as S.Schema<UpdateRegexPatternSetResponse>,
+  input: __S(2848, __c89, 0) as any as S.Schema<UpdateRegexPatternSetRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<UpdateRegexPatternSetResponse>,
   errors: [
     WAFDuplicateItemException,
     WAFInternalErrorException,
@@ -4282,6 +4733,7 @@ export const updateRegexPatternSet: API.OperationMethod<
     WAFNonexistentItemException,
     WAFOptimisticLockException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRegexPatternSet",
@@ -4331,13 +4783,13 @@ export type UpdateRuleGroupError =
  * - After you add an IP address to an IP set that is in use in a blocking rule, the new address might be blocked in one area while still allowed in another.
  */
 export const updateRuleGroup: API.OperationMethod<
-  UpdateRuleGroupRequest,
+  UpdateRuleGroupRequest & RegionInput,
   UpdateRuleGroupResponse,
   UpdateRuleGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<UpdateRuleGroupRequest>,
-  output: __S(2368, __c74, 0) as any as S.Schema<UpdateRuleGroupResponse>,
+  input: __S(2880, __c90, 0) as any as S.Schema<UpdateRuleGroupRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<UpdateRuleGroupResponse>,
   errors: [
     WAFConfigurationWarningException,
     WAFDuplicateItemException,
@@ -4350,6 +4802,7 @@ export const updateRuleGroup: API.OperationMethod<
     WAFSubscriptionNotFoundException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRuleGroup",
@@ -4386,7 +4839,7 @@ export type UpdateWebACLError =
  *
  * - Provide the complete web ACL specification to this call
  *
- * A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types Rule, RuleGroup, and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
+ * A web ACL defines a collection of rules to use to inspect and control web requests. Each rule has a statement that defines what to look for in web requests and an action that WAF applies to requests that match the statement. In the web ACL, you assign a default action to take (allow, block) for any request that does not match any of the rules. The rules in a web ACL can be a combination of the types Rule, RuleGroup, and managed rule group. You can associate a web ACL with one or more Amazon Web Services resources to protect. The resource types include Amazon CloudFront distribution, Amazon API Gateway REST API, Application Load Balancer, Elastic Load Balancing for Envoy proxy, AppSync GraphQL API, Amazon Cognito user pool, App Runner service, Amplify application, Amazon Web Services Amplify Gen 3 application, Amazon Web Services Verified Access instance, and Amazon Bedrock AgentCore Gateway.
  *
  * **Temporary inconsistencies during updates**
  *
@@ -4403,13 +4856,13 @@ export type UpdateWebACLError =
  * - After you add an IP address to an IP set that is in use in a blocking rule, the new address might be blocked in one area while still allowed in another.
  */
 export const updateWebACL: API.OperationMethod<
-  UpdateWebACLRequest,
+  UpdateWebACLRequest & RegionInput,
   UpdateWebACLResponse,
   UpdateWebACLError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<UpdateWebACLRequest>,
-  output: __S(2368, __c74, 0) as any as S.Schema<UpdateWebACLResponse>,
+  input: __S(2912, __c91, 0) as any as S.Schema<UpdateWebACLRequest>,
+  output: __S(2656, __c83, 0) as any as S.Schema<UpdateWebACLResponse>,
   errors: [
     WAFConfigurationWarningException,
     WAFDuplicateItemException,
@@ -4425,6 +4878,7 @@ export const updateWebACL: API.OperationMethod<
     WAFSubscriptionNotFoundException,
     WAFUnavailableEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateWebACL",
@@ -4455,7 +4909,7 @@ function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Scope: S.String, Rules: __S(340, __c10, 20) }).pipe(
+        S.Struct({ Scope: S.String, Rules: __S(374, __c11, 22) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "CheckCapacityRequest" });
@@ -4630,18 +5084,24 @@ function __c8(j: number): any {
 function __c9(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(S.String);
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() => S.Struct({ Priority: S.Number, Type: S.String })).annotate({
         identifier: "TextTransformation",
       });
     case 1:
-      return S.Array(__S(288, __c9, 0));
+      return S.Array(__S(320, __c10, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           SearchString: T.Blob,
           FieldToMatch: __S(235, __c7, 11),
-          TextTransformations: __S(289, __c9, 1),
-          PreParseTextTransformations: S.optional(__S(289, __c9, 1)),
+          TextTransformations: __S(321, __c10, 1),
+          PreParseTextTransformations: S.optional(__S(321, __c10, 1)),
           PositionalConstraint: S.String,
         }),
       ).annotate({ identifier: "ByteMatchStatement" });
@@ -4649,8 +5109,8 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           FieldToMatch: __S(235, __c7, 11),
-          TextTransformations: __S(289, __c9, 1),
-          PreParseTextTransformations: S.optional(__S(289, __c9, 1)),
+          TextTransformations: __S(321, __c10, 1),
+          PreParseTextTransformations: S.optional(__S(321, __c10, 1)),
           SensitivityLevel: S.optional(S.String),
         }),
       ).annotate({ identifier: "SqliMatchStatement" });
@@ -4658,8 +5118,8 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           FieldToMatch: __S(235, __c7, 11),
-          TextTransformations: __S(289, __c9, 1),
-          PreParseTextTransformations: S.optional(__S(289, __c9, 1)),
+          TextTransformations: __S(321, __c10, 1),
+          PreParseTextTransformations: S.optional(__S(321, __c10, 1)),
         }),
       ).annotate({ identifier: "XssMatchStatement" });
     case 5:
@@ -4668,143 +5128,141 @@ function __c9(j: number): any {
           FieldToMatch: __S(235, __c7, 11),
           ComparisonOperator: S.String,
           Size: S.Number,
-          TextTransformations: __S(289, __c9, 1),
-          PreParseTextTransformations: S.optional(__S(289, __c9, 1)),
+          TextTransformations: __S(321, __c10, 1),
+          PreParseTextTransformations: S.optional(__S(321, __c10, 1)),
         }),
       ).annotate({ identifier: "SizeConstraintStatement" });
     case 6:
-      return S.Array(S.String);
-    case 7:
       return S.suspend(() =>
         S.Struct({ HeaderName: S.String, FallbackBehavior: S.String }),
       ).annotate({ identifier: "ForwardedIPConfig" });
-    case 8:
+    case 7:
       return S.suspend(() =>
         S.Struct({
-          CountryCodes: S.optional(__S(294, __c9, 6)),
-          ForwardedIPConfig: S.optional(__S(295, __c9, 7)),
+          CountryCodes: S.optional(__S(288, __c9, 0)),
+          ForwardedIPConfig: S.optional(__S(326, __c10, 6)),
         }),
       ).annotate({ identifier: "GeoMatchStatement" });
-    case 9:
+    case 8:
       return S.suspend(() => S.Struct({ Name: S.String, ActionToUse: __S(167, __c5, 7) })).annotate(
         { identifier: "RuleActionOverride" },
       );
+    case 9:
+      return S.Array(__S(328, __c10, 8));
     case 10:
-      return S.Array(__S(297, __c9, 9));
-    case 11:
       return S.suspend(() =>
         S.Struct({
           ARN: S.String,
           ExcludedRules: S.optional(__S(256, __c8, 0)),
-          RuleActionOverrides: S.optional(__S(298, __c9, 10)),
+          RuleActionOverrides: S.optional(__S(329, __c10, 9)),
         }),
       ).annotate({ identifier: "RuleGroupReferenceStatement" });
-    case 12:
+    case 11:
       return S.suspend(() =>
         S.Struct({ HeaderName: S.String, FallbackBehavior: S.String, Position: S.String }),
       ).annotate({ identifier: "IPSetForwardedIPConfig" });
-    case 13:
+    case 12:
       return S.suspend(() =>
-        S.Struct({ ARN: S.String, IPSetForwardedIPConfig: S.optional(__S(300, __c9, 12)) }),
+        S.Struct({ ARN: S.String, IPSetForwardedIPConfig: S.optional(__S(331, __c10, 11)) }),
       ).annotate({ identifier: "IPSetReferenceStatement" });
-    case 14:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           ARN: S.String,
           FieldToMatch: __S(235, __c7, 11),
-          TextTransformations: __S(289, __c9, 1),
-          PreParseTextTransformations: S.optional(__S(289, __c9, 1)),
+          TextTransformations: __S(321, __c10, 1),
+          PreParseTextTransformations: S.optional(__S(321, __c10, 1)),
         }),
       ).annotate({ identifier: "RegexPatternSetReferenceStatement" });
-    case 15:
+    case 14:
       return S.suspend(() =>
-        S.Struct({ Name: S.String, TextTransformations: __S(289, __c9, 1) }),
+        S.Struct({ Name: S.String, TextTransformations: __S(321, __c10, 1) }),
       ).annotate({ identifier: "RateLimitHeader" });
-    case 16:
-      return S.suspend(() => S.Struct({ TextTransformations: __S(289, __c9, 1) })).annotate({
+    case 15:
+      return S.suspend(() => S.Struct({ TextTransformations: __S(321, __c10, 1) })).annotate({
         identifier: "RateLimitQueryString",
       });
-    case 17:
+    case 16:
       return S.suspend(() => S.Struct({ Namespace: S.String })).annotate({
         identifier: "RateLimitLabelNamespace",
       });
-    case 18:
+    case 17:
       return S.suspend(() =>
         S.Struct({
-          Header: S.optional(__S(303, __c9, 15)),
-          Cookie: S.optional(__S(303, __c9, 15)),
-          QueryArgument: S.optional(__S(303, __c9, 15)),
-          QueryString: S.optional(__S(304, __c9, 16)),
+          Header: S.optional(__S(334, __c10, 14)),
+          Cookie: S.optional(__S(334, __c10, 14)),
+          QueryArgument: S.optional(__S(334, __c10, 14)),
+          QueryString: S.optional(__S(335, __c10, 15)),
           HTTPMethod: S.optional(__S(224, __c7, 0)),
           ForwardedIP: S.optional(__S(224, __c7, 0)),
           IP: S.optional(__S(224, __c7, 0)),
-          LabelNamespace: S.optional(__S(305, __c9, 17)),
-          UriPath: S.optional(__S(304, __c9, 16)),
+          LabelNamespace: S.optional(__S(336, __c10, 16)),
+          UriPath: S.optional(__S(335, __c10, 15)),
           JA3Fingerprint: S.optional(__S(233, __c7, 9)),
           JA4Fingerprint: S.optional(__S(233, __c7, 9)),
           ASN: S.optional(__S(224, __c7, 0)),
         }),
       ).annotate({ identifier: "RateBasedStatementCustomKey" });
+    case 18:
+      return S.Array(__S(337, __c10, 17));
     case 19:
-      return S.Array(__S(306, __c9, 18));
-    case 20:
       return S.suspend(() =>
         S.Struct({
           Limit: S.Number,
           EvaluationWindowSec: S.optional(S.Number),
           AggregateKeyType: S.String,
           ScopeDownStatement: S.optional(
-            S.suspend((): S.Schema<Statement> => __S(334, __c10, 14)).annotate({
+            S.suspend((): S.Schema<Statement> => __S(368, __c11, 16)).annotate({
               identifier: "Statement",
             }),
           ),
-          ForwardedIPConfig: S.optional(__S(295, __c9, 7)),
-          CustomKeys: S.optional(__S(307, __c9, 19)),
+          ForwardedIPConfig: S.optional(__S(326, __c10, 6)),
+          CustomKeys: S.optional(__S(338, __c10, 18)),
         }),
       ).annotate({ identifier: "RateBasedStatement" });
-    case 21:
+    case 20:
       return S.Array(
-        /*@__PURE__*/ S.suspend((): S.Schema<Statement> => __S(334, __c10, 14)).annotate({
+        /*@__PURE__*/ S.suspend((): S.Schema<Statement> => __S(368, __c11, 16)).annotate({
           identifier: "Statement",
         }),
       );
+    case 21:
+      return S.suspend(() =>
+        S.Struct({
+          Statements: S.suspend(() => __S(340, __c10, 20)).annotate({ identifier: "Statements" }),
+        }),
+      ).annotate({ identifier: "AndStatement" });
     case 22:
       return S.suspend(() =>
         S.Struct({
-          Statements: S.suspend(() => __S(309, __c9, 21)).annotate({ identifier: "Statements" }),
-        }),
-      ).annotate({ identifier: "AndStatement" });
-    case 23:
-      return S.suspend(() =>
-        S.Struct({
-          Statement: S.suspend((): S.Schema<Statement> => __S(334, __c10, 14)).annotate({
+          Statement: S.suspend((): S.Schema<Statement> => __S(368, __c11, 16)).annotate({
             identifier: "Statement",
           }),
         }),
       ).annotate({ identifier: "NotStatement" });
-    case 24:
+    case 23:
       return S.suspend(() => S.Struct({ Identifier: S.String })).annotate({
         identifier: "UsernameField",
       });
-    case 25:
+    case 24:
       return S.suspend(() =>
         S.Struct({ InspectionLevel: S.String, EnableMachineLearning: S.optional(S.Boolean) }),
       ).annotate({ identifier: "AWSManagedRulesBotControlRuleSet" });
-    case 26:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           PayloadType: S.String,
-          UsernameField: __S(312, __c9, 24),
-          PasswordField: __S(312, __c9, 24),
+          UsernameField: __S(343, __c10, 23),
+          PasswordField: __S(343, __c10, 23),
         }),
       ).annotate({ identifier: "RequestInspection" });
-    case 27:
+    case 26:
       return S.Array(S.Number);
-    case 28:
+    case 27:
       return S.suspend(() =>
-        S.Struct({ SuccessCodes: __S(315, __c9, 27), FailureCodes: __S(315, __c9, 27) }),
+        S.Struct({ SuccessCodes: __S(346, __c10, 26), FailureCodes: __S(346, __c10, 26) }),
       ).annotate({ identifier: "ResponseInspectionStatusCode" });
-    case 29:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
@@ -4812,11 +5270,11 @@ function __c9(j: number): any {
           FailureValues: __S(96, __c3, 0),
         }),
       ).annotate({ identifier: "ResponseInspectionHeader" });
-    case 30:
+    case 29:
       return S.suspend(() =>
         S.Struct({ SuccessStrings: __S(96, __c3, 0), FailureStrings: __S(96, __c3, 0) }),
       ).annotate({ identifier: "ResponseInspectionBodyContains" });
-    case 31:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           Identifier: S.String,
@@ -4824,52 +5282,52 @@ function __c9(j: number): any {
           FailureValues: __S(96, __c3, 0),
         }),
       ).annotate({ identifier: "ResponseInspectionJson" });
+    case 31:
+      return S.suspend(() =>
+        S.Struct({
+          StatusCode: S.optional(__S(347, __c10, 27)),
+          Header: S.optional(__S(348, __c10, 28)),
+          BodyContains: S.optional(__S(349, __c10, 29)),
+          Json: S.optional(__S(350, __c10, 30)),
+        }),
+      ).annotate({ identifier: "ResponseInspection" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          StatusCode: S.optional(__S(316, __c9, 28)),
-          Header: S.optional(__S(317, __c9, 29)),
-          BodyContains: S.optional(__S(318, __c9, 30)),
-          Json: S.optional(__S(319, __c9, 31)),
-        }),
-      ).annotate({ identifier: "ResponseInspection" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
           LoginPath: S.String,
-          RequestInspection: S.optional(__S(314, __c9, 26)),
-          ResponseInspection: S.optional(__S(320, __c10, 0)),
+          RequestInspection: S.optional(__S(345, __c10, 25)),
+          ResponseInspection: S.optional(__S(351, __c10, 31)),
           EnableRegexInPath: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "AWSManagedRulesATPRuleSet" });
+    case 1:
+      return S.Array(__S(343, __c10, 23));
     case 2:
-      return S.Array(__S(312, __c9, 24));
-    case 3:
       return S.suspend(() =>
         S.Struct({
           PayloadType: S.String,
-          UsernameField: S.optional(__S(312, __c9, 24)),
-          PasswordField: S.optional(__S(312, __c9, 24)),
-          EmailField: S.optional(__S(312, __c9, 24)),
-          PhoneNumberFields: S.optional(__S(322, __c10, 2)),
-          AddressFields: S.optional(__S(322, __c10, 2)),
+          UsernameField: S.optional(__S(343, __c10, 23)),
+          PasswordField: S.optional(__S(343, __c10, 23)),
+          EmailField: S.optional(__S(343, __c10, 23)),
+          PhoneNumberFields: S.optional(__S(353, __c11, 1)),
+          AddressFields: S.optional(__S(353, __c11, 1)),
         }),
       ).annotate({ identifier: "RequestInspectionACFP" });
-    case 4:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           CreationPath: S.String,
           RegistrationPagePath: S.String,
-          RequestInspection: __S(323, __c10, 3),
-          ResponseInspection: S.optional(__S(320, __c10, 0)),
+          RequestInspection: __S(354, __c11, 2),
+          ResponseInspection: S.optional(__S(351, __c10, 31)),
           EnableRegexInPath: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "AWSManagedRulesACFPRuleSet" });
-    case 5:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           UsageOfAction: S.String,
@@ -4877,33 +5335,50 @@ function __c10(j: number): any {
           ExemptUriRegularExpressions: S.optional(__S(129, __c4, 1)),
         }),
       ).annotate({ identifier: "ClientSideAction" });
-    case 6:
-      return S.suspend(() => S.Struct({ Challenge: __S(325, __c10, 5) })).annotate({
+    case 5:
+      return S.suspend(() => S.Struct({ Challenge: __S(356, __c11, 4) })).annotate({
         identifier: "ClientSideActionConfig",
       });
-    case 7:
+    case 6:
       return S.suspend(() =>
         S.Struct({
-          ClientSideActionConfig: __S(326, __c10, 6),
+          ClientSideActionConfig: __S(357, __c11, 5),
           SensitivityToBlock: S.optional(S.String),
         }),
       ).annotate({ identifier: "AWSManagedRulesAntiDDoSRuleSet" });
+    case 7:
+      return S.suspend(() => S.Struct({ RoleArn: S.String })).annotate({
+        identifier: "BedrockGuardrailsRequestOnly",
+      });
     case 8:
+      return S.suspend(() =>
+        S.Struct({
+          Disable: S.optional(__S(224, __c7, 0)),
+          ProtectRequestOnly: S.optional(__S(359, __c11, 7)),
+          ProtectRequestAndResponse: S.optional(__S(359, __c11, 7)),
+        }),
+      ).annotate({ identifier: "BedrockGuardrails" });
+    case 9:
+      return S.suspend(() => S.Struct({ BedrockGuardrails: __S(360, __c11, 8) })).annotate({
+        identifier: "AWSManagedRulesAISecurityRuleSet",
+      });
+    case 10:
       return S.suspend(() =>
         S.Struct({
           LoginPath: S.optional(S.String),
           PayloadType: S.optional(S.String),
-          UsernameField: S.optional(__S(312, __c9, 24)),
-          PasswordField: S.optional(__S(312, __c9, 24)),
-          AWSManagedRulesBotControlRuleSet: S.optional(__S(313, __c9, 25)),
-          AWSManagedRulesATPRuleSet: S.optional(__S(321, __c10, 1)),
-          AWSManagedRulesACFPRuleSet: S.optional(__S(324, __c10, 4)),
-          AWSManagedRulesAntiDDoSRuleSet: S.optional(__S(327, __c10, 7)),
+          UsernameField: S.optional(__S(343, __c10, 23)),
+          PasswordField: S.optional(__S(343, __c10, 23)),
+          AWSManagedRulesBotControlRuleSet: S.optional(__S(344, __c10, 24)),
+          AWSManagedRulesATPRuleSet: S.optional(__S(352, __c11, 0)),
+          AWSManagedRulesACFPRuleSet: S.optional(__S(355, __c11, 3)),
+          AWSManagedRulesAntiDDoSRuleSet: S.optional(__S(358, __c11, 6)),
+          AWSManagedRulesAISecurityRuleSet: S.optional(__S(361, __c11, 9)),
         }),
       ).annotate({ identifier: "ManagedRuleGroupConfig" });
-    case 9:
-      return S.Array(__S(328, __c10, 8));
-    case 10:
+    case 11:
+      return S.Array(__S(362, __c11, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
           VendorName: S.String,
@@ -4911,77 +5386,80 @@ function __c10(j: number): any {
           Version: S.optional(S.String),
           ExcludedRules: S.optional(__S(256, __c8, 0)),
           ScopeDownStatement: S.optional(
-            S.suspend((): S.Schema<Statement> => __S(334, __c10, 14)).annotate({
+            S.suspend((): S.Schema<Statement> => __S(368, __c11, 16)).annotate({
               identifier: "Statement",
             }),
           ),
-          ManagedRuleGroupConfigs: S.optional(__S(329, __c10, 9)),
-          RuleActionOverrides: S.optional(__S(298, __c9, 10)),
+          ManagedRuleGroupConfigs: S.optional(__S(363, __c11, 11)),
+          RuleActionOverrides: S.optional(__S(329, __c10, 9)),
         }),
       ).annotate({ identifier: "ManagedRuleGroupStatement" });
-    case 11:
+    case 13:
       return S.suspend(() => S.Struct({ Scope: S.String, Key: S.String })).annotate({
         identifier: "LabelMatchStatement",
       });
-    case 12:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           RegexString: S.String,
           FieldToMatch: __S(235, __c7, 11),
-          TextTransformations: __S(289, __c9, 1),
-          PreParseTextTransformations: S.optional(__S(289, __c9, 1)),
+          TextTransformations: __S(321, __c10, 1),
+          PreParseTextTransformations: S.optional(__S(321, __c10, 1)),
         }),
       ).annotate({ identifier: "RegexMatchStatement" });
-    case 13:
-      return S.suspend(() =>
-        S.Struct({ AsnList: __S(315, __c9, 27), ForwardedIPConfig: S.optional(__S(295, __c9, 7)) }),
-      ).annotate({ identifier: "AsnMatchStatement" });
-    case 14:
+    case 15:
       return S.suspend(() =>
         S.Struct({
-          ByteMatchStatement: S.optional(__S(290, __c9, 2)),
-          SqliMatchStatement: S.optional(__S(291, __c9, 3)),
-          XssMatchStatement: S.optional(__S(292, __c9, 4)),
-          SizeConstraintStatement: S.optional(__S(293, __c9, 5)),
-          GeoMatchStatement: S.optional(__S(296, __c9, 8)),
-          RuleGroupReferenceStatement: S.optional(__S(299, __c9, 11)),
-          IPSetReferenceStatement: S.optional(__S(301, __c9, 13)),
-          RegexPatternSetReferenceStatement: S.optional(__S(302, __c9, 14)),
+          AsnList: __S(346, __c10, 26),
+          ForwardedIPConfig: S.optional(__S(326, __c10, 6)),
+        }),
+      ).annotate({ identifier: "AsnMatchStatement" });
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          ByteMatchStatement: S.optional(__S(322, __c10, 2)),
+          SqliMatchStatement: S.optional(__S(323, __c10, 3)),
+          XssMatchStatement: S.optional(__S(324, __c10, 4)),
+          SizeConstraintStatement: S.optional(__S(325, __c10, 5)),
+          GeoMatchStatement: S.optional(__S(327, __c10, 7)),
+          RuleGroupReferenceStatement: S.optional(__S(330, __c10, 10)),
+          IPSetReferenceStatement: S.optional(__S(332, __c10, 12)),
+          RegexPatternSetReferenceStatement: S.optional(__S(333, __c10, 13)),
           RateBasedStatement: S.optional(
-            S.suspend((): S.Schema<RateBasedStatement> => __S(308, __c9, 20)).annotate({
+            S.suspend((): S.Schema<RateBasedStatement> => __S(339, __c10, 19)).annotate({
               identifier: "RateBasedStatement",
             }),
           ),
           AndStatement: S.optional(
-            S.suspend((): S.Schema<AndStatement> => __S(310, __c9, 22)).annotate({
+            S.suspend((): S.Schema<AndStatement> => __S(341, __c10, 21)).annotate({
               identifier: "AndStatement",
             }),
           ),
           OrStatement: S.optional(
-            S.suspend((): S.Schema<OrStatement> => __S(310, __c9, 22)).annotate({
+            S.suspend((): S.Schema<OrStatement> => __S(341, __c10, 21)).annotate({
               identifier: "OrStatement",
             }),
           ),
           NotStatement: S.optional(
-            S.suspend((): S.Schema<NotStatement> => __S(311, __c9, 23)).annotate({
+            S.suspend((): S.Schema<NotStatement> => __S(342, __c10, 22)).annotate({
               identifier: "NotStatement",
             }),
           ),
           ManagedRuleGroupStatement: S.optional(
-            S.suspend((): S.Schema<ManagedRuleGroupStatement> => __S(330, __c10, 10)).annotate({
+            S.suspend((): S.Schema<ManagedRuleGroupStatement> => __S(364, __c11, 12)).annotate({
               identifier: "ManagedRuleGroupStatement",
             }),
           ),
-          LabelMatchStatement: S.optional(__S(331, __c10, 11)),
-          RegexMatchStatement: S.optional(__S(332, __c10, 12)),
-          AsnMatchStatement: S.optional(__S(333, __c10, 13)),
+          LabelMatchStatement: S.optional(__S(365, __c11, 13)),
+          RegexMatchStatement: S.optional(__S(366, __c11, 14)),
+          AsnMatchStatement: S.optional(__S(367, __c11, 15)),
         }),
       ).annotate({ identifier: "Statement" });
-    case 15:
+    case 17:
       return S.suspend(() =>
         S.Struct({ Count: S.optional(__S(165, __c5, 5)), None: S.optional(__S(224, __c7, 0)) }),
       ).annotate({ identifier: "OverrideAction" });
-    case 16:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           SampledRequestsEnabled: S.Boolean,
@@ -4989,33 +5467,33 @@ function __c10(j: number): any {
           MetricName: S.String,
         }),
       ).annotate({ identifier: "VisibilityConfig" });
-    case 17:
+    case 19:
       return S.suspend(() => S.Struct({ ImmunityTime: S.Number })).annotate({
         identifier: "ImmunityTimeProperty",
       });
-    case 18:
+    case 20:
       return S.suspend(() =>
-        S.Struct({ ImmunityTimeProperty: S.optional(__S(337, __c10, 17)) }),
+        S.Struct({ ImmunityTimeProperty: S.optional(__S(371, __c11, 19)) }),
       ).annotate({ identifier: "CaptchaConfig" });
-    case 19:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
           Priority: S.Number,
-          Statement: __S(334, __c10, 14),
+          Statement: __S(368, __c11, 16),
           Action: S.optional(__S(167, __c5, 7)),
-          OverrideAction: S.optional(__S(335, __c10, 15)),
+          OverrideAction: S.optional(__S(369, __c11, 17)),
           RuleLabels: S.optional(__S(256, __c8, 0)),
-          VisibilityConfig: __S(336, __c10, 16),
-          CaptchaConfig: S.optional(__S(338, __c10, 18)),
-          ChallengeConfig: S.optional(__S(338, __c10, 18)),
+          VisibilityConfig: __S(370, __c11, 18),
+          CaptchaConfig: S.optional(__S(372, __c11, 20)),
+          ChallengeConfig: S.optional(__S(372, __c11, 20)),
         }),
       ).annotate({ identifier: "Rule" });
-    case 20:
-      return S.Array(__S(339, __c10, 19));
+    case 22:
+      return S.Array(__S(373, __c11, 21));
   }
 }
-function __c11(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5029,7 +5507,7 @@ function __c11(j: number): any {
       });
   }
 }
-function __c12(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5039,30 +5517,30 @@ function __c12(j: number): any {
           Description: S.optional(S.String),
           IPAddressVersion: S.String,
           Addresses: __S(96, __c3, 0),
-          Tags: S.optional(__S(449, __c14, 1)),
+          Tags: S.optional(__S(481, __c15, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateIPSetRequest" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ Summary: S.optional(__S(480, __c15, 0)) }).pipe(ns),
+        S.Struct({ Summary: S.optional(__S(512, __c16, 0)) }).pipe(ns),
       ).annotate({ identifier: "CreateIPSetResponse" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Key: S.String, Value: S.String })).annotate({
         identifier: "Tag",
       });
     case 1:
-      return S.Array(__S(448, __c14, 0));
+      return S.Array(__S(480, __c15, 0));
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5076,7 +5554,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "IPSetSummary" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5085,12 +5563,12 @@ function __c16(j: number): any {
           Scope: S.String,
           Description: S.optional(S.String),
           RegularExpressionList: __S(129, __c4, 1),
-          Tags: S.optional(__S(449, __c14, 1)),
+          Tags: S.optional(__S(481, __c15, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateRegexPatternSetRequest" });
   }
 }
-function __c17(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5099,74 +5577,88 @@ function __c17(j: number): any {
           Scope: S.String,
           Capacity: S.Number,
           Description: S.optional(S.String),
-          Rules: S.optional(__S(340, __c10, 20)),
-          VisibilityConfig: __S(336, __c10, 16),
-          Tags: S.optional(__S(449, __c14, 1)),
-          CustomResponseBodies: S.optional(__S(577, __c18, 1)),
-          MonetizationConfig: S.optional(__S(583, __c18, 7)),
+          Rules: S.optional(__S(374, __c11, 22)),
+          VisibilityConfig: __S(370, __c11, 18),
+          Tags: S.optional(__S(481, __c15, 1)),
+          CustomResponseBodies: S.optional(__S(609, __c19, 1)),
+          MonetizationConfig: S.optional(__S(619, __c19, 11)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateRuleGroupRequest" });
   }
 }
-function __c18(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ContentType: S.String, Content: S.String })).annotate({
         identifier: "CustomResponseBody",
       });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(576, __c18, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(608, __c19, 0).pipe(S.optional));
     case 2:
       return S.suspend(() => S.Struct({ Amount: S.String, Currency: S.String })).annotate({
         identifier: "Price",
       });
     case 3:
-      return S.Array(__S(578, __c18, 2));
+      return S.Array(__S(610, __c19, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ Chain: S.String, WalletAddress: S.String, Prices: __S(579, __c18, 3) }),
+        S.Struct({ Chain: S.String, WalletAddress: S.String, Prices: __S(611, __c19, 3) }),
       ).annotate({ identifier: "PaymentNetwork" });
     case 5:
-      return S.Array(__S(580, __c18, 4));
+      return S.Array(__S(612, __c19, 4));
     case 6:
-      return S.suspend(() => S.Struct({ PaymentNetworks: __S(581, __c18, 5) })).annotate({
+      return S.suspend(() => S.Struct({ PaymentNetworks: __S(613, __c19, 5) })).annotate({
         identifier: "CryptoConfig",
       });
     case 7:
+      return S.suspend(() => S.Struct({ Chain: S.String, Prices: __S(611, __c19, 3) })).annotate({
+        identifier: "ConnectedAccountChainConfig",
+      });
+    case 8:
+      return S.Array(__S(615, __c19, 7));
+    case 9:
+      return S.suspend(() =>
+        S.Struct({ ConnectedAccountArn: S.String, PaymentNetworks: __S(616, __c19, 8) }),
+      ).annotate({ identifier: "ConnectedAccountConfig" });
+    case 10:
+      return S.Array(__S(617, __c19, 9));
+    case 11:
       return S.suspend(() =>
         S.Struct({
-          CryptoConfig: S.optional(__S(582, __c18, 6)),
+          CryptoConfig: S.optional(__S(614, __c19, 6)),
+          ConnectedAccountConfigs: S.optional(__S(618, __c19, 10)),
           CurrencyMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "MonetizationConfig" });
   }
 }
-function __c19(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
           Scope: S.String,
-          DefaultAction: __S(640, __c20, 0),
+          DefaultAction: __S(672, __c21, 0),
           Description: S.optional(S.String),
-          Rules: S.optional(__S(340, __c10, 20)),
-          VisibilityConfig: __S(336, __c10, 16),
-          DataProtectionConfig: S.optional(__S(644, __c20, 4)),
-          Tags: S.optional(__S(449, __c14, 1)),
-          CustomResponseBodies: S.optional(__S(577, __c18, 1)),
-          CaptchaConfig: S.optional(__S(338, __c10, 18)),
-          ChallengeConfig: S.optional(__S(338, __c10, 18)),
+          Rules: S.optional(__S(374, __c11, 22)),
+          VisibilityConfig: __S(370, __c11, 18),
+          DataProtectionConfig: S.optional(__S(676, __c21, 4)),
+          Tags: S.optional(__S(481, __c15, 1)),
+          CustomResponseBodies: S.optional(__S(609, __c19, 1)),
+          CaptchaConfig: S.optional(__S(372, __c11, 20)),
+          ChallengeConfig: S.optional(__S(372, __c11, 20)),
           TokenDomains: S.optional(__S(96, __c3, 0)),
-          AssociationConfig: S.optional(__S(647, __c20, 7)),
-          OnSourceDDoSProtectionConfig: S.optional(__S(648, __c20, 8)),
-          ApplicationConfig: S.optional(__S(651, __c20, 11)),
-          MonetizationConfig: S.optional(__S(583, __c18, 7)),
+          AssociationConfig: S.optional(__S(680, __c21, 8)),
+          OnSourceDDoSProtectionConfig: S.optional(__S(681, __c21, 9)),
+          ApplicationConfig: S.optional(__S(684, __c21, 12)),
+          MonetizationConfig: S.optional(__S(619, __c19, 11)),
+          AnalyticsConfig: S.optional(__S(685, __c21, 13)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateWebACLRequest" });
   }
 }
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5179,16 +5671,16 @@ function __c20(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Field: __S(641, __c20, 1),
+          Field: __S(673, __c21, 1),
           Action: S.String,
           ExcludeRuleMatchDetails: S.optional(S.Boolean),
           ExcludeRateBasedDetails: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DataProtection" });
     case 3:
-      return S.Array(__S(642, __c20, 2));
+      return S.Array(__S(674, __c21, 2));
     case 4:
-      return S.suspend(() => S.Struct({ DataProtections: __S(643, __c20, 3) })).annotate({
+      return S.suspend(() => S.Struct({ DataProtections: __S(675, __c21, 3) })).annotate({
         identifier: "DataProtectionConfig",
       });
     case 5:
@@ -5196,28 +5688,37 @@ function __c20(j: number): any {
         identifier: "RequestBodyAssociatedResourceTypeConfig",
       });
     case 6:
-      return S.Record(S.String, /*@__PURE__*/ __S(645, __c20, 5).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(677, __c21, 5).pipe(S.optional));
     case 7:
-      return S.suspend(() => S.Struct({ RequestBody: S.optional(__S(646, __c20, 6)) })).annotate({
-        identifier: "AssociationConfig",
-      });
+      return S.Record(S.String, /*@__PURE__*/ __S(224, __c7, 0).pipe(S.optional));
     case 8:
+      return S.suspend(() =>
+        S.Struct({
+          RequestBody: S.optional(__S(678, __c21, 6)),
+          ChallengeJavascriptSdkInjection: S.optional(__S(679, __c21, 7)),
+        }),
+      ).annotate({ identifier: "AssociationConfig" });
+    case 9:
       return S.suspend(() => S.Struct({ ALBLowReputationMode: S.String })).annotate({
         identifier: "OnSourceDDoSProtectionConfig",
       });
-    case 9:
+    case 10:
       return S.suspend(() =>
         S.Struct({ Name: S.optional(S.String), Values: S.optional(__S(96, __c3, 0)) }),
       ).annotate({ identifier: "ApplicationAttribute" });
-    case 10:
-      return S.Array(__S(649, __c20, 9));
     case 11:
-      return S.suspend(() => S.Struct({ Attributes: S.optional(__S(650, __c20, 10)) })).annotate({
+      return S.Array(__S(682, __c21, 10));
+    case 12:
+      return S.suspend(() => S.Struct({ Attributes: S.optional(__S(683, __c21, 11)) })).annotate({
         identifier: "ApplicationConfig",
+      });
+    case 13:
+      return S.suspend(() => S.Struct({ Mode: S.String })).annotate({
+        identifier: "AnalyticsConfig",
       });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5227,7 +5728,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "DeleteAPIKeyRequest" });
   }
 }
-function __c22(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5241,7 +5742,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "DeleteFirewallManagerRuleGroupsResponse" });
   }
 }
-function __c23(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5251,7 +5752,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "DeleteIPSetRequest" });
   }
 }
-function __c24(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5263,7 +5764,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "DeleteLoggingConfigurationRequest" });
   }
 }
-function __c25(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5273,7 +5774,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "DeletePermissionPolicyRequest" });
   }
 }
-function __c26(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5283,7 +5784,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "DeleteRegexPatternSetRequest" });
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5293,7 +5794,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "DeleteRuleGroupRequest" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5303,7 +5804,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "DeleteWebACLRequest" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5313,7 +5814,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "DescribeAllManagedProductsRequest" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5330,14 +5831,14 @@ function __c30(j: number): any {
         }),
       ).annotate({ identifier: "ManagedProductDescriptor" });
     case 1:
-      return S.Array(__S(960, __c30, 0));
+      return S.Array(__S(992, __c31, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ ManagedProducts: S.optional(__S(961, __c30, 1)) }).pipe(ns),
+        S.Struct({ ManagedProducts: S.optional(__S(993, __c31, 1)) }).pipe(ns),
       ).annotate({ identifier: "DescribeAllManagedProductsResponse" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5347,7 +5848,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "DescribeManagedProductsByVendorRequest" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5363,32 +5864,32 @@ function __c32(j: number): any {
         S.Struct({ Name: S.optional(S.String), Action: S.optional(__S(167, __c5, 7)) }),
       ).annotate({ identifier: "RuleSummary" });
     case 2:
-      return S.Array(__S(1025, __c32, 1));
+      return S.Array(__S(1057, __c33, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           VersionName: S.optional(S.String),
           SnsTopicArn: S.optional(S.String),
           Capacity: S.optional(S.Number),
-          Rules: S.optional(__S(1026, __c32, 2)),
+          Rules: S.optional(__S(1058, __c33, 2)),
           LabelNamespace: S.optional(S.String),
-          AvailableLabels: S.optional(__S(1057, __c33, 1)),
-          ConsumedLabels: S.optional(__S(1057, __c33, 1)),
+          AvailableLabels: S.optional(__S(1089, __c34, 1)),
+          ConsumedLabels: S.optional(__S(1089, __c34, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "DescribeManagedRuleGroupResponse" });
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Name: S.optional(S.String) })).annotate({
         identifier: "LabelSummary",
       });
     case 1:
-      return S.Array(__S(1056, __c33, 0));
+      return S.Array(__S(1088, __c34, 0));
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5398,7 +5899,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "DisassociateWebACLRequest" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5412,17 +5913,17 @@ function __c35(j: number): any {
       });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ Feature: S.optional(S.String), RequiredPricingPlan: S.optional(S.String) }),
       ).annotate({ identifier: "DisallowedFeature" });
     case 1:
-      return S.Array(__S(1152, __c36, 0));
+      return S.Array(__S(1184, __c37, 0));
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5439,7 +5940,143 @@ function __c37(j: number): any {
       ).annotate({ identifier: "GetDecryptedAPIKeyResponse" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Scope: S.String, EventId: S.String, WebAclArn: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "GetEventRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Event: S.optional(__S(1317, __c41, 5)) }).pipe(ns),
+      ).annotate({ identifier: "GetEventResponse" });
+  }
+}
+function __c40(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Method: S.optional(S.String),
+          PathPattern: S.optional(S.String),
+          Port: S.optional(S.Number),
+          Domains: S.optional(__S(96, __c3, 0)),
+        }),
+      ).annotate({ identifier: "ApiPattern" });
+    case 1:
+      return S.Array(__S(1280, __c40, 0));
+  }
+}
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ EventActorId: S.optional(S.String), EventActorValue: S.optional(S.String) }),
+      ).annotate({ identifier: "EventActorReference" });
+    case 1:
+      return S.Array(__S(1312, __c41, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ChangeTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          Label: S.optional(S.String),
+          Confidence: S.optional(S.String),
+          ApiPatterns: S.optional(__S(1281, __c40, 1)),
+        }),
+      ).annotate({ identifier: "EventTimelineEntry" });
+    case 3:
+      return S.Array(__S(1314, __c41, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Label: S.optional(S.String),
+          Category: S.optional(S.String),
+          Confidence: S.optional(S.String),
+          ApiPatterns: S.optional(__S(1281, __c40, 1)),
+          EventActors: S.optional(__S(1313, __c41, 1)),
+          Timeline: S.optional(__S(1315, __c41, 3)),
+        }),
+      ).annotate({ identifier: "ApiSecurityEventDetail" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          EventId: S.String,
+          EventStatus: S.optional(S.String),
+          EventCategory: S.optional(S.String),
+          StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          LastUpdatedTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          EndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          ResourceArn: S.optional(S.String),
+          WebAclArn: S.optional(S.String),
+          ApiSecurityEventDetail: S.optional(__S(1316, __c41, 4)),
+        }),
+      ).annotate({ identifier: "EventDetailSummary" });
+  }
+}
+function __c42(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ Scope: S.String, EventActorId: S.String }).pipe(
+          T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "GetEventActorRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          EventActorId: S.String,
+          ClientIp: S.optional(S.String),
+          TlsFingerprint: S.optional(S.String),
+          Asn: S.optional(S.String),
+          AsnOrganization: S.optional(S.String),
+          Country: S.optional(S.String),
+          AuthFingerprint: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+        }),
+      ).annotate({ identifier: "EventActorDetailSummary" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          EventId: S.optional(S.String),
+          StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          Label: S.optional(S.String),
+          Category: S.optional(S.String),
+          Confidence: S.optional(S.String),
+          ApiPatterns: S.optional(__S(1281, __c40, 1)),
+        }),
+      ).annotate({ identifier: "RelatedEvent" });
+    case 3:
+      return S.Array(__S(1346, __c42, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          ChangeTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          ClientIp: S.optional(S.String),
+          TlsFingerprint: S.optional(S.String),
+          Asn: S.optional(S.String),
+          AsnOrganization: S.optional(S.String),
+          Country: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "EventActorChange" });
+    case 5:
+      return S.Array(__S(1348, __c42, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          Summary: __S(1345, __c42, 1),
+          Events: S.optional(__S(1347, __c42, 3)),
+          Changes: S.optional(__S(1349, __c42, 5)),
+        }),
+      ).annotate({ identifier: "EventActorDetail" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({ EventActor: S.optional(__S(1350, __c42, 6)) }).pipe(ns),
+      ).annotate({ identifier: "GetEventActorResponse" });
+  }
+}
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5460,13 +6097,13 @@ function __c38(j: number): any {
       ).annotate({ identifier: "IPSet" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ IPSet: S.optional(__S(1217, __c38, 1)), LockToken: S.optional(S.String) }).pipe(
+        S.Struct({ IPSet: S.optional(__S(1377, __c43, 1)), LockToken: S.optional(S.String) }).pipe(
           ns,
         ),
       ).annotate({ identifier: "GetIPSetResponse" });
   }
 }
-function __c39(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5478,7 +6115,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetLoggingConfigurationRequest" });
   }
 }
-function __c40(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(235, __c7, 11));
@@ -5493,45 +6130,45 @@ function __c40(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ActionCondition: S.optional(__S(1281, __c40, 1)),
-          LabelNameCondition: S.optional(__S(1282, __c40, 2)),
+          ActionCondition: S.optional(__S(1441, __c45, 1)),
+          LabelNameCondition: S.optional(__S(1442, __c45, 2)),
         }),
       ).annotate({ identifier: "Condition" });
     case 4:
-      return S.Array(__S(1283, __c40, 3));
+      return S.Array(__S(1443, __c45, 3));
     case 5:
       return S.suspend(() =>
-        S.Struct({ Behavior: S.String, Requirement: S.String, Conditions: __S(1284, __c40, 4) }),
+        S.Struct({ Behavior: S.String, Requirement: S.String, Conditions: __S(1444, __c45, 4) }),
       ).annotate({ identifier: "Filter" });
     case 6:
-      return S.Array(__S(1285, __c40, 5));
+      return S.Array(__S(1445, __c45, 5));
     case 7:
       return S.suspend(() =>
-        S.Struct({ Filters: __S(1286, __c40, 6), DefaultBehavior: S.String }),
+        S.Struct({ Filters: __S(1446, __c45, 6), DefaultBehavior: S.String }),
       ).annotate({ identifier: "LoggingFilter" });
     case 8:
       return S.suspend(() =>
         S.Struct({
           ResourceArn: S.String,
           LogDestinationConfigs: __S(96, __c3, 0),
-          RedactedFields: S.optional(__S(1280, __c40, 0)),
+          RedactedFields: S.optional(__S(1440, __c45, 0)),
           ManagedByFirewallManager: S.optional(S.Boolean),
-          LoggingFilter: S.optional(__S(1287, __c40, 7)),
+          LoggingFilter: S.optional(__S(1447, __c45, 7)),
           LogType: S.optional(S.String),
           LogScope: S.optional(S.String),
         }),
       ).annotate({ identifier: "LoggingConfiguration" });
   }
 }
-function __c41(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ LoggingConfiguration: S.optional(__S(1288, __c40, 8)) }).pipe(ns),
+        S.Struct({ LoggingConfiguration: S.optional(__S(1448, __c45, 8)) }).pipe(ns),
       ).annotate({ identifier: "GetLoggingConfigurationResponse" });
   }
 }
-function __c42(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5551,7 +6188,7 @@ function __c42(j: number): any {
         }),
       ).annotate({ identifier: "ManagedRuleSetVersion" });
     case 2:
-      return S.Record(S.String, /*@__PURE__*/ __S(1345, __c42, 1).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(1505, __c47, 1).pipe(S.optional));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -5559,7 +6196,7 @@ function __c42(j: number): any {
           Id: S.String,
           ARN: S.String,
           Description: S.optional(S.String),
-          PublishedVersions: S.optional(__S(1346, __c42, 2)),
+          PublishedVersions: S.optional(__S(1506, __c47, 2)),
           RecommendedVersion: S.optional(S.String),
           LabelNamespace: S.optional(S.String),
         }),
@@ -5567,13 +6204,13 @@ function __c42(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ManagedRuleSet: S.optional(__S(1347, __c42, 3)),
+          ManagedRuleSet: S.optional(__S(1507, __c47, 3)),
           LockToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetManagedRuleSetResponse" });
   }
 }
-function __c43(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5587,16 +6224,16 @@ function __c43(j: number): any {
           ReleaseVersion: S.optional(S.String),
           Timestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ReleaseNotes: S.optional(S.String),
-          Tags: S.optional(__S(449, __c14, 1)),
+          Tags: S.optional(__S(481, __c15, 1)),
         }),
       ).annotate({ identifier: "MobileSdkRelease" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ MobileSdkRelease: S.optional(__S(1377, __c43, 1)) }).pipe(ns),
+        S.Struct({ MobileSdkRelease: S.optional(__S(1537, __c48, 1)) }).pipe(ns),
       ).annotate({ identifier: "GetMobileSdkReleaseResponse" });
   }
 }
-function __c44(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5610,7 +6247,7 @@ function __c44(j: number): any {
       });
   }
 }
-function __c45(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5632,13 +6269,13 @@ function __c45(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ManagedKeysIPV4: S.optional(__S(1441, __c45, 1)),
-          ManagedKeysIPV6: S.optional(__S(1441, __c45, 1)),
+          ManagedKeysIPV4: S.optional(__S(1601, __c50, 1)),
+          ManagedKeysIPV6: S.optional(__S(1601, __c50, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "GetRateBasedStatementManagedKeysResponse" });
   }
 }
-function __c46(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5659,23 +6296,23 @@ function __c46(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          RegexPatternSet: S.optional(__S(1473, __c46, 1)),
+          RegexPatternSet: S.optional(__S(1633, __c51, 1)),
           LockToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetRegexPatternSetResponse" });
   }
 }
-function __c47(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           StatisticType: S.String,
-          TimeWindow: __S(1536, __c48, 0),
+          TimeWindow: __S(1696, __c53, 0),
           Scope: S.String,
           Currency: S.String,
           GroupBy: S.optional(S.String),
-          Filters: S.optional(__S(1569, __c49, 1)),
+          Filters: S.optional(__S(1729, __c54, 1)),
           NextMarker: S.optional(S.String),
           Limit: S.optional(S.Number),
           SortBy: S.optional(S.String),
@@ -5697,7 +6334,7 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "SourceStatistics" });
     case 2:
-      return S.Array(__S(1505, __c47, 1));
+      return S.Array(__S(1665, __c52, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -5708,18 +6345,18 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "RevenuePathStatistics" });
     case 4:
-      return S.Array(__S(1507, __c47, 3));
+      return S.Array(__S(1667, __c52, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          SourceStatistics: S.optional(__S(1506, __c47, 2)),
-          RevenuePathStatistics: S.optional(__S(1508, __c47, 4)),
+          SourceStatistics: S.optional(__S(1666, __c52, 2)),
+          RevenuePathStatistics: S.optional(__S(1668, __c52, 4)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetRevenueStatisticsResponse" });
   }
 }
-function __c48(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5730,25 +6367,25 @@ function __c48(j: number): any {
       ).annotate({ identifier: "TimeWindow" });
   }
 }
-function __c49(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Name: S.String, Values: __S(96, __c3, 0) })).annotate({
         identifier: "MonetizationFilter",
       });
     case 1:
-      return S.Array(__S(1568, __c49, 0));
+      return S.Array(__S(1728, __c54, 0));
   }
 }
-function __c50(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          TimeWindow: __S(1536, __c48, 0),
+          TimeWindow: __S(1696, __c53, 0),
           Scope: S.String,
           Currency: S.String,
-          Filters: S.optional(__S(1569, __c49, 1)),
+          Filters: S.optional(__S(1729, __c54, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetRevenueStatisticsSummaryRequest" });
     case 1:
@@ -5764,22 +6401,22 @@ function __c50(j: number): any {
       ).annotate({ identifier: "RevenueBreakdown" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ RevenueBreakdown: S.optional(__S(1601, __c50, 1)) }).pipe(ns),
+        S.Struct({ RevenueBreakdown: S.optional(__S(1761, __c55, 1)) }).pipe(ns),
       ).annotate({ identifier: "GetRevenueStatisticsSummaryResponse" });
   }
 }
-function __c51(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           StatisticType: S.String,
-          TimeWindow: __S(1536, __c48, 0),
+          TimeWindow: __S(1696, __c53, 0),
           Scope: S.String,
           Interval: S.String,
           Currency: S.String,
           GroupBy: S.optional(S.String),
-          Filters: S.optional(__S(1569, __c49, 1)),
+          Filters: S.optional(__S(1729, __c54, 1)),
           Limit: S.optional(S.Number),
           NextMarker: S.optional(S.String),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
@@ -5797,17 +6434,17 @@ function __c51(j: number): any {
         }),
       ).annotate({ identifier: "DataPointEntry" });
     case 2:
-      return S.Array(__S(1633, __c51, 1));
+      return S.Array(__S(1793, __c56, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          DataPoints: S.optional(__S(1634, __c51, 2)),
+          DataPoints: S.optional(__S(1794, __c56, 2)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetRevenueStatisticsTimeSeriesResponse" });
   }
 }
-function __c52(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5826,25 +6463,25 @@ function __c52(j: number): any {
           Capacity: S.Number,
           ARN: S.String,
           Description: S.optional(S.String),
-          Rules: S.optional(__S(340, __c10, 20)),
-          VisibilityConfig: __S(336, __c10, 16),
+          Rules: S.optional(__S(374, __c11, 22)),
+          VisibilityConfig: __S(370, __c11, 18),
           LabelNamespace: S.optional(S.String),
-          CustomResponseBodies: S.optional(__S(577, __c18, 1)),
-          AvailableLabels: S.optional(__S(1057, __c33, 1)),
-          ConsumedLabels: S.optional(__S(1057, __c33, 1)),
-          MonetizationConfig: S.optional(__S(583, __c18, 7)),
+          CustomResponseBodies: S.optional(__S(609, __c19, 1)),
+          AvailableLabels: S.optional(__S(1089, __c34, 1)),
+          ConsumedLabels: S.optional(__S(1089, __c34, 1)),
+          MonetizationConfig: S.optional(__S(619, __c19, 11)),
         }),
       ).annotate({ identifier: "RuleGroup" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          RuleGroup: S.optional(__S(1665, __c52, 1)),
+          RuleGroup: S.optional(__S(1825, __c57, 1)),
           LockToken: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetRuleGroupResponse" });
   }
 }
-function __c53(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5852,7 +6489,7 @@ function __c53(j: number): any {
           WebAclArn: S.String,
           RuleMetricName: S.String,
           Scope: S.String,
-          TimeWindow: __S(1536, __c48, 0),
+          TimeWindow: __S(1696, __c53, 0),
           MaxItems: S.Number,
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "GetSampledRequestsRequest" });
@@ -5861,7 +6498,7 @@ function __c53(j: number): any {
         S.Struct({ Name: S.optional(S.String), Value: S.optional(S.String) }),
       ).annotate({ identifier: "HTTPHeader" });
     case 2:
-      return S.Array(__S(1697, __c53, 1));
+      return S.Array(__S(1857, __c58, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -5870,7 +6507,7 @@ function __c53(j: number): any {
           URI: S.optional(S.String),
           Method: S.optional(S.String),
           HTTPVersion: S.optional(S.String),
-          Headers: S.optional(__S(1698, __c53, 2)),
+          Headers: S.optional(__S(1858, __c58, 2)),
         }),
       ).annotate({ identifier: "HTTPRequest" });
     case 4:
@@ -5884,32 +6521,32 @@ function __c53(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          Request: __S(1699, __c53, 3),
+          Request: __S(1859, __c58, 3),
           Weight: S.Number,
           Timestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Action: S.optional(S.String),
           RuleNameWithinRuleGroup: S.optional(S.String),
-          RequestHeadersInserted: S.optional(__S(1698, __c53, 2)),
+          RequestHeadersInserted: S.optional(__S(1858, __c58, 2)),
           ResponseCodeSent: S.optional(S.Number),
           Labels: S.optional(__S(256, __c8, 0)),
-          CaptchaResponse: S.optional(__S(1700, __c53, 4)),
-          ChallengeResponse: S.optional(__S(1700, __c53, 4)),
+          CaptchaResponse: S.optional(__S(1860, __c58, 4)),
+          ChallengeResponse: S.optional(__S(1860, __c58, 4)),
           OverriddenAction: S.optional(S.String),
         }),
       ).annotate({ identifier: "SampledHTTPRequest" });
     case 6:
-      return S.Array(__S(1701, __c53, 5));
+      return S.Array(__S(1861, __c58, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          SampledRequests: S.optional(__S(1702, __c53, 6)),
+          SampledRequests: S.optional(__S(1862, __c58, 6)),
           PopulationSize: S.optional(S.Number),
-          TimeWindow: S.optional(__S(1536, __c48, 0)),
+          TimeWindow: S.optional(__S(1696, __c53, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "GetSampledRequestsResponse" });
   }
 }
-function __c54(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5917,7 +6554,7 @@ function __c54(j: number): any {
           WebAclArn: S.String,
           Scope: S.String,
           UriPathPrefix: S.optional(S.String),
-          TimeWindow: __S(1536, __c48, 0),
+          TimeWindow: __S(1696, __c53, 0),
           BotCategory: S.optional(S.String),
           BotOrganization: S.optional(S.String),
           BotName: S.optional(S.String),
@@ -5939,31 +6576,31 @@ function __c54(j: number): any {
         S.Struct({ BotName: S.String, RequestCount: S.Number, Percentage: S.Number }),
       ).annotate({ identifier: "BotStatistics" });
     case 3:
-      return S.Array(__S(1730, __c54, 2));
+      return S.Array(__S(1890, __c59, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Source: S.optional(__S(1729, __c54, 1)),
+          Source: S.optional(__S(1889, __c59, 1)),
           Path: S.String,
           RequestCount: S.Number,
           Percentage: S.Number,
-          TopBots: S.optional(__S(1731, __c54, 3)),
+          TopBots: S.optional(__S(1891, __c59, 3)),
         }),
       ).annotate({ identifier: "PathStatistics" });
     case 5:
-      return S.Array(__S(1732, __c54, 4));
+      return S.Array(__S(1892, __c59, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          PathStatistics: __S(1733, __c54, 5),
+          PathStatistics: __S(1893, __c59, 5),
           TotalRequestCount: S.Number,
           NextMarker: S.optional(S.String),
-          TopCategories: S.optional(__S(1733, __c54, 5)),
+          TopCategories: S.optional(__S(1893, __c59, 5)),
         }).pipe(ns),
       ).annotate({ identifier: "GetTopPathStatisticsByTrafficResponse" });
   }
 }
-function __c55(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5977,20 +6614,20 @@ function __c55(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          WebACL: S.optional(__S(1795, __c56, 3)),
+          WebACL: S.optional(__S(1955, __c61, 3)),
           LockToken: S.optional(S.String),
           ApplicationIntegrationURL: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "GetWebACLResponse" });
   }
 }
-function __c56(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ManagedRuleGroupStatement: S.optional(__S(330, __c10, 10)),
-          RuleGroupReferenceStatement: S.optional(__S(299, __c9, 11)),
+          ManagedRuleGroupStatement: S.optional(__S(364, __c11, 12)),
+          RuleGroupReferenceStatement: S.optional(__S(330, __c10, 10)),
         }),
       ).annotate({ identifier: "FirewallManagerStatement" });
     case 1:
@@ -5998,43 +6635,44 @@ function __c56(j: number): any {
         S.Struct({
           Name: S.String,
           Priority: S.Number,
-          FirewallManagerStatement: __S(1792, __c56, 0),
-          OverrideAction: __S(335, __c10, 15),
-          VisibilityConfig: __S(336, __c10, 16),
+          FirewallManagerStatement: __S(1952, __c61, 0),
+          OverrideAction: __S(369, __c11, 17),
+          VisibilityConfig: __S(370, __c11, 18),
         }),
       ).annotate({ identifier: "FirewallManagerRuleGroup" });
     case 2:
-      return S.Array(__S(1793, __c56, 1));
+      return S.Array(__S(1953, __c61, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Name: S.String,
           Id: S.String,
           ARN: S.String,
-          DefaultAction: __S(640, __c20, 0),
+          DefaultAction: __S(672, __c21, 0),
           Description: S.optional(S.String),
-          Rules: S.optional(__S(340, __c10, 20)),
-          VisibilityConfig: __S(336, __c10, 16),
-          DataProtectionConfig: S.optional(__S(644, __c20, 4)),
+          Rules: S.optional(__S(374, __c11, 22)),
+          VisibilityConfig: __S(370, __c11, 18),
+          DataProtectionConfig: S.optional(__S(676, __c21, 4)),
           Capacity: S.optional(S.Number),
-          PreProcessFirewallManagerRuleGroups: S.optional(__S(1794, __c56, 2)),
-          PostProcessFirewallManagerRuleGroups: S.optional(__S(1794, __c56, 2)),
+          PreProcessFirewallManagerRuleGroups: S.optional(__S(1954, __c61, 2)),
+          PostProcessFirewallManagerRuleGroups: S.optional(__S(1954, __c61, 2)),
           ManagedByFirewallManager: S.optional(S.Boolean),
           LabelNamespace: S.optional(S.String),
-          CustomResponseBodies: S.optional(__S(577, __c18, 1)),
-          CaptchaConfig: S.optional(__S(338, __c10, 18)),
-          ChallengeConfig: S.optional(__S(338, __c10, 18)),
+          CustomResponseBodies: S.optional(__S(609, __c19, 1)),
+          CaptchaConfig: S.optional(__S(372, __c11, 20)),
+          ChallengeConfig: S.optional(__S(372, __c11, 20)),
           TokenDomains: S.optional(__S(96, __c3, 0)),
-          AssociationConfig: S.optional(__S(647, __c20, 7)),
+          AssociationConfig: S.optional(__S(680, __c21, 8)),
           RetrofittedByFirewallManager: S.optional(S.Boolean),
-          OnSourceDDoSProtectionConfig: S.optional(__S(648, __c20, 8)),
-          ApplicationConfig: S.optional(__S(651, __c20, 11)),
-          MonetizationConfig: S.optional(__S(583, __c18, 7)),
+          OnSourceDDoSProtectionConfig: S.optional(__S(681, __c21, 9)),
+          ApplicationConfig: S.optional(__S(684, __c21, 12)),
+          MonetizationConfig: S.optional(__S(619, __c19, 11)),
+          AnalyticsConfig: S.optional(__S(685, __c21, 13)),
         }),
       ).annotate({ identifier: "WebACL" });
   }
 }
-function __c57(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6044,11 +6682,11 @@ function __c57(j: number): any {
       ).annotate({ identifier: "GetWebACLForResourceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ WebACL: S.optional(__S(1795, __c56, 3)) }).pipe(ns),
+        S.Struct({ WebACL: S.optional(__S(1955, __c61, 3)) }).pipe(ns),
       ).annotate({ identifier: "GetWebACLForResourceResponse" });
   }
 }
-function __c58(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6068,18 +6706,18 @@ function __c58(j: number): any {
         }),
       ).annotate({ identifier: "APIKeySummary" });
     case 2:
-      return S.Array(__S(1857, __c58, 1));
+      return S.Array(__S(2017, __c63, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          APIKeySummaries: S.optional(__S(1858, __c58, 2)),
+          APIKeySummaries: S.optional(__S(2018, __c63, 2)),
           ApplicationIntegrationURL: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListAPIKeysResponse" });
   }
 }
-function __c59(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6099,17 +6737,17 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "ManagedRuleGroupSummary" });
     case 2:
-      return S.Array(__S(1889, __c59, 1));
+      return S.Array(__S(2049, __c64, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          ManagedRuleGroups: S.optional(__S(1890, __c59, 2)),
+          ManagedRuleGroups: S.optional(__S(2050, __c64, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ListAvailableManagedRuleGroupsResponse" });
   }
 }
-function __c60(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6129,18 +6767,105 @@ function __c60(j: number): any {
         }),
       ).annotate({ identifier: "ManagedRuleGroupVersion" });
     case 2:
-      return S.Array(__S(1921, __c60, 1));
+      return S.Array(__S(2081, __c65, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          Versions: S.optional(__S(1922, __c60, 2)),
+          Versions: S.optional(__S(2082, __c65, 2)),
           CurrentDefaultVersion: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListAvailableManagedRuleGroupVersionsResponse" });
   }
 }
-function __c61(j: number): any {
+function __c66(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Scope: S.String,
+          TimeWindow: __S(1696, __c53, 0),
+          SortBy: S.optional(S.String),
+          Limit: S.optional(S.Number),
+          NextMarker: S.optional(S.String),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListEventActorsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          EventActorId: S.String,
+          ClientIp: S.optional(S.String),
+          TlsFingerprint: S.optional(S.String),
+          Asn: S.optional(S.String),
+          AsnOrganization: S.optional(S.String),
+          Country: S.optional(S.String),
+          AuthFingerprint: S.optional(S.String),
+          CreatedAt: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          EventCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "EventActorSummary" });
+    case 2:
+      return S.Array(__S(2113, __c66, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ EventActors: __S(2114, __c66, 2), NextMarker: S.optional(S.String) }).pipe(ns),
+      ).annotate({ identifier: "ListEventActorsResponse" });
+  }
+}
+function __c67(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Scope: S.String,
+          TimeWindow: S.optional(__S(1696, __c53, 0)),
+          Filters: S.optional(__S(2177, __c68, 1)),
+          ApiPatternFilters: S.optional(__S(1281, __c40, 1)),
+          Limit: S.optional(S.Number),
+          NextMarker: S.optional(S.String),
+          SortOrder: S.optional(S.String),
+          SortBy: S.optional(S.String),
+          Include: S.optional(__S(288, __c9, 0)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListEventsRequest" });
+  }
+}
+function __c68(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ Name: S.String, Values: __S(96, __c3, 0) })).annotate({
+        identifier: "EventFilter",
+      });
+    case 1:
+      return S.Array(__S(2176, __c68, 0));
+    case 2:
+      return S.Array(__S(1317, __c41, 5));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ Events: __S(2178, __c68, 2), NextMarker: S.optional(S.String) }).pipe(ns),
+      ).annotate({ identifier: "ListEventsResponse" });
+  }
+}
+function __c69(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Scope: S.String,
+          WebAclArn: S.String,
+          TimeWindow: S.optional(__S(1696, __c53, 0)),
+          Filters: S.optional(__S(2177, __c68, 1)),
+          ApiPatternFilters: S.optional(__S(1281, __c40, 1)),
+          Limit: S.optional(S.Number),
+          NextMarker: S.optional(S.String),
+          SortOrder: S.optional(S.String),
+          SortBy: S.optional(S.String),
+          Include: S.optional(__S(288, __c9, 0)),
+        }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "ListEventsByWebACLRequest" });
+  }
+}
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6154,18 +6879,18 @@ function __c61(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          IPSets: S.optional(__S(1984, __c62, 0)),
+          IPSets: S.optional(__S(2272, __c71, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "ListIPSetsResponse" });
   }
 }
-function __c62(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(480, __c15, 0));
+      return S.Array(__S(512, __c16, 0));
   }
 }
-function __c63(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6177,17 +6902,17 @@ function __c63(j: number): any {
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListLoggingConfigurationsRequest" });
     case 1:
-      return S.Array(__S(1288, __c40, 8));
+      return S.Array(__S(1448, __c45, 8));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          LoggingConfigurations: S.optional(__S(2017, __c63, 1)),
+          LoggingConfigurations: S.optional(__S(2305, __c72, 1)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListLoggingConfigurationsResponse" });
   }
 }
-function __c64(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6209,17 +6934,17 @@ function __c64(j: number): any {
         }),
       ).annotate({ identifier: "ManagedRuleSetSummary" });
     case 2:
-      return S.Array(__S(2049, __c64, 1));
+      return S.Array(__S(2337, __c73, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          ManagedRuleSets: S.optional(__S(2050, __c64, 2)),
+          ManagedRuleSets: S.optional(__S(2338, __c73, 2)),
         }).pipe(ns),
       ).annotate({ identifier: "ListManagedRuleSetsResponse" });
   }
 }
-function __c65(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6237,17 +6962,17 @@ function __c65(j: number): any {
         }),
       ).annotate({ identifier: "ReleaseSummary" });
     case 2:
-      return S.Array(__S(2081, __c65, 1));
+      return S.Array(__S(2369, __c74, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          ReleaseSummaries: S.optional(__S(2082, __c65, 2)),
+          ReleaseSummaries: S.optional(__S(2370, __c74, 2)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListMobileSdkReleasesResponse" });
   }
 }
-function __c66(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6261,12 +6986,12 @@ function __c66(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          RegexPatternSets: S.optional(__S(1984, __c62, 0)),
+          RegexPatternSets: S.optional(__S(2272, __c71, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "ListRegexPatternSetsResponse" });
   }
 }
-function __c67(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6280,7 +7005,7 @@ function __c67(j: number): any {
       ).annotate({ identifier: "ListResourcesForWebACLResponse" });
   }
 }
-function __c68(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6294,20 +7019,20 @@ function __c68(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          RuleGroups: S.optional(__S(1984, __c62, 0)),
+          RuleGroups: S.optional(__S(2272, __c71, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "ListRuleGroupsResponse" });
   }
 }
-function __c69(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          TimeWindow: __S(1536, __c48, 0),
+          TimeWindow: __S(1696, __c53, 0),
           Scope: S.String,
           Currency: S.String,
-          Filters: S.optional(__S(1569, __c49, 1)),
+          Filters: S.optional(__S(1729, __c54, 1)),
           SortBy: S.optional(S.String),
           SortOrder: S.optional(S.String),
           Limit: S.optional(S.Number),
@@ -6337,17 +7062,17 @@ function __c69(j: number): any {
         }),
       ).annotate({ identifier: "SettlementRecord" });
     case 2:
-      return S.Array(__S(2209, __c69, 1));
+      return S.Array(__S(2497, __c78, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Settlements: S.optional(__S(2210, __c69, 2)),
+          Settlements: S.optional(__S(2498, __c78, 2)),
           NextMarker: S.optional(S.String),
         }).pipe(ns),
       ).annotate({ identifier: "ListSettlementRecordsResponse" });
   }
 }
-function __c70(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6359,18 +7084,18 @@ function __c70(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourceARN: S.optional(S.String), TagList: S.optional(__S(449, __c14, 1)) }),
+        S.Struct({ ResourceARN: S.optional(S.String), TagList: S.optional(__S(481, __c15, 1)) }),
       ).annotate({ identifier: "TagInfoForResource" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          TagInfoForResource: S.optional(__S(2241, __c70, 1)),
+          TagInfoForResource: S.optional(__S(2529, __c79, 1)),
         }).pipe(ns),
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c71(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6384,22 +7109,22 @@ function __c71(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextMarker: S.optional(S.String),
-          WebACLs: S.optional(__S(1984, __c62, 0)),
+          WebACLs: S.optional(__S(2272, __c71, 0)),
         }).pipe(ns),
       ).annotate({ identifier: "ListWebACLsResponse" });
   }
 }
-function __c72(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ LoggingConfiguration: __S(1288, __c40, 8) }).pipe(
+        S.Struct({ LoggingConfiguration: __S(1448, __c45, 8) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "PutLoggingConfigurationRequest" });
   }
 }
-function __c73(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6409,7 +7134,7 @@ function __c73(j: number): any {
         }),
       ).annotate({ identifier: "VersionToPublish" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(2336, __c73, 0).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(2624, __c82, 0).pipe(S.optional));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6418,12 +7143,12 @@ function __c73(j: number): any {
           Id: S.String,
           LockToken: S.String,
           RecommendedVersion: S.optional(S.String),
-          VersionsToPublish: S.optional(__S(2337, __c73, 1)),
+          VersionsToPublish: S.optional(__S(2625, __c82, 1)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "PutManagedRuleSetVersionsRequest" });
   }
 }
-function __c74(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ NextLockToken: S.optional(S.String) }).pipe(ns)).annotate({
@@ -6431,7 +7156,7 @@ function __c74(j: number): any {
       });
   }
 }
-function __c75(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6441,17 +7166,17 @@ function __c75(j: number): any {
       ).annotate({ identifier: "PutPermissionPolicyRequest" });
   }
 }
-function __c76(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceARN: S.String, Tags: __S(449, __c14, 1) }).pipe(
+        S.Struct({ ResourceARN: S.String, Tags: __S(481, __c15, 1) }).pipe(
           T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c77(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6461,7 +7186,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c78(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6476,7 +7201,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "UpdateIPSetRequest" });
   }
 }
-function __c79(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6499,7 +7224,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "UpdateManagedRuleSetVersionExpiryDateResponse" });
   }
 }
-function __c80(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6514,7 +7239,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "UpdateRegexPatternSetRequest" });
   }
 }
-function __c81(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6523,16 +7248,16 @@ function __c81(j: number): any {
           Scope: S.String,
           Id: S.String,
           Description: S.optional(S.String),
-          Rules: S.optional(__S(340, __c10, 20)),
-          VisibilityConfig: __S(336, __c10, 16),
+          Rules: S.optional(__S(374, __c11, 22)),
+          VisibilityConfig: __S(370, __c11, 18),
           LockToken: S.String,
-          CustomResponseBodies: S.optional(__S(577, __c18, 1)),
-          MonetizationConfig: S.optional(__S(583, __c18, 7)),
+          CustomResponseBodies: S.optional(__S(609, __c19, 1)),
+          MonetizationConfig: S.optional(__S(619, __c19, 11)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateRuleGroupRequest" });
   }
 }
-function __c82(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6540,20 +7265,21 @@ function __c82(j: number): any {
           Name: S.String,
           Scope: S.String,
           Id: S.String,
-          DefaultAction: __S(640, __c20, 0),
+          DefaultAction: __S(672, __c21, 0),
           Description: S.optional(S.String),
-          Rules: S.optional(__S(340, __c10, 20)),
-          VisibilityConfig: __S(336, __c10, 16),
-          DataProtectionConfig: S.optional(__S(644, __c20, 4)),
+          Rules: S.optional(__S(374, __c11, 22)),
+          VisibilityConfig: __S(370, __c11, 18),
+          DataProtectionConfig: S.optional(__S(676, __c21, 4)),
           LockToken: S.String,
-          CustomResponseBodies: S.optional(__S(577, __c18, 1)),
-          CaptchaConfig: S.optional(__S(338, __c10, 18)),
-          ChallengeConfig: S.optional(__S(338, __c10, 18)),
+          CustomResponseBodies: S.optional(__S(609, __c19, 1)),
+          CaptchaConfig: S.optional(__S(372, __c11, 20)),
+          ChallengeConfig: S.optional(__S(372, __c11, 20)),
           TokenDomains: S.optional(__S(96, __c3, 0)),
-          AssociationConfig: S.optional(__S(647, __c20, 7)),
-          OnSourceDDoSProtectionConfig: S.optional(__S(648, __c20, 8)),
-          ApplicationConfig: S.optional(__S(651, __c20, 11)),
-          MonetizationConfig: S.optional(__S(583, __c18, 7)),
+          AssociationConfig: S.optional(__S(680, __c21, 8)),
+          OnSourceDDoSProtectionConfig: S.optional(__S(681, __c21, 9)),
+          ApplicationConfig: S.optional(__S(684, __c21, 12)),
+          MonetizationConfig: S.optional(__S(619, __c19, 11)),
+          AnalyticsConfig: S.optional(__S(685, __c21, 13)),
         }).pipe(T.all(ns, T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateWebACLRequest" });
   }

@@ -1,10 +1,27 @@
-import * as API from "@distilled.cloud/core/api";
-import { debugHttp } from "@distilled.cloud/core/debug";
-import { HTTP_STATUS_MAP } from "@distilled.cloud/core/errors";
-import type { ConfigError, DefaultErrors } from "@distilled.cloud/core/errors";
-import { getAnn, getProps, hasPropAnn, nameOf } from "@distilled.cloud/core/protocol-http";
-import { validateResponse } from "@distilled.cloud/core/response-validation";
+import { InternalServerError } from "@distilled.cloud/core/errors";
+import type {
+  DecodeArgs,
+  EncodeArgs,
+  ErrorOf,
+  Protocol,
+  ProtocolOf,
+} from "@distilled.cloud/core/protocol";
+import {
+  encodeLabel,
+  getAnn,
+  getProps,
+  hasPropAnn,
+  matchTypedError,
+  nameOf,
+  responseErrorFields,
+} from "@distilled.cloud/core/protocol-http";
+import {
+  declaredStatusClass,
+  unwrapRedactedDeep,
+  validateSuccess,
+} from "@distilled.cloud/core/protocol-rest";
 import { parseRetryAfterForStatus } from "@distilled.cloud/core/retry-after";
+import { SdkError } from "@distilled.cloud/core/sdk-error";
 import {
   bodySymbol,
   headerSymbol,
@@ -22,64 +39,49 @@ import {
  *
  *   request:  credentials -> `Authorization: Bearer <access token>`; the
  *             per-service base URL (rootUrl + servicePath) read from the
- *             extended `T.Http({ ... baseUrl })` trait; RFC 6570
- *             reserved-expansion for `{+param}` path tokens (Google
- *             discovery paths like `v1/{+name}` carry multi-segment
- *             resource names whose `/` must NOT be percent-encoded);
+ *             extended `T.Http({ ... baseUrl })` trait; `{+param}`
+ *             path tokens (Google discovery paths like `v1/{+name}` carry
+ *             multi-segment resource names) keep their `/` and encode
+ *             each segment, with core's `encodeLabel` checks;
  *             query params (arrays as repeated `k=v`); a single
  *             `HttpBody()` member as the whole JSON request body.
  *
  *   response: 2xx JSON body returned as-is (Google wire names are already the
  *             TS-facing names). Failures carry the standard Google error
  *             envelope `{ error: { code, message, status, details } }` --
- *             dispatch is purely by HTTP status via core's
- *             `HTTP_STATUS_MAP` (mirroring the distilled google-workspace client), with
- *             the envelope's gRPC-style `status` string and `details[]`
- *             tacked onto the instance so the per-service error classes'
- *             declared fields are populated at catch sites. Unmatched
- *             statuses -> `UnknownGoogleWorkspaceError`.
+ *             dispatch is per-op matcher classes (`matchTypedError`, which
+ *             reads their declared `status` and `details` under `error`)
+ *             then core's class for the HTTP status, which the service
+ *             declares (`GoogleWorkspaceServiceErrors`); every error
+ *             carries the body and headers. Unmatched statuses ->
+ *             `UnknownGoogleWorkspaceError`.
  */
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
-import type * as HttpClientResponse from "effect/http/HttpClientResponse";
-import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import type * as AST from "effect/SchemaAST";
 import { Credentials, type Config } from "./credentials.ts";
-import { GoogleWorkspaceParseError, UnknownGoogleWorkspaceError } from "./errors.ts";
+import {
+  GoogleWorkspaceParseError,
+  UnknownGoogleWorkspaceError,
+  type GoogleWorkspaceServiceError,
+} from "./errors.ts";
 import type { GoogleWorkspaceHttpTrait } from "./traits.ts";
 
 /**
- * Error channel shared by every generated Google Workspace operation. Generated service
- * files annotate operations with `API.OperationMethod<I, O, <Op>Error,
- * GoogleWorkspaceOpContext>` explicitly so the compiler never infers these back out of
- * the schema generics.
+ * What every generated Google Workspace operation fails with besides its
+ * own errors: the service's errors, the protocol's, and what resolving the
+ * credentials fails with. Generated service files annotate operations with
+ * `API.OperationMethod<I, O, <Op>Error, GoogleWorkspaceOpContext>`
+ * explicitly so the compiler never infers these back out of the schema
+ * generics.
  */
 export type GoogleWorkspaceOpError =
-  | DefaultErrors
-  | UnknownGoogleWorkspaceError
-  | GoogleWorkspaceParseError
-  | ConfigError
-  | HttpClientError.HttpClientError;
+  | GoogleWorkspaceServiceError
+  | ErrorOf<typeof GoogleWorkspaceProtocol>;
 
 /** Context (requirements) shared by every generated Google Workspace operation. */
 export type GoogleWorkspaceOpContext = Credentials | HttpClient.HttpClient;
-
-// Bridge: Protocol.decode is typed as Effect<unknown> (no error channel), but
-// Google Workspace failures are real typed errors that an operation re-surfaces via its
-// `errors: [...]` list. Fail with the instance and erase the error type here;
-// `API.make`'s signature reintroduces it for callers.
-const fail = (e: unknown): Effect.Effect<never> => Effect.fail(e) as Effect.Effect<never>;
-
-/**
- * RFC 6570 §3.2.3 reserved-expansion: encode everything outside the RFC
- * 3986 unreserved (`A-Za-z0-9-._~`) and reserved (`:/?#[]@!$&'()*+,;=`)
- * sets. Used for `{+param}` path tokens (ported from the distilled core).
- */
-const RFC3986_NEEDS_ENCODING = /[^A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=]/g;
-const encodeReserved = (v: string): string => v.replace(RFC3986_NEEDS_ENCODING, encodeURIComponent);
 
 /** Serialize one query member: arrays as repeated `k=v`, scalars stringified. */
 const appendQuery = (query: URLSearchParams, name: string, value: unknown): void => {
@@ -132,25 +134,10 @@ const extractGoogleErrorEnvelope = (
   };
 };
 
-/**
- * The envelope fields the per-service error classes declare but the core
- * `HTTP_STATUS_MAP` classes don't. `Effect.catchTag` matches by `_tag`
- * (string) and the runtime instance built here shares a tag with the
- * per-service class, so tacking the structured envelope fields onto the
- * instance after construction makes them visible at the per-service
- * narrowed type -- core stays untouched (mirrors the distilled google-workspace client).
- */
-type EnvelopeAddenda = {
-  status?: string;
-  details?: ReadonlyArray<unknown>;
-};
-
-// The protocol layer is memoized per process by `API.make`, so the build
+// The protocol is one module-level value shared by every operation, so it
 // must not capture credentials -- `encode` resolves Credentials from the
-// calling fiber's context on every request. The requirement is erased at
-// this boundary (Protocol effects are typed with no requirements) and
-// reintroduced for callers by the generated `GoogleWorkspaceOpContext` annotations.
-const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAst: AST.AST }) =>
+// calling fiber's context on every request.
+const encode = ({ input, inputAst }: EncodeArgs) =>
   Effect.gen(function* () {
     // The Credentials service holds an effect -- resolving it here (per
     // request) picks up externally-rotated tokens.
@@ -159,9 +146,12 @@ const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAs
 
     const http = getAnn(inputAst, httpSymbol) as GoogleWorkspaceHttpTrait | undefined;
     if (!http) {
-      throw new Error("operation input is missing the Http() trait");
+      return yield* Effect.fail(
+        new SdkError({ message: "operation input is missing the Http() trait" }),
+      );
     }
-    const inputObj = (input ?? {}) as Record<string, unknown>;
+    // Sensitive members accept `string | Redacted<string>`; the wire wants the string.
+    const inputObj = unwrapRedactedDeep(input ?? {}) as Record<string, unknown>;
 
     const headers: Record<string, string> = {
       Authorization: `Bearer ${Redacted.value(creds.accessToken)}`,
@@ -178,11 +168,13 @@ const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAs
 
       if (hasPropAnn(prop, labelSymbol)) {
         const token = nameOf(prop, labelSymbol);
-        // Discovery paths use RFC 6570 reserved expansion (`{+name}`) for
-        // multi-segment resource names; plain `{name}` is fully encoded.
-        uri = uri.includes(`{+${token}}`)
-          ? uri.replace(`{+${token}}`, encodeReserved(String(value)))
-          : uri.replace(`{${token}}`, encodeURIComponent(String(value)));
+        // `{+name}` is a multi-segment resource name (`projects/p/secrets/s`):
+        // like core's greedy `{name+}`, each segment is encoded and the `/`
+        // kept (google/api/http.proto). Plain `{name}` is fully encoded.
+        const greedy = uri.includes(`{+${token}}`);
+        const label = encodeLabel(String(prop.name), value, greedy);
+        if (typeof label !== "string") return yield* Effect.fail(label);
+        uri = uri.replace(greedy ? `{+${token}}` : `{${token}}`, () => label);
       } else if (hasPropAnn(prop, querySymbol)) {
         appendQuery(query, nameOf(prop, querySymbol), value);
       } else if (hasPropAnn(prop, headerSymbol)) {
@@ -199,9 +191,6 @@ const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAs
 
     const qs = query.toString();
     const url = `${http.baseUrl}${uri}${qs ? `?${qs}` : ""}`;
-    if (debugHttp()) {
-      console.error(`[distilled] ${http.method} ${url}`);
-    }
 
     let request = HttpClientRequest.make(http.method)(url).pipe(
       HttpClientRequest.setHeaders(headers),
@@ -213,21 +202,11 @@ const encode = ({ input, inputAst }: { readonly input: unknown; readonly inputAs
     return request;
   });
 
-const decode = ({
-  response,
-  outputAst,
-}: {
-  readonly response: HttpClientResponse.HttpClientResponse;
-  readonly outputAst: AST.AST;
-  readonly errors: ReadonlyArray<unknown>;
-}) =>
+const decode = ({ response, outputAst, errors }: DecodeArgs) =>
   Effect.gen(function* () {
     // Read as text and parse tolerantly -- some error responses (proxies,
     // HTML error pages) carry non-JSON bodies.
-    const text = (yield* response.text.pipe(Effect.catch(fail))) ?? "";
-    if (debugHttp()) {
-      console.error(`[distilled] <- ${response.status} ${text.slice(0, 400)}`);
-    }
+    const text = (yield* response.text) ?? "";
     let json: unknown;
     let nonJson = false;
     if (text.trim().length > 0) {
@@ -244,52 +223,71 @@ const decode = ({
       const envelope = extractGoogleErrorEnvelope(json);
       const message = envelope.message ?? (nonJson && text ? text : String(status));
 
-      // Status-map dispatch, exactly like the distilled google-workspace client: the
-      // constructed instance shares its `_tag` with the per-service typed
-      // error classes (NotFound/Forbidden/BadRequest/Conflict/...), and the
-      // envelope's `status` / `details` are tacked on so the per-service
-      // narrowed type sees them.
-      const ErrorClass = HTTP_STATUS_MAP[status as keyof typeof HTTP_STATUS_MAP];
+      // 1. Per-operation typed error (matcher metadata on the class). The
+      //    envelope's fields sit under `error`; core reads a typed error's
+      //    declared `status` and `details` there.
+      const failure = { body: nonJson ? text : json, headers, fieldsAt: "/error" };
+      const typed = matchTypedError(errors, status, [{ code: envelope.code, message }], failure);
+      if (typed !== undefined) return yield* Effect.fail(typed);
+
+      // 2. Status dispatch: core's class for the status, which the service
+      //    declares. The constructed instance shares its `_tag` with the
+      //    per-service typed error classes and carries the body (the
+      //    envelope's `status` and `details` are under `body.error`).
+      const ErrorClass = declaredStatusClass(status, errors);
       if (ErrorClass) {
-        const instance = new ErrorClass({
-          message,
-          retryAfter: parseRetryAfterForStatus(status, headers),
-        } as any);
-        const tackOn = instance as unknown as EnvelopeAddenda;
-        if (envelope.status !== undefined) tackOn.status = envelope.status;
-        if (envelope.details !== undefined) tackOn.details = envelope.details;
-        return yield* fail(instance);
+        return yield* Effect.fail(
+          new ErrorClass({
+            message,
+            ...responseErrorFields(undefined, failure),
+            retryAfter: parseRetryAfterForStatus(status, headers),
+          }),
+        );
       }
 
-      const unknownInstance = new UnknownGoogleWorkspaceError({
-        code: envelope.code ?? status,
-        message,
-        body: json ?? text,
-      });
-      const tackOnUnknown = unknownInstance as unknown as EnvelopeAddenda;
-      if (envelope.status !== undefined) {
-        tackOnUnknown.status = envelope.status;
+      // 3. Any other 5xx -> retryable server error, as in core's REST protocol.
+      if (status >= 500) {
+        return yield* Effect.fail(
+          new InternalServerError({
+            message,
+            ...responseErrorFields(undefined, failure),
+            retryAfter: parseRetryAfterForStatus(status, headers),
+          }),
+        );
       }
-      return yield* fail(unknownInstance);
+
+      return yield* Effect.fail(
+        new UnknownGoogleWorkspaceError({
+          status,
+          code: envelope.status,
+          message,
+          details: envelope.details,
+          body: json ?? text,
+        }),
+      );
     }
 
     // Success: the JSON body is the payload verbatim (Google wire names are
     // already the TS-facing names). Empty bodies (204 / empty 200) decode
     // to an empty object so `<Op>Response {}` outputs stay well-typed.
     // Strict mode (core/response-validation) checks it against the output
-    // schema.
-    return yield* validateResponse(
+    // schema, and sensitive members come back Redacted (core
+    // `validateSuccess`).
+    return yield* validateSuccess(
       outputAst,
-      nonJson ? text : (json ?? {}),
-      (cause) => new GoogleWorkspaceParseError({ body: nonJson ? text : json, cause }),
-    ).pipe(Effect.catch(fail));
+      {
+        value: nonJson ? text : json === undefined ? {} : json,
+        body: nonJson ? text : json,
+        nonJson,
+      },
+      (info) => new GoogleWorkspaceParseError(info),
+    );
   });
 
-export const GoogleWorkspaceProtocol: Layer.Layer<API.Protocol> = /*@__PURE__*/ Layer.succeed(
-  API.Protocol,
-  /*@__PURE__*/ API.Protocol.of({
-    // Erase encode's Credentials requirement (see comment above).
-    encode: (args) => encode(args) as Effect.Effect<HttpClientRequest.HttpClientRequest>,
-    decode,
-  }),
-);
+const googleWorkspaceProtocolMethods = {
+  encode,
+  decode,
+} satisfies Protocol<unknown, unknown>;
+
+export const GoogleWorkspaceProtocol: ProtocolOf<typeof googleWorkspaceProtocolMethods> =
+  googleWorkspaceProtocolMethods;

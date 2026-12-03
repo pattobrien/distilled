@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -107,7 +109,14 @@ const TELEMETRY = {
 export class BadRequestException
   extends /*@__PURE__*/ S.TaggedError<BadRequestException>()(
     "BadRequestException",
-    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    {
+      message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
+      Reason: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.suspend(() => S.String).annotate({
+          identifier: "BadRequestExceptionReason",
+        }),
+      ),
+    },
     /*@__PURE__*/ T.HttpError(400),
   ).pipe(C.withBadRequestError) {}
 export class ConflictException
@@ -121,13 +130,13 @@ export class InternalFailureException
     "InternalFailureException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class LimitExceededException
   extends /*@__PURE__*/ S.TaggedError<LimitExceededException>()(
     "LimitExceededException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class NotFoundException
   extends /*@__PURE__*/ S.TaggedError<NotFoundException>()(
     "NotFoundException",
@@ -137,75 +146,75 @@ export class NotFoundException
 export type CategoryName = string;
 export type TimestampMilliseconds = number;
 export interface AbsoluteTimeRange {
-  StartTime?: number;
-  EndTime?: number;
-  First?: number;
-  Last?: number;
+  StartTime?: number | undefined;
+  EndTime?: number | undefined;
+  First?: number | undefined;
+  Last?: number | undefined;
 }
 export type Percentage = number;
 export interface RelativeTimeRange {
-  StartPercentage?: number;
-  EndPercentage?: number;
-  First?: number;
-  Last?: number;
+  StartPercentage?: number | undefined;
+  EndPercentage?: number | undefined;
+  First?: number | undefined;
+  Last?: number | undefined;
 }
 export interface NonTalkTimeFilter {
-  Threshold?: number;
-  AbsoluteTimeRange?: AbsoluteTimeRange;
-  RelativeTimeRange?: RelativeTimeRange;
-  Negate?: boolean;
+  Threshold?: number | undefined;
+  AbsoluteTimeRange?: AbsoluteTimeRange | undefined;
+  RelativeTimeRange?: RelativeTimeRange | undefined;
+  Negate?: boolean | undefined;
 }
 export type ParticipantRole = "AGENT" | "CUSTOMER" | (string & {});
 export interface InterruptionFilter {
-  Threshold?: number;
-  ParticipantRole?: ParticipantRole;
-  AbsoluteTimeRange?: AbsoluteTimeRange;
-  RelativeTimeRange?: RelativeTimeRange;
-  Negate?: boolean;
+  Threshold?: number | undefined;
+  ParticipantRole?: ParticipantRole | undefined;
+  AbsoluteTimeRange?: AbsoluteTimeRange | undefined;
+  RelativeTimeRange?: RelativeTimeRange | undefined;
+  Negate?: boolean | undefined;
 }
 export type TranscriptFilterType = "EXACT" | (string & {});
 export type NonEmptyString = string;
 export type StringTargetList = string[];
 export interface TranscriptFilter {
   TranscriptFilterType: TranscriptFilterType;
-  AbsoluteTimeRange?: AbsoluteTimeRange;
-  RelativeTimeRange?: RelativeTimeRange;
-  ParticipantRole?: ParticipantRole;
-  Negate?: boolean;
+  AbsoluteTimeRange?: AbsoluteTimeRange | undefined;
+  RelativeTimeRange?: RelativeTimeRange | undefined;
+  ParticipantRole?: ParticipantRole | undefined;
+  Negate?: boolean | undefined;
   Targets: string[];
 }
 export type SentimentValue = "POSITIVE" | "NEGATIVE" | "NEUTRAL" | "MIXED" | (string & {});
 export type SentimentValueList = SentimentValue[];
 export interface SentimentFilter {
   Sentiments: SentimentValue[];
-  AbsoluteTimeRange?: AbsoluteTimeRange;
-  RelativeTimeRange?: RelativeTimeRange;
-  ParticipantRole?: ParticipantRole;
-  Negate?: boolean;
+  AbsoluteTimeRange?: AbsoluteTimeRange | undefined;
+  RelativeTimeRange?: RelativeTimeRange | undefined;
+  ParticipantRole?: ParticipantRole | undefined;
+  Negate?: boolean | undefined;
 }
 export type Rule =
   | {
       NonTalkTimeFilter: NonTalkTimeFilter;
-      InterruptionFilter?: never;
-      TranscriptFilter?: never;
-      SentimentFilter?: never;
+      InterruptionFilter?: undefined;
+      TranscriptFilter?: undefined;
+      SentimentFilter?: undefined;
     }
   | {
-      NonTalkTimeFilter?: never;
+      NonTalkTimeFilter?: undefined;
       InterruptionFilter: InterruptionFilter;
-      TranscriptFilter?: never;
-      SentimentFilter?: never;
+      TranscriptFilter?: undefined;
+      SentimentFilter?: undefined;
     }
   | {
-      NonTalkTimeFilter?: never;
-      InterruptionFilter?: never;
+      NonTalkTimeFilter?: undefined;
+      InterruptionFilter?: undefined;
       TranscriptFilter: TranscriptFilter;
-      SentimentFilter?: never;
+      SentimentFilter?: undefined;
     }
   | {
-      NonTalkTimeFilter?: never;
-      InterruptionFilter?: never;
-      TranscriptFilter?: never;
+      NonTalkTimeFilter?: undefined;
+      InterruptionFilter?: undefined;
+      TranscriptFilter?: undefined;
       SentimentFilter: SentimentFilter;
     };
 export type RuleList = Rule[];
@@ -220,19 +229,19 @@ export type InputType = "REAL_TIME" | "POST_CALL" | (string & {});
 export interface CreateCallAnalyticsCategoryRequest {
   CategoryName: string;
   Rules: Rule[];
-  Tags?: Tag[];
-  InputType?: InputType;
+  Tags?: Tag[] | undefined;
+  InputType?: InputType | undefined;
 }
 export interface CategoryProperties {
-  CategoryName?: string;
-  Rules?: Rule[];
-  CreateTime?: Date;
-  LastUpdateTime?: Date;
-  Tags?: Tag[];
-  InputType?: InputType;
+  CategoryName?: string | undefined;
+  Rules?: Rule[] | undefined;
+  CreateTime?: Date | undefined;
+  LastUpdateTime?: Date | undefined;
+  Tags?: Tag[] | undefined;
+  InputType?: InputType | undefined;
 }
 export interface CreateCallAnalyticsCategoryResponse {
-  CategoryProperties?: CategoryProperties;
+  CategoryProperties?: CategoryProperties | undefined;
 }
 export type CLMLanguageCode =
   | "en-US"
@@ -249,14 +258,14 @@ export type Uri = string;
 export type DataAccessRoleArn = string;
 export interface InputDataConfig {
   S3Uri: string;
-  TuningDataS3Uri?: string;
+  TuningDataS3Uri?: string | undefined;
   DataAccessRoleArn: string;
 }
 export type PrintableNonEmptyString = string;
 export type KMSEncryptionContextMap = { [key: string]: string | undefined };
 export type KMSKeyId = string;
 export interface EncryptionConfiguration {
-  KMSEncryptionContext?: { [key: string]: string | undefined };
+  KMSEncryptionContext?: { [key: string]: string | undefined } | undefined;
   KMSKey: string;
 }
 export interface CreateLanguageModelRequest {
@@ -264,16 +273,16 @@ export interface CreateLanguageModelRequest {
   BaseModelName: BaseModelName;
   ModelName: string;
   InputDataConfig: InputDataConfig;
-  EncryptionConfiguration?: EncryptionConfiguration;
-  Tags?: Tag[];
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
+  Tags?: Tag[] | undefined;
 }
 export type ModelStatus = "IN_PROGRESS" | "FAILED" | "COMPLETED" | (string & {});
 export interface CreateLanguageModelResponse {
-  LanguageCode?: CLMLanguageCode;
-  BaseModelName?: BaseModelName;
-  ModelName?: string;
-  InputDataConfig?: InputDataConfig;
-  ModelStatus?: ModelStatus;
+  LanguageCode?: CLMLanguageCode | undefined;
+  BaseModelName?: BaseModelName | undefined;
+  ModelName?: string | undefined;
+  InputDataConfig?: InputDataConfig | undefined;
+  ModelStatus?: ModelStatus | undefined;
 }
 export type VocabularyName = string;
 export type LanguageCode =
@@ -399,34 +408,34 @@ export interface CreateMedicalVocabularyRequest {
   VocabularyName: string;
   LanguageCode: LanguageCode;
   VocabularyFileUri: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export type VocabularyState = "PENDING" | "READY" | "FAILED" | (string & {});
 export type FailureReason = string;
 export interface CreateMedicalVocabularyResponse {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  VocabularyState?: VocabularyState;
-  LastModifiedTime?: Date;
-  FailureReason?: string;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  VocabularyState?: VocabularyState | undefined;
+  LastModifiedTime?: Date | undefined;
+  FailureReason?: string | undefined;
 }
 export type Phrase = string;
 export type Phrases = string[];
 export interface CreateVocabularyRequest {
   VocabularyName: string;
   LanguageCode: LanguageCode;
-  Phrases?: string[];
-  VocabularyFileUri?: string;
-  Tags?: Tag[];
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  Phrases?: string[] | undefined;
+  VocabularyFileUri?: string | undefined;
+  Tags?: Tag[] | undefined;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface CreateVocabularyResponse {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  VocabularyState?: VocabularyState;
-  LastModifiedTime?: Date;
-  FailureReason?: string;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  VocabularyState?: VocabularyState | undefined;
+  LastModifiedTime?: Date | undefined;
+  FailureReason?: string | undefined;
 }
 export type VocabularyFilterName = string;
 export type Word = string;
@@ -434,16 +443,16 @@ export type Words = string[];
 export interface CreateVocabularyFilterRequest {
   VocabularyFilterName: string;
   LanguageCode: LanguageCode;
-  Words?: string[];
-  VocabularyFilterFileUri?: string;
-  Tags?: Tag[];
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  Words?: string[] | undefined;
+  VocabularyFilterFileUri?: string | undefined;
+  Tags?: Tag[] | undefined;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface CreateVocabularyFilterResponse {
-  VocabularyFilterName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
+  VocabularyFilterName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export interface DeleteCallAnalyticsCategoryRequest {
   CategoryName: string;
@@ -487,25 +496,25 @@ export interface DescribeLanguageModelRequest {
   ModelName: string;
 }
 export interface LanguageModel {
-  ModelName?: string;
-  CreateTime?: Date;
-  LastModifiedTime?: Date;
-  LanguageCode?: CLMLanguageCode;
-  BaseModelName?: BaseModelName;
-  ModelStatus?: ModelStatus;
-  UpgradeAvailability?: boolean;
-  FailureReason?: string;
-  InputDataConfig?: InputDataConfig;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  ModelName?: string | undefined;
+  CreateTime?: Date | undefined;
+  LastModifiedTime?: Date | undefined;
+  LanguageCode?: CLMLanguageCode | undefined;
+  BaseModelName?: BaseModelName | undefined;
+  ModelStatus?: ModelStatus | undefined;
+  UpgradeAvailability?: boolean | undefined;
+  FailureReason?: string | undefined;
+  InputDataConfig?: InputDataConfig | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface DescribeLanguageModelResponse {
-  LanguageModel?: LanguageModel;
+  LanguageModel?: LanguageModel | undefined;
 }
 export interface GetCallAnalyticsCategoryRequest {
   CategoryName: string;
 }
 export interface GetCallAnalyticsCategoryResponse {
-  CategoryProperties?: CategoryProperties;
+  CategoryProperties?: CategoryProperties | undefined;
 }
 export interface GetCallAnalyticsJobRequest {
   CallAnalyticsJobName: string;
@@ -522,13 +531,13 @@ export type CallAnalyticsSkippedReasonCode =
   | "FAILED_SAFETY_GUIDELINES"
   | (string & {});
 export interface CallAnalyticsSkippedFeature {
-  Feature?: CallAnalyticsFeature;
-  ReasonCode?: CallAnalyticsSkippedReasonCode;
-  Message?: string;
+  Feature?: CallAnalyticsFeature | undefined;
+  ReasonCode?: CallAnalyticsSkippedReasonCode | undefined;
+  Message?: string | undefined;
 }
 export type CallAnalyticsSkippedFeatureList = CallAnalyticsSkippedFeature[];
 export interface CallAnalyticsJobDetails {
-  Skipped?: CallAnalyticsSkippedFeature[];
+  Skipped?: CallAnalyticsSkippedFeature[] | undefined;
 }
 export type MediaSampleRateHertz = number;
 export type MediaFormat =
@@ -542,12 +551,12 @@ export type MediaFormat =
   | "m4a"
   | (string & {});
 export interface Media {
-  MediaFileUri?: string;
-  RedactedMediaFileUri?: string;
+  MediaFileUri?: string | undefined;
+  RedactedMediaFileUri?: string | undefined;
 }
 export interface Transcript {
-  TranscriptFileUri?: string;
-  RedactedTranscriptFileUri?: string;
+  TranscriptFileUri?: string | undefined;
+  RedactedTranscriptFileUri?: string | undefined;
 }
 export type IdentifiedLanguageScore = number;
 export type VocabularyFilterMethod = "remove" | "mask" | "tag" | (string & {});
@@ -589,55 +598,55 @@ export type PiiEntityTypes = PiiEntityType[];
 export interface ContentRedaction {
   RedactionType: RedactionType;
   RedactionOutput: RedactionOutput;
-  PiiEntityTypes?: PiiEntityType[];
+  PiiEntityTypes?: PiiEntityType[] | undefined;
 }
 export type LanguageOptions = LanguageCode[];
 export interface LanguageIdSettings {
-  VocabularyName?: string;
-  VocabularyFilterName?: string;
-  LanguageModelName?: string;
+  VocabularyName?: string | undefined;
+  VocabularyFilterName?: string | undefined;
+  LanguageModelName?: string | undefined;
 }
-export type LanguageIdSettingsMap = { [key in LanguageCode]?: LanguageIdSettings };
+export type LanguageIdSettingsMap = { [key in LanguageCode]?: LanguageIdSettings | undefined };
 export interface Summarization {
   GenerateAbstractiveSummary: boolean;
 }
 export interface CallAnalyticsJobSettings {
-  VocabularyName?: string;
-  VocabularyFilterName?: string;
-  VocabularyFilterMethod?: VocabularyFilterMethod;
-  LanguageModelName?: string;
-  ContentRedaction?: ContentRedaction;
-  LanguageOptions?: LanguageCode[];
-  LanguageIdSettings?: { [key: string]: LanguageIdSettings | undefined };
-  Summarization?: Summarization;
+  VocabularyName?: string | undefined;
+  VocabularyFilterName?: string | undefined;
+  VocabularyFilterMethod?: VocabularyFilterMethod | undefined;
+  LanguageModelName?: string | undefined;
+  ContentRedaction?: ContentRedaction | undefined;
+  LanguageOptions?: LanguageCode[] | undefined;
+  LanguageIdSettings?: { [key: string]: LanguageIdSettings | undefined } | undefined;
+  Summarization?: Summarization | undefined;
 }
 export type ChannelId = number;
 export interface ChannelDefinition {
-  ChannelId?: number;
-  ParticipantRole?: ParticipantRole;
+  ChannelId?: number | undefined;
+  ParticipantRole?: ParticipantRole | undefined;
 }
 export type ChannelDefinitions = ChannelDefinition[];
 export interface CallAnalyticsJob {
-  CallAnalyticsJobName?: string;
-  CallAnalyticsJobStatus?: CallAnalyticsJobStatus;
-  CallAnalyticsJobDetails?: CallAnalyticsJobDetails;
-  LanguageCode?: LanguageCode;
-  MediaSampleRateHertz?: number;
-  MediaFormat?: MediaFormat;
-  Media?: Media;
-  Transcript?: Transcript;
-  StartTime?: Date;
-  CreationTime?: Date;
-  CompletionTime?: Date;
-  FailureReason?: string;
-  DataAccessRoleArn?: string;
-  IdentifiedLanguageScore?: number;
-  Settings?: CallAnalyticsJobSettings;
-  ChannelDefinitions?: ChannelDefinition[];
-  Tags?: Tag[];
+  CallAnalyticsJobName?: string | undefined;
+  CallAnalyticsJobStatus?: CallAnalyticsJobStatus | undefined;
+  CallAnalyticsJobDetails?: CallAnalyticsJobDetails | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  MediaSampleRateHertz?: number | undefined;
+  MediaFormat?: MediaFormat | undefined;
+  Media?: Media | undefined;
+  Transcript?: Transcript | undefined;
+  StartTime?: Date | undefined;
+  CreationTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  FailureReason?: string | undefined;
+  DataAccessRoleArn?: string | undefined;
+  IdentifiedLanguageScore?: number | undefined;
+  Settings?: CallAnalyticsJobSettings | undefined;
+  ChannelDefinitions?: ChannelDefinition[] | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface GetCallAnalyticsJobResponse {
-  CallAnalyticsJob?: CallAnalyticsJob;
+  CallAnalyticsJob?: CallAnalyticsJob | undefined;
 }
 export interface GetMedicalScribeJobRequest {
   MedicalScribeJobName: string;
@@ -664,16 +673,16 @@ export type MedicalScribeNoteTemplate =
   | "PHYSICAL_SOAP"
   | (string & {});
 export interface ClinicalNoteGenerationSettings {
-  NoteTemplate?: MedicalScribeNoteTemplate;
+  NoteTemplate?: MedicalScribeNoteTemplate | undefined;
 }
 export interface MedicalScribeSettings {
-  ShowSpeakerLabels?: boolean;
-  MaxSpeakerLabels?: number;
-  ChannelIdentification?: boolean;
-  VocabularyName?: string;
-  VocabularyFilterName?: string;
-  VocabularyFilterMethod?: VocabularyFilterMethod;
-  ClinicalNoteGenerationSettings?: ClinicalNoteGenerationSettings;
+  ShowSpeakerLabels?: boolean | undefined;
+  MaxSpeakerLabels?: number | undefined;
+  ChannelIdentification?: boolean | undefined;
+  VocabularyName?: string | undefined;
+  VocabularyFilterName?: string | undefined;
+  VocabularyFilterMethod?: VocabularyFilterMethod | undefined;
+  ClinicalNoteGenerationSettings?: ClinicalNoteGenerationSettings | undefined;
 }
 export type MedicalScribeChannelId = number;
 export type MedicalScribeParticipantRole = "PATIENT" | "CLINICIAN" | (string & {});
@@ -683,23 +692,23 @@ export interface MedicalScribeChannelDefinition {
 }
 export type MedicalScribeChannelDefinitions = MedicalScribeChannelDefinition[];
 export interface MedicalScribeJob {
-  MedicalScribeJobName?: string;
-  MedicalScribeJobStatus?: MedicalScribeJobStatus;
-  LanguageCode?: MedicalScribeLanguageCode;
-  Media?: Media;
-  MedicalScribeOutput?: MedicalScribeOutput;
-  StartTime?: Date;
-  CreationTime?: Date;
-  CompletionTime?: Date;
-  FailureReason?: string;
-  Settings?: MedicalScribeSettings;
-  DataAccessRoleArn?: string;
-  ChannelDefinitions?: MedicalScribeChannelDefinition[];
-  MedicalScribeContextProvided?: boolean;
-  Tags?: Tag[];
+  MedicalScribeJobName?: string | undefined;
+  MedicalScribeJobStatus?: MedicalScribeJobStatus | undefined;
+  LanguageCode?: MedicalScribeLanguageCode | undefined;
+  Media?: Media | undefined;
+  MedicalScribeOutput?: MedicalScribeOutput | undefined;
+  StartTime?: Date | undefined;
+  CreationTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  FailureReason?: string | undefined;
+  Settings?: MedicalScribeSettings | undefined;
+  DataAccessRoleArn?: string | undefined;
+  ChannelDefinitions?: MedicalScribeChannelDefinition[] | undefined;
+  MedicalScribeContextProvided?: boolean | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface GetMedicalScribeJobResponse {
-  MedicalScribeJob?: MedicalScribeJob;
+  MedicalScribeJob?: MedicalScribeJob | undefined;
 }
 export interface GetMedicalTranscriptionJobRequest {
   MedicalTranscriptionJobName: string;
@@ -712,76 +721,76 @@ export type TranscriptionJobStatus =
   | (string & {});
 export type MedicalMediaSampleRateHertz = number;
 export interface MedicalTranscript {
-  TranscriptFileUri?: string;
+  TranscriptFileUri?: string | undefined;
 }
 export type MaxAlternatives = number;
 export interface MedicalTranscriptionSetting {
-  ShowSpeakerLabels?: boolean;
-  MaxSpeakerLabels?: number;
-  ChannelIdentification?: boolean;
-  ShowAlternatives?: boolean;
-  MaxAlternatives?: number;
-  VocabularyName?: string;
+  ShowSpeakerLabels?: boolean | undefined;
+  MaxSpeakerLabels?: number | undefined;
+  ChannelIdentification?: boolean | undefined;
+  ShowAlternatives?: boolean | undefined;
+  MaxAlternatives?: number | undefined;
+  VocabularyName?: string | undefined;
 }
 export type MedicalContentIdentificationType = "PHI" | (string & {});
 export type Specialty = "PRIMARYCARE" | (string & {});
 export type Type = "CONVERSATION" | "DICTATION" | (string & {});
 export interface MedicalTranscriptionJob {
-  MedicalTranscriptionJobName?: string;
-  TranscriptionJobStatus?: TranscriptionJobStatus;
-  LanguageCode?: LanguageCode;
-  MediaSampleRateHertz?: number;
-  MediaFormat?: MediaFormat;
-  Media?: Media;
-  Transcript?: MedicalTranscript;
-  StartTime?: Date;
-  CreationTime?: Date;
-  CompletionTime?: Date;
-  FailureReason?: string;
-  Settings?: MedicalTranscriptionSetting;
-  ContentIdentificationType?: MedicalContentIdentificationType;
-  Specialty?: Specialty;
-  Type?: Type;
-  Tags?: Tag[];
+  MedicalTranscriptionJobName?: string | undefined;
+  TranscriptionJobStatus?: TranscriptionJobStatus | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  MediaSampleRateHertz?: number | undefined;
+  MediaFormat?: MediaFormat | undefined;
+  Media?: Media | undefined;
+  Transcript?: MedicalTranscript | undefined;
+  StartTime?: Date | undefined;
+  CreationTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  FailureReason?: string | undefined;
+  Settings?: MedicalTranscriptionSetting | undefined;
+  ContentIdentificationType?: MedicalContentIdentificationType | undefined;
+  Specialty?: Specialty | undefined;
+  Type?: Type | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface GetMedicalTranscriptionJobResponse {
-  MedicalTranscriptionJob?: MedicalTranscriptionJob;
+  MedicalTranscriptionJob?: MedicalTranscriptionJob | undefined;
 }
 export interface GetMedicalVocabularyRequest {
   VocabularyName: string;
 }
 export interface GetMedicalVocabularyResponse {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  VocabularyState?: VocabularyState;
-  LastModifiedTime?: Date;
-  FailureReason?: string;
-  DownloadUri?: string;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  VocabularyState?: VocabularyState | undefined;
+  LastModifiedTime?: Date | undefined;
+  FailureReason?: string | undefined;
+  DownloadUri?: string | undefined;
 }
 export interface GetTranscriptionJobRequest {
   TranscriptionJobName: string;
 }
 export interface Settings {
-  VocabularyName?: string;
-  ShowSpeakerLabels?: boolean;
-  MaxSpeakerLabels?: number;
-  ChannelIdentification?: boolean;
-  ShowAlternatives?: boolean;
-  MaxAlternatives?: number;
-  VocabularyFilterName?: string;
-  VocabularyFilterMethod?: VocabularyFilterMethod;
+  VocabularyName?: string | undefined;
+  ShowSpeakerLabels?: boolean | undefined;
+  MaxSpeakerLabels?: number | undefined;
+  ChannelIdentification?: boolean | undefined;
+  ShowAlternatives?: boolean | undefined;
+  MaxAlternatives?: number | undefined;
+  VocabularyFilterName?: string | undefined;
+  VocabularyFilterMethod?: VocabularyFilterMethod | undefined;
 }
 export interface ModelSettings {
-  LanguageModelName?: string;
+  LanguageModelName?: string | undefined;
 }
 export interface JobExecutionSettings {
-  AllowDeferredExecution?: boolean;
-  DataAccessRoleArn?: string;
+  AllowDeferredExecution?: boolean | undefined;
+  DataAccessRoleArn?: string | undefined;
 }
 export type DurationInSeconds = number;
 export interface LanguageCodeItem {
-  LanguageCode?: LanguageCode;
-  DurationInSeconds?: number;
+  LanguageCode?: LanguageCode | undefined;
+  DurationInSeconds?: number | undefined;
 }
 export type LanguageCodeList = LanguageCodeItem[];
 export type SubtitleFormat = "vtt" | "srt" | (string & {});
@@ -789,9 +798,9 @@ export type SubtitleFormats = SubtitleFormat[];
 export type SubtitleFileUris = string[];
 export type SubtitleOutputStartIndex = number;
 export interface SubtitlesOutput {
-  Formats?: SubtitleFormat[];
-  SubtitleFileUris?: string[];
-  OutputStartIndex?: number;
+  Formats?: SubtitleFormat[] | undefined;
+  SubtitleFileUris?: string[] | undefined;
+  OutputStartIndex?: number | undefined;
 }
 export type ToxicityCategory = "ALL" | (string & {});
 export type ToxicityCategories = ToxicityCategory[];
@@ -800,320 +809,448 @@ export interface ToxicityDetectionSettings {
 }
 export type ToxicityDetection = ToxicityDetectionSettings[];
 export interface TranscriptionJob {
-  TranscriptionJobName?: string;
-  TranscriptionJobStatus?: TranscriptionJobStatus;
-  LanguageCode?: LanguageCode;
-  MediaSampleRateHertz?: number;
-  MediaFormat?: MediaFormat;
-  Media?: Media;
-  Transcript?: Transcript;
-  StartTime?: Date;
-  CreationTime?: Date;
-  CompletionTime?: Date;
-  FailureReason?: string;
-  Settings?: Settings;
-  ModelSettings?: ModelSettings;
-  JobExecutionSettings?: JobExecutionSettings;
-  ContentRedaction?: ContentRedaction;
-  IdentifyLanguage?: boolean;
-  IdentifyMultipleLanguages?: boolean;
-  LanguageOptions?: LanguageCode[];
-  IdentifiedLanguageScore?: number;
-  LanguageCodes?: LanguageCodeItem[];
-  Tags?: Tag[];
-  Subtitles?: SubtitlesOutput;
-  LanguageIdSettings?: { [key: string]: LanguageIdSettings | undefined };
-  ToxicityDetection?: ToxicityDetectionSettings[];
+  TranscriptionJobName?: string | undefined;
+  TranscriptionJobStatus?: TranscriptionJobStatus | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  MediaSampleRateHertz?: number | undefined;
+  MediaFormat?: MediaFormat | undefined;
+  Media?: Media | undefined;
+  Transcript?: Transcript | undefined;
+  StartTime?: Date | undefined;
+  CreationTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  FailureReason?: string | undefined;
+  Settings?: Settings | undefined;
+  ModelSettings?: ModelSettings | undefined;
+  JobExecutionSettings?: JobExecutionSettings | undefined;
+  ContentRedaction?: ContentRedaction | undefined;
+  IdentifyLanguage?: boolean | undefined;
+  IdentifyMultipleLanguages?: boolean | undefined;
+  LanguageOptions?: LanguageCode[] | undefined;
+  IdentifiedLanguageScore?: number | undefined;
+  LanguageCodes?: LanguageCodeItem[] | undefined;
+  Tags?: Tag[] | undefined;
+  Subtitles?: SubtitlesOutput | undefined;
+  LanguageIdSettings?: { [key: string]: LanguageIdSettings | undefined } | undefined;
+  ToxicityDetection?: ToxicityDetectionSettings[] | undefined;
 }
 export interface GetTranscriptionJobResponse {
-  TranscriptionJob?: TranscriptionJob;
+  TranscriptionJob?: TranscriptionJob | undefined;
 }
 export interface GetVocabularyRequest {
   VocabularyName: string;
 }
 export interface GetVocabularyResponse {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  VocabularyState?: VocabularyState;
-  LastModifiedTime?: Date;
-  FailureReason?: string;
-  DownloadUri?: string;
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  VocabularyState?: VocabularyState | undefined;
+  LastModifiedTime?: Date | undefined;
+  FailureReason?: string | undefined;
+  DownloadUri?: string | undefined;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface GetVocabularyFilterRequest {
   VocabularyFilterName: string;
 }
 export interface GetVocabularyFilterResponse {
-  VocabularyFilterName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
-  DownloadUri?: string;
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  VocabularyFilterName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
+  DownloadUri?: string | undefined;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export type NextToken = string;
 export type MaxResults = number;
 export interface ListCallAnalyticsCategoriesRequest {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type CategoryPropertiesList = CategoryProperties[];
 export interface ListCallAnalyticsCategoriesResponse {
-  NextToken?: string;
-  Categories?: CategoryProperties[];
+  NextToken?: string | undefined;
+  Categories?: CategoryProperties[] | undefined;
 }
 export interface ListCallAnalyticsJobsRequest {
-  Status?: CallAnalyticsJobStatus;
-  JobNameContains?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  Status?: CallAnalyticsJobStatus | undefined;
+  JobNameContains?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface CallAnalyticsJobSummary {
-  CallAnalyticsJobName?: string;
-  CreationTime?: Date;
-  StartTime?: Date;
-  CompletionTime?: Date;
-  LanguageCode?: LanguageCode;
-  CallAnalyticsJobStatus?: CallAnalyticsJobStatus;
-  CallAnalyticsJobDetails?: CallAnalyticsJobDetails;
-  FailureReason?: string;
+  CallAnalyticsJobName?: string | undefined;
+  CreationTime?: Date | undefined;
+  StartTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  CallAnalyticsJobStatus?: CallAnalyticsJobStatus | undefined;
+  CallAnalyticsJobDetails?: CallAnalyticsJobDetails | undefined;
+  FailureReason?: string | undefined;
 }
 export type CallAnalyticsJobSummaries = CallAnalyticsJobSummary[];
 export interface ListCallAnalyticsJobsResponse {
-  Status?: CallAnalyticsJobStatus;
-  NextToken?: string;
-  CallAnalyticsJobSummaries?: CallAnalyticsJobSummary[];
+  Status?: CallAnalyticsJobStatus | undefined;
+  NextToken?: string | undefined;
+  CallAnalyticsJobSummaries?: CallAnalyticsJobSummary[] | undefined;
 }
 export interface ListLanguageModelsRequest {
-  StatusEquals?: ModelStatus;
-  NameContains?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  StatusEquals?: ModelStatus | undefined;
+  NameContains?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type Models = LanguageModel[];
 export interface ListLanguageModelsResponse {
-  NextToken?: string;
-  Models?: LanguageModel[];
+  NextToken?: string | undefined;
+  Models?: LanguageModel[] | undefined;
 }
 export interface ListMedicalScribeJobsRequest {
-  Status?: MedicalScribeJobStatus;
-  JobNameContains?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  Status?: MedicalScribeJobStatus | undefined;
+  JobNameContains?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface MedicalScribeJobSummary {
-  MedicalScribeJobName?: string;
-  CreationTime?: Date;
-  StartTime?: Date;
-  CompletionTime?: Date;
-  LanguageCode?: MedicalScribeLanguageCode;
-  MedicalScribeJobStatus?: MedicalScribeJobStatus;
-  FailureReason?: string;
+  MedicalScribeJobName?: string | undefined;
+  CreationTime?: Date | undefined;
+  StartTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  LanguageCode?: MedicalScribeLanguageCode | undefined;
+  MedicalScribeJobStatus?: MedicalScribeJobStatus | undefined;
+  FailureReason?: string | undefined;
 }
 export type MedicalScribeJobSummaries = MedicalScribeJobSummary[];
 export interface ListMedicalScribeJobsResponse {
-  Status?: MedicalScribeJobStatus;
-  NextToken?: string;
-  MedicalScribeJobSummaries?: MedicalScribeJobSummary[];
+  Status?: MedicalScribeJobStatus | undefined;
+  NextToken?: string | undefined;
+  MedicalScribeJobSummaries?: MedicalScribeJobSummary[] | undefined;
 }
 export interface ListMedicalTranscriptionJobsRequest {
-  Status?: TranscriptionJobStatus;
-  JobNameContains?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  Status?: TranscriptionJobStatus | undefined;
+  JobNameContains?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type OutputLocationType = "CUSTOMER_BUCKET" | "SERVICE_BUCKET" | (string & {});
 export interface MedicalTranscriptionJobSummary {
-  MedicalTranscriptionJobName?: string;
-  CreationTime?: Date;
-  StartTime?: Date;
-  CompletionTime?: Date;
-  LanguageCode?: LanguageCode;
-  TranscriptionJobStatus?: TranscriptionJobStatus;
-  FailureReason?: string;
-  OutputLocationType?: OutputLocationType;
-  Specialty?: Specialty;
-  ContentIdentificationType?: MedicalContentIdentificationType;
-  Type?: Type;
+  MedicalTranscriptionJobName?: string | undefined;
+  CreationTime?: Date | undefined;
+  StartTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  TranscriptionJobStatus?: TranscriptionJobStatus | undefined;
+  FailureReason?: string | undefined;
+  OutputLocationType?: OutputLocationType | undefined;
+  Specialty?: Specialty | undefined;
+  ContentIdentificationType?: MedicalContentIdentificationType | undefined;
+  Type?: Type | undefined;
 }
 export type MedicalTranscriptionJobSummaries = MedicalTranscriptionJobSummary[];
 export interface ListMedicalTranscriptionJobsResponse {
-  Status?: TranscriptionJobStatus;
-  NextToken?: string;
-  MedicalTranscriptionJobSummaries?: MedicalTranscriptionJobSummary[];
+  Status?: TranscriptionJobStatus | undefined;
+  NextToken?: string | undefined;
+  MedicalTranscriptionJobSummaries?: MedicalTranscriptionJobSummary[] | undefined;
 }
 export interface ListMedicalVocabulariesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  StateEquals?: VocabularyState;
-  NameContains?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  StateEquals?: VocabularyState | undefined;
+  NameContains?: string | undefined;
 }
 export interface VocabularyInfo {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
-  VocabularyState?: VocabularyState;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
+  VocabularyState?: VocabularyState | undefined;
 }
 export type Vocabularies = VocabularyInfo[];
 export interface ListMedicalVocabulariesResponse {
-  Status?: VocabularyState;
-  NextToken?: string;
-  Vocabularies?: VocabularyInfo[];
+  Status?: VocabularyState | undefined;
+  NextToken?: string | undefined;
+  Vocabularies?: VocabularyInfo[] | undefined;
 }
 export type TranscribeArn = string;
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  ResourceArn?: string;
-  Tags?: Tag[];
+  ResourceArn?: string | undefined;
+  Tags?: Tag[] | undefined;
 }
 export interface ListTranscriptionJobsRequest {
-  Status?: TranscriptionJobStatus;
-  JobNameContains?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  Status?: TranscriptionJobStatus | undefined;
+  JobNameContains?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface TranscriptionJobSummary {
-  TranscriptionJobName?: string;
-  CreationTime?: Date;
-  StartTime?: Date;
-  CompletionTime?: Date;
-  LanguageCode?: LanguageCode;
-  TranscriptionJobStatus?: TranscriptionJobStatus;
-  FailureReason?: string;
-  OutputLocationType?: OutputLocationType;
-  ContentRedaction?: ContentRedaction;
-  ModelSettings?: ModelSettings;
-  IdentifyLanguage?: boolean;
-  IdentifyMultipleLanguages?: boolean;
-  IdentifiedLanguageScore?: number;
-  LanguageCodes?: LanguageCodeItem[];
-  ToxicityDetection?: ToxicityDetectionSettings[];
+  TranscriptionJobName?: string | undefined;
+  CreationTime?: Date | undefined;
+  StartTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  TranscriptionJobStatus?: TranscriptionJobStatus | undefined;
+  FailureReason?: string | undefined;
+  OutputLocationType?: OutputLocationType | undefined;
+  ContentRedaction?: ContentRedaction | undefined;
+  ModelSettings?: ModelSettings | undefined;
+  IdentifyLanguage?: boolean | undefined;
+  IdentifyMultipleLanguages?: boolean | undefined;
+  IdentifiedLanguageScore?: number | undefined;
+  LanguageCodes?: LanguageCodeItem[] | undefined;
+  ToxicityDetection?: ToxicityDetectionSettings[] | undefined;
 }
 export type TranscriptionJobSummaries = TranscriptionJobSummary[];
 export interface ListTranscriptionJobsResponse {
-  Status?: TranscriptionJobStatus;
-  NextToken?: string;
-  TranscriptionJobSummaries?: TranscriptionJobSummary[];
+  Status?: TranscriptionJobStatus | undefined;
+  NextToken?: string | undefined;
+  TranscriptionJobSummaries?: TranscriptionJobSummary[] | undefined;
 }
 export interface ListVocabulariesRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  StateEquals?: VocabularyState;
-  NameContains?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  StateEquals?: VocabularyState | undefined;
+  NameContains?: string | undefined;
 }
 export interface ListVocabulariesResponse {
-  Status?: VocabularyState;
-  NextToken?: string;
-  Vocabularies?: VocabularyInfo[];
+  Status?: VocabularyState | undefined;
+  NextToken?: string | undefined;
+  Vocabularies?: VocabularyInfo[] | undefined;
 }
 export interface ListVocabularyFiltersRequest {
-  NextToken?: string;
-  MaxResults?: number;
-  NameContains?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  NameContains?: string | undefined;
 }
 export interface VocabularyFilterInfo {
-  VocabularyFilterName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
+  VocabularyFilterName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export type VocabularyFilters = VocabularyFilterInfo[];
 export interface ListVocabularyFiltersResponse {
-  NextToken?: string;
-  VocabularyFilters?: VocabularyFilterInfo[];
+  NextToken?: string | undefined;
+  VocabularyFilters?: VocabularyFilterInfo[] | undefined;
 }
 export interface StartCallAnalyticsJobRequest {
   CallAnalyticsJobName: string;
   Media: Media;
-  OutputLocation?: string;
-  OutputEncryptionKMSKeyId?: string;
-  DataAccessRoleArn?: string;
-  Settings?: CallAnalyticsJobSettings;
-  Tags?: Tag[];
-  ChannelDefinitions?: ChannelDefinition[];
+  OutputLocation?: string | undefined;
+  OutputEncryptionKMSKeyId?: string | undefined;
+  DataAccessRoleArn?: string | undefined;
+  Settings?: CallAnalyticsJobSettings | undefined;
+  Tags?: Tag[] | undefined;
+  ChannelDefinitions?: ChannelDefinition[] | undefined;
 }
 export interface StartCallAnalyticsJobResponse {
-  CallAnalyticsJob?: CallAnalyticsJob;
+  CallAnalyticsJob?: CallAnalyticsJob | undefined;
 }
 export type OutputBucketName = string;
 export type Pronouns = "HE_HIM" | "SHE_HER" | "THEY_THEM" | (string & {});
 export interface MedicalScribePatientContext {
-  Pronouns?: Pronouns;
+  Pronouns?: Pronouns | undefined;
 }
 export interface MedicalScribeContext {
-  PatientContext?: MedicalScribePatientContext;
+  PatientContext?: MedicalScribePatientContext | undefined;
 }
 export interface StartMedicalScribeJobRequest {
   MedicalScribeJobName: string;
   Media: Media;
   OutputBucketName: string;
-  OutputEncryptionKMSKeyId?: string;
-  KMSEncryptionContext?: { [key: string]: string | undefined };
+  OutputEncryptionKMSKeyId?: string | undefined;
+  KMSEncryptionContext?: { [key: string]: string | undefined } | undefined;
   DataAccessRoleArn: string;
   Settings: MedicalScribeSettings;
-  ChannelDefinitions?: MedicalScribeChannelDefinition[];
-  Tags?: Tag[];
-  MedicalScribeContext?: MedicalScribeContext;
+  ChannelDefinitions?: MedicalScribeChannelDefinition[] | undefined;
+  Tags?: Tag[] | undefined;
+  MedicalScribeContext?: MedicalScribeContext | undefined;
 }
 export interface StartMedicalScribeJobResponse {
-  MedicalScribeJob?: MedicalScribeJob;
+  MedicalScribeJob?: MedicalScribeJob | undefined;
 }
 export type OutputKey = string;
 export interface StartMedicalTranscriptionJobRequest {
   MedicalTranscriptionJobName: string;
   LanguageCode: LanguageCode;
-  MediaSampleRateHertz?: number;
-  MediaFormat?: MediaFormat;
+  MediaSampleRateHertz?: number | undefined;
+  MediaFormat?: MediaFormat | undefined;
   Media: Media;
   OutputBucketName: string;
-  OutputKey?: string;
-  OutputEncryptionKMSKeyId?: string;
-  KMSEncryptionContext?: { [key: string]: string | undefined };
-  Settings?: MedicalTranscriptionSetting;
-  ContentIdentificationType?: MedicalContentIdentificationType;
+  OutputKey?: string | undefined;
+  OutputEncryptionKMSKeyId?: string | undefined;
+  KMSEncryptionContext?: { [key: string]: string | undefined } | undefined;
+  Settings?: MedicalTranscriptionSetting | undefined;
+  ContentIdentificationType?: MedicalContentIdentificationType | undefined;
   Specialty: Specialty;
   Type: Type;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface StartMedicalTranscriptionJobResponse {
-  MedicalTranscriptionJob?: MedicalTranscriptionJob;
+  MedicalTranscriptionJob?: MedicalTranscriptionJob | undefined;
 }
 export interface Subtitles {
-  Formats?: SubtitleFormat[];
-  OutputStartIndex?: number;
+  Formats?: SubtitleFormat[] | undefined;
+  OutputStartIndex?: number | undefined;
 }
 export interface StartTranscriptionJobRequest {
   TranscriptionJobName: string;
-  LanguageCode?: LanguageCode;
-  MediaSampleRateHertz?: number;
-  MediaFormat?: MediaFormat;
+  LanguageCode?: LanguageCode | undefined;
+  MediaSampleRateHertz?: number | undefined;
+  MediaFormat?: MediaFormat | undefined;
   Media: Media;
-  OutputBucketName?: string;
-  OutputKey?: string;
-  OutputEncryptionKMSKeyId?: string;
-  KMSEncryptionContext?: { [key: string]: string | undefined };
-  Settings?: Settings;
-  ModelSettings?: ModelSettings;
-  JobExecutionSettings?: JobExecutionSettings;
-  ContentRedaction?: ContentRedaction;
-  IdentifyLanguage?: boolean;
-  IdentifyMultipleLanguages?: boolean;
-  LanguageOptions?: LanguageCode[];
-  Subtitles?: Subtitles;
-  Tags?: Tag[];
-  LanguageIdSettings?: { [key: string]: LanguageIdSettings | undefined };
-  ToxicityDetection?: ToxicityDetectionSettings[];
+  OutputBucketName?: string | undefined;
+  OutputKey?: string | undefined;
+  OutputEncryptionKMSKeyId?: string | undefined;
+  KMSEncryptionContext?: { [key: string]: string | undefined } | undefined;
+  Settings?: Settings | undefined;
+  ModelSettings?: ModelSettings | undefined;
+  JobExecutionSettings?: JobExecutionSettings | undefined;
+  ContentRedaction?: ContentRedaction | undefined;
+  IdentifyLanguage?: boolean | undefined;
+  IdentifyMultipleLanguages?: boolean | undefined;
+  LanguageOptions?: LanguageCode[] | undefined;
+  Subtitles?: Subtitles | undefined;
+  Tags?: Tag[] | undefined;
+  LanguageIdSettings?: { [key: string]: LanguageIdSettings | undefined } | undefined;
+  ToxicityDetection?: ToxicityDetectionSettings[] | undefined;
 }
 export interface StartTranscriptionJobResponse {
-  TranscriptionJob?: TranscriptionJob;
+  TranscriptionJob?: TranscriptionJob | undefined;
 }
 export interface TagResourceRequest {
   ResourceArn: string;
   Tags: Tag[];
 }
 export interface TagResourceResponse {}
+export type MediaBytesBlob = Uint8Array;
+export type SyncMedia =
+  | { MediaBytes: Uint8Array; MediaFileUri?: undefined }
+  | { MediaBytes?: undefined; MediaFileUri: string };
+export type SyncLanguage =
+  | "en"
+  | "es"
+  | "fr"
+  | "it"
+  | "de"
+  | "ja"
+  | "pt"
+  | "ko"
+  | "zh-CN"
+  | "zh-TW"
+  | "zh-HK"
+  | (string & {});
+export type LanguageDetectionMode = "IDENTIFY_LANGUAGE" | (string & {});
+export type SyncLanguageOptions = SyncLanguage[];
+export type VocabularyText = string;
+export interface VocabularyPhrase {
+  Text: string;
+  DisplayAs?: string | undefined;
+}
+export type VocabularyPhraseList = VocabularyPhrase[];
+export interface VocabularySettingsEntry {
+  Language: SyncLanguage;
+  VocabularyName?: string | undefined;
+  Phrases?: VocabularyPhrase[] | undefined;
+}
+export type VocabularySettingsList = VocabularySettingsEntry[];
+export interface VocabularyFilterEntry {
+  Language: SyncLanguage;
+  VocabularyFilterName?: string | undefined;
+  Words?: string[] | undefined;
+}
+export type VocabularyFilterEntryList = VocabularyFilterEntry[];
+export interface VocabularyFilterSettings {
+  VocabularyFilterMethod: VocabularyFilterMethod;
+  Filters: VocabularyFilterEntry[];
+}
+export interface SyncOutputConfiguration {
+  OutputMediaFileUri: string;
+}
+export interface TranscribeAudioRequest {
+  Media: SyncMedia;
+  Language?: SyncLanguage | undefined;
+  LanguageDetectionMode?: LanguageDetectionMode | undefined;
+  LanguageOptions?: SyncLanguage[] | undefined;
+  ChannelIdentification?: boolean | undefined;
+  ShowSpeakerLabels?: boolean | undefined;
+  MaxSpeakerLabels?: number | undefined;
+  VocabularySettings?: VocabularySettingsEntry[] | undefined;
+  VocabularyFilterSettings?: VocabularyFilterSettings | undefined;
+  ContentRedaction?: ContentRedaction | undefined;
+  OutputConfiguration?: SyncOutputConfiguration | undefined;
+}
+export type SyncLanguageCode =
+  | "en-US"
+  | "en-AB"
+  | "en-AU"
+  | "en-GB"
+  | "en-IE"
+  | "en-IN"
+  | "en-WL"
+  | "en-ZA"
+  | "en-NZ"
+  | "es-US"
+  | "es-ES"
+  | "es-MX"
+  | "fr-FR"
+  | "fr-CA"
+  | "it-IT"
+  | "de-DE"
+  | "de-CH"
+  | "ja-JP"
+  | "pt-BR"
+  | "pt-PT"
+  | "zh-CN"
+  | "zh-TW"
+  | "zh-HK"
+  | "ko-KR"
+  | (string & {});
+export interface SyncLanguageCodeItem {
+  LanguageCode?: SyncLanguageCode | undefined;
+  DurationInSeconds?: number | undefined;
+}
+export type SyncLanguageCodeList = SyncLanguageCodeItem[];
+export type NumberOfSpeakers = number;
+export type NumberOfChannels = number;
+export interface TranscribeAudioMetadata {
+  LanguageCode?: SyncLanguageCode | undefined;
+  LanguageCodes?: SyncLanguageCodeItem[] | undefined;
+  MediaFormat?: MediaFormat | undefined;
+  MediaSampleRateHertz?: number | undefined;
+  SpeakersCount?: number | undefined;
+  NumberOfChannels?: number | undefined;
+}
+export type ItemId = number;
+export interface SyncRedaction {
+  Type?: PiiEntityType | undefined;
+}
+export type SyncRedactionList = SyncRedaction[];
+export interface SyncItem {
+  Id?: number | undefined;
+  Content?: string | undefined;
+  StartTime?: number | undefined;
+  EndTime?: number | undefined;
+  LanguageCode?: SyncLanguageCode | undefined;
+  ChannelLabel?: string | undefined;
+  SpeakerLabel?: string | undefined;
+  VocabularyFilterMatch?: boolean | undefined;
+  Redactions?: SyncRedaction[] | undefined;
+}
+export type SyncItemList = SyncItem[];
+export interface TranscribeAudioResults {
+  Transcript?: string | undefined;
+  Items?: SyncItem[] | undefined;
+}
+export interface TranscriptResponse {
+  Metadata?: TranscribeAudioMetadata | undefined;
+  Results?: TranscribeAudioResults | undefined;
+  RedactedResults?: TranscribeAudioResults | undefined;
+}
+export interface TranscribeAudioResponse {
+  OutputConfiguration?: SyncOutputConfiguration | undefined;
+  TranscriptResponse?: TranscriptResponse | undefined;
+}
 export type TagKeyList = string[];
 export interface UntagResourceRequest {
   ResourceArn: string;
@@ -1123,20 +1260,20 @@ export interface UntagResourceResponse {}
 export interface UpdateCallAnalyticsCategoryRequest {
   CategoryName: string;
   Rules: Rule[];
-  InputType?: InputType;
+  InputType?: InputType | undefined;
 }
 export interface UpdateCallAnalyticsCategoryResponse {
-  CategoryProperties?: CategoryProperties;
+  CategoryProperties?: CategoryProperties | undefined;
 }
 export interface UpdateLanguageModelRequest {
   ModelName: string;
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface UpdateLanguageModelResponse {
-  ModelName?: string;
-  ModelStatus?: ModelStatus;
-  LastModifiedTime?: Date;
+  ModelName?: string | undefined;
+  ModelStatus?: ModelStatus | undefined;
+  LastModifiedTime?: Date | undefined;
 }
 export interface UpdateMedicalVocabularyRequest {
   VocabularyName: string;
@@ -1144,37 +1281,46 @@ export interface UpdateMedicalVocabularyRequest {
   VocabularyFileUri: string;
 }
 export interface UpdateMedicalVocabularyResponse {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
-  VocabularyState?: VocabularyState;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
+  VocabularyState?: VocabularyState | undefined;
 }
 export interface UpdateVocabularyRequest {
   VocabularyName: string;
   LanguageCode: LanguageCode;
-  Phrases?: string[];
-  VocabularyFileUri?: string;
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  Phrases?: string[] | undefined;
+  VocabularyFileUri?: string | undefined;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface UpdateVocabularyResponse {
-  VocabularyName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
-  VocabularyState?: VocabularyState;
+  VocabularyName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
+  VocabularyState?: VocabularyState | undefined;
 }
 export interface UpdateVocabularyFilterRequest {
   VocabularyFilterName: string;
-  Words?: string[];
-  VocabularyFilterFileUri?: string;
-  DataAccessRoleArn?: string;
-  EncryptionConfiguration?: EncryptionConfiguration;
+  Words?: string[] | undefined;
+  VocabularyFilterFileUri?: string | undefined;
+  DataAccessRoleArn?: string | undefined;
+  EncryptionConfiguration?: EncryptionConfiguration | undefined;
 }
 export interface UpdateVocabularyFilterResponse {
-  VocabularyFilterName?: string;
-  LanguageCode?: LanguageCode;
-  LastModifiedTime?: Date;
+  VocabularyFilterName?: string | undefined;
+  LanguageCode?: LanguageCode | undefined;
+  LastModifiedTime?: Date | undefined;
 }
+export type BadRequestExceptionReason =
+  | "audioTooLong"
+  | "audioTooShort"
+  | "unsupportedAudioFormat"
+  | "unsupportedChannelCount"
+  | "invalidAudio"
+  | "audioFileTooLarge"
+  | "mediaDownloadFailed"
+  | (string & {});
 export type CreateCallAnalyticsCategoryError =
   | BadRequestException
   | ConflictException
@@ -1205,19 +1351,20 @@ export type CreateCallAnalyticsCategoryError =
  * real-time transcriptions.
  */
 export const createCallAnalyticsCategory: API.OperationMethod<
-  CreateCallAnalyticsCategoryRequest,
+  CreateCallAnalyticsCategoryRequest & RegionInput,
   CreateCallAnalyticsCategoryResponse,
   CreateCallAnalyticsCategoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<CreateCallAnalyticsCategoryRequest>,
-  output: __S(880, __c55, 0) as any as S.Schema<CreateCallAnalyticsCategoryResponse>,
+  input: __S(1728, __c54, 0) as any as S.Schema<CreateCallAnalyticsCategoryRequest>,
+  output: __S(1824, __c57, 0) as any as S.Schema<CreateCallAnalyticsCategoryResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCallAnalyticsCategory",
@@ -1246,19 +1393,20 @@ export type CreateLanguageModelError =
  * - A unique name for your model
  */
 export const createLanguageModel: API.OperationMethod<
-  CreateLanguageModelRequest,
+  CreateLanguageModelRequest & RegionInput,
   CreateLanguageModelResponse,
   CreateLanguageModelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<CreateLanguageModelRequest>,
-  output: __S(929, __c58, 1) as any as S.Schema<CreateLanguageModelResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<CreateLanguageModelRequest>,
+  output: __S(1921, __c60, 1) as any as S.Schema<CreateLanguageModelResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLanguageModel",
@@ -1291,19 +1439,20 @@ export type CreateMedicalVocabularyError =
  * vocabularies.
  */
 export const createMedicalVocabulary: API.OperationMethod<
-  CreateMedicalVocabularyRequest,
+  CreateMedicalVocabularyRequest & RegionInput,
   CreateMedicalVocabularyResponse,
   CreateMedicalVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<CreateMedicalVocabularyRequest>,
-  output: __S(1008, __c63, 0) as any as S.Schema<CreateMedicalVocabularyResponse>,
+  input: __S(2048, __c64, 0) as any as S.Schema<CreateMedicalVocabularyRequest>,
+  output: __S(2080, __c65, 0) as any as S.Schema<CreateMedicalVocabularyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMedicalVocabulary",
@@ -1334,19 +1483,20 @@ export type CreateVocabularyError =
  * vocabularies.
  */
 export const createVocabulary: API.OperationMethod<
-  CreateVocabularyRequest,
+  CreateVocabularyRequest & RegionInput,
   CreateVocabularyResponse,
   CreateVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c64, 0) as any as S.Schema<CreateVocabularyRequest>,
-  output: __S(1008, __c63, 0) as any as S.Schema<CreateVocabularyResponse>,
+  input: __S(2112, __c66, 0) as any as S.Schema<CreateVocabularyRequest>,
+  output: __S(2080, __c65, 0) as any as S.Schema<CreateVocabularyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVocabulary",
@@ -1376,19 +1526,20 @@ export type CreateVocabularyFilterError =
  * filtering.
  */
 export const createVocabularyFilter: API.OperationMethod<
-  CreateVocabularyFilterRequest,
+  CreateVocabularyFilterRequest & RegionInput,
   CreateVocabularyFilterResponse,
   CreateVocabularyFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<CreateVocabularyFilterRequest>,
-  output: __S(1056, __c66, 0) as any as S.Schema<CreateVocabularyFilterResponse>,
+  input: __S(2144, __c67, 0) as any as S.Schema<CreateVocabularyFilterRequest>,
+  output: __S(2176, __c68, 0) as any as S.Schema<CreateVocabularyFilterResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVocabularyFilter",
@@ -1408,19 +1559,20 @@ export type DeleteCallAnalyticsCategoryError =
  * sensitive.
  */
 export const deleteCallAnalyticsCategory: API.OperationMethod<
-  DeleteCallAnalyticsCategoryRequest,
+  DeleteCallAnalyticsCategoryRequest & RegionInput,
   DeleteCallAnalyticsCategoryResponse,
   DeleteCallAnalyticsCategoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<DeleteCallAnalyticsCategoryRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteCallAnalyticsCategoryResponse>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteCallAnalyticsCategoryResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCallAnalyticsCategory",
@@ -1439,14 +1591,15 @@ export type DeleteCallAnalyticsJobError =
  * sensitive.
  */
 export const deleteCallAnalyticsJob: API.OperationMethod<
-  DeleteCallAnalyticsJobRequest,
+  DeleteCallAnalyticsJobRequest & RegionInput,
   DeleteCallAnalyticsJobResponse,
   DeleteCallAnalyticsJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<DeleteCallAnalyticsJobRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteCallAnalyticsJobResponse>,
+  input: __S(64, __c2, 0) as any as S.Schema<DeleteCallAnalyticsJobRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteCallAnalyticsJobResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCallAnalyticsJob",
@@ -1465,14 +1618,15 @@ export type DeleteLanguageModelError =
  * names are case sensitive.
  */
 export const deleteLanguageModel: API.OperationMethod<
-  DeleteLanguageModelRequest,
+  DeleteLanguageModelRequest & RegionInput,
   DeleteLanguageModelResponse,
   DeleteLanguageModelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c3, 0) as any as S.Schema<DeleteLanguageModelRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteLanguageModelResponse>,
+  input: __S(96, __c3, 0) as any as S.Schema<DeleteLanguageModelRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteLanguageModelResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLanguageModel",
@@ -1491,14 +1645,15 @@ export type DeleteMedicalScribeJobError =
  * case sensitive.
  */
 export const deleteMedicalScribeJob: API.OperationMethod<
-  DeleteMedicalScribeJobRequest,
+  DeleteMedicalScribeJobRequest & RegionInput,
   DeleteMedicalScribeJobResponse,
   DeleteMedicalScribeJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<DeleteMedicalScribeJobRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteMedicalScribeJobResponse>,
+  input: __S(128, __c4, 0) as any as S.Schema<DeleteMedicalScribeJobRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteMedicalScribeJobResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMedicalScribeJob",
@@ -1517,14 +1672,15 @@ export type DeleteMedicalTranscriptionJobError =
  * case sensitive.
  */
 export const deleteMedicalTranscriptionJob: API.OperationMethod<
-  DeleteMedicalTranscriptionJobRequest,
+  DeleteMedicalTranscriptionJobRequest & RegionInput,
   DeleteMedicalTranscriptionJobResponse,
   DeleteMedicalTranscriptionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c5, 0) as any as S.Schema<DeleteMedicalTranscriptionJobRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteMedicalTranscriptionJobResponse>,
+  input: __S(160, __c5, 0) as any as S.Schema<DeleteMedicalTranscriptionJobRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteMedicalTranscriptionJobResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMedicalTranscriptionJob",
@@ -1544,19 +1700,20 @@ export type DeleteMedicalVocabularyError =
  * vocabulary names are case sensitive.
  */
 export const deleteMedicalVocabulary: API.OperationMethod<
-  DeleteMedicalVocabularyRequest,
+  DeleteMedicalVocabularyRequest & RegionInput,
   DeleteMedicalVocabularyResponse,
   DeleteMedicalVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<DeleteMedicalVocabularyRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteMedicalVocabularyResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<DeleteMedicalVocabularyRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteMedicalVocabularyResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteMedicalVocabulary",
@@ -1575,14 +1732,15 @@ export type DeleteTranscriptionJobError =
  * sensitive.
  */
 export const deleteTranscriptionJob: API.OperationMethod<
-  DeleteTranscriptionJobRequest,
+  DeleteTranscriptionJobRequest & RegionInput,
   DeleteTranscriptionJobResponse,
   DeleteTranscriptionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<DeleteTranscriptionJobRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteTranscriptionJobResponse>,
+  input: __S(224, __c7, 0) as any as S.Schema<DeleteTranscriptionJobRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteTranscriptionJobResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTranscriptionJob",
@@ -1602,19 +1760,20 @@ export type DeleteVocabularyError =
  * are case sensitive.
  */
 export const deleteVocabulary: API.OperationMethod<
-  DeleteVocabularyRequest,
+  DeleteVocabularyRequest & RegionInput,
   DeleteVocabularyResponse,
   DeleteVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<DeleteVocabularyRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteVocabularyResponse>,
+  input: __S(256, __c8, 0) as any as S.Schema<DeleteVocabularyRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteVocabularyResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVocabulary",
@@ -1634,19 +1793,20 @@ export type DeleteVocabularyFilterError =
  * Custom vocabulary filter names are case sensitive.
  */
 export const deleteVocabularyFilter: API.OperationMethod<
-  DeleteVocabularyFilterRequest,
+  DeleteVocabularyFilterRequest & RegionInput,
   DeleteVocabularyFilterResponse,
   DeleteVocabularyFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<DeleteVocabularyFilterRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteVocabularyFilterResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<DeleteVocabularyFilterRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<DeleteVocabularyFilterResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVocabularyFilter",
@@ -1672,19 +1832,20 @@ export type DescribeLanguageModelError =
  * failure.
  */
 export const describeLanguageModel: API.OperationMethod<
-  DescribeLanguageModelRequest,
+  DescribeLanguageModelRequest & RegionInput,
   DescribeLanguageModelResponse,
   DescribeLanguageModelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<DescribeLanguageModelRequest>,
-  output: __S(161, __c10, 1) as any as S.Schema<DescribeLanguageModelResponse>,
+  input: __S(320, __c10, 0) as any as S.Schema<DescribeLanguageModelRequest>,
+  output: __S(321, __c10, 1) as any as S.Schema<DescribeLanguageModelResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLanguageModel",
@@ -1704,19 +1865,20 @@ export type GetCallAnalyticsCategoryError =
  * To get a list of your Call Analytics categories, use the operation.
  */
 export const getCallAnalyticsCategory: API.OperationMethod<
-  GetCallAnalyticsCategoryRequest,
+  GetCallAnalyticsCategoryRequest & RegionInput,
   GetCallAnalyticsCategoryResponse,
   GetCallAnalyticsCategoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<GetCallAnalyticsCategoryRequest>,
-  output: __S(880, __c55, 0) as any as S.Schema<GetCallAnalyticsCategoryResponse>,
+  input: __S(384, __c12, 0) as any as S.Schema<GetCallAnalyticsCategoryRequest>,
+  output: __S(1824, __c57, 0) as any as S.Schema<GetCallAnalyticsCategoryResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCallAnalyticsCategory",
@@ -1749,19 +1911,20 @@ export type GetCallAnalyticsJobError =
  * To get a list of your Call Analytics jobs, use the operation.
  */
 export const getCallAnalyticsJob: API.OperationMethod<
-  GetCallAnalyticsJobRequest,
+  GetCallAnalyticsJobRequest & RegionInput,
   GetCallAnalyticsJobResponse,
   GetCallAnalyticsJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<GetCallAnalyticsJobRequest>,
-  output: __S(293, __c18, 5) as any as S.Schema<GetCallAnalyticsJobResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<GetCallAnalyticsJobRequest>,
+  output: __S(581, __c18, 5) as any as S.Schema<GetCallAnalyticsJobResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCallAnalyticsJob",
@@ -1788,19 +1951,20 @@ export type GetMedicalScribeJobError =
  * To get a list of your Medical Scribe jobs, use the operation.
  */
 export const getMedicalScribeJob: API.OperationMethod<
-  GetMedicalScribeJobRequest,
+  GetMedicalScribeJobRequest & RegionInput,
   GetMedicalScribeJobResponse,
   GetMedicalScribeJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<GetMedicalScribeJobRequest>,
-  output: __S(326, __c20, 6) as any as S.Schema<GetMedicalScribeJobResponse>,
+  input: __S(608, __c19, 0) as any as S.Schema<GetMedicalScribeJobRequest>,
+  output: __S(646, __c20, 6) as any as S.Schema<GetMedicalScribeJobResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMedicalScribeJob",
@@ -1827,19 +1991,20 @@ export type GetMedicalTranscriptionJobError =
  * To get a list of your medical transcription jobs, use the operation.
  */
 export const getMedicalTranscriptionJob: API.OperationMethod<
-  GetMedicalTranscriptionJobRequest,
+  GetMedicalTranscriptionJobRequest & RegionInput,
   GetMedicalTranscriptionJobResponse,
   GetMedicalTranscriptionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<GetMedicalTranscriptionJobRequest>,
-  output: __S(355, __c22, 3) as any as S.Schema<GetMedicalTranscriptionJobResponse>,
+  input: __S(672, __c21, 0) as any as S.Schema<GetMedicalTranscriptionJobRequest>,
+  output: __S(707, __c22, 3) as any as S.Schema<GetMedicalTranscriptionJobResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMedicalTranscriptionJob",
@@ -1864,19 +2029,20 @@ export type GetMedicalVocabularyError =
  * To get a list of your custom medical vocabularies, use the operation.
  */
 export const getMedicalVocabulary: API.OperationMethod<
-  GetMedicalVocabularyRequest,
+  GetMedicalVocabularyRequest & RegionInput,
   GetMedicalVocabularyResponse,
   GetMedicalVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<GetMedicalVocabularyRequest>,
-  output: __S(369, __c23, 1) as any as S.Schema<GetMedicalVocabularyResponse>,
+  input: __S(736, __c23, 0) as any as S.Schema<GetMedicalVocabularyRequest>,
+  output: __S(737, __c23, 1) as any as S.Schema<GetMedicalVocabularyResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetMedicalVocabulary",
@@ -1906,19 +2072,20 @@ export type GetTranscriptionJobError =
  * To get a list of your transcription jobs, use the operation.
  */
 export const getTranscriptionJob: API.OperationMethod<
-  GetTranscriptionJobRequest,
+  GetTranscriptionJobRequest & RegionInput,
   GetTranscriptionJobResponse,
   GetTranscriptionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<GetTranscriptionJobRequest>,
-  output: __S(420, __c26, 4) as any as S.Schema<GetTranscriptionJobResponse>,
+  input: __S(768, __c24, 0) as any as S.Schema<GetTranscriptionJobRequest>,
+  output: __S(868, __c27, 4) as any as S.Schema<GetTranscriptionJobResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTranscriptionJob",
@@ -1944,19 +2111,20 @@ export type GetVocabularyError =
  * To get a list of your custom vocabularies, use the operation.
  */
 export const getVocabulary: API.OperationMethod<
-  GetVocabularyRequest,
+  GetVocabularyRequest & RegionInput,
   GetVocabularyResponse,
   GetVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<GetVocabularyRequest>,
-  output: __S(433, __c27, 1) as any as S.Schema<GetVocabularyResponse>,
+  input: __S(896, __c28, 0) as any as S.Schema<GetVocabularyRequest>,
+  output: __S(897, __c28, 1) as any as S.Schema<GetVocabularyResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVocabulary",
@@ -1976,19 +2144,20 @@ export type GetVocabularyFilterError =
  * To get a list of your custom vocabulary filters, use the operation.
  */
 export const getVocabularyFilter: API.OperationMethod<
-  GetVocabularyFilterRequest,
+  GetVocabularyFilterRequest & RegionInput,
   GetVocabularyFilterResponse,
   GetVocabularyFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<GetVocabularyFilterRequest>,
-  output: __S(449, __c28, 1) as any as S.Schema<GetVocabularyFilterResponse>,
+  input: __S(928, __c29, 0) as any as S.Schema<GetVocabularyFilterRequest>,
+  output: __S(929, __c29, 1) as any as S.Schema<GetVocabularyFilterResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVocabularyFilter",
@@ -2008,15 +2177,16 @@ export type ListCallAnalyticsCategoriesError =
  * To get detailed information about a specific Call Analytics category, use the operation.
  */
 export const listCallAnalyticsCategories: API.PaginatedOperationMethod<
-  ListCallAnalyticsCategoriesRequest,
+  ListCallAnalyticsCategoriesRequest & RegionInput,
   ListCallAnalyticsCategoriesResponse,
   ListCallAnalyticsCategoriesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<ListCallAnalyticsCategoriesRequest>,
-  output: __S(466, __c29, 2) as any as S.Schema<ListCallAnalyticsCategoriesResponse>,
+  input: __S(960, __c30, 0) as any as S.Schema<ListCallAnalyticsCategoriesRequest>,
+  output: __S(962, __c30, 2) as any as S.Schema<ListCallAnalyticsCategoriesResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCallAnalyticsCategories",
@@ -2041,15 +2211,16 @@ export type ListCallAnalyticsJobsError =
  * To get detailed information about a specific Call Analytics job, use the operation.
  */
 export const listCallAnalyticsJobs: API.PaginatedOperationMethod<
-  ListCallAnalyticsJobsRequest,
+  ListCallAnalyticsJobsRequest & RegionInput,
   ListCallAnalyticsJobsResponse,
   ListCallAnalyticsJobsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<ListCallAnalyticsJobsRequest>,
-  output: __S(483, __c30, 3) as any as S.Schema<ListCallAnalyticsJobsResponse>,
+  input: __S(992, __c31, 0) as any as S.Schema<ListCallAnalyticsJobsRequest>,
+  output: __S(995, __c31, 3) as any as S.Schema<ListCallAnalyticsJobsResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCallAnalyticsJobs",
@@ -2074,15 +2245,16 @@ export type ListLanguageModelsError =
  * To get detailed information about a specific custom language model, use the operation.
  */
 export const listLanguageModels: API.PaginatedOperationMethod<
-  ListLanguageModelsRequest,
+  ListLanguageModelsRequest & RegionInput,
   ListLanguageModelsResponse,
   ListLanguageModelsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<ListLanguageModelsRequest>,
-  output: __S(498, __c31, 2) as any as S.Schema<ListLanguageModelsResponse>,
+  input: __S(1024, __c32, 0) as any as S.Schema<ListLanguageModelsRequest>,
+  output: __S(1026, __c32, 2) as any as S.Schema<ListLanguageModelsResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLanguageModels",
@@ -2107,15 +2279,16 @@ export type ListMedicalScribeJobsError =
  * To get detailed information about a specific Medical Scribe job, use the operation.
  */
 export const listMedicalScribeJobs: API.PaginatedOperationMethod<
-  ListMedicalScribeJobsRequest,
+  ListMedicalScribeJobsRequest & RegionInput,
   ListMedicalScribeJobsResponse,
   ListMedicalScribeJobsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<ListMedicalScribeJobsRequest>,
-  output: __S(515, __c32, 3) as any as S.Schema<ListMedicalScribeJobsResponse>,
+  input: __S(1056, __c33, 0) as any as S.Schema<ListMedicalScribeJobsRequest>,
+  output: __S(1059, __c33, 3) as any as S.Schema<ListMedicalScribeJobsResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMedicalScribeJobs",
@@ -2140,15 +2313,16 @@ export type ListMedicalTranscriptionJobsError =
  * To get detailed information about a specific medical transcription job, use the operation.
  */
 export const listMedicalTranscriptionJobs: API.PaginatedOperationMethod<
-  ListMedicalTranscriptionJobsRequest,
+  ListMedicalTranscriptionJobsRequest & RegionInput,
   ListMedicalTranscriptionJobsResponse,
   ListMedicalTranscriptionJobsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<ListMedicalTranscriptionJobsRequest>,
-  output: __S(531, __c33, 3) as any as S.Schema<ListMedicalTranscriptionJobsResponse>,
+  input: __S(1088, __c34, 0) as any as S.Schema<ListMedicalTranscriptionJobsRequest>,
+  output: __S(1091, __c34, 3) as any as S.Schema<ListMedicalTranscriptionJobsResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMedicalTranscriptionJobs",
@@ -2173,15 +2347,16 @@ export type ListMedicalVocabulariesError =
  * To get detailed information about a specific custom medical vocabulary, use the operation.
  */
 export const listMedicalVocabularies: API.PaginatedOperationMethod<
-  ListMedicalVocabulariesRequest,
+  ListMedicalVocabulariesRequest & RegionInput,
   ListMedicalVocabulariesResponse,
   ListMedicalVocabulariesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<ListMedicalVocabulariesRequest>,
-  output: __S(561, __c35, 1) as any as S.Schema<ListMedicalVocabulariesResponse>,
+  input: __S(1120, __c35, 0) as any as S.Schema<ListMedicalVocabulariesRequest>,
+  output: __S(1153, __c36, 1) as any as S.Schema<ListMedicalVocabulariesResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMedicalVocabularies",
@@ -2208,19 +2383,20 @@ export type ListTagsForResourceError =
  * resources.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(593, __c37, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(1216, __c38, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(1217, __c38, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     BadRequestException,
     InternalFailureException,
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -2240,15 +2416,16 @@ export type ListTranscriptionJobsError =
  * To get detailed information about a specific transcription job, use the operation.
  */
 export const listTranscriptionJobs: API.PaginatedOperationMethod<
-  ListTranscriptionJobsRequest,
+  ListTranscriptionJobsRequest & RegionInput,
   ListTranscriptionJobsResponse,
   ListTranscriptionJobsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<ListTranscriptionJobsRequest>,
-  output: __S(611, __c38, 3) as any as S.Schema<ListTranscriptionJobsResponse>,
+  input: __S(1248, __c39, 0) as any as S.Schema<ListTranscriptionJobsRequest>,
+  output: __S(1251, __c39, 3) as any as S.Schema<ListTranscriptionJobsResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTranscriptionJobs",
@@ -2273,15 +2450,16 @@ export type ListVocabulariesError =
  * To get detailed information about a specific custom vocabulary, use the operation.
  */
 export const listVocabularies: API.PaginatedOperationMethod<
-  ListVocabulariesRequest,
+  ListVocabulariesRequest & RegionInput,
   ListVocabulariesResponse,
   ListVocabulariesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<ListVocabulariesRequest>,
-  output: __S(561, __c35, 1) as any as S.Schema<ListVocabulariesResponse>,
+  input: __S(1280, __c40, 0) as any as S.Schema<ListVocabulariesRequest>,
+  output: __S(1153, __c36, 1) as any as S.Schema<ListVocabulariesResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVocabularies",
@@ -2306,15 +2484,16 @@ export type ListVocabularyFiltersError =
  * To get detailed information about a specific custom vocabulary filter, use the operation.
  */
 export const listVocabularyFilters: API.PaginatedOperationMethod<
-  ListVocabularyFiltersRequest,
+  ListVocabularyFiltersRequest & RegionInput,
   ListVocabularyFiltersResponse,
   ListVocabularyFiltersError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<ListVocabularyFiltersRequest>,
-  output: __S(642, __c40, 2) as any as S.Schema<ListVocabularyFiltersResponse>,
+  input: __S(1312, __c41, 0) as any as S.Schema<ListVocabularyFiltersRequest>,
+  output: __S(1314, __c41, 2) as any as S.Schema<ListVocabularyFiltersResponse>,
   errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVocabularyFilters",
@@ -2379,19 +2558,20 @@ export type StartCallAnalyticsJobError =
  * `RedactedMediaFileUri` field of your response.
  */
 export const startCallAnalyticsJob: API.OperationMethod<
-  StartCallAnalyticsJobRequest,
+  StartCallAnalyticsJobRequest & RegionInput,
   StartCallAnalyticsJobResponse,
   StartCallAnalyticsJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<StartCallAnalyticsJobRequest>,
-  output: __S(293, __c18, 5) as any as S.Schema<StartCallAnalyticsJobResponse>,
+  input: __S(1344, __c42, 0) as any as S.Schema<StartCallAnalyticsJobRequest>,
+  output: __S(581, __c18, 5) as any as S.Schema<StartCallAnalyticsJobResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartCallAnalyticsJob",
@@ -2440,19 +2620,20 @@ export type StartMedicalScribeJobError =
  * value of `Settings` is set to true.
  */
 export const startMedicalScribeJob: API.OperationMethod<
-  StartMedicalScribeJobRequest,
+  StartMedicalScribeJobRequest & RegionInput,
   StartMedicalScribeJobResponse,
   StartMedicalScribeJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(674, __c42, 2) as any as S.Schema<StartMedicalScribeJobRequest>,
-  output: __S(326, __c20, 6) as any as S.Schema<StartMedicalScribeJobResponse>,
+  input: __S(1378, __c43, 2) as any as S.Schema<StartMedicalScribeJobRequest>,
+  output: __S(646, __c20, 6) as any as S.Schema<StartMedicalScribeJobResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartMedicalScribeJob",
@@ -2505,19 +2686,20 @@ export type StartMedicalTranscriptionJobError =
  * dictation.
  */
 export const startMedicalTranscriptionJob: API.OperationMethod<
-  StartMedicalTranscriptionJobRequest,
+  StartMedicalTranscriptionJobRequest & RegionInput,
   StartMedicalTranscriptionJobResponse,
   StartMedicalTranscriptionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<StartMedicalTranscriptionJobRequest>,
-  output: __S(355, __c22, 3) as any as S.Schema<StartMedicalTranscriptionJobResponse>,
+  input: __S(1408, __c44, 0) as any as S.Schema<StartMedicalTranscriptionJobRequest>,
+  output: __S(707, __c22, 3) as any as S.Schema<StartMedicalTranscriptionJobResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartMedicalTranscriptionJob",
@@ -2562,19 +2744,20 @@ export type StartTranscriptionJobError =
  * the languages for you.
  */
 export const startTranscriptionJob: API.OperationMethod<
-  StartTranscriptionJobRequest,
+  StartTranscriptionJobRequest & RegionInput,
   StartTranscriptionJobResponse,
   StartTranscriptionJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(705, __c44, 1) as any as S.Schema<StartTranscriptionJobRequest>,
-  output: __S(420, __c26, 4) as any as S.Schema<StartTranscriptionJobResponse>,
+  input: __S(1441, __c45, 1) as any as S.Schema<StartTranscriptionJobRequest>,
+  output: __S(868, __c27, 4) as any as S.Schema<StartTranscriptionJobResponse>,
   errors: [
     BadRequestException,
     ConflictException,
     InternalFailureException,
     LimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartTranscriptionJob",
@@ -2597,13 +2780,13 @@ export type TagResourceError =
  * resources.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(1472, __c46, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2611,11 +2794,68 @@ export const tagResource: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
   telemetry: TELEMETRY,
   span: "TagResource",
+}));
+
+export type TranscribeAudioError =
+  | BadRequestException
+  | InternalFailureException
+  | LimitExceededException
+  | CommonErrors;
+/**
+ * Transcribes a media file and returns the transcript in the same response. There is
+ * no job to start and no status to poll.
+ *
+ * Use `TranscribeAudio` when you already have a complete media file and want
+ * the transcript right away. For large files, long audio, or bulk processing, use .
+ *
+ * You must include the following parameters in your `TranscribeAudio`
+ * request:
+ *
+ * - `Media`: Your audio, either as inline bytes
+ * (`MediaBytes`) or as the Amazon S3 location of a media
+ * file (`MediaFileUri`).
+ *
+ * - One of `Language` or `LanguageDetectionMode`: Specify
+ * the language of your audio, or have Amazon Transcribe identify it.
+ *
+ * Your audio must be between 0.5 seconds and 1 hour long. Supported formats are WAV,
+ * MP3, FLAC, M4A, MP4, Ogg, WebM, and AMR.
+ *
+ * If you send your audio in the request (`MediaBytes`), the file can be up to
+ * 25 MB. If you provide an Amazon S3 location (`MediaFileUri`), the
+ * file can be up to 500 MB.
+ *
+ * Amazon Transcribe always turns on smart formatting, also known as inverse text
+ * normalization (ITN). It writes numbers, dates, currency, and similar items in their
+ * usual written form. For example, "one hundred" becomes "100". You can't turn smart
+ * formatting off.
+ *
+ * By default, Amazon Transcribe returns the transcript in
+ * `TranscriptResponse`. If you include `OutputConfiguration`,
+ * Amazon Transcribe writes the transcript to the Amazon S3 location you
+ * specify instead, and the response contains only that location.
+ */
+export const transcribeAudio: API.OperationMethod<
+  TranscribeAudioRequest & RegionInput,
+  TranscribeAudioResponse,
+  TranscribeAudioError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1513, __c47, 9) as any as S.Schema<TranscribeAudioRequest>,
+  output: __S(1521, __c47, 17) as any as S.Schema<TranscribeAudioResponse>,
+  errors: [BadRequestException, InternalFailureException, LimitExceededException],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "TranscribeAudio",
+  telemetry: TELEMETRY,
+  span: "TranscribeAudio",
 }));
 
 export type UntagResourceError =
@@ -2632,13 +2872,13 @@ export type UntagResourceError =
  * `ResourceArn` and `TagKeys`.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c46, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(1536, __c48, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2646,6 +2886,7 @@ export const untagResource: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2669,13 +2910,13 @@ export type UpdateCallAnalyticsCategoryError =
  * To create a new category, see .
  */
 export const updateCallAnalyticsCategory: API.OperationMethod<
-  UpdateCallAnalyticsCategoryRequest,
+  UpdateCallAnalyticsCategoryRequest & RegionInput,
   UpdateCallAnalyticsCategoryResponse,
   UpdateCallAnalyticsCategoryError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c47, 0) as any as S.Schema<UpdateCallAnalyticsCategoryRequest>,
-  output: __S(880, __c55, 0) as any as S.Schema<UpdateCallAnalyticsCategoryResponse>,
+  input: __S(1568, __c49, 0) as any as S.Schema<UpdateCallAnalyticsCategoryRequest>,
+  output: __S(1824, __c57, 0) as any as S.Schema<UpdateCallAnalyticsCategoryResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2683,6 +2924,7 @@ export const updateCallAnalyticsCategory: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCallAnalyticsCategory",
@@ -2711,13 +2953,13 @@ export type UpdateLanguageModelError =
  * is being processed.
  */
 export const updateLanguageModel: API.OperationMethod<
-  UpdateLanguageModelRequest,
+  UpdateLanguageModelRequest & RegionInput,
   UpdateLanguageModelResponse,
   UpdateLanguageModelError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c48, 0) as any as S.Schema<UpdateLanguageModelRequest>,
-  output: __S(769, __c48, 1) as any as S.Schema<UpdateLanguageModelResponse>,
+  input: __S(1600, __c50, 0) as any as S.Schema<UpdateLanguageModelRequest>,
+  output: __S(1601, __c50, 1) as any as S.Schema<UpdateLanguageModelResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2725,6 +2967,7 @@ export const updateLanguageModel: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateLanguageModel",
@@ -2745,13 +2988,13 @@ export type UpdateMedicalVocabularyError =
  * onto an existing custom vocabulary.
  */
 export const updateMedicalVocabulary: API.OperationMethod<
-  UpdateMedicalVocabularyRequest,
+  UpdateMedicalVocabularyRequest & RegionInput,
   UpdateMedicalVocabularyResponse,
   UpdateMedicalVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<UpdateMedicalVocabularyRequest>,
-  output: __S(576, __c36, 0) as any as S.Schema<UpdateMedicalVocabularyResponse>,
+  input: __S(1632, __c51, 0) as any as S.Schema<UpdateMedicalVocabularyRequest>,
+  output: __S(1184, __c37, 0) as any as S.Schema<UpdateMedicalVocabularyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2759,6 +3002,7 @@ export const updateMedicalVocabulary: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateMedicalVocabulary",
@@ -2783,13 +3027,13 @@ export type UpdateVocabularyError =
  * `Phrases` or `VocabularyFileUri` in your request.
  */
 export const updateVocabulary: API.OperationMethod<
-  UpdateVocabularyRequest,
+  UpdateVocabularyRequest & RegionInput,
   UpdateVocabularyResponse,
   UpdateVocabularyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c50, 0) as any as S.Schema<UpdateVocabularyRequest>,
-  output: __S(576, __c36, 0) as any as S.Schema<UpdateVocabularyResponse>,
+  input: __S(1664, __c52, 0) as any as S.Schema<UpdateVocabularyRequest>,
+  output: __S(1184, __c37, 0) as any as S.Schema<UpdateVocabularyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2797,6 +3041,7 @@ export const updateVocabulary: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVocabulary",
@@ -2820,13 +3065,13 @@ export type UpdateVocabularyFilterError =
  * in your request.
  */
 export const updateVocabularyFilter: API.OperationMethod<
-  UpdateVocabularyFilterRequest,
+  UpdateVocabularyFilterRequest & RegionInput,
   UpdateVocabularyFilterResponse,
   UpdateVocabularyFilterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<UpdateVocabularyFilterRequest>,
-  output: __S(1056, __c66, 0) as any as S.Schema<UpdateVocabularyFilterResponse>,
+  input: __S(1696, __c53, 0) as any as S.Schema<UpdateVocabularyFilterRequest>,
+  output: __S(2176, __c68, 0) as any as S.Schema<UpdateVocabularyFilterResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2834,6 +3079,7 @@ export const updateVocabularyFilter: API.OperationMethod<
     LimitExceededException,
     NotFoundException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateVocabularyFilter",
@@ -3024,7 +3270,7 @@ function __c10(j: number): any {
         ),
       ).annotate({ identifier: "DescribeLanguageModelRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ LanguageModel: S.optional(__S(176, __c11, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ LanguageModel: S.optional(__S(352, __c11, 0)) })).annotate({
         identifier: "DescribeLanguageModelResponse",
       });
   }
@@ -3042,8 +3288,8 @@ function __c11(j: number): any {
           ModelStatus: S.optional(S.String),
           UpgradeAvailability: S.optional(S.Boolean),
           FailureReason: S.optional(S.String),
-          InputDataConfig: S.optional(__S(944, __c59, 0)),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          InputDataConfig: S.optional(__S(1952, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }),
       ).annotate({ identifier: "LanguageModel" });
   }
@@ -3100,7 +3346,7 @@ function __c15(j: number): any {
         S.Struct({
           RedactionType: S.String,
           RedactionOutput: S.String,
-          PiiEntityTypes: S.optional(__S(848, __c53, 0)),
+          PiiEntityTypes: S.optional(__S(1760, __c55, 0)),
         }),
       ).annotate({ identifier: "ContentRedaction" });
   }
@@ -3123,7 +3369,7 @@ function __c16(j: number): any {
         }),
       ).annotate({ identifier: "LanguageIdSettings" });
     case 2:
-      return S.Record(S.String, /*@__PURE__*/ __S(257, __c16, 1).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(513, __c16, 1).pipe(S.optional));
   }
 }
 function __c17(j: number): any {
@@ -3137,9 +3383,9 @@ function __c17(j: number): any {
         }),
       ).annotate({ identifier: "CallAnalyticsSkippedFeature" });
     case 1:
-      return S.Array(__S(272, __c17, 0));
+      return S.Array(__S(544, __c17, 0));
     case 2:
-      return S.suspend(() => S.Struct({ Skipped: S.optional(__S(273, __c17, 1)) })).annotate({
+      return S.suspend(() => S.Struct({ Skipped: S.optional(__S(545, __c17, 1)) })).annotate({
         identifier: "CallAnalyticsJobDetails",
       });
   }
@@ -3157,10 +3403,10 @@ function __c18(j: number): any {
           VocabularyFilterName: S.optional(S.String),
           VocabularyFilterMethod: S.optional(S.String),
           LanguageModelName: S.optional(S.String),
-          ContentRedaction: S.optional(__S(240, __c15, 0)),
-          LanguageOptions: S.optional(__S(848, __c53, 0)),
-          LanguageIdSettings: S.optional(__S(258, __c16, 2)),
-          Summarization: S.optional(__S(288, __c18, 0)),
+          ContentRedaction: S.optional(__S(480, __c15, 0)),
+          LanguageOptions: S.optional(__S(1760, __c55, 0)),
+          LanguageIdSettings: S.optional(__S(514, __c16, 2)),
+          Summarization: S.optional(__S(576, __c18, 0)),
         }),
       ).annotate({ identifier: "CallAnalyticsJobSettings" });
     case 2:
@@ -3168,32 +3414,32 @@ function __c18(j: number): any {
         S.Struct({ ChannelId: S.optional(S.Number), ParticipantRole: S.optional(S.String) }),
       ).annotate({ identifier: "ChannelDefinition" });
     case 3:
-      return S.Array(__S(290, __c18, 2));
+      return S.Array(__S(578, __c18, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           CallAnalyticsJobName: S.optional(S.String),
           CallAnalyticsJobStatus: S.optional(S.String),
-          CallAnalyticsJobDetails: S.optional(__S(274, __c17, 2)),
+          CallAnalyticsJobDetails: S.optional(__S(546, __c17, 2)),
           LanguageCode: S.optional(S.String),
           MediaSampleRateHertz: S.optional(S.Number),
           MediaFormat: S.optional(S.String),
-          Media: S.optional(__S(224, __c14, 0)),
-          Transcript: S.optional(__S(256, __c16, 0)),
+          Media: S.optional(__S(448, __c14, 0)),
+          Transcript: S.optional(__S(512, __c16, 0)),
           StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           FailureReason: S.optional(S.String),
           DataAccessRoleArn: S.optional(S.String),
           IdentifiedLanguageScore: S.optional(S.Number),
-          Settings: S.optional(__S(289, __c18, 1)),
-          ChannelDefinitions: S.optional(__S(291, __c18, 3)),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Settings: S.optional(__S(577, __c18, 1)),
+          ChannelDefinitions: S.optional(__S(579, __c18, 3)),
+          Tags: S.optional(__S(1857, __c58, 1)),
         }),
       ).annotate({ identifier: "CallAnalyticsJob" });
     case 5:
       return S.suspend(() =>
-        S.Struct({ CallAnalyticsJob: S.optional(__S(292, __c18, 4)) }),
+        S.Struct({ CallAnalyticsJob: S.optional(__S(580, __c18, 4)) }),
       ).annotate({ identifier: "GetCallAnalyticsJobResponse" });
   }
 }
@@ -3233,7 +3479,7 @@ function __c20(j: number): any {
           VocabularyName: S.optional(S.String),
           VocabularyFilterName: S.optional(S.String),
           VocabularyFilterMethod: S.optional(S.String),
-          ClinicalNoteGenerationSettings: S.optional(__S(321, __c20, 1)),
+          ClinicalNoteGenerationSettings: S.optional(__S(641, __c20, 1)),
         }),
       ).annotate({ identifier: "MedicalScribeSettings" });
     case 3:
@@ -3241,29 +3487,29 @@ function __c20(j: number): any {
         { identifier: "MedicalScribeChannelDefinition" },
       );
     case 4:
-      return S.Array(__S(323, __c20, 3));
+      return S.Array(__S(643, __c20, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           MedicalScribeJobName: S.optional(S.String),
           MedicalScribeJobStatus: S.optional(S.String),
           LanguageCode: S.optional(S.String),
-          Media: S.optional(__S(224, __c14, 0)),
-          MedicalScribeOutput: S.optional(__S(320, __c20, 0)),
+          Media: S.optional(__S(448, __c14, 0)),
+          MedicalScribeOutput: S.optional(__S(640, __c20, 0)),
           StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           FailureReason: S.optional(S.String),
-          Settings: S.optional(__S(322, __c20, 2)),
+          Settings: S.optional(__S(642, __c20, 2)),
           DataAccessRoleArn: S.optional(S.String),
-          ChannelDefinitions: S.optional(__S(324, __c20, 4)),
+          ChannelDefinitions: S.optional(__S(644, __c20, 4)),
           MedicalScribeContextProvided: S.optional(S.Boolean),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
         }),
       ).annotate({ identifier: "MedicalScribeJob" });
     case 6:
       return S.suspend(() =>
-        S.Struct({ MedicalScribeJob: S.optional(__S(325, __c20, 5)) }),
+        S.Struct({ MedicalScribeJob: S.optional(__S(645, __c20, 5)) }),
       ).annotate({ identifier: "GetMedicalScribeJobResponse" });
   }
 }
@@ -3314,22 +3560,22 @@ function __c22(j: number): any {
           LanguageCode: S.optional(S.String),
           MediaSampleRateHertz: S.optional(S.Number),
           MediaFormat: S.optional(S.String),
-          Media: S.optional(__S(224, __c14, 0)),
-          Transcript: S.optional(__S(352, __c22, 0)),
+          Media: S.optional(__S(448, __c14, 0)),
+          Transcript: S.optional(__S(704, __c22, 0)),
           StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           FailureReason: S.optional(S.String),
-          Settings: S.optional(__S(353, __c22, 1)),
+          Settings: S.optional(__S(705, __c22, 1)),
           ContentIdentificationType: S.optional(S.String),
           Specialty: S.optional(S.String),
           Type: S.optional(S.String),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
         }),
       ).annotate({ identifier: "MedicalTranscriptionJob" });
     case 3:
       return S.suspend(() =>
-        S.Struct({ MedicalTranscriptionJob: S.optional(__S(354, __c22, 2)) }),
+        S.Struct({ MedicalTranscriptionJob: S.optional(__S(706, __c22, 2)) }),
       ).annotate({ identifier: "GetMedicalTranscriptionJobResponse" });
   }
 }
@@ -3385,20 +3631,24 @@ function __c25(j: number): any {
         identifier: "ModelSettings",
       });
     case 1:
-      return S.suspend(() =>
-        S.Struct({ LanguageCode: S.optional(S.String), DurationInSeconds: S.optional(S.Number) }),
-      ).annotate({ identifier: "LanguageCodeItem" });
-    case 2:
-      return S.Array(__S(401, __c25, 1));
-    case 3:
-      return S.suspend(() => S.Struct({ ToxicityCategories: __S(848, __c53, 0) })).annotate({
+      return S.suspend(() => S.Struct({ ToxicityCategories: __S(1760, __c55, 0) })).annotate({
         identifier: "ToxicityDetectionSettings",
       });
-    case 4:
-      return S.Array(__S(403, __c25, 3));
+    case 2:
+      return S.Array(__S(801, __c25, 1));
   }
 }
 function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ LanguageCode: S.optional(S.String), DurationInSeconds: S.optional(S.Number) }),
+      ).annotate({ identifier: "LanguageCodeItem" });
+    case 1:
+      return S.Array(__S(832, __c26, 0));
+  }
+}
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3423,8 +3673,8 @@ function __c26(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Formats: S.optional(__S(848, __c53, 0)),
-          SubtitleFileUris: S.optional(__S(912, __c57, 0)),
+          Formats: S.optional(__S(1760, __c55, 0)),
+          SubtitleFileUris: S.optional(__S(1888, __c59, 0)),
           OutputStartIndex: S.optional(S.Number),
         }),
       ).annotate({ identifier: "SubtitlesOutput" });
@@ -3436,34 +3686,34 @@ function __c26(j: number): any {
           LanguageCode: S.optional(S.String),
           MediaSampleRateHertz: S.optional(S.Number),
           MediaFormat: S.optional(S.String),
-          Media: S.optional(__S(224, __c14, 0)),
-          Transcript: S.optional(__S(256, __c16, 0)),
+          Media: S.optional(__S(448, __c14, 0)),
+          Transcript: S.optional(__S(512, __c16, 0)),
           StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           FailureReason: S.optional(S.String),
-          Settings: S.optional(__S(416, __c26, 0)),
-          ModelSettings: S.optional(__S(400, __c25, 0)),
-          JobExecutionSettings: S.optional(__S(417, __c26, 1)),
-          ContentRedaction: S.optional(__S(240, __c15, 0)),
+          Settings: S.optional(__S(864, __c27, 0)),
+          ModelSettings: S.optional(__S(800, __c25, 0)),
+          JobExecutionSettings: S.optional(__S(865, __c27, 1)),
+          ContentRedaction: S.optional(__S(480, __c15, 0)),
           IdentifyLanguage: S.optional(S.Boolean),
           IdentifyMultipleLanguages: S.optional(S.Boolean),
-          LanguageOptions: S.optional(__S(848, __c53, 0)),
+          LanguageOptions: S.optional(__S(1760, __c55, 0)),
           IdentifiedLanguageScore: S.optional(S.Number),
-          LanguageCodes: S.optional(__S(402, __c25, 2)),
-          Tags: S.optional(__S(897, __c56, 1)),
-          Subtitles: S.optional(__S(418, __c26, 2)),
-          LanguageIdSettings: S.optional(__S(258, __c16, 2)),
-          ToxicityDetection: S.optional(__S(404, __c25, 4)),
+          LanguageCodes: S.optional(__S(833, __c26, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
+          Subtitles: S.optional(__S(866, __c27, 2)),
+          LanguageIdSettings: S.optional(__S(514, __c16, 2)),
+          ToxicityDetection: S.optional(__S(802, __c25, 2)),
         }),
       ).annotate({ identifier: "TranscriptionJob" });
     case 4:
       return S.suspend(() =>
-        S.Struct({ TranscriptionJob: S.optional(__S(419, __c26, 3)) }),
+        S.Struct({ TranscriptionJob: S.optional(__S(867, __c27, 3)) }),
       ).annotate({ identifier: "GetTranscriptionJobResponse" });
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3488,12 +3738,12 @@ function __c27(j: number): any {
           FailureReason: S.optional(S.String),
           DownloadUri: S.optional(S.String),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }),
       ).annotate({ identifier: "GetVocabularyResponse" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3516,12 +3766,12 @@ function __c28(j: number): any {
           LastModifiedTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           DownloadUri: S.optional(S.String),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }),
       ).annotate({ identifier: "GetVocabularyFilterResponse" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3540,14 +3790,14 @@ function __c29(j: number): any {
         ),
       ).annotate({ identifier: "ListCallAnalyticsCategoriesRequest" });
     case 1:
-      return S.Array(__S(872, __c54, 8));
+      return S.Array(__S(1800, __c56, 8));
     case 2:
       return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), Categories: S.optional(__S(465, __c29, 1)) }),
+        S.Struct({ NextToken: S.optional(S.String), Categories: S.optional(__S(961, __c30, 1)) }),
       ).annotate({ identifier: "ListCallAnalyticsCategoriesResponse" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3569,23 +3819,23 @@ function __c30(j: number): any {
           CompletionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LanguageCode: S.optional(S.String),
           CallAnalyticsJobStatus: S.optional(S.String),
-          CallAnalyticsJobDetails: S.optional(__S(274, __c17, 2)),
+          CallAnalyticsJobDetails: S.optional(__S(546, __c17, 2)),
           FailureReason: S.optional(S.String),
         }),
       ).annotate({ identifier: "CallAnalyticsJobSummary" });
     case 2:
-      return S.Array(__S(481, __c30, 1));
+      return S.Array(__S(993, __c31, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
           NextToken: S.optional(S.String),
-          CallAnalyticsJobSummaries: S.optional(__S(482, __c30, 2)),
+          CallAnalyticsJobSummaries: S.optional(__S(994, __c31, 2)),
         }),
       ).annotate({ identifier: "ListCallAnalyticsJobsResponse" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3599,14 +3849,14 @@ function __c31(j: number): any {
         ),
       ).annotate({ identifier: "ListLanguageModelsRequest" });
     case 1:
-      return S.Array(__S(176, __c11, 0));
+      return S.Array(__S(352, __c11, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), Models: S.optional(__S(497, __c31, 1)) }),
+        S.Struct({ NextToken: S.optional(S.String), Models: S.optional(__S(1025, __c32, 1)) }),
       ).annotate({ identifier: "ListLanguageModelsResponse" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3632,18 +3882,18 @@ function __c32(j: number): any {
         }),
       ).annotate({ identifier: "MedicalScribeJobSummary" });
     case 2:
-      return S.Array(__S(513, __c32, 1));
+      return S.Array(__S(1057, __c33, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
           NextToken: S.optional(S.String),
-          MedicalScribeJobSummaries: S.optional(__S(514, __c32, 2)),
+          MedicalScribeJobSummaries: S.optional(__S(1058, __c33, 2)),
         }),
       ).annotate({ identifier: "ListMedicalScribeJobsResponse" });
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3680,18 +3930,18 @@ function __c33(j: number): any {
         }),
       ).annotate({ identifier: "MedicalTranscriptionJobSummary" });
     case 2:
-      return S.Array(__S(529, __c33, 1));
+      return S.Array(__S(1089, __c34, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
           NextToken: S.optional(S.String),
-          MedicalTranscriptionJobSummaries: S.optional(__S(530, __c33, 2)),
+          MedicalTranscriptionJobSummaries: S.optional(__S(1090, __c34, 2)),
         }),
       ).annotate({ identifier: "ListMedicalTranscriptionJobsResponse" });
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3713,21 +3963,21 @@ function __c34(j: number): any {
       ).annotate({ identifier: "ListMedicalVocabulariesRequest" });
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(576, __c36, 0));
+      return S.Array(__S(1184, __c37, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
           NextToken: S.optional(S.String),
-          Vocabularies: S.optional(__S(560, __c35, 0)),
+          Vocabularies: S.optional(__S(1152, __c36, 0)),
         }),
       ).annotate({ identifier: "ListMedicalVocabulariesResponse" });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3740,7 +3990,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "VocabularyInfo" });
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3757,11 +4007,11 @@ function __c37(j: number): any {
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ ResourceArn: S.optional(S.String), Tags: S.optional(__S(897, __c56, 1)) }),
+        S.Struct({ ResourceArn: S.optional(S.String), Tags: S.optional(__S(1857, __c58, 1)) }),
       ).annotate({ identifier: "ListTagsForResourceResponse" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3785,28 +4035,28 @@ function __c38(j: number): any {
           TranscriptionJobStatus: S.optional(S.String),
           FailureReason: S.optional(S.String),
           OutputLocationType: S.optional(S.String),
-          ContentRedaction: S.optional(__S(240, __c15, 0)),
-          ModelSettings: S.optional(__S(400, __c25, 0)),
+          ContentRedaction: S.optional(__S(480, __c15, 0)),
+          ModelSettings: S.optional(__S(800, __c25, 0)),
           IdentifyLanguage: S.optional(S.Boolean),
           IdentifyMultipleLanguages: S.optional(S.Boolean),
           IdentifiedLanguageScore: S.optional(S.Number),
-          LanguageCodes: S.optional(__S(402, __c25, 2)),
-          ToxicityDetection: S.optional(__S(404, __c25, 4)),
+          LanguageCodes: S.optional(__S(833, __c26, 1)),
+          ToxicityDetection: S.optional(__S(802, __c25, 2)),
         }),
       ).annotate({ identifier: "TranscriptionJobSummary" });
     case 2:
-      return S.Array(__S(609, __c38, 1));
+      return S.Array(__S(1249, __c39, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           Status: S.optional(S.String),
           NextToken: S.optional(S.String),
-          TranscriptionJobSummaries: S.optional(__S(610, __c38, 2)),
+          TranscriptionJobSummaries: S.optional(__S(1250, __c39, 2)),
         }),
       ).annotate({ identifier: "ListTranscriptionJobsResponse" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3821,7 +4071,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "ListVocabulariesRequest" });
   }
 }
-function __c40(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3834,29 +4084,29 @@ function __c40(j: number): any {
         ),
       ).annotate({ identifier: "ListVocabularyFiltersRequest" });
     case 1:
-      return S.Array(__S(1056, __c66, 0));
+      return S.Array(__S(2176, __c68, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          VocabularyFilters: S.optional(__S(641, __c40, 1)),
+          VocabularyFilters: S.optional(__S(1313, __c41, 1)),
         }),
       ).annotate({ identifier: "ListVocabularyFiltersResponse" });
   }
 }
-function __c41(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           CallAnalyticsJobName: S.String.pipe(T.HttpLabel("CallAnalyticsJobName")),
-          Media: __S(224, __c14, 0),
+          Media: __S(448, __c14, 0),
           OutputLocation: S.optional(S.String),
           OutputEncryptionKMSKeyId: S.optional(S.String),
           DataAccessRoleArn: S.optional(S.String),
-          Settings: S.optional(__S(289, __c18, 1)),
-          Tags: S.optional(__S(897, __c56, 1)),
-          ChannelDefinitions: S.optional(__S(291, __c18, 3)),
+          Settings: S.optional(__S(577, __c18, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
+          ChannelDefinitions: S.optional(__S(579, __c18, 3)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/callanalyticsjobs/{CallAnalyticsJobName}" }),
@@ -3870,29 +4120,29 @@ function __c41(j: number): any {
       ).annotate({ identifier: "StartCallAnalyticsJobRequest" });
   }
 }
-function __c42(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Pronouns: S.optional(S.String) })).annotate({
         identifier: "MedicalScribePatientContext",
       });
     case 1:
-      return S.suspend(() => S.Struct({ PatientContext: S.optional(__S(672, __c42, 0)) })).annotate(
-        { identifier: "MedicalScribeContext" },
-      );
+      return S.suspend(() =>
+        S.Struct({ PatientContext: S.optional(__S(1376, __c43, 0)) }),
+      ).annotate({ identifier: "MedicalScribeContext" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           MedicalScribeJobName: S.String.pipe(T.HttpLabel("MedicalScribeJobName")),
-          Media: __S(224, __c14, 0),
+          Media: __S(448, __c14, 0),
           OutputBucketName: S.String,
           OutputEncryptionKMSKeyId: S.optional(S.String),
-          KMSEncryptionContext: S.optional(__S(960, __c60, 0)),
+          KMSEncryptionContext: S.optional(__S(1984, __c62, 0)),
           DataAccessRoleArn: S.String,
-          Settings: __S(322, __c20, 2),
-          ChannelDefinitions: S.optional(__S(324, __c20, 4)),
-          Tags: S.optional(__S(897, __c56, 1)),
-          MedicalScribeContext: S.optional(__S(673, __c42, 1)),
+          Settings: __S(642, __c20, 2),
+          ChannelDefinitions: S.optional(__S(644, __c20, 4)),
+          Tags: S.optional(__S(1857, __c58, 1)),
+          MedicalScribeContext: S.optional(__S(1377, __c43, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/medicalscribejobs/{MedicalScribeJobName}" }),
@@ -3906,7 +4156,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "StartMedicalScribeJobRequest" });
   }
 }
-function __c43(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3915,16 +4165,16 @@ function __c43(j: number): any {
           LanguageCode: S.String,
           MediaSampleRateHertz: S.optional(S.Number),
           MediaFormat: S.optional(S.String),
-          Media: __S(224, __c14, 0),
+          Media: __S(448, __c14, 0),
           OutputBucketName: S.String,
           OutputKey: S.optional(S.String),
           OutputEncryptionKMSKeyId: S.optional(S.String),
-          KMSEncryptionContext: S.optional(__S(960, __c60, 0)),
-          Settings: S.optional(__S(353, __c22, 1)),
+          KMSEncryptionContext: S.optional(__S(1984, __c62, 0)),
+          Settings: S.optional(__S(705, __c22, 1)),
           ContentIdentificationType: S.optional(S.String),
           Specialty: S.String,
           Type: S.String,
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
         }).pipe(
           T.all(
             T.Http({
@@ -3941,12 +4191,12 @@ function __c43(j: number): any {
       ).annotate({ identifier: "StartMedicalTranscriptionJobRequest" });
   }
 }
-function __c44(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Formats: S.optional(__S(848, __c53, 0)),
+          Formats: S.optional(__S(1760, __c55, 0)),
           OutputStartIndex: S.optional(S.Number),
         }),
       ).annotate({ identifier: "Subtitles" });
@@ -3957,22 +4207,22 @@ function __c44(j: number): any {
           LanguageCode: S.optional(S.String),
           MediaSampleRateHertz: S.optional(S.Number),
           MediaFormat: S.optional(S.String),
-          Media: __S(224, __c14, 0),
+          Media: __S(448, __c14, 0),
           OutputBucketName: S.optional(S.String),
           OutputKey: S.optional(S.String),
           OutputEncryptionKMSKeyId: S.optional(S.String),
-          KMSEncryptionContext: S.optional(__S(960, __c60, 0)),
-          Settings: S.optional(__S(416, __c26, 0)),
-          ModelSettings: S.optional(__S(400, __c25, 0)),
-          JobExecutionSettings: S.optional(__S(417, __c26, 1)),
-          ContentRedaction: S.optional(__S(240, __c15, 0)),
+          KMSEncryptionContext: S.optional(__S(1984, __c62, 0)),
+          Settings: S.optional(__S(864, __c27, 0)),
+          ModelSettings: S.optional(__S(800, __c25, 0)),
+          JobExecutionSettings: S.optional(__S(865, __c27, 1)),
+          ContentRedaction: S.optional(__S(480, __c15, 0)),
           IdentifyLanguage: S.optional(S.Boolean),
           IdentifyMultipleLanguages: S.optional(S.Boolean),
-          LanguageOptions: S.optional(__S(848, __c53, 0)),
-          Subtitles: S.optional(__S(704, __c44, 0)),
-          Tags: S.optional(__S(897, __c56, 1)),
-          LanguageIdSettings: S.optional(__S(258, __c16, 2)),
-          ToxicityDetection: S.optional(__S(404, __c25, 4)),
+          LanguageOptions: S.optional(__S(1760, __c55, 0)),
+          Subtitles: S.optional(__S(1440, __c45, 0)),
+          Tags: S.optional(__S(1857, __c58, 1)),
+          LanguageIdSettings: S.optional(__S(514, __c16, 2)),
+          ToxicityDetection: S.optional(__S(802, __c25, 2)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/transcriptionjobs/{TranscriptionJobName}" }),
@@ -3986,13 +4236,13 @@ function __c44(j: number): any {
       ).annotate({ identifier: "StartTranscriptionJobRequest" });
   }
 }
-function __c45(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-          Tags: __S(897, __c56, 1),
+          Tags: __S(1857, __c58, 1),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/tags/{ResourceArn}" }),
@@ -4006,13 +4256,133 @@ function __c45(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c46(j: number): any {
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Union([
+        /*@__PURE__*/ S.Struct({ MediaBytes: T.Blob }),
+        /*@__PURE__*/ S.Struct({ MediaFileUri: S.String }),
+      ]);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ Text: S.String, DisplayAs: S.optional(S.String) }),
+      ).annotate({ identifier: "VocabularyPhrase" });
+    case 2:
+      return S.Array(__S(1505, __c47, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Language: S.String,
+          VocabularyName: S.optional(S.String),
+          Phrases: S.optional(__S(1506, __c47, 2)),
+        }),
+      ).annotate({ identifier: "VocabularySettingsEntry" });
+    case 4:
+      return S.Array(__S(1507, __c47, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          Language: S.String,
+          VocabularyFilterName: S.optional(S.String),
+          Words: S.optional(__S(1888, __c59, 0)),
+        }),
+      ).annotate({ identifier: "VocabularyFilterEntry" });
+    case 6:
+      return S.Array(__S(1509, __c47, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({ VocabularyFilterMethod: S.String, Filters: __S(1510, __c47, 6) }),
+      ).annotate({ identifier: "VocabularyFilterSettings" });
+    case 8:
+      return S.suspend(() => S.Struct({ OutputMediaFileUri: S.String })).annotate({
+        identifier: "SyncOutputConfiguration",
+      });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          Media: __S(1504, __c47, 0),
+          Language: S.optional(S.String),
+          LanguageDetectionMode: S.optional(S.String),
+          LanguageOptions: S.optional(__S(1760, __c55, 0)),
+          ChannelIdentification: S.optional(S.Boolean),
+          ShowSpeakerLabels: S.optional(S.Boolean),
+          MaxSpeakerLabels: S.optional(S.Number),
+          VocabularySettings: S.optional(__S(1508, __c47, 4)),
+          VocabularyFilterSettings: S.optional(__S(1511, __c47, 7)),
+          ContentRedaction: S.optional(__S(480, __c15, 0)),
+          OutputConfiguration: S.optional(__S(1512, __c47, 8)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/synctranscriptions" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "TranscribeAudioRequest" });
+    case 10:
+      return S.suspend(() =>
+        S.Struct({
+          LanguageCode: S.optional(S.String),
+          LanguageCodes: S.optional(__S(833, __c26, 1)),
+          MediaFormat: S.optional(S.String),
+          MediaSampleRateHertz: S.optional(S.Number),
+          SpeakersCount: S.optional(S.Number),
+          NumberOfChannels: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "TranscribeAudioMetadata" });
+    case 11:
+      return S.suspend(() => S.Struct({ Type: S.optional(S.String) })).annotate({
+        identifier: "SyncRedaction",
+      });
+    case 12:
+      return S.Array(__S(1515, __c47, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          Id: S.optional(S.Number),
+          Content: S.optional(S.String),
+          StartTime: S.optional(S.Number),
+          EndTime: S.optional(S.Number),
+          LanguageCode: S.optional(S.String),
+          ChannelLabel: S.optional(S.String),
+          SpeakerLabel: S.optional(S.String),
+          VocabularyFilterMatch: S.optional(S.Boolean),
+          Redactions: S.optional(__S(1516, __c47, 12)),
+        }),
+      ).annotate({ identifier: "SyncItem" });
+    case 14:
+      return S.Array(__S(1517, __c47, 13));
+    case 15:
+      return S.suspend(() =>
+        S.Struct({ Transcript: S.optional(S.String), Items: S.optional(__S(1518, __c47, 14)) }),
+      ).annotate({ identifier: "TranscribeAudioResults" });
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          Metadata: S.optional(__S(1514, __c47, 10)),
+          Results: S.optional(__S(1519, __c47, 15)),
+          RedactedResults: S.optional(__S(1519, __c47, 15)),
+        }),
+      ).annotate({ identifier: "TranscriptResponse" });
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          OutputConfiguration: S.optional(__S(1512, __c47, 8)),
+          TranscriptResponse: S.optional(__S(1520, __c47, 16)),
+        }),
+      ).annotate({ identifier: "TranscribeAudioResponse" });
+  }
+}
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-          TagKeys: __S(912, __c57, 0).pipe(T.HttpQuery("tagKeys")),
+          TagKeys: __S(1888, __c59, 0).pipe(T.HttpQuery("tagKeys")),
         }).pipe(
           T.all(
             T.Http({ method: "DELETE", uri: "/tags/{ResourceArn}" }),
@@ -4026,13 +4396,13 @@ function __c46(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c47(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           CategoryName: S.String.pipe(T.HttpLabel("CategoryName")),
-          Rules: __S(871, __c54, 7),
+          Rules: __S(1799, __c56, 7),
           InputType: S.optional(S.String),
         }).pipe(
           T.all(
@@ -4047,14 +4417,14 @@ function __c47(j: number): any {
       ).annotate({ identifier: "UpdateCallAnalyticsCategoryRequest" });
   }
 }
-function __c48(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ModelName: S.String.pipe(T.HttpLabel("ModelName")),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/languagemodels/{ModelName}" }),
@@ -4076,7 +4446,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "UpdateLanguageModelResponse" });
   }
 }
-function __c49(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4097,17 +4467,17 @@ function __c49(j: number): any {
       ).annotate({ identifier: "UpdateMedicalVocabularyRequest" });
   }
 }
-function __c50(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           VocabularyName: S.String.pipe(T.HttpLabel("VocabularyName")),
           LanguageCode: S.String,
-          Phrases: S.optional(__S(912, __c57, 0)),
+          Phrases: S.optional(__S(1888, __c59, 0)),
           VocabularyFileUri: S.optional(S.String),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PATCH", uri: "/vocabularies/{VocabularyName}" }),
@@ -4121,16 +4491,16 @@ function __c50(j: number): any {
       ).annotate({ identifier: "UpdateVocabularyRequest" });
   }
 }
-function __c51(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           VocabularyFilterName: S.String.pipe(T.HttpLabel("VocabularyFilterName")),
-          Words: S.optional(__S(912, __c57, 0)),
+          Words: S.optional(__S(1888, __c59, 0)),
           VocabularyFilterFileUri: S.optional(S.String),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/vocabularyFilters/{VocabularyFilterName}" }),
@@ -4144,14 +4514,14 @@ function __c51(j: number): any {
       ).annotate({ identifier: "UpdateVocabularyFilterRequest" });
   }
 }
-function __c52(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           CategoryName: S.String.pipe(T.HttpLabel("CategoryName")),
-          Rules: __S(871, __c54, 7),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Rules: __S(1799, __c56, 7),
+          Tags: S.optional(__S(1857, __c58, 1)),
           InputType: S.optional(S.String),
         }).pipe(
           T.all(
@@ -4166,13 +4536,13 @@ function __c52(j: number): any {
       ).annotate({ identifier: "CreateCallAnalyticsCategoryRequest" });
   }
 }
-function __c53(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c54(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4196,8 +4566,8 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Threshold: S.optional(S.Number),
-          AbsoluteTimeRange: S.optional(__S(864, __c54, 0)),
-          RelativeTimeRange: S.optional(__S(865, __c54, 1)),
+          AbsoluteTimeRange: S.optional(__S(1792, __c56, 0)),
+          RelativeTimeRange: S.optional(__S(1793, __c56, 1)),
           Negate: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "NonTalkTimeFilter" });
@@ -4206,8 +4576,8 @@ function __c54(j: number): any {
         S.Struct({
           Threshold: S.optional(S.Number),
           ParticipantRole: S.optional(S.String),
-          AbsoluteTimeRange: S.optional(__S(864, __c54, 0)),
-          RelativeTimeRange: S.optional(__S(865, __c54, 1)),
+          AbsoluteTimeRange: S.optional(__S(1792, __c56, 0)),
+          RelativeTimeRange: S.optional(__S(1793, __c56, 1)),
           Negate: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "InterruptionFilter" });
@@ -4215,70 +4585,70 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TranscriptFilterType: S.String,
-          AbsoluteTimeRange: S.optional(__S(864, __c54, 0)),
-          RelativeTimeRange: S.optional(__S(865, __c54, 1)),
+          AbsoluteTimeRange: S.optional(__S(1792, __c56, 0)),
+          RelativeTimeRange: S.optional(__S(1793, __c56, 1)),
           ParticipantRole: S.optional(S.String),
           Negate: S.optional(S.Boolean),
-          Targets: __S(912, __c57, 0),
+          Targets: __S(1888, __c59, 0),
         }),
       ).annotate({ identifier: "TranscriptFilter" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          Sentiments: __S(848, __c53, 0),
-          AbsoluteTimeRange: S.optional(__S(864, __c54, 0)),
-          RelativeTimeRange: S.optional(__S(865, __c54, 1)),
+          Sentiments: __S(1760, __c55, 0),
+          AbsoluteTimeRange: S.optional(__S(1792, __c56, 0)),
+          RelativeTimeRange: S.optional(__S(1793, __c56, 1)),
           ParticipantRole: S.optional(S.String),
           Negate: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "SentimentFilter" });
     case 6:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ NonTalkTimeFilter: __S(866, __c54, 2) }),
-        /*@__PURE__*/ S.Struct({ InterruptionFilter: __S(867, __c54, 3) }),
-        /*@__PURE__*/ S.Struct({ TranscriptFilter: __S(868, __c54, 4) }),
-        /*@__PURE__*/ S.Struct({ SentimentFilter: __S(869, __c54, 5) }),
+        /*@__PURE__*/ S.Struct({ NonTalkTimeFilter: __S(1794, __c56, 2) }),
+        /*@__PURE__*/ S.Struct({ InterruptionFilter: __S(1795, __c56, 3) }),
+        /*@__PURE__*/ S.Struct({ TranscriptFilter: __S(1796, __c56, 4) }),
+        /*@__PURE__*/ S.Struct({ SentimentFilter: __S(1797, __c56, 5) }),
       ]);
     case 7:
-      return S.Array(__S(870, __c54, 6));
+      return S.Array(__S(1798, __c56, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
           CategoryName: S.optional(S.String),
-          Rules: S.optional(__S(871, __c54, 7)),
+          Rules: S.optional(__S(1799, __c56, 7)),
           CreateTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdateTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
           InputType: S.optional(S.String),
         }),
       ).annotate({ identifier: "CategoryProperties" });
   }
 }
-function __c55(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ CategoryProperties: S.optional(__S(872, __c54, 8)) }),
+        S.Struct({ CategoryProperties: S.optional(__S(1800, __c56, 8)) }),
       ).annotate({ identifier: "CreateCallAnalyticsCategoryResponse" });
   }
 }
-function __c56(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Key: S.String, Value: S.String })).annotate({
         identifier: "Tag",
       });
     case 1:
-      return S.Array(__S(896, __c56, 0));
+      return S.Array(__S(1856, __c58, 0));
   }
 }
-function __c57(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c58(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4286,9 +4656,9 @@ function __c58(j: number): any {
           LanguageCode: S.String,
           BaseModelName: S.String,
           ModelName: S.String.pipe(T.HttpLabel("ModelName")),
-          InputDataConfig: __S(944, __c59, 0),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
-          Tags: S.optional(__S(897, __c56, 1)),
+          InputDataConfig: __S(1952, __c61, 0),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
+          Tags: S.optional(__S(1857, __c58, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/languagemodels/{ModelName}" }),
@@ -4306,13 +4676,13 @@ function __c58(j: number): any {
           LanguageCode: S.optional(S.String),
           BaseModelName: S.optional(S.String),
           ModelName: S.optional(S.String),
-          InputDataConfig: S.optional(__S(944, __c59, 0)),
+          InputDataConfig: S.optional(__S(1952, __c61, 0)),
           ModelStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateLanguageModelResponse" });
   }
 }
-function __c59(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4324,21 +4694,21 @@ function __c59(j: number): any {
       ).annotate({ identifier: "InputDataConfig" });
   }
 }
-function __c60(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
   }
 }
-function __c61(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ KMSEncryptionContext: S.optional(__S(960, __c60, 0)), KMSKey: S.String }),
+        S.Struct({ KMSEncryptionContext: S.optional(__S(1984, __c62, 0)), KMSKey: S.String }),
       ).annotate({ identifier: "EncryptionConfiguration" });
   }
 }
-function __c62(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4346,7 +4716,7 @@ function __c62(j: number): any {
           VocabularyName: S.String.pipe(T.HttpLabel("VocabularyName")),
           LanguageCode: S.String,
           VocabularyFileUri: S.String,
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/medicalvocabularies/{VocabularyName}" }),
@@ -4360,7 +4730,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "CreateMedicalVocabularyRequest" });
   }
 }
-function __c63(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4374,18 +4744,18 @@ function __c63(j: number): any {
       ).annotate({ identifier: "CreateMedicalVocabularyResponse" });
   }
 }
-function __c64(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           VocabularyName: S.String.pipe(T.HttpLabel("VocabularyName")),
           LanguageCode: S.String,
-          Phrases: S.optional(__S(912, __c57, 0)),
+          Phrases: S.optional(__S(1888, __c59, 0)),
           VocabularyFileUri: S.optional(S.String),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/vocabularies/{VocabularyName}" }),
@@ -4399,18 +4769,18 @@ function __c64(j: number): any {
       ).annotate({ identifier: "CreateVocabularyRequest" });
   }
 }
-function __c65(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           VocabularyFilterName: S.String.pipe(T.HttpLabel("VocabularyFilterName")),
           LanguageCode: S.String,
-          Words: S.optional(__S(912, __c57, 0)),
+          Words: S.optional(__S(1888, __c59, 0)),
           VocabularyFilterFileUri: S.optional(S.String),
-          Tags: S.optional(__S(897, __c56, 1)),
+          Tags: S.optional(__S(1857, __c58, 1)),
           DataAccessRoleArn: S.optional(S.String),
-          EncryptionConfiguration: S.optional(__S(976, __c61, 0)),
+          EncryptionConfiguration: S.optional(__S(2016, __c63, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/vocabularyFilters/{VocabularyFilterName}" }),
@@ -4424,7 +4794,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "CreateVocabularyFilterRequest" });
   }
 }
-function __c66(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

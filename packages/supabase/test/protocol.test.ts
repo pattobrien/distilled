@@ -18,10 +18,10 @@ import {
   BadRequest,
   NotFound,
   v1CreateAProject,
-  v1ExchangeOauthToken,
   v1GetASnippet,
   v1ListAllSnippets,
 } from "../src/services/supabase.ts";
+import { v1ExchangeOauthToken } from "../src/unstable-services/supabase.ts";
 
 interface Captured {
   readonly method: string;
@@ -194,6 +194,11 @@ describe("REST behaviour", () => {
       name: "demo",
       organization_slug: "acme",
     });
+  });
+
+  test("a 200 response whose body is JSON null returns null", async () => {
+    const { layer } = fakeSupabase(200, "null");
+    expect(await run(createProject, layer)).toBeNull();
   });
 
   test("retryable statuses carry Retry-After", async () => {

@@ -4,7 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownExecutorError } from "../errors.ts";
+import { ExecutorServiceErrors } from "../errors.ts";
 import { ExecutorProtocol, type ExecutorOpError, type ExecutorOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -30,48 +30,119 @@ export class AccessConflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccessConflict>()("AccessConflict", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AccessConflict" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body14 | AccessConflictEncoded | string;
+}
 
 /** Accounts are not chosen per call. Each app uses the accounts you linked to it: one for each plain requirement, and every linked account for a many() requirement. Call again without choosing accounts. Change the app's accounts in its Accounts tab. */
 export class AccountChoiceUnsupported
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountChoiceUnsupported>()("AccountChoiceUnsupported", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(66, __c2, 2)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [
       { status: 400, body: { "/_tag": "AccountChoiceUnsupported" } },
       { status: 500, body: { "/_tag": "AccountChoiceUnsupported" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | RequestInvalidEncoded
+    | Error500Body4
+    | Error400Body
+    | Error500Body
+    | Error400Body5
+    | Error400Body7
+    | Error500Body2
+    | Error400Body4
+    | Error400Body8
+    | Error500Body3
+    | string;
+}
 
 /** This request was completed, cancelled, or expired. Close this form and start account setup again. */
 export class AccountConnectionClosed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountConnectionClosed>()("AccountConnectionClosed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AccountConnectionClosed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body11 | Error409Body12 | string;
+}
 
 /** This connection request could not be found. Close this form and start account setup again. You can also copy the fix prompt into your agent to create a new connection link. */
 export class AccountConnectionNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountConnectionNotFound>()("AccountConnectionNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "AccountConnectionNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body12 | Error404Body13 | Error404Body2 | string;
+}
 
 /** Your access doesn't allow connecting this account for the app, so nothing was saved. Check your access to the app, then start account setup again. */
 export class AccountConnectionRefused
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountConnectionRefused>()("AccountConnectionRefused", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403, body: { "/_tag": "AccountConnectionRefused" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error403Body5 | string;
+}
 
 /** This connection no longer matches the app's requirements. Close this form and start account setup again. */
 export class AccountConnectionTargetChanged
@@ -80,589 +151,1494 @@ export class AccountConnectionTargetChanged
       "AccountConnectionTargetChanged",
       {
         message: S.String,
+        body: /*@__PURE__*/ S.optional(
+          /*@__PURE__*/ S.Union([
+            /*@__PURE__*/ S.suspend(() => S.Unknown),
+            /*@__PURE__*/ S.suspend(() => __S(4768, __c149, 0)),
+            /*@__PURE__*/ S.suspend(() => S.Unknown),
+            S.String,
+          ]),
+        ),
+        headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
       },
     ).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AccountConnectionTargetChanged" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error409Body11
+    | AccountConnectionTargetChangedEncoded
+    | Error409Body12
+    | string;
+}
 
 export class AccountFieldsInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountFieldsInvalid>()("AccountFieldsInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "AccountFieldsInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body5 | Error422Body7 | string;
+}
 
 /** An app uses this account for everyone who uses the app, so it can't be deleted while it is linked. Ask someone who can edit each app to unlink the account, then delete it. */
 export class AccountLinkedToApp
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountLinkedToApp>()("AccountLinkedToApp", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AccountLinkedToApp" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body10 | string;
+}
 
 /** The requested account could not be found. Close this form and select an available account, or start a new connection. */
 export class AccountNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountNotFound>()("AccountNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4896, __c153, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4928, __c154, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [
       { status: 404, body: { "/_tag": "AccountNotFound" } },
       { status: 500, body: { "/_tag": "AccountNotFound" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error404Body12
+    | Error500Body
+    | StorageErrorEncoded
+    | Error404Body13
+    | Error404Body8
+    | Error500Body4
+    | AccountNotFoundEncoded
+    | Error404Body19
+    | Error404Body3
+    | Error404Body2
+    | Error404Body10
+    | Error404Body
+    | Error404Body5
+    | Error404Body11
+    | Error404Body14
+    | Error404Body4
+    | Error500Body2
+    | Error404Body9
+    | Error404Body16
+    | Error404Body15
+    | Error500Body3
+    | Error404Body18
+    | string;
+}
 
 export class AccountRequired
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountRequired>()("AccountRequired", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [
       { status: 409, body: { "/_tag": "AccountRequired" } },
       { status: 500, body: { "/_tag": "AccountRequired" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error500Body4
+    | Error409Body
+    | Error500Body
+    | Error409Body9
+    | Error409Body2
+    | Error500Body2
+    | Error409Body8
+    | Error409Body13
+    | Error500Body3
+    | string;
+}
 
 export class AccountSelectionInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountSelectionInvalid>()("AccountSelectionInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(96, __c3, 0)),
+          /*@__PURE__*/ S.suspend(() => __S(4896, __c153, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [
       { status: 422, body: { "/_tag": "AccountSelectionInvalid" } },
       { status: 500, body: { "/_tag": "AccountSelectionInvalid" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | AccountSelectionInvalidEncoded
+    | StorageErrorEncoded
+    | Error500Body4
+    | Error422Body9
+    | Error422Body2
+    | Error500Body
+    | Error422Body
+    | Error422Body4
+    | Error500Body2
+    | Error422Body3
+    | Error422Body8
+    | Error500Body3
+    | string;
+}
 
 export class AccountWebhooksActive
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountWebhooksActive>()("AccountWebhooksActive", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AccountWebhooksActive" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body10 | string;
+}
 
 /** Terminate this account's active workflow runs before deleting it. */
 export class AccountWorkflowsActive
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AccountWorkflowsActive>()("AccountWorkflowsActive", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AccountWorkflowsActive" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body10 | string;
+}
 
 export class AppAccessDenied
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppAccessDenied>()("AppAccessDenied", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403, body: { "/_tag": "AppAccessDenied" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error403Body9 | string;
+}
 
 export class AppDataFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppDataFailed>()("AppDataFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 500, body: { "/_tag": "AppDataFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error500Body4 | string;
+}
 
 export class AppDataNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppDataNotFound>()("AppDataNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 500, body: { "/_tag": "AppDataNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error500Body4 | string;
+}
 
 export class AppEvaluationFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppEvaluationFailed>()("AppEvaluationFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 502, body: { "/_tag": "AppEvaluationFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error502Body2 | Error502Body3 | Error502Body4 | string;
+}
 
 /** An app with this name already exists. Choose another name, or deploy to the existing app by its ID. */
 export class AppNameTaken
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppNameTaken>()("AppNameTaken", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AppNameTaken" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body15 | Error409Body3 | Error409Body7 | string;
+}
 
 /** The app has no active version to load. Open Source and deploy the app before using its tools or accounts. */
 export class AppNotDeployed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppNotDeployed>()("AppNotDeployed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4896, __c153, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(3328, __c104, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [
       { status: 409, body: { "/_tag": "AppNotDeployed" } },
       { status: 500, body: { "/_tag": "AppNotDeployed" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error409Body6
+    | StorageErrorEncoded
+    | Error500Body4
+    | AppNotDeployedEncoded
+    | Error409Body15
+    | Error409Body
+    | Error500Body
+    | Error409Body9
+    | Error409Body5
+    | Error409Body2
+    | Error500Body2
+    | Error409Body8
+    | Error409Body13
+    | Error500Body3
+    | string;
+}
 
 /** Executor could not find the requested app. Return to Apps and open an available app. */
 export class AppNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppNotFound>()("AppNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(3328, __c104, 0)),
+          /*@__PURE__*/ S.suspend(() => __S(4896, __c153, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [
       { status: 404, body: { "/_tag": "AppNotFound" } },
       { status: 500, body: { "/_tag": "AppNotFound" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | AppNotFoundEncoded
+    | StorageErrorEncoded
+    | Error404Body12
+    | Error500Body
+    | Error404Body13
+    | Error404Body8
+    | Error500Body4
+    | Error404Body6
+    | Error404Body19
+    | Error404Body3
+    | Error404Body2
+    | Error404Body10
+    | Error404Body
+    | Error404Body5
+    | Error404Body7
+    | Error404Body14
+    | Error404Body4
+    | Error500Body2
+    | Error404Body9
+    | Error404Body16
+    | Error404Body15
+    | Error500Body3
+    | Error404Body18
+    | string;
+}
 
 export class AppProviderFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppProviderFailed>()("AppProviderFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 502, body: { "/_tag": "AppProviderFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error502Body | Error502Body2 | Error502Body3 | Error502Body4 | string;
+}
 
 export class AppSkillNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppSkillNotFound>()("AppSkillNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "AppSkillNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body9 | string;
+}
 
 export class AppSlugTaken
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppSlugTaken>()("AppSlugTaken", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AppSlugTaken" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body15 | Error409Body3 | Error409Body7 | string;
+}
 
 export class AppUiAddressInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppUiAddressInvalid>()("AppUiAddressInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "AppUiAddressInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: AppUiAddressInvalidEncoded | string;
+}
 
 /** Executor could not read the app's page build or domain right now. Try again. */
 export class AppUiUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppUiUnavailable>()("AppUiUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "AppUiUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error503Body8 | string;
+}
 
 /** The app's active version changed. Read the latest source and reconcile changes before retrying. */
 export class AppVersionChanged
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppVersionChanged>()("AppVersionChanged", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AppVersionChanged" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body6 | Error409Body15 | Error409Body3 | string;
+}
 
 /** Remove the app's webhook subscriptions before deleting it. */
 export class AppWebhooksActive
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppWebhooksActive>()("AppWebhooksActive", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AppWebhooksActive" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body4 | string;
+}
 
 /** Terminate the app's active workflow runs before deleting it. */
 export class AppWorkflowsActive
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AppWorkflowsActive>()("AppWorkflowsActive", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "AppWorkflowsActive" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body4 | string;
+}
 
 /** Executor could not verify your sign-in session. Try again. If this continues, copy the fix prompt into your agent to investigate the session check. */
 export class AuthenticationUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AuthenticationUnavailable>()("AuthenticationUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(4576, __c143, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "AuthenticationUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | AuthenticationUnavailableEncoded
+    | Error503Body8
+    | Error503Body7
+    | Error503Body4
+    | Error503Body
+    | Error503Body2
+    | Error503Body3
+    | Error503Body6
+    | Error503Body5
+    | string;
+}
 
 /** The selected sign-in method is missing or cannot be used for this action. Reopen setup and select a supported sign-in method. */
 export class AuthMethodInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<AuthMethodInvalid>()("AuthMethodInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "AuthMethodInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body5 | Error422Body6 | Error422Body7 | string;
+}
 
 /** This app's build needed more memory than Executor currently allows. No new version was activated. This is a current platform limit, and we plan to raise it. Until then, fewer or smaller dependencies can help the build fit. */
 export class BuildMemoryExceeded
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<BuildMemoryExceeded>()("BuildMemoryExceeded", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "BuildMemoryExceeded" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body9 | Error422Body4 | Error422Body3 | string;
+}
 
 export class CatalogImportFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<CatalogImportFailed>()("CatalogImportFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "CatalogImportFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body3 | string;
+}
 
 /** This Executor server could not read its app catalog feed just now, so this request to list or add Executor's official apps did not complete. Nothing was added, and the apps still exist. Try again shortly; if it still fails, add the app from its MCP server URL or build it. If it keeps failing on Executor Cloud, contact Executor support; on a self-hosted or local server, whoever runs it should check its EXECUTOR_CATALOG_URL setting, its outbound internet access, and that the feed returns valid catalog data. */
 export class CatalogUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<CatalogUnavailable>()("CatalogUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4608, __c144, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 502, body: { "/_tag": "CatalogUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: CatalogUnavailableEncoded | string;
+}
 
 /** This agent is no longer connected. */
 export class ConnectedAgentNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ConnectedAgentNotFound>()("ConnectedAgentNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4640, __c145, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "ConnectedAgentNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: ConnectedAgentNotFoundEncoded | string;
+}
 
 export class ConnectionAccessInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ConnectionAccessInvalid>()("ConnectionAccessInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "ConnectionAccessInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body10 | string;
+}
 
 export class ConnectionIdTaken
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ConnectionIdTaken>()("ConnectionIdTaken", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4672, __c146, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "ConnectionIdTaken" } }],
-  ) {}
+  )
+{
+  declare readonly body?: ConnectionIdTakenEncoded | string;
+}
 
 export class ConnectionNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ConnectionNotFound>()("ConnectionNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(4672, __c146, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "ConnectionNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: ConnectionNotFoundEncoded | Error404Body18 | string;
+}
 
 export class CredentialsError
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<CredentialsError>()("CredentialsError", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 500, body: { "/_tag": "CredentialsError" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error500Body | Error500Body4 | Error500Body2 | Error500Body3 | string;
+}
 
 export class ExecutorKeyRefused
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ExecutorKeyRefused>()("ExecutorKeyRefused", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "ExecutorKeyRefused" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body7 | string;
+}
 
 export class FeedbackDisabled
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<FeedbackDisabled>()("FeedbackDisabled", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4704, __c147, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "FeedbackDisabled" } }],
-  ) {}
+  )
+{
+  declare readonly body?: FeedbackDisabledEncoded | string;
+}
 
 /** Executor could not confirm that the feedback was received. Try again later. */
 export class FeedbackUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<FeedbackUnavailable>()("FeedbackUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "FeedbackUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error503Body5 | string;
+}
 
 /** This request did not meet Executor's access checks. Open Executor directly in your browser and try again. If it still fails, copy the fix prompt into your agent to investigate. */
 export class Forbidden
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Forbidden>()("Forbidden", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4576, __c143, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403, body: { "/_tag": "Forbidden" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error403Body
+    | Error403Body5
+    | Error403Body9
+    | Error403Body2
+    | Error403Body3
+    | Error403Body4
+    | ForbiddenEncoded
+    | Error403Body7
+    | Error403Body8
+    | Error403Body6
+    | string;
+}
 
 export class FrameworkVersionMismatch
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<FrameworkVersionMismatch>()("FrameworkVersionMismatch", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4737, __c148, 1)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "FrameworkVersionMismatch" } }],
-  ) {}
+  )
+{
+  declare readonly body?: FrameworkVersionMismatchEncoded | string;
+}
 
 export class FullListingNameRequired
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<FullListingNameRequired>()("FullListingNameRequired", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "FullListingNameRequired" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body12 | string;
+}
 
 export class GroupConflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<GroupConflict>()("GroupConflict", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "GroupConflict" } }],
-  ) {}
+  )
+{
+  declare readonly body?: GroupConflictEncoded | string;
+}
 
 /** This group does not exist, or you are not a member of it. */
 export class GroupNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<GroupNotFound>()("GroupNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4608, __c144, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "GroupNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: GroupNotFoundEncoded | string;
+}
 
 /** Executor could not read or save groups. Try again. */
 export class GroupsUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<GroupsUnavailable>()("GroupsUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "GroupsUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error503Body4 | string;
+}
 
 export class InputInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<InputInvalid>()("InputInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "InputInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body8 | string;
+}
 
 /** Executor could not check the setup help for the raw HTML, images and links it refuses. It never saves help unchecked, so nothing changed. Try again in a moment. */
 export class MarkdownUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<MarkdownUnavailable>()("MarkdownUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "MarkdownUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error503Body7 | Error503Body | string;
+}
 
 /** Another OAuth client for this service has this client ID and secret, now or before its details were edited. Use the existing client, or enter the details of a different client. */
 export class OAuthClientExists
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthClientExists>()("OAuthClientExists", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "OAuthClientExists" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body14 | string;
+}
 
 /** This client was created automatically, so it keeps the registration the service issued. Register a client from the service's developer settings to use other details. */
 export class OAuthClientNotEditable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthClientNotEditable>()("OAuthClientNotEditable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "OAuthClientNotEditable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body14 | string;
+}
 
 /** This OAuth client is not available for this service. Choose another OAuth client, or ask an administrator to register one. */
 export class OAuthClientNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthClientNotFound>()("OAuthClientNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "OAuthClientNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body13 | Error404Body17 | string;
+}
 
 /** None of this service's sign-in methods uses an OAuth client that can be shared. Connect accounts for this service directly from its app. */
 export class OAuthClientsUnsupported
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthClientsUnsupported>()("OAuthClientsUnsupported", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4800, __c150, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "OAuthClientsUnsupported" } }],
-  ) {}
+  )
+{
+  declare readonly body?: OAuthClientsUnsupportedEncoded | string;
+}
 
 export class OAuthClientUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthClientUnavailable>()("OAuthClientUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "OAuthClientUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body12 | string;
+}
 
 export class OAuthCompletionFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthCompletionFailed>()("OAuthCompletionFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "OAuthCompletionFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body6 | string;
+}
 
 export class OAuthReconnectRequired
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthReconnectRequired>()("OAuthReconnectRequired", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [
       { status: 409, body: { "/_tag": "OAuthReconnectRequired" } },
       { status: 500, body: { "/_tag": "OAuthReconnectRequired" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error500Body4
+    | Error409Body
+    | Error500Body
+    | Error409Body9
+    | Error409Body2
+    | Error500Body2
+    | Error409Body8
+    | Error409Body13
+    | Error500Body3
+    | string;
+}
 
 export class OAuthRenewalFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthRenewalFailed>()("OAuthRenewalFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4833, __c151, 1)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [
       { status: 502, body: { "/_tag": "OAuthRenewalFailed" } },
       { status: 500, body: { "/_tag": "OAuthRenewalFailed" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error500Body4
+    | Error500Body
+    | Error502Body
+    | Error502Body2
+    | Error502Body3
+    | Error500Body2
+    | OAuthRenewalFailedEncoded
+    | Error500Body3
+    | Error502Body4
+    | string;
+}
 
 export class OAuthSetupFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OAuthSetupFailed>()("OAuthSetupFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "OAuthSetupFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body6 | string;
+}
 
 /** Your current membership or role does not allow this action in this organization. Check that you're using the right account and organization. Copy the fix prompt into your agent to investigate the missing access. */
 export class OrganizationForbidden
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OrganizationForbidden>()("OrganizationForbidden", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4576, __c143, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403, body: { "/_tag": "OrganizationForbidden" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error403Body
+    | Error403Body5
+    | Error403Body9
+    | Error403Body2
+    | Error403Body3
+    | Error403Body4
+    | OrganizationForbiddenEncoded
+    | Error403Body7
+    | Error403Body8
+    | Error403Body6
+    | string;
+}
 
 /** The organization icon upload is not a supported image within the size limit. */
 export class OrganizationIconInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OrganizationIconInvalid>()("OrganizationIconInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "OrganizationIconInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body9 | string;
+}
 
 /** This organization has no uploaded icon. */
 export class OrganizationIconNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OrganizationIconNotFound>()("OrganizationIconNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4608, __c144, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "OrganizationIconNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: OrganizationIconNotFoundEncoded | string;
+}
 
 /** Executor's image storage could not complete this request. Try again. */
 export class OrganizationIconUnavailable
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<OrganizationIconUnavailable>()("OrganizationIconUnavailable", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "OrganizationIconUnavailable" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error503Body3 | string;
+}
 
 /** Executor could not find the requested service configuration. Close this form and reload the app. If the service is still missing, copy the fix prompt into your agent to repair its configuration. */
 export class ProviderNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ProviderNotFound>()("ProviderNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "ProviderNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error404Body12
+    | Error404Body13
+    | Error404Body2
+    | Error404Body11
+    | Error404Body17
+    | Error404Body16
+    | string;
+}
 
 export class RegistryError
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<RegistryError>()("RegistryError", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "RegistryError" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body11 | Error400Body12 | string;
+}
 
 export class RequestInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<RequestInvalid>()("RequestInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(66, __c2, 2)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "RequestInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | RequestInvalidEncoded
+    | Error400Body6
+    | Error400Body11
+    | Error400Body
+    | Error400Body5
+    | Error400Body10
+    | Error400Body2
+    | Error400Body3
+    | Error400Body7
+    | Error400Body4
+    | Error400Body8
+    | Error400Body12
+    | Error400Body9
+    | string;
+}
 
 export class RequirementMismatch
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<RequirementMismatch>()("RequirementMismatch", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4864, __c152, 0)),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "RequirementMismatch" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body | RequirementMismatchEncoded | string;
+}
 
 /** The schedule changed or is already running. Read the schedule again before retrying. */
 export class ScheduleConflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ScheduleConflict>()("ScheduleConflict", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "ScheduleConflict" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body9 | string;
+}
 
 /** The schedule's timing does not produce a valid future occurrence. */
 export class ScheduleInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ScheduleInvalid>()("ScheduleInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "ScheduleInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body5 | string;
+}
 
 /** The app's current version does not declare this schedule, or the schedule run is not waiting for approval. */
 export class ScheduleNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ScheduleNotFound>()("ScheduleNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "ScheduleNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body10 | string;
+}
 
 export class SkillDefinitionInvalid
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<SkillDefinitionInvalid>()("SkillDefinitionInvalid", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "SkillDefinitionInvalid" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body2 | Error400Body4 | string;
+}
 
 /** The app's skills changed since the requested revision. List the skills again and read the current revision. */
 export class SkillRevisionChanged
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<SkillRevisionChanged>()("SkillRevisionChanged", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "SkillRevisionChanged" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body8 | string;
+}
 
 export class SourceError
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<SourceError>()("SourceError", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [
       { status: 400, body: { "/_tag": "SourceError" } },
@@ -672,183 +1648,431 @@ export class SourceError
       { status: 413, body: { "/_tag": "SourceError" } },
       { status: 503, body: { "/_tag": "SourceError" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error400Body11
+    | Error403Body9
+    | Error404Body19
+    | Error409Body15
+    | SourceLimitEncoded
+    | Error503Body7
+    | Error400Body2
+    | Error403Body2
+    | Error404Body5
+    | Error409Body3
+    | Error503Body
+    | Error400Body3
+    | Error403Body4
+    | Error404Body7
+    | Error409Body5
+    | Error503Body2
+    | Error400Body12
+    | string;
+}
 
 export class SourcePathConflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<SourcePathConflict>()("SourcePathConflict", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "SourcePathConflict" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body11 | Error400Body2 | Error400Body3 | Error400Body12 | string;
+}
 
 export class SourcePathNotUnicode
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<SourcePathNotUnicode>()("SourcePathNotUnicode", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400, body: { "/_tag": "SourcePathNotUnicode" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error400Body11 | Error400Body2 | Error400Body3 | Error400Body12 | string;
+}
 
 /** The app's source changed since it was read. Read the latest source, reapply the change, then commit against the new revision. */
 export class SourceRevisionChanged
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<SourceRevisionChanged>()("SourceRevisionChanged", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "SourceError", "/reason": "conflict" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body15 | string;
+}
 
 export class StorageError
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<StorageError>()("StorageError", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(4896, __c153, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 500, body: { "/_tag": "StorageError" } }],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | StorageErrorEncoded
+    | Error500Body
+    | Error500Body4
+    | Error500Body2
+    | Error500Body3
+    | string;
+}
 
 export class ToolApprovalRequired
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolApprovalRequired>()("ToolApprovalRequired", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "ToolApprovalRequired" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body13 | string;
+}
 
 export class ToolBlocked
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolBlocked>()("ToolBlocked", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403, body: { "/_tag": "ToolBlocked" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error403Body7 | Error403Body6 | string;
+}
 
 export class ToolCallFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolCallFailed>()("ToolCallFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 502, body: { "/_tag": "ToolCallFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error502Body4 | string;
+}
 
 /** Executor stopped reading the tool call log because it took too long. Try again, or narrow the time range, filters or search. */
 export class ToolCallLogBusy
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolCallLogBusy>()("ToolCallLogBusy", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 503, body: { "/_tag": "ToolCallLogBusy" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error503Body6 | string;
+}
 
 export class ToolElicitationFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolElicitationFailed>()("ToolElicitationFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "ToolElicitationFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body8 | string;
+}
 
 export class ToolKindMismatch
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolKindMismatch>()("ToolKindMismatch", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "ToolKindMismatch" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body13 | string;
+}
 
 export class ToolListingTimedOut
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolListingTimedOut>()("ToolListingTimedOut", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(4960, __c155, 0)),
+          /*@__PURE__*/ S.suspend(() => __S(4961, __c155, 1)),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withTimeoutError),
     [{ status: 504, body: { "/_tag": "ToolListingTimedOut" } }],
-  ) {}
+  )
+{
+  declare readonly body?: ToolListingTimedOutEncoded | ToolListingTimedOutWithReference | string;
+}
 
 export class ToolNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolNotFound>()("ToolNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "ToolNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body14 | Error404Body15 | string;
+}
 
 export class ToolPolicyFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolPolicyFailed>()("ToolPolicyFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 500, body: { "/_tag": "ToolPolicyFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error500Body3 | string;
+}
 
 export class ToolRunApprovalRefused
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<ToolRunApprovalRefused>()("ToolRunApprovalRefused", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403, body: { "/_tag": "ToolRunApprovalRefused" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error403Body8 | string;
+}
 
 export class Unauthorized
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Unauthorized>()("Unauthorized", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(4992, __c156, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 401, body: { "/_tag": "Unauthorized" } }],
-  ) {}
+  )
+{
+  declare readonly body?: UnauthorizedEncoded | string;
+}
 
 export class VersionBuildFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<VersionBuildFailed>()("VersionBuildFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "VersionBuildFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body9 | Error422Body4 | Error422Body3 | string;
+}
 
 /** Executor could not find the requested version for this app. Reload the app to use its current version. If this continues, check Versions. */
 export class VersionNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<VersionNotFound>()("VersionNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => __S(4896, __c153, 0)),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          /*@__PURE__*/ S.suspend(() => S.Unknown),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [
       { status: 404, body: { "/_tag": "VersionNotFound" } },
       { status: 500, body: { "/_tag": "VersionNotFound" } },
     ],
-  ) {}
+  )
+{
+  declare readonly body?:
+    | Error404Body8
+    | StorageErrorEncoded
+    | Error500Body4
+    | Error404Body6
+    | Error404Body19
+    | Error404Body3
+    | Error500Body
+    | Error404Body10
+    | Error404Body7
+    | Error404Body14
+    | Error404Body4
+    | Error500Body2
+    | Error404Body9
+    | Error404Body15
+    | Error500Body3
+    | string;
+}
 
 /** The webhook subscription is busy or changed since it was read. Read it again, then retry; a reused key must keep its configuration. */
 export class WebhookConflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<WebhookConflict>()("WebhookConflict", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409, body: { "/_tag": "WebhookConflict" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error409Body | string;
+}
 
 export class WebhookFailed
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<WebhookFailed>()("WebhookFailed", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422, body: { "/_tag": "WebhookFailed" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error422Body2 | string;
+}
 
 /** No webhook subscription with this key exists for this app. */
 export class WebhookNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<WebhookNotFound>()("WebhookNotFound", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404, body: { "/_tag": "WebhookNotFound" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body3 | string;
+}
 
 export class WorkflowFailure
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<WorkflowFailure>()("WorkflowFailure", {
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => S.Unknown), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+      retryAfter: /*@__PURE__*/ S.optional(S.Duration),
     }).pipe(C.withServerError),
     [{ status: 500, body: { "/_tag": "WorkflowFailure" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error500Body2 | string;
+}
 
 export interface AccountsCheckCredentialsRequest {
   organization: string;
@@ -864,19 +2088,19 @@ export type AccountsCheckCredentialsResponseBodyStatus =
   | "upstream_unavailable"
   | "check_failed";
 export interface AccountsCheckCredentialsResponseBodyInfo {
-  externalId?: string;
-  displayName?: string;
-  username?: string;
-  email?: string;
-  avatarUrl?: string;
-  profileUrl?: string;
+  externalId?: string | undefined;
+  displayName?: string | undefined;
+  username?: string | undefined;
+  email?: string | undefined;
+  avatarUrl?: string | undefined;
+  profileUrl?: string | undefined;
 }
 export interface AccountsCheckCredentialsResponseBody {
   status: AccountsCheckCredentialsResponseBodyStatus;
   info: AccountsCheckCredentialsResponseBodyInfo | null;
-  message?: string;
+  message?: string | undefined;
 }
-export type AccountsCheckCredentialsResponse = AccountsCheckCredentialsResponseBody;
+export type AccountsCheckCredentialsResponse = AccountsCheckCredentialsResponseBody | null;
 export interface AccountsCompleteOAuthRequest {
   organization: string;
   connection: string;
@@ -955,11 +2179,11 @@ export type AccountsConnectionResponseProviderDefinitionAuthValueCase0RequestLis
 export interface AccountsConnectionResponseProviderDefinitionAuthValueCase0 {
   type: AccountsConnectionResponseProviderDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase0PlainList;
-  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase0RawList;
-  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase0RequestList;
+  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase0PlainList | undefined;
+  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase0RawList | undefined;
+  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase0RequestList | undefined;
 }
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase1Type = "oauth2";
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenRequestFormat =
@@ -1035,24 +2259,32 @@ export type AccountsConnectionResponseProviderDefinitionAuthValueCase1RequestLis
   Array<AccountsConnectionResponseProviderDefinitionAuthValueCase1RequestItem>;
 export interface AccountsConnectionResponseProviderDefinitionAuthValueCase1 {
   type: AccountsConnectionResponseProviderDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: AccountsConnectionResponseProviderDefinitionAuthValueCase1Grant;
-  authorizationParams?: AccountsConnectionResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: AccountsConnectionResponseProviderDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: AccountsConnectionResponseProviderDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: AccountsConnectionResponseProviderDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase1PlainList;
-  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase1RawList;
-  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase1RequestList;
+  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase1PlainList | undefined;
+  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase1RawList | undefined;
+  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase1RequestList | undefined;
 }
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase2Type = "oauth2";
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase2TokenRequestFormat =
@@ -1127,26 +2359,34 @@ export type AccountsConnectionResponseProviderDefinitionAuthValueCase2RequestLis
   Array<AccountsConnectionResponseProviderDefinitionAuthValueCase2RequestItem>;
 export interface AccountsConnectionResponseProviderDefinitionAuthValueCase2 {
   type: AccountsConnectionResponseProviderDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: AccountsConnectionResponseProviderDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: AccountsConnectionResponseProviderDefinitionAuthValueCase2Grant;
-  authorizationParams?: AccountsConnectionResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: AccountsConnectionResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: AccountsConnectionResponseProviderDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: AccountsConnectionResponseProviderDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase2PlainList;
-  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase2RawList;
-  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase2RequestList;
+  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase2PlainList | undefined;
+  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase2RawList | undefined;
+  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase2RequestList | undefined;
 }
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase3Type = "oauth2";
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase3Grant = "client_credentials";
@@ -1217,20 +2457,22 @@ export interface AccountsConnectionResponseProviderDefinitionAuthValueCase3 {
   type: AccountsConnectionResponseProviderDefinitionAuthValueCase3Type;
   grant: AccountsConnectionResponseProviderDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: AccountsConnectionResponseProviderDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: AccountsConnectionResponseProviderDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: AccountsConnectionResponseProviderDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: AccountsConnectionResponseProviderDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase3PlainList;
-  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase3RawList;
-  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase3RequestList;
+  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase3PlainList | undefined;
+  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase3RawList | undefined;
+  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase3RequestList | undefined;
 }
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase4Type = "oauth2";
 export type AccountsConnectionResponseProviderDefinitionAuthValueCase4Grant = "client_credentials";
@@ -1301,20 +2543,22 @@ export interface AccountsConnectionResponseProviderDefinitionAuthValueCase4 {
   type: AccountsConnectionResponseProviderDefinitionAuthValueCase4Type;
   grant: AccountsConnectionResponseProviderDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: AccountsConnectionResponseProviderDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: AccountsConnectionResponseProviderDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: AccountsConnectionResponseProviderDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase4PlainList;
-  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase4RawList;
-  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase4RequestList;
+  plain?: AccountsConnectionResponseProviderDefinitionAuthValueCase4PlainList | undefined;
+  raw?: AccountsConnectionResponseProviderDefinitionAuthValueCase4RawList | undefined;
+  request?: AccountsConnectionResponseProviderDefinitionAuthValueCase4RequestList | undefined;
 }
 export type AccountsConnectionResponseProviderDefinitionAuthValue =
   | AccountsConnectionResponseProviderDefinitionAuthValueCase0
@@ -1329,7 +2573,7 @@ export type AccountsConnectionResponseProviderDefinitionHostsList = Array<string
 export interface AccountsConnectionResponseProviderDefinition {
   name: string;
   auth: AccountsConnectionResponseProviderDefinitionAuthMap;
-  hosts?: AccountsConnectionResponseProviderDefinitionHostsList;
+  hosts?: AccountsConnectionResponseProviderDefinitionHostsList | undefined;
 }
 export interface AccountsConnectionResponseProvider {
   id: string;
@@ -1419,13 +2663,13 @@ export type OAuthSetupFailedEncodedCauseField =
   | "scope";
 export interface OAuthSetupFailedEncodedCause {
   stage: OAuthSetupFailedEncodedCauseStage;
-  status?: number | null;
-  providerError?: OAuthSetupFailedEncodedCauseProviderError | null;
-  field?: OAuthSetupFailedEncodedCauseField | null;
+  status?: number | null | undefined;
+  providerError?: OAuthSetupFailedEncodedCauseProviderError | null | undefined;
+  field?: OAuthSetupFailedEncodedCauseField | null | undefined;
 }
 export interface OAuthSetupFailedEncodedServiceErrorCase0 {
   error: string;
-  description?: string | null;
+  description?: string | null | undefined;
 }
 export interface OAuthSetupFailedEncodedServiceErrorCase1 {
   body: string;
@@ -1440,11 +2684,11 @@ export interface OAuthSetupFailedEncodedRecovery {
 export interface OAuthSetupFailedEncoded {
   _tag: OAuthSetupFailedEncodedTag;
   reason: OAuthSetupFailedEncodedReason;
-  callbackUrl?: string | null;
-  operatorScopes?: OAuthSetupFailedEncodedOperatorScopes | null;
-  cause?: OAuthSetupFailedEncodedCause | null;
-  serviceError?: OAuthSetupFailedEncodedServiceError | null;
-  retryAfter?: string | null;
+  callbackUrl?: string | null | undefined;
+  operatorScopes?: OAuthSetupFailedEncodedOperatorScopes | null | undefined;
+  cause?: OAuthSetupFailedEncodedCause | null | undefined;
+  serviceError?: OAuthSetupFailedEncodedServiceError | null | undefined;
+  retryAfter?: string | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -1512,9 +2756,9 @@ export type OAuthCompletionFailedEncodedCauseField =
   | "scope";
 export interface OAuthCompletionFailedEncodedCause {
   stage: OAuthCompletionFailedEncodedCauseStage;
-  status?: number | null;
-  providerError?: OAuthCompletionFailedEncodedCauseProviderError | null;
-  field?: OAuthCompletionFailedEncodedCauseField | null;
+  status?: number | null | undefined;
+  providerError?: OAuthCompletionFailedEncodedCauseProviderError | null | undefined;
+  field?: OAuthCompletionFailedEncodedCauseField | null | undefined;
 }
 export type OAuthCompletionFailedEncodedServiceErrorCase0 =
   OAuthSetupFailedEncodedServiceErrorCase0;
@@ -1544,10 +2788,10 @@ export type OAuthCompletionFailedEncodedRecovery = OAuthSetupFailedEncodedRecove
 export interface OAuthCompletionFailedEncoded {
   _tag: OAuthCompletionFailedEncodedTag;
   reason: OAuthCompletionFailedEncodedReason;
-  cause?: OAuthCompletionFailedEncodedCause | null;
-  serviceError?: OAuthCompletionFailedEncodedServiceError | null;
-  retryAfter?: string | null;
-  resource?: OAuthCompletionFailedEncodedResource | null;
+  cause?: OAuthCompletionFailedEncodedCause | null | undefined;
+  serviceError?: OAuthCompletionFailedEncodedServiceError | null | undefined;
+  retryAfter?: string | null | undefined;
+  resource?: OAuthCompletionFailedEncodedResource | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -1584,7 +2828,7 @@ export interface AccountsConnectionResponseStateCase0Failure {
 }
 export interface AccountsConnectionResponseStateCase0 {
   status: AccountsConnectionResponseStateCase0Status;
-  failure?: AccountsConnectionResponseStateCase0Failure | null;
+  failure?: AccountsConnectionResponseStateCase0Failure | null | undefined;
 }
 export type AccountsConnectionResponseStateCase1Status = "cancelled";
 export interface AccountsConnectionResponseStateCase1 {
@@ -1683,14 +2927,17 @@ export type AccountsOauthSetupResponseBodyCase0ClientsList =
 export interface AccountsOauthSetupResponseBodyCase0 {
   mode: AccountsOauthSetupResponseBodyCase0Mode;
   scopes: AccountsOauthSetupResponseBodyCase0ScopesList;
-  firstParty?: AccountsOauthSetupResponseBodyCase0FirstParty;
-  operatorScopeRefusal?: AccountsOauthSetupResponseBodyCase0OperatorScopeRefusal;
+  firstParty?: AccountsOauthSetupResponseBodyCase0FirstParty | undefined;
+  operatorScopeRefusal?: AccountsOauthSetupResponseBodyCase0OperatorScopeRefusal | undefined;
   resource: AccountsOauthSetupResponseBodyCase0Resource;
   grant: AccountsOauthSetupResponseBodyCase0Grant;
   issuer: string;
-  tokenEndpointAuthMethod?: AccountsOauthSetupResponseBodyCase0TokenEndpointAuthMethod | null;
-  userScopes?: AccountsOauthSetupResponseBodyCase0UserScopesList | null;
-  chooseAgain?: boolean;
+  tokenEndpointAuthMethod?:
+    | AccountsOauthSetupResponseBodyCase0TokenEndpointAuthMethod
+    | null
+    | undefined;
+  userScopes?: AccountsOauthSetupResponseBodyCase0UserScopesList | null | undefined;
+  chooseAgain?: boolean | undefined;
   clients: AccountsOauthSetupResponseBodyCase0ClientsList;
 }
 export type AccountsOauthSetupResponseBodyCase1Mode = "automatic" | "client-required";
@@ -1754,8 +3001,8 @@ export type AccountsOauthSetupResponseBodyCase1ClientsList =
 export interface AccountsOauthSetupResponseBodyCase1 {
   mode: AccountsOauthSetupResponseBodyCase1Mode;
   scopes: AccountsOauthSetupResponseBodyCase1ScopesList;
-  firstParty?: AccountsOauthSetupResponseBodyCase0FirstParty;
-  operatorScopeRefusal?: AccountsOauthSetupResponseBodyCase1OperatorScopeRefusal;
+  firstParty?: AccountsOauthSetupResponseBodyCase0FirstParty | undefined;
+  operatorScopeRefusal?: AccountsOauthSetupResponseBodyCase1OperatorScopeRefusal | undefined;
   resource: AccountsOauthSetupResponseBodyCase1Resource;
   grant: AccountsOauthSetupResponseBodyCase1Grant;
   tokenEndpointAuthMethod: AccountsOauthSetupResponseBodyCase1TokenEndpointAuthMethod;
@@ -1773,7 +3020,7 @@ export interface AccountsStartOAuthRequestClientCase1 {
 }
 export interface AccountsStartOAuthRequestClientCase2 {
   clientId: string;
-  clientSecret?: Redacted.Redacted<string> | null;
+  clientSecret?: Redacted.Redacted<string> | null | undefined;
 }
 export type AccountsStartOAuthRequestClient =
   | AccountsStartOAuthRequestClientCase0
@@ -1783,9 +3030,9 @@ export interface AccountsStartOAuthRequest {
   organization: string;
   connection: string;
   method: string;
-  label?: string | null;
-  client?: AccountsStartOAuthRequestClient | null;
-  chooseAgain?: boolean | null;
+  label?: string | null | undefined;
+  client?: AccountsStartOAuthRequestClient | null | undefined;
+  chooseAgain?: boolean | null | undefined;
 }
 export type AccountsStartOAuthResponseBodyCase0Status = "redirect";
 export type AccountsStartOAuthResponseBodyCase0OwnClientUnavailable =
@@ -1796,7 +3043,7 @@ export interface AccountsStartOAuthResponseBodyCase0 {
   authorizationUrl: string;
   expiresAt: string;
   redirectUri: string;
-  ownClientUnavailable?: AccountsStartOAuthResponseBodyCase0OwnClientUnavailable;
+  ownClientUnavailable?: AccountsStartOAuthResponseBodyCase0OwnClientUnavailable | undefined;
 }
 export type AccountsStartOAuthResponseBodyCase1Status = "completed";
 export type AccountsStartOAuthResponseBodyCase1Account = AccountsConnectionResponseReconnectAccount;
@@ -1811,10 +3058,10 @@ export type AccountsStartOAuthResponse = AccountsStartOAuthResponseBody;
 export interface ActivateAppRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
-  expectedVersion?: string | null;
-  expectedDeployment?: string | null;
+  version?: string | undefined;
+  deployment?: string | undefined;
+  expectedVersion?: string | null | undefined;
+  expectedDeployment?: string | null | undefined;
 }
 export interface ActivateAppResponseCopiedFrom {
   reference: string;
@@ -1823,10 +3070,10 @@ export interface ActivateAppResponseCopiedFrom {
 }
 export interface ActivateAppResponseRequirementsCapabilities {
   skills: boolean;
-  toolIndex?: boolean;
-  skillSources?: boolean;
-  scheduledTools?: boolean;
-  sharedDefinitions?: boolean;
+  toolIndex?: boolean | undefined;
+  skillSources?: boolean | undefined;
+  scheduledTools?: boolean | undefined;
+  sharedDefinitions?: boolean | undefined;
 }
 export type ActivateAppResponseRequirementsDatabaseValueFieldsValueKind =
   | "string"
@@ -1840,9 +3087,9 @@ export type ActivateAppResponseRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface ActivateAppResponseRequirementsDatabaseValueFieldsValue {
   kind: ActivateAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: ActivateAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: ActivateAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type ActivateAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: ActivateAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -1925,11 +3172,13 @@ export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
 export interface ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -2009,24 +3258,36 @@ export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1
   Array<ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -2106,26 +3367,36 @@ export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2
   Array<ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -2202,20 +3473,26 @@ export interface ActivateAppResponseRequirementsAccountsValueDefinitionAuthValue
   type: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -2292,20 +3569,24 @@ export interface ActivateAppResponseRequirementsAccountsValueDefinitionAuthValue
   type: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | ActivateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -2320,15 +3601,15 @@ export type ActivateAppResponseRequirementsAccountsValueDefinitionHostsList = Ar
 export interface ActivateAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: ActivateAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: ActivateAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: ActivateAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface ActivateAppResponseRequirementsAccountsValue {
-  scope?: ActivateAppResponseRequirementsAccountsValueScope;
+  scope?: ActivateAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: ActivateAppResponseRequirementsAccountsValueDefinition;
   cardinality: ActivateAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type ActivateAppResponseRequirementsAccountsMap = {
   [key: string]: ActivateAppResponseRequirementsAccountsValue | undefined;
@@ -2345,19 +3626,19 @@ export type ActivateAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type ActivateAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface ActivateAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ActivateAppResponseRequirementsIconsItemSizesList;
-  theme?: ActivateAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ActivateAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: ActivateAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type ActivateAppResponseRequirementsIconsList =
   Array<ActivateAppResponseRequirementsIconsItem>;
 export interface ActivateAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: ActivateAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: ActivateAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: ActivateAppResponseRequirementsAccountsMap;
-  events?: ActivateAppResponseRequirementsEventsMap;
-  icons?: ActivateAppResponseRequirementsIconsList;
+  events?: ActivateAppResponseRequirementsEventsMap | undefined;
+  icons?: ActivateAppResponseRequirementsIconsList | undefined;
 }
 export interface ActivateAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -2367,8 +3648,8 @@ export interface ActivateAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: ActivateAppResponseRequirements;
   createdAt: string;
@@ -2376,8 +3657,8 @@ export interface ActivateAppResponse {
 export interface AppDataQueryRequest {
   organization: string;
   app: string;
-  version?: string | null;
-  deployment?: string | null;
+  version?: string | null | undefined;
+  deployment?: string | null | undefined;
   name: string;
   input: unknown;
 }
@@ -2436,7 +3717,7 @@ export interface CheckAccountResponseAppsItemCheck {
   status: CheckAccountResponseAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface CheckAccountResponseAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -2503,7 +3784,7 @@ export interface CompleteWebhookSetupRequest {
   subscription: string;
   revision: string;
   state: unknown;
-  secret?: Redacted.Redacted<string> | null;
+  secret?: Redacted.Redacted<string> | null | undefined;
 }
 export type CompleteWebhookSetupResponseStatus =
   | "pending"
@@ -2520,8 +3801,8 @@ export interface CompleteWebhookSetupResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -2533,7 +3814,7 @@ export interface ConnectAppAccountRequest {
   organization: string;
   app: string;
   requirement: string;
-  account?: string | null;
+  account?: string | null | undefined;
 }
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase0Type = "secrets";
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase0PlainList = Array<string>;
@@ -2594,11 +3875,11 @@ export type ConnectAppAccountResponseProviderDefinitionAuthValueCase0RequestList
 export interface ConnectAppAccountResponseProviderDefinitionAuthValueCase0 {
   type: ConnectAppAccountResponseProviderDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase0PlainList;
-  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase0RawList;
-  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase0RequestList;
+  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase0PlainList | undefined;
+  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase0RawList | undefined;
+  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase0RequestList | undefined;
 }
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase1Type = "oauth2";
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat =
@@ -2673,24 +3954,32 @@ export type ConnectAppAccountResponseProviderDefinitionAuthValueCase1RequestList
   Array<ConnectAppAccountResponseProviderDefinitionAuthValueCase1RequestItem>;
 export interface ConnectAppAccountResponseProviderDefinitionAuthValueCase1 {
   type: ConnectAppAccountResponseProviderDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1Grant;
-  authorizationParams?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1PlainList;
-  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1RawList;
-  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1RequestList;
+  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1PlainList | undefined;
+  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1RawList | undefined;
+  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase1RequestList | undefined;
 }
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase2Type = "oauth2";
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat =
@@ -2765,26 +4054,34 @@ export type ConnectAppAccountResponseProviderDefinitionAuthValueCase2RequestList
   Array<ConnectAppAccountResponseProviderDefinitionAuthValueCase2RequestItem>;
 export interface ConnectAppAccountResponseProviderDefinitionAuthValueCase2 {
   type: ConnectAppAccountResponseProviderDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2Grant;
-  authorizationParams?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ConnectAppAccountResponseProviderDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2PlainList;
-  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2RawList;
-  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2RequestList;
+  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2PlainList | undefined;
+  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2RawList | undefined;
+  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase2RequestList | undefined;
 }
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase3Type = "oauth2";
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase3Grant = "client_credentials";
@@ -2855,20 +4152,22 @@ export interface ConnectAppAccountResponseProviderDefinitionAuthValueCase3 {
   type: ConnectAppAccountResponseProviderDefinitionAuthValueCase3Type;
   grant: ConnectAppAccountResponseProviderDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ConnectAppAccountResponseProviderDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3PlainList;
-  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3RawList;
-  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3RequestList;
+  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3PlainList | undefined;
+  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3RawList | undefined;
+  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase3RequestList | undefined;
 }
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase4Type = "oauth2";
 export type ConnectAppAccountResponseProviderDefinitionAuthValueCase4Grant = "client_credentials";
@@ -2939,20 +4238,22 @@ export interface ConnectAppAccountResponseProviderDefinitionAuthValueCase4 {
   type: ConnectAppAccountResponseProviderDefinitionAuthValueCase4Type;
   grant: ConnectAppAccountResponseProviderDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ConnectAppAccountResponseProviderDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectAppAccountResponseProviderDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ConnectAppAccountResponseProviderDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4PlainList;
-  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4RawList;
-  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4RequestList;
+  plain?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4PlainList | undefined;
+  raw?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4RawList | undefined;
+  request?: ConnectAppAccountResponseProviderDefinitionAuthValueCase4RequestList | undefined;
 }
 export type ConnectAppAccountResponseProviderDefinitionAuthValue =
   | ConnectAppAccountResponseProviderDefinitionAuthValueCase0
@@ -2967,7 +4268,7 @@ export type ConnectAppAccountResponseProviderDefinitionHostsList = Array<string>
 export interface ConnectAppAccountResponseProviderDefinition {
   name: string;
   auth: ConnectAppAccountResponseProviderDefinitionAuthMap;
-  hosts?: ConnectAppAccountResponseProviderDefinitionHostsList;
+  hosts?: ConnectAppAccountResponseProviderDefinitionHostsList | undefined;
 }
 export interface ConnectAppAccountResponseProvider {
   id: string;
@@ -2987,7 +4288,7 @@ export interface ConnectAppAccountResponseStateCase0Failure {
 }
 export interface ConnectAppAccountResponseStateCase0 {
   status: ConnectAppAccountResponseStateCase0Status;
-  failure?: ConnectAppAccountResponseStateCase0Failure | null;
+  failure?: ConnectAppAccountResponseStateCase0Failure | null | undefined;
 }
 export type ConnectAppAccountResponseStateCase1Status = "cancelled";
 export interface ConnectAppAccountResponseStateCase1 {
@@ -3019,7 +4320,7 @@ export interface ConnectUserAccountRequest {
   organization: string;
   app: string;
   requirement: string;
-  account?: string | null;
+  account?: string | null | undefined;
 }
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase0Type = "secrets";
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase0PlainList = Array<string>;
@@ -3080,11 +4381,11 @@ export type ConnectUserAccountResponseProviderDefinitionAuthValueCase0RequestLis
 export interface ConnectUserAccountResponseProviderDefinitionAuthValueCase0 {
   type: ConnectUserAccountResponseProviderDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase0PlainList;
-  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase0RawList;
-  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase0RequestList;
+  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase0PlainList | undefined;
+  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase0RawList | undefined;
+  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase0RequestList | undefined;
 }
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase1Type = "oauth2";
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat =
@@ -3159,24 +4460,32 @@ export type ConnectUserAccountResponseProviderDefinitionAuthValueCase1RequestLis
   Array<ConnectUserAccountResponseProviderDefinitionAuthValueCase1RequestItem>;
 export interface ConnectUserAccountResponseProviderDefinitionAuthValueCase1 {
   type: ConnectUserAccountResponseProviderDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1Grant;
-  authorizationParams?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1PlainList;
-  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1RawList;
-  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1RequestList;
+  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1PlainList | undefined;
+  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1RawList | undefined;
+  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase1RequestList | undefined;
 }
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase2Type = "oauth2";
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat =
@@ -3251,26 +4560,34 @@ export type ConnectUserAccountResponseProviderDefinitionAuthValueCase2RequestLis
   Array<ConnectUserAccountResponseProviderDefinitionAuthValueCase2RequestItem>;
 export interface ConnectUserAccountResponseProviderDefinitionAuthValueCase2 {
   type: ConnectUserAccountResponseProviderDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2Grant;
-  authorizationParams?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ConnectUserAccountResponseProviderDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2PlainList;
-  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2RawList;
-  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2RequestList;
+  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2PlainList | undefined;
+  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2RawList | undefined;
+  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase2RequestList | undefined;
 }
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase3Type = "oauth2";
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase3Grant = "client_credentials";
@@ -3341,20 +4658,22 @@ export interface ConnectUserAccountResponseProviderDefinitionAuthValueCase3 {
   type: ConnectUserAccountResponseProviderDefinitionAuthValueCase3Type;
   grant: ConnectUserAccountResponseProviderDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ConnectUserAccountResponseProviderDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3PlainList;
-  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3RawList;
-  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3RequestList;
+  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3PlainList | undefined;
+  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3RawList | undefined;
+  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase3RequestList | undefined;
 }
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase4Type = "oauth2";
 export type ConnectUserAccountResponseProviderDefinitionAuthValueCase4Grant = "client_credentials";
@@ -3425,20 +4744,22 @@ export interface ConnectUserAccountResponseProviderDefinitionAuthValueCase4 {
   type: ConnectUserAccountResponseProviderDefinitionAuthValueCase4Type;
   grant: ConnectUserAccountResponseProviderDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ConnectUserAccountResponseProviderDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ConnectUserAccountResponseProviderDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ConnectUserAccountResponseProviderDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4PlainList;
-  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4RawList;
-  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4RequestList;
+  plain?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4PlainList | undefined;
+  raw?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4RawList | undefined;
+  request?: ConnectUserAccountResponseProviderDefinitionAuthValueCase4RequestList | undefined;
 }
 export type ConnectUserAccountResponseProviderDefinitionAuthValue =
   | ConnectUserAccountResponseProviderDefinitionAuthValueCase0
@@ -3453,7 +4774,7 @@ export type ConnectUserAccountResponseProviderDefinitionHostsList = Array<string
 export interface ConnectUserAccountResponseProviderDefinition {
   name: string;
   auth: ConnectUserAccountResponseProviderDefinitionAuthMap;
-  hosts?: ConnectUserAccountResponseProviderDefinitionHostsList;
+  hosts?: ConnectUserAccountResponseProviderDefinitionHostsList | undefined;
 }
 export interface ConnectUserAccountResponseProvider {
   id: string;
@@ -3473,7 +4794,7 @@ export interface ConnectUserAccountResponseStateCase0Failure {
 }
 export interface ConnectUserAccountResponseStateCase0 {
   status: ConnectUserAccountResponseStateCase0Status;
-  failure?: ConnectUserAccountResponseStateCase0Failure | null;
+  failure?: ConnectUserAccountResponseStateCase0Failure | null | undefined;
 }
 export type ConnectUserAccountResponseStateCase1Status = "cancelled";
 export interface ConnectUserAccountResponseStateCase1 {
@@ -3527,9 +4848,9 @@ export type CopyAppResponseRequirementsDatabaseValueFieldsValueKind =
 export type CopyAppResponseRequirementsDatabaseValueFieldsValueDefault = string | number | boolean;
 export interface CopyAppResponseRequirementsDatabaseValueFieldsValue {
   kind: CopyAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: CopyAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: CopyAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type CopyAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: CopyAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -3611,11 +4932,11 @@ export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Requ
 export interface CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList | undefined;
 }
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -3694,24 +5015,32 @@ export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Requ
   Array<CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList | undefined;
 }
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -3790,26 +5119,34 @@ export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Requ
   Array<CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList | undefined;
 }
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -3885,20 +5222,22 @@ export interface CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase
   type: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList | undefined;
 }
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -3974,20 +5313,22 @@ export interface CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase
   type: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?: CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList | undefined;
 }
 export type CopyAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | CopyAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -4002,15 +5343,15 @@ export type CopyAppResponseRequirementsAccountsValueDefinitionHostsList = Array<
 export interface CopyAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: CopyAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: CopyAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: CopyAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type CopyAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface CopyAppResponseRequirementsAccountsValue {
-  scope?: CopyAppResponseRequirementsAccountsValueScope;
+  scope?: CopyAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: CopyAppResponseRequirementsAccountsValueDefinition;
   cardinality: CopyAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type CopyAppResponseRequirementsAccountsMap = {
   [key: string]: CopyAppResponseRequirementsAccountsValue | undefined;
@@ -4023,18 +5364,18 @@ export type CopyAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type CopyAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface CopyAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: CopyAppResponseRequirementsIconsItemSizesList;
-  theme?: CopyAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: CopyAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: CopyAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type CopyAppResponseRequirementsIconsList = Array<CopyAppResponseRequirementsIconsItem>;
 export interface CopyAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: CopyAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: CopyAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: CopyAppResponseRequirementsAccountsMap;
-  events?: CopyAppResponseRequirementsEventsMap;
-  icons?: CopyAppResponseRequirementsIconsList;
+  events?: CopyAppResponseRequirementsEventsMap | undefined;
+  icons?: CopyAppResponseRequirementsIconsList | undefined;
 }
 export interface CopyAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -4044,8 +5385,8 @@ export interface CopyAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: CopyAppResponseRequirements;
   createdAt: string;
@@ -4087,8 +5428,8 @@ export interface CopySchedulesRunResponse {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export type DeployNewAppRequestFilesItemCase0Encoding = "base64";
 export interface DeployNewAppRequestFilesItemCase0 {
@@ -4124,9 +5465,9 @@ export type CreateAppResponseRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface CreateAppResponseRequirementsDatabaseValueFieldsValue {
   kind: CreateAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: CreateAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: CreateAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type CreateAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: CreateAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -4209,11 +5550,13 @@ export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Re
 export interface CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -4293,24 +5636,34 @@ export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Re
   Array<CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -4390,26 +5743,36 @@ export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Re
   Array<CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -4486,20 +5849,24 @@ export interface CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCa
   type: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -4576,20 +5943,24 @@ export interface CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCa
   type: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type CreateAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | CreateAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -4604,15 +5975,15 @@ export type CreateAppResponseRequirementsAccountsValueDefinitionHostsList = Arra
 export interface CreateAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: CreateAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: CreateAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: CreateAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type CreateAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface CreateAppResponseRequirementsAccountsValue {
-  scope?: CreateAppResponseRequirementsAccountsValueScope;
+  scope?: CreateAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: CreateAppResponseRequirementsAccountsValueDefinition;
   cardinality: CreateAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type CreateAppResponseRequirementsAccountsMap = {
   [key: string]: CreateAppResponseRequirementsAccountsValue | undefined;
@@ -4625,18 +5996,18 @@ export type CreateAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type CreateAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface CreateAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: CreateAppResponseRequirementsIconsItemSizesList;
-  theme?: CreateAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: CreateAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: CreateAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type CreateAppResponseRequirementsIconsList = Array<CreateAppResponseRequirementsIconsItem>;
 export interface CreateAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: CreateAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: CreateAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: CreateAppResponseRequirementsAccountsMap;
-  events?: CreateAppResponseRequirementsEventsMap;
-  icons?: CreateAppResponseRequirementsIconsList;
+  events?: CreateAppResponseRequirementsEventsMap | undefined;
+  icons?: CreateAppResponseRequirementsIconsList | undefined;
 }
 export interface CreateAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -4646,8 +6017,8 @@ export interface CreateAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: CreateAppResponseRequirements;
   createdAt: string;
@@ -4717,7 +6088,7 @@ export interface CreateMcpConnectionRequestAppsItem {
   app: string;
   runsAs: CreateMcpConnectionRequestAppsItemRunsAsList;
   tools: CreateMcpConnectionRequestAppsItemTools;
-  events?: CreateMcpConnectionRequestAppsItemEvents;
+  events?: CreateMcpConnectionRequestAppsItemEvents | undefined;
 }
 export type CreateMcpConnectionRequestAppsList = Array<CreateMcpConnectionRequestAppsItem>;
 export interface CreateMcpConnectionRequest {
@@ -4776,7 +6147,7 @@ export interface CreateMcpConnectionResponsePolicyAppsItem {
   app: string;
   runsAs: CreateMcpConnectionResponsePolicyAppsItemRunsAsList;
   tools: CreateMcpConnectionResponsePolicyAppsItemTools;
-  events?: CreateMcpConnectionResponsePolicyAppsItemEvents;
+  events?: CreateMcpConnectionResponsePolicyAppsItemEvents | undefined;
 }
 export type CreateMcpConnectionResponsePolicyAppsList =
   Array<CreateMcpConnectionResponsePolicyAppsItem>;
@@ -4814,8 +6185,8 @@ export interface CreateWebhookResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -4847,11 +6218,11 @@ export type DeployAppRequestBodyCase0FilesItem =
 export type DeployAppRequestBodyCase0FilesList = Array<DeployAppRequestBodyCase0FilesItem>;
 export interface DeployAppRequestBodyCase0 {
   files: DeployAppRequestBodyCase0FilesList;
-  commit?: unknown | null;
+  commit?: unknown | null | undefined;
 }
 export interface DeployAppRequestBodyCase1 {
   commit: string;
-  files?: unknown | null;
+  files?: unknown | null | undefined;
 }
 export type DeployAppRequestBody = DeployAppRequestBodyCase0 | DeployAppRequestBodyCase1;
 export interface DeployAppRequest {
@@ -4874,9 +6245,9 @@ export type DeployAppResponseAppRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface DeployAppResponseAppRequirementsDatabaseValueFieldsValue {
   kind: DeployAppResponseAppRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: DeployAppResponseAppRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: DeployAppResponseAppRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type DeployAppResponseAppRequirementsDatabaseValueFieldsMap = {
   [key: string]: DeployAppResponseAppRequirementsDatabaseValueFieldsValue | undefined;
@@ -4959,11 +6330,15 @@ export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase
 export interface DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -5043,24 +6418,38 @@ export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase
   Array<DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -5140,26 +6529,38 @@ export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase
   Array<DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -5236,20 +6637,28 @@ export interface DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValu
   type: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -5326,20 +6735,26 @@ export interface DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValu
   type: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValue =
   | DeployAppResponseAppRequirementsAccountsValueDefinitionAuthValueCase0
@@ -5354,15 +6769,15 @@ export type DeployAppResponseAppRequirementsAccountsValueDefinitionHostsList = A
 export interface DeployAppResponseAppRequirementsAccountsValueDefinition {
   name: string;
   auth: DeployAppResponseAppRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: DeployAppResponseAppRequirementsAccountsValueDefinitionHostsList;
+  hosts?: DeployAppResponseAppRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsValueCardinality = "one" | "many";
 export interface DeployAppResponseAppRequirementsAccountsValue {
-  scope?: DeployAppResponseAppRequirementsAccountsValueScope;
+  scope?: DeployAppResponseAppRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: DeployAppResponseAppRequirementsAccountsValueDefinition;
   cardinality: DeployAppResponseAppRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type DeployAppResponseAppRequirementsAccountsMap = {
   [key: string]: DeployAppResponseAppRequirementsAccountsValue | undefined;
@@ -5376,19 +6791,19 @@ export type DeployAppResponseAppRequirementsIconsItemSizesList = Array<string>;
 export type DeployAppResponseAppRequirementsIconsItemTheme = "light" | "dark";
 export interface DeployAppResponseAppRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: DeployAppResponseAppRequirementsIconsItemSizesList;
-  theme?: DeployAppResponseAppRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: DeployAppResponseAppRequirementsIconsItemSizesList | undefined;
+  theme?: DeployAppResponseAppRequirementsIconsItemTheme | undefined;
 }
 export type DeployAppResponseAppRequirementsIconsList =
   Array<DeployAppResponseAppRequirementsIconsItem>;
 export interface DeployAppResponseAppRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: DeployAppResponseAppRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: DeployAppResponseAppRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: DeployAppResponseAppRequirementsAccountsMap;
-  events?: DeployAppResponseAppRequirementsEventsMap;
-  icons?: DeployAppResponseAppRequirementsIconsList;
+  events?: DeployAppResponseAppRequirementsEventsMap | undefined;
+  icons?: DeployAppResponseAppRequirementsIconsList | undefined;
 }
 export interface DeployAppResponseApp {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -5398,8 +6813,8 @@ export interface DeployAppResponseApp {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string;
-  activeDeployment?: string;
+  activeVersion?: string | undefined;
+  activeDeployment?: string | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: DeployAppResponseAppRequirements;
   createdAt: string;
@@ -5415,8 +6830,8 @@ export interface DeployAppResponseVersion {
 export type DeployAppResponseDeployment = DeployAppResponseVersion;
 export interface DeployAppResponse {
   app: DeployAppResponseApp;
-  version?: DeployAppResponseVersion;
-  deployment?: DeployAppResponseVersion;
+  version?: DeployAppResponseVersion | undefined;
+  deployment?: DeployAppResponseVersion | undefined;
 }
 export type DeployNewAppRequestFilesList = Array<DeployNewAppRequestFilesItem>;
 export interface DeployNewAppRequest {
@@ -5439,9 +6854,9 @@ export type DeployNewAppResponseRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface DeployNewAppResponseRequirementsDatabaseValueFieldsValue {
   kind: DeployNewAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: DeployNewAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: DeployNewAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type DeployNewAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: DeployNewAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -5524,11 +6939,15 @@ export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase
 export interface DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -5608,24 +7027,38 @@ export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase
   Array<DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -5705,26 +7138,38 @@ export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase
   Array<DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -5801,20 +7246,28 @@ export interface DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValu
   type: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -5891,20 +7344,26 @@ export interface DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValu
   type: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | DeployNewAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -5919,15 +7378,15 @@ export type DeployNewAppResponseRequirementsAccountsValueDefinitionHostsList = A
 export interface DeployNewAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: DeployNewAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: DeployNewAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: DeployNewAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface DeployNewAppResponseRequirementsAccountsValue {
-  scope?: DeployNewAppResponseRequirementsAccountsValueScope;
+  scope?: DeployNewAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: DeployNewAppResponseRequirementsAccountsValueDefinition;
   cardinality: DeployNewAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type DeployNewAppResponseRequirementsAccountsMap = {
   [key: string]: DeployNewAppResponseRequirementsAccountsValue | undefined;
@@ -5941,19 +7400,19 @@ export type DeployNewAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type DeployNewAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface DeployNewAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: DeployNewAppResponseRequirementsIconsItemSizesList;
-  theme?: DeployNewAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: DeployNewAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: DeployNewAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type DeployNewAppResponseRequirementsIconsList =
   Array<DeployNewAppResponseRequirementsIconsItem>;
 export interface DeployNewAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: DeployNewAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: DeployNewAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: DeployNewAppResponseRequirementsAccountsMap;
-  events?: DeployNewAppResponseRequirementsEventsMap;
-  icons?: DeployNewAppResponseRequirementsIconsList;
+  events?: DeployNewAppResponseRequirementsEventsMap | undefined;
+  icons?: DeployNewAppResponseRequirementsIconsList | undefined;
 }
 export interface DeployNewAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -5963,8 +7422,8 @@ export interface DeployNewAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string;
-  activeDeployment?: string;
+  activeVersion?: string | undefined;
+  activeDeployment?: string | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: DeployNewAppResponseRequirements;
   createdAt: string;
@@ -5972,8 +7431,8 @@ export interface DeployNewAppResponse {
 export interface DescribeFrameworkRequest {
   organization: string;
   symbol: string;
-  version?: string;
-  digest?: string;
+  version?: string | undefined;
+  digest?: string | undefined;
 }
 export interface DescribeFrameworkResponseReference {
   version: string;
@@ -5993,7 +7452,7 @@ export interface DescribeFrameworkResponseEntry {
   summary: string;
   signatures: DescribeFrameworkResponseEntrySignaturesList;
   /** Declaration of a type, class or value. */
-  definition?: string;
+  definition?: string | undefined;
   tags: DescribeFrameworkResponseEntryTagsList;
   /** The app-authoring skill file that documents this symbol, such as tools.md. */
   docs: string;
@@ -6013,7 +7472,7 @@ export interface DescribeFrameworkResponseTypesItem {
   summary: string;
   signatures: DescribeFrameworkResponseTypesItemSignaturesList;
   /** Declaration of a type, class or value. */
-  definition?: string;
+  definition?: string | undefined;
   tags: DescribeFrameworkResponseTypesItemTagsList;
   /** The app-authoring skill file that documents this symbol, such as tools.md. */
   docs: string;
@@ -6038,7 +7497,7 @@ export interface DescribeFrameworkResponseMatchesItem {
 export type DescribeFrameworkResponseMatchesList = Array<DescribeFrameworkResponseMatchesItem>;
 export interface DescribeFrameworkResponse {
   reference: DescribeFrameworkResponseReference;
-  entry?: DescribeFrameworkResponseEntry;
+  entry?: DescribeFrameworkResponseEntry | undefined;
   types: DescribeFrameworkResponseTypesList;
   examples: DescribeFrameworkResponseExamplesList;
   matches: DescribeFrameworkResponseMatchesList;
@@ -6120,11 +7579,11 @@ export type GetAccountResponseProviderDefinitionAuthValueCase0RequestList =
 export interface GetAccountResponseProviderDefinitionAuthValueCase0 {
   type: GetAccountResponseProviderDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: GetAccountResponseProviderDefinitionAuthValueCase0PlainList;
-  raw?: GetAccountResponseProviderDefinitionAuthValueCase0RawList;
-  request?: GetAccountResponseProviderDefinitionAuthValueCase0RequestList;
+  plain?: GetAccountResponseProviderDefinitionAuthValueCase0PlainList | undefined;
+  raw?: GetAccountResponseProviderDefinitionAuthValueCase0RawList | undefined;
+  request?: GetAccountResponseProviderDefinitionAuthValueCase0RequestList | undefined;
 }
 export type GetAccountResponseProviderDefinitionAuthValueCase1Type = "oauth2";
 export type GetAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat = "form" | "json";
@@ -6197,24 +7656,32 @@ export type GetAccountResponseProviderDefinitionAuthValueCase1RequestList =
   Array<GetAccountResponseProviderDefinitionAuthValueCase1RequestItem>;
 export interface GetAccountResponseProviderDefinitionAuthValueCase1 {
   type: GetAccountResponseProviderDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetAccountResponseProviderDefinitionAuthValueCase1Grant;
-  authorizationParams?: GetAccountResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetAccountResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseProviderDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: GetAccountResponseProviderDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | GetAccountResponseProviderDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetAccountResponseProviderDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetAccountResponseProviderDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: GetAccountResponseProviderDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseProviderDefinitionAuthValueCase1PlainList;
-  raw?: GetAccountResponseProviderDefinitionAuthValueCase1RawList;
-  request?: GetAccountResponseProviderDefinitionAuthValueCase1RequestList;
+  plain?: GetAccountResponseProviderDefinitionAuthValueCase1PlainList | undefined;
+  raw?: GetAccountResponseProviderDefinitionAuthValueCase1RawList | undefined;
+  request?: GetAccountResponseProviderDefinitionAuthValueCase1RequestList | undefined;
 }
 export type GetAccountResponseProviderDefinitionAuthValueCase2Type = "oauth2";
 export type GetAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat = "form" | "json";
@@ -6287,26 +7754,34 @@ export type GetAccountResponseProviderDefinitionAuthValueCase2RequestList =
   Array<GetAccountResponseProviderDefinitionAuthValueCase2RequestItem>;
 export interface GetAccountResponseProviderDefinitionAuthValueCase2 {
   type: GetAccountResponseProviderDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetAccountResponseProviderDefinitionAuthValueCase2Grant;
-  authorizationParams?: GetAccountResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetAccountResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseProviderDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: GetAccountResponseProviderDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | GetAccountResponseProviderDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetAccountResponseProviderDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetAccountResponseProviderDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseProviderDefinitionAuthValueCase2PlainList;
-  raw?: GetAccountResponseProviderDefinitionAuthValueCase2RawList;
-  request?: GetAccountResponseProviderDefinitionAuthValueCase2RequestList;
+  plain?: GetAccountResponseProviderDefinitionAuthValueCase2PlainList | undefined;
+  raw?: GetAccountResponseProviderDefinitionAuthValueCase2RawList | undefined;
+  request?: GetAccountResponseProviderDefinitionAuthValueCase2RequestList | undefined;
 }
 export type GetAccountResponseProviderDefinitionAuthValueCase3Type = "oauth2";
 export type GetAccountResponseProviderDefinitionAuthValueCase3Grant = "client_credentials";
@@ -6375,20 +7850,22 @@ export interface GetAccountResponseProviderDefinitionAuthValueCase3 {
   type: GetAccountResponseProviderDefinitionAuthValueCase3Type;
   grant: GetAccountResponseProviderDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetAccountResponseProviderDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseProviderDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: GetAccountResponseProviderDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseProviderDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetAccountResponseProviderDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseProviderDefinitionAuthValueCase3PlainList;
-  raw?: GetAccountResponseProviderDefinitionAuthValueCase3RawList;
-  request?: GetAccountResponseProviderDefinitionAuthValueCase3RequestList;
+  plain?: GetAccountResponseProviderDefinitionAuthValueCase3PlainList | undefined;
+  raw?: GetAccountResponseProviderDefinitionAuthValueCase3RawList | undefined;
+  request?: GetAccountResponseProviderDefinitionAuthValueCase3RequestList | undefined;
 }
 export type GetAccountResponseProviderDefinitionAuthValueCase4Type = "oauth2";
 export type GetAccountResponseProviderDefinitionAuthValueCase4Grant = "client_credentials";
@@ -6457,20 +7934,22 @@ export interface GetAccountResponseProviderDefinitionAuthValueCase4 {
   type: GetAccountResponseProviderDefinitionAuthValueCase4Type;
   grant: GetAccountResponseProviderDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetAccountResponseProviderDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseProviderDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseProviderDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetAccountResponseProviderDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseProviderDefinitionAuthValueCase4PlainList;
-  raw?: GetAccountResponseProviderDefinitionAuthValueCase4RawList;
-  request?: GetAccountResponseProviderDefinitionAuthValueCase4RequestList;
+  plain?: GetAccountResponseProviderDefinitionAuthValueCase4PlainList | undefined;
+  raw?: GetAccountResponseProviderDefinitionAuthValueCase4RawList | undefined;
+  request?: GetAccountResponseProviderDefinitionAuthValueCase4RequestList | undefined;
 }
 export type GetAccountResponseProviderDefinitionAuthValue =
   | GetAccountResponseProviderDefinitionAuthValueCase0
@@ -6485,7 +7964,7 @@ export type GetAccountResponseProviderDefinitionHostsList = Array<string>;
 export interface GetAccountResponseProviderDefinition {
   name: string;
   auth: GetAccountResponseProviderDefinitionAuthMap;
-  hosts?: GetAccountResponseProviderDefinitionHostsList;
+  hosts?: GetAccountResponseProviderDefinitionHostsList | undefined;
 }
 export interface GetAccountResponseProvider {
   id: string;
@@ -6506,9 +7985,12 @@ export type GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValueDefaul
   | boolean;
 export interface GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValue {
   kind: GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?:
+    | GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValueDefault
+    | null
+    | undefined;
+  references?: string | null | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsDatabaseValueFieldsMap = {
   [key: string]: GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValue | undefined;
@@ -6593,11 +8075,17 @@ export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthVal
 export interface GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Type =
   "oauth2";
@@ -6678,24 +8166,42 @@ export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthVal
   Array<GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Type =
   "oauth2";
@@ -6776,26 +8282,42 @@ export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthVal
   Array<GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Type =
   "oauth2";
@@ -6873,20 +8395,30 @@ export interface GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAu
   type: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Type =
   "oauth2";
@@ -6964,20 +8496,28 @@ export interface GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAu
   type: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValue =
   | GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0
@@ -6992,15 +8532,15 @@ export type GetAccountResponseAppsItemRequirementsAccountsValueDefinitionHostsLi
 export interface GetAccountResponseAppsItemRequirementsAccountsValueDefinition {
   name: string;
   auth: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionHostsList;
+  hosts?: GetAccountResponseAppsItemRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsValueCardinality = "one" | "many";
 export interface GetAccountResponseAppsItemRequirementsAccountsValue {
-  scope?: GetAccountResponseAppsItemRequirementsAccountsValueScope;
+  scope?: GetAccountResponseAppsItemRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: GetAccountResponseAppsItemRequirementsAccountsValueDefinition;
   cardinality: GetAccountResponseAppsItemRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsAccountsMap = {
   [key: string]: GetAccountResponseAppsItemRequirementsAccountsValue | undefined;
@@ -7014,19 +8554,19 @@ export type GetAccountResponseAppsItemRequirementsIconsItemSizesList = Array<str
 export type GetAccountResponseAppsItemRequirementsIconsItemTheme = "light" | "dark";
 export interface GetAccountResponseAppsItemRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: GetAccountResponseAppsItemRequirementsIconsItemSizesList;
-  theme?: GetAccountResponseAppsItemRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: GetAccountResponseAppsItemRequirementsIconsItemSizesList | undefined;
+  theme?: GetAccountResponseAppsItemRequirementsIconsItemTheme | undefined;
 }
 export type GetAccountResponseAppsItemRequirementsIconsList =
   Array<GetAccountResponseAppsItemRequirementsIconsItem>;
 export interface GetAccountResponseAppsItemRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: GetAccountResponseAppsItemRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: GetAccountResponseAppsItemRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: GetAccountResponseAppsItemRequirementsAccountsMap;
-  events?: GetAccountResponseAppsItemRequirementsEventsMap;
-  icons?: GetAccountResponseAppsItemRequirementsIconsList;
+  events?: GetAccountResponseAppsItemRequirementsEventsMap | undefined;
+  icons?: GetAccountResponseAppsItemRequirementsIconsList | undefined;
 }
 export interface GetAccountResponseAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -7036,8 +8576,8 @@ export interface GetAccountResponseAppsItem {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: GetAccountResponseAppsItemRequirements;
   createdAt: string;
@@ -7054,7 +8594,7 @@ export interface GetAccountResponseHealthAppsItemCheck {
   status: GetAccountResponseHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface GetAccountResponseHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -7093,9 +8633,9 @@ export type GetAppResponseRequirementsDatabaseValueFieldsValueKind =
 export type GetAppResponseRequirementsDatabaseValueFieldsValueDefault = string | number | boolean;
 export interface GetAppResponseRequirementsDatabaseValueFieldsValue {
   kind: GetAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: GetAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: GetAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type GetAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: GetAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -7177,11 +8717,11 @@ export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Reque
 export interface GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList | undefined;
 }
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -7260,24 +8800,32 @@ export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Reque
   Array<GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList | undefined;
 }
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -7356,26 +8904,34 @@ export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Reque
   Array<GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList | undefined;
 }
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -7451,20 +9007,22 @@ export interface GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3
   type: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList | undefined;
 }
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -7540,20 +9098,22 @@ export interface GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4
   type: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?: GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList | undefined;
 }
 export type GetAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | GetAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -7568,15 +9128,15 @@ export type GetAppResponseRequirementsAccountsValueDefinitionHostsList = Array<s
 export interface GetAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: GetAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: GetAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: GetAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type GetAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface GetAppResponseRequirementsAccountsValue {
-  scope?: GetAppResponseRequirementsAccountsValueScope;
+  scope?: GetAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: GetAppResponseRequirementsAccountsValueDefinition;
   cardinality: GetAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type GetAppResponseRequirementsAccountsMap = {
   [key: string]: GetAppResponseRequirementsAccountsValue | undefined;
@@ -7589,18 +9149,18 @@ export type GetAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type GetAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface GetAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: GetAppResponseRequirementsIconsItemSizesList;
-  theme?: GetAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: GetAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: GetAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type GetAppResponseRequirementsIconsList = Array<GetAppResponseRequirementsIconsItem>;
 export interface GetAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: GetAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: GetAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: GetAppResponseRequirementsAccountsMap;
-  events?: GetAppResponseRequirementsEventsMap;
-  icons?: GetAppResponseRequirementsIconsList;
+  events?: GetAppResponseRequirementsEventsMap | undefined;
+  icons?: GetAppResponseRequirementsIconsList | undefined;
 }
 export interface GetAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -7610,8 +9170,8 @@ export interface GetAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: GetAppResponseRequirements;
   createdAt: string;
@@ -7658,8 +9218,8 @@ export interface GetAppCommitFileDisplayRequest {
 export interface GetAppCommitFileDisplayResponse {
   path: string;
   size: number;
-  content?: string;
-  binary?: boolean;
+  content?: string | undefined;
+  binary?: boolean | undefined;
 }
 export interface GetAppGitRequest {
   organization: string;
@@ -7672,8 +9232,8 @@ export interface GetAppGitResponse {
 export interface GetAppSourceRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export type GetAppSourceResponseFilesItemCase0Encoding = "base64";
 export interface GetAppSourceResponseFilesItemCase0 {
@@ -7701,14 +9261,14 @@ export interface GetAppSourceResponse {
 export interface GetAppSourceDisplayRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export interface GetAppSourceDisplayResponseFilesItem {
   path: string;
   size: number;
-  content?: string;
-  binary?: boolean;
+  content?: string | undefined;
+  binary?: boolean | undefined;
 }
 export type GetAppSourceDisplayResponseFilesList = Array<GetAppSourceDisplayResponseFilesItem>;
 export interface GetAppSourceDisplayResponse {
@@ -7729,8 +9289,8 @@ export interface GetAppVersionFileDisplayRequest {
 export interface GetAppVersionFileDisplayResponse {
   path: string;
   size: number;
-  content?: string;
-  binary?: boolean;
+  content?: string | undefined;
+  binary?: boolean | undefined;
 }
 export interface GetAppWorkspaceRequest {
   organization: string;
@@ -7754,7 +9314,7 @@ export type GetAppWorkspaceResponseFilesList = Array<GetAppWorkspaceResponseFile
 export type GetAppWorkspaceResponsePublicationCase0Status = "ready";
 export interface GetAppWorkspaceResponsePublicationCase0Manifest {
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
 }
 export interface GetAppWorkspaceResponsePublicationCase0 {
   status: GetAppWorkspaceResponsePublicationCase0Status;
@@ -7902,9 +9462,12 @@ export type GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFie
   | boolean;
 export interface GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFieldsValue {
   kind: GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFieldsValueDefault
+    | null
+    | undefined;
+  references?: string | null | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFieldsMap = {
   [key: string]:
@@ -7991,11 +9554,17 @@ export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDef
 export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Type =
   "oauth2";
@@ -8076,24 +9645,42 @@ export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDef
   Array<GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Type =
   "oauth2";
@@ -8174,26 +9761,42 @@ export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDef
   Array<GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Type =
   "oauth2";
@@ -8271,20 +9874,30 @@ export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsVal
   type: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Type =
   "oauth2";
@@ -8362,20 +9975,28 @@ export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsVal
   type: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValue =
   | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0
@@ -8393,17 +10014,19 @@ export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDef
 export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinition {
   name: string;
   auth: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionHostsList;
+  hosts?:
+    | GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinitionHostsList
+    | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueCardinality =
   | "one"
   | "many";
 export interface GetOrganizationInventoryResponseAppsItemRequirementsAccountsValue {
-  scope?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueScope;
+  scope?: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinition;
   cardinality: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsAccountsMap = {
   [key: string]: GetOrganizationInventoryResponseAppsItemRequirementsAccountsValue | undefined;
@@ -8417,19 +10040,19 @@ export type GetOrganizationInventoryResponseAppsItemRequirementsIconsItemSizesLi
 export type GetOrganizationInventoryResponseAppsItemRequirementsIconsItemTheme = "light" | "dark";
 export interface GetOrganizationInventoryResponseAppsItemRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: GetOrganizationInventoryResponseAppsItemRequirementsIconsItemSizesList;
-  theme?: GetOrganizationInventoryResponseAppsItemRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: GetOrganizationInventoryResponseAppsItemRequirementsIconsItemSizesList | undefined;
+  theme?: GetOrganizationInventoryResponseAppsItemRequirementsIconsItemTheme | undefined;
 }
 export type GetOrganizationInventoryResponseAppsItemRequirementsIconsList =
   Array<GetOrganizationInventoryResponseAppsItemRequirementsIconsItem>;
 export interface GetOrganizationInventoryResponseAppsItemRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: GetOrganizationInventoryResponseAppsItemRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: GetOrganizationInventoryResponseAppsItemRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: GetOrganizationInventoryResponseAppsItemRequirementsAccountsMap;
-  events?: GetOrganizationInventoryResponseAppsItemRequirementsEventsMap;
-  icons?: GetOrganizationInventoryResponseAppsItemRequirementsIconsList;
+  events?: GetOrganizationInventoryResponseAppsItemRequirementsEventsMap | undefined;
+  icons?: GetOrganizationInventoryResponseAppsItemRequirementsIconsList | undefined;
 }
 export interface GetOrganizationInventoryResponseAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -8439,8 +10062,8 @@ export interface GetOrganizationInventoryResponseAppsItem {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: GetOrganizationInventoryResponseAppsItemRequirements;
   createdAt: string;
@@ -8459,7 +10082,7 @@ export interface GetOrganizationInventoryResponseAccountsItemHealthAppsItemCheck
   status: GetOrganizationInventoryResponseAccountsItemHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface GetOrganizationInventoryResponseAccountsItemHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -8483,7 +10106,7 @@ export interface GetOrganizationInventoryResponseAccountsItem {
   description: string | null;
   owner: string;
   createdAt: string;
-  health?: GetOrganizationInventoryResponseAccountsItemHealth;
+  health?: GetOrganizationInventoryResponseAccountsItemHealth | undefined;
 }
 export type GetOrganizationInventoryResponseAccountsList =
   Array<GetOrganizationInventoryResponseAccountsItem>;
@@ -8501,8 +10124,8 @@ export interface GetToolRequest {
   organization: string;
   app: string;
   tool: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export type GetToolResponseSchedulesItemScope = "app";
 export type GetToolResponseSchedulesItemTimingCase0Kind = "interval";
@@ -8522,36 +10145,36 @@ export type GetToolResponseSchedulesItemTiming =
   | GetToolResponseSchedulesItemTimingCase1;
 export interface GetToolResponseSchedulesItem {
   name: string;
-  scope?: GetToolResponseSchedulesItemScope;
+  scope?: GetToolResponseSchedulesItemScope | undefined;
   timing: GetToolResponseSchedulesItemTiming;
   input: unknown;
 }
 export type GetToolResponseSchedulesList = Array<GetToolResponseSchedulesItem>;
 export type GetToolResponseTagsList = Array<string>;
 export interface GetToolResponseAnnotations {
-  title?: string;
-  readOnlyHint?: boolean;
-  destructiveHint?: boolean;
-  idempotentHint?: boolean;
-  openWorldHint?: boolean;
+  title?: string | undefined;
+  readOnlyHint?: boolean | undefined;
+  destructiveHint?: boolean | undefined;
+  idempotentHint?: boolean | undefined;
+  openWorldHint?: boolean | undefined;
 }
 export interface GetToolResponse {
-  schedules?: GetToolResponseSchedulesList;
+  schedules?: GetToolResponseSchedulesList | undefined;
   name: string;
-  router?: string;
-  tags?: GetToolResponseTagsList;
+  router?: string | undefined;
+  tags?: GetToolResponseTagsList | undefined;
   description: string;
   inputSchema: unknown;
-  readOnly?: boolean;
-  kindConfirmed?: boolean;
-  title?: string;
-  outputSchema?: unknown;
-  annotations?: GetToolResponseAnnotations;
-  _meta?: unknown;
+  readOnly?: boolean | undefined;
+  kindConfirmed?: boolean | undefined;
+  title?: string | undefined;
+  outputSchema?: unknown | undefined;
+  annotations?: GetToolResponseAnnotations | undefined;
+  _meta?: unknown | undefined;
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export interface GetUserAccountRequirementRequest {
   organization: string;
@@ -8599,8 +10222,8 @@ export interface GetWebhookResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -8622,8 +10245,8 @@ export type GetWorkflowResponseBodyCase0Status =
 export interface GetWorkflowResponseBodyCase0 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: GetWorkflowResponseBodyCase0Status;
@@ -8632,8 +10255,8 @@ export type GetWorkflowResponseBodyCase1Status = "complete";
 export interface GetWorkflowResponseBodyCase1 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: GetWorkflowResponseBodyCase1Status;
@@ -8653,27 +10276,27 @@ export type GetWorkflowResponseBodyCase2Error =
   | "conflict"
   | "engine";
 export interface GetWorkflowResponseBodyCase2Failure {
-  step?: string;
-  errorName?: string;
-  message?: string;
+  step?: string | undefined;
+  errorName?: string | undefined;
+  message?: string | undefined;
 }
 export interface GetWorkflowResponseBodyCase2 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: GetWorkflowResponseBodyCase2Status;
   error: GetWorkflowResponseBodyCase2Error;
-  failure?: GetWorkflowResponseBodyCase2Failure;
+  failure?: GetWorkflowResponseBodyCase2Failure | undefined;
 }
 export type GetWorkflowResponseBodyCase3Status = "terminated";
 export interface GetWorkflowResponseBodyCase3 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: GetWorkflowResponseBodyCase3Status;
@@ -8708,9 +10331,9 @@ export type ImportAppResponseRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface ImportAppResponseRequirementsDatabaseValueFieldsValue {
   kind: ImportAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: ImportAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: ImportAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type ImportAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: ImportAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -8793,11 +10416,13 @@ export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Re
 export interface ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -8877,24 +10502,34 @@ export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Re
   Array<ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -8974,26 +10609,36 @@ export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Re
   Array<ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -9070,20 +10715,24 @@ export interface ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCa
   type: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -9160,20 +10809,24 @@ export interface ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCa
   type: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ImportAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | ImportAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -9188,15 +10841,15 @@ export type ImportAppResponseRequirementsAccountsValueDefinitionHostsList = Arra
 export interface ImportAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: ImportAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: ImportAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: ImportAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type ImportAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface ImportAppResponseRequirementsAccountsValue {
-  scope?: ImportAppResponseRequirementsAccountsValueScope;
+  scope?: ImportAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: ImportAppResponseRequirementsAccountsValueDefinition;
   cardinality: ImportAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type ImportAppResponseRequirementsAccountsMap = {
   [key: string]: ImportAppResponseRequirementsAccountsValue | undefined;
@@ -9209,18 +10862,18 @@ export type ImportAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type ImportAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface ImportAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ImportAppResponseRequirementsIconsItemSizesList;
-  theme?: ImportAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ImportAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: ImportAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type ImportAppResponseRequirementsIconsList = Array<ImportAppResponseRequirementsIconsItem>;
 export interface ImportAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: ImportAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: ImportAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: ImportAppResponseRequirementsAccountsMap;
-  events?: ImportAppResponseRequirementsEventsMap;
-  icons?: ImportAppResponseRequirementsIconsList;
+  events?: ImportAppResponseRequirementsEventsMap | undefined;
+  icons?: ImportAppResponseRequirementsIconsList | undefined;
 }
 export interface ImportAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -9230,8 +10883,8 @@ export interface ImportAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string;
-  activeDeployment?: string;
+  activeVersion?: string | undefined;
+  activeDeployment?: string | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: ImportAppResponseRequirements;
   createdAt: string;
@@ -9256,9 +10909,9 @@ export type InstallAppResponseRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface InstallAppResponseRequirementsDatabaseValueFieldsValue {
   kind: InstallAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: InstallAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: InstallAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type InstallAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: InstallAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -9341,11 +10994,13 @@ export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0R
 export interface InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -9425,24 +11080,36 @@ export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1R
   Array<InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -9522,26 +11189,36 @@ export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2R
   Array<InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -9618,20 +11295,26 @@ export interface InstallAppResponseRequirementsAccountsValueDefinitionAuthValueC
   type: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -9708,20 +11391,24 @@ export interface InstallAppResponseRequirementsAccountsValueDefinitionAuthValueC
   type: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type InstallAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | InstallAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -9736,15 +11423,15 @@ export type InstallAppResponseRequirementsAccountsValueDefinitionHostsList = Arr
 export interface InstallAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: InstallAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: InstallAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: InstallAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type InstallAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface InstallAppResponseRequirementsAccountsValue {
-  scope?: InstallAppResponseRequirementsAccountsValueScope;
+  scope?: InstallAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: InstallAppResponseRequirementsAccountsValueDefinition;
   cardinality: InstallAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type InstallAppResponseRequirementsAccountsMap = {
   [key: string]: InstallAppResponseRequirementsAccountsValue | undefined;
@@ -9757,19 +11444,19 @@ export type InstallAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type InstallAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface InstallAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: InstallAppResponseRequirementsIconsItemSizesList;
-  theme?: InstallAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: InstallAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: InstallAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type InstallAppResponseRequirementsIconsList =
   Array<InstallAppResponseRequirementsIconsItem>;
 export interface InstallAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: InstallAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: InstallAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: InstallAppResponseRequirementsAccountsMap;
-  events?: InstallAppResponseRequirementsEventsMap;
-  icons?: InstallAppResponseRequirementsIconsList;
+  events?: InstallAppResponseRequirementsEventsMap | undefined;
+  icons?: InstallAppResponseRequirementsIconsList | undefined;
 }
 export interface InstallAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -9779,8 +11466,8 @@ export interface InstallAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string;
-  activeDeployment?: string;
+  activeVersion?: string | undefined;
+  activeDeployment?: string | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: InstallAppResponseRequirements;
   createdAt: string;
@@ -9815,7 +11502,7 @@ export interface LinkAppAccountResponseHealthAppsItemCheck {
   status: LinkAppAccountResponseHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface LinkAppAccountResponseHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -9835,7 +11522,7 @@ export interface LinkAppAccountResponse {
   account: AccountsConnectionResponseReconnectAccount;
   createdAt: string;
   signIn: LinkAppAccountResponseSignIn;
-  health?: LinkAppAccountResponseHealth;
+  health?: LinkAppAccountResponseHealth | undefined;
 }
 export interface LinkUserAccountRequest {
   organization: string;
@@ -9867,7 +11554,7 @@ export interface LinkUserAccountResponseHealthAppsItemCheck {
   status: LinkUserAccountResponseHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface LinkUserAccountResponseHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -9887,7 +11574,7 @@ export interface LinkUserAccountResponse {
   account: AccountsConnectionResponseReconnectAccount;
   createdAt: string;
   signIn: LinkUserAccountResponseSignIn;
-  health?: LinkUserAccountResponseHealth;
+  health?: LinkUserAccountResponseHealth | undefined;
 }
 export interface ListAppAccountsRequest {
   organization: string;
@@ -9917,7 +11604,7 @@ export interface ListAppAccountsResponseBodyItemHealthAppsItemCheck {
   status: ListAppAccountsResponseBodyItemHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ListAppAccountsResponseBodyItemHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -9938,7 +11625,7 @@ export interface ListAppAccountsResponseBodyItem {
   account: AccountsConnectionResponseReconnectAccount;
   createdAt: string;
   signIn: ListAppAccountsResponseBodyItemSignIn;
-  health?: ListAppAccountsResponseBodyItemHealth;
+  health?: ListAppAccountsResponseBodyItemHealth | undefined;
 }
 export type ListAppAccountsResponseBodyList = Array<ListAppAccountsResponseBodyItem>;
 export type ListAppAccountsResponse = ListAppAccountsResponseBodyList;
@@ -9956,7 +11643,7 @@ export type ListAppCommitsResponseBodyList = Array<ListAppCommitsResponseBodyIte
 export type ListAppCommitsResponse = ListAppCommitsResponseBodyList;
 export interface ListAppPublicationsRequest {
   organization: string;
-  name?: string;
+  name?: string | undefined;
 }
 export interface ListAppPublicationsResponseBodyItem {
   name: string;
@@ -9984,9 +11671,9 @@ export type ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValueDefault 
   | boolean;
 export interface ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValue {
   kind: ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsDatabaseValueFieldsMap = {
   [key: string]: ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValue | undefined;
@@ -10070,11 +11757,17 @@ export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValue
 export interface ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1Type =
   "oauth2";
@@ -10155,24 +11848,42 @@ export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValue
   Array<ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2Type =
   "oauth2";
@@ -10253,26 +11964,42 @@ export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValue
   Array<ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3Type =
   "oauth2";
@@ -10350,20 +12077,30 @@ export interface ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuth
   type: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4Type =
   "oauth2";
@@ -10441,20 +12178,28 @@ export interface ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuth
   type: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValue =
   | ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthValueCase0
@@ -10469,15 +12214,15 @@ export type ListAppsResponseBodyItemRequirementsAccountsValueDefinitionHostsList
 export interface ListAppsResponseBodyItemRequirementsAccountsValueDefinition {
   name: string;
   auth: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionHostsList;
+  hosts?: ListAppsResponseBodyItemRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsValueCardinality = "one" | "many";
 export interface ListAppsResponseBodyItemRequirementsAccountsValue {
-  scope?: ListAppsResponseBodyItemRequirementsAccountsValueScope;
+  scope?: ListAppsResponseBodyItemRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: ListAppsResponseBodyItemRequirementsAccountsValueDefinition;
   cardinality: ListAppsResponseBodyItemRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsAccountsMap = {
   [key: string]: ListAppsResponseBodyItemRequirementsAccountsValue | undefined;
@@ -10491,19 +12236,19 @@ export type ListAppsResponseBodyItemRequirementsIconsItemSizesList = Array<strin
 export type ListAppsResponseBodyItemRequirementsIconsItemTheme = "light" | "dark";
 export interface ListAppsResponseBodyItemRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ListAppsResponseBodyItemRequirementsIconsItemSizesList;
-  theme?: ListAppsResponseBodyItemRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ListAppsResponseBodyItemRequirementsIconsItemSizesList | undefined;
+  theme?: ListAppsResponseBodyItemRequirementsIconsItemTheme | undefined;
 }
 export type ListAppsResponseBodyItemRequirementsIconsList =
   Array<ListAppsResponseBodyItemRequirementsIconsItem>;
 export interface ListAppsResponseBodyItemRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: ListAppsResponseBodyItemRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: ListAppsResponseBodyItemRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: ListAppsResponseBodyItemRequirementsAccountsMap;
-  events?: ListAppsResponseBodyItemRequirementsEventsMap;
-  icons?: ListAppsResponseBodyItemRequirementsIconsList;
+  events?: ListAppsResponseBodyItemRequirementsEventsMap | undefined;
+  icons?: ListAppsResponseBodyItemRequirementsIconsList | undefined;
 }
 export interface ListAppsResponseBodyItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -10513,8 +12258,8 @@ export interface ListAppsResponseBodyItem {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: ListAppsResponseBodyItemRequirements;
   createdAt: string;
@@ -10535,21 +12280,21 @@ export interface ListAppVersionsResponseBodyItem {
 export type ListAppVersionsResponseBodyList = Array<ListAppVersionsResponseBodyItem>;
 export type ListAppVersionsResponse = ListAppVersionsResponseBodyList;
 export interface ListCatalogRequest {
-  search?: string;
-  limit?: string;
+  search?: string | undefined;
+  limit?: string | undefined;
 }
 export type ListCatalogResponseAppsItemAuthItemKind = "secrets" | "oauth2";
 export interface ListCatalogResponseAppsItemAuthItem {
   method: string;
   kind: ListCatalogResponseAppsItemAuthItemKind;
-  label?: string;
+  label?: string | undefined;
 }
 export type ListCatalogResponseAppsItemAuthList = Array<ListCatalogResponseAppsItemAuthItem>;
 export type ListCatalogResponseAppsItemIconsItemTheme = "light" | "dark";
 export interface ListCatalogResponseAppsItemIconsItem {
   src: string;
-  mimeType?: string;
-  theme?: ListCatalogResponseAppsItemIconsItemTheme;
+  mimeType?: string | undefined;
+  theme?: ListCatalogResponseAppsItemIconsItemTheme | undefined;
 }
 export type ListCatalogResponseAppsItemIconsList = Array<ListCatalogResponseAppsItemIconsItem>;
 export interface ListCatalogResponseAppsItem {
@@ -10558,7 +12303,7 @@ export interface ListCatalogResponseAppsItem {
   name: string;
   description: string;
   auth: ListCatalogResponseAppsItemAuthList;
-  category?: string;
+  category?: string | undefined;
   icons: ListCatalogResponseAppsItemIconsList;
 }
 export type ListCatalogResponseAppsList = Array<ListCatalogResponseAppsItem>;
@@ -10670,7 +12415,7 @@ export interface ListMcpConnectionsResponseBodyItemPolicyAppsItem {
   app: string;
   runsAs: ListMcpConnectionsResponseBodyItemPolicyAppsItemRunsAsList;
   tools: ListMcpConnectionsResponseBodyItemPolicyAppsItemTools;
-  events?: ListMcpConnectionsResponseBodyItemPolicyAppsItemEvents;
+  events?: ListMcpConnectionsResponseBodyItemPolicyAppsItemEvents | undefined;
 }
 export type ListMcpConnectionsResponseBodyItemPolicyAppsList =
   Array<ListMcpConnectionsResponseBodyItemPolicyAppsItem>;
@@ -10791,17 +12536,17 @@ export interface ListSchedulesResponseBodyItem {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export type ListSchedulesResponseBodyList = Array<ListSchedulesResponseBodyItem>;
 export type ListSchedulesResponse = ListSchedulesResponseBodyList;
 export interface ListSkillsRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
-  revision?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
+  revision?: string | undefined;
 }
 export interface ListSkillsResponseApp {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -10813,17 +12558,17 @@ export type ListSkillsResponseSkillsItemMetadataMap = { [key: string]: string | 
 export interface ListSkillsResponseSkillsItem {
   name: string;
   description: string;
-  license?: string;
-  compatibility?: string;
-  metadata?: ListSkillsResponseSkillsItemMetadataMap;
-  allowed_tools?: string;
+  license?: string | undefined;
+  compatibility?: string | undefined;
+  metadata?: ListSkillsResponseSkillsItemMetadataMap | undefined;
+  allowed_tools?: string | undefined;
 }
 export type ListSkillsResponseSkillsList = Array<ListSkillsResponseSkillsItem>;
 export interface ListSkillsResponse {
   revision: string;
   app: ListSkillsResponseApp;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   skills: ListSkillsResponseSkillsList;
 }
 export type ListToolCallsRequestRange = "24h" | "7d" | "30d";
@@ -10842,19 +12587,19 @@ export type ListToolCallsRequestSource =
   | "workflow";
 export interface ListToolCallsRequest {
   organization: string;
-  range?: ListToolCallsRequestRange | (string & {});
-  member?: string;
-  app?: string;
-  tool?: string;
-  status?: ListToolCallsRequestStatus | (string & {});
-  source?: ListToolCallsRequestSource | (string & {});
-  agent?: string;
-  connection?: string;
-  session?: string;
-  run?: string;
-  search?: string;
-  cursor?: string;
-  limit?: string;
+  range?: ListToolCallsRequestRange | (string & {}) | undefined;
+  member?: string | undefined;
+  app?: string | undefined;
+  tool?: string | undefined;
+  status?: ListToolCallsRequestStatus | (string & {}) | undefined;
+  source?: ListToolCallsRequestSource | (string & {}) | undefined;
+  agent?: string | undefined;
+  connection?: string | undefined;
+  session?: string | undefined;
+  run?: string | undefined;
+  search?: string | undefined;
+  cursor?: string | undefined;
+  limit?: string | undefined;
 }
 export interface ListToolCallsResponseItemsItemMember {
   id: string | null;
@@ -10949,9 +12694,12 @@ export type ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValueDef
   | boolean;
 export interface ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValue {
   kind: ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?:
+    | ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValueDefault
+    | null
+    | undefined;
+  references?: string | null | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsMap = {
   [key: string]: ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValue | undefined;
@@ -11036,11 +12784,17 @@ export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuth
 export interface ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Type =
   "oauth2";
@@ -11121,24 +12875,42 @@ export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuth
   Array<ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Type =
   "oauth2";
@@ -11219,26 +12991,42 @@ export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuth
   Array<ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Type =
   "oauth2";
@@ -11316,20 +13104,30 @@ export interface ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitio
   type: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Type =
   "oauth2";
@@ -11407,20 +13205,28 @@ export interface ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitio
   type: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValue =
   | ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthValueCase0
@@ -11438,15 +13244,15 @@ export type ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionHost
 export interface ListToolCallsResponseAppsItemRequirementsAccountsValueDefinition {
   name: string;
   auth: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionHostsList;
+  hosts?: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsValueCardinality = "one" | "many";
 export interface ListToolCallsResponseAppsItemRequirementsAccountsValue {
-  scope?: ListToolCallsResponseAppsItemRequirementsAccountsValueScope;
+  scope?: ListToolCallsResponseAppsItemRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: ListToolCallsResponseAppsItemRequirementsAccountsValueDefinition;
   cardinality: ListToolCallsResponseAppsItemRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsAccountsMap = {
   [key: string]: ListToolCallsResponseAppsItemRequirementsAccountsValue | undefined;
@@ -11460,19 +13266,19 @@ export type ListToolCallsResponseAppsItemRequirementsIconsItemSizesList = Array<
 export type ListToolCallsResponseAppsItemRequirementsIconsItemTheme = "light" | "dark";
 export interface ListToolCallsResponseAppsItemRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ListToolCallsResponseAppsItemRequirementsIconsItemSizesList;
-  theme?: ListToolCallsResponseAppsItemRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ListToolCallsResponseAppsItemRequirementsIconsItemSizesList | undefined;
+  theme?: ListToolCallsResponseAppsItemRequirementsIconsItemTheme | undefined;
 }
 export type ListToolCallsResponseAppsItemRequirementsIconsList =
   Array<ListToolCallsResponseAppsItemRequirementsIconsItem>;
 export interface ListToolCallsResponseAppsItemRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: ListToolCallsResponseAppsItemRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: ListToolCallsResponseAppsItemRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: ListToolCallsResponseAppsItemRequirementsAccountsMap;
-  events?: ListToolCallsResponseAppsItemRequirementsEventsMap;
-  icons?: ListToolCallsResponseAppsItemRequirementsIconsList;
+  events?: ListToolCallsResponseAppsItemRequirementsEventsMap | undefined;
+  icons?: ListToolCallsResponseAppsItemRequirementsIconsList | undefined;
 }
 export interface ListToolCallsResponseAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -11482,8 +13288,8 @@ export interface ListToolCallsResponseAppsItem {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: ListToolCallsResponseAppsItemRequirements;
   createdAt: string;
@@ -11491,7 +13297,7 @@ export interface ListToolCallsResponseAppsItem {
 export type ListToolCallsResponseAppsList = Array<ListToolCallsResponseAppsItem>;
 export interface ListToolCallsResponse {
   items: ListToolCallsResponseItemsList;
-  next?: string | null;
+  next?: string | null | undefined;
   total: number;
   totalCapped: boolean;
   apps: ListToolCallsResponseAppsList;
@@ -11499,9 +13305,9 @@ export interface ListToolCallsResponse {
 export interface ListToolsRequest {
   organization: string;
   app: string;
-  cursor?: string;
-  version?: string;
-  deployment?: string;
+  cursor?: string | undefined;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export type ListToolsResponseAccountsAppValueList = Array<string>;
 export type ListToolsResponseAccountsAppMap = {
@@ -11513,7 +13319,7 @@ export type ListToolsResponseAccountsUserMap = {
 };
 export interface ListToolsResponseAccounts {
   app: ListToolsResponseAccountsAppMap;
-  user?: ListToolsResponseAccountsUserMap;
+  user?: ListToolsResponseAccountsUserMap | undefined;
 }
 export type ListToolsResponseItemsItemSchedulesItemScope = "app";
 export type ListToolsResponseItemsItemSchedulesItemTimingCase0Kind = "interval";
@@ -11533,7 +13339,7 @@ export type ListToolsResponseItemsItemSchedulesItemTiming =
   | ListToolsResponseItemsItemSchedulesItemTimingCase1;
 export interface ListToolsResponseItemsItemSchedulesItem {
   name: string;
-  scope?: ListToolsResponseItemsItemSchedulesItemScope;
+  scope?: ListToolsResponseItemsItemSchedulesItemScope | undefined;
   timing: ListToolsResponseItemsItemSchedulesItemTiming;
   input: unknown;
 }
@@ -11542,31 +13348,31 @@ export type ListToolsResponseItemsItemSchedulesList =
 export type ListToolsResponseItemsItemTagsList = Array<string>;
 export type ListToolsResponseItemsItemAnnotations = GetToolResponseAnnotations;
 export interface ListToolsResponseItemsItem {
-  schedules?: ListToolsResponseItemsItemSchedulesList;
+  schedules?: ListToolsResponseItemsItemSchedulesList | undefined;
   name: string;
-  router?: string;
-  tags?: ListToolsResponseItemsItemTagsList;
+  router?: string | undefined;
+  tags?: ListToolsResponseItemsItemTagsList | undefined;
   description: string;
   inputSchema: unknown;
-  readOnly?: boolean;
-  kindConfirmed?: boolean;
-  title?: string;
-  outputSchema?: unknown;
-  annotations?: GetToolResponseAnnotations;
-  _meta?: unknown;
+  readOnly?: boolean | undefined;
+  kindConfirmed?: boolean | undefined;
+  title?: string | undefined;
+  outputSchema?: unknown | undefined;
+  annotations?: GetToolResponseAnnotations | undefined;
+  _meta?: unknown | undefined;
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export type ListToolsResponseItemsList = Array<ListToolsResponseItemsItem>;
 export type ListToolsResponseRoutersItemIconsItemSizesList = Array<string>;
 export type ListToolsResponseRoutersItemIconsItemTheme = "light" | "dark";
 export interface ListToolsResponseRoutersItemIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ListToolsResponseRoutersItemIconsItemSizesList;
-  theme?: ListToolsResponseRoutersItemIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ListToolsResponseRoutersItemIconsItemSizesList | undefined;
+  theme?: ListToolsResponseRoutersItemIconsItemTheme | undefined;
 }
 export type ListToolsResponseRoutersItemIconsList = Array<ListToolsResponseRoutersItemIconsItem>;
 export type ListToolsResponseRoutersItemTagsMap = { [key: string]: string | undefined };
@@ -11581,15 +13387,15 @@ export type ListToolsResponseRoutersItemErrorCase0Phase = "connect" | "discover"
 export type ListToolsResponseRoutersItemErrorCase0UpstreamCode = number | string;
 export interface ListToolsResponseRoutersItemErrorCase0Upstream {
   code: ListToolsResponseRoutersItemErrorCase0UpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ListToolsResponseRoutersItemErrorCase0 {
   _tag: ListToolsResponseRoutersItemErrorCase0Tag;
   reason: ListToolsResponseRoutersItemErrorCase0Reason;
-  status?: number | null;
-  accountId?: string | null;
-  phase?: ListToolsResponseRoutersItemErrorCase0Phase | null;
-  upstream?: ListToolsResponseRoutersItemErrorCase0Upstream | null;
+  status?: number | null | undefined;
+  accountId?: string | null | undefined;
+  phase?: ListToolsResponseRoutersItemErrorCase0Phase | null | undefined;
+  upstream?: ListToolsResponseRoutersItemErrorCase0Upstream | null | undefined;
 }
 export type ListToolsResponseRoutersItemErrorCase1Tag = "McpError";
 export type ListToolsResponseRoutersItemErrorCase1Phase =
@@ -11611,15 +13417,15 @@ export type ListToolsResponseRoutersItemErrorCase1Status =
 export type ListToolsResponseRoutersItemErrorCase1UpstreamCode = number | string;
 export interface ListToolsResponseRoutersItemErrorCase1Upstream {
   code: ListToolsResponseRoutersItemErrorCase1UpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ListToolsResponseRoutersItemErrorCase1 {
   _tag: ListToolsResponseRoutersItemErrorCase1Tag;
   phase: ListToolsResponseRoutersItemErrorCase1Phase;
   reason: ListToolsResponseRoutersItemErrorCase1Reason;
-  status?: ListToolsResponseRoutersItemErrorCase1Status | null;
-  upstream?: ListToolsResponseRoutersItemErrorCase1Upstream | null;
-  session?: boolean | null;
+  status?: ListToolsResponseRoutersItemErrorCase1Status | null | undefined;
+  upstream?: ListToolsResponseRoutersItemErrorCase1Upstream | null | undefined;
+  session?: boolean | null | undefined;
 }
 export type ListToolsResponseRoutersItemErrorCase2Tag = "SkillLoadFailed";
 export type ListToolsResponseRoutersItemErrorCase2Reason =
@@ -11634,9 +13440,9 @@ export type ListToolsResponseRoutersItemErrorCase2Missing = "repository" | "ref"
 export interface ListToolsResponseRoutersItemErrorCase2 {
   _tag: ListToolsResponseRoutersItemErrorCase2Tag;
   reason: ListToolsResponseRoutersItemErrorCase2Reason;
-  message?: string | null;
-  status?: number | null;
-  missing?: ListToolsResponseRoutersItemErrorCase2Missing | null;
+  message?: string | null | undefined;
+  status?: number | null | undefined;
+  missing?: ListToolsResponseRoutersItemErrorCase2Missing | null | undefined;
 }
 export type ListToolsResponseRoutersItemErrorCase3Tag = "HostDeclarationInvalid";
 export type ListToolsResponseRoutersItemErrorCase3Source = "app" | "storage" | "service";
@@ -11646,11 +13452,11 @@ export type ListToolsResponseRoutersItemErrorCase3FieldsMap = {
 };
 export interface ListToolsResponseRoutersItemErrorCase3 {
   _tag: ListToolsResponseRoutersItemErrorCase3Tag;
-  source?: ListToolsResponseRoutersItemErrorCase3Source;
-  errorName?: string;
-  code?: string;
-  message?: string;
-  fields?: ListToolsResponseRoutersItemErrorCase3FieldsMap;
+  source?: ListToolsResponseRoutersItemErrorCase3Source | undefined;
+  errorName?: string | undefined;
+  code?: string | undefined;
+  message?: string | undefined;
+  fields?: ListToolsResponseRoutersItemErrorCase3FieldsMap | undefined;
 }
 export type ListToolsResponseRoutersItemErrorCase4Tag = "HostEvaluationFailed";
 export type ListToolsResponseRoutersItemErrorCase4Source = "app" | "storage" | "service";
@@ -11660,11 +13466,11 @@ export type ListToolsResponseRoutersItemErrorCase4FieldsMap = {
 };
 export interface ListToolsResponseRoutersItemErrorCase4 {
   _tag: ListToolsResponseRoutersItemErrorCase4Tag;
-  source?: ListToolsResponseRoutersItemErrorCase4Source;
-  errorName?: string;
-  code?: string;
-  message?: string;
-  fields?: ListToolsResponseRoutersItemErrorCase4FieldsMap;
+  source?: ListToolsResponseRoutersItemErrorCase4Source | undefined;
+  errorName?: string | undefined;
+  code?: string | undefined;
+  message?: string | undefined;
+  fields?: ListToolsResponseRoutersItemErrorCase4FieldsMap | undefined;
 }
 export type ListToolsResponseRoutersItemError =
   | ListToolsResponseRoutersItemErrorCase0
@@ -11674,21 +13480,21 @@ export type ListToolsResponseRoutersItemError =
   | ListToolsResponseRoutersItemErrorCase4;
 export interface ListToolsResponseRoutersItem {
   path: string;
-  title?: string;
-  description?: string;
-  icons?: ListToolsResponseRoutersItemIconsList;
-  tags?: ListToolsResponseRoutersItemTagsMap;
-  skill?: string;
-  error?: ListToolsResponseRoutersItemError;
+  title?: string | undefined;
+  description?: string | undefined;
+  icons?: ListToolsResponseRoutersItemIconsList | undefined;
+  tags?: ListToolsResponseRoutersItemTagsMap | undefined;
+  skill?: string | undefined;
+  error?: ListToolsResponseRoutersItemError | undefined;
 }
 export type ListToolsResponseRoutersList = Array<ListToolsResponseRoutersItem>;
 export interface ListToolsResponse {
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   accounts: ListToolsResponseAccounts;
   items: ListToolsResponseItemsList;
   routers: ListToolsResponseRoutersList;
-  next?: string | null;
+  next?: string | null | undefined;
 }
 export interface ListUserAccountsRequest {
   organization: string;
@@ -11718,7 +13524,7 @@ export interface ListUserAccountsResponseBodyItemHealthAppsItemCheck {
   status: ListUserAccountsResponseBodyItemHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ListUserAccountsResponseBodyItemHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -11739,7 +13545,7 @@ export interface ListUserAccountsResponseBodyItem {
   account: AccountsConnectionResponseReconnectAccount;
   createdAt: string;
   signIn: ListUserAccountsResponseBodyItemSignIn;
-  health?: ListUserAccountsResponseBodyItemHealth;
+  health?: ListUserAccountsResponseBodyItemHealth | undefined;
 }
 export type ListUserAccountsResponseBodyList = Array<ListUserAccountsResponseBodyItem>;
 export type ListUserAccountsResponse = ListUserAccountsResponseBodyList;
@@ -11762,8 +13568,8 @@ export interface ListWebhooksResponseBodyItem {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -11776,10 +13582,10 @@ export type ListWebhooksResponse = ListWebhooksResponseBodyList;
 export interface ListWorkflowsRequest {
   organization: string;
   app: string;
-  workflow?: string;
-  key?: string;
-  limit?: string;
-  cursor?: string;
+  workflow?: string | undefined;
+  key?: string | undefined;
+  limit?: string | undefined;
+  cursor?: string | undefined;
 }
 export type ListWorkflowsResponseItemsItemCase0Status =
   | "queued"
@@ -11790,8 +13596,8 @@ export type ListWorkflowsResponseItemsItemCase0Status =
 export interface ListWorkflowsResponseItemsItemCase0 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: ListWorkflowsResponseItemsItemCase0Status;
@@ -11800,8 +13606,8 @@ export type ListWorkflowsResponseItemsItemCase1Status = "complete";
 export interface ListWorkflowsResponseItemsItemCase1 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: ListWorkflowsResponseItemsItemCase1Status;
@@ -11824,20 +13630,20 @@ export type ListWorkflowsResponseItemsItemCase2Failure = GetWorkflowResponseBody
 export interface ListWorkflowsResponseItemsItemCase2 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: ListWorkflowsResponseItemsItemCase2Status;
   error: ListWorkflowsResponseItemsItemCase2Error;
-  failure?: GetWorkflowResponseBodyCase2Failure;
+  failure?: GetWorkflowResponseBodyCase2Failure | undefined;
 }
 export type ListWorkflowsResponseItemsItemCase3Status = "terminated";
 export interface ListWorkflowsResponseItemsItemCase3 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: ListWorkflowsResponseItemsItemCase3Status;
@@ -11850,7 +13656,7 @@ export type ListWorkflowsResponseItemsItem =
 export type ListWorkflowsResponseItemsList = Array<ListWorkflowsResponseItemsItem>;
 export interface ListWorkflowsResponse {
   items: ListWorkflowsResponseItemsList;
-  next?: string;
+  next?: string | undefined;
 }
 export interface McpConnectionsAgentsRequest {
   organization: string;
@@ -11899,7 +13705,7 @@ export interface McpConnectionsAgentsResponseBodyItem {
   connectedAt: string;
   lastActiveAt: string | null;
   access: McpConnectionsAgentsResponseBodyItemAccess;
-  mode?: McpConnectionsAgentsResponseBodyItemMode;
+  mode?: McpConnectionsAgentsResponseBodyItemMode | undefined;
 }
 export type McpConnectionsAgentsResponseBodyList = Array<McpConnectionsAgentsResponseBodyItem>;
 export type McpConnectionsAgentsResponse = McpConnectionsAgentsResponseBodyList;
@@ -11911,8 +13717,8 @@ export interface McpConnectionsRevokeAgentResponse {}
 export interface MutateAppDataRequest {
   organization: string;
   app: string;
-  version?: string | null;
-  deployment?: string | null;
+  version?: string | null | undefined;
+  deployment?: string | null | undefined;
   name: string;
   input: unknown;
 }
@@ -11943,10 +13749,10 @@ export interface ReadSkillRequest {
   organization: string;
   app: string;
   name: string;
-  version?: string;
-  deployment?: string;
-  revision?: string;
-  file?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
+  revision?: string | undefined;
+  file?: string | undefined;
 }
 export type ReadSkillResponseMetadataMap = { [key: string]: string | undefined };
 export type ReadSkillResponseApp = ListSkillsResponseApp;
@@ -11954,14 +13760,14 @@ export type ReadSkillResponseFilesList = Array<string>;
 export interface ReadSkillResponse {
   name: string;
   description: string;
-  license?: string;
-  compatibility?: string;
-  metadata?: ReadSkillResponseMetadataMap;
-  allowed_tools?: string;
+  license?: string | undefined;
+  compatibility?: string | undefined;
+  metadata?: ReadSkillResponseMetadataMap | undefined;
+  allowed_tools?: string | undefined;
   revision: string;
   app: ListSkillsResponseApp;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   file: string;
   content: string;
   files: ReadSkillResponseFilesList;
@@ -11987,8 +13793,8 @@ export interface ReadWebhookSetupResponseBodyCase0Subscription {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -12032,8 +13838,8 @@ export interface ReadWebhookSetupResponseBodyCase1Subscription {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -12062,8 +13868,8 @@ export interface ReadWebhookSetupResponseBodyCase2Subscription {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -12102,8 +13908,8 @@ export interface RegisterOauthClientRequest {
   organization: string;
   issuer: string;
   clientId: string;
-  clientSecret?: Redacted.Redacted<string> | null;
-  audience?: RegisterOauthClientRequestAudience | null;
+  clientSecret?: Redacted.Redacted<string> | null | undefined;
+  audience?: RegisterOauthClientRequestAudience | null | undefined;
 }
 export type RegisterOauthClientResponseClientSource = "registered" | "metadata" | "manual";
 export interface RegisterOauthClientResponseClient {
@@ -12194,8 +14000,8 @@ export interface RemoveScheduleResponse {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export interface RemoveWebhookRequest {
   organization: string;
@@ -12217,8 +14023,8 @@ export interface RemoveWebhookResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -12246,8 +14052,8 @@ export interface RemoveWebhookSetupResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -12274,9 +14080,9 @@ export type RenameAppResponseRequirementsDatabaseValueFieldsValueDefault =
   | boolean;
 export interface RenameAppResponseRequirementsDatabaseValueFieldsValue {
   kind: RenameAppResponseRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: RenameAppResponseRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?: RenameAppResponseRequirementsDatabaseValueFieldsValueDefault | null | undefined;
+  references?: string | null | undefined;
 }
 export type RenameAppResponseRequirementsDatabaseValueFieldsMap = {
   [key: string]: RenameAppResponseRequirementsDatabaseValueFieldsValue | undefined;
@@ -12359,11 +14165,13 @@ export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Re
 export interface RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0PlainList | undefined;
+  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RawList | undefined;
+  request?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type = "oauth2";
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat =
@@ -12443,24 +14251,34 @@ export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Re
   Array<RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1Grant | undefined;
+  authorizationParams?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1ScopesList | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1PlainList | undefined;
+  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RawList | undefined;
+  request?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type = "oauth2";
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat =
@@ -12540,26 +14358,36 @@ export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Re
   Array<RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2Grant | undefined;
+  authorizationParams?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2PlainList | undefined;
+  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RawList | undefined;
+  request?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type = "oauth2";
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant =
@@ -12636,20 +14464,24 @@ export interface RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCa
   type: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3ScopesList | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3PlainList | undefined;
+  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RawList | undefined;
+  request?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type = "oauth2";
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant =
@@ -12726,20 +14558,24 @@ export interface RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCa
   type: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4PlainList | undefined;
+  raw?: RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RawList | undefined;
+  request?:
+    | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type RenameAppResponseRequirementsAccountsValueDefinitionAuthValue =
   | RenameAppResponseRequirementsAccountsValueDefinitionAuthValueCase0
@@ -12754,15 +14590,15 @@ export type RenameAppResponseRequirementsAccountsValueDefinitionHostsList = Arra
 export interface RenameAppResponseRequirementsAccountsValueDefinition {
   name: string;
   auth: RenameAppResponseRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: RenameAppResponseRequirementsAccountsValueDefinitionHostsList;
+  hosts?: RenameAppResponseRequirementsAccountsValueDefinitionHostsList | undefined;
 }
 export type RenameAppResponseRequirementsAccountsValueCardinality = "one" | "many";
 export interface RenameAppResponseRequirementsAccountsValue {
-  scope?: RenameAppResponseRequirementsAccountsValueScope;
+  scope?: RenameAppResponseRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: RenameAppResponseRequirementsAccountsValueDefinition;
   cardinality: RenameAppResponseRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type RenameAppResponseRequirementsAccountsMap = {
   [key: string]: RenameAppResponseRequirementsAccountsValue | undefined;
@@ -12775,18 +14611,18 @@ export type RenameAppResponseRequirementsIconsItemSizesList = Array<string>;
 export type RenameAppResponseRequirementsIconsItemTheme = "light" | "dark";
 export interface RenameAppResponseRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: RenameAppResponseRequirementsIconsItemSizesList;
-  theme?: RenameAppResponseRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: RenameAppResponseRequirementsIconsItemSizesList | undefined;
+  theme?: RenameAppResponseRequirementsIconsItemTheme | undefined;
 }
 export type RenameAppResponseRequirementsIconsList = Array<RenameAppResponseRequirementsIconsItem>;
 export interface RenameAppResponseRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: RenameAppResponseRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: RenameAppResponseRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: RenameAppResponseRequirementsAccountsMap;
-  events?: RenameAppResponseRequirementsEventsMap;
-  icons?: RenameAppResponseRequirementsIconsList;
+  events?: RenameAppResponseRequirementsEventsMap | undefined;
+  icons?: RenameAppResponseRequirementsIconsList | undefined;
 }
 export interface RenameAppResponse {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -12796,8 +14632,8 @@ export interface RenameAppResponse {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: RenameAppResponseRequirements;
   createdAt: string;
@@ -12836,7 +14672,7 @@ export interface ResourceAccessAppResponse {
 export type ResourceAccessDirectoryRequestView = "available" | "managed";
 export interface ResourceAccessDirectoryRequest {
   organization: string;
-  view?: ResourceAccessDirectoryRequestView | (string & {});
+  view?: ResourceAccessDirectoryRequestView | (string & {}) | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppCopiedFrom = ActivateAppResponseCopiedFrom;
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsCapabilities =
@@ -12853,9 +14689,12 @@ export type ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueF
   | boolean;
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueFieldsValue {
   kind: ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueFieldsValueDefault
+    | null
+    | undefined;
+  references?: string | null | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueFieldsMap = {
   [key: string]:
@@ -12944,11 +14783,17 @@ export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueD
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1Type =
   "oauth2";
@@ -13029,24 +14874,42 @@ export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueD
   Array<ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2Type =
   "oauth2";
@@ -13127,26 +14990,42 @@ export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueD
   Array<ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3Type =
   "oauth2";
@@ -13224,20 +15103,30 @@ export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsV
   type: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4Type =
   "oauth2";
@@ -13315,20 +15204,28 @@ export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsV
   type: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValue =
   | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthValueCase0
@@ -13346,17 +15243,19 @@ export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueD
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinition {
   name: string;
   auth: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionHostsList;
+  hosts?:
+    | ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinitionHostsList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueCardinality =
   | "one"
   | "many";
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValue {
-  scope?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueScope;
+  scope?: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinition;
   cardinality: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsMap = {
   [key: string]: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValue | undefined;
@@ -13371,19 +15270,19 @@ export type ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItemSizes
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItemTheme = "light" | "dark";
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItemSizesList;
-  theme?: ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItemSizesList | undefined;
+  theme?: ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItemTheme | undefined;
 }
 export type ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsList =
   Array<ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsItem>;
 export interface ResourceAccessDirectoryResponseAppsItemAppRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsMap;
-  events?: ResourceAccessDirectoryResponseAppsItemAppRequirementsEventsMap;
-  icons?: ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsList;
+  events?: ResourceAccessDirectoryResponseAppsItemAppRequirementsEventsMap | undefined;
+  icons?: ResourceAccessDirectoryResponseAppsItemAppRequirementsIconsList | undefined;
 }
 export interface ResourceAccessDirectoryResponseAppsItemApp {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -13393,8 +15292,8 @@ export interface ResourceAccessDirectoryResponseAppsItemApp {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: ResourceAccessDirectoryResponseAppsItemAppRequirements;
   createdAt: string;
@@ -13509,11 +15408,17 @@ export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthVal
 export interface ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0 {
   type: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0PlainList;
-  raw?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0RawList;
-  request?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1Type =
   "oauth2";
@@ -13594,24 +15499,42 @@ export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthVal
   Array<ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1RequestItem>;
 export interface ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1 {
   type: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1Grant;
-  authorizationParams?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1PlainList;
-  raw?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1RawList;
-  request?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2Type =
   "oauth2";
@@ -13692,26 +15615,42 @@ export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthVal
   Array<ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2RequestItem>;
 export interface ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2 {
   type: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2Grant;
-  authorizationParams?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2PlainList;
-  raw?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2RawList;
-  request?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3Type =
   "oauth2";
@@ -13789,20 +15728,30 @@ export interface ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAu
   type: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3Type;
   grant: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3PlainList;
-  raw?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3RawList;
-  request?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4Type =
   "oauth2";
@@ -13880,20 +15829,28 @@ export interface ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAu
   type: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4Type;
   grant: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4PlainList;
-  raw?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4RawList;
-  request?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4RequestList;
+  plain?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValue =
   | ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthValueCase0
@@ -13908,7 +15865,7 @@ export type ResourceAccessDirectoryResponseAccountsItemProviderDefinitionHostsLi
 export interface ResourceAccessDirectoryResponseAccountsItemProviderDefinition {
   name: string;
   auth: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionAuthMap;
-  hosts?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionHostsList;
+  hosts?: ResourceAccessDirectoryResponseAccountsItemProviderDefinitionHostsList | undefined;
 }
 export interface ResourceAccessDirectoryResponseAccountsItemProvider {
   id: string;
@@ -13926,7 +15883,7 @@ export interface ResourceAccessDirectoryResponseAccountsItemHealthAppsItemCheck 
   status: ResourceAccessDirectoryResponseAccountsItemHealthAppsItemCheckStatus;
   checkedAt: string;
   current: boolean;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ResourceAccessDirectoryResponseAccountsItemHealthAppsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -13945,7 +15902,7 @@ export interface ResourceAccessDirectoryResponseAccountsItemHealth {
 export interface ResourceAccessDirectoryResponseAccountsItem {
   account: AccountsConnectionResponseReconnectAccount;
   provider: ResourceAccessDirectoryResponseAccountsItemProvider;
-  health?: ResourceAccessDirectoryResponseAccountsItemHealth;
+  health?: ResourceAccessDirectoryResponseAccountsItemHealth | undefined;
 }
 export type ResourceAccessDirectoryResponseAccountsList =
   Array<ResourceAccessDirectoryResponseAccountsItem>;
@@ -14015,16 +15972,16 @@ export interface RunToolRequest {
   organization: string;
   app: string;
   tool: string;
-  kind?: RunToolRequestKind | (string & {}) | null;
+  kind?: RunToolRequestKind | (string & {}) | null | undefined;
   input: unknown;
-  version?: string | null;
-  deployment?: string | null;
+  version?: string | null | undefined;
+  deployment?: string | null | undefined;
 }
 export type RunToolResponseBodyCase0Status = "completed";
 export interface RunToolResponseBodyCase0 {
   status: RunToolResponseBodyCase0Status;
   value: unknown;
-  reference?: string;
+  reference?: string | undefined;
 }
 export type RunToolResponseBodyCase1Status = "approval-required";
 export interface RunToolResponseBodyCase1 {
@@ -14044,13 +16001,13 @@ export type SchedulesAnswerRequestResponseCase0ContentMap = {
   [key: string]: SchedulesAnswerRequestResponseCase0ContentValue | undefined;
 };
 export interface SchedulesAnswerRequestResponseCase0 {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   action: SchedulesAnswerRequestResponseCase0Action;
-  content?: SchedulesAnswerRequestResponseCase0ContentMap;
+  content?: SchedulesAnswerRequestResponseCase0ContentMap | undefined;
 }
 export type SchedulesAnswerRequestResponseCase1Action = "cancel" | "decline";
 export interface SchedulesAnswerRequestResponseCase1 {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   action: SchedulesAnswerRequestResponseCase1Action | (string & {});
 }
 export type SchedulesAnswerRequestResponse =
@@ -14106,16 +16063,16 @@ export type SchedulesApprovalResponseBodyCase0RequestCase0InvocationAccountsUser
 };
 export interface SchedulesApprovalResponseBodyCase0RequestCase0InvocationAccounts {
   app: SchedulesApprovalResponseBodyCase0RequestCase0InvocationAccountsAppMap;
-  user?: SchedulesApprovalResponseBodyCase0RequestCase0InvocationAccountsUserMap;
+  user?: SchedulesApprovalResponseBodyCase0RequestCase0InvocationAccountsUserMap | undefined;
 }
 export interface SchedulesApprovalResponseBodyCase0RequestCase0Invocation {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
   owner: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   tool: string;
-  kind?: SchedulesApprovalResponseBodyCase0RequestCase0InvocationKind;
+  kind?: SchedulesApprovalResponseBodyCase0RequestCase0InvocationKind | undefined;
   input: unknown;
   accounts: SchedulesApprovalResponseBodyCase0RequestCase0InvocationAccounts;
 }
@@ -14126,7 +16083,7 @@ export interface SchedulesApprovalResponseBodyCase0RequestCase0ElicitationReques
   properties: unknown;
 }
 export interface SchedulesApprovalResponseBodyCase0RequestCase0Elicitation {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   mode: SchedulesApprovalResponseBodyCase0RequestCase0ElicitationMode;
   message: string;
   requestedSchema: SchedulesApprovalResponseBodyCase0RequestCase0ElicitationRequestedSchema;
@@ -14158,13 +16115,13 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ToolAccountsUserMap = 
 };
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ToolAccounts {
   app: SchedulesApprovalResponseBodyCase0RequestCase1ToolAccountsAppMap;
-  user?: SchedulesApprovalResponseBodyCase0RequestCase1ToolAccountsUserMap;
+  user?: SchedulesApprovalResponseBodyCase0RequestCase1ToolAccountsUserMap | undefined;
 }
 export interface SchedulesApprovalResponseBodyCase0RequestCase1Tool {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
   tool: string;
-  accounts?: SchedulesApprovalResponseBodyCase0RequestCase1ToolAccounts;
+  accounts?: SchedulesApprovalResponseBodyCase0RequestCase1ToolAccounts | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationMode = "form";
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaType = "object";
@@ -14176,11 +16133,13 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
   Array<string>;
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0Type;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   enum: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0EnumList;
-  enumNames?: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0EnumNamesList;
-  default?: string;
+  enumNames?:
+    | SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0EnumNamesList
+    | undefined;
+  default?: string | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1Type =
   "string";
@@ -14188,10 +16147,10 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
   Array<string>;
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1Type;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   enum: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1EnumList;
-  default?: string;
+  default?: string | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2Type =
   "string";
@@ -14203,10 +16162,10 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
   Array<SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2OneOfItem>;
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2Type;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   oneOf: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2OneOfList;
-  default?: string;
+  default?: string | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3Type =
   "array";
@@ -14222,12 +16181,14 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
   Array<string>;
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3Type;
-  title?: string;
-  description?: string;
-  minItems?: number;
-  maxItems?: number;
+  title?: string | undefined;
+  description?: string | undefined;
+  minItems?: number | undefined;
+  maxItems?: number | undefined;
   items: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3Items;
-  default?: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3DefaultList;
+  default?:
+    | SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3DefaultList
+    | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4Type =
   "array";
@@ -14242,12 +16203,14 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
   Array<string>;
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4Type;
-  title?: string;
-  description?: string;
-  minItems?: number;
-  maxItems?: number;
+  title?: string | undefined;
+  description?: string | undefined;
+  minItems?: number | undefined;
+  maxItems?: number | undefined;
   items: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4Items;
-  default?: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4DefaultList;
+  default?:
+    | SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4DefaultList
+    | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Type =
   "string";
@@ -14258,31 +16221,33 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
   | "date-time";
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Type;
-  title?: string;
-  description?: string;
-  minLength?: number;
-  maxLength?: number;
-  format?: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Format;
-  default?: string;
+  title?: string | undefined;
+  description?: string | undefined;
+  minLength?: number | undefined;
+  maxLength?: number | undefined;
+  format?:
+    | SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Format
+    | undefined;
+  default?: string | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase6Type =
   | "number"
   | "integer";
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase6 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase6Type;
-  title?: string;
-  description?: string;
-  minimum?: number;
-  maximum?: number;
-  default?: number;
+  title?: string | undefined;
+  description?: string | undefined;
+  minimum?: number | undefined;
+  maximum?: number | undefined;
+  default?: number | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase7Type =
   "boolean";
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase7 {
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase7Type;
-  title?: string;
-  description?: string;
-  default?: boolean;
+  title?: string | undefined;
+  description?: string | undefined;
+  default?: boolean | undefined;
 }
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValue =
   | SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0
@@ -14302,13 +16267,15 @@ export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSc
 export type SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaRequiredList =
   Array<string>;
 export interface SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema {
-  _schema?: string;
+  _schema?: string | undefined;
   type: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaType;
   properties: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesMap;
-  required?: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaRequiredList;
+  required?:
+    | SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaRequiredList
+    | undefined;
 }
 export interface SchedulesApprovalResponseBodyCase0RequestCase1Elicitation {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   mode: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationMode;
   message: string;
   requestedSchema: SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema;
@@ -14333,7 +16300,7 @@ export type SchedulesApprovalResponseBodyCase0Request =
 export interface SchedulesApprovalResponseBodyCase0 {
   status: SchedulesApprovalResponseBodyCase0Status;
   request: SchedulesApprovalResponseBodyCase0Request;
-  appName?: string;
+  appName?: string | undefined;
 }
 export type SchedulesApprovalResponseBodyCase1Status = "answered";
 export interface SchedulesApprovalResponseBodyCase1 {
@@ -14355,8 +16322,8 @@ export interface SchedulesConfigureRequest {
   app: string;
   name: string;
   enabled: boolean;
-  approvalMode?: SchedulesConfigureRequestApprovalMode | (string & {}) | null;
-  scope?: SchedulesConfigureRequestScope | (string & {}) | null;
+  approvalMode?: SchedulesConfigureRequestApprovalMode | (string & {}) | null | undefined;
+  scope?: SchedulesConfigureRequestScope | (string & {}) | null | undefined;
 }
 export type SchedulesConfigureResponseApprovalMode = "automatic" | "browser";
 export type SchedulesConfigureResponseTimingCase0Kind = "interval";
@@ -14387,8 +16354,8 @@ export interface SchedulesConfigureResponse {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export interface SchedulesDefinitionsRequest {
   organization: string;
@@ -14439,12 +16406,12 @@ export interface SchedulesDefinitionsResponseBodyItemSettings {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export interface SchedulesDefinitionsResponseBodyItem {
   name: string;
-  scope?: SchedulesDefinitionsResponseBodyItemScope;
+  scope?: SchedulesDefinitionsResponseBodyItemScope | undefined;
   timing: SchedulesDefinitionsResponseBodyItemTiming;
   input: unknown;
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -14488,13 +16455,13 @@ export interface SchedulesRunNowResponse {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export interface SchedulesRunsRequest {
   organization: string;
-  app?: string;
-  pending?: boolean;
+  app?: string | undefined;
+  pending?: boolean | undefined;
 }
 export type SchedulesRunsResponseBodyItemStatus =
   | "running"
@@ -14525,21 +16492,21 @@ export type SchedulesRunsResponseBodyList = Array<SchedulesRunsResponseBodyItem>
 export type SchedulesRunsResponse = SchedulesRunsResponseBodyList;
 export interface SearchCatalogRequest {
   organization: string;
-  search?: string;
-  limit?: string;
+  search?: string | undefined;
+  limit?: string | undefined;
 }
 export type SearchCatalogResponseBodyItemAuthItemKind = "secrets" | "oauth2";
 export interface SearchCatalogResponseBodyItemAuthItem {
   method: string;
   kind: SearchCatalogResponseBodyItemAuthItemKind;
-  label?: string;
+  label?: string | undefined;
 }
 export type SearchCatalogResponseBodyItemAuthList = Array<SearchCatalogResponseBodyItemAuthItem>;
 export type SearchCatalogResponseBodyItemIconsItemTheme = "light" | "dark";
 export interface SearchCatalogResponseBodyItemIconsItem {
   src: string;
-  mimeType?: string;
-  theme?: SearchCatalogResponseBodyItemIconsItemTheme;
+  mimeType?: string | undefined;
+  theme?: SearchCatalogResponseBodyItemIconsItemTheme | undefined;
 }
 export type SearchCatalogResponseBodyItemIconsList = Array<SearchCatalogResponseBodyItemIconsItem>;
 export interface SearchCatalogResponseBodyItem {
@@ -14548,17 +16515,17 @@ export interface SearchCatalogResponseBodyItem {
   name: string;
   description: string;
   auth: SearchCatalogResponseBodyItemAuthList;
-  category?: string;
+  category?: string | undefined;
   icons: SearchCatalogResponseBodyItemIconsList;
 }
 export type SearchCatalogResponseBodyList = Array<SearchCatalogResponseBodyItem>;
 export type SearchCatalogResponse = SearchCatalogResponseBodyList;
 export interface SearchFrameworkRequest {
   organization: string;
-  text?: string;
-  offset?: string;
-  version?: string;
-  digest?: string;
+  text?: string | undefined;
+  offset?: string | undefined;
+  version?: string | undefined;
+  digest?: string | undefined;
 }
 export type SearchFrameworkResponseReference = DescribeFrameworkResponseReference;
 export interface SearchFrameworkResponseItemsItem {
@@ -14576,9 +16543,9 @@ export interface SearchFrameworkResponse {
 export interface SkillsBundleRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
-  revision?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
+  revision?: string | undefined;
 }
 export type SkillsBundleResponseApp = ListSkillsResponseApp;
 export type SkillsBundleResponseSkillsItemMetadataMap = { [key: string]: string | undefined };
@@ -14587,28 +16554,28 @@ export type SkillsBundleResponseSkillsItemFilesList = Array<CommitAppRequestFile
 export interface SkillsBundleResponseSkillsItem {
   name: string;
   description: string;
-  license?: string;
-  compatibility?: string;
-  metadata?: SkillsBundleResponseSkillsItemMetadataMap;
-  allowed_tools?: string;
+  license?: string | undefined;
+  compatibility?: string | undefined;
+  metadata?: SkillsBundleResponseSkillsItemMetadataMap | undefined;
+  allowed_tools?: string | undefined;
   files: SkillsBundleResponseSkillsItemFilesList;
 }
 export type SkillsBundleResponseSkillsList = Array<SkillsBundleResponseSkillsItem>;
 export interface SkillsBundleResponse {
   revision: string;
   app: ListSkillsResponseApp;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   skills: SkillsBundleResponseSkillsList;
 }
 export interface StartWorkflowRequest {
   organization: string;
   app: string;
-  version?: string | null;
-  deployment?: string | null;
+  version?: string | null | undefined;
+  deployment?: string | null | undefined;
   workflow: string;
   input: unknown;
-  key?: string | null;
+  key?: string | null | undefined;
 }
 export type StartWorkflowResponseBodyCase0Status =
   | "queued"
@@ -14619,8 +16586,8 @@ export type StartWorkflowResponseBodyCase0Status =
 export interface StartWorkflowResponseBodyCase0 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: StartWorkflowResponseBodyCase0Status;
@@ -14629,8 +16596,8 @@ export type StartWorkflowResponseBodyCase1Status = "complete";
 export interface StartWorkflowResponseBodyCase1 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: StartWorkflowResponseBodyCase1Status;
@@ -14653,20 +16620,20 @@ export type StartWorkflowResponseBodyCase2Failure = GetWorkflowResponseBodyCase2
 export interface StartWorkflowResponseBodyCase2 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: StartWorkflowResponseBodyCase2Status;
   error: StartWorkflowResponseBodyCase2Error;
-  failure?: GetWorkflowResponseBodyCase2Failure;
+  failure?: GetWorkflowResponseBodyCase2Failure | undefined;
 }
 export type StartWorkflowResponseBodyCase3Status = "terminated";
 export interface StartWorkflowResponseBodyCase3 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: StartWorkflowResponseBodyCase3Status;
@@ -14681,7 +16648,7 @@ export interface SubmitAccountRequest {
   organization: string;
   connection: string;
   method: string;
-  label?: string | null;
+  label?: string | null | undefined;
   fields: unknown;
 }
 export interface SubmitAccountResponse {
@@ -14704,8 +16671,8 @@ export interface SubmitFeedbackResponse {
 export interface SubscribeAppDataRequest {
   organization: string;
   app: string;
-  version?: string | null;
-  deployment?: string | null;
+  version?: string | null | undefined;
+  deployment?: string | null | undefined;
   name: string;
   input: unknown;
 }
@@ -14724,8 +16691,8 @@ export type TerminateWorkflowResponseBodyCase0Status =
 export interface TerminateWorkflowResponseBodyCase0 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: TerminateWorkflowResponseBodyCase0Status;
@@ -14734,8 +16701,8 @@ export type TerminateWorkflowResponseBodyCase1Status = "complete";
 export interface TerminateWorkflowResponseBodyCase1 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: TerminateWorkflowResponseBodyCase1Status;
@@ -14758,20 +16725,20 @@ export type TerminateWorkflowResponseBodyCase2Failure = GetWorkflowResponseBodyC
 export interface TerminateWorkflowResponseBodyCase2 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: TerminateWorkflowResponseBodyCase2Status;
   error: TerminateWorkflowResponseBodyCase2Error;
-  failure?: GetWorkflowResponseBodyCase2Failure;
+  failure?: GetWorkflowResponseBodyCase2Failure | undefined;
 }
 export type TerminateWorkflowResponseBodyCase3Status = "terminated";
 export interface TerminateWorkflowResponseBodyCase3 {
   id: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   workflow: string;
   createdAt: string;
   status: TerminateWorkflowResponseBodyCase3Status;
@@ -14785,7 +16752,7 @@ export type TerminateWorkflowResponse = TerminateWorkflowResponseBody;
 export type ToolCallsFiltersRequestRange = "24h" | "7d" | "30d";
 export interface ToolCallsFiltersRequest {
   organization: string;
-  range?: ToolCallsFiltersRequestRange | (string & {});
+  range?: ToolCallsFiltersRequestRange | (string & {}) | undefined;
 }
 export interface ToolCallsFiltersResponseMembersItem {
   id: string;
@@ -14828,9 +16795,12 @@ export type ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueField
   | boolean;
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueFieldsValue {
   kind: ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueFieldsValueKind;
-  optional?: boolean | null;
-  default?: ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueFieldsValueDefault | null;
-  references?: string | null;
+  optional?: boolean | null | undefined;
+  default?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueFieldsValueDefault
+    | null
+    | undefined;
+  references?: string | null | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueFieldsMap = {
   [key: string]:
@@ -14917,11 +16887,17 @@ export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefin
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0 {
   type: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0Type;
   label: string;
-  guide?: string;
+  guide?: string | undefined;
   fields: unknown;
-  plain?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList;
-  raw?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList;
-  request?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList;
+  plain?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0PlainList
+    | undefined;
+  raw?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0RawList
+    | undefined;
+  request?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0RequestList
+    | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1Type =
   "oauth2";
@@ -15002,24 +16978,42 @@ export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefin
   Array<ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestItem>;
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1 {
   type: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant;
-  authorizationParams?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1Grant
+    | undefined;
+  authorizationParams?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList;
-  clientGuide?: string;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1ScopesList
+    | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList;
-  raw?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList;
-  request?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList;
+  plain?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1PlainList
+    | undefined;
+  raw?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1RawList
+    | undefined;
+  request?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase1RequestList
+    | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2Type =
   "oauth2";
@@ -15100,26 +17094,42 @@ export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefin
   Array<ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestItem>;
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2 {
   type: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2Type;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat;
-  tokenResponse?: AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse;
-  grant?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant;
-  authorizationParams?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap;
-  tokenEndpointAuthMethod?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod;
-  resource?: string | null;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenRequestFormat
+    | undefined;
+  tokenResponse?:
+    | AccountsConnectionResponseProviderDefinitionAuthValueCase1TokenResponse
+    | undefined;
+  grant?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2Grant
+    | undefined;
+  authorizationParams?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2AuthorizationParamsMap
+    | undefined;
+  tokenEndpointAuthMethod?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2TokenEndpointAuthMethod
+    | undefined;
+  resource?: string | null | undefined;
   authorizationUrl: string;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2ScopesList;
-  issuer?: string;
-  pkce?: boolean;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  issuer?: string | undefined;
+  pkce?: boolean | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList;
-  raw?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList;
-  request?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList;
+  plain?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2PlainList
+    | undefined;
+  raw?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2RawList
+    | undefined;
+  request?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase2RequestList
+    | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3Type =
   "oauth2";
@@ -15197,20 +17207,30 @@ export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValue
   type: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3Type;
   grant: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3Grant;
   discover: string;
-  authorizationServerMetadataUrl?: string;
-  authorizationUrl?: unknown;
-  tokenUrl?: unknown;
-  revocationUrl?: unknown;
-  scopes?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat;
+  authorizationServerMetadataUrl?: string | undefined;
+  authorizationUrl?: unknown | undefined;
+  tokenUrl?: unknown | undefined;
+  revocationUrl?: unknown | undefined;
+  scopes?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3ScopesList
+    | undefined;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3TokenEndpointAuthMethod;
-  resource?: string | null;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList;
-  raw?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList;
-  request?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList;
+  plain?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3PlainList
+    | undefined;
+  raw?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3RawList
+    | undefined;
+  request?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase3RequestList
+    | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4Type =
   "oauth2";
@@ -15288,20 +17308,28 @@ export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValue
   type: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4Type;
   grant: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4Grant;
   tokenUrl: string;
-  revocationUrl?: string;
+  revocationUrl?: string | undefined;
   scopes: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4ScopesList;
-  scopeSeparator?: string;
-  tokenRequestFormat?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat;
+  scopeSeparator?: string | undefined;
+  tokenRequestFormat?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenRequestFormat
+    | undefined;
   tokenEndpointAuthMethod: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4TokenEndpointAuthMethod;
-  resource?: string | null;
-  authorizationUrl?: unknown;
-  discover?: unknown;
-  authorizationServerMetadataUrl?: unknown;
-  clientGuide?: string;
+  resource?: string | null | undefined;
+  authorizationUrl?: unknown | undefined;
+  discover?: unknown | undefined;
+  authorizationServerMetadataUrl?: unknown | undefined;
+  clientGuide?: string | undefined;
   response: unknown;
-  plain?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList;
-  raw?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList;
-  request?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList;
+  plain?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4PlainList
+    | undefined;
+  raw?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4RawList
+    | undefined;
+  request?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase4RequestList
+    | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValue =
   | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthValueCase0
@@ -15319,17 +17347,19 @@ export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefin
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinition {
   name: string;
   auth: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionAuthMap;
-  hosts?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionHostsList;
+  hosts?:
+    | ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinitionHostsList
+    | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueCardinality =
   | "one"
   | "many";
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValue {
-  scope?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueScope;
+  scope?: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueScope | undefined;
   provider: string;
   definition: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinition;
   cardinality: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueCardinality;
-  health?: boolean;
+  health?: boolean | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsMap = {
   [key: string]: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValue | undefined;
@@ -15343,19 +17373,19 @@ export type ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItemSizesList
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItemTheme = "light" | "dark";
 export interface ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItemSizesList;
-  theme?: ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItemSizesList | undefined;
+  theme?: ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItemTheme | undefined;
 }
 export type ToolCallsFiltersResponseAppRecordsItemRequirementsIconsList =
   Array<ToolCallsFiltersResponseAppRecordsItemRequirementsIconsItem>;
 export interface ToolCallsFiltersResponseAppRecordsItemRequirements {
-  capabilities?: ActivateAppResponseRequirementsCapabilities;
-  database?: ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseMap;
-  sql?: boolean;
+  capabilities?: ActivateAppResponseRequirementsCapabilities | undefined;
+  database?: ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseMap | undefined;
+  sql?: boolean | undefined;
   accounts: ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsMap;
-  events?: ToolCallsFiltersResponseAppRecordsItemRequirementsEventsMap;
-  icons?: ToolCallsFiltersResponseAppRecordsItemRequirementsIconsList;
+  events?: ToolCallsFiltersResponseAppRecordsItemRequirementsEventsMap | undefined;
+  icons?: ToolCallsFiltersResponseAppRecordsItemRequirementsIconsList | undefined;
 }
 export interface ToolCallsFiltersResponseAppRecordsItem {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
@@ -15365,8 +17395,8 @@ export interface ToolCallsFiltersResponseAppRecordsItem {
   repository: string | null;
   owner: string;
   name: string;
-  activeVersion?: string | null;
-  activeDeployment?: string | null;
+  activeVersion?: string | null | undefined;
+  activeDeployment?: string | null | undefined;
   copiedFrom: ActivateAppResponseCopiedFrom | null;
   requirements: ToolCallsFiltersResponseAppRecordsItemRequirements;
   createdAt: string;
@@ -15390,13 +17420,13 @@ export type ToolsAnswerRequestResponseCase0ContentMap = {
   [key: string]: ToolsAnswerRequestResponseCase0ContentValue | undefined;
 };
 export interface ToolsAnswerRequestResponseCase0 {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   action: ToolsAnswerRequestResponseCase0Action;
-  content?: ToolsAnswerRequestResponseCase0ContentMap;
+  content?: ToolsAnswerRequestResponseCase0ContentMap | undefined;
 }
 export type ToolsAnswerRequestResponseCase1Action = "cancel" | "decline";
 export interface ToolsAnswerRequestResponseCase1 {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   action: ToolsAnswerRequestResponseCase1Action | (string & {});
 }
 export type ToolsAnswerRequestResponse =
@@ -15413,7 +17443,7 @@ export type ToolsAnswerResponseBodyCase0ResultCase0Status = "completed";
 export interface ToolsAnswerResponseBodyCase0ResultCase0 {
   status: ToolsAnswerResponseBodyCase0ResultCase0Status;
   value: unknown;
-  toolError?: boolean;
+  toolError?: boolean | undefined;
 }
 export type ToolsAnswerResponseBodyCase0ResultCase1Status = "denied";
 export interface ToolsAnswerResponseBodyCase0ResultCase1 {
@@ -15438,7 +17468,7 @@ export type StorageErrorEncodedTag = "StorageError";
 export type StorageErrorEncodedRecovery = OAuthSetupFailedEncodedRecovery;
 export interface StorageErrorEncoded {
   _tag: StorageErrorEncodedTag;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15446,7 +17476,7 @@ export type CredentialsErrorEncodedTag = "CredentialsError";
 export type CredentialsErrorEncodedRecovery = OAuthSetupFailedEncodedRecovery;
 export interface CredentialsErrorEncoded {
   _tag: CredentialsErrorEncodedTag;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15493,9 +17523,9 @@ export type AppEvaluationFailedEncodedSkillsReason =
 export type AppEvaluationFailedEncodedSkillsMissing = "repository" | "ref";
 export interface AppEvaluationFailedEncodedSkills {
   reason: AppEvaluationFailedEncodedSkillsReason;
-  message?: string | null;
-  status?: number | null;
-  missing?: AppEvaluationFailedEncodedSkillsMissing | null;
+  message?: string | null | undefined;
+  status?: number | null | undefined;
+  missing?: AppEvaluationFailedEncodedSkillsMissing | null | undefined;
 }
 export type AppEvaluationFailedEncodedFailureSource = "app" | "storage" | "service";
 export type AppEvaluationFailedEncodedFailureFieldsValue = string | number | boolean;
@@ -15505,9 +17535,9 @@ export type AppEvaluationFailedEncodedFailureFieldsMap = {
 export interface AppEvaluationFailedEncodedFailure {
   source: AppEvaluationFailedEncodedFailureSource;
   errorName: string;
-  code?: string | null;
+  code?: string | null | undefined;
   message: string;
-  fields?: AppEvaluationFailedEncodedFailureFieldsMap | null;
+  fields?: AppEvaluationFailedEncodedFailureFieldsMap | null | undefined;
 }
 export type AppEvaluationFailedEncodedMcpPhase =
   | "connect"
@@ -15526,14 +17556,14 @@ export type AppEvaluationFailedEncodedMcpStatus = number | AppEvaluationFailedEn
 export type AppEvaluationFailedEncodedMcpUpstreamCode = number | string;
 export interface AppEvaluationFailedEncodedMcpUpstream {
   code: AppEvaluationFailedEncodedMcpUpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface AppEvaluationFailedEncodedMcp {
   phase: AppEvaluationFailedEncodedMcpPhase;
   reason: AppEvaluationFailedEncodedMcpReason;
-  status?: AppEvaluationFailedEncodedMcpStatus | null;
-  upstream?: AppEvaluationFailedEncodedMcpUpstream | null;
-  session?: boolean | null;
+  status?: AppEvaluationFailedEncodedMcpStatus | null | undefined;
+  upstream?: AppEvaluationFailedEncodedMcpUpstream | null | undefined;
+  session?: boolean | null | undefined;
 }
 export type AppEvaluationFailedEncodedRuntimeCase0Kind = "worker";
 export type AppEvaluationFailedEncodedRuntimeCase0Failure =
@@ -15556,8 +17586,8 @@ export type AppEvaluationFailedEncodedRuntimeCase0Failure =
   | "unrecognized";
 export interface AppEvaluationFailedEncodedRuntimeCase0 {
   kind: AppEvaluationFailedEncodedRuntimeCase0Kind;
-  failure?: AppEvaluationFailedEncodedRuntimeCase0Failure | null;
-  notSent?: boolean | null;
+  failure?: AppEvaluationFailedEncodedRuntimeCase0Failure | null | undefined;
+  notSent?: boolean | null | undefined;
 }
 export type AppEvaluationFailedEncodedRuntimeCase1Kind = "build";
 export interface AppEvaluationFailedEncodedRuntimeCase1 {
@@ -15592,11 +17622,11 @@ export interface AppEvaluationFailedEncoded {
   app: string;
   version: string;
   reason: string;
-  skills?: AppEvaluationFailedEncodedSkills | null;
-  failure?: AppEvaluationFailedEncodedFailure | null;
-  mcp?: AppEvaluationFailedEncodedMcp | null;
-  runtime?: AppEvaluationFailedEncodedRuntime | null;
-  mayHaveWritten?: boolean | null;
+  skills?: AppEvaluationFailedEncodedSkills | null | undefined;
+  failure?: AppEvaluationFailedEncodedFailure | null | undefined;
+  mcp?: AppEvaluationFailedEncodedMcp | null | undefined;
+  runtime?: AppEvaluationFailedEncodedRuntime | null | undefined;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15611,7 +17641,7 @@ export type AppProviderFailedEncodedPhase = "connect" | "discover" | "call";
 export type AppProviderFailedEncodedUpstreamCode = number | string;
 export interface AppProviderFailedEncodedUpstream {
   code: AppProviderFailedEncodedUpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface AppProviderFailedEncodedAccount {
   id: string;
@@ -15657,17 +17687,17 @@ export type OAuthReconnectRequiredEncodedCauseField =
   | "scope";
 export interface OAuthReconnectRequiredEncodedCause {
   stage: OAuthReconnectRequiredEncodedCauseStage;
-  status?: number | null;
-  providerError?: OAuthReconnectRequiredEncodedCauseProviderError | null;
-  field?: OAuthReconnectRequiredEncodedCauseField | null;
+  status?: number | null | undefined;
+  providerError?: OAuthReconnectRequiredEncodedCauseProviderError | null | undefined;
+  field?: OAuthReconnectRequiredEncodedCauseField | null | undefined;
 }
 export type OAuthReconnectRequiredEncodedRecovery = OAuthSetupFailedEncodedRecovery;
 export interface OAuthReconnectRequiredEncoded {
   _tag: OAuthReconnectRequiredEncodedTag;
   account: string;
-  reason?: OAuthReconnectRequiredEncodedReason | null;
-  cause?: OAuthReconnectRequiredEncodedCause | null;
-  appRequirement?: string | null;
+  reason?: OAuthReconnectRequiredEncodedReason | null | undefined;
+  cause?: OAuthReconnectRequiredEncodedCause | null | undefined;
+  appRequirement?: string | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15715,17 +17745,17 @@ export type OAuthRenewalFailedEncodedCauseField =
   | "scope";
 export interface OAuthRenewalFailedEncodedCause {
   stage: OAuthRenewalFailedEncodedCauseStage;
-  status?: number | null;
-  providerError?: OAuthRenewalFailedEncodedCauseProviderError | null;
-  field?: OAuthRenewalFailedEncodedCauseField | null;
+  status?: number | null | undefined;
+  providerError?: OAuthRenewalFailedEncodedCauseProviderError | null | undefined;
+  field?: OAuthRenewalFailedEncodedCauseField | null | undefined;
 }
 export type OAuthRenewalFailedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
 export interface OAuthRenewalFailedEncoded {
   _tag: OAuthRenewalFailedEncodedTag;
   account: string;
   reason: OAuthRenewalFailedEncodedReason;
-  cause?: OAuthRenewalFailedEncodedCause | null;
-  retryAfter?: string | null;
+  cause?: OAuthRenewalFailedEncodedCause | null | undefined;
+  retryAfter?: string | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15741,13 +17771,13 @@ export interface AppProviderFailedEncoded {
   app: string;
   version: string;
   reason: AppProviderFailedEncodedReason;
-  status?: number | null;
-  phase?: AppProviderFailedEncodedPhase | null;
-  upstream?: AppProviderFailedEncodedUpstream | null;
-  account?: AppProviderFailedEncodedAccount | null;
-  credentialsRenewed?: boolean | null;
-  renewalFailure?: AppProviderFailedEncodedRenewalFailure | null;
-  mayHaveWritten?: boolean | null;
+  status?: number | null | undefined;
+  phase?: AppProviderFailedEncodedPhase | null | undefined;
+  upstream?: AppProviderFailedEncodedUpstream | null | undefined;
+  account?: AppProviderFailedEncodedAccount | null | undefined;
+  credentialsRenewed?: boolean | null | undefined;
+  renewalFailure?: AppProviderFailedEncodedRenewalFailure | null | undefined;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15807,7 +17837,7 @@ export interface ToolNotFoundEncoded {
   app: string;
   version: string;
   tool: string;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
 }
 export type ToolKindMismatchEncodedTag = "ToolKindMismatch";
@@ -15821,7 +17851,7 @@ export interface ToolKindMismatchEncoded {
   tool: string;
   requested: ToolKindMismatchEncodedRequested;
   actual: ToolKindMismatchEncodedActual;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
 }
 export type InputInvalidEncodedTag = "InputInvalid";
@@ -15833,7 +17863,7 @@ export interface InputInvalidEncoded {
   version: string;
   tool: string;
   problems: InputInvalidEncodedProblemsList;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
 }
 export type ToolCallFailedEncodedTag = "ToolCallFailed";
@@ -15842,7 +17872,7 @@ export interface ToolCallFailedEncodedResponse {
   code: string;
   status: number;
   message: string;
-  recovery?: OAuthSetupFailedEncodedRecovery;
+  recovery?: OAuthSetupFailedEncodedRecovery | undefined;
 }
 export type ToolCallFailedEncodedFailureSource = "app" | "storage" | "service";
 export type ToolCallFailedEncodedFailureFieldsValue = string | number | boolean;
@@ -15852,9 +17882,9 @@ export type ToolCallFailedEncodedFailureFieldsMap = {
 export interface ToolCallFailedEncodedFailure {
   source: ToolCallFailedEncodedFailureSource;
   errorName: string;
-  code?: string | null;
+  code?: string | null | undefined;
   message: string;
-  fields?: ToolCallFailedEncodedFailureFieldsMap | null;
+  fields?: ToolCallFailedEncodedFailureFieldsMap | null | undefined;
 }
 export type ToolCallFailedEncodedMcpPhase =
   | "connect"
@@ -15873,14 +17903,14 @@ export type ToolCallFailedEncodedMcpStatus = number | ToolCallFailedEncodedMcpSt
 export type ToolCallFailedEncodedMcpUpstreamCode = number | string;
 export interface ToolCallFailedEncodedMcpUpstream {
   code: ToolCallFailedEncodedMcpUpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ToolCallFailedEncodedMcp {
   phase: ToolCallFailedEncodedMcpPhase;
   reason: ToolCallFailedEncodedMcpReason;
-  status?: ToolCallFailedEncodedMcpStatus | null;
-  upstream?: ToolCallFailedEncodedMcpUpstream | null;
-  session?: boolean | null;
+  status?: ToolCallFailedEncodedMcpStatus | null | undefined;
+  upstream?: ToolCallFailedEncodedMcpUpstream | null | undefined;
+  session?: boolean | null | undefined;
 }
 export type ToolCallFailedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
 export interface ToolCallFailedEncoded {
@@ -15890,12 +17920,12 @@ export interface ToolCallFailedEncoded {
   version: string;
   tool: string;
   reason: string;
-  response?: ToolCallFailedEncodedResponse | null;
-  failure?: ToolCallFailedEncodedFailure | null;
-  mcp?: ToolCallFailedEncodedMcp | null;
-  rpcLimitMatched?: boolean | null;
-  notSent?: boolean | null;
-  mayHaveWritten?: boolean | null;
+  response?: ToolCallFailedEncodedResponse | null | undefined;
+  failure?: ToolCallFailedEncodedFailure | null | undefined;
+  mcp?: ToolCallFailedEncodedMcp | null | undefined;
+  rpcLimitMatched?: boolean | null | undefined;
+  notSent?: boolean | null | undefined;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15907,7 +17937,7 @@ export interface ToolBlockedEncoded {
   app: string;
   version: string;
   tool: string;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15918,7 +17948,7 @@ export interface ToolApprovalRequiredEncoded {
   app: string;
   version: string;
   tool: string;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
 }
 export type ToolPolicyFailedEncodedTag = "ToolPolicyFailed";
@@ -15928,7 +17958,7 @@ export interface ToolPolicyFailedEncoded {
   app: string;
   version: string;
   tool: string;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
 }
 export type ToolElicitationFailedEncodedTag = "ToolElicitationFailed";
@@ -15948,7 +17978,7 @@ export interface ToolElicitationFailedEncoded {
   version: string;
   tool: string;
   reason: ToolElicitationFailedEncodedReason;
-  mayHaveWritten?: boolean | null;
+  mayHaveWritten?: boolean | null | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15962,8 +17992,8 @@ export type RequestInvalidEncodedIssuesList = Array<RequestInvalidEncodedIssuesI
 export type RequestInvalidEncodedRecovery = OAuthSetupFailedEncodedRecovery;
 export interface RequestInvalidEncoded {
   _tag: RequestInvalidEncodedTag;
-  part?: RequestInvalidEncodedPart;
-  issues?: RequestInvalidEncodedIssuesList;
+  part?: RequestInvalidEncodedPart | undefined;
+  issues?: RequestInvalidEncodedIssuesList | undefined;
   message: string;
   recovery: OAuthSetupFailedEncodedRecovery;
 }
@@ -15996,7 +18026,7 @@ export interface ToolsAnswerResponseBodyCase0ResultCase4 {
   requestId: string;
   reason: ToolsAnswerResponseBodyCase0ResultCase4Reason;
   error: ToolsAnswerResponseBodyCase0ResultCase4Error;
-  context?: ToolsAnswerResponseBodyCase0ResultCase4Context;
+  context?: ToolsAnswerResponseBodyCase0ResultCase4Context | undefined;
 }
 export type ToolsAnswerResponseBodyCase0ResultCase5Status = "already-consumed";
 export interface ToolsAnswerResponseBodyCase0ResultCase5 {
@@ -16013,12 +18043,12 @@ export type ToolsAnswerResponseBodyCase0Result =
 export interface ToolsAnswerResponseBodyCase0 {
   status: ToolsAnswerResponseBodyCase0Status;
   result: ToolsAnswerResponseBodyCase0Result;
-  reference?: string;
+  reference?: string | undefined;
 }
 export type ToolsAnswerResponseBodyCase1Status = "unavailable";
 export interface ToolsAnswerResponseBodyCase1 {
   status: ToolsAnswerResponseBodyCase1Status;
-  reference?: string;
+  reference?: string | undefined;
 }
 export type ToolsAnswerResponseBody = ToolsAnswerResponseBodyCase0 | ToolsAnswerResponseBodyCase1;
 export type ToolsAnswerResponse = ToolsAnswerResponseBody;
@@ -16056,16 +18086,16 @@ export type ToolsApprovalResponseBodyCase0RequestCase0InvocationAccountsUserMap 
 };
 export interface ToolsApprovalResponseBodyCase0RequestCase0InvocationAccounts {
   app: ToolsApprovalResponseBodyCase0RequestCase0InvocationAccountsAppMap;
-  user?: ToolsApprovalResponseBodyCase0RequestCase0InvocationAccountsUserMap;
+  user?: ToolsApprovalResponseBodyCase0RequestCase0InvocationAccountsUserMap | undefined;
 }
 export interface ToolsApprovalResponseBodyCase0RequestCase0Invocation {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
   owner: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   tool: string;
-  kind?: ToolsApprovalResponseBodyCase0RequestCase0InvocationKind;
+  kind?: ToolsApprovalResponseBodyCase0RequestCase0InvocationKind | undefined;
   input: unknown;
   accounts: ToolsApprovalResponseBodyCase0RequestCase0InvocationAccounts;
 }
@@ -16076,7 +18106,7 @@ export interface ToolsApprovalResponseBodyCase0RequestCase0ElicitationRequestedS
   properties: unknown;
 }
 export interface ToolsApprovalResponseBodyCase0RequestCase0Elicitation {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   mode: ToolsApprovalResponseBodyCase0RequestCase0ElicitationMode;
   message: string;
   requestedSchema: ToolsApprovalResponseBodyCase0RequestCase0ElicitationRequestedSchema;
@@ -16106,13 +18136,13 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ToolAccountsUserMap = {
 };
 export interface ToolsApprovalResponseBodyCase0RequestCase1ToolAccounts {
   app: ToolsApprovalResponseBodyCase0RequestCase1ToolAccountsAppMap;
-  user?: ToolsApprovalResponseBodyCase0RequestCase1ToolAccountsUserMap;
+  user?: ToolsApprovalResponseBodyCase0RequestCase1ToolAccountsUserMap | undefined;
 }
 export interface ToolsApprovalResponseBodyCase0RequestCase1Tool {
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
   tool: string;
-  accounts?: ToolsApprovalResponseBodyCase0RequestCase1ToolAccounts;
+  accounts?: ToolsApprovalResponseBodyCase0RequestCase1ToolAccounts | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationMode = "form";
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaType = "object";
@@ -16124,11 +18154,13 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
   Array<string>;
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0Type;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   enum: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0EnumList;
-  enumNames?: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0EnumNamesList;
-  default?: string;
+  enumNames?:
+    | ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0EnumNamesList
+    | undefined;
+  default?: string | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1Type =
   "string";
@@ -16136,10 +18168,10 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
   Array<string>;
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1Type;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   enum: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase1EnumList;
-  default?: string;
+  default?: string | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2Type =
   "string";
@@ -16149,10 +18181,10 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
   Array<SchedulesApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2OneOfItem>;
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2Type;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   oneOf: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase2OneOfList;
-  default?: string;
+  default?: string | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3Type =
   "array";
@@ -16168,12 +18200,14 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
   Array<string>;
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3Type;
-  title?: string;
-  description?: string;
-  minItems?: number;
-  maxItems?: number;
+  title?: string | undefined;
+  description?: string | undefined;
+  minItems?: number | undefined;
+  maxItems?: number | undefined;
   items: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3Items;
-  default?: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3DefaultList;
+  default?:
+    | ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase3DefaultList
+    | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4Type =
   "array";
@@ -16188,12 +18222,14 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
   Array<string>;
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4Type;
-  title?: string;
-  description?: string;
-  minItems?: number;
-  maxItems?: number;
+  title?: string | undefined;
+  description?: string | undefined;
+  minItems?: number | undefined;
+  maxItems?: number | undefined;
   items: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4Items;
-  default?: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4DefaultList;
+  default?:
+    | ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase4DefaultList
+    | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Type =
   "string";
@@ -16204,31 +18240,33 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
   | "date-time";
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Type;
-  title?: string;
-  description?: string;
-  minLength?: number;
-  maxLength?: number;
-  format?: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Format;
-  default?: string;
+  title?: string | undefined;
+  description?: string | undefined;
+  minLength?: number | undefined;
+  maxLength?: number | undefined;
+  format?:
+    | ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase5Format
+    | undefined;
+  default?: string | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase6Type =
   | "number"
   | "integer";
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase6 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase6Type;
-  title?: string;
-  description?: string;
-  minimum?: number;
-  maximum?: number;
-  default?: number;
+  title?: string | undefined;
+  description?: string | undefined;
+  minimum?: number | undefined;
+  maximum?: number | undefined;
+  default?: number | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase7Type =
   "boolean";
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase7 {
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase7Type;
-  title?: string;
-  description?: string;
-  default?: boolean;
+  title?: string | undefined;
+  description?: string | undefined;
+  default?: boolean | undefined;
 }
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValue =
   | ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesValueCase0
@@ -16247,13 +18285,15 @@ export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema
 export type ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaRequiredList =
   Array<string>;
 export interface ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema {
-  _schema?: string;
+  _schema?: string | undefined;
   type: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaType;
   properties: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaPropertiesMap;
-  required?: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaRequiredList;
+  required?:
+    | ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchemaRequiredList
+    | undefined;
 }
 export interface ToolsApprovalResponseBodyCase0RequestCase1Elicitation {
-  _meta?: unknown | null;
+  _meta?: unknown | null | undefined;
   mode: ToolsApprovalResponseBodyCase0RequestCase1ElicitationMode;
   message: string;
   requestedSchema: ToolsApprovalResponseBodyCase0RequestCase1ElicitationRequestedSchema;
@@ -16278,7 +18318,7 @@ export type ToolsApprovalResponseBodyCase0Request =
 export interface ToolsApprovalResponseBodyCase0 {
   status: ToolsApprovalResponseBodyCase0Status;
   request: ToolsApprovalResponseBodyCase0Request;
-  appName?: string;
+  appName?: string | undefined;
 }
 export type ToolsApprovalResponseBodyCase1Status = "answered";
 export interface ToolsApprovalResponseBodyCase1 {
@@ -16298,17 +18338,17 @@ export interface ToolsCallRequest {
   organization: string;
   app: string;
   tool: string;
-  kind?: ToolsCallRequestKind | (string & {}) | null;
+  kind?: ToolsCallRequestKind | (string & {}) | null | undefined;
   input: unknown;
-  version?: string | null;
-  deployment?: string | null;
+  version?: string | null | undefined;
+  deployment?: string | null | undefined;
 }
 export type ToolsCallResponse = unknown;
 export interface ToolsIndexRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export type ToolsIndexResponseAccountsAppValueList = Array<string>;
 export type ToolsIndexResponseAccountsAppMap = {
@@ -16320,7 +18360,7 @@ export type ToolsIndexResponseAccountsUserMap = {
 };
 export interface ToolsIndexResponseAccounts {
   app: ToolsIndexResponseAccountsAppMap;
-  user?: ToolsIndexResponseAccountsUserMap;
+  user?: ToolsIndexResponseAccountsUserMap | undefined;
 }
 export type ToolsIndexResponseItemsItemSchedulesItemScope = "app";
 export type ToolsIndexResponseItemsItemSchedulesItemTimingCase0Kind = "interval";
@@ -16340,7 +18380,7 @@ export type ToolsIndexResponseItemsItemSchedulesItemTiming =
   | ToolsIndexResponseItemsItemSchedulesItemTimingCase1;
 export interface ToolsIndexResponseItemsItemSchedulesItem {
   name: string;
-  scope?: ToolsIndexResponseItemsItemSchedulesItemScope;
+  scope?: ToolsIndexResponseItemsItemSchedulesItemScope | undefined;
   timing: ToolsIndexResponseItemsItemSchedulesItemTiming;
   input: unknown;
 }
@@ -16349,28 +18389,28 @@ export type ToolsIndexResponseItemsItemSchedulesList =
 export type ToolsIndexResponseItemsItemTagsList = Array<string>;
 export type ToolsIndexResponseItemsItemAnnotations = GetToolResponseAnnotations;
 export interface ToolsIndexResponseItemsItem {
-  schedules?: ToolsIndexResponseItemsItemSchedulesList;
+  schedules?: ToolsIndexResponseItemsItemSchedulesList | undefined;
   name: string;
-  router?: string;
-  tags?: ToolsIndexResponseItemsItemTagsList;
+  router?: string | undefined;
+  tags?: ToolsIndexResponseItemsItemTagsList | undefined;
   description: string;
-  readOnly?: boolean;
-  kindConfirmed?: boolean;
-  title?: string;
-  annotations?: GetToolResponseAnnotations;
+  readOnly?: boolean | undefined;
+  kindConfirmed?: boolean | undefined;
+  title?: string | undefined;
+  annotations?: GetToolResponseAnnotations | undefined;
   /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export type ToolsIndexResponseItemsList = Array<ToolsIndexResponseItemsItem>;
 export type ToolsIndexResponseRoutersItemIconsItemSizesList = Array<string>;
 export type ToolsIndexResponseRoutersItemIconsItemTheme = "light" | "dark";
 export interface ToolsIndexResponseRoutersItemIconsItem {
   src: string;
-  mimeType?: string;
-  sizes?: ToolsIndexResponseRoutersItemIconsItemSizesList;
-  theme?: ToolsIndexResponseRoutersItemIconsItemTheme;
+  mimeType?: string | undefined;
+  sizes?: ToolsIndexResponseRoutersItemIconsItemSizesList | undefined;
+  theme?: ToolsIndexResponseRoutersItemIconsItemTheme | undefined;
 }
 export type ToolsIndexResponseRoutersItemIconsList = Array<ToolsIndexResponseRoutersItemIconsItem>;
 export type ToolsIndexResponseRoutersItemTagsMap = { [key: string]: string | undefined };
@@ -16385,15 +18425,15 @@ export type ToolsIndexResponseRoutersItemErrorCase0Phase = "connect" | "discover
 export type ToolsIndexResponseRoutersItemErrorCase0UpstreamCode = number | string;
 export interface ToolsIndexResponseRoutersItemErrorCase0Upstream {
   code: ToolsIndexResponseRoutersItemErrorCase0UpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ToolsIndexResponseRoutersItemErrorCase0 {
   _tag: ToolsIndexResponseRoutersItemErrorCase0Tag;
   reason: ToolsIndexResponseRoutersItemErrorCase0Reason;
-  status?: number | null;
-  accountId?: string | null;
-  phase?: ToolsIndexResponseRoutersItemErrorCase0Phase | null;
-  upstream?: ToolsIndexResponseRoutersItemErrorCase0Upstream | null;
+  status?: number | null | undefined;
+  accountId?: string | null | undefined;
+  phase?: ToolsIndexResponseRoutersItemErrorCase0Phase | null | undefined;
+  upstream?: ToolsIndexResponseRoutersItemErrorCase0Upstream | null | undefined;
 }
 export type ToolsIndexResponseRoutersItemErrorCase1Tag = "McpError";
 export type ToolsIndexResponseRoutersItemErrorCase1Phase =
@@ -16415,15 +18455,15 @@ export type ToolsIndexResponseRoutersItemErrorCase1Status =
 export type ToolsIndexResponseRoutersItemErrorCase1UpstreamCode = number | string;
 export interface ToolsIndexResponseRoutersItemErrorCase1Upstream {
   code: ToolsIndexResponseRoutersItemErrorCase1UpstreamCode;
-  message?: string;
+  message?: string | undefined;
 }
 export interface ToolsIndexResponseRoutersItemErrorCase1 {
   _tag: ToolsIndexResponseRoutersItemErrorCase1Tag;
   phase: ToolsIndexResponseRoutersItemErrorCase1Phase;
   reason: ToolsIndexResponseRoutersItemErrorCase1Reason;
-  status?: ToolsIndexResponseRoutersItemErrorCase1Status | null;
-  upstream?: ToolsIndexResponseRoutersItemErrorCase1Upstream | null;
-  session?: boolean | null;
+  status?: ToolsIndexResponseRoutersItemErrorCase1Status | null | undefined;
+  upstream?: ToolsIndexResponseRoutersItemErrorCase1Upstream | null | undefined;
+  session?: boolean | null | undefined;
 }
 export type ToolsIndexResponseRoutersItemErrorCase2Tag = "SkillLoadFailed";
 export type ToolsIndexResponseRoutersItemErrorCase2Reason =
@@ -16438,9 +18478,9 @@ export type ToolsIndexResponseRoutersItemErrorCase2Missing = "repository" | "ref
 export interface ToolsIndexResponseRoutersItemErrorCase2 {
   _tag: ToolsIndexResponseRoutersItemErrorCase2Tag;
   reason: ToolsIndexResponseRoutersItemErrorCase2Reason;
-  message?: string | null;
-  status?: number | null;
-  missing?: ToolsIndexResponseRoutersItemErrorCase2Missing | null;
+  message?: string | null | undefined;
+  status?: number | null | undefined;
+  missing?: ToolsIndexResponseRoutersItemErrorCase2Missing | null | undefined;
 }
 export type ToolsIndexResponseRoutersItemErrorCase3Tag = "HostDeclarationInvalid";
 export type ToolsIndexResponseRoutersItemErrorCase3Source = "app" | "storage" | "service";
@@ -16450,11 +18490,11 @@ export type ToolsIndexResponseRoutersItemErrorCase3FieldsMap = {
 };
 export interface ToolsIndexResponseRoutersItemErrorCase3 {
   _tag: ToolsIndexResponseRoutersItemErrorCase3Tag;
-  source?: ToolsIndexResponseRoutersItemErrorCase3Source;
-  errorName?: string;
-  code?: string;
-  message?: string;
-  fields?: ToolsIndexResponseRoutersItemErrorCase3FieldsMap;
+  source?: ToolsIndexResponseRoutersItemErrorCase3Source | undefined;
+  errorName?: string | undefined;
+  code?: string | undefined;
+  message?: string | undefined;
+  fields?: ToolsIndexResponseRoutersItemErrorCase3FieldsMap | undefined;
 }
 export type ToolsIndexResponseRoutersItemErrorCase4Tag = "HostEvaluationFailed";
 export type ToolsIndexResponseRoutersItemErrorCase4Source = "app" | "storage" | "service";
@@ -16464,11 +18504,11 @@ export type ToolsIndexResponseRoutersItemErrorCase4FieldsMap = {
 };
 export interface ToolsIndexResponseRoutersItemErrorCase4 {
   _tag: ToolsIndexResponseRoutersItemErrorCase4Tag;
-  source?: ToolsIndexResponseRoutersItemErrorCase4Source;
-  errorName?: string;
-  code?: string;
-  message?: string;
-  fields?: ToolsIndexResponseRoutersItemErrorCase4FieldsMap;
+  source?: ToolsIndexResponseRoutersItemErrorCase4Source | undefined;
+  errorName?: string | undefined;
+  code?: string | undefined;
+  message?: string | undefined;
+  fields?: ToolsIndexResponseRoutersItemErrorCase4FieldsMap | undefined;
 }
 export type ToolsIndexResponseRoutersItemError =
   | ToolsIndexResponseRoutersItemErrorCase0
@@ -16478,17 +18518,17 @@ export type ToolsIndexResponseRoutersItemError =
   | ToolsIndexResponseRoutersItemErrorCase4;
 export interface ToolsIndexResponseRoutersItem {
   path: string;
-  title?: string;
-  description?: string;
-  icons?: ToolsIndexResponseRoutersItemIconsList;
-  tags?: ToolsIndexResponseRoutersItemTagsMap;
-  skill?: string;
-  error?: ToolsIndexResponseRoutersItemError;
+  title?: string | undefined;
+  description?: string | undefined;
+  icons?: ToolsIndexResponseRoutersItemIconsList | undefined;
+  tags?: ToolsIndexResponseRoutersItemTagsMap | undefined;
+  skill?: string | undefined;
+  error?: ToolsIndexResponseRoutersItemError | undefined;
 }
 export type ToolsIndexResponseRoutersList = Array<ToolsIndexResponseRoutersItem>;
 export interface ToolsIndexResponse {
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   accounts: ToolsIndexResponseAccounts;
   items: ToolsIndexResponseItemsList;
   routers: ToolsIndexResponseRoutersList;
@@ -16523,8 +18563,8 @@ export interface UnpublishAppResponse {
 export interface UpdateAccountRequest {
   organization: string;
   account: string;
-  label?: string | null;
-  description?: string | null;
+  label?: string | null | undefined;
+  description?: string | null | undefined;
 }
 export interface UpdateAccountResponse {
   id: string;
@@ -16602,7 +18642,7 @@ export interface UpdateMcpConnectionRequestAppsItem {
   app: string;
   runsAs: UpdateMcpConnectionRequestAppsItemRunsAsList;
   tools: UpdateMcpConnectionRequestAppsItemTools;
-  events?: UpdateMcpConnectionRequestAppsItemEvents;
+  events?: UpdateMcpConnectionRequestAppsItemEvents | undefined;
 }
 export type UpdateMcpConnectionRequestAppsList = Array<UpdateMcpConnectionRequestAppsItem>;
 export interface UpdateMcpConnectionRequest {
@@ -16661,7 +18701,7 @@ export interface UpdateMcpConnectionResponsePolicyAppsItem {
   app: string;
   runsAs: UpdateMcpConnectionResponsePolicyAppsItemRunsAsList;
   tools: UpdateMcpConnectionResponsePolicyAppsItemTools;
-  events?: UpdateMcpConnectionResponsePolicyAppsItemEvents;
+  events?: UpdateMcpConnectionResponsePolicyAppsItemEvents | undefined;
 }
 export type UpdateMcpConnectionResponsePolicyAppsList =
   Array<UpdateMcpConnectionResponsePolicyAppsItem>;
@@ -16697,9 +18737,9 @@ export type UpdateOauthClientRequestAudience =
 export interface UpdateOauthClientRequest {
   organization: string;
   client: string;
-  clientId?: string | null;
-  clientSecret?: Redacted.Redacted<string> | null;
-  audience?: UpdateOauthClientRequestAudience | null;
+  clientId?: string | null | undefined;
+  clientSecret?: Redacted.Redacted<string> | null | undefined;
+  audience?: UpdateOauthClientRequestAudience | null | undefined;
   revision: string;
 }
 export type UpdateOauthClientResponseClientSource = "registered" | "metadata" | "manual";
@@ -16749,7 +18789,7 @@ export interface UpdateScheduleRequest {
   name: string;
   copy: string;
   enabled: boolean;
-  approvalMode?: UpdateScheduleRequestApprovalMode | (string & {}) | null;
+  approvalMode?: UpdateScheduleRequestApprovalMode | (string & {}) | null | undefined;
 }
 export type UpdateScheduleResponseApprovalMode = "automatic" | "browser";
 export type UpdateScheduleResponseTimingCase0Kind = "interval";
@@ -16779,8 +18819,8 @@ export interface UpdateScheduleResponse {
   nextAt: string | null;
   activeRun: string | null;
   revision: string;
-  reconnectAccount?: string;
-  accountRequired?: string;
+  reconnectAccount?: string | undefined;
+  accountRequired?: string | undefined;
 }
 export interface UploadOrganizationIconRequest {
   organization: string;
@@ -16818,8 +18858,8 @@ export interface WebhooksConfigureSourceResponse {
   config: unknown;
   status: WebhooksConfigureSourceResponseStatus;
   failure: WebhooksConfigureSourceResponseFailure | null;
-  reconciledVersion?: string | null;
-  reconciledDeployment?: string | null;
+  reconciledVersion?: string | null | undefined;
+  reconciledDeployment?: string | null | undefined;
   createdAt: string;
 }
 export interface WebhooksConfirmRemovalRequest {
@@ -16842,8 +18882,8 @@ export interface WebhooksConfirmRemovalResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -16865,7 +18905,7 @@ export interface WebhooksDefinitionsResponseBodyItem {
   name: string;
   account: string;
   configSchema: unknown;
-  setup?: WebhooksDefinitionsResponseBodyItemSetup;
+  setup?: WebhooksDefinitionsResponseBodyItemSetup | undefined;
 }
 export type WebhooksDefinitionsResponseBodyList = Array<WebhooksDefinitionsResponseBodyItem>;
 export type WebhooksDefinitionsResponse = WebhooksDefinitionsResponseBodyList;
@@ -16889,8 +18929,8 @@ export interface WebhookSetupConfirmRemovalResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -16918,8 +18958,8 @@ export interface WebhooksReconcileResponse {
   owner: string;
   actor: string | null;
   key: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
   name: string;
   sourceAccount: string;
   callbackUrl: string;
@@ -16962,8 +19002,8 @@ export interface WebhooksSourcesResponseBodyItem {
   config: unknown;
   status: WebhooksSourcesResponseBodyItemStatus;
   failure: WebhooksSourcesResponseBodyItemFailure | null;
-  reconciledVersion?: string | null;
-  reconciledDeployment?: string | null;
+  reconciledVersion?: string | null | undefined;
+  reconciledDeployment?: string | null | undefined;
   createdAt: string;
   label: string;
 }
@@ -16972,17 +19012,1915 @@ export type WebhooksSourcesResponse = WebhooksSourcesResponseBodyList;
 export interface WorkflowsDefinitionsRequest {
   organization: string;
   app: string;
-  version?: string;
-  deployment?: string;
+  version?: string | undefined;
+  deployment?: string | undefined;
 }
 export interface WorkflowsDefinitionsResponseBodyItem {
   name: string;
-  description?: string;
+  description?: string | undefined;
   inputSchema: unknown;
-  outputSchema?: unknown;
+  outputSchema?: unknown | undefined;
 }
 export type WorkflowsDefinitionsResponseBodyList = Array<WorkflowsDefinitionsResponseBodyItem>;
 export type WorkflowsDefinitionsResponse = WorkflowsDefinitionsResponseBodyList;
+export type OAuthClientNotEditableEncodedTag = "OAuthClientNotEditable";
+export type OAuthClientNotEditableEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** This client was created automatically, so it keeps the registration the service issued. Register a client from the service's developer settings to use other details. */
+export interface OAuthClientNotEditableEncoded {
+  _tag: OAuthClientNotEditableEncodedTag;
+  client: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type OAuthClientExistsEncodedTag = "OAuthClientExists";
+export type OAuthClientExistsEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** Another OAuth client for this service has this client ID and secret, now or before its details were edited. Use the existing client, or enter the details of a different client. */
+export interface OAuthClientExistsEncoded {
+  _tag: OAuthClientExistsEncodedTag;
+  client: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type AccessConflictEncodedTag = "AccessConflict";
+export type AccessConflictEncodedReason = "changed" | "groups_changed" | "creator_unavailable";
+export interface AccessConflictEncoded {
+  _tag: AccessConflictEncodedTag;
+  reason: AccessConflictEncodedReason;
+  message: string;
+}
+export type Error409Body14 =
+  | OAuthClientNotEditableEncoded
+  | OAuthClientExistsEncoded
+  | AccessConflictEncoded;
+export type AppDataNotFoundEncodedTag = "AppDataNotFound";
+export interface AppDataNotFoundEncoded {
+  _tag: AppDataNotFoundEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  name: string;
+  message: string;
+}
+export type AppDataFailedEncodedTag = "AppDataFailed";
+export interface AppDataFailedEncoded {
+  _tag: AppDataFailedEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  name: string;
+  message: string;
+}
+export type Error500Body4 =
+  | StorageErrorEncoded
+  | CredentialsErrorEncoded
+  | AppNotFoundEncoded
+  | AppNotDeployedEncoded
+  | AccountNotFoundEncoded
+  | VersionNotFoundEncoded
+  | AccountRequiredEncoded
+  | AccountChoiceUnsupportedEncoded
+  | AccountSelectionInvalidEncoded
+  | OAuthReconnectRequiredEncoded
+  | OAuthRenewalFailedEncoded
+  | AppDataNotFoundEncoded
+  | AppDataFailedEncoded;
+export type Error400Body = RequestInvalidEncoded | AccountChoiceUnsupportedEncoded;
+export type Error500Body = StorageErrorEncoded | CredentialsErrorEncoded;
+export type ScheduleInvalidEncodedTag = "ScheduleInvalid";
+/** The schedule's timing does not produce a valid future occurrence. */
+export interface ScheduleInvalidEncoded {
+  _tag: ScheduleInvalidEncodedTag;
+  message: string;
+}
+export type Error400Body5 =
+  | RequestInvalidEncoded
+  | ScheduleInvalidEncoded
+  | AccountChoiceUnsupportedEncoded;
+export type Error400Body7 = AccountChoiceUnsupportedEncoded | RequestInvalidEncoded;
+export type WorkflowFailureEncodedTag = "WorkflowFailure";
+export type WorkflowFailureEncodedReason =
+  | "unavailable"
+  | "not_found"
+  | "input"
+  | "output"
+  | "operation"
+  | "approval"
+  | "credentials"
+  | "terminated"
+  | "execution"
+  | "conflict"
+  | "engine";
+export interface WorkflowFailureEncoded {
+  _tag: WorkflowFailureEncodedTag;
+  step?: string | undefined;
+  errorName?: string | undefined;
+  message?: string | undefined;
+  reason: WorkflowFailureEncodedReason;
+  retryable: boolean;
+}
+export type Error500Body2 = StorageErrorEncoded | CredentialsErrorEncoded | WorkflowFailureEncoded;
+export type SkillDefinitionInvalidEncodedTag = "SkillDefinitionInvalid";
+export type SkillDefinitionInvalidEncodedReason =
+  | "files"
+  | "directory"
+  | "missing-document"
+  | "frontmatter"
+  | "metadata"
+  | "name-mismatch";
+export interface SkillDefinitionInvalidEncoded {
+  _tag: SkillDefinitionInvalidEncodedTag;
+  file: string;
+  reason: SkillDefinitionInvalidEncodedReason;
+  message: string;
+}
+export type Error400Body4 =
+  | RequestInvalidEncoded
+  | SkillDefinitionInvalidEncoded
+  | AccountChoiceUnsupportedEncoded;
+export type AccountChoiceUnsupportedWithReferenceTag = "AccountChoiceUnsupported";
+export type AccountChoiceUnsupportedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** Accounts are not chosen per call. Each app uses the accounts you linked to it: one for each plain requirement, and every linked account for a many() requirement. Call again without choosing accounts. Change the app's accounts in its Accounts tab. */
+export interface AccountChoiceUnsupportedWithReference {
+  _tag: AccountChoiceUnsupportedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type RequestInvalidWithReferenceTag = "RequestInvalid";
+export type RequestInvalidWithReferencePart = "path" | "headers" | "query" | "body";
+export type RequestInvalidWithReferenceIssuesItem = RequestInvalidEncodedIssuesItem;
+export type RequestInvalidWithReferenceIssuesList = Array<RequestInvalidEncodedIssuesItem>;
+export type RequestInvalidWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface RequestInvalidWithReference {
+  _tag: RequestInvalidWithReferenceTag;
+  part?: RequestInvalidWithReferencePart | undefined;
+  issues?: RequestInvalidWithReferenceIssuesList | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type Error400Body8 =
+  | AccountChoiceUnsupportedWithReference
+  | RequestInvalidWithReference
+  | RequestInvalidEncoded;
+export type StorageErrorWithReferenceTag = "StorageError";
+export type StorageErrorWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface StorageErrorWithReference {
+  _tag: StorageErrorWithReferenceTag;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type CredentialsErrorWithReferenceTag = "CredentialsError";
+export type CredentialsErrorWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface CredentialsErrorWithReference {
+  _tag: CredentialsErrorWithReferenceTag;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type ToolPolicyFailedWithReferenceTag = "ToolPolicyFailed";
+export interface ToolPolicyFailedWithReference {
+  _tag: ToolPolicyFailedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  reference?: string | undefined;
+}
+export type Error500Body3 =
+  | StorageErrorWithReference
+  | CredentialsErrorWithReference
+  | ToolPolicyFailedWithReference;
+export type AccountConnectionClosedEncodedTag = "AccountConnectionClosed";
+export type AccountConnectionClosedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** This request was completed, cancelled, or expired. Close this form and start account setup again. */
+export interface AccountConnectionClosedEncoded {
+  _tag: AccountConnectionClosedEncodedTag;
+  connection: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error409Body11 = AccountConnectionClosedEncoded | AccountConnectionTargetChangedEncoded;
+export type OAuthClientUnavailableEncodedTag = "OAuthClientUnavailable";
+export interface OAuthClientUnavailableEncoded {
+  _tag: OAuthClientUnavailableEncodedTag;
+  provider: string;
+  method: string;
+  message: string;
+}
+export type Error409Body12 =
+  | AccountConnectionClosedEncoded
+  | AccountConnectionTargetChangedEncoded
+  | OAuthClientUnavailableEncoded;
+export type AccountConnectionNotFoundEncodedTag = "AccountConnectionNotFound";
+export type AccountConnectionNotFoundEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** This connection request could not be found. Close this form and start account setup again. You can also copy the fix prompt into your agent to create a new connection link. */
+export interface AccountConnectionNotFoundEncoded {
+  _tag: AccountConnectionNotFoundEncodedTag;
+  connection: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type ProviderNotFoundEncodedTag = "ProviderNotFound";
+export type ProviderNotFoundEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** Executor could not find the requested service configuration. Close this form and reload the app. If the service is still missing, copy the fix prompt into your agent to repair its configuration. */
+export interface ProviderNotFoundEncoded {
+  _tag: ProviderNotFoundEncodedTag;
+  provider: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error404Body12 =
+  | AccountConnectionNotFoundEncoded
+  | ProviderNotFoundEncoded
+  | AccountNotFoundEncoded
+  | AppNotFoundEncoded;
+export type OAuthClientNotFoundEncodedTag = "OAuthClientNotFound";
+export type OAuthClientNotFoundEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** This OAuth client is not available for this service. Choose another OAuth client, or ask an administrator to register one. */
+export interface OAuthClientNotFoundEncoded {
+  _tag: OAuthClientNotFoundEncodedTag;
+  client?: string | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error404Body13 =
+  | AccountConnectionNotFoundEncoded
+  | ProviderNotFoundEncoded
+  | AccountNotFoundEncoded
+  | AppNotFoundEncoded
+  | OAuthClientNotFoundEncoded;
+export type Error404Body2 =
+  | AppNotFoundEncoded
+  | AccountNotFoundEncoded
+  | ProviderNotFoundEncoded
+  | AccountConnectionNotFoundEncoded;
+export type OrganizationForbiddenEncodedTag = "OrganizationForbidden";
+export type OrganizationForbiddenEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** Your current membership or role does not allow this action in this organization. Check that you're using the right account and organization. Copy the fix prompt into your agent to investigate the missing access. */
+export interface OrganizationForbiddenEncoded {
+  _tag: OrganizationForbiddenEncodedTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type ForbiddenEncodedTag = "Forbidden";
+export type ForbiddenEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** This request did not meet Executor's access checks. Open Executor directly in your browser and try again. If it still fails, copy the fix prompt into your agent to investigate. */
+export interface ForbiddenEncoded {
+  _tag: ForbiddenEncodedTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error403Body5 =
+  | OrganizationForbiddenEncoded
+  | AccountConnectionRefusedEncoded
+  | ForbiddenEncoded;
+export type AuthMethodInvalidEncodedTag = "AuthMethodInvalid";
+export type AuthMethodInvalidEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** The selected sign-in method is missing or cannot be used for this action. Reopen setup and select a supported sign-in method. */
+export interface AuthMethodInvalidEncoded {
+  _tag: AuthMethodInvalidEncodedTag;
+  provider: string;
+  method: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type AccountFieldsInvalidEncodedTag = "AccountFieldsInvalid";
+export interface AccountFieldsInvalidEncoded {
+  _tag: AccountFieldsInvalidEncodedTag;
+  provider: string;
+  method: string;
+  message: string;
+}
+export type Error422Body5 = AuthMethodInvalidEncoded | AccountFieldsInvalidEncoded;
+export type ExecutorKeyRefusedEncodedTag = "ExecutorKeyRefused";
+export type ExecutorKeyRefusedEncodedReason = "organization" | "unreachable" | "token";
+export type ExecutorKeyRefusedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ExecutorKeyRefusedEncoded {
+  _tag: ExecutorKeyRefusedEncodedTag;
+  reason: ExecutorKeyRefusedEncodedReason;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error422Body7 =
+  | AuthMethodInvalidEncoded
+  | AccountFieldsInvalidEncoded
+  | ExecutorKeyRefusedEncoded;
+export type AccountLinkedToAppEncodedTag = "AccountLinkedToApp";
+export type AccountLinkedToAppEncodedAppsList = Array<string>;
+export type AccountLinkedToAppEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** An app uses this account for everyone who uses the app, so it can't be deleted while it is linked. Ask someone who can edit each app to unlink the account, then delete it. */
+export interface AccountLinkedToAppEncoded {
+  _tag: AccountLinkedToAppEncodedTag;
+  account: string;
+  apps: AccountLinkedToAppEncodedAppsList;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type AccountWebhooksActiveEncodedTag = "AccountWebhooksActive";
+export type AccountWebhooksActiveEncodedDependentsVisibleItemStatus =
+  | "pending"
+  | "setup-required"
+  | "active"
+  | "stopping"
+  | "disabled";
+export interface AccountWebhooksActiveEncodedDependentsVisibleItem {
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  subscription: string;
+  status: AccountWebhooksActiveEncodedDependentsVisibleItemStatus;
+}
+export type AccountWebhooksActiveEncodedDependentsVisibleList =
+  Array<AccountWebhooksActiveEncodedDependentsVisibleItem>;
+export interface AccountWebhooksActiveEncodedDependents {
+  visible: AccountWebhooksActiveEncodedDependentsVisibleList;
+  hidden: number;
+}
+export interface AccountWebhooksActiveEncoded {
+  _tag: AccountWebhooksActiveEncodedTag;
+  account: string;
+  dependents?: AccountWebhooksActiveEncodedDependents | undefined;
+  message: string;
+}
+export type AccountWorkflowsActiveEncodedTag = "AccountWorkflowsActive";
+/** Terminate this account's active workflow runs before deleting it. */
+export interface AccountWorkflowsActiveEncoded {
+  _tag: AccountWorkflowsActiveEncodedTag;
+  account: string;
+  message: string;
+}
+export type Error409Body10 =
+  | AccountLinkedToAppEncoded
+  | AccountWebhooksActiveEncoded
+  | AccountWorkflowsActiveEncoded;
+export type Error404Body8 = AppNotFoundEncoded | VersionNotFoundEncoded | AccountNotFoundEncoded;
+export type SourceMissingEncodedTag = "SourceError";
+export type SourceMissingEncodedReason =
+  | "not-found"
+  | "conflict"
+  | "invalid-source"
+  | "git"
+  | "storage"
+  | "limit"
+  | "protected";
+export interface SourceMissingEncoded {
+  _tag: SourceMissingEncodedTag;
+  reason: SourceMissingEncodedReason;
+  message: string;
+}
+export type Error404Body19 =
+  | SourceMissingEncoded
+  | AppNotFoundEncoded
+  | VersionNotFoundEncoded
+  | AccountNotFoundEncoded;
+export type WebhookNotFoundEncodedTag = "WebhookNotFound";
+/** No webhook subscription with this key exists for this app. */
+export interface WebhookNotFoundEncoded {
+  _tag: WebhookNotFoundEncodedTag;
+  message: string;
+}
+export type Error404Body3 =
+  | AppNotFoundEncoded
+  | AccountNotFoundEncoded
+  | VersionNotFoundEncoded
+  | WebhookNotFoundEncoded;
+export type ScheduleNotFoundEncodedTag = "ScheduleNotFound";
+/** The app's current version does not declare this schedule, or the schedule run is not waiting for approval. */
+export interface ScheduleNotFoundEncoded {
+  _tag: ScheduleNotFoundEncodedTag;
+  message: string;
+}
+export type Error404Body10 =
+  | ScheduleNotFoundEncoded
+  | AppNotFoundEncoded
+  | AccountNotFoundEncoded
+  | VersionNotFoundEncoded;
+export type Error404Body = AppNotFoundEncoded | AccountNotFoundEncoded;
+export type Error404Body5 = AppNotFoundEncoded | SourceMissingEncoded | AccountNotFoundEncoded;
+export type Error404Body11 = AccountNotFoundEncoded | ProviderNotFoundEncoded;
+export type Error404Body14 =
+  | AppNotFoundEncoded
+  | VersionNotFoundEncoded
+  | AccountNotFoundEncoded
+  | ToolNotFoundEncoded;
+export type Error404Body4 = AppNotFoundEncoded | AccountNotFoundEncoded | VersionNotFoundEncoded;
+export type AppSkillNotFoundEncodedTag = "AppSkillNotFound";
+export interface AppSkillNotFoundEncoded {
+  _tag: AppSkillNotFoundEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  name: string;
+  file: string;
+  message: string;
+}
+export type Error404Body9 =
+  | AppNotFoundEncoded
+  | VersionNotFoundEncoded
+  | AccountNotFoundEncoded
+  | AppSkillNotFoundEncoded;
+export type Error404Body16 = ProviderNotFoundEncoded | AccountNotFoundEncoded | AppNotFoundEncoded;
+export type AppNotFoundWithReferenceTag = "AppNotFound";
+export type AppNotFoundWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** Executor could not find the requested app. Return to Apps and open an available app. */
+export interface AppNotFoundWithReference {
+  _tag: AppNotFoundWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type VersionNotFoundWithReferenceTag = "VersionNotFound";
+export type VersionNotFoundWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** Executor could not find the requested version for this app. Reload the app to use its current version. If this continues, check Versions. */
+export interface VersionNotFoundWithReference {
+  _tag: VersionNotFoundWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type AccountNotFoundWithReferenceTag = "AccountNotFound";
+export type AccountNotFoundWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** The requested account could not be found. Close this form and select an available account, or start a new connection. */
+export interface AccountNotFoundWithReference {
+  _tag: AccountNotFoundWithReferenceTag;
+  account: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type ToolNotFoundWithReferenceTag = "ToolNotFound";
+export interface ToolNotFoundWithReference {
+  _tag: ToolNotFoundWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  reference?: string | undefined;
+}
+export type Error404Body15 =
+  | AppNotFoundWithReference
+  | VersionNotFoundWithReference
+  | AccountNotFoundWithReference
+  | ToolNotFoundWithReference;
+export type ConnectionNotFoundEncodedTag = "ConnectionNotFound";
+export interface ConnectionNotFoundEncoded {
+  _tag: ConnectionNotFoundEncodedTag;
+  connection: string;
+  message: string;
+}
+export type Error404Body18 =
+  | AppNotFoundEncoded
+  | AccountNotFoundEncoded
+  | ConnectionNotFoundEncoded;
+export type WebhookConflictEncodedTag = "WebhookConflict";
+/** The webhook subscription is busy or changed since it was read. Read it again, then retry; a reused key must keep its configuration. */
+export interface WebhookConflictEncoded {
+  _tag: WebhookConflictEncodedTag;
+  message: string;
+}
+export type Error409Body =
+  | AppNotDeployedEncoded
+  | AccountRequiredEncoded
+  | OAuthReconnectRequiredEncoded
+  | WebhookConflictEncoded;
+export type ScheduleConflictEncodedTag = "ScheduleConflict";
+/** The schedule changed or is already running. Read the schedule again before retrying. */
+export interface ScheduleConflictEncoded {
+  _tag: ScheduleConflictEncodedTag;
+  message: string;
+}
+export type Error409Body9 =
+  | ScheduleConflictEncoded
+  | AppNotDeployedEncoded
+  | AccountRequiredEncoded
+  | OAuthReconnectRequiredEncoded;
+export type Error409Body2 =
+  | AppNotDeployedEncoded
+  | AccountRequiredEncoded
+  | OAuthReconnectRequiredEncoded;
+export type SkillRevisionChangedEncodedTag = "SkillRevisionChanged";
+/** The app's skills changed since the requested revision. List the skills again and read the current revision. */
+export interface SkillRevisionChangedEncoded {
+  _tag: SkillRevisionChangedEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  expected: string;
+  current: string;
+  message: string;
+}
+export type Error409Body8 =
+  | AppNotDeployedEncoded
+  | SkillRevisionChangedEncoded
+  | AccountRequiredEncoded
+  | OAuthReconnectRequiredEncoded;
+export type AppNotDeployedWithReferenceTag = "AppNotDeployed";
+export type AppNotDeployedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** The app has no active version to load. Open Source and deploy the app before using its tools or accounts. */
+export interface AppNotDeployedWithReference {
+  _tag: AppNotDeployedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type AccountRequiredWithReferenceTag = "AccountRequired";
+export type AccountRequiredWithReferenceScope = "app" | "user";
+export type AccountRequiredWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface AccountRequiredWithReference {
+  _tag: AccountRequiredWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  slot: string;
+  scope: AccountRequiredWithReferenceScope;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type OAuthReconnectRequiredWithReferenceTag = "OAuthReconnectRequired";
+export type OAuthReconnectRequiredWithReferenceReason = "renewal_interrupted" | "scope_exceeded";
+export type OAuthReconnectRequiredWithReferenceCauseStage =
+  | "discover"
+  | "register"
+  | "authorize"
+  | "exchange"
+  | "clientCredentials"
+  | "refresh";
+export type OAuthReconnectRequiredWithReferenceCauseProviderError =
+  | "invalid_grant"
+  | "invalid_client"
+  | "invalid_request"
+  | "invalid_scope"
+  | "unauthorized_client"
+  | "unsupported_grant_type"
+  | "invalid_redirect_uri"
+  | "invalid_client_metadata"
+  | "access_denied"
+  | "unsupported_response_type"
+  | "server_error"
+  | "temporarily_unavailable";
+export type OAuthReconnectRequiredWithReferenceCauseField =
+  | "client_id"
+  | "client_secret"
+  | "client_secret_expires_at"
+  | "access_token"
+  | "token_type"
+  | "expires_in"
+  | "refresh_token"
+  | "id_token"
+  | "issuer"
+  | "authorization_endpoint"
+  | "token_endpoint"
+  | "code_challenge_methods_supported"
+  | "jwt_alg"
+  | "scope";
+export interface OAuthReconnectRequiredWithReferenceCause {
+  stage: OAuthReconnectRequiredWithReferenceCauseStage;
+  status?: number | null | undefined;
+  providerError?: OAuthReconnectRequiredWithReferenceCauseProviderError | null | undefined;
+  field?: OAuthReconnectRequiredWithReferenceCauseField | null | undefined;
+}
+export type OAuthReconnectRequiredWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface OAuthReconnectRequiredWithReference {
+  _tag: OAuthReconnectRequiredWithReferenceTag;
+  account: string;
+  reason?: OAuthReconnectRequiredWithReferenceReason | null | undefined;
+  cause?: OAuthReconnectRequiredWithReferenceCause | null | undefined;
+  appRequirement?: string | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type ToolKindMismatchWithReferenceTag = "ToolKindMismatch";
+export type ToolKindMismatchWithReferenceRequested = "query" | "mutation";
+export type ToolKindMismatchWithReferenceActual = "query" | "mutation";
+export interface ToolKindMismatchWithReference {
+  _tag: ToolKindMismatchWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  requested: ToolKindMismatchWithReferenceRequested;
+  actual: ToolKindMismatchWithReferenceActual;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  reference?: string | undefined;
+}
+export type ToolApprovalRequiredWithReferenceTag = "ToolApprovalRequired";
+export interface ToolApprovalRequiredWithReference {
+  _tag: ToolApprovalRequiredWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  reference?: string | undefined;
+}
+export type Error409Body13 =
+  | AppNotDeployedWithReference
+  | AccountRequiredWithReference
+  | OAuthReconnectRequiredWithReference
+  | ToolKindMismatchWithReference
+  | ToolApprovalRequiredWithReference;
+export type VersionBuildFailedEncodedTag = "VersionBuildFailed";
+export type VersionBuildFailedEncodedStage =
+  | "source"
+  | "dependencies"
+  | "compile"
+  | "declaration"
+  | "retain"
+  | "migrate";
+export interface VersionBuildFailedEncodedLocation {
+  file: string;
+  line?: number | null | undefined;
+  column?: number | null | undefined;
+}
+export interface VersionBuildFailedEncoded {
+  _tag: VersionBuildFailedEncodedTag;
+  owner: string;
+  name: string;
+  reason: string;
+  stage?: VersionBuildFailedEncodedStage | null | undefined;
+  location?: VersionBuildFailedEncodedLocation | null | undefined;
+  message: string;
+}
+export type BuildMemoryExceededEncodedTag = "BuildMemoryExceeded";
+export type BuildMemoryExceededEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** This app's build needed more memory than Executor currently allows. No new version was activated. This is a current platform limit, and we plan to raise it. Until then, fewer or smaller dependencies can help the build fit. */
+export interface BuildMemoryExceededEncoded {
+  _tag: BuildMemoryExceededEncodedTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error422Body9 =
+  | AccountSelectionInvalidEncoded
+  | VersionBuildFailedEncoded
+  | BuildMemoryExceededEncoded;
+export type WebhookFailedEncodedTag = "WebhookFailed";
+export type WebhookFailedEncodedReason =
+  | "unavailable"
+  | "definition"
+  | "input"
+  | "delivery"
+  | "inactive";
+export type WebhookFailedEncodedMismatch = "app-account" | "source" | "config";
+export interface WebhookFailedEncoded {
+  _tag: WebhookFailedEncodedTag;
+  reason: WebhookFailedEncodedReason;
+  mismatch?: WebhookFailedEncodedMismatch | undefined;
+  message: string;
+}
+export type Error422Body2 = AccountSelectionInvalidEncoded | WebhookFailedEncoded;
+export type RequirementMismatchEncodedTag = "RequirementMismatch";
+export type RequirementMismatchEncodedScope = "app" | "user";
+export type RequirementMismatchEncodedReason = "requirement" | "provider";
+export type RequirementMismatchEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface RequirementMismatchEncoded {
+  _tag: RequirementMismatchEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  requirement: string;
+  scope: RequirementMismatchEncodedScope;
+  reason: RequirementMismatchEncodedReason;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error422Body = RequirementMismatchEncoded | AccountSelectionInvalidEncoded;
+export type Error422Body4 =
+  | VersionBuildFailedEncoded
+  | BuildMemoryExceededEncoded
+  | AccountSelectionInvalidEncoded;
+export type CatalogImportFailedEncodedTag = "CatalogImportFailed";
+export type CatalogImportFailedEncodedCode =
+  | "source_generation"
+  | "authoring_reference"
+  | "entry_missing"
+  | "invalid_source"
+  | "agent_setup_required"
+  | "destination_blocked"
+  | "package_name"
+  | "mcp_url"
+  | "mcp_probe"
+  | "mcp_timeout";
+export type CatalogImportFailedEncodedDetectionCase0Tag = "Anonymous";
+export type CatalogImportFailedEncodedDetectionCase0Oauth =
+  | "client_id_metadata_document"
+  | "dynamic"
+  | "manual";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Tag = "McpRequest";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Method =
+  | "initialize"
+  | "tools/list";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Media =
+  | "json"
+  | "event-stream"
+  | "html"
+  | "text"
+  | "other"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Answer =
+  | "result"
+  | "error"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase0ChallengeScheme =
+  | "bearer"
+  | "basic"
+  | "other";
+export interface CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Challenge {
+  scheme: CatalogImportFailedEncodedDetectionCase0SignalsItemCase0ChallengeScheme;
+  resourceMetadata: boolean;
+  scope: boolean;
+}
+export interface CatalogImportFailedEncodedDetectionCase0SignalsItemCase0 {
+  _tag: CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Tag;
+  method: CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Method;
+  status: number;
+  media: CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Media;
+  answer: CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Answer;
+  challenge?: CatalogImportFailedEncodedDetectionCase0SignalsItemCase0Challenge | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase1Tag = "ResourceMetadata";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase1Location =
+  | "challenge"
+  | "path"
+  | "root";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase1Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "mismatch"
+  | "blocked"
+  | "unavailable";
+export interface CatalogImportFailedEncodedDetectionCase0SignalsItemCase1 {
+  _tag: CatalogImportFailedEncodedDetectionCase0SignalsItemCase1Tag;
+  location: CatalogImportFailedEncodedDetectionCase0SignalsItemCase1Location;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase0SignalsItemCase1Result;
+}
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Tag =
+  "AuthorizationServerMetadata";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Issuer =
+  | "resource_metadata"
+  | "origin";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "blocked"
+  | "unavailable"
+  | "unsupported";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Document = "oauth" | "openid";
+export type CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Registration =
+  | "client_id_metadata_document"
+  | "dynamic"
+  | "manual";
+export interface CatalogImportFailedEncodedDetectionCase0SignalsItemCase2 {
+  _tag: CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Tag;
+  issuer: CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Issuer;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Result;
+  document?: CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Document | undefined;
+  registration?: CatalogImportFailedEncodedDetectionCase0SignalsItemCase2Registration | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase0SignalsItem =
+  | CatalogImportFailedEncodedDetectionCase0SignalsItemCase0
+  | CatalogImportFailedEncodedDetectionCase0SignalsItemCase1
+  | CatalogImportFailedEncodedDetectionCase0SignalsItemCase2;
+export type CatalogImportFailedEncodedDetectionCase0SignalsList =
+  Array<CatalogImportFailedEncodedDetectionCase0SignalsItem>;
+export interface CatalogImportFailedEncodedDetectionCase0 {
+  _tag: CatalogImportFailedEncodedDetectionCase0Tag;
+  oauth?: CatalogImportFailedEncodedDetectionCase0Oauth | undefined;
+  signals: CatalogImportFailedEncodedDetectionCase0SignalsList;
+}
+export type CatalogImportFailedEncodedDetectionCase1Tag = "OAuth";
+export type CatalogImportFailedEncodedDetectionCase1Registration =
+  | "client_id_metadata_document"
+  | "dynamic"
+  | "manual";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Tag = "McpRequest";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Method =
+  | "initialize"
+  | "tools/list";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Media =
+  | "json"
+  | "event-stream"
+  | "html"
+  | "text"
+  | "other"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Answer =
+  | "result"
+  | "error"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase0ChallengeScheme =
+  | "bearer"
+  | "basic"
+  | "other";
+export interface CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Challenge {
+  scheme: CatalogImportFailedEncodedDetectionCase1SignalsItemCase0ChallengeScheme;
+  resourceMetadata: boolean;
+  scope: boolean;
+}
+export interface CatalogImportFailedEncodedDetectionCase1SignalsItemCase0 {
+  _tag: CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Tag;
+  method: CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Method;
+  status: number;
+  media: CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Media;
+  answer: CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Answer;
+  challenge?: CatalogImportFailedEncodedDetectionCase1SignalsItemCase0Challenge | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase1Tag = "ResourceMetadata";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase1Location =
+  | "challenge"
+  | "path"
+  | "root";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase1Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "mismatch"
+  | "blocked"
+  | "unavailable";
+export interface CatalogImportFailedEncodedDetectionCase1SignalsItemCase1 {
+  _tag: CatalogImportFailedEncodedDetectionCase1SignalsItemCase1Tag;
+  location: CatalogImportFailedEncodedDetectionCase1SignalsItemCase1Location;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase1SignalsItemCase1Result;
+}
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Tag =
+  "AuthorizationServerMetadata";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Issuer =
+  | "resource_metadata"
+  | "origin";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "blocked"
+  | "unavailable"
+  | "unsupported";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Document = "oauth" | "openid";
+export type CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Registration =
+  | "client_id_metadata_document"
+  | "dynamic"
+  | "manual";
+export interface CatalogImportFailedEncodedDetectionCase1SignalsItemCase2 {
+  _tag: CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Tag;
+  issuer: CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Issuer;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Result;
+  document?: CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Document | undefined;
+  registration?: CatalogImportFailedEncodedDetectionCase1SignalsItemCase2Registration | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase1SignalsItem =
+  | CatalogImportFailedEncodedDetectionCase1SignalsItemCase0
+  | CatalogImportFailedEncodedDetectionCase1SignalsItemCase1
+  | CatalogImportFailedEncodedDetectionCase1SignalsItemCase2;
+export type CatalogImportFailedEncodedDetectionCase1SignalsList =
+  Array<CatalogImportFailedEncodedDetectionCase1SignalsItem>;
+export interface CatalogImportFailedEncodedDetectionCase1 {
+  _tag: CatalogImportFailedEncodedDetectionCase1Tag;
+  registration: CatalogImportFailedEncodedDetectionCase1Registration;
+  signals: CatalogImportFailedEncodedDetectionCase1SignalsList;
+}
+export type CatalogImportFailedEncodedDetectionCase2Tag = "CredentialsRequired";
+export type CatalogImportFailedEncodedDetectionCase2Scheme =
+  | "bearer"
+  | "basic"
+  | "other"
+  | "unspecified";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Tag = "McpRequest";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Method =
+  | "initialize"
+  | "tools/list";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Media =
+  | "json"
+  | "event-stream"
+  | "html"
+  | "text"
+  | "other"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Answer =
+  | "result"
+  | "error"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase0ChallengeScheme =
+  | "bearer"
+  | "basic"
+  | "other";
+export interface CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Challenge {
+  scheme: CatalogImportFailedEncodedDetectionCase2SignalsItemCase0ChallengeScheme;
+  resourceMetadata: boolean;
+  scope: boolean;
+}
+export interface CatalogImportFailedEncodedDetectionCase2SignalsItemCase0 {
+  _tag: CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Tag;
+  method: CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Method;
+  status: number;
+  media: CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Media;
+  answer: CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Answer;
+  challenge?: CatalogImportFailedEncodedDetectionCase2SignalsItemCase0Challenge | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase1Tag = "ResourceMetadata";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase1Location =
+  | "challenge"
+  | "path"
+  | "root";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase1Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "mismatch"
+  | "blocked"
+  | "unavailable";
+export interface CatalogImportFailedEncodedDetectionCase2SignalsItemCase1 {
+  _tag: CatalogImportFailedEncodedDetectionCase2SignalsItemCase1Tag;
+  location: CatalogImportFailedEncodedDetectionCase2SignalsItemCase1Location;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase2SignalsItemCase1Result;
+}
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Tag =
+  "AuthorizationServerMetadata";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Issuer =
+  | "resource_metadata"
+  | "origin";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "blocked"
+  | "unavailable"
+  | "unsupported";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Document = "oauth" | "openid";
+export type CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Registration =
+  | "client_id_metadata_document"
+  | "dynamic"
+  | "manual";
+export interface CatalogImportFailedEncodedDetectionCase2SignalsItemCase2 {
+  _tag: CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Tag;
+  issuer: CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Issuer;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Result;
+  document?: CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Document | undefined;
+  registration?: CatalogImportFailedEncodedDetectionCase2SignalsItemCase2Registration | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase2SignalsItem =
+  | CatalogImportFailedEncodedDetectionCase2SignalsItemCase0
+  | CatalogImportFailedEncodedDetectionCase2SignalsItemCase1
+  | CatalogImportFailedEncodedDetectionCase2SignalsItemCase2;
+export type CatalogImportFailedEncodedDetectionCase2SignalsList =
+  Array<CatalogImportFailedEncodedDetectionCase2SignalsItem>;
+export interface CatalogImportFailedEncodedDetectionCase2 {
+  _tag: CatalogImportFailedEncodedDetectionCase2Tag;
+  scheme: CatalogImportFailedEncodedDetectionCase2Scheme;
+  signals: CatalogImportFailedEncodedDetectionCase2SignalsList;
+}
+export type CatalogImportFailedEncodedDetectionCase3Tag = "Undetermined";
+export type CatalogImportFailedEncodedDetectionCase3Reason =
+  | "unavailable"
+  | "unreachable"
+  | "timeout"
+  | "redirected"
+  | "refused"
+  | "not_mcp"
+  | "initialize_error"
+  | "tools_error"
+  | "oauth_unusable";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Tag = "McpRequest";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Method =
+  | "initialize"
+  | "tools/list";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Media =
+  | "json"
+  | "event-stream"
+  | "html"
+  | "text"
+  | "other"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Answer =
+  | "result"
+  | "error"
+  | "none";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase0ChallengeScheme =
+  | "bearer"
+  | "basic"
+  | "other";
+export interface CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Challenge {
+  scheme: CatalogImportFailedEncodedDetectionCase3SignalsItemCase0ChallengeScheme;
+  resourceMetadata: boolean;
+  scope: boolean;
+}
+export interface CatalogImportFailedEncodedDetectionCase3SignalsItemCase0 {
+  _tag: CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Tag;
+  method: CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Method;
+  status: number;
+  media: CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Media;
+  answer: CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Answer;
+  challenge?: CatalogImportFailedEncodedDetectionCase3SignalsItemCase0Challenge | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase1Tag = "ResourceMetadata";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase1Location =
+  | "challenge"
+  | "path"
+  | "root";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase1Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "mismatch"
+  | "blocked"
+  | "unavailable";
+export interface CatalogImportFailedEncodedDetectionCase3SignalsItemCase1 {
+  _tag: CatalogImportFailedEncodedDetectionCase3SignalsItemCase1Tag;
+  location: CatalogImportFailedEncodedDetectionCase3SignalsItemCase1Location;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase3SignalsItemCase1Result;
+}
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Tag =
+  "AuthorizationServerMetadata";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Issuer =
+  | "resource_metadata"
+  | "origin";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Result =
+  | "found"
+  | "missing"
+  | "invalid"
+  | "blocked"
+  | "unavailable"
+  | "unsupported";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Document = "oauth" | "openid";
+export type CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Registration =
+  | "client_id_metadata_document"
+  | "dynamic"
+  | "manual";
+export interface CatalogImportFailedEncodedDetectionCase3SignalsItemCase2 {
+  _tag: CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Tag;
+  issuer: CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Issuer;
+  status?: number | undefined;
+  result: CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Result;
+  document?: CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Document | undefined;
+  registration?: CatalogImportFailedEncodedDetectionCase3SignalsItemCase2Registration | undefined;
+}
+export type CatalogImportFailedEncodedDetectionCase3SignalsItem =
+  | CatalogImportFailedEncodedDetectionCase3SignalsItemCase0
+  | CatalogImportFailedEncodedDetectionCase3SignalsItemCase1
+  | CatalogImportFailedEncodedDetectionCase3SignalsItemCase2;
+export type CatalogImportFailedEncodedDetectionCase3SignalsList =
+  Array<CatalogImportFailedEncodedDetectionCase3SignalsItem>;
+export interface CatalogImportFailedEncodedDetectionCase3 {
+  _tag: CatalogImportFailedEncodedDetectionCase3Tag;
+  reason: CatalogImportFailedEncodedDetectionCase3Reason;
+  signals: CatalogImportFailedEncodedDetectionCase3SignalsList;
+}
+export type CatalogImportFailedEncodedDetection =
+  | CatalogImportFailedEncodedDetectionCase0
+  | CatalogImportFailedEncodedDetectionCase1
+  | CatalogImportFailedEncodedDetectionCase2
+  | CatalogImportFailedEncodedDetectionCase3;
+export type CatalogImportFailedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface CatalogImportFailedEncoded {
+  _tag: CatalogImportFailedEncodedTag;
+  code: CatalogImportFailedEncodedCode;
+  reason: string;
+  detection?: CatalogImportFailedEncodedDetection | undefined;
+  recovery?: OAuthSetupFailedEncodedRecovery | undefined;
+  message?: string | undefined;
+}
+export type Error422Body3 =
+  | VersionBuildFailedEncoded
+  | BuildMemoryExceededEncoded
+  | AccountSelectionInvalidEncoded
+  | CatalogImportFailedEncoded;
+export type AccountSelectionInvalidWithReferenceTag = "AccountSelectionInvalid";
+export type AccountSelectionInvalidWithReferenceReason =
+  | "unknown_slot"
+  | "expected_one"
+  | "expected_many"
+  | "provider_mismatch"
+  | "duplicate_account";
+export type AccountSelectionInvalidWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface AccountSelectionInvalidWithReference {
+  _tag: AccountSelectionInvalidWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  slot: string;
+  reason: AccountSelectionInvalidWithReferenceReason;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type InputInvalidWithReferenceTag = "InputInvalid";
+export type InputInvalidWithReferenceProblemsList = Array<string>;
+export interface InputInvalidWithReference {
+  _tag: InputInvalidWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  problems: InputInvalidWithReferenceProblemsList;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  reference?: string | undefined;
+}
+export type ToolElicitationFailedWithReferenceTag = "ToolElicitationFailed";
+export type ToolElicitationFailedWithReferenceReason =
+  | "unavailable"
+  | "transaction"
+  | "invalid-request"
+  | "invalid-response"
+  | "transport"
+  | "expired"
+  | "forbidden";
+export type ToolElicitationFailedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ToolElicitationFailedWithReference {
+  _tag: ToolElicitationFailedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  reason: ToolElicitationFailedWithReferenceReason;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type Error422Body8 =
+  | AccountSelectionInvalidWithReference
+  | InputInvalidWithReference
+  | ToolElicitationFailedWithReference;
+export type SourceProtectedEncodedTag = "SourceError";
+export type SourceProtectedEncodedReason =
+  | "not-found"
+  | "conflict"
+  | "invalid-source"
+  | "git"
+  | "storage"
+  | "limit"
+  | "protected";
+export interface SourceProtectedEncoded {
+  _tag: SourceProtectedEncodedTag;
+  reason: SourceProtectedEncodedReason;
+  message: string;
+}
+export type AppAccessDeniedEncodedTag = "AppAccessDenied";
+export type AppAccessDeniedEncodedReason = "authentication" | "forbidden";
+export interface AppAccessDeniedEncoded {
+  _tag: AppAccessDeniedEncodedTag;
+  reason: AppAccessDeniedEncodedReason;
+  message: string;
+}
+export type Error403Body9 =
+  | SourceProtectedEncoded
+  | AppAccessDeniedEncoded
+  | ForbiddenEncoded
+  | OrganizationForbiddenEncoded;
+export type Error502Body2 =
+  | OAuthRenewalFailedEncoded
+  | AppEvaluationFailedEncoded
+  | AppProviderFailedEncoded;
+export type Error502Body3 =
+  | AppEvaluationFailedEncoded
+  | AppProviderFailedEncoded
+  | OAuthRenewalFailedEncoded;
+export type AppEvaluationFailedWithReferenceTag = "AppEvaluationFailed";
+export type AppEvaluationFailedWithReferenceSkillsReason =
+  | "source"
+  | "request"
+  | "rate_limited"
+  | "document"
+  | "limit"
+  | "changed"
+  | "encoding";
+export type AppEvaluationFailedWithReferenceSkillsMissing = "repository" | "ref";
+export interface AppEvaluationFailedWithReferenceSkills {
+  reason: AppEvaluationFailedWithReferenceSkillsReason;
+  message?: string | null | undefined;
+  status?: number | null | undefined;
+  missing?: AppEvaluationFailedWithReferenceSkillsMissing | null | undefined;
+}
+export type AppEvaluationFailedWithReferenceFailureSource = "app" | "storage" | "service";
+export type AppEvaluationFailedWithReferenceFailureFieldsValue = string | number | boolean;
+export type AppEvaluationFailedWithReferenceFailureFieldsMap = {
+  [key: string]: AppEvaluationFailedWithReferenceFailureFieldsValue | undefined;
+};
+export interface AppEvaluationFailedWithReferenceFailure {
+  source: AppEvaluationFailedWithReferenceFailureSource;
+  errorName: string;
+  code?: string | null | undefined;
+  message: string;
+  fields?: AppEvaluationFailedWithReferenceFailureFieldsMap | null | undefined;
+}
+export type AppEvaluationFailedWithReferenceMcpPhase =
+  | "connect"
+  | "discover"
+  | "call"
+  | "schema"
+  | "transport";
+export type AppEvaluationFailedWithReferenceMcpReason =
+  | "request"
+  | "unauthorized"
+  | "invalid_response"
+  | "timeout"
+  | "invalid_input";
+export type AppEvaluationFailedWithReferenceMcpStatusCase1 = "Infinity" | "-Infinity" | "NaN";
+export type AppEvaluationFailedWithReferenceMcpStatus =
+  | number
+  | AppEvaluationFailedWithReferenceMcpStatusCase1;
+export type AppEvaluationFailedWithReferenceMcpUpstreamCode = number | string;
+export interface AppEvaluationFailedWithReferenceMcpUpstream {
+  code: AppEvaluationFailedWithReferenceMcpUpstreamCode;
+  message?: string | undefined;
+}
+export interface AppEvaluationFailedWithReferenceMcp {
+  phase: AppEvaluationFailedWithReferenceMcpPhase;
+  reason: AppEvaluationFailedWithReferenceMcpReason;
+  status?: AppEvaluationFailedWithReferenceMcpStatus | null | undefined;
+  upstream?: AppEvaluationFailedWithReferenceMcpUpstream | null | undefined;
+  session?: boolean | null | undefined;
+}
+export type AppEvaluationFailedWithReferenceRuntimeCase0Kind = "worker";
+export type AppEvaluationFailedWithReferenceRuntimeCase0Failure =
+  | "cold-start"
+  | "memory"
+  | "cpu"
+  | "timeout"
+  | "overloaded"
+  | "reset"
+  | "disconnected"
+  | "hung"
+  | "internal"
+  | "invalid-reply"
+  | "too-large"
+  | "data"
+  | "unloading"
+  | "build"
+  | "unsupported"
+  | "managed"
+  | "unrecognized";
+export interface AppEvaluationFailedWithReferenceRuntimeCase0 {
+  kind: AppEvaluationFailedWithReferenceRuntimeCase0Kind;
+  failure?: AppEvaluationFailedWithReferenceRuntimeCase0Failure | null | undefined;
+  notSent?: boolean | null | undefined;
+}
+export type AppEvaluationFailedWithReferenceRuntimeCase1Kind = "build";
+export interface AppEvaluationFailedWithReferenceRuntimeCase1 {
+  kind: AppEvaluationFailedWithReferenceRuntimeCase1Kind;
+}
+export type AppEvaluationFailedWithReferenceRuntimeCase2Kind = "protocol";
+export type AppEvaluationFailedWithReferenceRuntimeCase2SupportedList = Array<number>;
+export interface AppEvaluationFailedWithReferenceRuntimeCase2 {
+  kind: AppEvaluationFailedWithReferenceRuntimeCase2Kind;
+  protocol: number;
+  supported: AppEvaluationFailedWithReferenceRuntimeCase2SupportedList;
+}
+export type AppEvaluationFailedWithReferenceRuntimeCase3Kind = "framework";
+export type AppEvaluationFailedWithReferenceRuntimeCase3Error =
+  | "HostRequestInvalid"
+  | "HostAccountsInvalid"
+  | "HostDeclarationInvalid"
+  | "HostEvaluationFailed";
+export interface AppEvaluationFailedWithReferenceRuntimeCase3 {
+  kind: AppEvaluationFailedWithReferenceRuntimeCase3Kind;
+  error: AppEvaluationFailedWithReferenceRuntimeCase3Error;
+}
+export type AppEvaluationFailedWithReferenceRuntime =
+  | AppEvaluationFailedWithReferenceRuntimeCase0
+  | AppEvaluationFailedWithReferenceRuntimeCase1
+  | AppEvaluationFailedWithReferenceRuntimeCase2
+  | AppEvaluationFailedWithReferenceRuntimeCase3;
+export type AppEvaluationFailedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface AppEvaluationFailedWithReference {
+  _tag: AppEvaluationFailedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  reason: string;
+  skills?: AppEvaluationFailedWithReferenceSkills | null | undefined;
+  failure?: AppEvaluationFailedWithReferenceFailure | null | undefined;
+  mcp?: AppEvaluationFailedWithReferenceMcp | null | undefined;
+  runtime?: AppEvaluationFailedWithReferenceRuntime | null | undefined;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type AppProviderFailedWithReferenceTag = "AppProviderFailed";
+export type AppProviderFailedWithReferenceReason =
+  | "unauthorized"
+  | "forbidden"
+  | "rate_limited"
+  | "unavailable"
+  | "rejected";
+export type AppProviderFailedWithReferencePhase = "connect" | "discover" | "call";
+export type AppProviderFailedWithReferenceUpstreamCode = number | string;
+export interface AppProviderFailedWithReferenceUpstream {
+  code: AppProviderFailedWithReferenceUpstreamCode;
+  message?: string | undefined;
+}
+export type AppProviderFailedWithReferenceAccount = AppProviderFailedEncodedAccount;
+export type AppProviderFailedWithReferenceRenewalFailure =
+  | OAuthReconnectRequiredEncoded
+  | OAuthRenewalFailedEncoded
+  | StorageErrorEncoded
+  | CredentialsErrorEncoded;
+export type AppProviderFailedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface AppProviderFailedWithReference {
+  _tag: AppProviderFailedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  reason: AppProviderFailedWithReferenceReason;
+  status?: number | null | undefined;
+  phase?: AppProviderFailedWithReferencePhase | null | undefined;
+  upstream?: AppProviderFailedWithReferenceUpstream | null | undefined;
+  account?: AppProviderFailedEncodedAccount | null | undefined;
+  credentialsRenewed?: boolean | null | undefined;
+  renewalFailure?: AppProviderFailedWithReferenceRenewalFailure | null | undefined;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type OAuthRenewalFailedWithReferenceTag = "OAuthRenewalFailed";
+export type OAuthRenewalFailedWithReferenceReason =
+  | "service_unavailable"
+  | "rate_limited"
+  | "incompatible_response"
+  | "client_rejected"
+  | "renewal_rejected";
+export type OAuthRenewalFailedWithReferenceCauseStage =
+  | "discover"
+  | "register"
+  | "authorize"
+  | "exchange"
+  | "clientCredentials"
+  | "refresh";
+export type OAuthRenewalFailedWithReferenceCauseProviderError =
+  | "invalid_grant"
+  | "invalid_client"
+  | "invalid_request"
+  | "invalid_scope"
+  | "unauthorized_client"
+  | "unsupported_grant_type"
+  | "invalid_redirect_uri"
+  | "invalid_client_metadata"
+  | "access_denied"
+  | "unsupported_response_type"
+  | "server_error"
+  | "temporarily_unavailable";
+export type OAuthRenewalFailedWithReferenceCauseField =
+  | "client_id"
+  | "client_secret"
+  | "client_secret_expires_at"
+  | "access_token"
+  | "token_type"
+  | "expires_in"
+  | "refresh_token"
+  | "id_token"
+  | "issuer"
+  | "authorization_endpoint"
+  | "token_endpoint"
+  | "code_challenge_methods_supported"
+  | "jwt_alg"
+  | "scope";
+export interface OAuthRenewalFailedWithReferenceCause {
+  stage: OAuthRenewalFailedWithReferenceCauseStage;
+  status?: number | null | undefined;
+  providerError?: OAuthRenewalFailedWithReferenceCauseProviderError | null | undefined;
+  field?: OAuthRenewalFailedWithReferenceCauseField | null | undefined;
+}
+export type OAuthRenewalFailedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface OAuthRenewalFailedWithReference {
+  _tag: OAuthRenewalFailedWithReferenceTag;
+  account: string;
+  reason: OAuthRenewalFailedWithReferenceReason;
+  cause?: OAuthRenewalFailedWithReferenceCause | null | undefined;
+  retryAfter?: string | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type ToolCallFailedWithReferenceTag = "ToolCallFailed";
+export type ToolCallFailedWithReferenceResponseRecovery = OAuthSetupFailedEncodedRecovery;
+export type ToolCallFailedWithReferenceResponse = ToolCallFailedEncodedResponse;
+export type ToolCallFailedWithReferenceFailureSource = "app" | "storage" | "service";
+export type ToolCallFailedWithReferenceFailureFieldsValue = string | number | boolean;
+export type ToolCallFailedWithReferenceFailureFieldsMap = {
+  [key: string]: ToolCallFailedWithReferenceFailureFieldsValue | undefined;
+};
+export interface ToolCallFailedWithReferenceFailure {
+  source: ToolCallFailedWithReferenceFailureSource;
+  errorName: string;
+  code?: string | null | undefined;
+  message: string;
+  fields?: ToolCallFailedWithReferenceFailureFieldsMap | null | undefined;
+}
+export type ToolCallFailedWithReferenceMcpPhase =
+  | "connect"
+  | "discover"
+  | "call"
+  | "schema"
+  | "transport";
+export type ToolCallFailedWithReferenceMcpReason =
+  | "request"
+  | "unauthorized"
+  | "invalid_response"
+  | "timeout"
+  | "invalid_input";
+export type ToolCallFailedWithReferenceMcpStatusCase1 = "Infinity" | "-Infinity" | "NaN";
+export type ToolCallFailedWithReferenceMcpStatus =
+  | number
+  | ToolCallFailedWithReferenceMcpStatusCase1;
+export type ToolCallFailedWithReferenceMcpUpstreamCode = number | string;
+export interface ToolCallFailedWithReferenceMcpUpstream {
+  code: ToolCallFailedWithReferenceMcpUpstreamCode;
+  message?: string | undefined;
+}
+export interface ToolCallFailedWithReferenceMcp {
+  phase: ToolCallFailedWithReferenceMcpPhase;
+  reason: ToolCallFailedWithReferenceMcpReason;
+  status?: ToolCallFailedWithReferenceMcpStatus | null | undefined;
+  upstream?: ToolCallFailedWithReferenceMcpUpstream | null | undefined;
+  session?: boolean | null | undefined;
+}
+export type ToolCallFailedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ToolCallFailedWithReference {
+  _tag: ToolCallFailedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  reason: string;
+  response?: ToolCallFailedEncodedResponse | null | undefined;
+  failure?: ToolCallFailedWithReferenceFailure | null | undefined;
+  mcp?: ToolCallFailedWithReferenceMcp | null | undefined;
+  rpcLimitMatched?: boolean | null | undefined;
+  notSent?: boolean | null | undefined;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type Error502Body4 =
+  | AppEvaluationFailedWithReference
+  | AppProviderFailedWithReference
+  | OAuthRenewalFailedWithReference
+  | ToolCallFailedWithReference;
+export type SourceConflictEncodedTag = "SourceError";
+export type SourceConflictEncodedReason =
+  | "not-found"
+  | "conflict"
+  | "invalid-source"
+  | "git"
+  | "storage"
+  | "limit"
+  | "protected";
+export interface SourceConflictEncoded {
+  _tag: SourceConflictEncodedTag;
+  reason: SourceConflictEncodedReason;
+  message: string;
+}
+export type AppNameTakenEncodedTag = "AppNameTaken";
+/** An app with this name already exists. Choose another name, or deploy to the existing app by its ID. */
+export interface AppNameTakenEncoded {
+  _tag: AppNameTakenEncodedTag;
+  owner: string;
+  name: string;
+  message: string;
+}
+export type AppSlugTakenEncodedTag = "AppSlugTaken";
+export interface AppSlugTakenEncodedExisting {
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  name: string;
+}
+export interface AppSlugTakenEncoded {
+  _tag: AppSlugTakenEncodedTag;
+  owner: string;
+  slug: string;
+  existing?: AppSlugTakenEncodedExisting | undefined;
+  message: string;
+}
+export type AppVersionChangedEncodedTag = "AppVersionChanged";
+/** The app's active version changed. Read the latest source and reconcile changes before retrying. */
+export interface AppVersionChangedEncoded {
+  _tag: AppVersionChangedEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  expected: string | null;
+  current: string | null;
+  message: string;
+}
+export type Error409Body15 =
+  | SourceConflictEncoded
+  | AppNotDeployedEncoded
+  | AppNameTakenEncoded
+  | AppSlugTakenEncoded
+  | AppVersionChangedEncoded;
+export type Error409Body3 =
+  | AppVersionChangedEncoded
+  | SourceConflictEncoded
+  | AppNameTakenEncoded
+  | AppSlugTakenEncoded;
+export type Error409Body7 = AppNameTakenEncoded | AppSlugTakenEncoded;
+export type Error409Body6 = AppNotDeployedEncoded | AppVersionChangedEncoded;
+export type Error409Body5 = AppNotDeployedEncoded | SourceConflictEncoded;
+export type Error404Body6 = AppNotFoundEncoded | VersionNotFoundEncoded;
+export type Error404Body7 = AppNotFoundEncoded | VersionNotFoundEncoded | SourceMissingEncoded;
+export type Error502Body = AppProviderFailedEncoded | OAuthRenewalFailedEncoded;
+export type AppUiAddressInvalidEncodedTag = "AppUiAddressInvalid";
+export type AppUiAddressInvalidEncodedReason = "too_long" | "invalid_slug";
+export interface AppUiAddressInvalidEncoded {
+  _tag: AppUiAddressInvalidEncodedTag;
+  reason: AppUiAddressInvalidEncodedReason;
+  message: string;
+}
+export type AppUiUnavailableEncodedTag = "AppUiUnavailable";
+/** Executor could not read the app's page build or domain right now. Try again. */
+export interface AppUiUnavailableEncoded {
+  _tag: AppUiUnavailableEncodedTag;
+  message: string;
+}
+export type AuthenticationUnavailableEncodedTag = "AuthenticationUnavailable";
+export type AuthenticationUnavailableEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** Executor could not verify your sign-in session. Try again. If this continues, copy the fix prompt into your agent to investigate the session check. */
+export interface AuthenticationUnavailableEncoded {
+  _tag: AuthenticationUnavailableEncodedTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error503Body8 = AppUiUnavailableEncoded | AuthenticationUnavailableEncoded;
+export type AppWebhooksActiveEncodedTag = "AppWebhooksActive";
+/** Remove the app's webhook subscriptions before deleting it. */
+export interface AppWebhooksActiveEncoded {
+  _tag: AppWebhooksActiveEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  message: string;
+}
+export type AppWorkflowsActiveEncodedTag = "AppWorkflowsActive";
+/** Terminate the app's active workflow runs before deleting it. */
+export interface AppWorkflowsActiveEncoded {
+  _tag: AppWorkflowsActiveEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  message: string;
+}
+export type Error409Body4 = AppWebhooksActiveEncoded | AppWorkflowsActiveEncoded;
+export type SourceUnavailableEncodedTag = "SourceError";
+export type SourceUnavailableEncodedReason =
+  | "not-found"
+  | "conflict"
+  | "invalid-source"
+  | "git"
+  | "storage"
+  | "limit"
+  | "protected";
+export interface SourceUnavailableEncoded {
+  _tag: SourceUnavailableEncodedTag;
+  reason: SourceUnavailableEncodedReason;
+  message: string;
+}
+export type MarkdownUnavailableEncodedTag = "MarkdownUnavailable";
+export type MarkdownUnavailableEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** Executor could not check the setup help for the raw HTML, images and links it refuses. It never saves help unchecked, so nothing changed. Try again in a moment. */
+export interface MarkdownUnavailableEncoded {
+  _tag: MarkdownUnavailableEncodedTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error503Body7 =
+  | SourceUnavailableEncoded
+  | MarkdownUnavailableEncoded
+  | AuthenticationUnavailableEncoded;
+export type GroupsUnavailableEncodedTag = "GroupsUnavailable";
+/** Executor could not read or save groups. Try again. */
+export interface GroupsUnavailableEncoded {
+  _tag: GroupsUnavailableEncodedTag;
+  message: string;
+}
+export type Error503Body4 = GroupsUnavailableEncoded | AuthenticationUnavailableEncoded;
+export type Error503Body =
+  | MarkdownUnavailableEncoded
+  | SourceUnavailableEncoded
+  | AuthenticationUnavailableEncoded;
+export type Error503Body2 = SourceUnavailableEncoded | AuthenticationUnavailableEncoded;
+export type OrganizationIconUnavailableEncodedTag = "OrganizationIconUnavailable";
+/** Executor's image storage could not complete this request. Try again. */
+export interface OrganizationIconUnavailableEncoded {
+  _tag: OrganizationIconUnavailableEncodedTag;
+  message: string;
+}
+export type Error503Body3 = OrganizationIconUnavailableEncoded | AuthenticationUnavailableEncoded;
+export type ToolCallLogBusyEncodedTag = "ToolCallLogBusy";
+export type ToolCallLogBusyEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** Executor stopped reading the tool call log because it took too long. Try again, or narrow the time range, filters or search. */
+export interface ToolCallLogBusyEncoded {
+  _tag: ToolCallLogBusyEncodedTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error503Body6 = AuthenticationUnavailableEncoded | ToolCallLogBusyEncoded;
+export type FeedbackUnavailableEncodedTag = "FeedbackUnavailable";
+/** Executor could not confirm that the feedback was received. Try again later. */
+export interface FeedbackUnavailableEncoded {
+  _tag: FeedbackUnavailableEncodedTag;
+  message: string;
+}
+export type Error503Body5 = FeedbackUnavailableEncoded | AuthenticationUnavailableEncoded;
+export type Error422Body6 = AuthMethodInvalidEncoded | OAuthSetupFailedEncoded;
+export type CatalogUnavailableEncodedTag = "CatalogUnavailable";
+/** This Executor server could not read its app catalog feed just now, so this request to list or add Executor's official apps did not complete. Nothing was added, and the apps still exist. Try again shortly; if it still fails, add the app from its MCP server URL or build it. If it keeps failing on Executor Cloud, contact Executor support; on a self-hosted or local server, whoever runs it should check its EXECUTOR_CATALOG_URL setting, its outbound internet access, and that the feed returns valid catalog data. */
+export interface CatalogUnavailableEncoded {
+  _tag: CatalogUnavailableEncodedTag;
+  message: string;
+}
+export type ConnectedAgentNotFoundEncodedTag = "ConnectedAgentNotFound";
+/** This agent is no longer connected. */
+export interface ConnectedAgentNotFoundEncoded {
+  _tag: ConnectedAgentNotFoundEncodedTag;
+  agent: string;
+  message: string;
+}
+export type ConnectionAccessInvalidEncodedTag = "ConnectionAccessInvalid";
+export type ConnectionAccessInvalidEncodedReason = "app" | "account" | "target";
+export interface ConnectionAccessInvalidEncoded {
+  _tag: ConnectionAccessInvalidEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  reason: ConnectionAccessInvalidEncodedReason;
+  message: string;
+}
+export type Error400Body10 = ConnectionAccessInvalidEncoded | RequestInvalidEncoded;
+export type ConnectionIdTakenEncodedTag = "ConnectionIdTaken";
+export interface ConnectionIdTakenEncoded {
+  _tag: ConnectionIdTakenEncodedTag;
+  connection: string;
+  message: string;
+}
+export type FeedbackDisabledEncodedTag = "FeedbackDisabled";
+export type FeedbackDisabledEncodedMessage = "Feedback is disabled on this instance.";
+export interface FeedbackDisabledEncoded {
+  _tag: FeedbackDisabledEncodedTag;
+  message: FeedbackDisabledEncodedMessage;
+}
+export type Error403Body = OrganizationForbiddenEncoded | ForbiddenEncoded;
+export type Error403Body2 =
+  | SourceProtectedEncoded
+  | OrganizationForbiddenEncoded
+  | ForbiddenEncoded;
+export type Error403Body3 = ForbiddenEncoded | OrganizationForbiddenEncoded;
+export type Error403Body4 =
+  | OrganizationForbiddenEncoded
+  | SourceProtectedEncoded
+  | ForbiddenEncoded;
+export type ForbiddenWithReferenceTag = "Forbidden";
+export type ForbiddenWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** This request did not meet Executor's access checks. Open Executor directly in your browser and try again. If it still fails, copy the fix prompt into your agent to investigate. */
+export interface ForbiddenWithReference {
+  _tag: ForbiddenWithReferenceTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type OrganizationForbiddenWithReferenceTag = "OrganizationForbidden";
+export type OrganizationForbiddenWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+/** Your current membership or role does not allow this action in this organization. Check that you're using the right account and organization. Copy the fix prompt into your agent to investigate the missing access. */
+export interface OrganizationForbiddenWithReference {
+  _tag: OrganizationForbiddenWithReferenceTag;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type ToolBlockedWithReferenceTag = "ToolBlocked";
+export type ToolBlockedWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ToolBlockedWithReference {
+  _tag: ToolBlockedWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  tool: string;
+  mayHaveWritten?: boolean | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type Error403Body7 =
+  | ForbiddenWithReference
+  | OrganizationForbiddenWithReference
+  | ToolBlockedWithReference
+  | ForbiddenEncoded
+  | OrganizationForbiddenEncoded;
+export type ToolRunApprovalRefusedEncodedTag = "ToolRunApprovalRefused";
+export type ToolRunApprovalRefusedEncodedReason = "unrecorded" | "another-person";
+export type ToolRunApprovalRefusedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ToolRunApprovalRefusedEncoded {
+  _tag: ToolRunApprovalRefusedEncodedTag;
+  reason: ToolRunApprovalRefusedEncodedReason;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error403Body8 =
+  | OrganizationForbiddenEncoded
+  | ForbiddenEncoded
+  | ToolRunApprovalRefusedEncoded;
+export type Error403Body6 =
+  | OrganizationForbiddenWithReference
+  | ToolBlockedWithReference
+  | ForbiddenEncoded
+  | OrganizationForbiddenEncoded;
+export type FrameworkVersionMismatchEncodedTag = "FrameworkVersionMismatch";
+export type FrameworkVersionMismatchEncodedServed = DescribeFrameworkResponseReference;
+export interface FrameworkVersionMismatchEncoded {
+  _tag: FrameworkVersionMismatchEncodedTag;
+  served: DescribeFrameworkResponseReference;
+  message: string;
+}
+export type SourceInvalidEncodedTag = "SourceError";
+export type SourceInvalidEncodedReason =
+  | "not-found"
+  | "conflict"
+  | "invalid-source"
+  | "git"
+  | "storage"
+  | "limit"
+  | "protected";
+export interface SourceInvalidEncoded {
+  _tag: SourceInvalidEncodedTag;
+  reason: SourceInvalidEncodedReason;
+  message: string;
+}
+export type SourcePathNotUnicodeEncodedTag = "SourcePathNotUnicode";
+export interface SourcePathNotUnicodeEncoded {
+  _tag: SourcePathNotUnicodeEncodedTag;
+  path: string;
+  message: string;
+}
+export type SourcePathConflictEncodedTag = "SourcePathConflict";
+export interface SourcePathConflictEncoded {
+  _tag: SourcePathConflictEncodedTag;
+  file: string;
+  nested: string;
+  message: string;
+}
+export type RegistryErrorEncodedTag = "RegistryError";
+export type RegistryErrorEncodedReason =
+  | "not-found"
+  | "forbidden"
+  | "conflict"
+  | "changed"
+  | "invalid-source"
+  | "invalid-manifest"
+  | "storage"
+  | "network"
+  | "status"
+  | "invalid-response"
+  | "limit"
+  | "unsupported";
+export interface RegistryErrorEncoded {
+  _tag: RegistryErrorEncodedTag;
+  reason: RegistryErrorEncodedReason;
+  status?: number | null | undefined;
+  message: string;
+}
+export type FullListingNameRequiredEncodedTag = "FullListingNameRequired";
+export type FullListingNameRequiredEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface FullListingNameRequiredEncoded {
+  _tag: FullListingNameRequiredEncodedTag;
+  name: string;
+  fullName: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error400Body12 =
+  | SourceInvalidEncoded
+  | SourcePathNotUnicodeEncoded
+  | SourcePathConflictEncoded
+  | RegistryErrorEncoded
+  | FullListingNameRequiredEncoded
+  | RequestInvalidEncoded;
+export type GroupConflictEncodedTag = "GroupConflict";
+export type GroupConflictEncodedReason = "changed" | "name_taken" | "members_changed";
+export interface GroupConflictEncoded {
+  _tag: GroupConflictEncodedTag;
+  reason: GroupConflictEncodedReason;
+  message: string;
+}
+export type GroupNotFoundEncodedTag = "GroupNotFound";
+/** This group does not exist, or you are not a member of it. */
+export interface GroupNotFoundEncoded {
+  _tag: GroupNotFoundEncodedTag;
+  message: string;
+}
+export type Error404Body17 = ProviderNotFoundEncoded | OAuthClientNotFoundEncoded;
+export type OAuthClientsUnsupportedEncodedTag = "OAuthClientsUnsupported";
+export type OAuthClientsUnsupportedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+/** None of this service's sign-in methods uses an OAuth client that can be shared. Connect accounts for this service directly from its app. */
+export interface OAuthClientsUnsupportedEncoded {
+  _tag: OAuthClientsUnsupportedEncodedTag;
+  provider: string;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type Error400Body6 = OAuthCompletionFailedEncoded | RequestInvalidEncoded;
+export type OrganizationIconInvalidEncodedTag = "OrganizationIconInvalid";
+/** The organization icon upload is not a supported image within the size limit. */
+export interface OrganizationIconInvalidEncoded {
+  _tag: OrganizationIconInvalidEncodedTag;
+  message: string;
+}
+export type Error400Body9 = OrganizationIconInvalidEncoded | RequestInvalidEncoded;
+export type OrganizationIconNotFoundEncodedTag = "OrganizationIconNotFound";
+/** This organization has no uploaded icon. */
+export interface OrganizationIconNotFoundEncoded {
+  _tag: OrganizationIconNotFoundEncodedTag;
+  message: string;
+}
+export type Error400Body11 =
+  | SourceInvalidEncoded
+  | SourcePathNotUnicodeEncoded
+  | SourcePathConflictEncoded
+  | RegistryErrorEncoded
+  | RequestInvalidEncoded;
+export type Error400Body2 =
+  | SkillDefinitionInvalidEncoded
+  | SourceInvalidEncoded
+  | SourcePathNotUnicodeEncoded
+  | SourcePathConflictEncoded
+  | RequestInvalidEncoded;
+export type Error400Body3 =
+  | SourceInvalidEncoded
+  | SourcePathNotUnicodeEncoded
+  | SourcePathConflictEncoded
+  | RequestInvalidEncoded;
+export type SourceLimitEncodedTag = "SourceError";
+export type SourceLimitEncodedReason =
+  | "not-found"
+  | "conflict"
+  | "invalid-source"
+  | "git"
+  | "storage"
+  | "limit"
+  | "protected";
+export interface SourceLimitEncoded {
+  _tag: SourceLimitEncodedTag;
+  reason: SourceLimitEncodedReason;
+  message: string;
+}
+export type ToolListingTimedOutEncodedTag = "ToolListingTimedOut";
+export type ToolListingTimedOutEncodedElapsedMsCase1 = "Infinity" | "-Infinity" | "NaN";
+export type ToolListingTimedOutEncodedElapsedMs = number | ToolListingTimedOutEncodedElapsedMsCase1;
+export type ToolListingTimedOutEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ToolListingTimedOutEncoded {
+  _tag: ToolListingTimedOutEncodedTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  elapsedMs: ToolListingTimedOutEncodedElapsedMs;
+  running: boolean;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
+export type ToolListingTimedOutWithReferenceTag = "ToolListingTimedOut";
+export type ToolListingTimedOutWithReferenceElapsedMsCase1 = "Infinity" | "-Infinity" | "NaN";
+export type ToolListingTimedOutWithReferenceElapsedMs =
+  | number
+  | ToolListingTimedOutWithReferenceElapsedMsCase1;
+export type ToolListingTimedOutWithReferenceRecovery = OAuthSetupFailedEncodedRecovery;
+export interface ToolListingTimedOutWithReference {
+  _tag: ToolListingTimedOutWithReferenceTag;
+  /** App ID, such as app_..., from the app's `id`. An app's slug or name is not accepted. */
+  app: string;
+  version: string;
+  elapsedMs: ToolListingTimedOutWithReferenceElapsedMs;
+  running: boolean;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+  reference?: string | undefined;
+}
+export type UnauthorizedEncodedTag = "Unauthorized";
+export type UnauthorizedEncodedCredential = "apiKey";
+export type UnauthorizedEncodedRecovery = OAuthSetupFailedEncodedRecovery;
+export interface UnauthorizedEncoded {
+  _tag: UnauthorizedEncodedTag;
+  credential?: UnauthorizedEncodedCredential | null | undefined;
+  message: string;
+  recovery: OAuthSetupFailedEncodedRecovery;
+}
 export type AccountsCheckCredentialsError =
   | RequestInvalid
   | Unauthorized
@@ -17000,8 +20938,8 @@ export const accountsCheckCredentials: API.OperationMethod<
   AccountsCheckCredentialsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4448, __c139, 0) as any as S.Schema<AccountsCheckCredentialsRequest>,
-  output: __S(4450, __c139, 2) as any as S.Schema<AccountsCheckCredentialsResponse>,
+  input: __S(5024, __c157, 0) as any as S.Schema<AccountsCheckCredentialsRequest>,
+  output: __S(5026, __c157, 2) as any as S.Schema<AccountsCheckCredentialsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17012,8 +20950,8 @@ export const accountsCheckCredentials: API.OperationMethod<
     AccountFieldsInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17043,8 +20981,8 @@ export const accountsCompleteOAuth: API.OperationMethod<
   AccountsCompleteOAuthError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4512, __c141, 0) as any as S.Schema<AccountsCompleteOAuthRequest>,
-  output: __S(4544, __c142, 0) as any as S.Schema<AccountsCompleteOAuthResponse>,
+  input: __S(5088, __c159, 0) as any as S.Schema<AccountsCompleteOAuthRequest>,
+  output: __S(5120, __c160, 0) as any as S.Schema<AccountsCompleteOAuthResponse>,
   errors: [
     OAuthCompletionFailed,
     RequestInvalid,
@@ -17061,8 +20999,8 @@ export const accountsCompleteOAuth: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17089,8 +21027,8 @@ export const accountsConnection: API.OperationMethod<
   AccountsConnectionError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4576, __c143, 0) as any as S.Schema<AccountsConnectionRequest>,
-  output: __S(4580, __c143, 4) as any as S.Schema<AccountsConnectionResponse>,
+  input: __S(5152, __c161, 0) as any as S.Schema<AccountsConnectionRequest>,
+  output: __S(5156, __c161, 4) as any as S.Schema<AccountsConnectionResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17103,8 +21041,8 @@ export const accountsConnection: API.OperationMethod<
     AccountConnectionTargetChanged,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17133,8 +21071,8 @@ export const accountsOauthSetup: API.OperationMethod<
   AccountsOauthSetupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4672, __c146, 0) as any as S.Schema<AccountsOauthSetupRequest>,
-  output: __S(4673, __c146, 1) as any as S.Schema<AccountsOauthSetupResponse>,
+  input: __S(5248, __c164, 0) as any as S.Schema<AccountsOauthSetupRequest>,
+  output: __S(5249, __c164, 1) as any as S.Schema<AccountsOauthSetupResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17149,8 +21087,8 @@ export const accountsOauthSetup: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17183,8 +21121,8 @@ export const accountsStartOAuth: API.OperationMethod<
   AccountsStartOAuthError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4704, __c147, 0) as any as S.Schema<AccountsStartOAuthRequest>,
-  output: __S(4705, __c147, 1) as any as S.Schema<AccountsStartOAuthResponse>,
+  input: __S(5280, __c165, 0) as any as S.Schema<AccountsStartOAuthRequest>,
+  output: __S(5281, __c165, 1) as any as S.Schema<AccountsStartOAuthResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17204,8 +21142,8 @@ export const accountsStartOAuth: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17232,8 +21170,8 @@ export const activateApp: API.OperationMethod<
   ActivateAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4736, __c148, 0) as any as S.Schema<ActivateAppRequest>,
-  output: __S(4746, __c148, 10) as any as S.Schema<ActivateAppResponse>,
+  input: __S(5312, __c166, 0) as any as S.Schema<ActivateAppRequest>,
+  output: __S(5322, __c166, 10) as any as S.Schema<ActivateAppResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17247,8 +21185,8 @@ export const activateApp: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17281,8 +21219,8 @@ export const appDataQuery: API.OperationMethod<
   AppDataQueryError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4832, __c151, 0) as any as S.Schema<AppDataQueryRequest>,
-  output: __S(4864, __c152, 0) as any as S.Schema<AppDataQueryResponse>,
+  input: __S(5408, __c169, 0) as any as S.Schema<AppDataQueryRequest>,
+  output: __S(5440, __c170, 0) as any as S.Schema<AppDataQueryResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17302,8 +21240,8 @@ export const appDataQuery: API.OperationMethod<
     AppDataNotFound,
     AppDataFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17330,8 +21268,8 @@ export const appUiIcon: API.OperationMethod<
   AppUiIconError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<AppUiIconRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<AppUiIconResponse>,
+  input: __S(128, __c4, 0) as any as S.Schema<AppUiIconRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<AppUiIconResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17344,8 +21282,8 @@ export const appUiIcon: API.OperationMethod<
     StorageError,
     AppUiUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17372,8 +21310,8 @@ export const appUiLocation: API.OperationMethod<
   AppUiLocationError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c2, 0) as any as S.Schema<AppUiLocationRequest>,
-  output: __S(65, __c2, 1) as any as S.Schema<AppUiLocationResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<AppUiLocationRequest>,
+  output: __S(193, __c6, 1) as any as S.Schema<AppUiLocationResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17386,8 +21324,8 @@ export const appUiLocation: API.OperationMethod<
     StorageError,
     AppUiUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17409,8 +21347,8 @@ export const checkAccount: API.OperationMethod<
   CheckAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c3, 0) as any as S.Schema<CheckAccountRequest>,
-  output: __S(131, __c4, 3) as any as S.Schema<CheckAccountResponse>,
+  input: __S(224, __c7, 0) as any as S.Schema<CheckAccountRequest>,
+  output: __S(259, __c8, 3) as any as S.Schema<CheckAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17419,8 +21357,8 @@ export const checkAccount: API.OperationMethod<
     AccountNotFound,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17459,8 +21397,8 @@ export const commitApp: API.OperationMethod<
   CommitAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(161, __c5, 1) as any as S.Schema<CommitAppRequest>,
-  output: __S(163, __c5, 3) as any as S.Schema<CommitAppResponse>,
+  input: __S(289, __c9, 1) as any as S.Schema<CommitAppRequest>,
+  output: __S(291, __c9, 3) as any as S.Schema<CommitAppResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -17485,8 +21423,8 @@ export const commitApp: API.OperationMethod<
     MarkdownUnavailable,
     AuthenticationUnavailable,
     SourceRevisionChanged,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17521,8 +21459,8 @@ export const completeWebhookSetup: API.OperationMethod<
   CompleteWebhookSetupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c7, 0) as any as S.Schema<CompleteWebhookSetupRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<CompleteWebhookSetupResponse>,
+  input: __S(352, __c11, 0) as any as S.Schema<CompleteWebhookSetupRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<CompleteWebhookSetupResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -17544,8 +21482,8 @@ export const completeWebhookSetup: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17574,8 +21512,8 @@ export const connectAppAccount: API.OperationMethod<
   ConnectAppAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c9, 0) as any as S.Schema<ConnectAppAccountRequest>,
-  output: __S(292, __c9, 4) as any as S.Schema<ConnectAppAccountResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<ConnectAppAccountRequest>,
+  output: __S(420, __c13, 4) as any as S.Schema<ConnectAppAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17590,8 +21528,8 @@ export const connectAppAccount: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17620,8 +21558,8 @@ export const connectUserAccount: API.OperationMethod<
   ConnectUserAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c10, 0) as any as S.Schema<ConnectUserAccountRequest>,
-  output: __S(324, __c10, 4) as any as S.Schema<ConnectUserAccountResponse>,
+  input: __S(448, __c14, 0) as any as S.Schema<ConnectUserAccountRequest>,
+  output: __S(452, __c14, 4) as any as S.Schema<ConnectUserAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17636,8 +21574,8 @@ export const connectUserAccount: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17675,8 +21613,8 @@ export const copyApp: API.OperationMethod<
   CopyAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c11, 0) as any as S.Schema<CopyAppRequest>,
-  output: __S(362, __c11, 10) as any as S.Schema<CopyAppResponse>,
+  input: __S(480, __c15, 0) as any as S.Schema<CopyAppRequest>,
+  output: __S(490, __c15, 10) as any as S.Schema<CopyAppResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -17700,8 +21638,8 @@ export const copyApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17737,8 +21675,8 @@ export const copySchedulesRun: API.OperationMethod<
   CopySchedulesRunError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c12, 0) as any as S.Schema<CopySchedulesRunRequest>,
-  output: __S(385, __c12, 1) as any as S.Schema<CopySchedulesRunResponse>,
+  input: __S(512, __c16, 0) as any as S.Schema<CopySchedulesRunRequest>,
+  output: __S(513, __c16, 1) as any as S.Schema<CopySchedulesRunResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -17761,8 +21699,8 @@ export const copySchedulesRun: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17800,8 +21738,8 @@ export const createApp: API.OperationMethod<
   CreateAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c13, 0) as any as S.Schema<CreateAppRequest>,
-  output: __S(426, __c13, 10) as any as S.Schema<CreateAppResponse>,
+  input: __S(544, __c17, 0) as any as S.Schema<CreateAppRequest>,
+  output: __S(554, __c17, 10) as any as S.Schema<CreateAppResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -17825,8 +21763,8 @@ export const createApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17849,8 +21787,8 @@ export const createGroup: API.OperationMethod<
   CreateGroupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c15, 0) as any as S.Schema<CreateGroupRequest>,
-  output: __S(512, __c16, 0) as any as S.Schema<CreateGroupResponse>,
+  input: __S(608, __c19, 0) as any as S.Schema<CreateGroupRequest>,
+  output: __S(640, __c20, 0) as any as S.Schema<CreateGroupResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17860,8 +21798,8 @@ export const createGroup: API.OperationMethod<
     GroupConflict,
     GroupsUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17887,8 +21825,8 @@ export const createMcpConnection: API.OperationMethod<
   CreateMcpConnectionError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(547, __c17, 3) as any as S.Schema<CreateMcpConnectionRequest>,
-  output: __S(552, __c17, 8) as any as S.Schema<CreateMcpConnectionResponse>,
+  input: __S(675, __c21, 3) as any as S.Schema<CreateMcpConnectionRequest>,
+  output: __S(680, __c21, 8) as any as S.Schema<CreateMcpConnectionResponse>,
   errors: [
     ConnectionAccessInvalid,
     RequestInvalid,
@@ -17901,8 +21839,8 @@ export const createMcpConnection: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17937,8 +21875,8 @@ export const createWebhook: API.OperationMethod<
   CreateWebhookError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c18, 0) as any as S.Schema<CreateWebhookRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<CreateWebhookResponse>,
+  input: __S(704, __c22, 0) as any as S.Schema<CreateWebhookRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<CreateWebhookResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -17960,8 +21898,8 @@ export const createWebhook: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -17984,8 +21922,8 @@ export const deleteApp: API.OperationMethod<
   DeleteAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(609, __c19, 1) as any as S.Schema<DeleteAppRequest>,
-  output: __S(608, __c19, 0) as any as S.Schema<DeleteAppResponse>,
+  input: __S(737, __c23, 1) as any as S.Schema<DeleteAppRequest>,
+  output: __S(736, __c23, 0) as any as S.Schema<DeleteAppResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -17995,8 +21933,8 @@ export const deleteApp: API.OperationMethod<
     AppWorkflowsActive,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18034,8 +21972,8 @@ export const deployApp: API.OperationMethod<
   DeployAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c20, 0) as any as S.Schema<DeployAppRequest>,
-  output: __S(652, __c20, 12) as any as S.Schema<DeployAppResponse>,
+  input: __S(768, __c24, 0) as any as S.Schema<DeployAppRequest>,
+  output: __S(780, __c24, 12) as any as S.Schema<DeployAppResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18059,8 +21997,8 @@ export const deployApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18094,8 +22032,8 @@ export const deployNewApp: API.OperationMethod<
   DeployNewAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<DeployNewAppRequest>,
-  output: __S(682, __c21, 10) as any as S.Schema<DeployNewAppResponse>,
+  input: __S(800, __c25, 0) as any as S.Schema<DeployNewAppRequest>,
+  output: __S(810, __c25, 10) as any as S.Schema<DeployNewAppResponse>,
   errors: [
     SkillDefinitionInvalid,
     SourceError,
@@ -18116,8 +22054,8 @@ export const deployNewApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18139,8 +22077,8 @@ export const describeFramework: API.OperationMethod<
   DescribeFrameworkError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c22, 0) as any as S.Schema<DescribeFrameworkRequest>,
-  output: __S(713, __c22, 9) as any as S.Schema<DescribeFrameworkResponse>,
+  input: __S(832, __c26, 0) as any as S.Schema<DescribeFrameworkRequest>,
+  output: __S(841, __c26, 9) as any as S.Schema<DescribeFrameworkResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18148,8 +22086,8 @@ export const describeFramework: API.OperationMethod<
     OrganizationForbidden,
     FrameworkVersionMismatch,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18174,8 +22112,8 @@ export const disconnectAccount: API.OperationMethod<
   DisconnectAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c25, 0) as any as S.Schema<DisconnectAccountRequest>,
-  output: __S(801, __c25, 1) as any as S.Schema<DisconnectAccountResponse>,
+  input: __S(896, __c28, 0) as any as S.Schema<DisconnectAccountRequest>,
+  output: __S(897, __c28, 1) as any as S.Schema<DisconnectAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18187,8 +22125,8 @@ export const disconnectAccount: API.OperationMethod<
     AccountWorkflowsActive,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18209,16 +22147,16 @@ export const frameworkRelease: API.OperationMethod<
   FrameworkReleaseError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<FrameworkReleaseRequest>,
-  output: __S(833, __c26, 1) as any as S.Schema<FrameworkReleaseResponse>,
+  input: __S(928, __c29, 0) as any as S.Schema<FrameworkReleaseRequest>,
+  output: __S(929, __c29, 1) as any as S.Schema<FrameworkReleaseResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
     Forbidden,
     OrganizationForbidden,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18241,8 +22179,8 @@ export const getAccount: API.OperationMethod<
   GetAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c27, 0) as any as S.Schema<GetAccountRequest>,
-  output: __S(879, __c27, 15) as any as S.Schema<GetAccountResponse>,
+  input: __S(960, __c30, 0) as any as S.Schema<GetAccountRequest>,
+  output: __S(975, __c30, 15) as any as S.Schema<GetAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18252,8 +22190,8 @@ export const getAccount: API.OperationMethod<
     ProviderNotFound,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18275,8 +22213,8 @@ export const getApp: API.OperationMethod<
   GetAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<GetAppRequest>,
-  output: __S(906, __c28, 10) as any as S.Schema<GetAppResponse>,
+  input: __S(992, __c31, 0) as any as S.Schema<GetAppRequest>,
+  output: __S(1002, __c31, 10) as any as S.Schema<GetAppResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18285,8 +22223,8 @@ export const getApp: API.OperationMethod<
     AppNotFound,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18311,8 +22249,8 @@ export const getAppAccountRequirement: API.OperationMethod<
   GetAppAccountRequirementError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<GetAppAccountRequirementRequest>,
-  output: __S(962, __c30, 2) as any as S.Schema<GetAppAccountRequirementResponse>,
+  input: __S(1024, __c32, 0) as any as S.Schema<GetAppAccountRequirementRequest>,
+  output: __S(1058, __c33, 2) as any as S.Schema<GetAppAccountRequirementResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18323,8 +22261,8 @@ export const getAppAccountRequirement: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18362,8 +22300,8 @@ export const getAppAuthoring: API.OperationMethod<
   GetAppAuthoringError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c31, 0) as any as S.Schema<GetAppAuthoringRequest>,
-  output: __S(993, __c31, 1) as any as S.Schema<GetAppAuthoringResponse>,
+  input: __S(1088, __c34, 0) as any as S.Schema<GetAppAuthoringRequest>,
+  output: __S(1089, __c34, 1) as any as S.Schema<GetAppAuthoringResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18387,8 +22325,8 @@ export const getAppAuthoring: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18426,8 +22364,8 @@ export const getAppCommitFileDisplay: API.OperationMethod<
   GetAppCommitFileDisplayError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<GetAppCommitFileDisplayRequest>,
-  output: __S(1056, __c33, 0) as any as S.Schema<GetAppCommitFileDisplayResponse>,
+  input: __S(1120, __c35, 0) as any as S.Schema<GetAppCommitFileDisplayRequest>,
+  output: __S(1152, __c36, 0) as any as S.Schema<GetAppCommitFileDisplayResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18451,8 +22389,8 @@ export const getAppCommitFileDisplay: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18490,8 +22428,8 @@ export const getAppGit: API.OperationMethod<
   GetAppGitError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<GetAppGitRequest>,
-  output: __S(1089, __c34, 1) as any as S.Schema<GetAppGitResponse>,
+  input: __S(1184, __c37, 0) as any as S.Schema<GetAppGitRequest>,
+  output: __S(1185, __c37, 1) as any as S.Schema<GetAppGitResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18515,8 +22453,8 @@ export const getAppGit: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18540,8 +22478,8 @@ export const getAppSource: API.OperationMethod<
   GetAppSourceError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<GetAppSourceRequest>,
-  output: __S(1122, __c35, 2) as any as S.Schema<GetAppSourceResponse>,
+  input: __S(1216, __c38, 0) as any as S.Schema<GetAppSourceRequest>,
+  output: __S(1218, __c38, 2) as any as S.Schema<GetAppSourceResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18552,8 +22490,8 @@ export const getAppSource: API.OperationMethod<
     AppNotDeployed,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18577,8 +22515,8 @@ export const getAppSourceDisplay: API.OperationMethod<
   GetAppSourceDisplayError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<GetAppSourceDisplayRequest>,
-  output: __S(1153, __c36, 1) as any as S.Schema<GetAppSourceDisplayResponse>,
+  input: __S(1248, __c39, 0) as any as S.Schema<GetAppSourceDisplayRequest>,
+  output: __S(1249, __c39, 1) as any as S.Schema<GetAppSourceDisplayResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18589,8 +22527,8 @@ export const getAppSourceDisplay: API.OperationMethod<
     AppNotDeployed,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18617,8 +22555,8 @@ export const getAppVersionFileDisplay: API.OperationMethod<
   GetAppVersionFileDisplayError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<GetAppVersionFileDisplayRequest>,
-  output: __S(1056, __c33, 0) as any as S.Schema<GetAppVersionFileDisplayResponse>,
+  input: __S(1312, __c41, 0) as any as S.Schema<GetAppVersionFileDisplayRequest>,
+  output: __S(1152, __c36, 0) as any as S.Schema<GetAppVersionFileDisplayResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18632,8 +22570,8 @@ export const getAppVersionFileDisplay: API.OperationMethod<
     AppNotDeployed,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18671,8 +22609,8 @@ export const getAppWorkspace: API.OperationMethod<
   GetAppWorkspaceError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<GetAppWorkspaceRequest>,
-  output: __S(1250, __c39, 2) as any as S.Schema<GetAppWorkspaceResponse>,
+  input: __S(1344, __c42, 0) as any as S.Schema<GetAppWorkspaceRequest>,
+  output: __S(1346, __c42, 2) as any as S.Schema<GetAppWorkspaceResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18696,8 +22634,8 @@ export const getAppWorkspace: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18735,8 +22673,8 @@ export const getAppWorkspaceDisplay: API.OperationMethod<
   GetAppWorkspaceDisplayError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<GetAppWorkspaceDisplayRequest>,
-  output: __S(1281, __c40, 1) as any as S.Schema<GetAppWorkspaceDisplayResponse>,
+  input: __S(1376, __c43, 0) as any as S.Schema<GetAppWorkspaceDisplayRequest>,
+  output: __S(1377, __c43, 1) as any as S.Schema<GetAppWorkspaceDisplayResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -18760,8 +22698,8 @@ export const getAppWorkspaceDisplay: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18780,15 +22718,10 @@ export const getContext: API.OperationMethod<
   GetContextError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<GetContextRequest>,
-  output: __S(1313, __c41, 1) as any as S.Schema<GetContextResponse>,
-  errors: [
-    RequestInvalid,
-    Unauthorized,
-    OrganizationForbidden,
-    AuthenticationUnavailable,
-    UnknownExecutorError,
-  ],
+  input: __S(1408, __c44, 0) as any as S.Schema<GetContextRequest>,
+  output: __S(1409, __c44, 1) as any as S.Schema<GetContextResponse>,
+  errors: [RequestInvalid, Unauthorized, OrganizationForbidden, AuthenticationUnavailable],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18811,8 +22744,8 @@ export const getGroup: API.OperationMethod<
   GetGroupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<GetGroupRequest>,
-  output: __S(512, __c16, 0) as any as S.Schema<GetGroupResponse>,
+  input: __S(1440, __c45, 0) as any as S.Schema<GetGroupRequest>,
+  output: __S(640, __c20, 0) as any as S.Schema<GetGroupResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18822,8 +22755,8 @@ export const getGroup: API.OperationMethod<
     GroupConflict,
     GroupsUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18837,9 +22770,10 @@ export const getHealth: API.OperationMethod<
   GetHealthError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<GetHealthRequest>,
-  output: __S(1408, __c44, 0) as any as S.Schema<GetHealthResponse>,
-  errors: [RequestInvalid, UnknownExecutorError],
+  input: __S(1472, __c46, 0) as any as S.Schema<GetHealthRequest>,
+  output: __S(1504, __c47, 0) as any as S.Schema<GetHealthResponse>,
+  errors: [RequestInvalid],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18859,16 +22793,16 @@ export const getOrganizationAccess: API.OperationMethod<
   GetOrganizationAccessError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<GetOrganizationAccessRequest>,
-  output: __S(1441, __c45, 1) as any as S.Schema<GetOrganizationAccessResponse>,
+  input: __S(1536, __c48, 0) as any as S.Schema<GetOrganizationAccessRequest>,
+  output: __S(1537, __c48, 1) as any as S.Schema<GetOrganizationAccessResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
     Forbidden,
     OrganizationForbidden,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18890,8 +22824,8 @@ export const getOrganizationIcon: API.OperationMethod<
   GetOrganizationIconError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<GetOrganizationIconRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<GetOrganizationIconResponse>,
+  input: __S(1568, __c49, 0) as any as S.Schema<GetOrganizationIconRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<GetOrganizationIconResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18900,8 +22834,8 @@ export const getOrganizationIcon: API.OperationMethod<
     OrganizationIconNotFound,
     OrganizationIconUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18922,8 +22856,8 @@ export const getOrganizationInventory: API.OperationMethod<
   GetOrganizationInventoryError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<GetOrganizationInventoryRequest>,
-  output: __S(1523, __c47, 19) as any as S.Schema<GetOrganizationInventoryResponse>,
+  input: __S(1600, __c50, 0) as any as S.Schema<GetOrganizationInventoryRequest>,
+  output: __S(1619, __c50, 19) as any as S.Schema<GetOrganizationInventoryResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -18931,8 +22865,8 @@ export const getOrganizationInventory: API.OperationMethod<
     Forbidden,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -18967,8 +22901,8 @@ export const getTool: API.OperationMethod<
   GetToolError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c48, 0) as any as S.Schema<GetToolRequest>,
-  output: __S(1539, __c48, 3) as any as S.Schema<GetToolResponse>,
+  input: __S(1632, __c51, 0) as any as S.Schema<GetToolRequest>,
+  output: __S(1635, __c51, 3) as any as S.Schema<GetToolResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -18990,8 +22924,8 @@ export const getTool: API.OperationMethod<
     OAuthRenewalFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19016,8 +22950,8 @@ export const getUserAccountRequirement: API.OperationMethod<
   GetUserAccountRequirementError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<GetUserAccountRequirementRequest>,
-  output: __S(962, __c30, 2) as any as S.Schema<GetUserAccountRequirementResponse>,
+  input: __S(1696, __c53, 0) as any as S.Schema<GetUserAccountRequirementRequest>,
+  output: __S(1058, __c33, 2) as any as S.Schema<GetUserAccountRequirementResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19028,8 +22962,8 @@ export const getUserAccountRequirement: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19048,15 +22982,10 @@ export const getViewer: API.OperationMethod<
   GetViewerError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<GetViewerRequest>,
-  output: __S(1633, __c51, 1) as any as S.Schema<GetViewerResponse>,
-  errors: [
-    RequestInvalid,
-    Unauthorized,
-    Forbidden,
-    AuthenticationUnavailable,
-    UnknownExecutorError,
-  ],
+  input: __S(1728, __c54, 0) as any as S.Schema<GetViewerRequest>,
+  output: __S(1729, __c54, 1) as any as S.Schema<GetViewerResponse>,
+  errors: [RequestInvalid, Unauthorized, Forbidden, AuthenticationUnavailable],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19091,8 +23020,8 @@ export const getWebhook: API.OperationMethod<
   GetWebhookError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<GetWebhookRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<GetWebhookResponse>,
+  input: __S(1760, __c55, 0) as any as S.Schema<GetWebhookRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<GetWebhookResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -19114,8 +23043,8 @@ export const getWebhook: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19147,8 +23076,8 @@ export const getWorkflow: API.OperationMethod<
   GetWorkflowError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<GetWorkflowRequest>,
-  output: __S(1697, __c53, 1) as any as S.Schema<GetWorkflowResponse>,
+  input: __S(1792, __c56, 0) as any as S.Schema<GetWorkflowRequest>,
+  output: __S(1793, __c56, 1) as any as S.Schema<GetWorkflowResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -19167,8 +23096,8 @@ export const getWorkflow: API.OperationMethod<
     WorkflowFailure,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19204,8 +23133,8 @@ export const importApp: API.OperationMethod<
   ImportAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1729, __c54, 1) as any as S.Schema<ImportAppRequest>,
-  output: __S(1739, __c54, 11) as any as S.Schema<ImportAppResponse>,
+  input: __S(1825, __c57, 1) as any as S.Schema<ImportAppRequest>,
+  output: __S(1835, __c57, 11) as any as S.Schema<ImportAppResponse>,
   errors: [
     SkillDefinitionInvalid,
     SourceError,
@@ -19227,8 +23156,8 @@ export const importApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19265,8 +23194,8 @@ export const installApp: API.OperationMethod<
   InstallAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<InstallAppRequest>,
-  output: __S(1770, __c55, 10) as any as S.Schema<InstallAppResponse>,
+  input: __S(1856, __c58, 0) as any as S.Schema<InstallAppRequest>,
+  output: __S(1866, __c58, 10) as any as S.Schema<InstallAppResponse>,
   errors: [
     SkillDefinitionInvalid,
     SourceError,
@@ -19289,8 +23218,8 @@ export const installApp: API.OperationMethod<
     CatalogUnavailable,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19315,8 +23244,8 @@ export const linkAppAccount: API.OperationMethod<
   LinkAppAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<LinkAppAccountRequest>,
-  output: __S(1793, __c56, 1) as any as S.Schema<LinkAppAccountResponse>,
+  input: __S(1888, __c59, 0) as any as S.Schema<LinkAppAccountRequest>,
+  output: __S(1889, __c59, 1) as any as S.Schema<LinkAppAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19327,8 +23256,8 @@ export const linkAppAccount: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19353,8 +23282,8 @@ export const linkUserAccount: API.OperationMethod<
   LinkUserAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<LinkUserAccountRequest>,
-  output: __S(1825, __c57, 1) as any as S.Schema<LinkUserAccountResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<LinkUserAccountRequest>,
+  output: __S(1921, __c60, 1) as any as S.Schema<LinkUserAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19365,8 +23294,8 @@ export const linkUserAccount: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19391,8 +23320,8 @@ export const listAppAccounts: API.OperationMethod<
   ListAppAccountsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<ListAppAccountsRequest>,
-  output: __S(1859, __c58, 3) as any as S.Schema<ListAppAccountsResponse>,
+  input: __S(1952, __c61, 0) as any as S.Schema<ListAppAccountsRequest>,
+  output: __S(1955, __c61, 3) as any as S.Schema<ListAppAccountsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19403,8 +23332,8 @@ export const listAppAccounts: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19442,8 +23371,8 @@ export const listAppCommits: API.OperationMethod<
   ListAppCommitsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<ListAppCommitsRequest>,
-  output: __S(1891, __c59, 3) as any as S.Schema<ListAppCommitsResponse>,
+  input: __S(1984, __c62, 0) as any as S.Schema<ListAppCommitsRequest>,
+  output: __S(1987, __c62, 3) as any as S.Schema<ListAppCommitsResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -19467,8 +23396,8 @@ export const listAppCommits: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19506,8 +23435,8 @@ export const listAppPublications: API.OperationMethod<
   ListAppPublicationsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c60, 0) as any as S.Schema<ListAppPublicationsRequest>,
-  output: __S(1953, __c61, 1) as any as S.Schema<ListAppPublicationsResponse>,
+  input: __S(2016, __c63, 0) as any as S.Schema<ListAppPublicationsRequest>,
+  output: __S(2049, __c64, 1) as any as S.Schema<ListAppPublicationsResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -19531,8 +23460,8 @@ export const listAppPublications: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19569,8 +23498,8 @@ export const listApps: API.OperationMethod<
   ListAppsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<ListAppsRequest>,
-  output: __S(2028, __c63, 12) as any as S.Schema<ListAppsResponse>,
+  input: __S(2112, __c66, 0) as any as S.Schema<ListAppsRequest>,
+  output: __S(2124, __c66, 12) as any as S.Schema<ListAppsResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -19594,8 +23523,8 @@ export const listApps: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19617,8 +23546,8 @@ export const listAppVersions: API.OperationMethod<
   ListAppVersionsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<ListAppVersionsRequest>,
-  output: __S(2051, __c64, 3) as any as S.Schema<ListAppVersionsResponse>,
+  input: __S(2144, __c67, 0) as any as S.Schema<ListAppVersionsRequest>,
+  output: __S(2147, __c67, 3) as any as S.Schema<ListAppVersionsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19627,8 +23556,8 @@ export const listAppVersions: API.OperationMethod<
     AppNotFound,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19647,15 +23576,10 @@ export const listCatalog: API.OperationMethod<
   ListCatalogError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<ListCatalogRequest>,
-  output: __S(2081, __c65, 1) as any as S.Schema<ListCatalogResponse>,
-  errors: [
-    RequestInvalid,
-    Unauthorized,
-    Forbidden,
-    AuthenticationUnavailable,
-    UnknownExecutorError,
-  ],
+  input: __S(2176, __c68, 0) as any as S.Schema<ListCatalogRequest>,
+  output: __S(2177, __c68, 1) as any as S.Schema<ListCatalogResponse>,
+  errors: [RequestInvalid, Unauthorized, Forbidden, AuthenticationUnavailable],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19678,8 +23602,8 @@ export const listGroups: API.OperationMethod<
   ListGroupsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2144, __c67, 0) as any as S.Schema<ListGroupsRequest>,
-  output: __S(2148, __c67, 4) as any as S.Schema<ListGroupsResponse>,
+  input: __S(2240, __c70, 0) as any as S.Schema<ListGroupsRequest>,
+  output: __S(2244, __c70, 4) as any as S.Schema<ListGroupsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19689,8 +23613,8 @@ export const listGroups: API.OperationMethod<
     GroupConflict,
     GroupsUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19710,16 +23634,16 @@ export const listMcpConnections: API.OperationMethod<
   ListMcpConnectionsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c68, 0) as any as S.Schema<ListMcpConnectionsRequest>,
-  output: __S(2183, __c68, 7) as any as S.Schema<ListMcpConnectionsResponse>,
+  input: __S(2272, __c71, 0) as any as S.Schema<ListMcpConnectionsRequest>,
+  output: __S(2279, __c71, 7) as any as S.Schema<ListMcpConnectionsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
     OrganizationForbidden,
     Forbidden,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19747,8 +23671,8 @@ export const listOauthClients: API.OperationMethod<
   ListOauthClientsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<ListOauthClientsRequest>,
-  output: __S(2216, __c69, 8) as any as S.Schema<ListOauthClientsResponse>,
+  input: __S(2304, __c72, 0) as any as S.Schema<ListOauthClientsRequest>,
+  output: __S(2312, __c72, 8) as any as S.Schema<ListOauthClientsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19763,8 +23687,8 @@ export const listOauthClients: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19802,8 +23726,8 @@ export const listPublishedApps: API.OperationMethod<
   ListPublishedAppsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c71, 0) as any as S.Schema<ListPublishedAppsRequest>,
-  output: __S(1953, __c61, 1) as any as S.Schema<ListPublishedAppsResponse>,
+  input: __S(2368, __c74, 0) as any as S.Schema<ListPublishedAppsRequest>,
+  output: __S(2049, __c64, 1) as any as S.Schema<ListPublishedAppsResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -19827,8 +23751,8 @@ export const listPublishedApps: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19864,8 +23788,8 @@ export const listSchedules: API.OperationMethod<
   ListSchedulesError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2304, __c72, 0) as any as S.Schema<ListSchedulesRequest>,
-  output: __S(2307, __c72, 3) as any as S.Schema<ListSchedulesResponse>,
+  input: __S(2400, __c75, 0) as any as S.Schema<ListSchedulesRequest>,
+  output: __S(2403, __c75, 3) as any as S.Schema<ListSchedulesResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -19888,8 +23812,8 @@ export const listSchedules: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19924,8 +23848,8 @@ export const listSkills: API.OperationMethod<
   ListSkillsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c73, 0) as any as S.Schema<ListSkillsRequest>,
-  output: __S(2339, __c73, 3) as any as S.Schema<ListSkillsResponse>,
+  input: __S(2432, __c76, 0) as any as S.Schema<ListSkillsRequest>,
+  output: __S(2435, __c76, 3) as any as S.Schema<ListSkillsResponse>,
   errors: [
     RequestInvalid,
     SkillDefinitionInvalid,
@@ -19947,8 +23871,8 @@ export const listSkills: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -19971,8 +23895,8 @@ export const listToolCalls: API.OperationMethod<
   ListToolCallsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c76, 0) as any as S.Schema<ListToolCallsRequest>,
-  output: __S(2452, __c76, 20) as any as S.Schema<ListToolCallsResponse>,
+  input: __S(2528, __c79, 0) as any as S.Schema<ListToolCallsRequest>,
+  output: __S(2548, __c79, 20) as any as S.Schema<ListToolCallsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -19981,8 +23905,8 @@ export const listToolCalls: API.OperationMethod<
     StorageError,
     AuthenticationUnavailable,
     ToolCallLogBusy,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20016,8 +23940,8 @@ export const listTools: API.OperationMethod<
   ListToolsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2496, __c78, 0) as any as S.Schema<ListToolsRequest>,
-  output: __S(2503, __c78, 7) as any as S.Schema<ListToolsResponse>,
+  input: __S(2592, __c81, 0) as any as S.Schema<ListToolsRequest>,
+  output: __S(2599, __c81, 7) as any as S.Schema<ListToolsResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -20038,8 +23962,8 @@ export const listTools: API.OperationMethod<
     OAuthRenewalFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20064,8 +23988,8 @@ export const listUserAccounts: API.OperationMethod<
   ListUserAccountsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2560, __c80, 0) as any as S.Schema<ListUserAccountsRequest>,
-  output: __S(2563, __c80, 3) as any as S.Schema<ListUserAccountsResponse>,
+  input: __S(2656, __c83, 0) as any as S.Schema<ListUserAccountsRequest>,
+  output: __S(2659, __c83, 3) as any as S.Schema<ListUserAccountsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20076,8 +24000,8 @@ export const listUserAccounts: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20112,8 +24036,8 @@ export const listWebhooks: API.OperationMethod<
   ListWebhooksError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<ListWebhooksRequest>,
-  output: __S(2594, __c81, 2) as any as S.Schema<ListWebhooksResponse>,
+  input: __S(2688, __c84, 0) as any as S.Schema<ListWebhooksRequest>,
+  output: __S(2690, __c84, 2) as any as S.Schema<ListWebhooksResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -20135,8 +24059,8 @@ export const listWebhooks: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20168,8 +24092,8 @@ export const listWorkflows: API.OperationMethod<
   ListWorkflowsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<ListWorkflowsRequest>,
-  output: __S(2626, __c82, 2) as any as S.Schema<ListWorkflowsResponse>,
+  input: __S(2720, __c85, 0) as any as S.Schema<ListWorkflowsRequest>,
+  output: __S(2722, __c85, 2) as any as S.Schema<ListWorkflowsResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -20188,8 +24112,8 @@ export const listWorkflows: API.OperationMethod<
     WorkflowFailure,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20209,16 +24133,16 @@ export const mcpConnectionsAgents: API.OperationMethod<
   McpConnectionsAgentsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2656, __c83, 0) as any as S.Schema<McpConnectionsAgentsRequest>,
-  output: __S(2659, __c83, 3) as any as S.Schema<McpConnectionsAgentsResponse>,
+  input: __S(2752, __c86, 0) as any as S.Schema<McpConnectionsAgentsRequest>,
+  output: __S(2755, __c86, 3) as any as S.Schema<McpConnectionsAgentsResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
     OrganizationForbidden,
     Forbidden,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20239,8 +24163,8 @@ export const mcpConnectionsRevokeAgent: API.OperationMethod<
   McpConnectionsRevokeAgentError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<McpConnectionsRevokeAgentRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<McpConnectionsRevokeAgentResponse>,
+  input: __S(2784, __c87, 0) as any as S.Schema<McpConnectionsRevokeAgentRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<McpConnectionsRevokeAgentResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20248,8 +24172,8 @@ export const mcpConnectionsRevokeAgent: API.OperationMethod<
     Forbidden,
     ConnectedAgentNotFound,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20282,8 +24206,8 @@ export const mutateAppData: API.OperationMethod<
   MutateAppDataError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2720, __c85, 0) as any as S.Schema<MutateAppDataRequest>,
-  output: __S(4864, __c152, 0) as any as S.Schema<MutateAppDataResponse>,
+  input: __S(2816, __c88, 0) as any as S.Schema<MutateAppDataRequest>,
+  output: __S(5440, __c170, 0) as any as S.Schema<MutateAppDataResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20303,8 +24227,8 @@ export const mutateAppData: API.OperationMethod<
     AppDataNotFound,
     AppDataFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20332,8 +24256,8 @@ export const oauthCallbackResolve: API.OperationMethod<
   OauthCallbackResolveError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<OauthCallbackResolveRequest>,
-  output: __S(2753, __c86, 1) as any as S.Schema<OauthCallbackResolveResponse>,
+  input: __S(2848, __c89, 0) as any as S.Schema<OauthCallbackResolveRequest>,
+  output: __S(2849, __c89, 1) as any as S.Schema<OauthCallbackResolveResponse>,
   errors: [
     OAuthCompletionFailed,
     RequestInvalid,
@@ -20348,8 +24272,8 @@ export const oauthCallbackResolve: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20387,8 +24311,8 @@ export const publishApp: API.OperationMethod<
   PublishAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2784, __c87, 0) as any as S.Schema<PublishAppRequest>,
-  output: __S(1984, __c62, 0) as any as S.Schema<PublishAppResponse>,
+  input: __S(2880, __c90, 0) as any as S.Schema<PublishAppRequest>,
+  output: __S(2080, __c65, 0) as any as S.Schema<PublishAppResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -20412,8 +24336,8 @@ export const publishApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20449,8 +24373,8 @@ export const readSkill: API.OperationMethod<
   ReadSkillError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2816, __c88, 0) as any as S.Schema<ReadSkillRequest>,
-  output: __S(2817, __c88, 1) as any as S.Schema<ReadSkillResponse>,
+  input: __S(2912, __c91, 0) as any as S.Schema<ReadSkillRequest>,
+  output: __S(2913, __c91, 1) as any as S.Schema<ReadSkillResponse>,
   errors: [
     RequestInvalid,
     SkillDefinitionInvalid,
@@ -20473,8 +24397,8 @@ export const readSkill: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20509,8 +24433,8 @@ export const readWebhookSetup: API.OperationMethod<
   ReadWebhookSetupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<ReadWebhookSetupRequest>,
-  output: __S(2849, __c89, 1) as any as S.Schema<ReadWebhookSetupResponse>,
+  input: __S(2944, __c92, 0) as any as S.Schema<ReadWebhookSetupRequest>,
+  output: __S(2945, __c92, 1) as any as S.Schema<ReadWebhookSetupResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -20532,8 +24456,8 @@ export const readWebhookSetup: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20562,8 +24486,8 @@ export const registerOauthClient: API.OperationMethod<
   RegisterOauthClientError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<RegisterOauthClientRequest>,
-  output: __S(2882, __c90, 2) as any as S.Schema<RegisterOauthClientResponse>,
+  input: __S(2976, __c93, 0) as any as S.Schema<RegisterOauthClientRequest>,
+  output: __S(2978, __c93, 2) as any as S.Schema<RegisterOauthClientResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20578,8 +24502,8 @@ export const registerOauthClient: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20602,8 +24526,8 @@ export const removeGroup: API.OperationMethod<
   RemoveGroupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2913, __c91, 1) as any as S.Schema<RemoveGroupRequest>,
-  output: __S(2912, __c91, 0) as any as S.Schema<RemoveGroupResponse>,
+  input: __S(3009, __c94, 1) as any as S.Schema<RemoveGroupRequest>,
+  output: __S(3008, __c94, 0) as any as S.Schema<RemoveGroupResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20613,8 +24537,8 @@ export const removeGroup: API.OperationMethod<
     GroupConflict,
     GroupsUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20643,8 +24567,8 @@ export const removeOauthClient: API.OperationMethod<
   RemoveOauthClientError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<RemoveOauthClientRequest>,
-  output: __S(2945, __c92, 1) as any as S.Schema<RemoveOauthClientResponse>,
+  input: __S(3040, __c95, 0) as any as S.Schema<RemoveOauthClientRequest>,
+  output: __S(3041, __c95, 1) as any as S.Schema<RemoveOauthClientResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20659,8 +24583,8 @@ export const removeOauthClient: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20696,8 +24620,8 @@ export const removeSchedule: API.OperationMethod<
   RemoveScheduleError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<RemoveScheduleRequest>,
-  output: __S(2977, __c93, 1) as any as S.Schema<RemoveScheduleResponse>,
+  input: __S(3072, __c96, 0) as any as S.Schema<RemoveScheduleRequest>,
+  output: __S(3073, __c96, 1) as any as S.Schema<RemoveScheduleResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -20720,8 +24644,8 @@ export const removeSchedule: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20756,8 +24680,8 @@ export const removeWebhook: API.OperationMethod<
   RemoveWebhookError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3008, __c94, 0) as any as S.Schema<RemoveWebhookRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<RemoveWebhookResponse>,
+  input: __S(3104, __c97, 0) as any as S.Schema<RemoveWebhookRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<RemoveWebhookResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -20779,8 +24703,8 @@ export const removeWebhook: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20815,8 +24739,8 @@ export const removeWebhookSetup: API.OperationMethod<
   RemoveWebhookSetupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3040, __c95, 0) as any as S.Schema<RemoveWebhookSetupRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<RemoveWebhookSetupResponse>,
+  input: __S(3136, __c98, 0) as any as S.Schema<RemoveWebhookSetupRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<RemoveWebhookSetupResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -20838,8 +24762,8 @@ export const removeWebhookSetup: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20864,8 +24788,8 @@ export const renameApp: API.OperationMethod<
   RenameAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<RenameAppRequest>,
-  output: __S(3082, __c96, 10) as any as S.Schema<RenameAppResponse>,
+  input: __S(3168, __c99, 0) as any as S.Schema<RenameAppRequest>,
+  output: __S(3178, __c99, 10) as any as S.Schema<RenameAppResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20876,8 +24800,8 @@ export const renameApp: API.OperationMethod<
     AppSlugTaken,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20903,8 +24827,8 @@ export const resourceAccessApp: API.OperationMethod<
   ResourceAccessAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3104, __c97, 0) as any as S.Schema<ResourceAccessAppRequest>,
-  output: __S(3105, __c97, 1) as any as S.Schema<ResourceAccessAppResponse>,
+  input: __S(3200, __c100, 0) as any as S.Schema<ResourceAccessAppRequest>,
+  output: __S(3201, __c100, 1) as any as S.Schema<ResourceAccessAppResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20917,8 +24841,8 @@ export const resourceAccessApp: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20944,8 +24868,8 @@ export const resourceAccessDirectory: API.OperationMethod<
   ResourceAccessDirectoryError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3136, __c98, 0) as any as S.Schema<ResourceAccessDirectoryRequest>,
-  output: __S(3157, __c98, 21) as any as S.Schema<ResourceAccessDirectoryResponse>,
+  input: __S(3232, __c101, 0) as any as S.Schema<ResourceAccessDirectoryRequest>,
+  output: __S(3253, __c101, 21) as any as S.Schema<ResourceAccessDirectoryResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20958,8 +24882,8 @@ export const resourceAccessDirectory: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -20985,8 +24909,8 @@ export const resourceAccessShareApp: API.OperationMethod<
   ResourceAccessShareAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3168, __c99, 0) as any as S.Schema<ResourceAccessShareAppRequest>,
-  output: __S(3169, __c99, 1) as any as S.Schema<ResourceAccessShareAppResponse>,
+  input: __S(3264, __c102, 0) as any as S.Schema<ResourceAccessShareAppRequest>,
+  output: __S(3265, __c102, 1) as any as S.Schema<ResourceAccessShareAppResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -20999,8 +24923,8 @@ export const resourceAccessShareApp: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21021,8 +24945,8 @@ export const revokeMcpConnection: API.OperationMethod<
   RevokeMcpConnectionError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3200, __c100, 0) as any as S.Schema<RevokeMcpConnectionRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<RevokeMcpConnectionResponse>,
+  input: __S(3296, __c103, 0) as any as S.Schema<RevokeMcpConnectionRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<RevokeMcpConnectionResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21030,8 +24954,8 @@ export const revokeMcpConnection: API.OperationMethod<
     Forbidden,
     ConnectionNotFound,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21074,8 +24998,8 @@ export const runTool: API.OperationMethod<
   RunToolError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<RunToolRequest>,
-  output: __S(3233, __c101, 1) as any as S.Schema<RunToolResponse>,
+  input: __S(3360, __c105, 0) as any as S.Schema<RunToolRequest>,
+  output: __S(3361, __c105, 1) as any as S.Schema<RunToolResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -21104,8 +25028,8 @@ export const runTool: API.OperationMethod<
     ToolCallFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21141,8 +25065,8 @@ export const schedulesAnswer: API.OperationMethod<
   SchedulesAnswerError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3264, __c102, 0) as any as S.Schema<SchedulesAnswerRequest>,
-  output: __S(1408, __c44, 0) as any as S.Schema<SchedulesAnswerResponse>,
+  input: __S(3392, __c106, 0) as any as S.Schema<SchedulesAnswerRequest>,
+  output: __S(1504, __c47, 0) as any as S.Schema<SchedulesAnswerResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -21165,8 +25089,8 @@ export const schedulesAnswer: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21202,8 +25126,8 @@ export const schedulesApproval: API.OperationMethod<
   SchedulesApprovalError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3296, __c103, 0) as any as S.Schema<SchedulesApprovalRequest>,
-  output: __S(3297, __c103, 1) as any as S.Schema<SchedulesApprovalResponse>,
+  input: __S(3424, __c107, 0) as any as S.Schema<SchedulesApprovalRequest>,
+  output: __S(3425, __c107, 1) as any as S.Schema<SchedulesApprovalResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -21226,8 +25150,8 @@ export const schedulesApproval: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21263,8 +25187,8 @@ export const schedulesConfigure: API.OperationMethod<
   SchedulesConfigureError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3328, __c104, 0) as any as S.Schema<SchedulesConfigureRequest>,
-  output: __S(3329, __c104, 1) as any as S.Schema<SchedulesConfigureResponse>,
+  input: __S(3456, __c108, 0) as any as S.Schema<SchedulesConfigureRequest>,
+  output: __S(3457, __c108, 1) as any as S.Schema<SchedulesConfigureResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -21287,8 +25211,8 @@ export const schedulesConfigure: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21324,8 +25248,8 @@ export const schedulesDefinitions: API.OperationMethod<
   SchedulesDefinitionsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3360, __c105, 0) as any as S.Schema<SchedulesDefinitionsRequest>,
-  output: __S(3364, __c105, 4) as any as S.Schema<SchedulesDefinitionsResponse>,
+  input: __S(3488, __c109, 0) as any as S.Schema<SchedulesDefinitionsRequest>,
+  output: __S(3492, __c109, 4) as any as S.Schema<SchedulesDefinitionsResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -21348,8 +25272,8 @@ export const schedulesDefinitions: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21385,8 +25309,8 @@ export const schedulesRunNow: API.OperationMethod<
   SchedulesRunNowError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3392, __c106, 0) as any as S.Schema<SchedulesRunNowRequest>,
-  output: __S(3393, __c106, 1) as any as S.Schema<SchedulesRunNowResponse>,
+  input: __S(3520, __c110, 0) as any as S.Schema<SchedulesRunNowRequest>,
+  output: __S(3521, __c110, 1) as any as S.Schema<SchedulesRunNowResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -21409,8 +25333,8 @@ export const schedulesRunNow: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21446,8 +25370,8 @@ export const schedulesRuns: API.OperationMethod<
   SchedulesRunsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3424, __c107, 0) as any as S.Schema<SchedulesRunsRequest>,
-  output: __S(3427, __c107, 3) as any as S.Schema<SchedulesRunsResponse>,
+  input: __S(3552, __c111, 0) as any as S.Schema<SchedulesRunsRequest>,
+  output: __S(3555, __c111, 3) as any as S.Schema<SchedulesRunsResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -21470,8 +25394,8 @@ export const schedulesRuns: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21493,8 +25417,8 @@ export const searchCatalog: API.OperationMethod<
   SearchCatalogError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<SearchCatalogRequest>,
-  output: __S(3457, __c108, 1) as any as S.Schema<SearchCatalogResponse>,
+  input: __S(3584, __c112, 0) as any as S.Schema<SearchCatalogRequest>,
+  output: __S(3585, __c112, 1) as any as S.Schema<SearchCatalogResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21502,8 +25426,8 @@ export const searchCatalog: API.OperationMethod<
     OrganizationForbidden,
     CatalogUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21525,8 +25449,8 @@ export const searchFramework: API.OperationMethod<
   SearchFrameworkError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<SearchFrameworkRequest>,
-  output: __S(3491, __c109, 3) as any as S.Schema<SearchFrameworkResponse>,
+  input: __S(3616, __c113, 0) as any as S.Schema<SearchFrameworkRequest>,
+  output: __S(3619, __c113, 3) as any as S.Schema<SearchFrameworkResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21534,8 +25458,8 @@ export const searchFramework: API.OperationMethod<
     OrganizationForbidden,
     FrameworkVersionMismatch,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21570,8 +25494,8 @@ export const skillsBundle: API.OperationMethod<
   SkillsBundleError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3520, __c110, 0) as any as S.Schema<SkillsBundleRequest>,
-  output: __S(3523, __c110, 3) as any as S.Schema<SkillsBundleResponse>,
+  input: __S(3648, __c114, 0) as any as S.Schema<SkillsBundleRequest>,
+  output: __S(3651, __c114, 3) as any as S.Schema<SkillsBundleResponse>,
   errors: [
     RequestInvalid,
     SkillDefinitionInvalid,
@@ -21593,8 +25517,8 @@ export const skillsBundle: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21626,8 +25550,8 @@ export const startWorkflow: API.OperationMethod<
   StartWorkflowError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3552, __c111, 0) as any as S.Schema<StartWorkflowRequest>,
-  output: __S(3553, __c111, 1) as any as S.Schema<StartWorkflowResponse>,
+  input: __S(3680, __c115, 0) as any as S.Schema<StartWorkflowRequest>,
+  output: __S(3681, __c115, 1) as any as S.Schema<StartWorkflowResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -21646,8 +25570,8 @@ export const startWorkflow: API.OperationMethod<
     WorkflowFailure,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21679,8 +25603,8 @@ export const submitAccount: API.OperationMethod<
   SubmitAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3584, __c112, 0) as any as S.Schema<SubmitAccountRequest>,
-  output: __S(4544, __c142, 0) as any as S.Schema<SubmitAccountResponse>,
+  input: __S(3712, __c116, 0) as any as S.Schema<SubmitAccountRequest>,
+  output: __S(5120, __c160, 0) as any as S.Schema<SubmitAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21699,8 +25623,8 @@ export const submitAccount: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21723,8 +25647,8 @@ export const submitFeedback: API.OperationMethod<
   SubmitFeedbackError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3616, __c113, 0) as any as S.Schema<SubmitFeedbackRequest>,
-  output: __S(1408, __c44, 0) as any as S.Schema<SubmitFeedbackResponse>,
+  input: __S(3744, __c117, 0) as any as S.Schema<SubmitFeedbackRequest>,
+  output: __S(1504, __c47, 0) as any as S.Schema<SubmitFeedbackResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21733,8 +25657,8 @@ export const submitFeedback: API.OperationMethod<
     FeedbackDisabled,
     FeedbackUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21767,8 +25691,8 @@ export const subscribeAppData: API.OperationMethod<
   SubscribeAppDataError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3648, __c114, 0) as any as S.Schema<SubscribeAppDataRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<SubscribeAppDataResponse>,
+  input: __S(3776, __c118, 0) as any as S.Schema<SubscribeAppDataRequest>,
+  output: __S(160, __c5, 0) as any as S.Schema<SubscribeAppDataResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21788,8 +25712,8 @@ export const subscribeAppData: API.OperationMethod<
     AppDataNotFound,
     AppDataFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21821,8 +25745,8 @@ export const terminateWorkflow: API.OperationMethod<
   TerminateWorkflowError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3680, __c115, 0) as any as S.Schema<TerminateWorkflowRequest>,
-  output: __S(3681, __c115, 1) as any as S.Schema<TerminateWorkflowResponse>,
+  input: __S(3808, __c119, 0) as any as S.Schema<TerminateWorkflowRequest>,
+  output: __S(3809, __c119, 1) as any as S.Schema<TerminateWorkflowResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -21841,8 +25765,8 @@ export const terminateWorkflow: API.OperationMethod<
     WorkflowFailure,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21865,8 +25789,8 @@ export const toolCallsFilters: API.OperationMethod<
   ToolCallsFiltersError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3712, __c116, 0) as any as S.Schema<ToolCallsFiltersRequest>,
-  output: __S(3729, __c116, 17) as any as S.Schema<ToolCallsFiltersResponse>,
+  input: __S(3840, __c120, 0) as any as S.Schema<ToolCallsFiltersRequest>,
+  output: __S(3857, __c120, 17) as any as S.Schema<ToolCallsFiltersResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -21875,8 +25799,8 @@ export const toolCallsFilters: API.OperationMethod<
     StorageError,
     AuthenticationUnavailable,
     ToolCallLogBusy,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21913,8 +25837,8 @@ export const toolsAnswer: API.OperationMethod<
   ToolsAnswerError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3744, __c117, 0) as any as S.Schema<ToolsAnswerRequest>,
-  output: __S(3745, __c117, 1) as any as S.Schema<ToolsAnswerResponse>,
+  input: __S(3872, __c121, 0) as any as S.Schema<ToolsAnswerRequest>,
+  output: __S(3873, __c121, 1) as any as S.Schema<ToolsAnswerResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -21937,8 +25861,8 @@ export const toolsAnswer: API.OperationMethod<
     OAuthRenewalFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -21975,8 +25899,8 @@ export const toolsApproval: API.OperationMethod<
   ToolsApprovalError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<ToolsApprovalRequest>,
-  output: __S(3777, __c118, 1) as any as S.Schema<ToolsApprovalResponse>,
+  input: __S(3904, __c122, 0) as any as S.Schema<ToolsApprovalRequest>,
+  output: __S(3905, __c122, 1) as any as S.Schema<ToolsApprovalResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -21999,8 +25923,8 @@ export const toolsApproval: API.OperationMethod<
     OAuthRenewalFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22043,8 +25967,8 @@ export const toolsCall: API.OperationMethod<
   ToolsCallError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3808, __c119, 0) as any as S.Schema<ToolsCallRequest>,
-  output: __S(4864, __c152, 0) as any as S.Schema<ToolsCallResponse>,
+  input: __S(3936, __c123, 0) as any as S.Schema<ToolsCallRequest>,
+  output: __S(5440, __c170, 0) as any as S.Schema<ToolsCallResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -22073,8 +25997,8 @@ export const toolsCall: API.OperationMethod<
     ToolCallFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22108,8 +26032,8 @@ export const toolsIndex: API.OperationMethod<
   ToolsIndexError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3840, __c120, 0) as any as S.Schema<ToolsIndexRequest>,
-  output: __S(3847, __c120, 7) as any as S.Schema<ToolsIndexResponse>,
+  input: __S(3968, __c124, 0) as any as S.Schema<ToolsIndexRequest>,
+  output: __S(3975, __c124, 7) as any as S.Schema<ToolsIndexResponse>,
   errors: [
     AccountChoiceUnsupported,
     RequestInvalid,
@@ -22130,8 +26054,8 @@ export const toolsIndex: API.OperationMethod<
     OAuthRenewalFailed,
     AuthenticationUnavailable,
     ToolListingTimedOut,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22156,8 +26080,8 @@ export const unlinkAppAccount: API.OperationMethod<
   UnlinkAppAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3872, __c121, 0) as any as S.Schema<UnlinkAppAccountRequest>,
-  output: __S(3904, __c122, 0) as any as S.Schema<UnlinkAppAccountResponse>,
+  input: __S(4000, __c125, 0) as any as S.Schema<UnlinkAppAccountRequest>,
+  output: __S(4032, __c126, 0) as any as S.Schema<UnlinkAppAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -22168,8 +26092,8 @@ export const unlinkAppAccount: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22194,8 +26118,8 @@ export const unlinkUserAccount: API.OperationMethod<
   UnlinkUserAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3936, __c123, 0) as any as S.Schema<UnlinkUserAccountRequest>,
-  output: __S(3904, __c122, 0) as any as S.Schema<UnlinkUserAccountResponse>,
+  input: __S(4064, __c127, 0) as any as S.Schema<UnlinkUserAccountRequest>,
+  output: __S(4032, __c126, 0) as any as S.Schema<UnlinkUserAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -22206,8 +26130,8 @@ export const unlinkUserAccount: API.OperationMethod<
     RequirementMismatch,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22246,8 +26170,8 @@ export const unpublishApp: API.OperationMethod<
   UnpublishAppError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3968, __c124, 0) as any as S.Schema<UnpublishAppRequest>,
-  output: __S(3969, __c124, 1) as any as S.Schema<UnpublishAppResponse>,
+  input: __S(4096, __c128, 0) as any as S.Schema<UnpublishAppRequest>,
+  output: __S(4097, __c128, 1) as any as S.Schema<UnpublishAppResponse>,
   errors: [
     SourceError,
     SourcePathNotUnicode,
@@ -22272,8 +26196,8 @@ export const unpublishApp: API.OperationMethod<
     StorageError,
     MarkdownUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22295,8 +26219,8 @@ export const updateAccount: API.OperationMethod<
   UpdateAccountError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4000, __c125, 0) as any as S.Schema<UpdateAccountRequest>,
-  output: __S(4544, __c142, 0) as any as S.Schema<UpdateAccountResponse>,
+  input: __S(4128, __c129, 0) as any as S.Schema<UpdateAccountRequest>,
+  output: __S(5120, __c160, 0) as any as S.Schema<UpdateAccountResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -22305,8 +26229,8 @@ export const updateAccount: API.OperationMethod<
     AccountNotFound,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22329,8 +26253,8 @@ export const updateGroup: API.OperationMethod<
   UpdateGroupError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4032, __c126, 0) as any as S.Schema<UpdateGroupRequest>,
-  output: __S(512, __c16, 0) as any as S.Schema<UpdateGroupResponse>,
+  input: __S(4160, __c130, 0) as any as S.Schema<UpdateGroupRequest>,
+  output: __S(640, __c20, 0) as any as S.Schema<UpdateGroupResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -22340,8 +26264,8 @@ export const updateGroup: API.OperationMethod<
     GroupConflict,
     GroupsUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22367,8 +26291,8 @@ export const updateMcpConnection: API.OperationMethod<
   UpdateMcpConnectionError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4067, __c127, 3) as any as S.Schema<UpdateMcpConnectionRequest>,
-  output: __S(4072, __c127, 8) as any as S.Schema<UpdateMcpConnectionResponse>,
+  input: __S(4195, __c131, 3) as any as S.Schema<UpdateMcpConnectionRequest>,
+  output: __S(4200, __c131, 8) as any as S.Schema<UpdateMcpConnectionResponse>,
   errors: [
     ConnectionAccessInvalid,
     RequestInvalid,
@@ -22381,8 +26305,8 @@ export const updateMcpConnection: API.OperationMethod<
     AccountSelectionInvalid,
     StorageError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22411,8 +26335,8 @@ export const updateOauthClient: API.OperationMethod<
   UpdateOauthClientError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4096, __c128, 0) as any as S.Schema<UpdateOauthClientRequest>,
-  output: __S(4098, __c128, 2) as any as S.Schema<UpdateOauthClientResponse>,
+  input: __S(4224, __c132, 0) as any as S.Schema<UpdateOauthClientRequest>,
+  output: __S(4226, __c132, 2) as any as S.Schema<UpdateOauthClientResponse>,
   errors: [
     RequestInvalid,
     Unauthorized,
@@ -22427,8 +26351,8 @@ export const updateOauthClient: API.OperationMethod<
     StorageError,
     CredentialsError,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22464,8 +26388,8 @@ export const updateSchedule: API.OperationMethod<
   UpdateScheduleError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4128, __c129, 0) as any as S.Schema<UpdateScheduleRequest>,
-  output: __S(4129, __c129, 1) as any as S.Schema<UpdateScheduleResponse>,
+  input: __S(4256, __c133, 0) as any as S.Schema<UpdateScheduleRequest>,
+  output: __S(4257, __c133, 1) as any as S.Schema<UpdateScheduleResponse>,
   errors: [
     RequestInvalid,
     ScheduleInvalid,
@@ -22488,8 +26412,8 @@ export const updateSchedule: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22511,8 +26435,8 @@ export const uploadOrganizationIcon: API.OperationMethod<
   UploadOrganizationIconError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4160, __c130, 0) as any as S.Schema<UploadOrganizationIconRequest>,
-  output: __S(4161, __c130, 1) as any as S.Schema<UploadOrganizationIconResponse>,
+  input: __S(4288, __c134, 0) as any as S.Schema<UploadOrganizationIconRequest>,
+  output: __S(4289, __c134, 1) as any as S.Schema<UploadOrganizationIconResponse>,
   errors: [
     OrganizationIconInvalid,
     RequestInvalid,
@@ -22521,8 +26445,8 @@ export const uploadOrganizationIcon: API.OperationMethod<
     Forbidden,
     OrganizationIconUnavailable,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22557,8 +26481,8 @@ export const webhooksConfigureSource: API.OperationMethod<
   WebhooksConfigureSourceError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4192, __c131, 0) as any as S.Schema<WebhooksConfigureSourceRequest>,
-  output: __S(4193, __c131, 1) as any as S.Schema<WebhooksConfigureSourceResponse>,
+  input: __S(4320, __c135, 0) as any as S.Schema<WebhooksConfigureSourceRequest>,
+  output: __S(4321, __c135, 1) as any as S.Schema<WebhooksConfigureSourceResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22580,8 +26504,8 @@ export const webhooksConfigureSource: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22616,8 +26540,8 @@ export const webhooksConfirmRemoval: API.OperationMethod<
   WebhooksConfirmRemovalError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4224, __c132, 0) as any as S.Schema<WebhooksConfirmRemovalRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<WebhooksConfirmRemovalResponse>,
+  input: __S(4352, __c136, 0) as any as S.Schema<WebhooksConfirmRemovalRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<WebhooksConfirmRemovalResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22639,8 +26563,8 @@ export const webhooksConfirmRemoval: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22675,8 +26599,8 @@ export const webhooksDefinitions: API.OperationMethod<
   WebhooksDefinitionsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4256, __c133, 0) as any as S.Schema<WebhooksDefinitionsRequest>,
-  output: __S(4260, __c133, 4) as any as S.Schema<WebhooksDefinitionsResponse>,
+  input: __S(4384, __c137, 0) as any as S.Schema<WebhooksDefinitionsRequest>,
+  output: __S(4388, __c137, 4) as any as S.Schema<WebhooksDefinitionsResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22698,8 +26622,8 @@ export const webhooksDefinitions: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22734,8 +26658,8 @@ export const webhookSetupConfirmRemoval: API.OperationMethod<
   WebhookSetupConfirmRemovalError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4288, __c134, 0) as any as S.Schema<WebhookSetupConfirmRemovalRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<WebhookSetupConfirmRemovalResponse>,
+  input: __S(4416, __c138, 0) as any as S.Schema<WebhookSetupConfirmRemovalRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<WebhookSetupConfirmRemovalResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22757,8 +26681,8 @@ export const webhookSetupConfirmRemoval: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22793,8 +26717,8 @@ export const webhooksReconcile: API.OperationMethod<
   WebhooksReconcileError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4320, __c135, 0) as any as S.Schema<WebhooksReconcileRequest>,
-  output: __S(256, __c8, 0) as any as S.Schema<WebhooksReconcileResponse>,
+  input: __S(4448, __c139, 0) as any as S.Schema<WebhooksReconcileRequest>,
+  output: __S(384, __c12, 0) as any as S.Schema<WebhooksReconcileResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22816,8 +26740,8 @@ export const webhooksReconcile: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22852,8 +26776,8 @@ export const webhooksSetupLink: API.OperationMethod<
   WebhooksSetupLinkError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<WebhooksSetupLinkRequest>,
-  output: __S(4353, __c136, 1) as any as S.Schema<WebhooksSetupLinkResponse>,
+  input: __S(4480, __c140, 0) as any as S.Schema<WebhooksSetupLinkRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<WebhooksSetupLinkResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22875,8 +26799,8 @@ export const webhooksSetupLink: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22911,8 +26835,8 @@ export const webhooksSources: API.OperationMethod<
   WebhooksSourcesError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4384, __c137, 0) as any as S.Schema<WebhooksSourcesRequest>,
-  output: __S(4387, __c137, 3) as any as S.Schema<WebhooksSourcesResponse>,
+  input: __S(4512, __c141, 0) as any as S.Schema<WebhooksSourcesRequest>,
+  output: __S(4515, __c141, 3) as any as S.Schema<WebhooksSourcesResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22934,8 +26858,8 @@ export const webhooksSources: API.OperationMethod<
     AppProviderFailed,
     OAuthRenewalFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -22969,8 +26893,8 @@ export const workflowsDefinitions: API.OperationMethod<
   WorkflowsDefinitionsError,
   ExecutorOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4416, __c138, 0) as any as S.Schema<WorkflowsDefinitionsRequest>,
-  output: __S(4419, __c138, 3) as any as S.Schema<WorkflowsDefinitionsResponse>,
+  input: __S(4544, __c142, 0) as any as S.Schema<WorkflowsDefinitionsRequest>,
+  output: __S(4547, __c142, 3) as any as S.Schema<WorkflowsDefinitionsResponse>,
   errors: [
     RequestInvalid,
     AccountChoiceUnsupported,
@@ -22991,8 +26915,8 @@ export const workflowsDefinitions: API.OperationMethod<
     AppEvaluationFailed,
     AppProviderFailed,
     AuthenticationUnavailable,
-    UnknownExecutorError,
   ],
+  serviceErrors: ExecutorServiceErrors,
   protocol: ExecutorProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -23001,6 +26925,67 @@ export const workflowsDefinitions: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          reason: S.String,
+          message: S.String,
+        }),
+      ).annotate({ identifier: "AccessConflictEncoded" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          action: S.String,
+          instructions: S.String,
+        }),
+      ).annotate({ identifier: "OAuthSetupFailedEncodedRecovery" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+          expected: S.String,
+        }),
+      ).annotate({ identifier: "RequestInvalidEncodedIssuesItem" });
+    case 1:
+      return S.Array(__S(64, __c2, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          part: S.optional(S.String),
+          issues: S.optional(__S(65, __c2, 1)),
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "RequestInvalidEncoded" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          app: S.String,
+          slot: S.String,
+          reason: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "AccountSelectionInvalidEncoded" });
+  }
+}
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23017,13 +27002,13 @@ function __c0(j: number): any {
       ).annotate({ identifier: "AppUiIconRequest" });
   }
 }
-function __c1(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "AppUiIconResponse" });
   }
 }
-function __c2(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23044,7 +27029,7 @@ function __c2(j: number): any {
       });
   }
 }
-function __c3(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23061,7 +27046,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "CheckAccountRequest" });
   }
 }
-function __c4(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23077,23 +27062,23 @@ function __c4(j: number): any {
         S.Struct({
           app: S.String,
           checkable: S.Boolean,
-          check: S.NullOr(__S(128, __c4, 0)),
+          check: S.NullOr(__S(256, __c8, 0)),
         }),
       ).annotate({ identifier: "CheckAccountResponseAppsItem" });
     case 2:
-      return S.Array(__S(129, __c4, 1));
+      return S.Array(__S(257, __c8, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           account: S.String,
-          info: S.NullOr(__S(4480, __c140, 0)),
+          info: S.NullOr(__S(5056, __c158, 0)),
           infoCheckedAt: S.NullOr(S.String),
-          apps: __S(130, __c4, 2),
+          apps: __S(258, __c8, 2),
         }),
       ).annotate({ identifier: "CheckAccountResponse" });
   }
 }
-function __c5(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Unknown);
@@ -23103,7 +27088,7 @@ function __c5(j: number): any {
           organization: S.String.pipe(T.Label()),
           app: S.String.pipe(T.Label()),
           expected: S.String,
-          files: __S(160, __c5, 0),
+          files: __S(288, __c9, 0),
           message: S.String,
         }).pipe(
           T.Http({
@@ -23117,19 +27102,19 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           count: S.Number,
-          paths: __S(4640, __c145, 0),
+          paths: __S(5216, __c163, 0),
         }),
       ).annotate({ identifier: "CommitAppResponseRemoved" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          revision: __S(192, __c6, 0),
-          removed: __S(162, __c5, 2),
+          revision: __S(320, __c10, 0),
+          removed: __S(290, __c9, 2),
         }),
       ).annotate({ identifier: "CommitAppResponse" });
   }
 }
-function __c6(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23140,7 +27125,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CommitAppResponseRevision" });
   }
 }
-function __c7(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23161,7 +27146,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "CompleteWebhookSetupRequest" });
   }
 }
-function __c8(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23183,7 +27168,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CompleteWebhookSetupResponse" });
   }
 }
-function __c9(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23206,15 +27191,15 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(289, __c9, 1),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(417, __c13, 1),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "ConnectAppAccountResponseProviderDefinition" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          definition: __S(290, __c9, 2),
+          definition: __S(418, __c13, 2),
         }),
       ).annotate({ identifier: "ConnectAppAccountResponseProvider" });
     case 4:
@@ -23222,9 +27207,9 @@ function __c9(j: number): any {
         S.Struct({
           id: S.String,
           owner: S.String,
-          provider: __S(291, __c9, 3),
-          reconnectAccount: S.NullOr(__S(4544, __c142, 0)),
-          target: __S(4608, __c144, 0),
+          provider: __S(419, __c13, 3),
+          reconnectAccount: S.NullOr(__S(5120, __c160, 0)),
+          target: __S(5184, __c162, 0),
           createdAt: S.String,
           expiresAt: S.String,
           state: S.Unknown,
@@ -23234,7 +27219,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "ConnectAppAccountResponse" });
   }
 }
-function __c10(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23257,15 +27242,15 @@ function __c10(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(321, __c10, 1),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(449, __c14, 1),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "ConnectUserAccountResponseProviderDefinition" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          definition: __S(322, __c10, 2),
+          definition: __S(450, __c14, 2),
         }),
       ).annotate({ identifier: "ConnectUserAccountResponseProvider" });
     case 4:
@@ -23273,9 +27258,9 @@ function __c10(j: number): any {
         S.Struct({
           id: S.String,
           owner: S.String,
-          provider: __S(323, __c10, 3),
-          reconnectAccount: S.NullOr(__S(4544, __c142, 0)),
-          target: __S(4608, __c144, 0),
+          provider: __S(451, __c14, 3),
+          reconnectAccount: S.NullOr(__S(5120, __c160, 0)),
+          target: __S(5184, __c162, 0),
           createdAt: S.String,
           expiresAt: S.String,
           state: S.Unknown,
@@ -23285,7 +27270,7 @@ function __c10(j: number): any {
       ).annotate({ identifier: "ConnectUserAccountResponse" });
   }
 }
-function __c11(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23311,24 +27296,24 @@ function __c11(j: number): any {
         }),
       ).annotate({ identifier: "CopyAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(353, __c11, 1));
+      return S.Record(S.String, __S(481, __c15, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(354, __c11, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(482, __c15, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "CopyAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(355, __c11, 3));
+      return S.Record(S.String, __S(483, __c15, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(357, __c11, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(485, __c15, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "CopyAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -23336,22 +27321,22 @@ function __c11(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(358, __c11, 6),
+          definition: __S(486, __c15, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CopyAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(359, __c11, 7));
+      return S.Record(S.String, __S(487, __c15, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(356, __c11, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(484, __c15, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(360, __c11, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(488, __c15, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "CopyAppResponseRequirements" });
     case 10:
@@ -23365,14 +27350,14 @@ function __c11(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(361, __c11, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(489, __c15, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "CopyAppResponse" });
   }
 }
-function __c12(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23409,14 +27394,14 @@ function __c12(j: number): any {
       ).annotate({ identifier: "CopySchedulesRunResponse" });
   }
 }
-function __c13(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           organization: S.String.pipe(T.Label()),
           name: S.String,
-          files: __S(448, __c14, 0),
+          files: __S(576, __c18, 0),
         }).pipe(
           T.Http({ method: "POST", uri: "/api/organizations/{organization}/apps", code: 200 }),
         ),
@@ -23431,24 +27416,24 @@ function __c13(j: number): any {
         }),
       ).annotate({ identifier: "CreateAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(417, __c13, 1));
+      return S.Record(S.String, __S(545, __c17, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(418, __c13, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(546, __c17, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "CreateAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(419, __c13, 3));
+      return S.Record(S.String, __S(547, __c17, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(421, __c13, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(549, __c17, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "CreateAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -23456,22 +27441,22 @@ function __c13(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(422, __c13, 6),
+          definition: __S(550, __c17, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(423, __c13, 7));
+      return S.Record(S.String, __S(551, __c17, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(420, __c13, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(548, __c17, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(424, __c13, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(552, __c17, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "CreateAppResponseRequirements" });
     case 10:
@@ -23485,20 +27470,20 @@ function __c13(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(425, __c13, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(553, __c17, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "CreateAppResponse" });
   }
 }
-function __c14(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Unknown);
   }
 }
-function __c15(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23506,14 +27491,14 @@ function __c15(j: number): any {
           organization: S.String.pipe(T.Label()),
           name: S.String,
           description: S.String,
-          memberIds: __S(4640, __c145, 0),
+          memberIds: __S(5216, __c163, 0),
         }).pipe(
           T.Http({ method: "POST", uri: "/api/organizations/{organization}/groups", code: 200 }),
         ),
       ).annotate({ identifier: "CreateGroupRequest" });
   }
 }
-function __c16(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23522,12 +27507,12 @@ function __c16(j: number): any {
           revision: S.String,
           name: S.String,
           description: S.String,
-          memberIds: __S(4640, __c145, 0),
+          memberIds: __S(5216, __c163, 0),
         }),
       ).annotate({ identifier: "CreateGroupResponse" });
   }
 }
-function __c17(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Unknown);
@@ -23535,20 +27520,20 @@ function __c17(j: number): any {
       return S.suspend(() =>
         S.Struct({
           app: S.String,
-          runsAs: __S(544, __c17, 0),
+          runsAs: __S(672, __c21, 0),
           tools: S.Unknown,
           events: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "CreateMcpConnectionRequestAppsItem" });
     case 2:
-      return S.Array(__S(545, __c17, 1));
+      return S.Array(__S(673, __c21, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           organization: S.String.pipe(T.Label()),
           id: S.String,
           name: S.String,
-          apps: __S(546, __c17, 2),
+          apps: __S(674, __c21, 2),
         }).pipe(
           T.Http({
             method: "POST",
@@ -23563,17 +27548,17 @@ function __c17(j: number): any {
       return S.suspend(() =>
         S.Struct({
           app: S.String,
-          runsAs: __S(548, __c17, 4),
+          runsAs: __S(676, __c21, 4),
           tools: S.Unknown,
           events: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "CreateMcpConnectionResponsePolicyAppsItem" });
     case 6:
-      return S.Array(__S(549, __c17, 5));
+      return S.Array(__S(677, __c21, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          apps: __S(550, __c17, 6),
+          apps: __S(678, __c21, 6),
         }),
       ).annotate({ identifier: "CreateMcpConnectionResponsePolicy" });
     case 8:
@@ -23581,7 +27566,7 @@ function __c17(j: number): any {
         S.Struct({
           id: S.String,
           name: S.String,
-          policy: __S(551, __c17, 7),
+          policy: __S(679, __c21, 7),
           createdAt: S.String,
           updatedAt: S.String,
           url: S.String,
@@ -23589,7 +27574,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "CreateMcpConnectionResponse" });
   }
 }
-function __c18(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23610,7 +27595,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "CreateWebhookRequest" });
   }
 }
-function __c19(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23633,7 +27618,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "DeleteAppRequest" });
   }
 }
-function __c20(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23659,24 +27644,24 @@ function __c20(j: number): any {
         }),
       ).annotate({ identifier: "DeployAppResponseAppRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(641, __c20, 1));
+      return S.Record(S.String, __S(769, __c24, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(642, __c20, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(770, __c24, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "DeployAppResponseAppRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(643, __c20, 3));
+      return S.Record(S.String, __S(771, __c24, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(645, __c20, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(773, __c24, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "DeployAppResponseAppRequirementsAccountsValueDefinition" });
     case 7:
@@ -23684,22 +27669,22 @@ function __c20(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(646, __c20, 6),
+          definition: __S(774, __c24, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DeployAppResponseAppRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(647, __c20, 7));
+      return S.Record(S.String, __S(775, __c24, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(644, __c20, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(772, __c24, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(648, __c20, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(776, __c24, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "DeployAppResponseAppRequirements" });
     case 10:
@@ -23713,8 +27698,8 @@ function __c20(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.String),
           activeDeployment: S.optional(S.String),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(649, __c20, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(777, __c24, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "DeployAppResponseApp" });
@@ -23732,21 +27717,21 @@ function __c20(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          app: __S(650, __c20, 10),
-          version: S.optional(__S(651, __c20, 11)),
-          deployment: S.optional(__S(651, __c20, 11)),
+          app: __S(778, __c24, 10),
+          version: S.optional(__S(779, __c24, 11)),
+          deployment: S.optional(__S(779, __c24, 11)),
         }),
       ).annotate({ identifier: "DeployAppResponse" });
   }
 }
-function __c21(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           organization: S.String.pipe(T.Label()),
           name: S.String,
-          files: __S(448, __c14, 0),
+          files: __S(576, __c18, 0),
         }).pipe(
           T.Http({
             method: "POST",
@@ -23765,24 +27750,24 @@ function __c21(j: number): any {
         }),
       ).annotate({ identifier: "DeployNewAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(673, __c21, 1));
+      return S.Record(S.String, __S(801, __c25, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(674, __c21, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(802, __c25, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "DeployNewAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(675, __c21, 3));
+      return S.Record(S.String, __S(803, __c25, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(677, __c21, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(805, __c25, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "DeployNewAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -23790,22 +27775,22 @@ function __c21(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(678, __c21, 6),
+          definition: __S(806, __c25, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DeployNewAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(679, __c21, 7));
+      return S.Record(S.String, __S(807, __c25, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(676, __c21, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(804, __c25, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(680, __c21, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(808, __c25, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "DeployNewAppResponseRequirements" });
     case 10:
@@ -23819,14 +27804,14 @@ function __c21(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.String),
           activeDeployment: S.optional(S.String),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(681, __c21, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(809, __c25, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "DeployNewAppResponse" });
   }
 }
-function __c22(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23851,34 +27836,34 @@ function __c22(j: number): any {
         }),
       ).annotate({ identifier: "DescribeFrameworkResponseEntryTagsItem" });
     case 2:
-      return S.Array(__S(705, __c22, 1));
+      return S.Array(__S(833, __c26, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           symbol: S.String,
           kind: S.String,
           summary: S.String,
-          signatures: __S(4640, __c145, 0),
+          signatures: __S(5216, __c163, 0),
           definition: S.optional(S.String),
-          tags: __S(706, __c22, 2),
+          tags: __S(834, __c26, 2),
           docs: S.String,
           source: S.String,
-          related: __S(4640, __c145, 0),
-          examples: __S(4640, __c145, 0),
+          related: __S(5216, __c163, 0),
+          examples: __S(5216, __c163, 0),
         }),
       ).annotate({ identifier: "DescribeFrameworkResponseEntry" });
     case 4:
-      return S.Array(__S(707, __c22, 3));
+      return S.Array(__S(835, __c26, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           title: S.String,
-          files: __S(769, __c24, 1),
+          files: __S(865, __c27, 1),
         }),
       ).annotate({ identifier: "DescribeFrameworkResponseExamplesItem" });
     case 6:
-      return S.Array(__S(709, __c22, 5));
+      return S.Array(__S(837, __c26, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -23888,31 +27873,20 @@ function __c22(j: number): any {
         }),
       ).annotate({ identifier: "DescribeFrameworkResponseMatchesItem" });
     case 8:
-      return S.Array(__S(711, __c22, 7));
+      return S.Array(__S(839, __c26, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          reference: __S(736, __c23, 0),
-          entry: S.optional(__S(707, __c22, 3)),
-          types: __S(708, __c22, 4),
-          examples: __S(710, __c22, 6),
-          matches: __S(712, __c22, 8),
+          reference: __S(4736, __c148, 0),
+          entry: S.optional(__S(835, __c26, 3)),
+          types: __S(836, __c26, 4),
+          examples: __S(838, __c26, 6),
+          matches: __S(840, __c26, 8),
         }),
       ).annotate({ identifier: "DescribeFrameworkResponse" });
   }
 }
-function __c23(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          version: S.String,
-          digest: S.String,
-        }),
-      ).annotate({ identifier: "DescribeFrameworkResponseReference" });
-  }
-}
-function __c24(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23922,10 +27896,10 @@ function __c24(j: number): any {
         }),
       ).annotate({ identifier: "CommitAppRequestFilesItemCase2" });
     case 1:
-      return S.Array(__S(768, __c24, 0));
+      return S.Array(__S(864, __c27, 0));
   }
 }
-function __c25(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23948,7 +27922,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "DisconnectAccountResponse" });
   }
 }
-function __c26(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23970,7 +27944,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "FrameworkReleaseResponse" });
   }
 }
-function __c27(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -23991,15 +27965,15 @@ function __c27(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(865, __c27, 1),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(961, __c30, 1),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "GetAccountResponseProviderDefinition" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          definition: __S(866, __c27, 2),
+          definition: __S(962, __c30, 2),
         }),
       ).annotate({ identifier: "GetAccountResponseProvider" });
     case 4:
@@ -24012,24 +27986,24 @@ function __c27(j: number): any {
         }),
       ).annotate({ identifier: "GetAccountResponseAppsItemRequirementsDatabaseValueFieldsValue" });
     case 5:
-      return S.Record(S.String, __S(868, __c27, 4));
+      return S.Record(S.String, __S(964, __c30, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(869, __c27, 5),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(965, __c30, 5),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "GetAccountResponseAppsItemRequirementsDatabaseValue" });
     case 7:
-      return S.Record(S.String, __S(870, __c27, 6));
+      return S.Record(S.String, __S(966, __c30, 6));
     case 8:
       return S.Record(S.String, S.Unknown);
     case 9:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(872, __c27, 8),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(968, __c30, 8),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "GetAccountResponseAppsItemRequirementsAccountsValueDefinition" });
     case 10:
@@ -24037,22 +28011,22 @@ function __c27(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(873, __c27, 9),
+          definition: __S(969, __c30, 9),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GetAccountResponseAppsItemRequirementsAccountsValue" });
     case 11:
-      return S.Record(S.String, __S(874, __c27, 10));
+      return S.Record(S.String, __S(970, __c30, 10));
     case 12:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(871, __c27, 7)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(967, __c30, 7)),
           sql: S.optional(S.Boolean),
-          accounts: __S(875, __c27, 11),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(971, __c30, 11),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "GetAccountResponseAppsItemRequirements" });
     case 13:
@@ -24066,27 +28040,27 @@ function __c27(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(876, __c27, 12),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(972, __c30, 12),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "GetAccountResponseAppsItem" });
     case 14:
-      return S.Array(__S(877, __c27, 13));
+      return S.Array(__S(973, __c30, 13));
     case 15:
       return S.suspend(() =>
         S.Struct({
-          account: __S(4544, __c142, 0),
-          provider: __S(867, __c27, 3),
-          apps: __S(878, __c27, 14),
-          health: __S(131, __c4, 3),
+          account: __S(5120, __c160, 0),
+          provider: __S(963, __c30, 3),
+          apps: __S(974, __c30, 14),
+          health: __S(259, __c8, 3),
           revocation: S.String,
           canManage: S.Boolean,
         }),
       ).annotate({ identifier: "GetAccountResponse" });
   }
 }
-function __c28(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24107,24 +28081,24 @@ function __c28(j: number): any {
         }),
       ).annotate({ identifier: "GetAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(897, __c28, 1));
+      return S.Record(S.String, __S(993, __c31, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(898, __c28, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(994, __c31, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "GetAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(899, __c28, 3));
+      return S.Record(S.String, __S(995, __c31, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(901, __c28, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(997, __c31, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "GetAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -24132,22 +28106,22 @@ function __c28(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(902, __c28, 6),
+          definition: __S(998, __c31, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GetAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(903, __c28, 7));
+      return S.Record(S.String, __S(999, __c31, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(900, __c28, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(996, __c31, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(904, __c28, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(1000, __c31, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "GetAppResponseRequirements" });
     case 10:
@@ -24161,14 +28135,14 @@ function __c28(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(905, __c28, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(1001, __c31, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "GetAppResponse" });
   }
 }
-function __c29(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24186,17 +28160,17 @@ function __c29(j: number): any {
       ).annotate({ identifier: "GetAppAccountRequirementRequest" });
   }
 }
-function __c30(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          account: __S(4544, __c142, 0),
+          account: __S(5120, __c160, 0),
           linked: S.Boolean,
         }),
       ).annotate({ identifier: "GetAppAccountRequirementResponseAccountsItem" });
     case 1:
-      return S.Array(__S(960, __c30, 0));
+      return S.Array(__S(1056, __c33, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -24204,12 +28178,12 @@ function __c30(j: number): any {
           scope: S.String,
           provider: S.String,
           cardinality: S.String,
-          accounts: __S(961, __c30, 1),
+          accounts: __S(1057, __c33, 1),
         }),
       ).annotate({ identifier: "GetAppAccountRequirementResponse" });
   }
 }
-function __c31(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24236,7 +28210,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "GetAppAuthoringResponse" });
   }
 }
-function __c32(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24255,7 +28229,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "GetAppCommitFileDisplayRequest" });
   }
 }
-function __c33(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24268,7 +28242,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "GetAppCommitFileDisplayResponse" });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24292,7 +28266,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "GetAppGitResponse" });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24320,12 +28294,12 @@ function __c35(j: number): any {
           sourceCommit: S.NullOr(S.String),
           build: S.String,
           createdAt: S.String,
-          files: __S(1121, __c35, 1),
+          files: __S(1217, __c38, 1),
         }),
       ).annotate({ identifier: "GetAppSourceResponse" });
   }
 }
-function __c36(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24351,18 +28325,18 @@ function __c36(j: number): any {
           sourceCommit: S.NullOr(S.String),
           build: S.String,
           createdAt: S.String,
-          files: __S(1184, __c37, 0),
+          files: __S(1280, __c40, 0),
         }),
       ).annotate({ identifier: "GetAppSourceDisplayResponse" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(1056, __c33, 0));
+      return S.Array(__S(1152, __c36, 0));
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24381,7 +28355,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "GetAppVersionFileDisplayRequest" });
   }
 }
-function __c39(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24401,8 +28375,8 @@ function __c39(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          revision: __S(192, __c6, 0),
-          files: __S(1249, __c39, 1),
+          revision: __S(320, __c10, 0),
+          files: __S(1345, __c42, 1),
           namespace: S.NullOr(S.String),
           gitPath: S.String,
           gitUrl: S.String,
@@ -24412,7 +28386,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetAppWorkspaceResponse" });
   }
 }
-function __c40(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24430,8 +28404,8 @@ function __c40(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          revision: __S(192, __c6, 0),
-          files: __S(1184, __c37, 0),
+          revision: __S(320, __c10, 0),
+          files: __S(1280, __c40, 0),
           namespace: S.NullOr(S.String),
           gitPath: S.String,
           gitUrl: S.String,
@@ -24441,7 +28415,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "GetAppWorkspaceDisplayResponse" });
   }
 }
-function __c41(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24453,12 +28427,12 @@ function __c41(j: number): any {
           organization: S.String,
           slug: S.String,
           role: S.String,
-          gitOrigins: __S(4640, __c145, 0),
+          gitOrigins: __S(5216, __c163, 0),
         }),
       ).annotate({ identifier: "GetContextResponse" });
   }
 }
-function __c42(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24475,7 +28449,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "GetGroupRequest" });
   }
 }
-function __c43(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24483,7 +28457,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "GetHealthRequest" });
   }
 }
-function __c44(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24493,7 +28467,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "AccountsConnectionResponseStateCase1" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24513,7 +28487,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "GetOrganizationAccessResponse" });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24530,7 +28504,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "GetOrganizationIconRequest" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24548,7 +28522,7 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "GetOrganizationInventoryResponseLinksItem" });
     case 2:
-      return S.Array(__S(1505, __c47, 1));
+      return S.Array(__S(1601, __c50, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -24560,7 +28534,7 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "GetOrganizationInventoryResponseAppLinksItem" });
     case 4:
-      return S.Array(__S(1507, __c47, 3));
+      return S.Array(__S(1603, __c50, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -24573,26 +28547,26 @@ function __c47(j: number): any {
         identifier: "GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValueFieldsValue",
       });
     case 6:
-      return S.Record(S.String, __S(1509, __c47, 5));
+      return S.Record(S.String, __S(1605, __c50, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(1510, __c47, 6),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(1606, __c50, 6),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({
         identifier: "GetOrganizationInventoryResponseAppsItemRequirementsDatabaseValue",
       });
     case 8:
-      return S.Record(S.String, __S(1511, __c47, 7));
+      return S.Record(S.String, __S(1607, __c50, 7));
     case 9:
       return S.Record(S.String, S.Unknown);
     case 10:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(1513, __c47, 9),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(1609, __c50, 9),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({
         identifier: "GetOrganizationInventoryResponseAppsItemRequirementsAccountsValueDefinition",
@@ -24602,7 +28576,7 @@ function __c47(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(1514, __c47, 10),
+          definition: __S(1610, __c50, 10),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
@@ -24610,16 +28584,16 @@ function __c47(j: number): any {
         identifier: "GetOrganizationInventoryResponseAppsItemRequirementsAccountsValue",
       });
     case 12:
-      return S.Record(S.String, __S(1515, __c47, 11));
+      return S.Record(S.String, __S(1611, __c50, 11));
     case 13:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(1512, __c47, 8)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(1608, __c50, 8)),
           sql: S.optional(S.Boolean),
-          accounts: __S(1516, __c47, 12),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(1612, __c50, 12),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "GetOrganizationInventoryResponseAppsItemRequirements" });
     case 14:
@@ -24633,13 +28607,13 @@ function __c47(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(1517, __c47, 13),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(1613, __c50, 13),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "GetOrganizationInventoryResponseAppsItem" });
     case 15:
-      return S.Array(__S(1518, __c47, 14));
+      return S.Array(__S(1614, __c50, 14));
     case 16:
       return S.suspend(() =>
         S.Struct({
@@ -24650,11 +28624,11 @@ function __c47(j: number): any {
           description: S.NullOr(S.String),
           owner: S.String,
           createdAt: S.String,
-          health: S.optional(__S(131, __c4, 3)),
+          health: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "GetOrganizationInventoryResponseAccountsItem" });
     case 17:
-      return S.Array(__S(1520, __c47, 16));
+      return S.Array(__S(1616, __c50, 16));
     case 18:
       return S.suspend(() =>
         S.Struct({
@@ -24664,16 +28638,16 @@ function __c47(j: number): any {
     case 19:
       return S.suspend(() =>
         S.Struct({
-          links: __S(1506, __c47, 2),
-          appLinks: __S(1508, __c47, 4),
-          apps: __S(1519, __c47, 15),
-          accounts: __S(1521, __c47, 17),
-          accountSetup: __S(1522, __c47, 18),
+          links: __S(1602, __c50, 2),
+          appLinks: __S(1604, __c50, 4),
+          apps: __S(1615, __c50, 15),
+          accounts: __S(1617, __c50, 17),
+          accountSetup: __S(1618, __c50, 18),
         }),
       ).annotate({ identifier: "GetOrganizationInventoryResponse" });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24701,21 +28675,21 @@ function __c48(j: number): any {
         }),
       ).annotate({ identifier: "GetToolResponseSchedulesItem" });
     case 2:
-      return S.Array(__S(1537, __c48, 1));
+      return S.Array(__S(1633, __c51, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          schedules: S.optional(__S(1538, __c48, 2)),
+          schedules: S.optional(__S(1634, __c51, 2)),
           name: S.String,
           router: S.optional(S.String),
-          tags: S.optional(__S(4640, __c145, 0)),
+          tags: S.optional(__S(5216, __c163, 0)),
           description: S.String,
           inputSchema: S.Unknown,
           readOnly: S.optional(S.Boolean),
           kindConfirmed: S.optional(S.Boolean),
           title: S.optional(S.String),
           outputSchema: S.optional(S.Unknown),
-          annotations: S.optional(__S(1568, __c49, 0)),
+          annotations: S.optional(__S(1664, __c52, 0)),
           _meta: S.optional(S.Unknown),
           app: S.String,
           version: S.optional(S.String),
@@ -24724,7 +28698,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "GetToolResponse" });
   }
 }
-function __c49(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24738,7 +28712,7 @@ function __c49(j: number): any {
       ).annotate({ identifier: "GetToolResponseAnnotations" });
   }
 }
-function __c50(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24756,7 +28730,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "GetUserAccountRequirementRequest" });
   }
 }
-function __c51(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24772,7 +28746,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "GetViewerResponse" });
   }
 }
-function __c52(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24790,7 +28764,7 @@ function __c52(j: number): any {
       ).annotate({ identifier: "GetWebhookRequest" });
   }
 }
-function __c53(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24812,7 +28786,7 @@ function __c53(j: number): any {
       });
   }
 }
-function __c54(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24826,7 +28800,7 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           organization: S.String.pipe(T.Label()),
-          source: __S(1728, __c54, 0),
+          source: __S(1824, __c57, 0),
         }).pipe(
           T.Http({
             method: "POST",
@@ -24845,24 +28819,24 @@ function __c54(j: number): any {
         }),
       ).annotate({ identifier: "ImportAppResponseRequirementsDatabaseValueFieldsValue" });
     case 3:
-      return S.Record(S.String, __S(1730, __c54, 2));
+      return S.Record(S.String, __S(1826, __c57, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(1731, __c54, 3),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(1827, __c57, 3),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "ImportAppResponseRequirementsDatabaseValue" });
     case 5:
-      return S.Record(S.String, __S(1732, __c54, 4));
+      return S.Record(S.String, __S(1828, __c57, 4));
     case 6:
       return S.Record(S.String, S.Unknown);
     case 7:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(1734, __c54, 6),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(1830, __c57, 6),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "ImportAppResponseRequirementsAccountsValueDefinition" });
     case 8:
@@ -24870,22 +28844,22 @@ function __c54(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(1735, __c54, 7),
+          definition: __S(1831, __c57, 7),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ImportAppResponseRequirementsAccountsValue" });
     case 9:
-      return S.Record(S.String, __S(1736, __c54, 8));
+      return S.Record(S.String, __S(1832, __c57, 8));
     case 10:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(1733, __c54, 5)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(1829, __c57, 5)),
           sql: S.optional(S.Boolean),
-          accounts: __S(1737, __c54, 9),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(1833, __c57, 9),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "ImportAppResponseRequirements" });
     case 11:
@@ -24899,14 +28873,14 @@ function __c54(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.String),
           activeDeployment: S.optional(S.String),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(1738, __c54, 10),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(1834, __c57, 10),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "ImportAppResponse" });
   }
 }
-function __c55(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -24932,24 +28906,24 @@ function __c55(j: number): any {
         }),
       ).annotate({ identifier: "InstallAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(1761, __c55, 1));
+      return S.Record(S.String, __S(1857, __c58, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(1762, __c55, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(1858, __c58, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "InstallAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(1763, __c55, 3));
+      return S.Record(S.String, __S(1859, __c58, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(1765, __c55, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(1861, __c58, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "InstallAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -24957,22 +28931,22 @@ function __c55(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(1766, __c55, 6),
+          definition: __S(1862, __c58, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "InstallAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(1767, __c55, 7));
+      return S.Record(S.String, __S(1863, __c58, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(1764, __c55, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(1860, __c58, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(1768, __c55, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(1864, __c58, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "InstallAppResponseRequirements" });
     case 10:
@@ -24986,14 +28960,14 @@ function __c55(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.String),
           activeDeployment: S.optional(S.String),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(1769, __c55, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(1865, __c58, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "InstallAppResponse" });
   }
 }
-function __c56(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25014,15 +28988,15 @@ function __c56(j: number): any {
       return S.suspend(() =>
         S.Struct({
           requirement: S.String,
-          account: __S(4544, __c142, 0),
+          account: __S(5120, __c160, 0),
           createdAt: S.String,
           signIn: S.Unknown,
-          health: S.optional(__S(131, __c4, 3)),
+          health: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "LinkAppAccountResponse" });
   }
 }
-function __c57(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25043,15 +29017,15 @@ function __c57(j: number): any {
       return S.suspend(() =>
         S.Struct({
           requirement: S.String,
-          account: __S(4544, __c142, 0),
+          account: __S(5120, __c160, 0),
           createdAt: S.String,
           signIn: S.Unknown,
-          health: S.optional(__S(131, __c4, 3)),
+          health: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "LinkUserAccountResponse" });
   }
 }
-function __c58(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25070,21 +29044,21 @@ function __c58(j: number): any {
       return S.suspend(() =>
         S.Struct({
           requirement: S.String,
-          account: __S(4544, __c142, 0),
+          account: __S(5120, __c160, 0),
           createdAt: S.String,
           signIn: S.Unknown,
-          health: S.optional(__S(131, __c4, 3)),
+          health: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "ListAppAccountsResponseBodyItem" });
     case 2:
-      return S.Array(__S(1857, __c58, 1));
+      return S.Array(__S(1953, __c61, 1));
     case 3:
-      return S.suspend(() => __S(1858, __c58, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(1954, __c61, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAppAccountsResponse",
       });
   }
 }
-function __c59(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25109,14 +29083,14 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "ListAppCommitsResponseBodyItem" });
     case 2:
-      return S.Array(__S(1889, __c59, 1));
+      return S.Array(__S(1985, __c62, 1));
     case 3:
-      return S.suspend(() => __S(1890, __c59, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(1986, __c62, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAppCommitsResponse",
       });
   }
 }
-function __c60(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25133,17 +29107,17 @@ function __c60(j: number): any {
       ).annotate({ identifier: "ListAppPublicationsRequest" });
   }
 }
-function __c61(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(1984, __c62, 0));
+      return S.Array(__S(2080, __c65, 0));
     case 1:
-      return S.suspend(() => __S(1952, __c61, 0).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2048, __c64, 0).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAppPublicationsResponse",
       });
   }
 }
-function __c62(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25156,7 +29130,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "ListAppPublicationsResponseBodyItem" });
   }
 }
-function __c63(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25176,24 +29150,24 @@ function __c63(j: number): any {
         }),
       ).annotate({ identifier: "ListAppsResponseBodyItemRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(2017, __c63, 1));
+      return S.Record(S.String, __S(2113, __c66, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(2018, __c63, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(2114, __c66, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "ListAppsResponseBodyItemRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(2019, __c63, 3));
+      return S.Record(S.String, __S(2115, __c66, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(2021, __c63, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(2117, __c66, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "ListAppsResponseBodyItemRequirementsAccountsValueDefinition" });
     case 7:
@@ -25201,22 +29175,22 @@ function __c63(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(2022, __c63, 6),
+          definition: __S(2118, __c66, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ListAppsResponseBodyItemRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(2023, __c63, 7));
+      return S.Record(S.String, __S(2119, __c66, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(2020, __c63, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(2116, __c66, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(2024, __c63, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(2120, __c66, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "ListAppsResponseBodyItemRequirements" });
     case 10:
@@ -25230,20 +29204,20 @@ function __c63(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(2025, __c63, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(2121, __c66, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "ListAppsResponseBodyItem" });
     case 11:
-      return S.Array(__S(2026, __c63, 10));
+      return S.Array(__S(2122, __c66, 10));
     case 12:
-      return S.suspend(() => __S(2027, __c63, 11).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2123, __c66, 11).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAppsResponse",
       });
   }
 }
-function __c64(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25269,14 +29243,14 @@ function __c64(j: number): any {
         }),
       ).annotate({ identifier: "ListAppVersionsResponseBodyItem" });
     case 2:
-      return S.Array(__S(2049, __c64, 1));
+      return S.Array(__S(2145, __c67, 1));
     case 3:
-      return S.suspend(() => __S(2050, __c64, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2146, __c67, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAppVersionsResponse",
       });
   }
 }
-function __c65(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25288,13 +29262,13 @@ function __c65(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          apps: __S(2117, __c66, 5),
+          apps: __S(2213, __c69, 5),
           feed: S.Unknown,
         }),
       ).annotate({ identifier: "ListCatalogResponse" });
   }
 }
-function __c66(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25305,7 +29279,7 @@ function __c66(j: number): any {
         }),
       ).annotate({ identifier: "ListCatalogResponseAppsItemAuthItem" });
     case 1:
-      return S.Array(__S(2112, __c66, 0));
+      return S.Array(__S(2208, __c69, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -25315,7 +29289,7 @@ function __c66(j: number): any {
         }),
       ).annotate({ identifier: "ListCatalogResponseAppsItemIconsItem" });
     case 3:
-      return S.Array(__S(2114, __c66, 2));
+      return S.Array(__S(2210, __c69, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -25323,16 +29297,16 @@ function __c66(j: number): any {
           package: S.String,
           name: S.String,
           description: S.String,
-          auth: __S(2113, __c66, 1),
+          auth: __S(2209, __c69, 1),
           category: S.optional(S.String),
-          icons: __S(2115, __c66, 3),
+          icons: __S(2211, __c69, 3),
         }),
       ).annotate({ identifier: "ListCatalogResponseAppsItem" });
     case 5:
-      return S.Array(__S(2116, __c66, 4));
+      return S.Array(__S(2212, __c69, 4));
   }
 }
-function __c67(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25343,7 +29317,7 @@ function __c67(j: number): any {
         ),
       ).annotate({ identifier: "ListGroupsRequest" });
     case 1:
-      return S.Array(__S(512, __c16, 0));
+      return S.Array(__S(640, __c20, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -25355,18 +29329,18 @@ function __c67(j: number): any {
         }),
       ).annotate({ identifier: "ListGroupsResponseMembersItem" });
     case 3:
-      return S.Array(__S(2146, __c67, 2));
+      return S.Array(__S(2242, __c70, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          groups: __S(2145, __c67, 1),
-          members: __S(2147, __c67, 3),
+          groups: __S(2241, __c70, 1),
+          members: __S(2243, __c70, 3),
           canManage: S.Boolean,
         }),
       ).annotate({ identifier: "ListGroupsResponse" });
   }
 }
-function __c68(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25386,17 +29360,17 @@ function __c68(j: number): any {
       return S.suspend(() =>
         S.Struct({
           app: S.String,
-          runsAs: __S(2177, __c68, 1),
+          runsAs: __S(2273, __c71, 1),
           tools: S.Unknown,
           events: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "ListMcpConnectionsResponseBodyItemPolicyAppsItem" });
     case 3:
-      return S.Array(__S(2178, __c68, 2));
+      return S.Array(__S(2274, __c71, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          apps: __S(2179, __c68, 3),
+          apps: __S(2275, __c71, 3),
         }),
       ).annotate({ identifier: "ListMcpConnectionsResponseBodyItemPolicy" });
     case 5:
@@ -25404,21 +29378,21 @@ function __c68(j: number): any {
         S.Struct({
           id: S.String,
           name: S.String,
-          policy: __S(2180, __c68, 4),
+          policy: __S(2276, __c71, 4),
           createdAt: S.String,
           updatedAt: S.String,
           url: S.String,
         }),
       ).annotate({ identifier: "ListMcpConnectionsResponseBodyItem" });
     case 6:
-      return S.Array(__S(2181, __c68, 5));
+      return S.Array(__S(2277, __c71, 5));
     case 7:
-      return S.suspend(() => __S(2182, __c68, 6).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2278, __c71, 6).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListMcpConnectionsResponse",
       });
   }
 }
-function __c69(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25446,12 +29420,12 @@ function __c69(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          client: __S(2240, __c70, 0),
-          access: __S(2209, __c69, 1),
+          client: __S(2336, __c73, 0),
+          access: __S(2305, __c72, 1),
         }),
       ).annotate({ identifier: "ListOauthClientsResponseClientsItem" });
     case 3:
-      return S.Array(__S(2210, __c69, 2));
+      return S.Array(__S(2306, __c72, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -25460,28 +29434,28 @@ function __c69(j: number): any {
         }),
       ).annotate({ identifier: "ListOauthClientsResponseServicesItemProvidersItem" });
     case 5:
-      return S.Array(__S(2212, __c69, 4));
+      return S.Array(__S(2308, __c72, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
           issuer: S.String,
-          providers: __S(2213, __c69, 5),
+          providers: __S(2309, __c72, 5),
         }),
       ).annotate({ identifier: "ListOauthClientsResponseServicesItem" });
     case 7:
-      return S.Array(__S(2214, __c69, 6));
+      return S.Array(__S(2310, __c72, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
-          clients: __S(2211, __c69, 3),
-          services: __S(2215, __c69, 7),
-          unresolved: __S(2213, __c69, 5),
+          clients: __S(2307, __c72, 3),
+          services: __S(2311, __c72, 7),
+          unresolved: __S(2309, __c72, 5),
           redirectUri: S.String,
         }),
       ).annotate({ identifier: "ListOauthClientsResponse" });
   }
 }
-function __c70(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25497,7 +29471,7 @@ function __c70(j: number): any {
       ).annotate({ identifier: "AccountsOauthSetupResponseBodyCase0ClientsItem" });
   }
 }
-function __c71(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25513,7 +29487,7 @@ function __c71(j: number): any {
       ).annotate({ identifier: "ListPublishedAppsRequest" });
   }
 }
-function __c72(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25547,14 +29521,14 @@ function __c72(j: number): any {
         }),
       ).annotate({ identifier: "ListSchedulesResponseBodyItem" });
     case 2:
-      return S.Array(__S(2305, __c72, 1));
+      return S.Array(__S(2401, __c75, 1));
     case 3:
-      return S.suspend(() => __S(2306, __c72, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2402, __c75, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListSchedulesResponse",
       });
   }
 }
-function __c73(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25579,31 +29553,31 @@ function __c73(j: number): any {
           description: S.String,
           license: S.optional(S.String),
           compatibility: S.optional(S.String),
-          metadata: S.optional(__S(2368, __c74, 0)),
+          metadata: S.optional(__S(2464, __c77, 0)),
           allowed_tools: S.optional(S.String.pipe(T.Body("allowed-tools"))),
         }),
       ).annotate({ identifier: "ListSkillsResponseSkillsItem" });
     case 2:
-      return S.Array(__S(2337, __c73, 1));
+      return S.Array(__S(2433, __c76, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           revision: S.String,
-          app: __S(2400, __c75, 0),
+          app: __S(2496, __c78, 0),
           version: S.optional(S.String),
           deployment: S.optional(S.String),
-          skills: __S(2338, __c73, 2),
+          skills: __S(2434, __c76, 2),
         }),
       ).annotate({ identifier: "ListSkillsResponse" });
   }
 }
-function __c74(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.String);
   }
 }
-function __c75(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25615,7 +29589,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "ListSkillsResponseApp" });
   }
 }
-function __c76(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25672,13 +29646,13 @@ function __c76(j: number): any {
         }),
       ).annotate({ identifier: "ListToolCallsResponseItemsItemAccountsItem" });
     case 5:
-      return S.Array(__S(2436, __c76, 4));
+      return S.Array(__S(2532, __c79, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
           decision: S.String,
           expiresAt: S.String,
-          decidedBy: S.NullOr(__S(2433, __c76, 1)),
+          decidedBy: S.NullOr(__S(2529, __c79, 1)),
           decidedAt: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "ListToolCallsResponseItemsItemApproval" });
@@ -25687,25 +29661,25 @@ function __c76(j: number): any {
         S.Struct({
           id: S.String,
           startedAt: S.String,
-          member: S.NullOr(__S(2433, __c76, 1)),
-          source: __S(2434, __c76, 2),
-          connection: S.NullOr(__S(2464, __c77, 0)),
+          member: S.NullOr(__S(2529, __c79, 1)),
+          source: __S(2530, __c79, 2),
+          connection: S.NullOr(__S(2560, __c80, 0)),
           session: S.NullOr(S.String),
-          run: S.NullOr(__S(2435, __c76, 3)),
-          app: __S(2464, __c77, 0),
+          run: S.NullOr(__S(2531, __c79, 3)),
+          app: __S(2560, __c80, 0),
           tool: S.NullOr(S.String),
           kind: S.NullOr(S.String),
-          accounts: __S(2437, __c76, 5),
+          accounts: __S(2533, __c79, 5),
           status: S.String,
           errorType: S.NullOr(S.String),
           statusCode: S.NullOr(S.Number),
-          approval: S.NullOr(__S(2438, __c76, 6)),
+          approval: S.NullOr(__S(2534, __c79, 6)),
           durationMs: S.NullOr(S.Number),
           version: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "ListToolCallsResponseItemsItem" });
     case 8:
-      return S.Array(__S(2439, __c76, 7));
+      return S.Array(__S(2535, __c79, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -25718,24 +29692,24 @@ function __c76(j: number): any {
         identifier: "ListToolCallsResponseAppsItemRequirementsDatabaseValueFieldsValue",
       });
     case 10:
-      return S.Record(S.String, __S(2441, __c76, 9));
+      return S.Record(S.String, __S(2537, __c79, 9));
     case 11:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(2442, __c76, 10),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(2538, __c79, 10),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "ListToolCallsResponseAppsItemRequirementsDatabaseValue" });
     case 12:
-      return S.Record(S.String, __S(2443, __c76, 11));
+      return S.Record(S.String, __S(2539, __c79, 11));
     case 13:
       return S.Record(S.String, S.Unknown);
     case 14:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(2445, __c76, 13),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(2541, __c79, 13),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({
         identifier: "ListToolCallsResponseAppsItemRequirementsAccountsValueDefinition",
@@ -25745,22 +29719,22 @@ function __c76(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(2446, __c76, 14),
+          definition: __S(2542, __c79, 14),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ListToolCallsResponseAppsItemRequirementsAccountsValue" });
     case 16:
-      return S.Record(S.String, __S(2447, __c76, 15));
+      return S.Record(S.String, __S(2543, __c79, 15));
     case 17:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(2444, __c76, 12)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(2540, __c79, 12)),
           sql: S.optional(S.Boolean),
-          accounts: __S(2448, __c76, 16),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(2544, __c79, 16),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "ListToolCallsResponseAppsItemRequirements" });
     case 18:
@@ -25774,26 +29748,26 @@ function __c76(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(2449, __c76, 17),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(2545, __c79, 17),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "ListToolCallsResponseAppsItem" });
     case 19:
-      return S.Array(__S(2450, __c76, 18));
+      return S.Array(__S(2546, __c79, 18));
     case 20:
       return S.suspend(() =>
         S.Struct({
-          items: __S(2440, __c76, 8),
+          items: __S(2536, __c79, 8),
           next: S.optional(S.NullOr(S.String)),
           total: S.Number,
           totalCapped: S.Boolean,
-          apps: __S(2451, __c76, 19),
+          apps: __S(2547, __c79, 19),
         }),
       ).annotate({ identifier: "ListToolCallsResponse" });
   }
 }
-function __c77(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25804,7 +29778,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "ListToolCallsResponseItemsItemConnection" });
   }
 }
-function __c78(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25832,21 +29806,21 @@ function __c78(j: number): any {
         }),
       ).annotate({ identifier: "ListToolsResponseItemsItemSchedulesItem" });
     case 2:
-      return S.Array(__S(2497, __c78, 1));
+      return S.Array(__S(2593, __c81, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          schedules: S.optional(__S(2498, __c78, 2)),
+          schedules: S.optional(__S(2594, __c81, 2)),
           name: S.String,
           router: S.optional(S.String),
-          tags: S.optional(__S(4640, __c145, 0)),
+          tags: S.optional(__S(5216, __c163, 0)),
           description: S.String,
           inputSchema: S.Unknown,
           readOnly: S.optional(S.Boolean),
           kindConfirmed: S.optional(S.Boolean),
           title: S.optional(S.String),
           outputSchema: S.optional(S.Unknown),
-          annotations: S.optional(__S(1568, __c49, 0)),
+          annotations: S.optional(__S(1664, __c52, 0)),
           _meta: S.optional(S.Unknown),
           app: S.String,
           version: S.optional(S.String),
@@ -25854,48 +29828,48 @@ function __c78(j: number): any {
         }),
       ).annotate({ identifier: "ListToolsResponseItemsItem" });
     case 4:
-      return S.Array(__S(2499, __c78, 3));
+      return S.Array(__S(2595, __c81, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           path: S.String,
           title: S.optional(S.String),
           description: S.optional(S.String),
-          icons: S.optional(__S(4769, __c149, 1)),
-          tags: S.optional(__S(2368, __c74, 0)),
+          icons: S.optional(__S(5345, __c167, 1)),
+          tags: S.optional(__S(2464, __c77, 0)),
           skill: S.optional(S.String),
           error: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "ListToolsResponseRoutersItem" });
     case 6:
-      return S.Array(__S(2501, __c78, 5));
+      return S.Array(__S(2597, __c81, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           version: S.optional(S.String),
           deployment: S.optional(S.String),
-          accounts: __S(2529, __c79, 1),
-          items: __S(2500, __c78, 4),
-          routers: __S(2502, __c78, 6),
+          accounts: __S(2625, __c82, 1),
+          items: __S(2596, __c81, 4),
+          routers: __S(2598, __c81, 6),
           next: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "ListToolsResponse" });
   }
 }
-function __c79(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, __S(4640, __c145, 0));
+      return S.Record(S.String, __S(5216, __c163, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          app: __S(2528, __c79, 0),
-          user: S.optional(__S(2528, __c79, 0)),
+          app: __S(2624, __c82, 0),
+          user: S.optional(__S(2624, __c82, 0)),
         }),
       ).annotate({ identifier: "ListToolsResponseAccounts" });
   }
 }
-function __c80(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25914,21 +29888,21 @@ function __c80(j: number): any {
       return S.suspend(() =>
         S.Struct({
           requirement: S.String,
-          account: __S(4544, __c142, 0),
+          account: __S(5120, __c160, 0),
           createdAt: S.String,
           signIn: S.Unknown,
-          health: S.optional(__S(131, __c4, 3)),
+          health: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "ListUserAccountsResponseBodyItem" });
     case 2:
-      return S.Array(__S(2561, __c80, 1));
+      return S.Array(__S(2657, __c83, 1));
     case 3:
-      return S.suspend(() => __S(2562, __c80, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2658, __c83, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListUserAccountsResponse",
       });
   }
 }
-function __c81(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25944,14 +29918,14 @@ function __c81(j: number): any {
         ),
       ).annotate({ identifier: "ListWebhooksRequest" });
     case 1:
-      return S.Array(__S(256, __c8, 0));
+      return S.Array(__S(384, __c12, 0));
     case 2:
-      return S.suspend(() => __S(2593, __c81, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2689, __c84, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListWebhooksResponse",
       });
   }
 }
-function __c82(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -25975,13 +29949,13 @@ function __c82(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: __S(2625, __c82, 1),
+          items: __S(2721, __c85, 1),
           next: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListWorkflowsResponse" });
   }
 }
-function __c83(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26004,14 +29978,14 @@ function __c83(j: number): any {
         }),
       ).annotate({ identifier: "McpConnectionsAgentsResponseBodyItem" });
     case 2:
-      return S.Array(__S(2657, __c83, 1));
+      return S.Array(__S(2753, __c86, 1));
     case 3:
-      return S.suspend(() => __S(2658, __c83, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2754, __c86, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "McpConnectionsAgentsResponse",
       });
   }
 }
-function __c84(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26028,7 +30002,7 @@ function __c84(j: number): any {
       ).annotate({ identifier: "McpConnectionsRevokeAgentRequest" });
   }
 }
-function __c85(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26049,7 +30023,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "MutateAppDataRequest" });
   }
 }
-function __c86(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26069,7 +30043,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "OauthCallbackResolveResponse" });
   }
 }
-function __c87(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26087,7 +30061,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "PublishAppRequest" });
   }
 }
-function __c88(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26114,20 +30088,20 @@ function __c88(j: number): any {
           description: S.String,
           license: S.optional(S.String),
           compatibility: S.optional(S.String),
-          metadata: S.optional(__S(2368, __c74, 0)),
+          metadata: S.optional(__S(2464, __c77, 0)),
           allowed_tools: S.optional(S.String.pipe(T.Body("allowed-tools"))),
           revision: S.String,
-          app: __S(2400, __c75, 0),
+          app: __S(2496, __c78, 0),
           version: S.optional(S.String),
           deployment: S.optional(S.String),
           file: S.String,
           content: S.String,
-          files: __S(4640, __c145, 0),
+          files: __S(5216, __c163, 0),
         }),
       ).annotate({ identifier: "ReadSkillResponse" });
   }
 }
-function __c89(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26149,7 +30123,7 @@ function __c89(j: number): any {
       });
   }
 }
-function __c90(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26181,13 +30155,13 @@ function __c90(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          client: __S(2240, __c70, 0),
-          access: __S(2881, __c90, 1),
+          client: __S(2336, __c73, 0),
+          access: __S(2977, __c93, 1),
         }),
       ).annotate({ identifier: "RegisterOauthClientResponse" });
   }
 }
-function __c91(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26211,7 +30185,7 @@ function __c91(j: number): any {
       ).annotate({ identifier: "RemoveGroupRequest" });
   }
 }
-function __c92(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26234,7 +30208,7 @@ function __c92(j: number): any {
       ).annotate({ identifier: "RemoveOauthClientResponse" });
   }
 }
-function __c93(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26271,7 +30245,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "RemoveScheduleResponse" });
   }
 }
-function __c94(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26289,7 +30263,7 @@ function __c94(j: number): any {
       ).annotate({ identifier: "RemoveWebhookRequest" });
   }
 }
-function __c95(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26307,7 +30281,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "RemoveWebhookSetupRequest" });
   }
 }
-function __c96(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26333,24 +30307,24 @@ function __c96(j: number): any {
         }),
       ).annotate({ identifier: "RenameAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(3073, __c96, 1));
+      return S.Record(S.String, __S(3169, __c99, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(3074, __c96, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(3170, __c99, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "RenameAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(3075, __c96, 3));
+      return S.Record(S.String, __S(3171, __c99, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(3077, __c96, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(3173, __c99, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "RenameAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -26358,22 +30332,22 @@ function __c96(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(3078, __c96, 6),
+          definition: __S(3174, __c99, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "RenameAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(3079, __c96, 7));
+      return S.Record(S.String, __S(3175, __c99, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(3076, __c96, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(3172, __c99, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(3080, __c96, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(3176, __c99, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "RenameAppResponseRequirements" });
     case 10:
@@ -26387,14 +30361,14 @@ function __c96(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(3081, __c96, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(3177, __c99, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "RenameAppResponse" });
   }
 }
-function __c97(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26422,7 +30396,7 @@ function __c97(j: number): any {
       ).annotate({ identifier: "ResourceAccessAppResponse" });
   }
 }
-function __c98(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26446,26 +30420,26 @@ function __c98(j: number): any {
           "ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValueFieldsValue",
       });
     case 2:
-      return S.Record(S.String, __S(3137, __c98, 1));
+      return S.Record(S.String, __S(3233, __c101, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(3138, __c98, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(3234, __c101, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({
         identifier: "ResourceAccessDirectoryResponseAppsItemAppRequirementsDatabaseValue",
       });
     case 4:
-      return S.Record(S.String, __S(3139, __c98, 3));
+      return S.Record(S.String, __S(3235, __c101, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(3141, __c98, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(3237, __c101, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({
         identifier: "ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValueDefinition",
@@ -26475,7 +30449,7 @@ function __c98(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(3142, __c98, 6),
+          definition: __S(3238, __c101, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
@@ -26483,16 +30457,16 @@ function __c98(j: number): any {
         identifier: "ResourceAccessDirectoryResponseAppsItemAppRequirementsAccountsValue",
       });
     case 8:
-      return S.Record(S.String, __S(3143, __c98, 7));
+      return S.Record(S.String, __S(3239, __c101, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(3140, __c98, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(3236, __c101, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(3144, __c98, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(3240, __c101, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAppsItemAppRequirements" });
     case 10:
@@ -26506,8 +30480,8 @@ function __c98(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(3145, __c98, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(3241, __c101, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAppsItemApp" });
@@ -26532,56 +30506,56 @@ function __c98(j: number): any {
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAppsItemAppLinksItem" });
     case 13:
-      return S.Array(__S(3148, __c98, 12));
+      return S.Array(__S(3244, __c101, 12));
     case 14:
       return S.suspend(() =>
         S.Struct({
-          app: __S(3146, __c98, 10),
-          access: __S(3147, __c98, 11),
-          linkedAccounts: __S(4640, __c145, 0),
-          appLinks: __S(3149, __c98, 13),
+          app: __S(3242, __c101, 10),
+          access: __S(3243, __c101, 11),
+          linkedAccounts: __S(5216, __c163, 0),
+          appLinks: __S(3245, __c101, 13),
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAppsItem" });
     case 15:
-      return S.Array(__S(3150, __c98, 14));
+      return S.Array(__S(3246, __c101, 14));
     case 16:
       return S.Record(S.String, S.Unknown);
     case 17:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(3152, __c98, 16),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(3248, __c101, 16),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAccountsItemProviderDefinition" });
     case 18:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          definition: __S(3153, __c98, 17),
+          definition: __S(3249, __c101, 17),
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAccountsItemProvider" });
     case 19:
       return S.suspend(() =>
         S.Struct({
-          account: __S(4544, __c142, 0),
-          provider: __S(3154, __c98, 18),
-          health: S.optional(__S(131, __c4, 3)),
+          account: __S(5120, __c160, 0),
+          provider: __S(3250, __c101, 18),
+          health: S.optional(__S(259, __c8, 3)),
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponseAccountsItem" });
     case 20:
-      return S.Array(__S(3155, __c98, 19));
+      return S.Array(__S(3251, __c101, 19));
     case 21:
       return S.suspend(() =>
         S.Struct({
           pendingApp: S.Boolean,
-          apps: __S(3151, __c98, 15),
-          accounts: __S(3156, __c98, 20),
+          apps: __S(3247, __c101, 15),
+          accounts: __S(3252, __c101, 20),
         }),
       ).annotate({ identifier: "ResourceAccessDirectoryResponse" });
   }
 }
-function __c99(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26611,7 +30585,7 @@ function __c99(j: number): any {
       ).annotate({ identifier: "ResourceAccessShareAppResponse" });
   }
 }
-function __c100(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26628,7 +30602,20 @@ function __c100(j: number): any {
       ).annotate({ identifier: "RevokeMcpConnectionRequest" });
   }
 }
-function __c101(j: number): any {
+function __c104(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          app: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "AppNotFoundEncoded" });
+  }
+}
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26654,7 +30641,7 @@ function __c101(j: number): any {
       });
   }
 }
-function __c102(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26672,7 +30659,7 @@ function __c102(j: number): any {
       ).annotate({ identifier: "SchedulesAnswerRequest" });
   }
 }
-function __c103(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26693,7 +30680,7 @@ function __c103(j: number): any {
       });
   }
 }
-function __c104(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26732,7 +30719,7 @@ function __c104(j: number): any {
       ).annotate({ identifier: "SchedulesConfigureResponse" });
   }
 }
-function __c105(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26774,18 +30761,18 @@ function __c105(j: number): any {
           input: S.Unknown,
           app: S.String,
           tool: S.String,
-          settings: S.NullOr(__S(3361, __c105, 1)),
+          settings: S.NullOr(__S(3489, __c109, 1)),
         }),
       ).annotate({ identifier: "SchedulesDefinitionsResponseBodyItem" });
     case 3:
-      return S.Array(__S(3362, __c105, 2));
+      return S.Array(__S(3490, __c109, 2));
     case 4:
-      return S.suspend(() => __S(3363, __c105, 3).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(3491, __c109, 3).pipe(T.RawResponseRoot())).annotate({
         identifier: "SchedulesDefinitionsResponse",
       });
   }
 }
-function __c106(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26821,7 +30808,7 @@ function __c106(j: number): any {
       ).annotate({ identifier: "SchedulesRunNowResponse" });
   }
 }
-function __c107(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26855,14 +30842,14 @@ function __c107(j: number): any {
         }),
       ).annotate({ identifier: "SchedulesRunsResponseBodyItem" });
     case 2:
-      return S.Array(__S(3425, __c107, 1));
+      return S.Array(__S(3553, __c111, 1));
     case 3:
-      return S.suspend(() => __S(3426, __c107, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(3554, __c111, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "SchedulesRunsResponse",
       });
   }
 }
-function __c108(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26875,12 +30862,12 @@ function __c108(j: number): any {
         ),
       ).annotate({ identifier: "SearchCatalogRequest" });
     case 1:
-      return S.suspend(() => __S(2117, __c66, 5).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(2213, __c69, 5).pipe(T.RawResponseRoot())).annotate({
         identifier: "SearchCatalogResponse",
       });
   }
 }
-function __c109(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26908,18 +30895,18 @@ function __c109(j: number): any {
         }),
       ).annotate({ identifier: "SearchFrameworkResponseItemsItem" });
     case 2:
-      return S.Array(__S(3489, __c109, 1));
+      return S.Array(__S(3617, __c113, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          reference: __S(736, __c23, 0),
-          items: __S(3490, __c109, 2),
+          reference: __S(4736, __c148, 0),
+          items: __S(3618, __c113, 2),
           remaining: S.Number,
         }),
       ).annotate({ identifier: "SearchFrameworkResponse" });
   }
 }
-function __c110(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26944,26 +30931,26 @@ function __c110(j: number): any {
           description: S.String,
           license: S.optional(S.String),
           compatibility: S.optional(S.String),
-          metadata: S.optional(__S(2368, __c74, 0)),
+          metadata: S.optional(__S(2464, __c77, 0)),
           allowed_tools: S.optional(S.String.pipe(T.Body("allowed-tools"))),
-          files: __S(769, __c24, 1),
+          files: __S(865, __c27, 1),
         }),
       ).annotate({ identifier: "SkillsBundleResponseSkillsItem" });
     case 2:
-      return S.Array(__S(3521, __c110, 1));
+      return S.Array(__S(3649, __c114, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           revision: S.String,
-          app: __S(2400, __c75, 0),
+          app: __S(2496, __c78, 0),
           version: S.optional(S.String),
           deployment: S.optional(S.String),
-          skills: __S(3522, __c110, 2),
+          skills: __S(3650, __c114, 2),
         }),
       ).annotate({ identifier: "SkillsBundleResponse" });
   }
 }
-function __c111(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -26989,7 +30976,7 @@ function __c111(j: number): any {
       });
   }
 }
-function __c112(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27009,7 +30996,7 @@ function __c112(j: number): any {
       ).annotate({ identifier: "SubmitAccountRequest" });
   }
 }
-function __c113(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27022,7 +31009,7 @@ function __c113(j: number): any {
       ).annotate({ identifier: "SubmitFeedbackRequest" });
   }
 }
-function __c114(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27043,7 +31030,7 @@ function __c114(j: number): any {
       ).annotate({ identifier: "SubscribeAppDataRequest" });
   }
 }
-function __c115(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27065,7 +31052,7 @@ function __c115(j: number): any {
       });
   }
 }
-function __c116(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27090,9 +31077,9 @@ function __c116(j: number): any {
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponseMembersItem" });
     case 2:
-      return S.Array(__S(3713, __c116, 1));
+      return S.Array(__S(3841, __c120, 1));
     case 3:
-      return S.Array(__S(2464, __c77, 0));
+      return S.Array(__S(2560, __c80, 0));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -27103,7 +31090,7 @@ function __c116(j: number): any {
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponseAgentsItem" });
     case 5:
-      return S.Array(__S(3716, __c116, 4));
+      return S.Array(__S(3844, __c120, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -27116,24 +31103,24 @@ function __c116(j: number): any {
         identifier: "ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValueFieldsValue",
       });
     case 7:
-      return S.Record(S.String, __S(3718, __c116, 6));
+      return S.Record(S.String, __S(3846, __c120, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(3719, __c116, 7),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(3847, __c120, 7),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponseAppRecordsItemRequirementsDatabaseValue" });
     case 9:
-      return S.Record(S.String, __S(3720, __c116, 8));
+      return S.Record(S.String, __S(3848, __c120, 8));
     case 10:
       return S.Record(S.String, S.Unknown);
     case 11:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(3722, __c116, 10),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(3850, __c120, 10),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({
         identifier: "ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValueDefinition",
@@ -27143,22 +31130,22 @@ function __c116(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(3723, __c116, 11),
+          definition: __S(3851, __c120, 11),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponseAppRecordsItemRequirementsAccountsValue" });
     case 13:
-      return S.Record(S.String, __S(3724, __c116, 12));
+      return S.Record(S.String, __S(3852, __c120, 12));
     case 14:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(3721, __c116, 9)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(3849, __c120, 9)),
           sql: S.optional(S.Boolean),
-          accounts: __S(3725, __c116, 13),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(3853, __c120, 13),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponseAppRecordsItemRequirements" });
     case 15:
@@ -27172,26 +31159,26 @@ function __c116(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(3726, __c116, 14),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(3854, __c120, 14),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponseAppRecordsItem" });
     case 16:
-      return S.Array(__S(3727, __c116, 15));
+      return S.Array(__S(3855, __c120, 15));
     case 17:
       return S.suspend(() =>
         S.Struct({
-          members: __S(3714, __c116, 2),
-          apps: __S(3715, __c116, 3),
-          agents: __S(3717, __c116, 5),
-          connections: __S(3715, __c116, 3),
-          appRecords: __S(3728, __c116, 16),
+          members: __S(3842, __c120, 2),
+          apps: __S(3843, __c120, 3),
+          agents: __S(3845, __c120, 5),
+          connections: __S(3843, __c120, 3),
+          appRecords: __S(3856, __c120, 16),
         }),
       ).annotate({ identifier: "ToolCallsFiltersResponse" });
   }
 }
-function __c117(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27214,7 +31201,7 @@ function __c117(j: number): any {
       });
   }
 }
-function __c118(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27236,7 +31223,7 @@ function __c118(j: number): any {
       });
   }
 }
-function __c119(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27258,7 +31245,7 @@ function __c119(j: number): any {
       ).annotate({ identifier: "ToolsCallRequest" });
   }
 }
-function __c120(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27285,53 +31272,53 @@ function __c120(j: number): any {
         }),
       ).annotate({ identifier: "ToolsIndexResponseItemsItemSchedulesItem" });
     case 2:
-      return S.Array(__S(3841, __c120, 1));
+      return S.Array(__S(3969, __c124, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          schedules: S.optional(__S(3842, __c120, 2)),
+          schedules: S.optional(__S(3970, __c124, 2)),
           name: S.String,
           router: S.optional(S.String),
-          tags: S.optional(__S(4640, __c145, 0)),
+          tags: S.optional(__S(5216, __c163, 0)),
           description: S.String,
           readOnly: S.optional(S.Boolean),
           kindConfirmed: S.optional(S.Boolean),
           title: S.optional(S.String),
-          annotations: S.optional(__S(1568, __c49, 0)),
+          annotations: S.optional(__S(1664, __c52, 0)),
           app: S.String,
           version: S.optional(S.String),
           deployment: S.optional(S.String),
         }),
       ).annotate({ identifier: "ToolsIndexResponseItemsItem" });
     case 4:
-      return S.Array(__S(3843, __c120, 3));
+      return S.Array(__S(3971, __c124, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           path: S.String,
           title: S.optional(S.String),
           description: S.optional(S.String),
-          icons: S.optional(__S(4769, __c149, 1)),
-          tags: S.optional(__S(2368, __c74, 0)),
+          icons: S.optional(__S(5345, __c167, 1)),
+          tags: S.optional(__S(2464, __c77, 0)),
           skill: S.optional(S.String),
           error: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "ToolsIndexResponseRoutersItem" });
     case 6:
-      return S.Array(__S(3845, __c120, 5));
+      return S.Array(__S(3973, __c124, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           version: S.optional(S.String),
           deployment: S.optional(S.String),
-          accounts: __S(2529, __c79, 1),
-          items: __S(3844, __c120, 4),
-          routers: __S(3846, __c120, 6),
+          accounts: __S(2625, __c82, 1),
+          items: __S(3972, __c124, 4),
+          routers: __S(3974, __c124, 6),
         }),
       ).annotate({ identifier: "ToolsIndexResponse" });
   }
 }
-function __c121(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27350,7 +31337,7 @@ function __c121(j: number): any {
       ).annotate({ identifier: "UnlinkAppAccountRequest" });
   }
 }
-function __c122(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27361,7 +31348,7 @@ function __c122(j: number): any {
       ).annotate({ identifier: "UnlinkAppAccountResponse" });
   }
 }
-function __c123(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27380,7 +31367,7 @@ function __c123(j: number): any {
       ).annotate({ identifier: "UnlinkUserAccountRequest" });
   }
 }
-function __c124(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27403,7 +31390,7 @@ function __c124(j: number): any {
       ).annotate({ identifier: "UnpublishAppResponse" });
   }
 }
-function __c125(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27422,7 +31409,7 @@ function __c125(j: number): any {
       ).annotate({ identifier: "UpdateAccountRequest" });
   }
 }
-function __c126(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27431,7 +31418,7 @@ function __c126(j: number): any {
           group: S.String.pipe(T.Label()),
           name: S.String,
           description: S.String,
-          memberIds: __S(4640, __c145, 0),
+          memberIds: __S(5216, __c163, 0),
           revision: S.String,
         }).pipe(
           T.Http({
@@ -27443,7 +31430,7 @@ function __c126(j: number): any {
       ).annotate({ identifier: "UpdateGroupRequest" });
   }
 }
-function __c127(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Unknown);
@@ -27451,20 +31438,20 @@ function __c127(j: number): any {
       return S.suspend(() =>
         S.Struct({
           app: S.String,
-          runsAs: __S(4064, __c127, 0),
+          runsAs: __S(4192, __c131, 0),
           tools: S.Unknown,
           events: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "UpdateMcpConnectionRequestAppsItem" });
     case 2:
-      return S.Array(__S(4065, __c127, 1));
+      return S.Array(__S(4193, __c131, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           organization: S.String.pipe(T.Label()),
           connection: S.String.pipe(T.Label()),
           name: S.String,
-          apps: __S(4066, __c127, 2),
+          apps: __S(4194, __c131, 2),
         }).pipe(
           T.Http({
             method: "PUT",
@@ -27479,17 +31466,17 @@ function __c127(j: number): any {
       return S.suspend(() =>
         S.Struct({
           app: S.String,
-          runsAs: __S(4068, __c127, 4),
+          runsAs: __S(4196, __c131, 4),
           tools: S.Unknown,
           events: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "UpdateMcpConnectionResponsePolicyAppsItem" });
     case 6:
-      return S.Array(__S(4069, __c127, 5));
+      return S.Array(__S(4197, __c131, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          apps: __S(4070, __c127, 6),
+          apps: __S(4198, __c131, 6),
         }),
       ).annotate({ identifier: "UpdateMcpConnectionResponsePolicy" });
     case 8:
@@ -27497,7 +31484,7 @@ function __c127(j: number): any {
         S.Struct({
           id: S.String,
           name: S.String,
-          policy: __S(4071, __c127, 7),
+          policy: __S(4199, __c131, 7),
           createdAt: S.String,
           updatedAt: S.String,
           url: S.String,
@@ -27505,7 +31492,7 @@ function __c127(j: number): any {
       ).annotate({ identifier: "UpdateMcpConnectionResponse" });
   }
 }
-function __c128(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27538,13 +31525,13 @@ function __c128(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          client: __S(2240, __c70, 0),
-          access: __S(4097, __c128, 1),
+          client: __S(2336, __c73, 0),
+          access: __S(4225, __c132, 1),
         }),
       ).annotate({ identifier: "UpdateOauthClientResponse" });
   }
 }
-function __c129(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27583,7 +31570,7 @@ function __c129(j: number): any {
       ).annotate({ identifier: "UpdateScheduleResponse" });
   }
 }
-function __c130(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27602,7 +31589,7 @@ function __c130(j: number): any {
       ).annotate({ identifier: "UploadOrganizationIconResponse" });
   }
 }
-function __c131(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27638,7 +31625,7 @@ function __c131(j: number): any {
       ).annotate({ identifier: "WebhooksConfigureSourceResponse" });
   }
 }
-function __c132(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27656,7 +31643,7 @@ function __c132(j: number): any {
       ).annotate({ identifier: "WebhooksConfirmRemovalRequest" });
   }
 }
-function __c133(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27685,18 +31672,18 @@ function __c133(j: number): any {
           name: S.String,
           account: S.String,
           configSchema: S.Unknown,
-          setup: S.optional(__S(4257, __c133, 1)),
+          setup: S.optional(__S(4385, __c137, 1)),
         }),
       ).annotate({ identifier: "WebhooksDefinitionsResponseBodyItem" });
     case 3:
-      return S.Array(__S(4258, __c133, 2));
+      return S.Array(__S(4386, __c137, 2));
     case 4:
-      return S.suspend(() => __S(4259, __c133, 3).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(4387, __c137, 3).pipe(T.RawResponseRoot())).annotate({
         identifier: "WebhooksDefinitionsResponse",
       });
   }
 }
-function __c134(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27714,7 +31701,7 @@ function __c134(j: number): any {
       ).annotate({ identifier: "WebhookSetupConfirmRemovalRequest" });
   }
 }
-function __c135(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27732,7 +31719,7 @@ function __c135(j: number): any {
       ).annotate({ identifier: "WebhooksReconcileRequest" });
   }
 }
-function __c136(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27756,7 +31743,7 @@ function __c136(j: number): any {
       ).annotate({ identifier: "WebhooksSetupLinkResponse" });
   }
 }
-function __c137(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27790,14 +31777,14 @@ function __c137(j: number): any {
         }),
       ).annotate({ identifier: "WebhooksSourcesResponseBodyItem" });
     case 2:
-      return S.Array(__S(4385, __c137, 1));
+      return S.Array(__S(4513, __c141, 1));
     case 3:
-      return S.suspend(() => __S(4386, __c137, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(4514, __c141, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "WebhooksSourcesResponse",
       });
   }
 }
-function __c138(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27824,14 +31811,227 @@ function __c138(j: number): any {
         }),
       ).annotate({ identifier: "WorkflowsDefinitionsResponseBodyItem" });
     case 2:
-      return S.Array(__S(4417, __c138, 1));
+      return S.Array(__S(4545, __c142, 1));
     case 3:
-      return S.suspend(() => __S(4418, __c138, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(4546, __c142, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "WorkflowsDefinitionsResponse",
       });
   }
 }
-function __c139(j: number): any {
+function __c143(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "CatalogFeedUnavailableEncoded" });
+  }
+}
+function __c144(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          message: S.String,
+        }),
+      ).annotate({ identifier: "ScheduleInvalidEncoded" });
+  }
+}
+function __c145(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          agent: S.String,
+          message: S.String,
+        }),
+      ).annotate({ identifier: "ConnectedAgentNotFoundEncoded" });
+  }
+}
+function __c146(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          connection: S.String,
+          message: S.String,
+        }),
+      ).annotate({ identifier: "ConnectionNotFoundEncoded" });
+  }
+}
+function __c147(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          message: S.String,
+        }),
+      ).annotate({ identifier: "FeedbackDisabledEncoded" });
+  }
+}
+function __c148(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          version: S.String,
+          digest: S.String,
+        }),
+      ).annotate({ identifier: "DescribeFrameworkResponseReference" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          served: __S(4736, __c148, 0),
+          message: S.String,
+        }),
+      ).annotate({ identifier: "FrameworkVersionMismatchEncoded" });
+  }
+}
+function __c149(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          app: S.String,
+          requirement: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "AccountConnectionRefusedEncoded" });
+  }
+}
+function __c150(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          provider: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "ProviderNotFoundEncoded" });
+  }
+}
+function __c151(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          stage: S.String,
+          status: S.optional(S.NullOr(S.Number)),
+          providerError: S.optional(S.NullOr(S.String)),
+          field: S.optional(S.NullOr(S.String)),
+        }),
+      ).annotate({ identifier: "OAuthSetupFailedEncodedCause" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          account: S.String,
+          reason: S.String,
+          cause: S.optional(S.NullOr(__S(4832, __c151, 0))),
+          retryAfter: S.optional(S.NullOr(S.String)),
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "OAuthRenewalFailedEncoded" });
+  }
+}
+function __c152(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          app: S.String,
+          requirement: S.String,
+          scope: S.String,
+          reason: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "RequirementMismatchEncoded" });
+  }
+}
+function __c153(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          mayHaveWritten: S.optional(S.NullOr(S.Boolean)),
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "StorageErrorEncoded" });
+  }
+}
+function __c154(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          account: S.String,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "AccountNotFoundEncoded" });
+  }
+}
+function __c155(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          app: S.String,
+          version: S.String,
+          elapsedMs: S.Unknown,
+          running: S.Boolean,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "ToolListingTimedOutEncoded" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          app: S.String,
+          version: S.String,
+          elapsedMs: S.Unknown,
+          running: S.Boolean,
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+          reference: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ToolListingTimedOutWithReference" });
+  }
+}
+function __c156(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          _tag: S.String,
+          credential: S.optional(S.NullOr(S.String)),
+          message: S.String,
+          recovery: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "UnauthorizedEncoded" });
+  }
+}
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27853,17 +32053,17 @@ function __c139(j: number): any {
       return S.suspend(() =>
         S.Struct({
           status: S.String,
-          info: S.NullOr(__S(4480, __c140, 0)),
+          info: S.NullOr(__S(5056, __c158, 0)),
           message: S.optional(S.String),
         }),
       ).annotate({ identifier: "AccountsCheckCredentialsResponseBody" });
     case 2:
-      return S.suspend(() => __S(4449, __c139, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => S.NullOr(__S(5025, __c157, 1)).pipe(T.RawResponseRoot())).annotate({
         identifier: "AccountsCheckCredentialsResponse",
       });
   }
 }
-function __c140(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27878,7 +32078,7 @@ function __c140(j: number): any {
       ).annotate({ identifier: "AccountsCheckCredentialsResponseBodyInfo" });
   }
 }
-function __c141(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27896,7 +32096,7 @@ function __c141(j: number): any {
       ).annotate({ identifier: "AccountsCompleteOAuthRequest" });
   }
 }
-function __c142(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27912,7 +32112,7 @@ function __c142(j: number): any {
       ).annotate({ identifier: "AccountsCompleteOAuthResponse" });
   }
 }
-function __c143(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27933,15 +32133,15 @@ function __c143(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(4577, __c143, 1),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(5153, __c161, 1),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "AccountsConnectionResponseProviderDefinition" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          definition: __S(4578, __c143, 2),
+          definition: __S(5154, __c161, 2),
         }),
       ).annotate({ identifier: "AccountsConnectionResponseProvider" });
     case 4:
@@ -27949,9 +32149,9 @@ function __c143(j: number): any {
         S.Struct({
           id: S.String,
           owner: S.String,
-          provider: __S(4579, __c143, 3),
-          reconnectAccount: S.NullOr(__S(4544, __c142, 0)),
-          target: __S(4608, __c144, 0),
+          provider: __S(5155, __c161, 3),
+          reconnectAccount: S.NullOr(__S(5120, __c160, 0)),
+          target: __S(5184, __c162, 0),
           createdAt: S.String,
           expiresAt: S.String,
           state: S.Unknown,
@@ -27962,7 +32162,7 @@ function __c143(j: number): any {
       ).annotate({ identifier: "AccountsConnectionResponse" });
   }
 }
-function __c144(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -27974,13 +32174,13 @@ function __c144(j: number): any {
       ).annotate({ identifier: "AccountsConnectionResponseTarget" });
   }
 }
-function __c145(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c146(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -28002,7 +32202,7 @@ function __c146(j: number): any {
       });
   }
 }
-function __c147(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -28027,7 +32227,7 @@ function __c147(j: number): any {
       });
   }
 }
-function __c148(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -28056,24 +32256,24 @@ function __c148(j: number): any {
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsDatabaseValueFieldsValue" });
     case 2:
-      return S.Record(S.String, __S(4737, __c148, 1));
+      return S.Record(S.String, __S(5313, __c166, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          fields: __S(4738, __c148, 2),
-          indexes: __S(4803, __c150, 3),
+          fields: __S(5314, __c166, 2),
+          indexes: __S(5379, __c168, 3),
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsDatabaseValue" });
     case 4:
-      return S.Record(S.String, __S(4739, __c148, 3));
+      return S.Record(S.String, __S(5315, __c166, 3));
     case 5:
       return S.Record(S.String, S.Unknown);
     case 6:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          auth: __S(4741, __c148, 5),
-          hosts: S.optional(__S(4640, __c145, 0)),
+          auth: __S(5317, __c166, 5),
+          hosts: S.optional(__S(5216, __c163, 0)),
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsAccountsValueDefinition" });
     case 7:
@@ -28081,22 +32281,22 @@ function __c148(j: number): any {
         S.Struct({
           scope: S.optional(S.String),
           provider: S.String,
-          definition: __S(4742, __c148, 6),
+          definition: __S(5318, __c166, 6),
           cardinality: S.String,
           health: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsAccountsValue" });
     case 8:
-      return S.Record(S.String, __S(4743, __c148, 7));
+      return S.Record(S.String, __S(5319, __c166, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          capabilities: S.optional(__S(4801, __c150, 1)),
-          database: S.optional(__S(4740, __c148, 4)),
+          capabilities: S.optional(__S(5377, __c168, 1)),
+          database: S.optional(__S(5316, __c166, 4)),
           sql: S.optional(S.Boolean),
-          accounts: __S(4744, __c148, 8),
-          events: S.optional(__S(4805, __c150, 5)),
-          icons: S.optional(__S(4769, __c149, 1)),
+          accounts: __S(5320, __c166, 8),
+          events: S.optional(__S(5381, __c168, 5)),
+          icons: S.optional(__S(5345, __c167, 1)),
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirements" });
     case 10:
@@ -28110,29 +32310,29 @@ function __c148(j: number): any {
           name: S.String,
           activeVersion: S.optional(S.NullOr(S.String)),
           activeDeployment: S.optional(S.NullOr(S.String)),
-          copiedFrom: S.NullOr(__S(4800, __c150, 0)),
-          requirements: __S(4745, __c148, 9),
+          copiedFrom: S.NullOr(__S(5376, __c168, 0)),
+          requirements: __S(5321, __c166, 9),
           createdAt: S.String,
         }),
       ).annotate({ identifier: "ActivateAppResponse" });
   }
 }
-function __c149(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           src: S.String,
           mimeType: S.optional(S.String),
-          sizes: S.optional(__S(4640, __c145, 0)),
+          sizes: S.optional(__S(5216, __c163, 0)),
           theme: S.optional(S.String),
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsIconsItem" });
     case 1:
-      return S.Array(__S(4768, __c149, 0));
+      return S.Array(__S(5344, __c167, 0));
   }
 }
-function __c150(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -28156,11 +32356,11 @@ function __c150(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          fields: __S(4640, __c145, 0),
+          fields: __S(5216, __c163, 0),
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsDatabaseValueIndexesItem" });
     case 3:
-      return S.Array(__S(4802, __c150, 2));
+      return S.Array(__S(5378, __c168, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -28170,10 +32370,10 @@ function __c150(j: number): any {
         }),
       ).annotate({ identifier: "ActivateAppResponseRequirementsEventsValue" });
     case 5:
-      return S.Record(S.String, __S(4804, __c150, 4));
+      return S.Record(S.String, __S(5380, __c168, 4));
   }
 }
-function __c151(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -28194,7 +32394,7 @@ function __c151(j: number): any {
       ).annotate({ identifier: "AppDataQueryRequest" });
   }
 }
-function __c152(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Unknown.pipe(T.RawResponseRoot())).annotate({

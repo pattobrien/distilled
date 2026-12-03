@@ -12,7 +12,7 @@ import {
   fromTokenFile,
 } from "../src/credentials.ts";
 
-const resolveWith = <R>(layer: Layer.Layer<Credentials, never, R>, env: Record<string, string>) =>
+const resolveWith = <E, R>(layer: Layer.Layer<Credentials, E, R>, env: Record<string, string>) =>
   Effect.flatten(Credentials).pipe(
     Effect.provide(layer),
     Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromEnv({ env })),
@@ -123,14 +123,14 @@ describe("CredentialsFromTokenFile", () => {
     });
   });
 
-  test("a missing file and a file without bearer_token are ConfigErrors", async () => {
+  test("a missing file and a file without bearer_token are TokenFileUnreadable", async () => {
     const missing = await withFs(
       resolveWith(CredentialsFromTokenFile, { NSC_TOKEN_FILE: "/nowhere/token.json" }),
     );
     expect(missing).toMatchObject({
       _tag: "Failure",
       failure: {
-        _tag: "ConfigError",
+        _tag: "TokenFileUnreadable",
         message: "Namespace token file /nowhere/token.json could not be read",
       },
     });
@@ -140,7 +140,10 @@ describe("CredentialsFromTokenFile", () => {
     );
     expect(session).toMatchObject({
       _tag: "Failure",
-      failure: { _tag: "ConfigError", message: expect.stringContaining("has no bearer_token") },
+      failure: {
+        _tag: "TokenFileUnreadable",
+        message: expect.stringContaining("has no bearer_token"),
+      },
     });
   });
 

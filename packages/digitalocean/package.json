@@ -1,6 +1,6 @@
 {
   "name": "@distilled.cloud/digitalocean",
-  "version": "1.0.0-rc.18",
+  "version": "1.0.0-rc.23",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -57,12 +57,31 @@
       "worker": "./src/retry.ts",
       "default": "./lib/retry.js"
     },
+    "./unstable/*": {
+      "types": "./lib/unstable-services/*.d.ts",
+      "bun": "./src/unstable-services/*.ts",
+      "worker": "./src/unstable-services/*.ts",
+      "distilled-lazy": "./lib/unstable-services.lazy/*.js",
+      "default": "./lib/unstable-services/*.js"
+    },
     "./*": {
       "types": "./lib/services/*.d.ts",
       "bun": "./src/services/*.ts",
       "worker": "./src/services/*.ts",
       "distilled-lazy": "./lib/services.lazy/*.js",
       "default": "./lib/services/*.js"
+    },
+    "./Spaces": {
+      "types": "./lib/spaces.d.ts",
+      "bun": "./src/spaces.ts",
+      "worker": "./src/spaces.ts",
+      "default": "./lib/spaces.js"
+    },
+    "./Functions": {
+      "types": "./lib/functions.d.ts",
+      "bun": "./src/functions.ts",
+      "worker": "./src/functions.ts",
+      "default": "./lib/functions.js"
     }
   },
   "scripts": {
@@ -74,7 +93,8 @@
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-digitalocean"
   },
   "dependencies": {
-    "@distilled.cloud/core": "workspace:*"
+    "@distilled.cloud/core": "workspace:*",
+    "@distilled.cloud/s3": "workspace:*"
   },
   "devDependencies": {
     "@distilled.cloud/dev": "workspace:*",
@@ -84,7 +104,7 @@
     "effect": "catalog:"
   },
   "distilled": {
-    "generatedAt": "2026-10-25",
-    "specUpdatedAt": "2026-10-04"
+    "generatedAt": "2026-12-02",
+    "specUpdatedAt": "2026-12-02"
   }
 }

@@ -1,6 +1,7 @@
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import type * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -12,7 +13,9 @@ import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
 import * as API from "../src/api.ts";
 import {
+  API_ERRORS,
   BadRequest,
+  Conflict,
   InternalServerError,
   NotFound,
   ServiceUnavailable,
@@ -20,15 +23,19 @@ import {
 } from "../src/errors.ts";
 import {
   BinaryResponse,
-  makeRestProtocol,
+  RawBody,
+  RawResponse,
   RawResponseRoot,
+  restProtocol,
   SensitiveValue,
   type RestErrorInfo,
   type RestParseErrorInfo,
-  type RestProtocolOptions,
 } from "../src/protocol-rest.ts";
+import type { Protocol } from "../src/protocol.ts";
 import * as ResponseValidation from "../src/response-validation.ts";
+import * as L from "../src/schema-lite.ts";
 import * as S from "../src/schema.ts";
+import { SdkError } from "../src/sdk-error.ts";
 import * as T from "../src/trait.ts";
 
 // =============================================================================
@@ -81,24 +88,63 @@ class Gone extends T.applyErrorMatchers(
   [{ body: { "/detail/kind": "gone" } }],
 ) {}
 
-const baseOptions: RestProtocolOptions<Creds> = {
+class Nested extends T.applyErrorMatchers(
+  Schema.TaggedError<Nested>()("Nested", {
+    message: Schema.String,
+    status: Schema.optional(Schema.String),
+    details: Schema.optional(Schema.Unknown),
+    requestId: Schema.optional(Schema.String),
+  }),
+  [{ status: 412 }],
+) {}
+
+class SlowDown extends T.applyErrorMatchers(
+  Schema.TaggedError<SlowDown>()("SlowDown", {
+    message: Schema.String,
+    retryAfter: Schema.optional(Schema.Unknown),
+  }),
+  [{ status: 409, body: { "/code": "slow_down" } }],
+) {}
+
+class KeyReused extends T.applyErrorMatchers(
+  Schema.TaggedError<KeyReused>()("KeyReused", {
+    code: Schema.Number,
+    message: Schema.String,
+    requestId: Schema.optional(Schema.String),
+    error: Schema.optional(Schema.Unknown),
+  }),
+  [{ status: 422, body: { "/code": "key_reused" } }],
+) {}
+
+const TypedErrorBody = S.Struct({
+  requestId: S.optional(S.String.pipe(T.Body("request_id"))),
+});
+
+class TypedBody extends T.applyErrorMatchers(
+  Schema.TaggedError<TypedBody>()("TypedBody", {
+    message: Schema.String,
+    body: Schema.optional(Schema.Union([Schema.suspend(() => TypedErrorBody), Schema.String])),
+  }),
+  [{ status: 402 }],
+) {}
+
+const baseOptions = {
   credentials: Effect.gen(function* () {
     return yield* TestCreds;
   }),
-  baseUrl: (creds) => `https://${creds.host}`,
-  headers: (creds) => ({ authorization: `Bearer ${creds.token}` }),
-  unknownError: (info) => new TestUnknownError({ info }),
-  parseError: (info) => new TestParseError({ info }),
+  baseUrl: (creds: Creds) => `https://${creds.host}`,
+  headers: (creds: Creds) => ({ authorization: `Bearer ${creds.token}` }),
+  unknownError: (info: RestErrorInfo) => new TestUnknownError({ info }),
+  parseError: (info: RestParseErrorInfo) => new TestParseError({ info }),
 };
 
-// `API.make` memoizes protocol layers by identity, so each variant is a
-// module-level const like a provider's `protocol.ts`.
-const DefaultProtocol = makeRestProtocol(baseOptions);
+const DefaultProtocol = restProtocol(baseOptions);
 
 const ThingInput = S.Struct({
   id: S.String.pipe(T.Label()),
   limit: S.optional(S.Number.pipe(T.Query("limit"))),
   tags: S.optional(S.Array(S.String).pipe(T.Query("tag"))),
+  states: S.optional(S.Array(S.String).pipe(T.Query("state"), T.CommaDelimited())),
   trace: S.optional(S.String.pipe(T.Header("X-Trace-Id"))),
   displayName: S.optional(S.String.pipe(T.Body("display_name"))),
   secret: S.optional(S.String.pipe(SensitiveValue(), T.Body("secret_value"))),
@@ -110,11 +156,18 @@ const ThingOutput = S.Struct({
   secret: S.optional(S.String.pipe(SensitiveValue(), T.Body("secret_value"))),
 });
 
-const thingOp = (protocol: Layer.Layer<API.Protocol>, errors: ReadonlyArray<any> = []) =>
+// The test service declares core's status classes, as most SDKs do: a
+// failed response that no matcher fits becomes core's class for its status.
+const thingOp = (
+  protocol: Protocol<any, any>,
+  errors: ReadonlyArray<any> = [],
+  serviceErrors: ReadonlyArray<any> = API_ERRORS,
+) =>
   API.make(() => ({
     input: ThingInput,
     output: ThingOutput,
     errors: errors as any,
+    serviceErrors: serviceErrors as any,
     protocol,
   })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
 
@@ -125,6 +178,7 @@ const createThingWithErrors = thingOp(DefaultProtocol, [
   QuotaExceededOnCreate,
   Teapot,
   Gone,
+  KeyReused,
 ]);
 
 interface Recorded {
@@ -186,7 +240,7 @@ const bodyText = (request: HttpClientRequest.HttpClientRequest): string | undefi
 // Request
 // =============================================================================
 
-describe("makeRestProtocol request encoding", () => {
+describe("restProtocol request encoding", () => {
   test("builds path, query, header and JSON body members from the input schema", async () => {
     const recorded: Recorded = { requests: [] };
     await succeed(
@@ -205,6 +259,16 @@ describe("makeRestProtocol request encoding", () => {
     expect(request!.url).toBe("https://api.test/things/a%20b%2Fc?limit=5&tag=x&tag=y");
     expect(request!.headers["x-trace-id"]).toBe("trace-1");
     expect(JSON.parse(bodyText(request!)!)).toEqual({ display_name: "Widget" });
+  });
+
+  test("sends a CommaDelimited query list as one comma-separated parameter", async () => {
+    const recorded: Recorded = { requests: [] };
+    await succeed(
+      createThing({ id: "t1", states: ["running", "paused"] }),
+      fakeClient(() => json({}), recorded),
+      creds(),
+    );
+    expect(recorded.requests[0]!.url).toBe("https://api.test/things/t1?state=running%2Cpaused");
   });
 
   test("unwraps Redacted input values before serializing them", async () => {
@@ -239,7 +303,7 @@ describe("makeRestProtocol request encoding", () => {
   });
 
   test("a credentials failure fails the call before any request is sent", async () => {
-    const CredsFailProtocol = makeRestProtocol<Creds>({
+    const CredsFailProtocol = restProtocol({
       ...baseOptions,
       credentials: Effect.fail(new BadRequest({ message: "no creds" })),
     });
@@ -254,9 +318,9 @@ describe("makeRestProtocol request encoding", () => {
 
   test("baseUrl receives the operation's route", async () => {
     const targets: Array<unknown> = [];
-    const RoutingProtocol = makeRestProtocol<Creds>({
+    const RoutingProtocol = restProtocol({
       ...baseOptions,
-      baseUrl: (c, target) => {
+      baseUrl: (c: Creds, target) => {
         targets.push(target);
         return `https://routed.${c.host}`;
       },
@@ -273,7 +337,7 @@ describe("makeRestProtocol request encoding", () => {
 
   test("an error thrown by baseUrl fails the call instead of dying", async () => {
     const refusal = new BadRequest({ message: "scope missing" });
-    const RefusingProtocol = makeRestProtocol<Creds>({
+    const RefusingProtocol = restProtocol({
       ...baseOptions,
       baseUrl: () => {
         throw refusal;
@@ -285,12 +349,15 @@ describe("makeRestProtocol request encoding", () => {
       fakeClient(() => json({}), recorded),
       creds(),
     );
-    expect(error).toBe(refusal);
+    // The defect boundary (core/api) types it, as anything thrown under a call.
+    expect(error).toBeInstanceOf(SdkError);
+    expect(error.message).toBe(`distilled.operation threw: ${String(refusal)}`);
+    expect(error.cause).toBe(refusal);
     expect(recorded.requests).toHaveLength(0);
   });
 
   test("mapMemberHeader transforms member headers but not the auth headers", async () => {
-    const MappedHeaderProtocol = makeRestProtocol<Creds>({
+    const MappedHeaderProtocol = restProtocol({
       ...baseOptions,
       mapMemberHeader: (name, value) => `${name}=${value.toUpperCase()}`,
     });
@@ -305,7 +372,7 @@ describe("makeRestProtocol request encoding", () => {
   });
 
   test("unknownKeyToWire names input keys the schema does not model", async () => {
-    const SnakeProtocol = makeRestProtocol<Creds>({
+    const SnakeProtocol = restProtocol({
       ...baseOptions,
       unknownKeyToWire: (key) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
     });
@@ -329,7 +396,7 @@ describe("makeRestProtocol request encoding", () => {
   });
 });
 
-describe("makeRestProtocol raw request bodies", () => {
+describe("restProtocol raw request bodies", () => {
   // Shaped like Cloudflare R2 putObject: a raw body, a Content-Type header
   // member, and a declared bodyMediaType.
   const UploadInput = S.Struct({
@@ -390,13 +457,120 @@ describe("makeRestProtocol raw request bodies", () => {
     const request = await send(untypedUpload({ body: new Blob(["<p>"], { type: "text/html" }) }));
     expect(request.headers.get("content-type")).toBe("text/html");
   });
+
+  test("a RawBody member's text is sent as bytes, also with no declared media type", async () => {
+    const binary = op(
+      S.Struct({ body: S.optional(RawBody.pipe(T.HttpBody())) }).pipe(
+        T.Http({ method: "PUT", uri: "/blob" }),
+      ),
+    );
+    const request = await send(binary({ body: "plain text" }));
+    expect(request.headers.get("content-type")).toBe("application/octet-stream");
+    expect(await request.text()).toBe("plain text");
+  });
+
+  test("a stream body is sent as a stream, chunked unless a Content-Length member is set", async () => {
+    const parts = ["a", "bc", "def"].map((part) => new TextEncoder().encode(part));
+    const recorded: Recorded = { requests: [] };
+    await succeed(
+      upload({ key: "a.bin", body: Stream.fromIterable(parts) }),
+      fakeClient(() => json({}), recorded),
+      creds(),
+    );
+    const body = recorded.requests[0]!.body as HttpBody.Stream;
+    expect(body._tag).toBe("Stream");
+    expect(body.contentType).toBe("application/octet-stream");
+    expect(body.contentLength).toBeUndefined();
+    const sent = await Effect.runPromise(Stream.mkUint8Array(body.stream));
+    expect(new TextDecoder().decode(sent)).toBe("abcdef");
+
+    const Sized = S.Struct({
+      body: S.optional(S.Unknown.pipe(T.HttpBody())),
+      contentLength: S.optional(S.Number.pipe(T.Header("Content-Length"))),
+    }).pipe(T.Http({ method: "PUT", uri: "/blob", bodyMediaType: "application/octet-stream" }));
+    const sized: Recorded = { requests: [] };
+    await succeed(
+      op(Sized)({ body: Stream.fromIterable(parts), contentLength: 6 }),
+      fakeClient(() => json({}), sized),
+      creds(),
+    );
+    expect((sized.requests[0]!.body as HttpBody.Stream).contentLength).toBe(6);
+  });
+
+  test("a JSON body is sent under the Content-Type member, else as application/json", async () => {
+    // Shaped like a Kubernetes patch: the patch type is the Content-Type.
+    const patch = op(
+      S.Struct({
+        body: S.Unknown.pipe(T.HttpBody()),
+        contentType: S.optional(S.String.pipe(T.Header("Content-Type"))),
+      }).pipe(T.Http({ method: "PATCH", uri: "/things" })),
+    );
+    const merge = await send(
+      patch({ body: { spec: { replicas: 3 } }, contentType: "application/merge-patch+json" }),
+    );
+    expect(merge.headers.get("content-type")).toBe("application/merge-patch+json");
+    expect(await merge.text()).toBe('{"spec":{"replicas":3}}');
+    const plain = await send(patch({ body: { spec: { replicas: 3 } } }));
+    expect(plain.headers.get("content-type")).toBe("application/json");
+  });
+
+  test("an Extend input sends the base struct's fields as the body", async () => {
+    // Shaped like a flattened GCP request: the body struct, extended with the
+    // path and query members. A shadowed body field keeps its member binding.
+    const Firewall = L.suspend(() =>
+      L.Struct({ name: L.optional(L.String), sourceRanges: L.optional(L.Array(L.String)) }),
+    );
+    const patch = op(
+      L.suspend(() =>
+        L.Extend(
+          Firewall,
+          L.Struct({
+            project: L.String.pipe(T.Label()),
+            name: L.String.pipe(T.Label()),
+            requestId: L.optional(L.String.pipe(T.Query())),
+          }),
+        ).pipe(T.Http({ method: "PATCH", uri: "/projects/{project}/firewalls/{name}" })),
+      ),
+    );
+    const request = await send(
+      patch({ project: "p", name: "fw", requestId: "r", sourceRanges: ["10.0.0.0/8"] }),
+    );
+    expect(new URL(request.url).pathname).toBe("/projects/p/firewalls/fw");
+    expect(new URL(request.url).searchParams.get("requestId")).toBe("r");
+    expect(await request.text()).toBe('{"sourceRanges":["10.0.0.0/8"]}');
+  });
+
+  test("body fields go out under the Content-Type member; a set payload wins", async () => {
+    // Shaped like a flattened Kubernetes patch: resource fields for a merge
+    // patch, the `patch` payload for a JSON patch array.
+    const patch = op(
+      S.Struct({
+        contentType: S.String.pipe(T.Header("Content-Type")),
+        spec: S.optional(S.Unknown),
+        patch: S.optional(S.Unknown.pipe(T.HttpBody())),
+      }).pipe(T.Http({ method: "PATCH", uri: "/things" })),
+    );
+    const merge = await send(
+      patch({ contentType: "application/merge-patch+json", spec: { replicas: 3 } }),
+    );
+    expect(merge.headers.get("content-type")).toBe("application/merge-patch+json");
+    expect(await merge.text()).toBe('{"spec":{"replicas":3}}');
+    const json = await send(
+      patch({
+        contentType: "application/json-patch+json",
+        patch: [{ op: "replace", path: "/spec/replicas", value: 3 }],
+      }),
+    );
+    expect(json.headers.get("content-type")).toBe("application/json-patch+json");
+    expect(await json.text()).toBe('[{"op":"replace","path":"/spec/replicas","value":3}]');
+  });
 });
 
 // =============================================================================
 // Success responses
 // =============================================================================
 
-describe("makeRestProtocol success decoding", () => {
+describe("restProtocol success decoding", () => {
   test("maps wire keys to TS names and wraps sensitive members in Redacted", async () => {
     const out = await succeed(
       createThing({ id: "t1" }),
@@ -433,9 +607,49 @@ describe("makeRestProtocol success decoding", () => {
     expect(out).toEqual({});
   });
 
+  test("a 200 response whose body is JSON null returns null, in strict mode too", async () => {
+    const nullableOp = API.make(() => ({
+      input: ThingInput,
+      output: S.NullOr(S.Struct({ id: S.String })),
+      protocol: DefaultProtocol,
+    }));
+    const respond = fakeClient(() => json(null));
+    expect(await succeed(nullableOp({ id: "t1" }), respond, creds())).toBeNull();
+    expect(
+      await succeed(nullableOp({ id: "t1" }), respond, creds(), ResponseValidation.strict),
+    ).toBeNull();
+  });
+
+  test("an empty 200 body decodes to an empty string when the output is a string", async () => {
+    const getText = API.make(() => ({
+      input: S.Struct({ id: S.String.pipe(T.Label()) }).pipe(
+        T.Http({ method: "GET", uri: "/things/{id}/logs" }),
+      ),
+      output: S.String,
+      errors: [],
+      protocol: DefaultProtocol,
+    }));
+    const empty = await succeed(
+      getText({ id: "t1" }),
+      fakeClient(
+        () => new Response("", { status: 200, headers: { "content-type": "text/plain" } }),
+      ),
+      creds(),
+    );
+    expect(empty).toEqual("");
+    const text = await succeed(
+      getText({ id: "t1" }),
+      fakeClient(
+        () => new Response("done\n", { status: 200, headers: { "content-type": "text/plain" } }),
+      ),
+      creds(),
+    );
+    expect(text).toEqual("done\n");
+  });
+
   test("transformResponse runs on the parsed body before key mapping", async () => {
     const seen: Array<unknown> = [];
-    const UnwrapProtocol = makeRestProtocol<Creds>({
+    const UnwrapProtocol = restProtocol({
       ...baseOptions,
       transformResponse: (body) => {
         seen.push(body);
@@ -453,7 +667,7 @@ describe("makeRestProtocol success decoding", () => {
 
   test("transformResponse is not applied to error responses", async () => {
     let calls = 0;
-    const CountingProtocol = makeRestProtocol<Creds>({
+    const CountingProtocol = restProtocol({
       ...baseOptions,
       transformResponse: (body) => {
         calls++;
@@ -556,7 +770,7 @@ describe("makeRestProtocol success decoding", () => {
     expect(out).toEqual([{ id: "a" }, { id: "b" }]);
   });
 
-  test("BinaryResponse outputs return the body bytes untouched", async () => {
+  test("BinaryResponse outputs stream the body bytes untouched", async () => {
     const bytes = new Uint8Array([0, 255, 1, 128, 10]);
     const BinaryOutput = S.Unknown.pipe(BinaryResponse());
     const binaryOp = API.make(() => ({
@@ -565,16 +779,37 @@ describe("makeRestProtocol success decoding", () => {
       protocol: DefaultProtocol,
     })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
     const out = await succeed(
-      binaryOp({ id: "t1" }),
+      Effect.flatMap(binaryOp({ id: "t1" }), Stream.mkUint8Array),
       fakeClient(() => new Response(bytes, { status: 200 })),
       creds(),
     );
-    expect(out).toBeInstanceOf(Uint8Array);
     expect(Array.from(out)).toEqual(Array.from(bytes));
+  });
+
+  test("a BinaryResponse body member gets the byte stream and its output the headers", async () => {
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0x00]);
+    const binaryOp = API.make(() => ({
+      input: ThingInput,
+      output: S.Struct({
+        body: S.Unknown.pipe(RawResponse(), BinaryResponse()),
+        contentType: S.optional(S.String.pipe(T.Header("Content-Type"))),
+      }),
+      protocol: DefaultProtocol,
+    })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
+    const out = await succeed(
+      binaryOp({ id: "t1" }),
+      fakeClient(
+        () => new Response(bytes, { status: 200, headers: { "content-type": "image/jpeg" } }),
+      ),
+      creds(),
+    );
+    expect(out.contentType).toBe("image/jpeg");
+    const body = await Effect.runPromise(Stream.mkUint8Array(out.body));
+    expect(Array.from(body)).toEqual(Array.from(bytes));
   });
 });
 
-describe("makeRestProtocol body read failures", () => {
+describe("restProtocol body read failures", () => {
   // A body that errors mid-read, like a connection reset after the headers.
   const brokenBody = (status: number) =>
     new Response(
@@ -590,19 +825,23 @@ describe("makeRestProtocol body read failures", () => {
     expect(error.reason._tag).toBe("DecodeError");
   });
 
-  test("a BinaryResponse body read failure fails with HttpClientError", async () => {
+  test("a BinaryResponse body read failure fails its stream with HttpClientError", async () => {
     const binaryOp = API.make(() => ({
       input: ThingInput,
       output: S.Unknown.pipe(BinaryResponse()),
       protocol: DefaultProtocol,
     })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
-    const error = await failOn(() => brokenBody(200), binaryOp);
+    const error = await failWith(
+      Effect.flatMap(binaryOp({ id: "t1" }), Stream.mkUint8Array),
+      fakeClient(() => brokenBody(200)),
+      creds(),
+    );
     expect(error._tag).toBe("HttpClientError");
     expect(error.reason._tag).toBe("DecodeError");
   });
 });
 
-describe("makeRestProtocol label refusals", () => {
+describe("restProtocol label refusals", () => {
   test("a `..` label fails with InvalidInput and sends nothing", async () => {
     let sent = 0;
     const error = await failWith(
@@ -617,14 +856,68 @@ describe("makeRestProtocol label refusals", () => {
     expect(error.member).toBe("id");
     expect(sent).toBe(0);
   });
+
+  // `DELETE /things/` would address the collection `/things`.
+  test('a required `""` label fails with InvalidInput and sends nothing', async () => {
+    let sent = 0;
+    const error = await failWith(
+      createThingWithErrors({ id: "" }),
+      fakeClient(() => {
+        sent++;
+        return json({});
+      }),
+      creds(),
+    );
+    expect(error._tag).toBe("InvalidInput");
+    expect(error.member).toBe("id");
+    expect(sent).toBe(0);
+  });
+
+  test('a required `""` greedy label fails with InvalidInput', async () => {
+    const deleteObject = API.make(() => ({
+      input: L.Struct({ key: L.String.pipe(T.Label()) }).pipe(
+        T.Http({ method: "DELETE", uri: "/objects/{key+}" }),
+      ),
+      output: L.Struct({}),
+      protocol: DefaultProtocol,
+    })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
+    const error = await failWith(
+      deleteObject({ key: "" }),
+      fakeClient(() => json({})),
+      creds(),
+    );
+    expect(error._tag).toBe("InvalidInput");
+    expect(error.member).toBe("key");
+  });
+
+  test.each([
+    ['`""`', { name: "db", version: "" }],
+    ["omitted", { name: "db" }],
+  ])("an optional label that is %s sends an empty segment", async (_, input) => {
+    const getSecret = API.make(() => ({
+      input: L.Struct({
+        name: L.String.pipe(T.Label()),
+        version: L.optional(L.String.pipe(T.Label())),
+      }).pipe(T.Http({ method: "GET", uri: "/secrets/{name}/{version}" })),
+      output: L.Struct({}),
+      protocol: DefaultProtocol,
+    })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
+    const recorded: Recorded = { requests: [] };
+    await succeed(
+      getSecret(input),
+      fakeClient(() => json({}), recorded),
+      creds(),
+    );
+    expect(recorded.requests[0]!.url).toBe("https://api.test/secrets/db/");
+  });
 });
 
 // =============================================================================
 // Error responses
 // =============================================================================
 
-describe("makeRestProtocol typed error matching", () => {
-  test("a declared error whose status and message matcher match wins over the status map", async () => {
+describe("restProtocol typed error matching", () => {
+  test("a declared error whose status and message matcher match wins over the status class", async () => {
     const error = await failOn(() => json({ message: "thing is locked" }, 409));
     expect(error).toBeInstanceOf(ThingLocked);
     expect(error.message).toBe("thing is locked");
@@ -660,20 +953,102 @@ describe("makeRestProtocol typed error matching", () => {
     expect(error).toBeInstanceOf(Gone);
   });
 
+  test("a matched error's declared fields carry the body's values, with the matched code and message", async () => {
+    const error = await failOn(() =>
+      json(
+        {
+          code: "key_reused",
+          message: "key was used",
+          requestId: "req_1",
+          error: { details: { window: "day" } },
+          extra: true,
+        },
+        422,
+      ),
+    );
+    expect(error).toBeInstanceOf(KeyReused);
+    expect(error.requestId).toBe("req_1");
+    expect(error.error).toEqual({ details: { window: "day" } });
+    expect(error.code).toBe(0);
+    expect(error.message).toBe("key was used");
+    expect(error.extra).toBeUndefined();
+  });
+
   test("declared errors are ignored when nothing matches", async () => {
     const error = await failOn(() => json({ message: "thing is busy" }, 409));
     expect(error._tag).toBe("Conflict");
     expect(error.message).toBe("thing is busy");
   });
 
-  test("operations without declared errors fall straight to the status map", async () => {
+  test("operations without declared errors fall straight to the service's status class", async () => {
     const error = await failOn(() => json({ message: "thing is locked" }, 409), createThing);
     expect(error._tag).toBe("Conflict");
   });
 });
 
-describe("makeRestProtocol status mapping and fallbacks", () => {
-  test("mapped 4xx statuses become core HTTP errors with the envelope message", async () => {
+describe("restProtocol error response fields", () => {
+  const PlainOutput = S.Struct({ id: S.optional(S.String) });
+  const NestedProtocol = restProtocol({ ...baseOptions, errorFieldsAt: "/error" });
+  const plainOp = (protocol: Protocol<any, any>) =>
+    API.make(() => ({
+      input: ThingInput,
+      output: PlainOutput,
+      errors: [Nested, SlowDown, TypedBody] as any,
+      serviceErrors: API_ERRORS,
+      protocol,
+    })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
+  const plain = plainOp(DefaultProtocol);
+  const nested = plainOp(NestedProtocol);
+
+  test("a status class error carries the body and headers", async () => {
+    const error = await failOn(
+      () => json({ message: "busy", requestId: "req_7" }, 409, { "x-request-id": "req_7" }),
+      plain,
+    );
+    expect(error).toBeInstanceOf(Conflict);
+    expect(error.body).toEqual({ message: "busy", requestId: "req_7" });
+    expect(error.headers["x-request-id"]).toBe("req_7");
+  });
+
+  test("errorFieldsAt reads declared fields from the nested object, then the top level", async () => {
+    const error = await failOn(
+      () =>
+        json(
+          { error: { message: "no", status: "FAILED_PRECONDITION", details: [1] }, requestId: "r" },
+          412,
+        ),
+      nested,
+    );
+    expect(error).toBeInstanceOf(Nested);
+    expect(error.status).toBe("FAILED_PRECONDITION");
+    expect(error.details).toEqual([1]);
+    expect(error.requestId).toBe("r");
+  });
+
+  test("a typed body gets its keys mapped to TS names", async () => {
+    const error = await failOn(() => json({ message: "pay", request_id: "req_9" }, 402), plain);
+    expect(error).toBeInstanceOf(TypedBody);
+    expect(error.body).toMatchObject({ requestId: "req_9" });
+  });
+
+  test("a typed body that is not JSON stays the raw text", async () => {
+    const error = await failOn(() => new Response("<html>pay</html>", { status: 402 }), plain);
+    expect(error).toBeInstanceOf(TypedBody);
+    expect(error.body).toBe("<html>pay</html>");
+  });
+
+  test("a typed error that declares retryAfter gets the Retry-After hint", async () => {
+    const error = await failOn(
+      () => json({ code: "slow_down", message: "later" }, 409, { "retry-after": "7" }),
+      plain,
+    );
+    expect(error).toBeInstanceOf(SlowDown);
+    expect(Duration.toSeconds(error.retryAfter)).toBe(7);
+  });
+});
+
+describe("restProtocol status classes and fallbacks", () => {
+  test("declared 4xx statuses become core HTTP errors with the envelope message", async () => {
     const error = await failOn(() => json({ message: "no such thing" }, 404));
     expect(error).toBeInstanceOf(NotFound);
     expect(error.message).toBe("no such thing");
@@ -708,7 +1083,7 @@ describe("makeRestProtocol status mapping and fallbacks", () => {
     expect(error.retryAfter).toBeUndefined();
   });
 
-  test("unmapped 5xx statuses become a retryable InternalServerError", async () => {
+  test("undeclared 5xx statuses become a retryable InternalServerError", async () => {
     const error = await failOn(() => json({ message: "origin down" }, 521, { "retry-after": "3" }));
     expect(error).toBeInstanceOf(InternalServerError);
     expect(error.message).toBe("origin down");
@@ -716,7 +1091,7 @@ describe("makeRestProtocol status mapping and fallbacks", () => {
     expect(error.retryAfter).toBeUndefined();
   });
 
-  test("unmapped 4xx statuses go to the unknownError hook with the wire details", async () => {
+  test("undeclared 4xx statuses go to the unknownError hook with the wire details", async () => {
     const error = await failOn(() =>
       json({ code: "PAYMENT", message: "pay up" }, 402, { "x-id": "r1" }),
     );
@@ -747,7 +1122,7 @@ describe("makeRestProtocol status mapping and fallbacks", () => {
     expect(error.message).toBe("resource locked by another op");
   });
 
-  test("a non-JSON mapped error keeps the text as the message", async () => {
+  test("a non-JSON status class error keeps the text as the message", async () => {
     const error = await failOn(() => new Response("Service Unavailable", { status: 503 }));
     expect(error).toBeInstanceOf(ServiceUnavailable);
     expect(error.message).toBe("Service Unavailable");
@@ -761,22 +1136,26 @@ describe("makeRestProtocol status mapping and fallbacks", () => {
   });
 });
 
-class CustomNotFound extends Schema.TaggedError<CustomNotFound>()("CustomNotFound", {
-  message: Schema.String,
-  retryAfter: Schema.optional(Schema.Unknown),
-}) {}
+// The service's own class for a status: a class with a status matcher.
+class CustomNotFound extends T.applyErrorMatchers(
+  Schema.TaggedError<CustomNotFound>()("CustomNotFound", {
+    message: Schema.String,
+    retryAfter: Schema.optional(Schema.Unknown),
+  }),
+  [{ status: 404 }],
+) {}
 
-const CustomEnvelopeProtocol = makeRestProtocol<Creds>({
+const CustomEnvelopeProtocol = restProtocol({
   ...baseOptions,
   errorEnvelope: (body) => {
     const err = (body as { err?: { id?: number; text?: string } } | null)?.err;
     return err ? { code: err.id, message: err.text } : undefined;
   },
-  statusMap: { 404: CustomNotFound },
 });
-const customOp = thingOp(CustomEnvelopeProtocol, [QuotaExceeded]);
+// A service that declares only its own class, and none of core's.
+const customOp = thingOp(CustomEnvelopeProtocol, [QuotaExceeded], [CustomNotFound]);
 
-describe("makeRestProtocol errorEnvelope and statusMap options", () => {
+describe("restProtocol errorEnvelope option and a service's own status class", () => {
   test("a custom errorEnvelope supplies the code and message used for matching", async () => {
     const error = await failOn(() => json({ err: { id: 4001, text: "quota" } }, 400), customOp);
     expect(error).toBeInstanceOf(QuotaExceeded);
@@ -789,13 +1168,13 @@ describe("makeRestProtocol errorEnvelope and statusMap options", () => {
     expect(error.message).toBe("HTTP 404");
   });
 
-  test("a custom statusMap replaces the default map rather than extending it", async () => {
+  test("a service that declares only its own class gets none of core's status classes", async () => {
     const error = await failOn(() => json({ err: { text: "bad" } }, 400), customOp);
     expect(error).toBeInstanceOf(TestUnknownError);
     expect((error.info as RestErrorInfo).message).toBe("bad");
   });
 
-  test("unmapped 5xx still become InternalServerError with a custom statusMap", async () => {
+  test("undeclared 5xx still become InternalServerError when the service declares its own class", async () => {
     const error = await failOn(() => json({ err: { text: "boom" } }, 500), customOp);
     expect(error).toBeInstanceOf(InternalServerError);
     expect(error.message).toBe("boom");
@@ -872,5 +1251,38 @@ describe("Link-header pagination", () => {
     );
     expect(items).toEqual([{ id: "x" }]);
     expect(recorded.requests).toHaveLength(1);
+  });
+});
+
+describe("restProtocol raw body members", () => {
+  // Shaped like E2B's list endpoints: a bare JSON array body, with the next
+  // page token in a response header.
+  const PageOutput = S.Struct({
+    items: S.Array(S.Struct({ id: S.String })).pipe(RawResponse()),
+    nextToken: S.optional(S.String.pipe(T.Header("X-Next-Token"))),
+  });
+  const pageOp = API.make(() => ({
+    input: ThingInput,
+    output: PageOutput,
+    errors: [],
+    protocol: DefaultProtocol,
+  })) as unknown as (input: Record<string, unknown>) => Effect.Effect<any, any, any>;
+
+  test("a bare array body lands in the raw member, next to header members", async () => {
+    const out = await succeed(
+      pageOp({ id: "t1" }),
+      fakeClient(() => json([{ id: "a" }, { id: "b" }], 200, { "X-Next-Token": "page-2" })),
+      creds(),
+    );
+    expect(out).toEqual({ items: [{ id: "a" }, { id: "b" }], nextToken: "page-2" });
+  });
+
+  test("a missing header leaves the header member unset", async () => {
+    const out = await succeed(
+      pageOp({ id: "t1" }),
+      fakeClient(() => json([])),
+      creds(),
+    );
+    expect(out).toEqual({ items: [] });
   });
 });

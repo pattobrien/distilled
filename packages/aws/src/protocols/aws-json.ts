@@ -17,30 +17,36 @@
  *   (clients must accept either format for both protocols)
  */
 
-import * as Effect from "effect/Effect";
-import type * as Schema from "effect/Schema";
-import type * as AST from "effect/SchemaAST";
-import type { Operation } from "../client/operation.ts";
+import type { Operation } from "@distilled.cloud/s3/client/operation";
 import {
   Unreadable,
   type ProtocolImpl,
   type ProtocolHandler,
   type TextResponse,
-} from "../client/protocol.ts";
-import type { Request } from "../client/request.ts";
-import type { Response } from "../client/response.ts";
+} from "@distilled.cloud/s3/client/protocol";
+import type { Request } from "@distilled.cloud/s3/client/request";
+import type { Response } from "@distilled.cloud/s3/client/response";
+import { getEncodedPropertySignatures, getIdentifier } from "@distilled.cloud/s3/util/ast";
+import { errorBody, inputEncoderSync, outputBody } from "@distilled.cloud/s3/util/codec";
+import {
+  extractJsonErrorCode,
+  extractJsonErrorData,
+  sanitizeErrorCode,
+} from "@distilled.cloud/s3/util/error";
+import { readStreamAsText, type StreamBody } from "@distilled.cloud/s3/util/stream";
+import * as Effect from "effect/Effect";
+import type * as Schema from "effect/Schema";
+import type * as AST from "effect/SchemaAST";
 import { ParseError } from "../errors.ts";
 import {
+  getAnnotationUnwrap,
   getAwsApiService,
   getEventSchema,
+  protocolSymbol,
   isOutputEventStream,
   isStreamingType,
   eventStreamWith,
 } from "../traits.ts";
-import { getEncodedPropertySignatures, getIdentifier } from "../util/ast.ts";
-import { errorBody, inputEncoderSync, outputBody } from "../util/codec.ts";
-import { extractJsonErrorCode, extractJsonErrorData, sanitizeErrorCode } from "../util/error.ts";
-import { readStreamAsText } from "../util/stream.ts";
 
 /** AWS JSON 1.0 Protocol */
 export const awsJson1_0Protocol = /*@__PURE__*/ createAwsJsonProtocol("1.0");
@@ -74,6 +80,9 @@ function createAwsJsonProtocol(version: "1.0" | "1.1"): ProtocolImpl {
 
     // Build X-Amz-Target from the identifier structure
     const targetHeader = buildXAmzTarget(inputAst, operationName);
+    const queryCompatible =
+      getAnnotationUnwrap<{ awsQueryCompatible?: boolean }>(inputAst, protocolSymbol)
+        ?.awsQueryCompatible === true;
 
     // Check for streaming output member (event stream)
     let streamingOutputProp:
@@ -108,6 +117,7 @@ function createAwsJsonProtocol(version: "1.0" | "1.1"): ProtocolImpl {
           "X-Amz-Target": targetHeader,
         },
       };
+      if (queryCompatible) request.headers["x-amzn-query-mode"] = "true";
 
       request.body = JSON.stringify(encoded ?? {});
 
@@ -116,10 +126,11 @@ function createAwsJsonProtocol(version: "1.0" | "1.1"): ProtocolImpl {
 
     const deserializeText = (response: TextResponse): unknown => {
       const bodyText = response.body;
-      // Parse JSON body (reviver converts null -> undefined since AWS returns null for absent fields)
+      // Parse JSON body. A null is kept: the codec reads it as an absent
+      // member, and keeps it in a `@sparse` list or map.
       if (bodyText) {
         try {
-          const parsed = JSON.parse(bodyText, (_, v) => (v === null ? undefined : v));
+          const parsed = JSON.parse(bodyText);
           if (parsed && typeof parsed === "object") {
             return parsed as Record<string, unknown>;
           }
@@ -149,7 +160,7 @@ function createAwsJsonProtocol(version: "1.0" | "1.1"): ProtocolImpl {
           return Effect.succeed({
             [streamingOutputProp.name]: eventStreamWith(streamingOutputProp.eventSchema, (codec) =>
               codec.parseEventStreamToUnion(
-                response.body as ReadableStream<Uint8Array>,
+                response.body as StreamBody,
                 undefined,
                 streamingOutputProp.eventSchema,
               ),

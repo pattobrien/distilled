@@ -25,15 +25,15 @@ export {
 } from "@distilled.cloud/core/errors";
 import * as Category from "@distilled.cloud/core/category";
 import type { DefaultErrors as CoreDefaultErrors } from "@distilled.cloud/core/errors";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 // Unknown Typesense error - returned when an error code is not recognized
 export class UnknownTypesenseError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownTypesenseError>()("UnknownTypesenseError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownTypesenseError>()(
+    "UnknownTypesenseError",
+    UnknownErrorFields,
+  ) {}
 
 // Schema parse error wrapper
 export class TypesenseParseError
@@ -53,3 +53,11 @@ export type ClientErrors = TypesenseParseError | UnknownTypesenseError;
  * core plus the client-level fallback/decode errors.
  */
 export type DefaultErrors = CoreDefaultErrors | ClientErrors;
+
+/**
+ * The errors declared on the Typesense service: any operation can return them,
+ * and every generated operation lists them as its `serviceErrors`. Today that
+ * is each of core's status classes (401, 403, 404, 429, the 5xx ...).
+ */
+export const TypesenseServiceErrors = API_ERRORS;
+export type TypesenseServiceError = InstanceType<(typeof TypesenseServiceErrors)[number]>;

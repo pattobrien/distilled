@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -21,7 +23,7 @@ const ver = /*@__PURE__*/ T.ServiceVersion("2013-04-15");
 const proto = /*@__PURE__*/ T.AwsProtocolsAwsJson1_1();
 const rules = /*@__PURE__*/ T.EndpointResolver(
   (p, _) => {
-    const { Region, UseDualStack = false, UseFIPS = false, Endpoint } = p;
+    const { UseDualStack = false, UseFIPS = false, Endpoint, Region } = p;
     const e = (u: unknown, p = {}, h = {}): T.EndpointResolverResult => ({
       type: "endpoint" as const,
       endpoint: { url: u as string, properties: p, headers: h },
@@ -30,8 +32,9 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
       type: "error" as const,
       message: m as string,
     });
-    const _p0 = () => ({
-      authSchemes: [{ name: "sigv4", signingName: "support", signingRegion: "us-gov-west-1" }],
+    const _p0 = () => ({ authSchemes: [{ name: "sigv4", signingRegion: "cn-north-1" }] });
+    const _p1 = (_0: unknown) => ({
+      authSchemes: [{ name: "sigv4", signingRegion: `${_.getAttr(_0, "implicitGlobalRegion")}` }],
     });
     if (Endpoint != null) {
       if (UseFIPS === true) {
@@ -47,78 +50,32 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
         const PartitionResult = _.partition(Region);
         if (PartitionResult != null && PartitionResult !== false) {
           if (
-            _.getAttr(PartitionResult, "name") === "aws" &&
-            UseFIPS === false &&
-            UseDualStack === false
-          ) {
-            return e(
-              "https://support.us-east-1.amazonaws.com",
-              {
-                authSchemes: [
-                  { name: "sigv4", signingName: "support", signingRegion: "us-east-1" },
-                ],
-              },
-              {},
-            );
-          }
-          if (
             _.getAttr(PartitionResult, "name") === "aws-cn" &&
             UseFIPS === false &&
             UseDualStack === false
           ) {
-            return e(
-              "https://support.cn-north-1.amazonaws.com.cn",
-              {
-                authSchemes: [
-                  { name: "sigv4", signingName: "support", signingRegion: "cn-north-1" },
-                ],
-              },
-              {},
-            );
+            return e("https://support.cn-north-1.amazonaws.com.cn", _p0(), {});
           }
           if (
-            _.getAttr(PartitionResult, "name") === "aws-us-gov" &&
-            UseFIPS === false &&
-            UseDualStack === false
-          ) {
-            return e("https://support.us-gov-west-1.amazonaws.com", _p0(), {});
-          }
-          if (
-            _.getAttr(PartitionResult, "name") === "aws-us-gov" &&
+            _.getAttr(PartitionResult, "name") === "aws-cn" &&
             UseFIPS === true &&
             UseDualStack === false
           ) {
-            return e("https://support.us-gov-west-1.amazonaws.com", _p0(), {});
+            return e("https://support-fips.cn-north-1.amazonaws.com.cn", _p0(), {});
           }
           if (
-            _.getAttr(PartitionResult, "name") === "aws-iso" &&
+            _.getAttr(PartitionResult, "name") === "aws-cn" &&
             UseFIPS === false &&
-            UseDualStack === false
+            UseDualStack === true
           ) {
-            return e(
-              "https://support.us-iso-east-1.c2s.ic.gov",
-              {
-                authSchemes: [
-                  { name: "sigv4", signingName: "support", signingRegion: "us-iso-east-1" },
-                ],
-              },
-              {},
-            );
+            return e("https://support.cn-north-1.api.amazonwebservices.com.cn", _p0(), {});
           }
           if (
-            _.getAttr(PartitionResult, "name") === "aws-iso-b" &&
-            UseFIPS === false &&
-            UseDualStack === false
+            _.getAttr(PartitionResult, "name") === "aws-cn" &&
+            UseFIPS === true &&
+            UseDualStack === true
           ) {
-            return e(
-              "https://support.us-isob-east-1.sc2s.sgov.gov",
-              {
-                authSchemes: [
-                  { name: "sigv4", signingName: "support", signingRegion: "us-isob-east-1" },
-                ],
-              },
-              {},
-            );
+            return e("https://support-fips.cn-north-1.api.amazonwebservices.com.cn", _p0(), {});
           }
           if (UseFIPS === true && UseDualStack === true) {
             if (
@@ -126,34 +83,46 @@ const rules = /*@__PURE__*/ T.EndpointResolver(
               true === _.getAttr(PartitionResult, "supportsDualStack")
             ) {
               return e(
-                `https://support-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                `https://support-fips.${_.getAttr(PartitionResult, "implicitGlobalRegion")}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                _p1(PartitionResult),
+                {},
               );
             }
             return err(
               "FIPS and DualStack are enabled, but this partition does not support one or both",
             );
           }
-          if (UseFIPS === true) {
+          if (UseFIPS === true && UseDualStack === false) {
             if (_.getAttr(PartitionResult, "supportsFIPS") === true) {
-              return e(`https://support-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
+              return e(
+                `https://support-fips.${_.getAttr(PartitionResult, "implicitGlobalRegion")}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+                _p1(PartitionResult),
+                {},
+              );
             }
             return err("FIPS is enabled but this partition does not support FIPS");
           }
-          if (UseDualStack === true) {
+          if (UseFIPS === false && UseDualStack === true) {
             if (true === _.getAttr(PartitionResult, "supportsDualStack")) {
               return e(
-                `https://support.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                `https://support.${_.getAttr(PartitionResult, "implicitGlobalRegion")}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+                _p1(PartitionResult),
+                {},
               );
             }
             return err("DualStack is enabled but this partition does not support DualStack");
           }
-          return e(`https://support.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
+          return e(
+            `https://support.${_.getAttr(PartitionResult, "implicitGlobalRegion")}.${_.getAttr(PartitionResult, "dnsSuffix")}`,
+            _p1(PartitionResult),
+            {},
+          );
         }
       }
     }
     return err("Invalid Configuration: Missing Region");
   },
-  '{"url":"https://support.us-east-1.{D}","properties":{"authSchemes":[{"name":"sigv4","signingName":"support","signingRegion":"us-east-1"}]},"headers":{}}',
+  '{"url":"https://support.us-east-1.{D}","properties":{"authSchemes":[{"name":"sigv4","signingRegion":"us-east-1"}]},"headers":{}}',
   [
     "us-gov-west-1",
     "us-gov-east-1",
@@ -245,7 +214,7 @@ export class ThrottlingException
       /*@__PURE__*/ T.AwsQueryError({ code: "Throttling", httpResponseCode: 400 }),
       /*@__PURE__*/ T.HttpError(400),
     ),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withBadRequestError, C.withThrottlingError, C.withRetryableError) {}
 export class UploadIdNotFound
   extends /*@__PURE__*/ S.TaggedError<UploadIdNotFound>()("UploadIdNotFound", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -254,20 +223,20 @@ export type AttachmentSetId = string;
 export type FileName = string;
 export type Data = Uint8Array;
 export interface Attachment {
-  fileName?: string;
-  data?: Uint8Array;
+  fileName?: string | undefined;
+  data?: Uint8Array | undefined;
 }
 export type Attachments = Attachment[];
 export type NullableBooleanType = boolean;
 export interface AddAttachmentsToSetRequest {
-  attachmentSetId?: string;
+  attachmentSetId?: string | undefined;
   attachments: Attachment[];
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export type ExpiryTime = string;
 export interface AddAttachmentsToSetResponse {
-  attachmentSetId?: string;
-  expiryTime?: string;
+  attachmentSetId?: string | undefined;
+  expiryTime?: string | undefined;
 }
 export type CaseId = string;
 export type CommunicationBody = string;
@@ -276,16 +245,16 @@ export type CcEmailAddressList = string[];
 export type UploadId = string;
 export type UploadIds = string[];
 export interface AddCommunicationToCaseRequest {
-  caseId?: string;
+  caseId?: string | undefined;
   communicationBody: string;
-  ccEmailAddresses?: string[];
-  attachmentSetId?: string;
-  uploadIds?: string[];
-  dryRun?: boolean;
+  ccEmailAddresses?: string[] | undefined;
+  attachmentSetId?: string | undefined;
+  uploadIds?: string[] | undefined;
+  dryRun?: boolean | undefined;
 }
 export type Result = boolean;
 export interface AddCommunicationToCaseResponse {
-  result?: boolean;
+  result?: boolean | undefined;
 }
 export type FieldIntegerValue = number;
 export type ETag = string;
@@ -297,7 +266,7 @@ export type CompletedUploadList = CompletedUpload[];
 export interface CompleteAttachmentUploadRequest {
   uploadId: string;
   completedUploads: CompletedUpload[];
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export type UploadStatus = "attachment-ready" | "attachment-not-ready" | "failed" | (string & {});
 export interface CompleteAttachmentUploadResponse {
@@ -311,40 +280,40 @@ export type Language = string;
 export type IssueType = string;
 export interface CreateCaseRequest {
   subject: string;
-  serviceCode?: string;
-  severityCode?: string;
-  categoryCode?: string;
+  serviceCode?: string | undefined;
+  severityCode?: string | undefined;
+  categoryCode?: string | undefined;
   communicationBody: string;
-  ccEmailAddresses?: string[];
-  language?: string;
-  issueType?: string;
-  attachmentSetId?: string;
-  uploadIds?: string[];
-  dryRun?: boolean;
+  ccEmailAddresses?: string[] | undefined;
+  language?: string | undefined;
+  issueType?: string | undefined;
+  attachmentSetId?: string | undefined;
+  uploadIds?: string[] | undefined;
+  dryRun?: boolean | undefined;
 }
 export interface CreateCaseResponse {
-  caseId?: string;
+  caseId?: string | undefined;
 }
 export type AttachmentId = string;
 export interface DescribeAttachmentRequest {
   attachmentId: string;
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export interface DescribeAttachmentResponse {
-  attachment?: Attachment;
+  attachment?: Attachment | undefined;
 }
 export interface DescribeAttachmentUploadStatusRequest {
   uploadId: string;
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export interface UploadProgress {
-  totalParts?: number;
-  completedPartsCount?: number;
+  totalParts?: number | undefined;
+  completedPartsCount?: number | undefined;
 }
 export interface DescribeAttachmentUploadStatusResponse {
   uploadStatus: UploadStatus;
   fileName: string;
-  uploadProgress?: UploadProgress;
+  uploadProgress?: UploadProgress | undefined;
 }
 export type CaseIdList = string[];
 export type DisplayId = string;
@@ -355,16 +324,16 @@ export type NextToken = string;
 export type MaxResults = number;
 export type IncludeCommunications = boolean;
 export interface DescribeCasesRequest {
-  caseIdList?: string[];
-  displayId?: string;
-  afterTime?: string;
-  beforeTime?: string;
-  includeResolvedCases?: boolean;
-  nextToken?: string;
-  maxResults?: number;
-  language?: string;
-  includeCommunications?: boolean;
-  dryRun?: boolean;
+  caseIdList?: string[] | undefined;
+  displayId?: string | undefined;
+  afterTime?: string | undefined;
+  beforeTime?: string | undefined;
+  includeResolvedCases?: boolean | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  language?: string | undefined;
+  includeCommunications?: boolean | undefined;
+  dryRun?: boolean | undefined;
 }
 export type Status = string;
 export type ServiceCode = string;
@@ -372,121 +341,121 @@ export type SubmittedBy = string;
 export type TimeCreated = string;
 export type ValidatedCommunicationBody = string;
 export interface AttachmentDetails {
-  attachmentId?: string;
-  fileName?: string;
+  attachmentId?: string | undefined;
+  fileName?: string | undefined;
 }
 export type AttachmentSet = AttachmentDetails[];
 export interface Communication {
-  caseId?: string;
-  body?: string;
-  submittedBy?: string;
-  timeCreated?: string;
-  attachments?: AttachmentDetails[];
-  attachmentSet?: AttachmentDetails[];
+  caseId?: string | undefined;
+  body?: string | undefined;
+  submittedBy?: string | undefined;
+  timeCreated?: string | undefined;
+  attachments?: AttachmentDetails[] | undefined;
+  attachmentSet?: AttachmentDetails[] | undefined;
 }
 export type CommunicationList = Communication[];
 export interface RecentCaseCommunications {
-  communications?: Communication[];
-  nextToken?: string;
+  communications?: Communication[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface CaseDetails {
-  caseId?: string;
-  displayId?: string;
-  subject?: string;
-  status?: string;
-  serviceCode?: string;
-  categoryCode?: string;
-  severityCode?: string;
-  submittedBy?: string;
-  timeCreated?: string;
-  recentCommunications?: RecentCaseCommunications;
-  ccEmailAddresses?: string[];
-  language?: string;
+  caseId?: string | undefined;
+  displayId?: string | undefined;
+  subject?: string | undefined;
+  status?: string | undefined;
+  serviceCode?: string | undefined;
+  categoryCode?: string | undefined;
+  severityCode?: string | undefined;
+  submittedBy?: string | undefined;
+  timeCreated?: string | undefined;
+  recentCommunications?: RecentCaseCommunications | undefined;
+  ccEmailAddresses?: string[] | undefined;
+  language?: string | undefined;
 }
 export type CaseList = CaseDetails[];
 export interface DescribeCasesResponse {
-  cases?: CaseDetails[];
-  nextToken?: string;
+  cases?: CaseDetails[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeCommunicationsRequest {
   caseId: string;
-  beforeTime?: string;
-  afterTime?: string;
-  nextToken?: string;
-  maxResults?: number;
-  dryRun?: boolean;
+  beforeTime?: string | undefined;
+  afterTime?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  dryRun?: boolean | undefined;
 }
 export interface DescribeCommunicationsResponse {
-  communications?: Communication[];
-  nextToken?: string;
+  communications?: Communication[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface DescribeCreateCaseOptionsRequest {
   issueType: string;
   serviceCode: string;
   language: string;
   categoryCode: string;
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export type ValidatedLanguageAvailability = string;
 export type Type = string;
 export type StartTime = string;
 export type EndTime = string;
 export interface SupportedHour {
-  startTime?: string;
-  endTime?: string;
+  startTime?: string | undefined;
+  endTime?: string | undefined;
 }
 export type SupportedHoursList = SupportedHour[];
 export type ValidatedDateTime = string;
 export interface DateInterval {
-  startDateTime?: string;
-  endDateTime?: string;
+  startDateTime?: string | undefined;
+  endDateTime?: string | undefined;
 }
 export type DatesWithoutSupportList = DateInterval[];
 export interface CommunicationTypeOptions {
-  type?: string;
-  supportedHours?: SupportedHour[];
-  datesWithoutSupport?: DateInterval[];
+  type?: string | undefined;
+  supportedHours?: SupportedHour[] | undefined;
+  datesWithoutSupport?: DateInterval[] | undefined;
 }
 export type CommunicationTypeOptionsList = CommunicationTypeOptions[];
 export interface DescribeCreateCaseOptionsResponse {
-  languageAvailability?: string;
-  communicationTypes?: CommunicationTypeOptions[];
+  languageAvailability?: string | undefined;
+  communicationTypes?: CommunicationTypeOptions[] | undefined;
 }
 export type ServiceCodeList = string[];
 export interface DescribeServicesRequest {
-  serviceCodeList?: string[];
-  language?: string;
-  dryRun?: boolean;
+  serviceCodeList?: string[] | undefined;
+  language?: string | undefined;
+  dryRun?: boolean | undefined;
 }
 export type ServiceName = string;
 export type CategoryName = string;
 export interface Category {
-  code?: string;
-  name?: string;
+  code?: string | undefined;
+  name?: string | undefined;
 }
 export type CategoryList = Category[];
 export interface Service {
-  code?: string;
-  name?: string;
-  categories?: Category[];
+  code?: string | undefined;
+  name?: string | undefined;
+  categories?: Category[] | undefined;
 }
 export type ServiceList = Service[];
 export interface DescribeServicesResponse {
-  services?: Service[];
+  services?: Service[] | undefined;
 }
 export interface DescribeSeverityLevelsRequest {
-  language?: string;
-  dryRun?: boolean;
+  language?: string | undefined;
+  dryRun?: boolean | undefined;
 }
 export type SeverityLevelCode = string;
 export type SeverityLevelName = string;
 export interface SeverityLevel {
-  code?: string;
-  name?: string;
+  code?: string | undefined;
+  name?: string | undefined;
 }
 export type SeverityLevelsList = SeverityLevel[];
 export interface DescribeSeverityLevelsResponse {
-  severityLevels?: SeverityLevel[];
+  severityLevels?: SeverityLevel[] | undefined;
 }
 export type ValidatedIssueTypeString = string;
 export type ValidatedServiceCode = string;
@@ -495,22 +464,22 @@ export interface DescribeSupportedLanguagesRequest {
   issueType: string;
   serviceCode: string;
   categoryCode: string;
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export type Code = string;
 export type Display = string;
 export interface SupportedLanguage {
-  code?: string;
-  language?: string;
-  display?: string;
+  code?: string | undefined;
+  language?: string | undefined;
+  display?: string | undefined;
 }
 export type SupportedLanguagesList = SupportedLanguage[];
 export interface DescribeSupportedLanguagesResponse {
-  supportedLanguages?: SupportedLanguage[];
+  supportedLanguages?: SupportedLanguage[] | undefined;
 }
-export type StringList = string[];
+export type StringList = (string | null)[];
 export interface DescribeTrustedAdvisorCheckRefreshStatusesRequest {
-  checkIds: string[];
+  checkIds: (string | null)[];
 }
 export interface TrustedAdvisorCheckRefreshStatus {
   checkId: string;
@@ -523,7 +492,7 @@ export interface DescribeTrustedAdvisorCheckRefreshStatusesResponse {
 }
 export interface DescribeTrustedAdvisorCheckResultRequest {
   checkId: string;
-  language?: string;
+  language?: string | undefined;
 }
 export interface TrustedAdvisorResourcesSummary {
   resourcesProcessed: number;
@@ -536,14 +505,14 @@ export interface TrustedAdvisorCostOptimizingSummary {
   estimatedPercentMonthlySavings: number;
 }
 export interface TrustedAdvisorCategorySpecificSummary {
-  costOptimizing?: TrustedAdvisorCostOptimizingSummary;
+  costOptimizing?: TrustedAdvisorCostOptimizingSummary | undefined;
 }
 export interface TrustedAdvisorResourceDetail {
   status: string;
-  region?: string;
+  region?: string | undefined;
   resourceId: string;
-  isSuppressed?: boolean;
-  metadata: string[];
+  isSuppressed?: boolean | undefined;
+  metadata: (string | null)[];
 }
 export type TrustedAdvisorResourceDetailList = TrustedAdvisorResourceDetail[];
 export interface TrustedAdvisorCheckResult {
@@ -555,7 +524,7 @@ export interface TrustedAdvisorCheckResult {
   flaggedResources: TrustedAdvisorResourceDetail[];
 }
 export interface DescribeTrustedAdvisorCheckResultResponse {
-  result?: TrustedAdvisorCheckResult;
+  result?: TrustedAdvisorCheckResult | undefined;
 }
 export interface DescribeTrustedAdvisorChecksRequest {
   language: string;
@@ -565,20 +534,20 @@ export interface TrustedAdvisorCheckDescription {
   name: string;
   description: string;
   category: string;
-  metadata: string[];
+  metadata: (string | null)[];
 }
 export type TrustedAdvisorCheckList = TrustedAdvisorCheckDescription[];
 export interface DescribeTrustedAdvisorChecksResponse {
   checks: TrustedAdvisorCheckDescription[];
 }
 export interface DescribeTrustedAdvisorCheckSummariesRequest {
-  checkIds: string[];
+  checkIds: (string | null)[];
 }
 export interface TrustedAdvisorCheckSummary {
   checkId: string;
   timestamp: string;
   status: string;
-  hasFlaggedResources?: boolean;
+  hasFlaggedResources?: boolean | undefined;
   resourcesSummary: TrustedAdvisorResourcesSummary;
   categorySpecificSummary: TrustedAdvisorCategorySpecificSummary;
 }
@@ -588,7 +557,7 @@ export interface DescribeTrustedAdvisorCheckSummariesResponse {
 }
 export interface GetAttachmentDownloadLinkRequest {
   attachmentId: string;
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 }
 export type HttpsUrl = string;
 export interface DownloadUrl {
@@ -604,14 +573,14 @@ export type StartIndex = number;
 export type EndIndex = number;
 export interface UploadRange {
   startIndex: number;
-  endIndex?: number;
+  endIndex?: number | undefined;
 }
 export interface GetAttachmentUploadLinksRequest {
   fileName: string;
-  fileSizeBytes?: number;
-  uploadId?: string;
-  uploadRange?: UploadRange;
-  dryRun?: boolean;
+  fileSizeBytes?: number | undefined;
+  uploadId?: string | undefined;
+  uploadRange?: UploadRange | undefined;
+  dryRun?: boolean | undefined;
 }
 export type PartSizeBytes = number;
 export interface UploadUrl {
@@ -624,7 +593,7 @@ export interface GetAttachmentUploadLinksResponse {
   uploadId: string;
   partSizeBytes: number;
   totalParts: number;
-  nextIndex?: number;
+  nextIndex?: number | undefined;
   uploadUrls: UploadUrl[];
 }
 export interface RefreshTrustedAdvisorCheckRequest {
@@ -634,21 +603,21 @@ export interface RefreshTrustedAdvisorCheckResponse {
   status: TrustedAdvisorCheckRefreshStatus;
 }
 export interface ResolveCaseRequest {
-  caseId?: string;
-  dryRun?: boolean;
+  caseId?: string | undefined;
+  dryRun?: boolean | undefined;
 }
 export type CaseStatus = string;
 export interface ResolveCaseResponse {
-  initialCaseStatus?: string;
-  finalCaseStatus?: string;
+  initialCaseStatus?: string | undefined;
+  finalCaseStatus?: string | undefined;
 }
 export type ErrorMessage = string;
 export type AvailabilityErrorMessage = string;
 export type CoralAvailabilityThrottlingReason = string;
 export type CoralAvailabilityThrottledResource = string;
 export interface ThrottlingReason {
-  reason?: string;
-  resource?: string;
+  reason?: string | undefined;
+  resource?: string | undefined;
 }
 export type ThrottlingReasonList = ThrottlingReason[];
 export type AddAttachmentsToSetError =
@@ -675,7 +644,7 @@ export type AddAttachmentsToSetError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const addAttachmentsToSet: API.OperationMethod<
-  AddAttachmentsToSetRequest,
+  AddAttachmentsToSetRequest & RegionInput,
   AddAttachmentsToSetResponse,
   AddAttachmentsToSetError,
   Credentials | HttpClient.HttpClient
@@ -690,6 +659,7 @@ export const addAttachmentsToSet: API.OperationMethod<
     DryRunOperationException,
     InternalServerError,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddAttachmentsToSet",
@@ -732,7 +702,7 @@ export type AddCommunicationToCaseError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const addCommunicationToCase: API.OperationMethod<
-  AddCommunicationToCaseRequest,
+  AddCommunicationToCaseRequest & RegionInput,
   AddCommunicationToCaseResponse,
   AddCommunicationToCaseError,
   Credentials | HttpClient.HttpClient
@@ -746,6 +716,7 @@ export const addCommunicationToCase: API.OperationMethod<
     DryRunOperationException,
     InternalServerError,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddCommunicationToCase",
@@ -768,7 +739,7 @@ export type CompleteAttachmentUploadError =
  * become `attachment-ready` before passing the `uploadId` to CreateCase or AddCommunicationToCase.
  */
 export const completeAttachmentUpload: API.OperationMethod<
-  CompleteAttachmentUploadRequest,
+  CompleteAttachmentUploadRequest & RegionInput,
   CompleteAttachmentUploadResponse,
   CompleteAttachmentUploadError,
   Credentials | HttpClient.HttpClient
@@ -776,6 +747,7 @@ export const completeAttachmentUpload: API.OperationMethod<
   input: __S(42, __c5, 2) as any as S.Schema<CompleteAttachmentUploadRequest>,
   output: __S(43, __c5, 3) as any as S.Schema<CompleteAttachmentUploadResponse>,
   errors: [DryRunOperationException, InternalServerError, UploadIdNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CompleteAttachmentUpload",
@@ -829,7 +801,7 @@ export type CreateCaseError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const createCase: API.OperationMethod<
-  CreateCaseRequest,
+  CreateCaseRequest & RegionInput,
   CreateCaseResponse,
   CreateCaseError,
   Credentials | HttpClient.HttpClient
@@ -843,6 +815,7 @@ export const createCase: API.OperationMethod<
     DryRunOperationException,
     InternalServerError,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCase",
@@ -881,7 +854,7 @@ export type DescribeAttachmentError =
  * use to download the attachment directly.
  */
 export const describeAttachment: API.OperationMethod<
-  DescribeAttachmentRequest,
+  DescribeAttachmentRequest & RegionInput,
   DescribeAttachmentResponse,
   DescribeAttachmentError,
   Credentials | HttpClient.HttpClient
@@ -894,6 +867,7 @@ export const describeAttachment: API.OperationMethod<
     DryRunOperationException,
     InternalServerError,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAttachment",
@@ -926,7 +900,7 @@ export type DescribeAttachmentUploadStatusError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const describeAttachmentUploadStatus: API.OperationMethod<
-  DescribeAttachmentUploadStatusRequest,
+  DescribeAttachmentUploadStatusRequest & RegionInput,
   DescribeAttachmentUploadStatusResponse,
   DescribeAttachmentUploadStatusError,
   Credentials | HttpClient.HttpClient
@@ -934,6 +908,7 @@ export const describeAttachmentUploadStatus: API.OperationMethod<
   input: __S(64, __c8, 0) as any as S.Schema<DescribeAttachmentUploadStatusRequest>,
   output: __S(66, __c8, 2) as any as S.Schema<DescribeAttachmentUploadStatusResponse>,
   errors: [DryRunOperationException, InternalServerError, UploadIdNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAttachmentUploadStatus",
@@ -985,7 +960,7 @@ export type DescribeCasesError =
  * smaller.
  */
 export const describeCases: API.PaginatedOperationMethod<
-  DescribeCasesRequest,
+  DescribeCasesRequest & RegionInput,
   DescribeCasesResponse,
   DescribeCasesError,
   Credentials | HttpClient.HttpClient,
@@ -994,6 +969,7 @@ export const describeCases: API.PaginatedOperationMethod<
   input: __S(72, __c9, 0) as any as S.Schema<DescribeCasesRequest>,
   output: __S(76, __c9, 4) as any as S.Schema<DescribeCasesResponse>,
   errors: [CaseIdNotFound, DryRunOperationException, InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCases",
@@ -1048,7 +1024,7 @@ export type DescribeCommunicationsError =
  * smaller.
  */
 export const describeCommunications: API.PaginatedOperationMethod<
-  DescribeCommunicationsRequest,
+  DescribeCommunicationsRequest & RegionInput,
   DescribeCommunicationsResponse,
   DescribeCommunicationsError,
   Credentials | HttpClient.HttpClient,
@@ -1057,6 +1033,7 @@ export const describeCommunications: API.PaginatedOperationMethod<
   input: __S(88, __c11, 0) as any as S.Schema<DescribeCommunicationsRequest>,
   output: __S(89, __c11, 1) as any as S.Schema<DescribeCommunicationsResponse>,
   errors: [CaseIdNotFound, DryRunOperationException, InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCommunications",
@@ -1090,7 +1067,7 @@ export type DescribeCreateCaseOptionsError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const describeCreateCaseOptions: API.OperationMethod<
-  DescribeCreateCaseOptionsRequest,
+  DescribeCreateCaseOptionsRequest & RegionInput,
   DescribeCreateCaseOptionsResponse,
   DescribeCreateCaseOptionsError,
   Credentials | HttpClient.HttpClient
@@ -1098,6 +1075,7 @@ export const describeCreateCaseOptions: API.OperationMethod<
   input: __S(96, __c12, 0) as any as S.Schema<DescribeCreateCaseOptionsRequest>,
   output: __S(103, __c12, 7) as any as S.Schema<DescribeCreateCaseOptionsResponse>,
   errors: [DryRunOperationException, InternalServerError, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCreateCaseOptions",
@@ -1127,7 +1105,7 @@ export type DescribeServicesError = DryRunOperationException | InternalServerErr
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const describeServices: API.OperationMethod<
-  DescribeServicesRequest,
+  DescribeServicesRequest & RegionInput,
   DescribeServicesResponse,
   DescribeServicesError,
   Credentials | HttpClient.HttpClient
@@ -1135,6 +1113,7 @@ export const describeServices: API.OperationMethod<
   input: __S(104, __c13, 0) as any as S.Schema<DescribeServicesRequest>,
   output: __S(107, __c13, 3) as any as S.Schema<DescribeServicesResponse>,
   errors: [DryRunOperationException, InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeServices",
@@ -1160,7 +1139,7 @@ export type DescribeSeverityLevelsError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const describeSeverityLevels: API.OperationMethod<
-  DescribeSeverityLevelsRequest,
+  DescribeSeverityLevelsRequest & RegionInput,
   DescribeSeverityLevelsResponse,
   DescribeSeverityLevelsError,
   Credentials | HttpClient.HttpClient
@@ -1168,6 +1147,7 @@ export const describeSeverityLevels: API.OperationMethod<
   input: __S(120, __c15, 0) as any as S.Schema<DescribeSeverityLevelsRequest>,
   output: __S(121, __c15, 1) as any as S.Schema<DescribeSeverityLevelsResponse>,
   errors: [DryRunOperationException, InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSeverityLevels",
@@ -1194,7 +1174,7 @@ export type DescribeSupportedLanguagesError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const describeSupportedLanguages: API.OperationMethod<
-  DescribeSupportedLanguagesRequest,
+  DescribeSupportedLanguagesRequest & RegionInput,
   DescribeSupportedLanguagesResponse,
   DescribeSupportedLanguagesError,
   Credentials | HttpClient.HttpClient
@@ -1202,6 +1182,7 @@ export const describeSupportedLanguages: API.OperationMethod<
   input: __S(128, __c16, 0) as any as S.Schema<DescribeSupportedLanguagesRequest>,
   output: __S(131, __c16, 3) as any as S.Schema<DescribeSupportedLanguagesResponse>,
   errors: [DryRunOperationException, InternalServerError, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSupportedLanguages",
@@ -1236,7 +1217,7 @@ export type DescribeTrustedAdvisorCheckRefreshStatusesError =
  * API in the *Amazon Web Services Support User Guide*.
  */
 export const describeTrustedAdvisorCheckRefreshStatuses: API.OperationMethod<
-  DescribeTrustedAdvisorCheckRefreshStatusesRequest,
+  DescribeTrustedAdvisorCheckRefreshStatusesRequest & RegionInput,
   DescribeTrustedAdvisorCheckRefreshStatusesResponse,
   DescribeTrustedAdvisorCheckRefreshStatusesError,
   Credentials | HttpClient.HttpClient
@@ -1244,6 +1225,7 @@ export const describeTrustedAdvisorCheckRefreshStatuses: API.OperationMethod<
   input: __S(136, __c17, 0) as any as S.Schema<DescribeTrustedAdvisorCheckRefreshStatusesRequest>,
   output: __S(138, __c17, 2) as any as S.Schema<DescribeTrustedAdvisorCheckRefreshStatusesResponse>,
   errors: [InternalServerError, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustedAdvisorCheckRefreshStatuses",
@@ -1295,7 +1277,7 @@ export type DescribeTrustedAdvisorCheckResultError =
  * API in the *Amazon Web Services Support User Guide*.
  */
 export const describeTrustedAdvisorCheckResult: API.OperationMethod<
-  DescribeTrustedAdvisorCheckResultRequest,
+  DescribeTrustedAdvisorCheckResultRequest & RegionInput,
   DescribeTrustedAdvisorCheckResultResponse,
   DescribeTrustedAdvisorCheckResultError,
   Credentials | HttpClient.HttpClient
@@ -1303,6 +1285,7 @@ export const describeTrustedAdvisorCheckResult: API.OperationMethod<
   input: __S(160, __c20, 0) as any as S.Schema<DescribeTrustedAdvisorCheckResultRequest>,
   output: __S(164, __c20, 4) as any as S.Schema<DescribeTrustedAdvisorCheckResultResponse>,
   errors: [InternalServerError, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustedAdvisorCheckResult",
@@ -1338,7 +1321,7 @@ export type DescribeTrustedAdvisorChecksError =
  * API in the *Amazon Web Services Support User Guide*.
  */
 export const describeTrustedAdvisorChecks: API.OperationMethod<
-  DescribeTrustedAdvisorChecksRequest,
+  DescribeTrustedAdvisorChecksRequest & RegionInput,
   DescribeTrustedAdvisorChecksResponse,
   DescribeTrustedAdvisorChecksError,
   Credentials | HttpClient.HttpClient
@@ -1346,6 +1329,7 @@ export const describeTrustedAdvisorChecks: API.OperationMethod<
   input: __S(176, __c22, 0) as any as S.Schema<DescribeTrustedAdvisorChecksRequest>,
   output: __S(179, __c22, 3) as any as S.Schema<DescribeTrustedAdvisorChecksResponse>,
   errors: [InternalServerError, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustedAdvisorChecks",
@@ -1382,7 +1366,7 @@ export type DescribeTrustedAdvisorCheckSummariesError =
  * The **Resources processed** value, `resourcesProcessed`, usually shows both flagged resources (those with warnings or errors) and resources in good standing (ok status resources). However, some checks report flagged resources only. To understand what a specific check reports, review the detailed check information in the Trusted Advisor check reference. If you see a **Green** criterion listed in the **Alert criteria**, then the check reports all resources. If there's no **Green** criterion listed in the **Alert criteria**, then the check reports only flagged resources. For example, the Amazon EC2 Reserved Instance optimization check (cX3c2R1chu) doesn't list a **Green** criterion in the **Alert criteria**. So, this check only reports flagged resources.
  */
 export const describeTrustedAdvisorCheckSummaries: API.OperationMethod<
-  DescribeTrustedAdvisorCheckSummariesRequest,
+  DescribeTrustedAdvisorCheckSummariesRequest & RegionInput,
   DescribeTrustedAdvisorCheckSummariesResponse,
   DescribeTrustedAdvisorCheckSummariesError,
   Credentials | HttpClient.HttpClient
@@ -1390,6 +1374,7 @@ export const describeTrustedAdvisorCheckSummaries: API.OperationMethod<
   input: __S(184, __c23, 0) as any as S.Schema<DescribeTrustedAdvisorCheckSummariesRequest>,
   output: __S(187, __c23, 3) as any as S.Schema<DescribeTrustedAdvisorCheckSummariesResponse>,
   errors: [InternalServerError, ThrottlingException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrustedAdvisorCheckSummaries",
@@ -1418,7 +1403,7 @@ export type GetAttachmentDownloadLinkError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const getAttachmentDownloadLink: API.OperationMethod<
-  GetAttachmentDownloadLinkRequest,
+  GetAttachmentDownloadLinkRequest & RegionInput,
   GetAttachmentDownloadLinkResponse,
   GetAttachmentDownloadLinkError,
   Credentials | HttpClient.HttpClient
@@ -1426,6 +1411,7 @@ export const getAttachmentDownloadLink: API.OperationMethod<
   input: __S(192, __c24, 0) as any as S.Schema<GetAttachmentDownloadLinkRequest>,
   output: __S(194, __c24, 2) as any as S.Schema<GetAttachmentDownloadLinkResponse>,
   errors: [AttachmentIdNotFound, DryRunOperationException, InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAttachmentDownloadLink",
@@ -1464,7 +1450,7 @@ export type GetAttachmentUploadLinksError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const getAttachmentUploadLinks: API.OperationMethod<
-  GetAttachmentUploadLinksRequest,
+  GetAttachmentUploadLinksRequest & RegionInput,
   GetAttachmentUploadLinksResponse,
   GetAttachmentUploadLinksError,
   Credentials | HttpClient.HttpClient
@@ -1472,6 +1458,7 @@ export const getAttachmentUploadLinks: API.OperationMethod<
   input: __S(201, __c25, 1) as any as S.Schema<GetAttachmentUploadLinksRequest>,
   output: __S(204, __c25, 4) as any as S.Schema<GetAttachmentUploadLinksResponse>,
   errors: [DryRunOperationException, InternalServerError, UploadIdNotFound],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAttachmentUploadLinks",
@@ -1506,7 +1493,7 @@ export type RefreshTrustedAdvisorCheckError = InternalServerError | CommonErrors
  * API in the *Amazon Web Services Support User Guide*.
  */
 export const refreshTrustedAdvisorCheck: API.OperationMethod<
-  RefreshTrustedAdvisorCheckRequest,
+  RefreshTrustedAdvisorCheckRequest & RegionInput,
   RefreshTrustedAdvisorCheckResponse,
   RefreshTrustedAdvisorCheckError,
   Credentials | HttpClient.HttpClient
@@ -1514,6 +1501,7 @@ export const refreshTrustedAdvisorCheck: API.OperationMethod<
   input: __S(208, __c26, 0) as any as S.Schema<RefreshTrustedAdvisorCheckRequest>,
   output: __S(209, __c26, 1) as any as S.Schema<RefreshTrustedAdvisorCheckResponse>,
   errors: [InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RefreshTrustedAdvisorCheck",
@@ -1539,7 +1527,7 @@ export type ResolveCaseError =
  * information about changing your support plan, see Amazon Web Services Support.
  */
 export const resolveCase: API.OperationMethod<
-  ResolveCaseRequest,
+  ResolveCaseRequest & RegionInput,
   ResolveCaseResponse,
   ResolveCaseError,
   Credentials | HttpClient.HttpClient
@@ -1547,6 +1535,7 @@ export const resolveCase: API.OperationMethod<
   input: __S(216, __c27, 0) as any as S.Schema<ResolveCaseRequest>,
   output: __S(217, __c27, 1) as any as S.Schema<ResolveCaseResponse>,
   errors: [CaseIdNotFound, DryRunOperationException, InternalServerError],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResolveCase",
@@ -1933,7 +1922,7 @@ function __c17(j: number): any {
 function __c18(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String).pipe(/*@__PURE__*/ T.Sparse());
+      return S.Array(/*@__PURE__*/ S.NullOr(S.String)).pipe(/*@__PURE__*/ T.Sparse());
   }
 }
 function __c19(j: number): any {

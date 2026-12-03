@@ -3,7 +3,7 @@ import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownAzureError } from "../errors.ts";
+import { AzureServiceErrors } from "../errors.ts";
 import { AzureProtocol, type AzureOpError, type AzureOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -54,50 +54,50 @@ export type SystemDataLastModifiedByType = "User" | "Application" | "ManagedIden
 /** Metadata pertaining to creation and last modification of the resource. */
 export interface SystemData {
   /** The identity that created the resource. */
-  createdBy?: string;
+  createdBy?: string | undefined;
   /** The type of identity that created the resource. */
-  createdByType?: SystemDataCreatedByType;
+  createdByType?: SystemDataCreatedByType | undefined;
   /** The timestamp of resource creation (UTC). */
-  createdAt?: string;
+  createdAt?: string | undefined;
   /** The identity that last modified the resource. */
-  lastModifiedBy?: string;
+  lastModifiedBy?: string | undefined;
   /** The type of identity that last modified the resource. */
-  lastModifiedByType?: SystemDataLastModifiedByType;
+  lastModifiedByType?: SystemDataLastModifiedByType | undefined;
   /** The timestamp of resource last modification (UTC) */
-  lastModifiedAt?: string;
+  lastModifiedAt?: string | undefined;
 }
 /** The current state of the application package. */
 export type PackageState = "Pending" | "Active";
 /** Properties of an application package */
 export interface ApplicationPackageProperties {
   /** The current state of the application package. */
-  state?: PackageState;
+  state?: PackageState | undefined;
   /** The format of the application package, if the package is active. */
-  format?: string;
-  /** The URL for the application package in Azure Storage. */
-  storageUrl?: string;
-  /** The UTC time at which the Azure Storage URL will expire. */
-  storageUrlExpiry?: string;
+  format?: string | undefined;
+  /** The URL for the application package in Azure Storage. This property is only returned for the PUT application package (create or update) operation. For the GET application package and POST activate application package operations, this property is not populated. */
+  storageUrl?: string | undefined;
+  /** The UTC time at which the Azure Storage URL will expire. This property is only returned for the PUT application package (create or update) operation. For the GET application package and POST activate application package operations, this property is not populated. */
+  storageUrlExpiry?: string | undefined;
   /** The time at which the package was last activated, if the package is active. */
-  lastActivationTime?: string;
+  lastActivationTime?: string | undefined;
 }
 /** The tags of the resource. */
 export type ActivateApplicationPackageResponseTagsMap = { [key: string]: string | undefined };
 export interface ActivateApplicationPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application Package. */
-  properties?: ApplicationPackageProperties;
+  properties?: ApplicationPackageProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: ActivateApplicationPackageResponseTagsMap;
+  tags?: ActivateApplicationPackageResponseTagsMap | undefined;
 }
 export interface BatchAccountSynchronizeAutoStorageKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -125,20 +125,20 @@ export type NameAvailabilityReason = "Invalid" | "AlreadyExists";
 /** The CheckNameAvailability operation response. */
 export interface CheckNameAvailabilityResult {
   /** Gets a boolean value that indicates whether the name is available for you to use. If true, the name is available. If false, the name has already been taken or invalid and cannot be used. */
-  nameAvailable?: boolean;
+  nameAvailable?: boolean | undefined;
   /** Gets the reason that a Batch account name could not be used. The Reason element is only returned if NameAvailable is false. */
-  reason?: NameAvailabilityReason;
+  reason?: NameAvailabilityReason | undefined;
   /** Gets an error message explaining the Reason value in more detail. */
-  message?: string;
+  message?: string | undefined;
 }
 /** The properties associated with the Application. */
 export interface ApplicationProperties {
   /** The display name for the application. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** A value indicating whether packages within the application may be overwritten using the same version string. */
-  allowUpdates?: boolean;
+  allowUpdates?: boolean | undefined;
   /** The package to use if a client requests the application but does not specify a version. This property can only be set to the name of an existing package. */
-  defaultVersion?: string;
+  defaultVersion?: string | undefined;
 }
 /** The tags of the resource. */
 export type CreateApplicationRequestTagsMap = { [key: string]: string | undefined };
@@ -152,27 +152,27 @@ export interface CreateApplicationRequest {
   /** The name of the application. This must be unique within the account. */
   applicationName: string;
   /** The properties associated with the Application. */
-  properties?: ApplicationProperties;
+  properties?: ApplicationProperties | undefined;
   /** The tags of the resource. */
-  tags?: CreateApplicationRequestTagsMap;
+  tags?: CreateApplicationRequestTagsMap | undefined;
 }
 /** The tags of the resource. */
 export type CreateApplicationResponseTagsMap = { [key: string]: string | undefined };
 export interface CreateApplicationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application. */
-  properties?: ApplicationProperties;
+  properties?: ApplicationProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: CreateApplicationResponseTagsMap;
+  tags?: CreateApplicationResponseTagsMap | undefined;
 }
 /** Properties of an application package */
 export interface ApplicationPackagePropertiesInput {}
@@ -190,27 +190,27 @@ export interface CreateApplicationPackageRequest {
   /** The version of the application. */
   versionName: string;
   /** The properties associated with the Application Package. */
-  properties?: ApplicationPackagePropertiesInput;
+  properties?: ApplicationPackagePropertiesInput | undefined;
   /** The tags of the resource. */
-  tags?: CreateApplicationPackageRequestTagsMap;
+  tags?: CreateApplicationPackageRequestTagsMap | undefined;
 }
 /** The tags of the resource. */
 export type CreateApplicationPackageResponseTagsMap = { [key: string]: string | undefined };
 export interface CreateApplicationPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application Package. */
-  properties?: ApplicationPackageProperties;
+  properties?: ApplicationPackageProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: CreateApplicationPackageResponseTagsMap;
+  tags?: CreateApplicationPackageResponseTagsMap | undefined;
 }
 /** The user-specified tags associated with the account. */
 export type CreateBatchAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -221,16 +221,16 @@ export type AutoStorageBasePropertiesAuthenticationMode =
 /** The reference to a user assigned identity associated with the Batch pool which a compute node will use. */
 export interface ComputeNodeIdentityReference {
   /** The ARM resource id of the user assigned identity. */
-  resourceId?: string;
+  resourceId?: string | undefined;
 }
 /** The properties related to the auto-storage account. */
 export interface AutoStorageBaseProperties {
   /** The resource ID of the storage account to be used for auto-storage account. */
   storageAccountId: string;
   /** The authentication mode which the Batch service will use to manage the auto-storage account. */
-  authenticationMode?: AutoStorageBasePropertiesAuthenticationMode | (string & {});
+  authenticationMode?: AutoStorageBasePropertiesAuthenticationMode | (string & {}) | undefined;
   /** The identity referenced here must be assigned to pools which have compute nodes that need access to auto-storage. */
-  nodeIdentityReference?: ComputeNodeIdentityReference;
+  nodeIdentityReference?: ComputeNodeIdentityReference | undefined;
 }
 /** The allocation mode for creating pools in the Batch account. */
 export type PoolAllocationMode = "BatchService" | "UserSubscription";
@@ -264,31 +264,31 @@ export interface EndpointAccessProfile {
   /** Default action for endpoint access. It is only applicable when publicNetworkAccess is enabled. */
   defaultAction: EndpointAccessDefaultAction | (string & {});
   /** Array of IP ranges to filter client IP address. */
-  ipRules?: EndpointAccessProfileIpRulesList;
+  ipRules?: EndpointAccessProfileIpRulesList | undefined;
 }
 /** Network profile for Batch account, which contains network rule settings for each endpoint. */
 export interface NetworkProfile {
   /** Network access profile for batchAccount endpoint (Batch account data plane API). */
-  accountAccess?: EndpointAccessProfile;
+  accountAccess?: EndpointAccessProfile | undefined;
   /** Network access profile for nodeManagement endpoint (Batch service managing compute nodes for Batch pools). */
-  nodeManagementAccess?: EndpointAccessProfile;
+  nodeManagementAccess?: EndpointAccessProfile | undefined;
 }
 /** Type of the key source. */
 export type KeySource = "Microsoft.Batch" | "Microsoft.KeyVault";
 /** KeyVault configuration when using an encryption KeySource of Microsoft.KeyVault. */
 export interface KeyVaultProperties {
   /** Full path to the secret with or without version. Example https://mykeyvault.vault.azure.net/keys/testkey/6e34a81fef704045975661e297a4c053. or https://mykeyvault.vault.azure.net/keys/testkey. To be usable the following prerequisites must be met: The Batch Account has a System Assigned identity The account identity has been granted Key/Get, Key/Unwrap and Key/Wrap permissions The KeyVault has soft-delete and purge protection enabled */
-  keyIdentifier?: string;
+  keyIdentifier?: string | undefined;
 }
 /** Configures how customer data is encrypted inside the Batch account. By default, accounts are encrypted using a Microsoft managed key. For additional control, a customer-managed key can be used instead. */
 export interface EncryptionProperties {
   /** Type of the key source. */
-  keySource?: KeySource | (string & {});
+  keySource?: KeySource | (string & {}) | undefined;
   /** Additional details when using Microsoft.KeyVault */
-  keyVaultProperties?: KeyVaultProperties;
+  keyVaultProperties?: KeyVaultProperties | undefined;
 }
 /** The authentication mode for the Batch account. */
-export type AuthenticationMode = "SharedKey" | "AAD" | "TaskAuthenticationToken";
+export type AuthenticationMode = "SharedKey" | "AAD";
 /** List of allowed authentication modes for the Batch account that can be used to authenticate with the data plane. This does not affect authentication with the control plane. */
 export type BatchAccountCreatePropertiesAllowedAuthenticationModesList = Array<
   AuthenticationMode | (string & {})
@@ -296,19 +296,22 @@ export type BatchAccountCreatePropertiesAllowedAuthenticationModesList = Array<
 /** The properties of a Batch account. */
 export interface BatchAccountCreateProperties {
   /** The properties related to the auto-storage account. */
-  autoStorage?: AutoStorageBaseProperties;
+  autoStorage?: AutoStorageBaseProperties | undefined;
   /** The pool allocation mode also affects how clients may authenticate to the Batch Service API. If the mode is BatchService, clients may authenticate using access keys or Microsoft Entra ID. If the mode is UserSubscription, clients must use Microsoft Entra ID. The default is BatchService. */
-  poolAllocationMode?: PoolAllocationMode | (string & {});
+  poolAllocationMode?: PoolAllocationMode | (string & {}) | undefined;
   /** A reference to the Azure key vault associated with the Batch account. */
-  keyVaultReference?: KeyVaultReference;
+  keyVaultReference?: KeyVaultReference | undefined;
   /** The network access type for operating on the resources in the Batch account. */
-  publicNetworkAccess?: BatchAccountCreatePropertiesPublicNetworkAccess | (string & {});
+  publicNetworkAccess?: BatchAccountCreatePropertiesPublicNetworkAccess | (string & {}) | undefined;
   /** The network profile only takes effect when publicNetworkAccess is enabled. */
-  networkProfile?: NetworkProfile;
+  networkProfile?: NetworkProfile | undefined;
   /** Configures how customer data is encrypted inside the Batch account. By default, accounts are encrypted using a Microsoft managed key. For additional control, a customer-managed key can be used instead. */
-  encryption?: EncryptionProperties;
+  encryption?: EncryptionProperties | undefined;
   /** List of allowed authentication modes for the Batch account that can be used to authenticate with the data plane. This does not affect authentication with the control plane. */
-  allowedAuthenticationModes?: BatchAccountCreatePropertiesAllowedAuthenticationModesList | null;
+  allowedAuthenticationModes?:
+    | BatchAccountCreatePropertiesAllowedAuthenticationModesList
+    | null
+    | undefined;
 }
 /** The type of identity used for the Batch account. */
 export type ResourceIdentityType = "SystemAssigned" | "UserAssigned" | "None";
@@ -323,7 +326,7 @@ export interface BatchAccountIdentityInput {
   /** The type of identity used for the Batch account. */
   type: ResourceIdentityType | (string & {});
   /** The list of user identities associated with the Batch account. */
-  userAssignedIdentities?: BatchAccountIdentityInputUserAssignedIdentitiesMap;
+  userAssignedIdentities?: BatchAccountIdentityInputUserAssignedIdentitiesMap | undefined;
 }
 export interface CreateBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -335,11 +338,11 @@ export interface CreateBatchAccountRequest {
   /** The region in which to create the account. */
   location: string;
   /** The user-specified tags associated with the account. */
-  tags?: CreateBatchAccountRequestTagsMap;
+  tags?: CreateBatchAccountRequestTagsMap | undefined;
   /** The properties of the Batch account. */
-  properties?: BatchAccountCreateProperties;
+  properties?: BatchAccountCreateProperties | undefined;
   /** The identity of the Batch account. */
-  identity?: BatchAccountIdentityInput;
+  identity?: BatchAccountIdentityInput | undefined;
 }
 /** Resource tags. */
 export type CreateBatchAccountResponseTagsMap = { [key: string]: string | undefined };
@@ -367,7 +370,7 @@ export type PrivateEndpointConnectionProvisioningState =
 /** The private endpoint of the private endpoint connection. */
 export interface PrivateEndpoint {
   /** The ARM resource identifier of the private endpoint. This is of the form /subscriptions/{subscription}/resourceGroups/{group}/providers/Microsoft.Network/privateEndpoints/{privateEndpoint}. */
-  id?: string;
+  id?: string | undefined;
 }
 /** The value has one and only one group id. */
 export type PrivateEndpointConnectionPropertiesGroupIdsList = Array<string>;
@@ -382,39 +385,39 @@ export interface PrivateLinkServiceConnectionState {
   /** The status of the Batch private endpoint connection */
   status: PrivateLinkServiceConnectionStatus;
   /** Description of the private Connection state */
-  description?: string;
+  description?: string | undefined;
   /** Action required on the private connection state */
-  actionsRequired?: string;
+  actionsRequired?: string | undefined;
 }
 /** Private endpoint connection properties. */
 export interface PrivateEndpointConnectionProperties {
   /** The provisioning state of the private endpoint connection. */
-  provisioningState?: PrivateEndpointConnectionProvisioningState;
+  provisioningState?: PrivateEndpointConnectionProvisioningState | undefined;
   /** The private endpoint of the private endpoint connection. */
-  privateEndpoint?: PrivateEndpoint;
+  privateEndpoint?: PrivateEndpoint | undefined;
   /** The value has one and only one group id. */
-  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList;
+  groupIds?: PrivateEndpointConnectionPropertiesGroupIdsList | undefined;
   /** The private link service connection state of the private endpoint connection. */
-  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionState;
+  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionState | undefined;
 }
 /** The tags of the resource. */
 export type PrivateEndpointConnectionTagsMap = { [key: string]: string | undefined };
 /** Contains information about a private link resource. */
 export interface PrivateEndpointConnection {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the private endpoint connection. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: PrivateEndpointConnectionTagsMap;
+  tags?: PrivateEndpointConnectionTagsMap | undefined;
 }
 /** List of private endpoint connections associated with the Batch account */
 export type BatchAccountPropertiesPrivateEndpointConnectionsList = Array<PrivateEndpointConnection>;
@@ -425,18 +428,18 @@ export interface AutoStorageProperties {
   /** The resource ID of the storage account to be used for auto-storage account. */
   storageAccountId: string;
   /** The authentication mode which the Batch service will use to manage the auto-storage account. */
-  authenticationMode?: AutoStoragePropertiesAuthenticationMode;
+  authenticationMode?: AutoStoragePropertiesAuthenticationMode | undefined;
   /** The identity referenced here must be assigned to pools which have compute nodes that need access to auto-storage. */
-  nodeIdentityReference?: ComputeNodeIdentityReference;
+  nodeIdentityReference?: ComputeNodeIdentityReference | undefined;
   /** The UTC time at which storage keys were last synchronized with the Batch account. */
   lastKeySync: string;
 }
 /** A VM Family and its associated core quota for the Batch account. */
 export interface VirtualMachineFamilyCoreQuota {
   /** The Virtual Machine family name. */
-  name?: string;
+  name?: string | undefined;
   /** The core quota for the VM family for the Batch account. */
-  coreQuota?: number;
+  coreQuota?: number | undefined;
 }
 /** A list of the dedicated core quota per Virtual Machine family for the Batch account. For accounts with PoolAllocationMode set to UserSubscription, quota is managed on the subscription so this value is not returned. */
 export type BatchAccountPropertiesDedicatedCoreQuotaPerVMFamilyList =
@@ -446,46 +449,55 @@ export type BatchAccountPropertiesAllowedAuthenticationModesList = Array<Authent
 /** Account specific properties. */
 export interface BatchAccountProperties {
   /** The account endpoint used to interact with the Batch service. */
-  accountEndpoint?: string;
+  accountEndpoint?: string | undefined;
   /** The endpoint used by compute node to connect to the Batch node management service. */
-  nodeManagementEndpoint?: string;
+  nodeManagementEndpoint?: string | undefined;
   /** The provisioned state of the resource */
-  provisioningState?: ProvisioningState;
+  provisioningState?: ProvisioningState | undefined;
   /** The allocation mode for creating pools in the Batch account. */
-  poolAllocationMode?: PoolAllocationMode;
+  poolAllocationMode?: PoolAllocationMode | undefined;
   /** Identifies the Azure key vault associated with a Batch account. */
-  keyVaultReference?: KeyVaultReference;
+  keyVaultReference?: KeyVaultReference | undefined;
   /** The network access type for operating on the resources in the Batch account. */
-  publicNetworkAccess?: BatchAccountPropertiesPublicNetworkAccess | null;
+  publicNetworkAccess?: BatchAccountPropertiesPublicNetworkAccess | null | undefined;
   /** The network profile only takes effect when publicNetworkAccess is enabled. */
-  networkProfile?: NetworkProfile | null;
+  networkProfile?: NetworkProfile | null | undefined;
   /** List of private endpoint connections associated with the Batch account */
-  privateEndpointConnections?: BatchAccountPropertiesPrivateEndpointConnectionsList | null;
+  privateEndpointConnections?:
+    | BatchAccountPropertiesPrivateEndpointConnectionsList
+    | null
+    | undefined;
   /** Contains information about the auto-storage account associated with a Batch account. */
-  autoStorage?: AutoStorageProperties;
+  autoStorage?: AutoStorageProperties | undefined;
   /** Configures how customer data is encrypted inside the Batch account. By default, accounts are encrypted using a Microsoft managed key. For additional control, a customer-managed key can be used instead. */
-  encryption?: EncryptionProperties;
+  encryption?: EncryptionProperties | undefined;
   /** For accounts with PoolAllocationMode set to UserSubscription, quota is managed on the subscription so this value is not returned. */
-  dedicatedCoreQuota?: number | null;
+  dedicatedCoreQuota?: number | null | undefined;
   /** For accounts with PoolAllocationMode set to UserSubscription, quota is managed on the subscription so this value is not returned. */
-  lowPriorityCoreQuota?: number | null;
+  lowPriorityCoreQuota?: number | null | undefined;
   /** A list of the dedicated core quota per Virtual Machine family for the Batch account. For accounts with PoolAllocationMode set to UserSubscription, quota is managed on the subscription so this value is not returned. */
-  dedicatedCoreQuotaPerVMFamily?: BatchAccountPropertiesDedicatedCoreQuotaPerVMFamilyList | null;
+  dedicatedCoreQuotaPerVMFamily?:
+    | BatchAccountPropertiesDedicatedCoreQuotaPerVMFamilyList
+    | null
+    | undefined;
   /** If this flag is true, dedicated core quota is enforced via both the dedicatedCoreQuotaPerVMFamily and dedicatedCoreQuota properties on the account. If this flag is false, dedicated core quota is enforced only via the dedicatedCoreQuota property on the account and does not consider Virtual Machine family. */
-  dedicatedCoreQuotaPerVMFamilyEnforced?: boolean;
+  dedicatedCoreQuotaPerVMFamilyEnforced?: boolean | undefined;
   /** The pool quota for the Batch account. */
-  poolQuota?: number;
+  poolQuota?: number | undefined;
   /** The active job and job schedule quota for the Batch account. */
-  activeJobAndJobScheduleQuota?: number;
+  activeJobAndJobScheduleQuota?: number | undefined;
   /** List of allowed authentication modes for the Batch account that can be used to authenticate with the data plane. This does not affect authentication with the control plane. */
-  allowedAuthenticationModes?: BatchAccountPropertiesAllowedAuthenticationModesList | null;
+  allowedAuthenticationModes?:
+    | BatchAccountPropertiesAllowedAuthenticationModesList
+    | null
+    | undefined;
 }
 /** The list of associated user identities. */
 export interface UserAssignedIdentities {
   /** The principal id of user assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The client id of user assigned identity. */
-  clientId?: string;
+  clientId?: string | undefined;
 }
 /** The list of user identities associated with the Batch account. */
 export type BatchAccountIdentityUserAssignedIdentitiesMap = {
@@ -494,57 +506,78 @@ export type BatchAccountIdentityUserAssignedIdentitiesMap = {
 /** The identity of the Batch account, if configured. This is used when the user specifies 'Microsoft.KeyVault' as their Batch account encryption configuration or when `ManagedIdentity` is selected as the auto-storage authentication mode. */
 export interface BatchAccountIdentity {
   /** The principal id of the Batch account. This property will only be provided for a system assigned identity. */
-  principalId?: string;
+  principalId?: string | undefined;
   /** The tenant id associated with the Batch account. This property will only be provided for a system assigned identity. */
-  tenantId?: string;
+  tenantId?: string | undefined;
   /** The type of identity used for the Batch account. */
   type: ResourceIdentityType;
   /** The list of user identities associated with the Batch account. */
-  userAssignedIdentities?: BatchAccountIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?: BatchAccountIdentityUserAssignedIdentitiesMap | undefined;
 }
 export interface CreateBatchAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: CreateBatchAccountResponseTagsMap;
+  tags?: CreateBatchAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties associated with the account. */
-  properties?: BatchAccountProperties;
+  properties?: BatchAccountProperties | undefined;
   /** The identity of the Batch account. */
-  identity?: BatchAccountIdentity;
+  identity?: BatchAccountIdentity | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  locationHeader?: string;
+  locationHeader?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
+}
+/** Specifies a single VM size that may be allocated for an Instance Mix pool. */
+export interface VirtualMachineSkuProfileVmSize {
+  /** The name of the VM size (for example, "Standard_D8s_v5"). */
+  name: string;
+  /** The 0-based rank (a.k.a. priority) associated with this VM size. Lower values indicate higher priority. Rank is required only when the allocation strategy is 'Prioritized' and must be omitted otherwise. */
+  rank?: number | undefined;
+}
+/** The list of VM sizes (up to 5) that may be allocated for the Pool. VM sizes may span the supported A, B, D, E, and F VM families, but must have the same vCPU count and CPU architecture and compatible VM capabilities. This must be specified when the vmSkuProfile is provided during Pool creation. */
+export type VirtualMachineSkuProfileVmSizesList = Array<VirtualMachineSkuProfileVmSize>;
+/** Specifies the allocation strategy that the Fungible Compute Platform uses to select VM sizes from the vmSkuProfile when allocating nodes for an Instance Mix pool. */
+export type VirtualMachineSkuAllocationStrategy =
+  | "LowestPrice"
+  | "CapacityOptimized"
+  | "Prioritized";
+/** Specifies the set of VM sizes and the allocation strategy used to allocate compute nodes for an Instance Mix pool. */
+export interface VirtualMachineSkuProfile {
+  /** The list of VM sizes (up to 5) that may be allocated for the Pool. VM sizes may span the supported A, B, D, E, and F VM families, but must have the same vCPU count and CPU architecture and compatible VM capabilities. This must be specified when the vmSkuProfile is provided during Pool creation. */
+  vmSizes?: VirtualMachineSkuProfileVmSizesList | undefined;
+  /** The allocation strategy used to select VM sizes from vmSizes. Defaults to LowestPrice when not specified. */
+  allocationStrategy?: VirtualMachineSkuAllocationStrategy | (string & {}) | undefined;
 }
 /** A reference to an Azure Virtual Machines Marketplace image or the Azure Image resource of a custom Virtual Machine. To get the list of all imageReferences verified by Azure Batch, see the 'List supported node agent SKUs' operation. */
 export interface ImageReference {
   /** For example, Canonical or MicrosoftWindowsServer. */
-  publisher?: string;
+  publisher?: string | undefined;
   /** For example, UbuntuServer or WindowsServer. */
-  offer?: string;
+  offer?: string | undefined;
   /** For example, 18.04-LTS or 2022-datacenter. */
-  sku?: string;
+  sku?: string | undefined;
   /** A value of 'latest' can be specified to select the latest version of an image. If omitted, the default is 'latest'. */
-  version?: string;
+  version?: string | undefined;
   /** This property is mutually exclusive with other properties. The Azure Compute Gallery Image must have replicas in the same region as the Azure Batch account. For information about the firewall settings for the Batch node agent to communicate with the Batch service see https://learn.microsoft.com/azure/batch/batch-api-basics#virtual-network-vnet-and-firewall-configuration. */
-  id?: string;
+  id?: string | undefined;
   /** This property is mutually exclusive with other properties and can be fetched from shared gallery image GET call. */
-  sharedGalleryImageId?: string;
+  sharedGalleryImageId?: string | undefined;
   /** This property is mutually exclusive with other properties and can be fetched from community gallery image GET call. */
-  communityGalleryImageId?: string;
+  communityGalleryImageId?: string | undefined;
 }
 /** Windows operating system settings to apply to the virtual machine. */
 export interface WindowsConfiguration {
   /** If omitted, the default value is true. */
-  enableAutomaticUpdates?: boolean;
+  enableAutomaticUpdates?: boolean | undefined;
 }
 /** The type of caching to enable for the disk. */
 export type CachingType = "None" | "ReadOnly" | "ReadWrite";
@@ -563,29 +596,29 @@ export interface DiskEncryptionSetParameters {
 /** Specifies the security profile settings for the managed disk. **Note**: It can only be set for Confidential VMs and is required when using Confidential VMs. */
 export interface VMDiskSecurityProfile {
   /** Specifies the EncryptionType of the managed disk. It is set to VMGuestStateOnly for encryption of just the VMGuestState blob, and NonPersistedTPM for not persisting firmware state in the VMGuestState blob. **Note**: It can be set for only Confidential VMs and required when using Confidential VMs. */
-  securityEncryptionType?: SecurityEncryptionTypes | (string & {});
+  securityEncryptionType?: SecurityEncryptionTypes | (string & {}) | undefined;
   /** Specifies the customer managed disk encryption set resource id for the managed disk that is used for Customer Managed Key encrypted ConfidentialVM OS Disk and VMGuest blob. It can be set only in UserSubscription mode. */
-  diskEncryptionSet?: DiskEncryptionSetParameters;
+  diskEncryptionSet?: DiskEncryptionSetParameters | undefined;
 }
 /** The managed disk parameters. */
 export interface ManagedDisk {
   /** The storage account type for use in creating data disks or OS disk. */
-  storageAccountType?: StorageAccountType | (string & {});
+  storageAccountType?: StorageAccountType | (string & {}) | undefined;
   /** Specifies the security profile settings for the managed disk. **Note**: It can only be set for Confidential VMs and is required when using Confidential VMs. */
-  securityProfile?: VMDiskSecurityProfile;
+  securityProfile?: VMDiskSecurityProfile | undefined;
   /** Specifies the customer managed disk encryption set resource id for the managed disk. It can be set only in UserSubscription mode. */
-  diskEncryptionSet?: DiskEncryptionSetParameters;
+  diskEncryptionSet?: DiskEncryptionSetParameters | undefined;
 }
 /** Settings which will be used by the data disks associated to Compute Nodes in the Pool. When using attached data disks, you need to mount and format the disks from within a VM to use them. */
 export interface DataDisk {
   /** The lun is used to uniquely identify each data disk. If attaching multiple disks, each should have a distinct lun. The value must be between 0 and 63, inclusive. */
   lun: number;
   /** Values are: none - The caching mode for the disk is not enabled. readOnly - The caching mode for the disk is read only. readWrite - The caching mode for the disk is read and write. The default value for caching is none. For information about the caching options see: https://blogs.msdn.microsoft.com/windowsazurestorage/2012/06/27/exploring-windows-azure-drives-disks-and-images/. */
-  caching?: CachingType | (string & {});
+  caching?: CachingType | (string & {}) | undefined;
   /** The initial disk size in GB when creating new data disk. */
   diskSizeGB: number;
   /** The managed disk parameters. */
-  managedDisk?: ManagedDisk;
+  managedDisk?: ManagedDisk | undefined;
 }
 /** This property must be specified if the compute nodes in the pool need to have empty data disks attached to them. */
 export type VirtualMachineConfigurationDataDisksList = Array<DataDisk>;
@@ -596,13 +629,13 @@ export type ContainerConfigurationContainerImageNamesList = Array<string>;
 /** A private container registry. */
 export interface ContainerRegistry {
   /** The user name to log into the registry server. */
-  username?: string;
+  username?: string | undefined;
   /** The password to log into the registry server. */
-  password?: string | Redacted.Redacted<string>;
+  password?: string | Redacted.Redacted<string> | undefined;
   /** If omitted, the default is "docker.io". */
-  registryServer?: string;
+  registryServer?: string | undefined;
   /** The reference to a user assigned identity associated with the Batch pool which a compute node will use. */
-  identityReference?: ComputeNodeIdentityReference;
+  identityReference?: ComputeNodeIdentityReference | undefined;
 }
 /** If any images must be downloaded from a private registry which requires credentials, then those credentials must be provided here. */
 export type ContainerConfigurationContainerRegistriesList = Array<ContainerRegistry>;
@@ -611,9 +644,9 @@ export interface ContainerConfiguration {
   /** The container technology to be used. */
   type: ContainerType | (string & {});
   /** This is the full image reference, as would be specified to "docker pull". An image will be sourced from the default Docker registry unless the image is fully qualified with an alternative registry. */
-  containerImageNames?: ContainerConfigurationContainerImageNamesList;
+  containerImageNames?: ContainerConfigurationContainerImageNamesList | undefined;
   /** If any images must be downloaded from a private registry which requires credentials, then those credentials must be provided here. */
-  containerRegistries?: ContainerConfigurationContainerRegistriesList;
+  containerRegistries?: ContainerConfigurationContainerRegistriesList | undefined;
 }
 /** If omitted, no disks on the compute nodes in the pool will be encrypted. */
 export type DiskEncryptionTarget = "OsDisk" | "TemporaryDisk";
@@ -622,25 +655,25 @@ export type DiskEncryptionConfigurationTargetsList = Array<DiskEncryptionTarget 
 /** The Customer Managed Key reference to encrypt the Disk. */
 export interface DiskCustomerManagedKey {
   /** Fully versioned Key Url pointing to a key in KeyVault. Version segment of the Url is required regardless of rotationToLatestKeyVersionEnabled value. */
-  keyUrl?: string;
+  keyUrl?: string | undefined;
   /** Set this flag to true to enable auto-updating of the Disk Encryption to the latest key version. Default is false. */
-  rotationToLatestKeyVersionEnabled?: boolean;
+  rotationToLatestKeyVersionEnabled?: boolean | undefined;
   /** The reference of one of the pool identities to encrypt Disk. This identity will be used to access the KeyVault. */
-  identityReference?: ComputeNodeIdentityReference;
+  identityReference?: ComputeNodeIdentityReference | undefined;
 }
 /** The disk encryption configuration applied on compute nodes in the pool. Disk encryption configuration is not supported on Linux pool created with Virtual Machine Image or Azure Compute Gallery Image. */
 export interface DiskEncryptionConfiguration {
   /** On Linux pool, only "TemporaryDisk" is supported; on Windows pool, "OsDisk" and "TemporaryDisk" must be specified. */
-  targets?: DiskEncryptionConfigurationTargetsList;
+  targets?: DiskEncryptionConfigurationTargetsList | undefined;
   /** Customer Managed Key will encrypt OS Disk by EncryptionAtRest, and by default we will encrypt the data disk as well. It can be used only when the pool is configured with an identity and OsDisk is set as one of the targets of DiskEncryption. */
-  customerManagedKey?: DiskCustomerManagedKey;
+  customerManagedKey?: DiskCustomerManagedKey | undefined;
 }
 /** The default value is regional. */
 export type NodePlacementPolicyType = "Regional" | "Zonal";
 /** Allocation configuration used by Batch Service to provision the nodes. */
 export interface NodePlacementConfiguration {
   /** Allocation policy used by Batch Service to provision the nodes. If not specified, Batch will use the regional policy. */
-  policy?: NodePlacementPolicyType | (string & {});
+  policy?: NodePlacementPolicyType | (string & {}) | undefined;
 }
 /** Collection of extension names after which this extension needs to be provisioned. */
 export type VMExtensionProvisionAfterExtensionsList = Array<string>;
@@ -653,17 +686,17 @@ export interface VMExtension {
   /** The type of the extensions. */
   type: string;
   /** The version of script handler. */
-  typeHandlerVersion?: string;
+  typeHandlerVersion?: string | undefined;
   /** Indicates whether the extension should use a newer minor version if one is available at deployment time. Once deployed, however, the extension will not upgrade minor versions unless redeployed, even with this property set to true. */
-  autoUpgradeMinorVersion?: boolean;
+  autoUpgradeMinorVersion?: boolean | undefined;
   /** Indicates whether the extension should be automatically upgraded by the platform if there is a newer version of the extension available. */
-  enableAutomaticUpgrade?: boolean;
+  enableAutomaticUpgrade?: boolean | undefined;
   /** JSON formatted public settings for the extension. */
-  settings?: unknown;
+  settings?: unknown | undefined;
   /** The extension can contain either protectedSettings or protectedSettingsFromKeyVault or no protected settings at all. */
-  protectedSettings?: unknown;
+  protectedSettings?: unknown | undefined;
   /** Collection of extension names after which this extension needs to be provisioned. */
-  provisionAfterExtensions?: VMExtensionProvisionAfterExtensionsList;
+  provisionAfterExtensions?: VMExtensionProvisionAfterExtensionsList | undefined;
 }
 /** If specified, the extensions mentioned in this configuration will be installed on each node. */
 export type VirtualMachineConfigurationExtensionsList = Array<VMExtension>;
@@ -672,63 +705,101 @@ export type DiffDiskPlacement = "CacheDisk";
 /** Specifies the ephemeral Disk Settings for the operating system disk used by the virtual machine. */
 export interface DiffDiskSettings {
   /** This property can be used by user in the request to choose which location the operating system should be in. e.g., cache disk space for Ephemeral OS disk provisioning. For more information on Ephemeral OS disk size requirements, please refer to Ephemeral OS disk size requirements for Windows VMs at https://learn.microsoft.com/azure/virtual-machines/windows/ephemeral-os-disks#size-requirements and Linux VMs at https://learn.microsoft.com/azure/virtual-machines/linux/ephemeral-os-disks#size-requirements. */
-  placement?: DiffDiskPlacement | (string & {});
+  placement?: DiffDiskPlacement | (string & {}) | undefined;
 }
 /** Settings for the operating system disk of the virtual machine. */
 export interface OSDisk {
   /** Specifies the ephemeral Disk Settings for the operating system disk used by the virtual machine. */
-  ephemeralOSDiskSettings?: DiffDiskSettings;
+  ephemeralOSDiskSettings?: DiffDiskSettings | undefined;
   /** The type of caching to enable for the disk. */
-  caching?: CachingType | (string & {});
+  caching?: CachingType | (string & {}) | undefined;
   /** The managed disk parameters. */
-  managedDisk?: ManagedDisk;
+  managedDisk?: ManagedDisk | undefined;
   /** The initial disk size in GB when creating new OS disk. */
-  diskSizeGB?: number;
+  diskSizeGB?: number | undefined;
   /** Specifies whether writeAccelerator should be enabled or disabled on the disk. */
-  writeAcceleratorEnabled?: boolean;
+  writeAcceleratorEnabled?: boolean | undefined;
 }
 /** Specifies the SecurityType of the virtual machine. It has to be set to any specified value to enable UefiSettings. */
 export type SecurityTypes = "trustedLaunch" | "confidentialVM";
 /** Specifies the security settings like secure boot and vTPM used while creating the virtual machine. */
 export interface UefiSettings {
   /** Specifies whether secure boot should be enabled on the virtual machine. */
-  secureBootEnabled?: boolean;
+  secureBootEnabled?: boolean | undefined;
   /** Specifies whether vTPM should be enabled on the virtual machine. */
-  vTpmEnabled?: boolean;
+  vTpmEnabled?: boolean | undefined;
 }
 /** Specifies the access control policy execution mode. */
 export type HostEndpointSettingsModeTypes = "Audit" | "Enforce";
 /** Specifies particular host endpoint settings. */
 export interface HostEndpointSettings {
   /** Specifies the access control policy execution mode. */
-  mode?: HostEndpointSettingsModeTypes | (string & {});
+  mode?: HostEndpointSettingsModeTypes | (string & {}) | undefined;
   /** Specifies the reference to the InVMAccessControlProfileVersion resource id in the form of /subscriptions/{SubscriptionId}/resourceGroups/{ResourceGroupName}/providers/Microsoft.Compute/galleries/{galleryName}/inVMAccessControlProfiles/{profile}/versions/{version}. */
-  inVMAccessControlProfileReferenceId?: string;
+  inVMAccessControlProfileReferenceId?: string | undefined;
 }
 /** Specifies ProxyAgent settings while creating the virtual machine. */
 export interface ProxyAgentSettings {
   /** Specifies whether Metadata Security Protocol feature should be enabled on the virtual machine or virtual machine scale set. Default is False. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Settings for the IMDS endpoint. */
-  imds?: HostEndpointSettings;
+  imds?: HostEndpointSettings | undefined;
   /** Settings for the WireServer endpoint. */
-  wireServer?: HostEndpointSettings;
+  wireServer?: HostEndpointSettings | undefined;
 }
 /** Specifies the security profile settings for the virtual machine or virtual machine scale set. */
 export interface SecurityProfile {
   /** Specifies the SecurityType of the virtual machine. It has to be set to any specified value to enable UefiSettings. */
-  securityType?: SecurityTypes | (string & {});
+  securityType?: SecurityTypes | (string & {}) | undefined;
   /** This property can be used by user in the request to enable or disable the Host Encryption for the virtual machine or virtual machine scale set. This will enable the encryption for all the disks including Resource/Temp disk at host itself. */
-  encryptionAtHost?: boolean;
+  encryptionAtHost?: boolean | undefined;
   /** Specifies the security settings like secure boot and vTPM used while creating the virtual machine. */
-  uefiSettings?: UefiSettings;
+  uefiSettings?: UefiSettings | undefined;
   /** Specifies ProxyAgent settings while creating the virtual machine. */
-  proxyAgentSettings?: ProxyAgentSettings;
+  proxyAgentSettings?: ProxyAgentSettings | undefined;
 }
 /** Specifies the service artifact reference id used to set same image version for all virtual machines in the scale set when using 'latest' image version. */
 export interface ServiceArtifactReference {
   /** The service artifact reference id in the form of /subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Compute/galleries/{galleryName}/serviceArtifacts/{serviceArtifactName}/vmArtifactsProfiles/{vmArtifactsProfilesName} */
   id: string;
+}
+/** Specifies the properties for customizing the size of the virtual machine. */
+export interface VmSizeProperties {
+  /** Specifies the number of vCPUs available for the VM. When this property is not specified in the request body the default behavior is to set it to the value of vCPUs available for that VM size. */
+  vCPUsAvailable?: number | undefined;
+  /** Specifies the vCPU to physical core ratio. When this property is not specified in the request body the default behavior is set to the value of vCPUsPerCore for the VM Size. **Setting this property to 1 also means that hyper-threading is disabled.** */
+  vCPUsPerCore?: number | undefined;
+}
+/** Specifies the hardware settings for the compute nodes. */
+export interface HardwareProfile {
+  /** Specifies the properties for customizing the size of the virtual machine. */
+  vmSizeProperties?: VmSizeProperties | undefined;
+}
+/** The zone placement policy for compute nodes in a pool. */
+export type ZonePlacementPolicyType = "Auto";
+/** The placement policy for compute nodes in a pool. */
+export interface Placement {
+  /** Auto delegates zone selection and balancing to the virtual machine scale set. */
+  zonePlacementPolicy: ZonePlacementPolicyType | (string & {});
+}
+/** The policy that limits the percentage of pool instances that may be allocated in a single availability zone. */
+export interface MaxInstancePercentPerZonePolicy {
+  /** Whether the maximum instance percentage policy is enabled. */
+  enabled?: boolean | undefined;
+  /** The maximum percentage of pool instances that may be allocated in a single availability zone. */
+  value: number;
+}
+/** The policy that controls allocation across availability zones. */
+export interface ZoneAllocationPolicy {
+  /** The maximum number of availability zones that may be used. The value cannot exceed the number of zones supported by the region. */
+  maxZoneCount?: number | undefined;
+  /** The policy that limits the percentage of pool instances that may be allocated in a single availability zone. */
+  maxInstancePercentPerZonePolicy?: MaxInstancePercentPerZonePolicy | undefined;
+}
+/** The resiliency policy for compute nodes in a pool. */
+export interface ResiliencyPolicy {
+  /** The policy that controls allocation across availability zones. */
+  zoneAllocationPolicy: ZoneAllocationPolicy;
 }
 /** The configuration for compute nodes in a pool based on the Azure Virtual Machines infrastructure. */
 export interface VirtualMachineConfiguration {
@@ -737,61 +808,63 @@ export interface VirtualMachineConfiguration {
   /** The Batch node agent is a program that runs on each node in the pool, and provides the command-and-control interface between the node and the Batch service. There are different implementations of the node agent, known as SKUs, for different operating systems. You must specify a node agent SKU which matches the selected image reference. To get the list of supported node agent SKUs along with their list of verified image references, see the 'List supported node agent SKUs' operation. */
   nodeAgentSkuId: string;
   /** This property must not be specified if the imageReference specifies a Linux OS image. */
-  windowsConfiguration?: WindowsConfiguration;
+  windowsConfiguration?: WindowsConfiguration | undefined;
   /** This property must be specified if the compute nodes in the pool need to have empty data disks attached to them. */
-  dataDisks?: VirtualMachineConfigurationDataDisksList;
+  dataDisks?: VirtualMachineConfigurationDataDisksList | undefined;
   /** This only applies to images that contain the Windows operating system, and should only be used when you hold valid on-premises licenses for the nodes which will be deployed. If omitted, no on-premises licensing discount is applied. Values are: Windows_Server - The on-premises license is for Windows Server. Windows_Client - The on-premises license is for Windows Client. */
-  licenseType?: string;
+  licenseType?: string | undefined;
   /** If specified, setup is performed on each node in the pool to allow tasks to run in containers. All regular tasks and job manager tasks run on this pool must specify the containerSettings property, and all other tasks may specify it. */
-  containerConfiguration?: ContainerConfiguration;
+  containerConfiguration?: ContainerConfiguration | undefined;
   /** If specified, encryption is performed on each node in the pool during node provisioning. */
-  diskEncryptionConfiguration?: DiskEncryptionConfiguration;
+  diskEncryptionConfiguration?: DiskEncryptionConfiguration | undefined;
   /** This configuration will specify rules on how nodes in the pool will be physically allocated. */
-  nodePlacementConfiguration?: NodePlacementConfiguration;
+  nodePlacementConfiguration?: NodePlacementConfiguration | undefined;
   /** If specified, the extensions mentioned in this configuration will be installed on each node. */
-  extensions?: VirtualMachineConfigurationExtensionsList;
+  extensions?: VirtualMachineConfigurationExtensionsList | undefined;
   /** Contains configuration for ephemeral OSDisk settings. */
-  osDisk?: OSDisk;
+  osDisk?: OSDisk | undefined;
   /** Specifies the security profile settings for the virtual machine or virtual machine scale set. */
-  securityProfile?: SecurityProfile;
+  securityProfile?: SecurityProfile | undefined;
   /** The service artifact reference id in the form of /subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Compute/galleries/{galleryName}/serviceArtifacts/{serviceArtifactName}/vmArtifactsProfiles/{vmArtifactsProfilesName} */
-  serviceArtifactReference?: ServiceArtifactReference;
+  serviceArtifactReference?: ServiceArtifactReference | undefined;
+  /** Specifies the hardware settings for the compute nodes. */
+  hardwareProfile?: HardwareProfile | undefined;
+  /** The availability zone placement policy for compute nodes in the pool. Set zonePlacementPolicy to Auto to delegate availability zone selection and balancing to the virtual machine scale set. On pool creation, if placement is omitted, Batch uses nodePlacementConfiguration when it is specified; otherwise, the pool uses Regional placement, which provides no availability zone distribution guarantee. This property cannot be combined with nodePlacementConfiguration. On PATCH, omitting placement preserves the existing placement policy, including when virtualMachineConfiguration is supplied. On PUT, the supplied virtual machine configuration replaces the existing policies; omitting placement clears the placement policy. */
+  placement?: Placement | undefined;
+  /** The resiliency policy for compute nodes in the pool. This property requires placement.zonePlacementPolicy to be Auto. On PATCH, omitting resiliencyPolicy preserves the existing resiliency policy independently of whether placement is supplied. On PUT, the supplied virtual machine configuration replaces the existing policies; omitting resiliencyPolicy clears the resiliency policy. */
+  resiliencyPolicy?: ResiliencyPolicy | undefined;
 }
 /** Deployment configuration properties. */
 export interface DeploymentConfiguration {
   /** The configuration for compute nodes in a pool based on the Azure Virtual Machines infrastructure. */
-  virtualMachineConfiguration?: VirtualMachineConfiguration;
+  virtualMachineConfiguration?: VirtualMachineConfiguration | undefined;
 }
-/** Determines what to do with a node and its running task(s) after it has been selected for deallocation. */
-export type ComputeNodeDeallocationOption =
-  | "Requeue"
-  | "Terminate"
-  | "TaskCompletion"
-  | "RetainedData";
+/** Determines what to do with a node and its running task(s) after it has been selected for deallocation. This is the set of values that can be requested; `RetainedData` is no longer accepted as of the 2026-10-01 API version. */
+export type RequestedComputeNodeDeallocationOption = "Requeue" | "Terminate" | "TaskCompletion";
 /** Fixed scale settings for the pool. */
 export interface FixedScaleSettings {
   /** The default value is 15 minutes. Timeout values use ISO 8601 format. For example, use PT10M for 10 minutes. The minimum value is 5 minutes. If you specify a value less than 5 minutes, the Batch service rejects the request with an error; if you are calling the REST API directly, the HTTP status code is 400 (Bad Request). */
-  resizeTimeout?: string;
+  resizeTimeout?: string | undefined;
   /** At least one of targetDedicatedNodes, targetLowPriorityNodes must be set. */
-  targetDedicatedNodes?: number;
+  targetDedicatedNodes?: number | undefined;
   /** At least one of targetDedicatedNodes, targetLowPriorityNodes must be set. */
-  targetLowPriorityNodes?: number;
+  targetLowPriorityNodes?: number | undefined;
   /** If omitted, the default value is Requeue. */
-  nodeDeallocationOption?: ComputeNodeDeallocationOption | (string & {});
+  nodeDeallocationOption?: RequestedComputeNodeDeallocationOption | (string & {}) | undefined;
 }
 /** AutoScale settings for the pool. */
 export interface AutoScaleSettings {
   /** A formula for the desired number of compute nodes in the pool. */
   formula: string;
   /** If omitted, the default value is 15 minutes (PT15M). */
-  evaluationInterval?: string;
+  evaluationInterval?: string | undefined;
 }
 /** Defines the desired size of the pool. This can either be 'fixedScale' where the requested targetDedicatedNodes is specified, or 'autoScale' which defines a formula which is periodically reevaluated. If this property is not specified, the pool will have a fixed scale with 0 targetDedicatedNodes. */
 export interface ScaleSettings {
   /** This property and autoScale are mutually exclusive and one of the properties must be specified. */
-  fixedScale?: FixedScaleSettings;
+  fixedScale?: FixedScaleSettings | undefined;
   /** This property and fixedScale are mutually exclusive and one of the properties must be specified. */
-  autoScale?: AutoScaleSettings;
+  autoScale?: AutoScaleSettings | undefined;
 }
 /** This imposes restrictions on which nodes can be assigned to the pool. Enabling this value can reduce the chance of the requested number of nodes to be allocated in the pool. If not specified, this value defaults to 'Disabled'. */
 export type InterNodeCommunicationState = "Enabled" | "Disabled";
@@ -812,7 +885,7 @@ export interface NetworkSecurityGroupRule {
   /** Valid values are a single IP address (i.e. 10.10.10.10), IP subnet (i.e. 192.168.1.0/24), default tag, or * (for all addresses). If any other values are provided the request fails with HTTP status code 400. */
   sourceAddressPrefix: string;
   /** Valid values are '*' (for all ports 0 - 65535) or arrays of ports or port ranges (i.e. 100-200). The ports should in the range of 0 to 65535 and the port ranges or ports can't overlap. If any other values are provided the request fails with HTTP status code 400. Default value will be *. */
-  sourcePortRanges?: NetworkSecurityGroupRuleSourcePortRangesList;
+  sourcePortRanges?: NetworkSecurityGroupRuleSourcePortRangesList | undefined;
 }
 /** The maximum number of rules that can be specified across all the endpoints on a Batch pool is 25. If no network security group rules are specified, a default rule will be created to allow inbound access to the specified backendPort. If the maximum number of network security group rules is exceeded the request fails with HTTP status code 400. */
 export type InboundNatPoolNetworkSecurityGroupRulesList = Array<NetworkSecurityGroupRule>;
@@ -829,7 +902,7 @@ export interface InboundNatPool {
   /** Acceptable values range between 1 and 65534 except ports from 50000 to 55000 which are reserved by the Batch service. All ranges within a pool must be distinct and cannot overlap. If any reserved or overlapping values are provided the request fails with HTTP status code 400. */
   frontendPortRangeEnd: number;
   /** The maximum number of rules that can be specified across all the endpoints on a Batch pool is 25. If no network security group rules are specified, a default rule will be created to allow inbound access to the specified backendPort. If the maximum number of network security group rules is exceeded the request fails with HTTP status code 400. */
-  networkSecurityGroupRules?: InboundNatPoolNetworkSecurityGroupRulesList;
+  networkSecurityGroupRules?: InboundNatPoolNetworkSecurityGroupRulesList | undefined;
 }
 /** The maximum number of inbound NAT pools per Batch pool is 5. If the maximum number of inbound NAT pools is exceeded the request fails with HTTP status code 400. This cannot be specified if the IPAddressProvisioningType is NoPublicIPAddresses. */
 export type PoolEndpointConfigurationInboundNatPoolsList = Array<InboundNatPool>;
@@ -849,35 +922,38 @@ export type PublicIPAddressConfigurationIpFamiliesList = Array<IPFamily | (strin
 /** Specifies how tasks should be distributed across compute nodes. */
 export interface IPTag {
   /** Example: FirstPartyUsage. */
-  ipTagType?: string;
+  ipTagType?: string | undefined;
   /** Example: SQL. */
-  tag?: string;
+  tag?: string | undefined;
 }
 /** IP Tags that will applied to new Public IPs that Batch creates. */
 export type PublicIPAddressConfigurationIpTagsList = Array<IPTag>;
 /** The public IP Address configuration of the networking configuration of a Pool. */
 export interface PublicIPAddressConfiguration {
   /** The default value is BatchManaged */
-  provision?: IPAddressProvisioningType | (string & {});
+  provision?: IPAddressProvisioningType | (string & {}) | undefined;
   /** The number of IPs specified here limits the maximum size of the Pool - 100 dedicated nodes or 100 Spot/low-priority nodes can be allocated for each public IP. For example, a pool needing 250 dedicated VMs would need at least 3 public IPs specified. Each element of this collection is of the form: /subscriptions/{subscription}/resourceGroups/{group}/providers/Microsoft.Network/publicIPAddresses/{ip}. */
-  ipAddressIds?: PublicIPAddressConfigurationIpAddressIdsList;
+  ipAddressIds?: PublicIPAddressConfigurationIpAddressIdsList | undefined;
   /** IP families are used to determine single-stack or dual-stack pools. For single-stack, the expected value is IPv4. For dual-stack, the expected values are IPv4 and IPv6. */
-  ipFamilies?: PublicIPAddressConfigurationIpFamiliesList;
+  ipFamilies?: PublicIPAddressConfigurationIpFamiliesList | undefined;
   /** IP Tags that will applied to new Public IPs that Batch creates. */
-  ipTags?: PublicIPAddressConfigurationIpTagsList;
+  ipTags?: PublicIPAddressConfigurationIpTagsList | undefined;
 }
 /** The network configuration for a pool. */
 export interface NetworkConfiguration {
   /** The virtual network must be in the same region and subscription as the Azure Batch account. The specified subnet should have enough free IP addresses to accommodate the number of nodes in the pool. If the subnet doesn't have enough free IP addresses, the pool will partially allocate compute nodes and a resize error will occur. The 'MicrosoftAzureBatch' service principal must have the 'Classic Virtual Machine Contributor' Role-Based Access Control (RBAC) role for the specified VNet. The specified subnet must allow communication from the Azure Batch service to be able to schedule tasks on the compute nodes. This can be verified by checking if the specified VNet has any associated Network Security Groups (NSG). If communication to the compute nodes in the specified subnet is denied by an NSG, then the Batch service will set the state of the compute nodes to unusable. If the specified VNet has any associated Network Security Groups (NSG), then a few reserved system ports must be enabled for inbound communicationU+FF0Cincluding ports 29876 and 29877. Also enable outbound connections to Azure Storage on port 443. For more details see: https://learn.microsoft.com/azure/batch/batch-api-basics#virtual-network-vnet-and-firewall-configuration */
-  subnetId?: string;
+  subnetId?: string | undefined;
   /** The scope of dynamic vnet assignment. */
-  dynamicVnetAssignmentScope?: NetworkConfigurationDynamicVnetAssignmentScope | (string & {});
+  dynamicVnetAssignmentScope?:
+    | NetworkConfigurationDynamicVnetAssignmentScope
+    | (string & {})
+    | undefined;
   /** The endpoint configuration for a pool. */
-  endpointConfiguration?: PoolEndpointConfiguration;
+  endpointConfiguration?: PoolEndpointConfiguration | undefined;
   /** The public IP Address configuration of the networking configuration of a Pool. */
-  publicIPAddressConfiguration?: PublicIPAddressConfiguration;
+  publicIPAddressConfiguration?: PublicIPAddressConfiguration | undefined;
   /** Accelerated networking enables single root I/O virtualization (SR-IOV) to a VM, which may lead to improved networking performance. For more details, see: https://learn.microsoft.com/azure/virtual-network/accelerated-networking-overview. */
-  enableAcceleratedNetworking?: boolean;
+  enableAcceleratedNetworking?: boolean | undefined;
 }
 /** The order for scheduling tasks from different jobs with the same priority. */
 export type JobDefaultOrder = "None" | "CreationTime";
@@ -886,7 +962,7 @@ export type TaskSchedulingPolicyNodeFillType = "Spread" | "Pack";
 /** Specifies how tasks should be distributed across compute nodes. */
 export interface TaskSchedulingPolicy {
   /** The order for scheduling tasks from different jobs with the same priority. */
-  jobDefaultOrder?: JobDefaultOrder | (string & {});
+  jobDefaultOrder?: JobDefaultOrder | (string & {}) | undefined;
   /** How tasks should be distributed across compute nodes. */
   nodeFillType: TaskSchedulingPolicyNodeFillType | (string & {});
 }
@@ -895,18 +971,18 @@ export type ElevationLevel = "NonAdmin" | "Admin";
 /** Properties used to create a user account on a Linux node. */
 export interface LinuxUserConfiguration {
   /** The uid and gid properties must be specified together or not at all. If not specified the underlying operating system picks the uid. */
-  uid?: number;
+  uid?: number | undefined;
   /** The uid and gid properties must be specified together or not at all. If not specified the underlying operating system picks the gid. */
-  gid?: number;
+  gid?: number | undefined;
   /** The private key must not be password protected. The private key is used to automatically configure asymmetric-key based authentication for SSH between nodes in a Linux pool when the pool's enableInterNodeCommunication property is true (it is ignored if enableInterNodeCommunication is false). It does this by placing the key pair into the user's .ssh directory. If not specified, password-less SSH is not configured between nodes (no modification of the user's .ssh directory is done). */
-  sshPrivateKey?: string;
+  sshPrivateKey?: string | Redacted.Redacted<string> | undefined;
 }
 /** Specifies login mode for the user. The default value is Interactive. */
 export type LoginMode = "Batch" | "Interactive";
 /** Properties used to create a user account on a Windows node. */
 export interface WindowsUserConfiguration {
   /** Specifies login mode for the user. The default value is Interactive. */
-  loginMode?: LoginMode | (string & {});
+  loginMode?: LoginMode | (string & {}) | undefined;
 }
 /** Properties used to create a user on an Azure Batch node. */
 export interface UserAccount {
@@ -915,11 +991,11 @@ export interface UserAccount {
   /** The password for the user account. */
   password: string | Redacted.Redacted<string>;
   /** nonAdmin - The auto user is a standard user without elevated access. admin - The auto user is a user with elevated access and operates with full Administrator permissions. The default value is nonAdmin. */
-  elevationLevel?: ElevationLevel | (string & {});
+  elevationLevel?: ElevationLevel | (string & {}) | undefined;
   /** This property is ignored if specified on a Windows pool. If not specified, the user is created with the default options. */
-  linuxUserConfiguration?: LinuxUserConfiguration;
+  linuxUserConfiguration?: LinuxUserConfiguration | undefined;
   /** This property can only be specified if the user is on a Windows pool. If not specified and on a Windows pool, the user is created with the default options. */
-  windowsUserConfiguration?: WindowsUserConfiguration;
+  windowsUserConfiguration?: WindowsUserConfiguration | undefined;
 }
 /** The list of user accounts to be created on each node in the pool. */
 export type PoolPropertiesInputUserAccountsList = Array<UserAccount>;
@@ -935,19 +1011,19 @@ export type PoolPropertiesInputMetadataList = Array<MetadataItem>;
 /** A single file or multiple files to be downloaded to a compute node. */
 export interface ResourceFile {
   /** The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them must be specified. */
-  autoStorageContainerName?: string;
-  /** The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them must be specified. This URL must be readable and listable from compute nodes. There are three ways to get such a URL for a container in Azure storage: include a Shared Access Signature (SAS) granting read and list permissions on the container, use a managed identity with read and list permissions, or set the ACL for the container to allow public access. */
-  storageContainerUrl?: string;
-  /** The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. There are three ways to get such a URL for a blob in Azure storage: include a Shared Access Signature (SAS) granting read permissions on the blob, use a managed identity with read permission, or set the ACL for the blob or its container to allow public access. */
-  httpUrl?: string;
+  autoStorageContainerName?: string | undefined;
+  /** The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them must be specified. This URL must be readable and listable from compute nodes. Do not embed credentials in the URL. For Azure Blob Storage, use a managed identity with read and list permissions on the container and specify it using identityReference. */
+  storageContainerUrl?: string | undefined;
+  /** The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. Do not embed credentials in the URL. For Azure Blob Storage, use a managed identity with read permission on the blob and specify it using identityReference. */
+  httpUrl?: string | undefined;
   /** The property is valid only when autoStorageContainerName or storageContainerUrl is used. This prefix can be a partial filename or a subdirectory. If a prefix is not specified, all the files in the container will be downloaded. */
-  blobPrefix?: string;
+  blobPrefix?: string | undefined;
   /** If the httpUrl property is specified, the filePath is required and describes the path which the file will be downloaded to, including the filename. Otherwise, if the autoStorageContainerName or storageContainerUrl property is specified, filePath is optional and is the directory to download the files to. In the case where filePath is used as a directory, any directory structure already associated with the input data will be retained in full and appended to the specified filePath directory. The specified relative path cannot break out of the task's working directory (for example by using '..'). */
-  filePath?: string;
+  filePath?: string | undefined;
   /** This property applies only to files being downloaded to Linux compute nodes. It will be ignored if it is specified for a resourceFile which will be downloaded to a Windows node. If this property is not specified for a Linux node, then a default value of 0770 is applied to the file. */
-  fileMode?: string;
+  fileMode?: string | undefined;
   /** The reference to a user assigned identity associated with the Batch pool which a compute node will use. */
-  identityReference?: ComputeNodeIdentityReference;
+  identityReference?: ComputeNodeIdentityReference | undefined;
 }
 /** A list of files that the Batch service will download to the compute node before running the command line. */
 export type StartTaskResourceFilesList = Array<ResourceFile>;
@@ -956,7 +1032,7 @@ export interface EnvironmentSetting {
   /** The name of the environment variable. */
   name: string;
   /** The value of the environment variable. */
-  value?: string;
+  value?: string | undefined;
 }
 /** A list of environment variable settings for the start task. */
 export type StartTaskEnvironmentSettingsList = Array<EnvironmentSetting>;
@@ -965,16 +1041,16 @@ export type AutoUserScope = "Task" | "Pool";
 /** Specifies the parameters for the auto user that runs a task on the Batch service. */
 export interface AutoUserSpecification {
   /** The default value is Pool. If the pool is running Windows a value of Task should be specified if stricter isolation between tasks is required. For example, if the task mutates the registry in a way which could impact other tasks, or if certificates have been specified on the pool which should not be accessible by normal tasks but should be accessible by start tasks. */
-  scope?: AutoUserScope | (string & {});
+  scope?: AutoUserScope | (string & {}) | undefined;
   /** The default value is nonAdmin. */
-  elevationLevel?: ElevationLevel | (string & {});
+  elevationLevel?: ElevationLevel | (string & {}) | undefined;
 }
 /** Specify either the userName or autoUser property, but not both. */
 export interface UserIdentity {
   /** The userName and autoUser properties are mutually exclusive; you must specify one but not both. */
-  userName?: string;
+  userName?: string | undefined;
   /** The userName and autoUser properties are mutually exclusive; you must specify one but not both. */
-  autoUser?: AutoUserSpecification;
+  autoUser?: AutoUserSpecification | undefined;
 }
 /** A flag to indicate where the container task working directory is. The default is 'taskWorkingDirectory'. */
 export type ContainerWorkingDirectory = "TaskWorkingDirectory" | "ContainerImageDefault";
@@ -989,9 +1065,9 @@ export type ContainerHostDataPath =
 /** The entry of path and mount mode you want to mount into task container. */
 export interface ContainerHostBatchBindMountEntry {
   /** The paths which will be mounted to container task's container. */
-  source?: ContainerHostDataPath | (string & {});
+  source?: ContainerHostDataPath | (string & {}) | undefined;
   /** For Linux, if you mount this path as a read/write mode, this does not mean that all users in container have the read/write access for the path, it depends on the access in host VM. If this path is mounted read-only, all users within the container will not be able to modify the path. */
-  isReadOnly?: boolean;
+  isReadOnly?: boolean | undefined;
 }
 /** If this array is null or be not present, container task will mount entire temporary disk drive in windows (or AZ_BATCH_NODE_ROOT_DIR in Linux). It won't' mount any data paths into container if this array is set as empty. */
 export type TaskContainerSettingsContainerHostBatchBindMountsList =
@@ -999,39 +1075,39 @@ export type TaskContainerSettingsContainerHostBatchBindMountsList =
 /** The container settings for a task. */
 export interface TaskContainerSettings {
   /** These additional options are supplied as arguments to the "docker create" command, in addition to those controlled by the Batch Service. */
-  containerRunOptions?: string;
+  containerRunOptions?: string | undefined;
   /** This is the full image reference, as would be specified to "docker pull". If no tag is provided as part of the image name, the tag ":latest" is used as a default. */
   imageName: string;
   /** This setting can be omitted if was already provided at pool creation. */
-  registry?: ContainerRegistry;
+  registry?: ContainerRegistry | undefined;
   /** A flag to indicate where the container task working directory is. The default is 'taskWorkingDirectory'. */
-  workingDirectory?: ContainerWorkingDirectory | (string & {});
+  workingDirectory?: ContainerWorkingDirectory | (string & {}) | undefined;
   /** If this array is null or be not present, container task will mount entire temporary disk drive in windows (or AZ_BATCH_NODE_ROOT_DIR in Linux). It won't' mount any data paths into container if this array is set as empty. */
-  containerHostBatchBindMounts?: TaskContainerSettingsContainerHostBatchBindMountsList;
+  containerHostBatchBindMounts?: TaskContainerSettingsContainerHostBatchBindMountsList | undefined;
 }
 /** In some cases the start task may be re-run even though the node was not rebooted. Due to this, start tasks should be idempotent and exit gracefully if the setup they're performing has already been done. Special care should be taken to avoid start tasks which create breakaway process or install/launch services from the start task working directory, as this will block Batch from being able to re-run the start task. */
 export interface StartTask {
   /** The command line does not run under a shell, and therefore cannot take advantage of shell features such as environment variable expansion. If you want to take advantage of such features, you should invoke the shell in the command line, for example using "cmd /c MyCommand" in Windows or "/bin/sh -c MyCommand" in Linux. Required if any other properties of the startTask are specified. */
-  commandLine?: string;
+  commandLine?: string | undefined;
   /** A list of files that the Batch service will download to the compute node before running the command line. */
-  resourceFiles?: StartTaskResourceFilesList;
+  resourceFiles?: StartTaskResourceFilesList | undefined;
   /** A list of environment variable settings for the start task. */
-  environmentSettings?: StartTaskEnvironmentSettingsList;
+  environmentSettings?: StartTaskEnvironmentSettingsList | undefined;
   /** If omitted, the task runs as a non-administrative user unique to the task. */
-  userIdentity?: UserIdentity;
+  userIdentity?: UserIdentity | undefined;
   /** The Batch service retries a task if its exit code is nonzero. Note that this value specifically controls the number of retries. The Batch service will try the task once, and may then retry up to this limit. For example, if the maximum retry count is 3, Batch tries the task up to 4 times (one initial try and 3 retries). If the maximum retry count is 0, the Batch service does not retry the task. If the maximum retry count is -1, the Batch service retries the task without limit. Default is 0 */
-  maxTaskRetryCount?: number;
+  maxTaskRetryCount?: number | undefined;
   /** If true and the start task fails on a compute node, the Batch service retries the start task up to its maximum retry count (maxTaskRetryCount). If the task has still not completed successfully after all retries, then the Batch service marks the compute node unusable, and will not schedule tasks to it. This condition can be detected via the node state and scheduling error detail. If false, the Batch service will not wait for the start task to complete. In this case, other tasks can start executing on the compute node while the start task is still running; and even if the start task fails, new tasks will continue to be scheduled on the node. The default is true. */
-  waitForSuccess?: boolean;
+  waitForSuccess?: boolean | undefined;
   /** When this is specified, all directories recursively below the AZ_BATCH_NODE_ROOT_DIR (the root of Azure Batch directories on the node) are mapped into the container, all task environment variables are mapped into the container, and the task command line is executed in the container. */
-  containerSettings?: TaskContainerSettings;
+  containerSettings?: TaskContainerSettings | undefined;
 }
 /** Link to an application package inside the batch account */
 export interface ApplicationPackageReference {
   /** The ID of the application package to install. This must be inside the same batch account as the pool. This can either be a reference to a specific version or the default version if one exists. */
   id: string;
   /** If this is omitted, and no default version is specified for this application, the request fails with the error code InvalidApplicationPackageReferences. If you are calling the REST API directly, the HTTP status code is 409. */
-  version?: string;
+  version?: string | undefined;
 }
 /** Changes to application package references affect all new compute nodes joining the pool, but do not affect compute nodes that are already in the pool until they are rebooted or reimaged. There is a maximum of 10 application package references on any given pool. */
 export type PoolPropertiesInputApplicationPackagesList = Array<ApplicationPackageReference>;
@@ -1042,15 +1118,15 @@ export interface AzureBlobFileSystemConfiguration {
   /** The Azure Blob Storage Container name. */
   containerName: string;
   /** This property is mutually exclusive with both sasKey and identity; exactly one must be specified. */
-  accountKey?: string;
+  accountKey?: string | Redacted.Redacted<string> | undefined;
   /** This property is mutually exclusive with both accountKey and identity; exactly one must be specified. */
-  sasKey?: string;
+  sasKey?: string | Redacted.Redacted<string> | undefined;
   /** These are 'net use' options in Windows and 'mount' options in Linux. */
-  blobfuseOptions?: string;
+  blobfuseOptions?: string | undefined;
   /** All file systems are mounted relative to the Batch mounts directory, accessible via the AZ_BATCH_NODE_MOUNTS_DIR environment variable. */
   relativeMountPath: string;
   /** This property is mutually exclusive with both accountKey and sasKey; exactly one must be specified. */
-  identityReference?: ComputeNodeIdentityReference;
+  identityReference?: ComputeNodeIdentityReference | undefined;
 }
 /** Information used to connect to an NFS file system. */
 export interface NFSMountConfiguration {
@@ -1059,7 +1135,7 @@ export interface NFSMountConfiguration {
   /** All file systems are mounted relative to the Batch mounts directory, accessible via the AZ_BATCH_NODE_MOUNTS_DIR environment variable. */
   relativeMountPath: string;
   /** These are 'net use' options in Windows and 'mount' options in Linux. */
-  mountOptions?: string;
+  mountOptions?: string | undefined;
 }
 /** Information used to connect to a CIFS file system. */
 export interface CIFSMountConfiguration {
@@ -1070,7 +1146,7 @@ export interface CIFSMountConfiguration {
   /** All file systems are mounted relative to the Batch mounts directory, accessible via the AZ_BATCH_NODE_MOUNTS_DIR environment variable. */
   relativeMountPath: string;
   /** These are 'net use' options in Windows and 'mount' options in Linux. */
-  mountOptions?: string;
+  mountOptions?: string | undefined;
   /** The password to use for authentication against the CIFS file system. */
   password: string | Redacted.Redacted<string>;
 }
@@ -1081,22 +1157,22 @@ export interface AzureFileShareConfiguration {
   /** This is of the form 'https://{account}.file.core.windows.net/'. */
   azureFileUrl: string;
   /** The Azure Storage account key. */
-  accountKey: string;
+  accountKey: string | Redacted.Redacted<string>;
   /** All file systems are mounted relative to the Batch mounts directory, accessible via the AZ_BATCH_NODE_MOUNTS_DIR environment variable. */
   relativeMountPath: string;
   /** These are 'net use' options in Windows and 'mount' options in Linux. */
-  mountOptions?: string;
+  mountOptions?: string | undefined;
 }
 /** The file system to mount on each node. */
 export interface MountConfiguration {
   /** This property is mutually exclusive with all other properties. */
-  azureBlobFileSystemConfiguration?: AzureBlobFileSystemConfiguration;
+  azureBlobFileSystemConfiguration?: AzureBlobFileSystemConfiguration | undefined;
   /** This property is mutually exclusive with all other properties. */
-  nfsMountConfiguration?: NFSMountConfiguration;
+  nfsMountConfiguration?: NFSMountConfiguration | undefined;
   /** This property is mutually exclusive with all other properties. */
-  cifsMountConfiguration?: CIFSMountConfiguration;
+  cifsMountConfiguration?: CIFSMountConfiguration | undefined;
   /** This property is mutually exclusive with all other properties. */
-  azureFileShareConfiguration?: AzureFileShareConfiguration;
+  azureFileShareConfiguration?: AzureFileShareConfiguration | undefined;
 }
 /** This supports Azure Files, NFS, CIFS/SMB, and Blobfuse. */
 export type PoolPropertiesInputMountConfigurationList = Array<MountConfiguration>;
@@ -1105,70 +1181,72 @@ export type UpgradeMode = "automatic" | "manual" | "rolling";
 /** The configuration parameters used for performing automatic OS upgrade. */
 export interface AutomaticOSUpgradePolicy {
   /** Whether OS image rollback feature should be disabled. */
-  disableAutomaticRollback?: boolean;
+  disableAutomaticRollback?: boolean | undefined;
   /** Indicates whether OS upgrades should automatically be applied to scale set instances in a rolling fashion when a newer version of the OS image becomes available. <br /><br /> If this is set to true for Windows based pools, [WindowsConfiguration.enableAutomaticUpdates](https://learn.microsoft.com/rest/api/batchmanagement/pool/create?tabs=HTTP#windowsconfiguration) cannot be set to true. */
-  enableAutomaticOSUpgrade?: boolean;
+  enableAutomaticOSUpgrade?: boolean | undefined;
   /** Indicates whether rolling upgrade policy should be used during Auto OS Upgrade. Auto OS Upgrade will fallback to the default policy if no policy is defined on the VMSS. */
-  useRollingUpgradePolicy?: boolean;
+  useRollingUpgradePolicy?: boolean | undefined;
   /** Defer OS upgrades on the TVMs if they are running tasks. */
-  osRollingUpgradeDeferral?: boolean;
+  osRollingUpgradeDeferral?: boolean | undefined;
 }
 /** The configuration parameters used while performing a rolling upgrade. */
 export interface RollingUpgradePolicy {
-  /** Allow VMSS to ignore AZ boundaries when constructing upgrade batches. Take into consideration the Update Domain and maxBatchInstancePercent to determine the batch size. If this field is not set, Azure Azure Batch will not set its default value. The value of enableCrossZoneUpgrade on the created VirtualMachineScaleSet will be decided by the default configurations on VirtualMachineScaleSet. This field is able to be set to true or false only when using NodePlacementConfiguration as Zonal. */
-  enableCrossZoneUpgrade?: boolean;
+  /** Allow VMSS to ignore AZ boundaries when constructing upgrade batches. Take into consideration the Update Domain and maxBatchInstancePercent to determine the batch size. If this field is not set, Azure Azure Batch will not set its default value. The value of enableCrossZoneUpgrade on the created VirtualMachineScaleSet will be decided by the default configurations on VirtualMachineScaleSet. This field can be set to true or false only when nodePlacementConfiguration.policy is Zonal or placement.zonePlacementPolicy is Auto. */
+  enableCrossZoneUpgrade?: boolean | undefined;
   /** The maximum percent of total virtual machine instances that will be upgraded simultaneously by the rolling upgrade in one batch. As this is a maximum, unhealthy instances in previous or future batches can cause the percentage of instances in a batch to decrease to ensure higher reliability. The value of this field should be between 5 and 100, inclusive. If both maxBatchInstancePercent and maxUnhealthyInstancePercent are assigned with value, the value of maxBatchInstancePercent should not be more than maxUnhealthyInstancePercent. */
-  maxBatchInstancePercent?: number;
+  maxBatchInstancePercent?: number | undefined;
   /** The maximum percentage of the total virtual machine instances in the scale set that can be simultaneously unhealthy, either as a result of being upgraded, or by being found in an unhealthy state by the virtual machine health checks before the rolling upgrade aborts. This constraint will be checked prior to starting any batch. The value of this field should be between 5 and 100, inclusive. If both maxBatchInstancePercent and maxUnhealthyInstancePercent are assigned with value, the value of maxBatchInstancePercent should not be more than maxUnhealthyInstancePercent. */
-  maxUnhealthyInstancePercent?: number;
+  maxUnhealthyInstancePercent?: number | undefined;
   /** The maximum percentage of upgraded virtual machine instances that can be found to be in an unhealthy state. This check will happen after each batch is upgraded. If this percentage is ever exceeded, the rolling update aborts. The value of this field should be between 0 and 100, inclusive. */
-  maxUnhealthyUpgradedInstancePercent?: number;
+  maxUnhealthyUpgradedInstancePercent?: number | undefined;
   /** The wait time between completing the update for all virtual machines in one batch and starting the next batch. The time duration should be specified in ISO 8601 format. */
-  pauseTimeBetweenBatches?: string;
+  pauseTimeBetweenBatches?: string | undefined;
   /** Upgrade all unhealthy instances in a scale set before any healthy instances. */
-  prioritizeUnhealthyInstances?: boolean;
+  prioritizeUnhealthyInstances?: boolean | undefined;
   /** Rollback failed instances to previous model if the Rolling Upgrade policy is violated. */
-  rollbackFailedInstancesOnPolicyBreach?: boolean;
+  rollbackFailedInstancesOnPolicyBreach?: boolean | undefined;
 }
 /** Describes an upgrade policy - automatic, manual, or rolling. */
 export interface UpgradePolicy {
   /** Specifies the mode of an upgrade to virtual machines in the scale set.<br /><br /> Possible values are:<br /><br /> **Manual** - You control the application of updates to virtual machines in the scale set. You do this by using the manualUpgrade action.<br /><br /> **Automatic** - All virtual machines in the scale set are automatically updated at the same time.<br /><br /> **Rolling** - Scale set performs updates in batches with an optional pause time in between. */
   mode: UpgradeMode | (string & {});
   /** The configuration parameters used for performing automatic OS upgrade. */
-  automaticOSUpgradePolicy?: AutomaticOSUpgradePolicy;
+  automaticOSUpgradePolicy?: AutomaticOSUpgradePolicy | undefined;
   /** The configuration parameters used while performing a rolling upgrade. */
-  rollingUpgradePolicy?: RollingUpgradePolicy;
+  rollingUpgradePolicy?: RollingUpgradePolicy | undefined;
 }
 /** Pool properties. */
 export interface PoolPropertiesInput {
   /** The display name need not be unique and can contain any Unicode characters up to a maximum length of 1024. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** For information about available VM sizes, see Sizes for Virtual Machines in Azure (https://learn.microsoft.com/azure/virtual-machines/sizes/overview). Batch supports all Azure VM sizes except STANDARD_A0 and those with premium storage (STANDARD_GS, STANDARD_DS, and STANDARD_DSV2 series). */
-  vmSize?: string;
+  vmSize?: string | undefined;
+  /** Specifies the profile of VM sizes and the allocation strategy used to allocate compute nodes for an Instance Mix pool. When specified, vmSize must be "Mix". This property can only be changed while the pool has no compute nodes. */
+  vmSkuProfile?: VirtualMachineSkuProfile | undefined;
   /** Deployment configuration properties. */
-  deploymentConfiguration?: DeploymentConfiguration;
+  deploymentConfiguration?: DeploymentConfiguration | undefined;
   /** Defines the desired size of the pool. This can either be 'fixedScale' where the requested targetDedicatedNodes is specified, or 'autoScale' which defines a formula which is periodically reevaluated. If this property is not specified, the pool will have a fixed scale with 0 targetDedicatedNodes. */
-  scaleSettings?: ScaleSettings;
+  scaleSettings?: ScaleSettings | undefined;
   /** This imposes restrictions on which nodes can be assigned to the pool. Enabling this value can reduce the chance of the requested number of nodes to be allocated in the pool. If not specified, this value defaults to 'Disabled'. */
-  interNodeCommunication?: InterNodeCommunicationState | (string & {});
+  interNodeCommunication?: InterNodeCommunicationState | (string & {}) | undefined;
   /** The network configuration for a pool. */
-  networkConfiguration?: NetworkConfiguration;
+  networkConfiguration?: NetworkConfiguration | undefined;
   /** The default value is 1. The maximum value is the smaller of 4 times the number of cores of the vmSize of the pool or 256. */
-  taskSlotsPerNode?: number;
+  taskSlotsPerNode?: number | undefined;
   /** If not specified, the default is spread. */
-  taskSchedulingPolicy?: TaskSchedulingPolicy;
+  taskSchedulingPolicy?: TaskSchedulingPolicy | undefined;
   /** The list of user accounts to be created on each node in the pool. */
-  userAccounts?: PoolPropertiesInputUserAccountsList;
+  userAccounts?: PoolPropertiesInputUserAccountsList | undefined;
   /** The Batch service does not assign any meaning to metadata; it is solely for the use of user code. */
-  metadata?: PoolPropertiesInputMetadataList;
+  metadata?: PoolPropertiesInputMetadataList | undefined;
   /** In an PATCH (update) operation, this property can be set to an empty object to remove the start task from the pool. */
-  startTask?: StartTask;
+  startTask?: StartTask | undefined;
   /** Changes to application package references affect all new compute nodes joining the pool, but do not affect compute nodes that are already in the pool until they are rebooted or reimaged. There is a maximum of 10 application package references on any given pool. */
-  applicationPackages?: PoolPropertiesInputApplicationPackagesList;
+  applicationPackages?: PoolPropertiesInputApplicationPackagesList | undefined;
   /** This supports Azure Files, NFS, CIFS/SMB, and Blobfuse. */
-  mountConfiguration?: PoolPropertiesInputMountConfigurationList;
+  mountConfiguration?: PoolPropertiesInputMountConfigurationList | undefined;
   /** Describes an upgrade policy - automatic, manual, or rolling. */
-  upgradePolicy?: UpgradePolicy;
+  upgradePolicy?: UpgradePolicy | undefined;
 }
 /** The type of identity used for the Batch Pool. */
 export type PoolIdentityType = "UserAssigned" | "None";
@@ -1181,7 +1259,7 @@ export interface BatchPoolIdentityInput {
   /** The type of identity used for the Batch Pool. */
   type: PoolIdentityType | (string & {});
   /** The list of user identities associated with the Batch pool. */
-  userAssignedIdentities?: BatchPoolIdentityInputUserAssignedIdentitiesMap;
+  userAssignedIdentities?: BatchPoolIdentityInputUserAssignedIdentitiesMap | undefined;
 }
 /** The tags of the resource. */
 export type CreatePoolRequestTagsMap = { [key: string]: string | undefined };
@@ -1195,11 +1273,11 @@ export interface CreatePoolRequest {
   /** The pool name. This must be unique within the account. */
   poolName: string;
   /** The properties associated with the pool. */
-  properties?: PoolPropertiesInput;
+  properties?: PoolPropertiesInput | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentityInput;
+  identity?: BatchPoolIdentityInput | undefined;
   /** The tags of the resource. */
-  tags?: CreatePoolRequestTagsMap;
+  tags?: CreatePoolRequestTagsMap | undefined;
 }
 /** The current state of the pool. */
 export type PoolProvisioningState = "Succeeded" | "Deleting";
@@ -1214,16 +1292,16 @@ export interface AutoScaleRunError {
   /** A message describing the error, intended to be suitable for display in a user interface. */
   message: string;
   /** Additional details about the error. */
-  details?: AutoScaleRunErrorDetailsList;
+  details?: AutoScaleRunErrorDetailsList | undefined;
 }
 /** The results and errors from an execution of a pool autoscale formula. */
 export interface AutoScaleRun {
   /** The time at which the autoscale formula was last evaluated. */
   evaluationTime: string;
   /** Each variable value is returned in the form $variable=value, and variables are separated by semicolons. */
-  results?: string;
+  results?: string | undefined;
   /** An error that occurred when autoscaling a pool. */
-  error?: AutoScaleRunError;
+  error?: AutoScaleRunError | undefined;
 }
 /** The list of user accounts to be created on each node in the pool. */
 export type PoolPropertiesUserAccountsList = Array<UserAccount>;
@@ -1231,6 +1309,12 @@ export type PoolPropertiesUserAccountsList = Array<UserAccount>;
 export type PoolPropertiesMetadataList = Array<MetadataItem>;
 /** Changes to application package references affect all new compute nodes joining the pool, but do not affect compute nodes that are already in the pool until they are rebooted or reimaged. There is a maximum of 10 application package references on any given pool. */
 export type PoolPropertiesApplicationPackagesList = Array<ApplicationPackageReference>;
+/** Determines what to do with a node and its running task(s) after it has been selected for deallocation. */
+export type ComputeNodeDeallocationOption =
+  | "Requeue"
+  | "Terminate"
+  | "TaskCompletion"
+  | "RetainedData";
 /** Additional details about the error. */
 export type ResizeErrorDetailsList = Array<ResizeError>;
 /** An error that occurred when resizing a pool. */
@@ -1240,77 +1324,79 @@ export interface ResizeError {
   /** A message describing the error, intended to be suitable for display in a user interface. */
   message: string;
   /** Additional details about the error. */
-  details?: ResizeErrorDetailsList;
+  details?: ResizeErrorDetailsList | undefined;
 }
 /** This property is set only if an error occurred during the last pool resize, and only when the pool allocationState is Steady. */
 export type ResizeOperationStatusErrorsList = Array<ResizeError>;
 /** Describes either the current operation (if the pool AllocationState is Resizing) or the previously completed operation (if the AllocationState is Steady). */
 export interface ResizeOperationStatus {
   /** The desired number of dedicated compute nodes in the pool. */
-  targetDedicatedNodes?: number;
+  targetDedicatedNodes?: number | undefined;
   /** The desired number of Spot/low-priority compute nodes in the pool. */
-  targetLowPriorityNodes?: number;
+  targetLowPriorityNodes?: number | undefined;
   /** The default value is 15 minutes. The minimum value is 5 minutes. If you specify a value less than 5 minutes, the Batch service returns an error; if you are calling the REST API directly, the HTTP status code is 400 (Bad Request). */
-  resizeTimeout?: string;
+  resizeTimeout?: string | undefined;
   /** The default value is requeue. */
-  nodeDeallocationOption?: ComputeNodeDeallocationOption;
+  nodeDeallocationOption?: ComputeNodeDeallocationOption | undefined;
   /** The time when this resize operation was started. */
-  startTime?: string;
+  startTime?: string | undefined;
   /** This property is set only if an error occurred during the last pool resize, and only when the pool allocationState is Steady. */
-  errors?: ResizeOperationStatusErrorsList;
+  errors?: ResizeOperationStatusErrorsList | undefined;
 }
 /** This supports Azure Files, NFS, CIFS/SMB, and Blobfuse. */
 export type PoolPropertiesMountConfigurationList = Array<MountConfiguration>;
 /** Pool properties. */
 export interface PoolProperties {
   /** The display name need not be unique and can contain any Unicode characters up to a maximum length of 1024. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** This is the last time at which the pool level data, such as the targetDedicatedNodes or autoScaleSettings, changed. It does not factor in node-level changes such as a compute node changing state. */
-  lastModified?: string;
+  lastModified?: string | undefined;
   /** The creation time of the pool. */
-  creationTime?: string;
+  creationTime?: string | undefined;
   /** The current state of the pool. */
-  provisioningState?: PoolProvisioningState;
+  provisioningState?: PoolProvisioningState | undefined;
   /** The time at which the pool entered its current state. */
-  provisioningStateTransitionTime?: string;
+  provisioningStateTransitionTime?: string | undefined;
   /** Whether the pool is resizing. */
-  allocationState?: AllocationState;
+  allocationState?: AllocationState | undefined;
   /** The time at which the pool entered its current allocation state. */
-  allocationStateTransitionTime?: string;
+  allocationStateTransitionTime?: string | undefined;
   /** For information about available VM sizes, see Sizes for Virtual Machines in Azure (https://learn.microsoft.com/azure/virtual-machines/sizes/overview). Batch supports all Azure VM sizes except STANDARD_A0 and those with premium storage (STANDARD_GS, STANDARD_DS, and STANDARD_DSV2 series). */
-  vmSize?: string;
+  vmSize?: string | undefined;
+  /** Specifies the profile of VM sizes and the allocation strategy used to allocate compute nodes for an Instance Mix pool. When specified, vmSize must be "Mix". This property can only be changed while the pool has no compute nodes. */
+  vmSkuProfile?: VirtualMachineSkuProfile | undefined;
   /** Deployment configuration properties. */
-  deploymentConfiguration?: DeploymentConfiguration;
+  deploymentConfiguration?: DeploymentConfiguration | undefined;
   /** The number of dedicated compute nodes currently in the pool. */
-  currentDedicatedNodes?: number;
+  currentDedicatedNodes?: number | undefined;
   /** The number of Spot/low-priority compute nodes currently in the pool. */
-  currentLowPriorityNodes?: number;
+  currentLowPriorityNodes?: number | undefined;
   /** Defines the desired size of the pool. This can either be 'fixedScale' where the requested targetDedicatedNodes is specified, or 'autoScale' which defines a formula which is periodically reevaluated. If this property is not specified, the pool will have a fixed scale with 0 targetDedicatedNodes. */
-  scaleSettings?: ScaleSettings;
+  scaleSettings?: ScaleSettings | undefined;
   /** This property is set only if the pool automatically scales, i.e. autoScaleSettings are used. */
-  autoScaleRun?: AutoScaleRun;
+  autoScaleRun?: AutoScaleRun | undefined;
   /** This imposes restrictions on which nodes can be assigned to the pool. Enabling this value can reduce the chance of the requested number of nodes to be allocated in the pool. If not specified, this value defaults to 'Disabled'. */
-  interNodeCommunication?: InterNodeCommunicationState;
+  interNodeCommunication?: InterNodeCommunicationState | undefined;
   /** The network configuration for a pool. */
-  networkConfiguration?: NetworkConfiguration;
+  networkConfiguration?: NetworkConfiguration | undefined;
   /** The default value is 1. The maximum value is the smaller of 4 times the number of cores of the vmSize of the pool or 256. */
-  taskSlotsPerNode?: number;
+  taskSlotsPerNode?: number | undefined;
   /** If not specified, the default is spread. */
-  taskSchedulingPolicy?: TaskSchedulingPolicy;
+  taskSchedulingPolicy?: TaskSchedulingPolicy | undefined;
   /** The list of user accounts to be created on each node in the pool. */
-  userAccounts?: PoolPropertiesUserAccountsList;
+  userAccounts?: PoolPropertiesUserAccountsList | undefined;
   /** The Batch service does not assign any meaning to metadata; it is solely for the use of user code. */
-  metadata?: PoolPropertiesMetadataList;
+  metadata?: PoolPropertiesMetadataList | undefined;
   /** In an PATCH (update) operation, this property can be set to an empty object to remove the start task from the pool. */
-  startTask?: StartTask;
+  startTask?: StartTask | undefined;
   /** Changes to application package references affect all new compute nodes joining the pool, but do not affect compute nodes that are already in the pool until they are rebooted or reimaged. There is a maximum of 10 application package references on any given pool. */
-  applicationPackages?: PoolPropertiesApplicationPackagesList;
+  applicationPackages?: PoolPropertiesApplicationPackagesList | undefined;
   /** Describes either the current operation (if the pool AllocationState is Resizing) or the previously completed operation (if the AllocationState is Steady). */
-  resizeOperationStatus?: ResizeOperationStatus;
+  resizeOperationStatus?: ResizeOperationStatus | undefined;
   /** This supports Azure Files, NFS, CIFS/SMB, and Blobfuse. */
-  mountConfiguration?: PoolPropertiesMountConfigurationList;
+  mountConfiguration?: PoolPropertiesMountConfigurationList | undefined;
   /** Describes an upgrade policy - automatic, manual, or rolling. */
-  upgradePolicy?: UpgradePolicy;
+  upgradePolicy?: UpgradePolicy | undefined;
 }
 /** The list of user identities associated with the Batch pool. */
 export type BatchPoolIdentityUserAssignedIdentitiesMap = {
@@ -1321,27 +1407,27 @@ export interface BatchPoolIdentity {
   /** The type of identity used for the Batch Pool. */
   type: PoolIdentityType;
   /** The list of user identities associated with the Batch pool. */
-  userAssignedIdentities?: BatchPoolIdentityUserAssignedIdentitiesMap;
+  userAssignedIdentities?: BatchPoolIdentityUserAssignedIdentitiesMap | undefined;
 }
 /** The tags of the resource. */
 export type CreatePoolResponseTagsMap = { [key: string]: string | undefined };
 export interface CreatePoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the pool. */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentity;
+  identity?: BatchPoolIdentity | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: CreatePoolResponseTagsMap;
+  tags?: CreatePoolResponseTagsMap | undefined;
 }
 export interface DeleteApplicationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1377,9 +1463,9 @@ export interface DeleteBatchAccountRequest {
 }
 export interface DeleteBatchAccountResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeletePoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1393,9 +1479,9 @@ export interface DeletePoolRequest {
 }
 export interface DeletePoolResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DeletePrivateEndpointConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1409,11 +1495,11 @@ export interface DeletePrivateEndpointConnectionRequest {
 }
 export interface DeletePrivateEndpointConnectionResponse {
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface DisablePoolAutoScaleRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1429,21 +1515,21 @@ export interface DisablePoolAutoScaleRequest {
 export type DisablePoolAutoScaleResponseTagsMap = { [key: string]: string | undefined };
 export interface DisablePoolAutoScaleResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the pool. */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentity;
+  identity?: BatchPoolIdentity | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: DisablePoolAutoScaleResponseTagsMap;
+  tags?: DisablePoolAutoScaleResponseTagsMap | undefined;
 }
 export interface GetApplicationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1459,19 +1545,19 @@ export interface GetApplicationRequest {
 export type GetApplicationResponseTagsMap = { [key: string]: string | undefined };
 export interface GetApplicationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application. */
-  properties?: ApplicationProperties;
+  properties?: ApplicationProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: GetApplicationResponseTagsMap;
+  tags?: GetApplicationResponseTagsMap | undefined;
 }
 export interface GetApplicationPackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1489,19 +1575,19 @@ export interface GetApplicationPackageRequest {
 export type GetApplicationPackageResponseTagsMap = { [key: string]: string | undefined };
 export interface GetApplicationPackageResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application Package. */
-  properties?: ApplicationPackageProperties;
+  properties?: ApplicationPackageProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: GetApplicationPackageResponseTagsMap;
+  tags?: GetApplicationPackageResponseTagsMap | undefined;
 }
 export interface GetBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1515,21 +1601,21 @@ export interface GetBatchAccountRequest {
 export type GetBatchAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface GetBatchAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: GetBatchAccountResponseTagsMap;
+  tags?: GetBatchAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties associated with the account. */
-  properties?: BatchAccountProperties;
+  properties?: BatchAccountProperties | undefined;
   /** The identity of the Batch account. */
-  identity?: BatchAccountIdentity;
+  identity?: BatchAccountIdentity | undefined;
 }
 export interface GetBatchAccountDetectorRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1544,25 +1630,25 @@ export interface GetBatchAccountDetectorRequest {
 /** Detector response properties. */
 export interface DetectorResponseProperties {
   /** A base64 encoded string that represents the content of a detector. */
-  value?: string;
+  value?: string | undefined;
 }
 /** The tags of the resource. */
 export type GetBatchAccountDetectorResponseTagsMap = { [key: string]: string | undefined };
 export interface GetBatchAccountDetectorResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the detector. */
-  properties?: DetectorResponseProperties;
+  properties?: DetectorResponseProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: GetBatchAccountDetectorResponseTagsMap;
+  tags?: GetBatchAccountDetectorResponseTagsMap | undefined;
 }
 export interface GetBatchAccountKeysRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1575,11 +1661,11 @@ export interface GetBatchAccountKeysRequest {
 /** A set of Azure Batch account keys. */
 export interface BatchAccountKeys {
   /** The Batch account name. */
-  accountName?: string;
+  accountName?: string | undefined;
   /** The primary key associated with the account. */
-  primary?: string;
+  primary?: string | undefined;
   /** The secondary key associated with the account. */
-  secondary?: string;
+  secondary?: string | undefined;
 }
 export interface GetLocationQuotasRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1590,7 +1676,7 @@ export interface GetLocationQuotasRequest {
 /** Quotas associated with a Batch region for a particular subscription. */
 export interface BatchLocationQuota {
   /** The number of Batch accounts that may be created under the subscription in the specified region. */
-  accountQuota?: number;
+  accountQuota?: number | undefined;
 }
 export interface GetNetworkSecurityPerimeterConfigurationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1628,18 +1714,18 @@ export type AccessRulePropertiesAddressPrefixesList = Array<string>;
 /** Subscription identifiers */
 export interface AccessRulePropertiesSubscriptionsItem {
   /** The fully qualified Azure resource ID of the subscription e.g. ('/subscriptions/00000000-0000-0000-0000-000000000000') */
-  id?: string;
+  id?: string | undefined;
 }
 /** Subscriptions for inbound rules */
 export type AccessRulePropertiesSubscriptionsList = Array<AccessRulePropertiesSubscriptionsItem>;
 /** Information about a network security perimeter (NSP) */
 export interface NetworkSecurityPerimeter {
   /** Fully qualified Azure resource ID of the NSP resource */
-  id?: string;
+  id?: string | undefined;
   /** Universal unique ID (UUID) of the network security perimeter */
-  perimeterGuid?: string;
+  perimeterGuid?: string | undefined;
   /** Location of the network security perimeter */
-  location?: string;
+  location?: string | undefined;
 }
 /** Network security perimeters for inbound rules */
 export type AccessRulePropertiesNetworkSecurityPerimetersList = Array<NetworkSecurityPerimeter>;
@@ -1651,46 +1737,46 @@ export type AccessRulePropertiesEmailAddressesList = Array<string>;
 export type AccessRulePropertiesPhoneNumbersList = Array<string>;
 /** Properties of Access Rule */
 export interface AccessRuleProperties {
-  direction?: AccessRuleDirection;
+  direction?: AccessRuleDirection | undefined;
   /** Address prefixes in the CIDR format for inbound rules */
-  addressPrefixes?: AccessRulePropertiesAddressPrefixesList;
+  addressPrefixes?: AccessRulePropertiesAddressPrefixesList | undefined;
   /** Subscriptions for inbound rules */
-  subscriptions?: AccessRulePropertiesSubscriptionsList;
+  subscriptions?: AccessRulePropertiesSubscriptionsList | undefined;
   /** Network security perimeters for inbound rules */
-  networkSecurityPerimeters?: AccessRulePropertiesNetworkSecurityPerimetersList;
+  networkSecurityPerimeters?: AccessRulePropertiesNetworkSecurityPerimetersList | undefined;
   /** Fully qualified domain names (FQDN) for outbound rules */
-  fullyQualifiedDomainNames?: AccessRulePropertiesFullyQualifiedDomainNamesList;
+  fullyQualifiedDomainNames?: AccessRulePropertiesFullyQualifiedDomainNamesList | undefined;
   /** Email addresses for outbound rules */
-  emailAddresses?: AccessRulePropertiesEmailAddressesList;
+  emailAddresses?: AccessRulePropertiesEmailAddressesList | undefined;
   /** Phone numbers for outbound rules */
-  phoneNumbers?: AccessRulePropertiesPhoneNumbersList;
+  phoneNumbers?: AccessRulePropertiesPhoneNumbersList | undefined;
 }
 /** Access rule in a network security perimeter configuration profile */
 export interface AccessRule {
   /** Name of the access rule */
-  name?: string;
-  properties?: AccessRuleProperties;
+  name?: string | undefined;
+  properties?: AccessRuleProperties | undefined;
 }
 /** Access rules that can be added to the network security profile (NSP) to remediate the issue. */
 export type ProvisioningIssuePropertiesSuggestedAccessRulesList = Array<AccessRule>;
 /** Details of a provisioning issue for a network security perimeter (NSP) configuration. Resource providers should generate separate provisioning issue elements for each separate issue detected, and include a meaningful and distinctive description, as well as any appropriate suggestedResourceIds and suggestedAccessRules */
 export interface ProvisioningIssueProperties {
   /** Type of issue */
-  issueType?: ProvisioningIssuePropertiesIssueType;
+  issueType?: ProvisioningIssuePropertiesIssueType | undefined;
   /** Severity of the issue. */
-  severity?: ProvisioningIssuePropertiesSeverity;
+  severity?: ProvisioningIssuePropertiesSeverity | undefined;
   /** Description of the issue */
-  description?: string;
+  description?: string | undefined;
   /** Fully qualified resource IDs of suggested resources that can be associated to the network security perimeter (NSP) to remediate the issue. */
-  suggestedResourceIds?: ProvisioningIssuePropertiesSuggestedResourceIdsList;
+  suggestedResourceIds?: ProvisioningIssuePropertiesSuggestedResourceIdsList | undefined;
   /** Access rules that can be added to the network security profile (NSP) to remediate the issue. */
-  suggestedAccessRules?: ProvisioningIssuePropertiesSuggestedAccessRulesList;
+  suggestedAccessRules?: ProvisioningIssuePropertiesSuggestedAccessRulesList | undefined;
 }
 /** Describes a provisioning issue for a network security perimeter configuration */
 export interface ProvisioningIssue {
   /** Name of the issue */
-  name?: string;
-  properties?: ProvisioningIssueProperties;
+  name?: string | undefined;
+  properties?: ProvisioningIssueProperties | undefined;
 }
 /** List of provisioning issues, if any */
 export type NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesList =
@@ -1700,8 +1786,8 @@ export type ResourceAssociationAccessMode = "Enforced" | "Learning" | "Audit";
 /** Information about resource association */
 export interface ResourceAssociation {
   /** Name of the resource association */
-  name?: string;
-  accessMode?: ResourceAssociationAccessMode;
+  name?: string | undefined;
+  accessMode?: ResourceAssociationAccessMode | undefined;
 }
 /** List of Access Rules */
 export type NetworkSecurityProfileAccessRulesList = Array<AccessRule>;
@@ -1710,35 +1796,37 @@ export type NetworkSecurityProfileEnabledLogCategoriesList = Array<string>;
 /** Network security perimeter configuration profile */
 export interface NetworkSecurityProfile {
   /** Name of the profile */
-  name?: string;
+  name?: string | undefined;
   /** Current access rules version */
-  accessRulesVersion?: number;
+  accessRulesVersion?: number | undefined;
   /** List of Access Rules */
-  accessRules?: NetworkSecurityProfileAccessRulesList;
+  accessRules?: NetworkSecurityProfileAccessRulesList | undefined;
   /** Current diagnostic settings version */
-  diagnosticSettingsVersion?: number;
+  diagnosticSettingsVersion?: number | undefined;
   /** List of log categories that are enabled */
-  enabledLogCategories?: NetworkSecurityProfileEnabledLogCategoriesList;
+  enabledLogCategories?: NetworkSecurityProfileEnabledLogCategoriesList | undefined;
 }
 /** Network security configuration properties. */
 export interface NetworkSecurityPerimeterConfigurationProperties {
-  provisioningState?: NetworkSecurityPerimeterConfigurationProvisioningState;
+  provisioningState?: NetworkSecurityPerimeterConfigurationProvisioningState | undefined;
   /** List of provisioning issues, if any */
-  provisioningIssues?: NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesList;
-  networkSecurityPerimeter?: NetworkSecurityPerimeter;
-  resourceAssociation?: ResourceAssociation;
-  profile?: NetworkSecurityProfile;
+  provisioningIssues?:
+    | NetworkSecurityPerimeterConfigurationPropertiesProvisioningIssuesList
+    | undefined;
+  networkSecurityPerimeter?: NetworkSecurityPerimeter | undefined;
+  resourceAssociation?: ResourceAssociation | undefined;
+  profile?: NetworkSecurityProfile | undefined;
 }
 export interface GetNetworkSecurityPerimeterConfigurationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  properties?: NetworkSecurityPerimeterConfigurationProperties;
+  systemData?: SystemData | undefined;
+  properties?: NetworkSecurityPerimeterConfigurationProperties | undefined;
 }
 export interface GetPoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1754,21 +1842,21 @@ export interface GetPoolRequest {
 export type GetPoolResponseTagsMap = { [key: string]: string | undefined };
 export interface GetPoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the pool. */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentity;
+  identity?: BatchPoolIdentity | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: GetPoolResponseTagsMap;
+  tags?: GetPoolResponseTagsMap | undefined;
 }
 export interface GetPrivateEndpointConnectionRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1784,19 +1872,19 @@ export interface GetPrivateEndpointConnectionRequest {
 export type GetPrivateEndpointConnectionResponseTagsMap = { [key: string]: string | undefined };
 export interface GetPrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the private endpoint connection. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: GetPrivateEndpointConnectionResponseTagsMap;
+  tags?: GetPrivateEndpointConnectionResponseTagsMap | undefined;
 }
 export interface GetPrivateLinkResourceRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1815,29 +1903,29 @@ export type PrivateLinkResourcePropertiesRequiredZoneNamesList = Array<string>;
 /** Private link resource properties. */
 export interface PrivateLinkResourceProperties {
   /** The group id is used to establish the private link connection. */
-  groupId?: string;
+  groupId?: string | undefined;
   /** The list of required members that are used to establish the private link connection. */
-  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList;
+  requiredMembers?: PrivateLinkResourcePropertiesRequiredMembersList | undefined;
   /** The list of required zone names for the private DNS resource name */
-  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList;
+  requiredZoneNames?: PrivateLinkResourcePropertiesRequiredZoneNamesList | undefined;
 }
 /** The tags of the resource. */
 export type GetPrivateLinkResourceResponseTagsMap = { [key: string]: string | undefined };
 export interface GetPrivateLinkResourceResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the private link resource. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: GetPrivateLinkResourceResponseTagsMap;
+  tags?: GetPrivateLinkResourceResponseTagsMap | undefined;
 }
 export interface ListApplicationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1847,26 +1935,28 @@ export interface ListApplicationRequest {
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
   /** The maximum number of items to return in the response. */
-  maxresults?: number;
+  maxresults?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The tags of the resource. */
 export type ApplicationTagsMap = { [key: string]: string | undefined };
 /** Contains information about an application in a Batch account. */
 export interface Application {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application. */
-  properties?: ApplicationProperties;
+  properties?: ApplicationProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: ApplicationTagsMap;
+  tags?: ApplicationTagsMap | undefined;
 }
 /** The Application items on this page */
 export type ListApplicationsResultValueList = Array<Application>;
@@ -1875,7 +1965,7 @@ export interface ListApplicationsResult {
   /** The Application items on this page */
   value: ListApplicationsResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListApplicationPackageRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1887,26 +1977,28 @@ export interface ListApplicationPackageRequest {
   /** The name of the application. This must be unique within the account. */
   applicationName: string;
   /** The maximum number of items to return in the response. */
-  maxresults?: number;
+  maxresults?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The tags of the resource. */
 export type ApplicationPackageTagsMap = { [key: string]: string | undefined };
 /** An application package which represents a particular version of an application. */
 export interface ApplicationPackage {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application Package. */
-  properties?: ApplicationPackageProperties;
+  properties?: ApplicationPackageProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: ApplicationPackageTagsMap;
+  tags?: ApplicationPackageTagsMap | undefined;
 }
 /** The ApplicationPackage items on this page */
 export type ListApplicationPackagesResultValueList = Array<ApplicationPackage>;
@@ -1915,32 +2007,34 @@ export interface ListApplicationPackagesResult {
   /** The ApplicationPackage items on this page */
   value: ListApplicationPackagesResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Resource tags. */
 export type BatchAccountTagsMap = { [key: string]: string | undefined };
 /** Contains information about an Azure Batch account. */
 export interface BatchAccount {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: BatchAccountTagsMap;
+  tags?: BatchAccountTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties associated with the account. */
-  properties?: BatchAccountProperties;
+  properties?: BatchAccountProperties | undefined;
   /** The identity of the Batch account. */
-  identity?: BatchAccountIdentity;
+  identity?: BatchAccountIdentity | undefined;
 }
 /** The BatchAccount items on this page */
 export type BatchAccountListResultValueList = Array<BatchAccount>;
@@ -1949,13 +2043,15 @@ export interface BatchAccountListResult {
   /** The BatchAccount items on this page */
   value: BatchAccountListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListBatchAccountByResourceGroupRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
   /** The name of the resource group. The name is case insensitive. */
   resourceGroupName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 export interface ListBatchAccountDetectorsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -1964,25 +2060,27 @@ export interface ListBatchAccountDetectorsRequest {
   resourceGroupName: string;
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The tags of the resource. */
 export type DetectorResponseTagsMap = { [key: string]: string | undefined };
 /** Contains the information for a detector. */
 export interface DetectorResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the detector. */
-  properties?: DetectorResponseProperties;
+  properties?: DetectorResponseProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: DetectorResponseTagsMap;
+  tags?: DetectorResponseTagsMap | undefined;
 }
 /** The DetectorResponse items on this page */
 export type DetectorListResultValueList = Array<DetectorResponse>;
@@ -1991,7 +2089,7 @@ export interface DetectorListResult {
   /** The DetectorResponse items on this page */
   value: DetectorListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListBatchAccountOutboundNetworkDependenciesEndpointsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2000,31 +2098,33 @@ export interface ListBatchAccountOutboundNetworkDependenciesEndpointsRequest {
   resourceGroupName: string;
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Details about the connection between the Batch service and the endpoint. */
 export interface EndpointDetail {
   /** The port an endpoint is connected to. */
-  port?: number;
+  port?: number | undefined;
 }
 /** The list of connection details for this endpoint. */
 export type EndpointDependencyEndpointDetailsList = Array<EndpointDetail>;
 /** A domain name and connection details used to access a dependency. */
 export interface EndpointDependency {
   /** The domain name of the dependency. Domain names may be fully qualified or may contain a * wildcard. */
-  domainName?: string;
+  domainName?: string | undefined;
   /** Human-readable supplemental information about the dependency and when it is applicable. */
-  description?: string;
+  description?: string | undefined;
   /** The list of connection details for this endpoint. */
-  endpointDetails?: EndpointDependencyEndpointDetailsList;
+  endpointDetails?: EndpointDependencyEndpointDetailsList | undefined;
 }
 /** The endpoints for this service to which the Batch service makes outbound calls. */
 export type OutboundEnvironmentEndpointEndpointsList = Array<EndpointDependency>;
 /** A collection of related endpoints from the same service for which the Batch service requires outbound access. */
 export interface OutboundEnvironmentEndpoint {
   /** The type of service that the Batch service connects to. */
-  category?: string;
+  category?: string | undefined;
   /** The endpoints for this service to which the Batch service makes outbound calls. */
-  endpoints?: OutboundEnvironmentEndpointEndpointsList;
+  endpoints?: OutboundEnvironmentEndpointEndpointsList | undefined;
 }
 /** The OutboundEnvironmentEndpoint items on this page */
 export type OutboundEnvironmentEndpointCollectionValueList = Array<OutboundEnvironmentEndpoint>;
@@ -2033,7 +2133,7 @@ export interface OutboundEnvironmentEndpointCollection {
   /** The OutboundEnvironmentEndpoint items on this page */
   value: OutboundEnvironmentEndpointCollectionValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListLocationSupportedVirtualMachineSkusRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2041,29 +2141,31 @@ export interface ListLocationSupportedVirtualMachineSkusRequest {
   /** The region for which to retrieve Batch service supported SKUs. */
   locationName: string;
   /** The maximum number of items to return in the response. */
-  maxresults?: number;
+  maxresults?: number | undefined;
   /** OData filter expression. Valid properties for filtering are "familyName". */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** A SKU capability, such as the number of cores. */
 export interface SkuCapability {
   /** The name of the feature. */
-  name?: string;
+  name?: string | undefined;
   /** The value of the feature. */
-  value?: string;
+  value?: string | undefined;
 }
 /** A collection of capabilities which this SKU supports. */
 export type SupportedSkuCapabilitiesList = Array<SkuCapability>;
 /** Describes a Batch supported SKU. */
 export interface SupportedSku {
   /** The name of the SKU. */
-  name?: string;
+  name?: string | undefined;
   /** The family name of the SKU. */
-  familyName?: string;
+  familyName?: string | undefined;
   /** A collection of capabilities which this SKU supports. */
-  capabilities?: SupportedSkuCapabilitiesList;
+  capabilities?: SupportedSkuCapabilitiesList | undefined;
   /** The time when Azure Batch service will retire this SKU. */
-  batchSupportEndOfLife?: string;
+  batchSupportEndOfLife?: string | undefined;
 }
 /** The SupportedSku items on this page */
 export type SupportedSkusResultValueList = Array<SupportedSku>;
@@ -2072,7 +2174,7 @@ export interface SupportedSkusResult {
   /** The SupportedSku items on this page */
   value: SupportedSkusResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListNetworkSecurityPerimeterConfigurationsRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2081,18 +2183,20 @@ export interface ListNetworkSecurityPerimeterConfigurationsRequest {
   resourceGroupName: string;
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** Network security perimeter (NSP) configuration resource */
 export interface NetworkSecurityPerimeterConfigurationListResultValueItem {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
-  properties?: NetworkSecurityPerimeterConfigurationProperties;
+  systemData?: SystemData | undefined;
+  properties?: NetworkSecurityPerimeterConfigurationProperties | undefined;
 }
 /** The NetworkSecurityPerimeterConfiguration items on this page */
 export type NetworkSecurityPerimeterConfigurationListResultValueList =
@@ -2102,32 +2206,35 @@ export interface NetworkSecurityPerimeterConfigurationListResult {
   /** The NetworkSecurityPerimeterConfiguration items on this page */
   value: NetworkSecurityPerimeterConfigurationListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
-export interface ListOperationsRequest {}
+export interface ListOperationsRequest {
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
+}
 /** The object that describes the operation. */
 export interface OperationDisplay {
   /** Friendly name of the resource provider. */
-  provider?: string;
+  provider?: string | undefined;
   /** For example: read, write, delete, or listKeys/action */
-  operation?: string;
+  operation?: string | undefined;
   /** The resource type on which the operation is performed. */
-  resource?: string;
+  resource?: string | undefined;
   /** The friendly name of the operation */
-  description?: string;
+  description?: string | undefined;
 }
 /** A REST API operation */
 export interface Operation {
   /** This is of the format {provider}/{resource}/{operation} */
-  name?: string;
+  name?: string | undefined;
   /** Indicates whether the operation is a data action */
-  isDataAction?: boolean;
+  isDataAction?: boolean | undefined;
   /** The object that describes the operation. */
-  display?: OperationDisplay;
+  display?: OperationDisplay | undefined;
   /** The intended executor of the operation. */
-  origin?: string;
+  origin?: string | undefined;
   /** Properties of the operation. */
-  properties?: unknown;
+  properties?: unknown | undefined;
 }
 /** The Operation items on this page */
 export type OperationListResultValueList = Array<Operation>;
@@ -2136,7 +2243,7 @@ export interface OperationListResult {
   /** The Operation items on this page */
   value: OperationListResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPoolByBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2146,32 +2253,34 @@ export interface ListPoolByBatchAccountRequest {
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
   /** The maximum number of items to return in the response. */
-  maxresults?: number;
+  maxresults?: number | undefined;
   /** Comma separated list of properties that should be returned. e.g. "properties/provisioningState". Only top level properties under properties/ are valid for selection. */
-  _select?: string;
+  _select?: string | undefined;
   /** OData filter expression. Valid properties for filtering are: name properties/allocationState properties/allocationStateTransitionTime properties/creationTime properties/provisioningState properties/provisioningStateTransitionTime properties/lastModified properties/vmSize properties/interNodeCommunication properties/scaleSettings/autoScale properties/scaleSettings/fixedScale */
-  _filter?: string;
+  _filter?: string | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The tags of the resource. */
 export type PoolTagsMap = { [key: string]: string | undefined };
 /** Contains information about a pool. */
 export interface Pool {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the pool. */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentity;
+  identity?: BatchPoolIdentity | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: PoolTagsMap;
+  tags?: PoolTagsMap | undefined;
 }
 /** The Pool items on this page */
 export type ListPoolsResultValueList = Array<Pool>;
@@ -2180,7 +2289,7 @@ export interface ListPoolsResult {
   /** The Pool items on this page */
   value: ListPoolsResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateEndpointConnectionByBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2190,7 +2299,9 @@ export interface ListPrivateEndpointConnectionByBatchAccountRequest {
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
   /** The maximum number of items to return in the response. */
-  maxresults?: number;
+  maxresults?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The PrivateEndpointConnection items on this page */
 export type ListPrivateEndpointConnectionsResultValueList = Array<PrivateEndpointConnection>;
@@ -2199,7 +2310,7 @@ export interface ListPrivateEndpointConnectionsResult {
   /** The PrivateEndpointConnection items on this page */
   value: ListPrivateEndpointConnectionsResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface ListPrivateLinkResourceByBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2209,26 +2320,28 @@ export interface ListPrivateLinkResourceByBatchAccountRequest {
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
   /** The maximum number of items to return in the response. */
-  maxresults?: number;
+  maxresults?: number | undefined;
+  /** The absolute URL of a page returned by a previous call; when set, every other member is ignored. */
+  nextLink?: string | undefined;
 }
 /** The tags of the resource. */
 export type PrivateLinkResourceTagsMap = { [key: string]: string | undefined };
 /** Contains information about a private link resource. */
 export interface PrivateLinkResource {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the private link resource. */
-  properties?: PrivateLinkResourceProperties;
+  properties?: PrivateLinkResourceProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: PrivateLinkResourceTagsMap;
+  tags?: PrivateLinkResourceTagsMap | undefined;
 }
 /** The PrivateLinkResource items on this page */
 export type ListPrivateLinkResourcesResultValueList = Array<PrivateLinkResource>;
@@ -2237,7 +2350,7 @@ export interface ListPrivateLinkResourcesResult {
   /** The PrivateLinkResource items on this page */
   value: ListPrivateLinkResourcesResultValueList;
   /** The link to the next page of items */
-  nextLink?: string;
+  nextLink?: string | undefined;
 }
 export interface NetworkSecurityPerimeterReconcileConfigurationRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2251,9 +2364,9 @@ export interface NetworkSecurityPerimeterReconcileConfigurationRequest {
 }
 export interface NetworkSecurityPerimeterReconcileConfigurationResponse {
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export interface PoolStopResizeRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2269,21 +2382,21 @@ export interface PoolStopResizeRequest {
 export type PoolStopResizeResponseTagsMap = { [key: string]: string | undefined };
 export interface PoolStopResizeResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the pool. */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentity;
+  identity?: BatchPoolIdentity | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: PoolStopResizeResponseTagsMap;
+  tags?: PoolStopResizeResponseTagsMap | undefined;
 }
 /** The type of account key to regenerate. */
 export type AccountKeyType = "Primary" | "Secondary";
@@ -2309,27 +2422,27 @@ export interface UpdateApplicationRequest {
   /** The name of the application. This must be unique within the account. */
   applicationName: string;
   /** The properties associated with the Application. */
-  properties?: ApplicationProperties;
+  properties?: ApplicationProperties | undefined;
   /** The tags of the resource. */
-  tags?: UpdateApplicationRequestTagsMap;
+  tags?: UpdateApplicationRequestTagsMap | undefined;
 }
 /** The tags of the resource. */
 export type UpdateApplicationResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateApplicationResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the Application. */
-  properties?: ApplicationProperties;
+  properties?: ApplicationProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: UpdateApplicationResponseTagsMap;
+  tags?: UpdateApplicationResponseTagsMap | undefined;
 }
 /** The user-specified tags associated with the account. */
 export type UpdateBatchAccountRequestTagsMap = { [key: string]: string | undefined };
@@ -2345,15 +2458,18 @@ export type BatchAccountUpdatePropertiesPublicNetworkAccess =
 /** The properties of a Batch account. */
 export interface BatchAccountUpdateProperties {
   /** The properties related to the auto-storage account. */
-  autoStorage?: AutoStorageBaseProperties;
+  autoStorage?: AutoStorageBaseProperties | undefined;
   /** Configures how customer data is encrypted inside the Batch account. By default, accounts are encrypted using a Microsoft managed key. For additional control, a customer-managed key can be used instead. */
-  encryption?: EncryptionProperties;
+  encryption?: EncryptionProperties | undefined;
   /** List of allowed authentication modes for the Batch account that can be used to authenticate with the data plane. This does not affect authentication with the control plane. */
-  allowedAuthenticationModes?: BatchAccountUpdatePropertiesAllowedAuthenticationModesList | null;
+  allowedAuthenticationModes?:
+    | BatchAccountUpdatePropertiesAllowedAuthenticationModesList
+    | null
+    | undefined;
   /** The network access type for operating on the resources in the Batch account. */
-  publicNetworkAccess?: BatchAccountUpdatePropertiesPublicNetworkAccess | (string & {});
+  publicNetworkAccess?: BatchAccountUpdatePropertiesPublicNetworkAccess | (string & {}) | undefined;
   /** The network profile only takes effect when publicNetworkAccess is enabled. */
-  networkProfile?: NetworkProfile;
+  networkProfile?: NetworkProfile | undefined;
 }
 export interface UpdateBatchAccountRequest {
   /** The ID of the target subscription. The value must be an UUID. */
@@ -2363,34 +2479,141 @@ export interface UpdateBatchAccountRequest {
   /** A name for the Batch account which must be unique within the region. Batch account names must be between 3 and 24 characters in length and must use only numbers and lowercase letters. This name is used as part of the DNS name that is used to access the Batch service in the region in which the account is created. For example: http://accountname.region.batch.azure.com/. */
   accountName: string;
   /** The user-specified tags associated with the account. */
-  tags?: UpdateBatchAccountRequestTagsMap;
+  tags?: UpdateBatchAccountRequestTagsMap | undefined;
   /** The properties of the account. */
-  properties?: BatchAccountUpdateProperties;
+  properties?: BatchAccountUpdateProperties | undefined;
   /** The identity of the Batch account. */
-  identity?: BatchAccountIdentityInput;
+  identity?: BatchAccountIdentityInput | undefined;
 }
 /** Resource tags. */
 export type UpdateBatchAccountResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdateBatchAccountResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** Resource tags. */
-  tags?: UpdateBatchAccountResponseTagsMap;
+  tags?: UpdateBatchAccountResponseTagsMap | undefined;
   /** The geo-location where the resource lives */
   location: string;
   /** The properties associated with the account. */
-  properties?: BatchAccountProperties;
+  properties?: BatchAccountProperties | undefined;
   /** The identity of the Batch account. */
-  identity?: BatchAccountIdentity;
+  identity?: BatchAccountIdentity | undefined;
 }
 /** The tags of the resource. */
 export type UpdatePoolRequestTagsMap = { [key: string]: string | undefined };
+/** The list of user accounts to be created on each node in the pool. */
+export type PoolPatchPropertiesInputUserAccountsList = Array<UserAccount>;
+/** The Batch service does not assign any meaning to metadata; it is solely for the use of user code. */
+export type PoolPatchPropertiesInputMetadataList = Array<MetadataItem>;
+/** Changes to application package references affect all new compute nodes joining the pool, but do not affect compute nodes that are already in the pool until they are rebooted or reimaged. There is a maximum of 10 application package references on any given pool. */
+export type PoolPatchPropertiesInputApplicationPackagesList = Array<ApplicationPackageReference>;
+/** This supports Azure Files, NFS, CIFS/SMB, and Blobfuse. */
+export type PoolPatchPropertiesInputMountConfigurationList = Array<MountConfiguration>;
+/** This property must be specified if the compute nodes in the pool need to have empty data disks attached to them. */
+export type VirtualMachineConfigurationPatchDataDisksList = Array<DataDisk>;
+/** If specified, the extensions mentioned in this configuration will be installed on each node. */
+export type VirtualMachineConfigurationPatchExtensionsList = Array<VMExtension>;
+/** Availability zone placement fields to update, leaving omitted fields unchanged. */
+export interface PlacementPatch {
+  /** Auto delegates zone selection and balancing to the virtual machine scale set. */
+  zonePlacementPolicy?: ZonePlacementPolicyType | (string & {}) | undefined;
+}
+/** Per-zone instance percentage fields to update, leaving omitted fields unchanged. */
+export interface MaxInstancePercentPerZonePolicyPatch {
+  /** Whether the maximum instance percentage policy is enabled. */
+  enabled?: boolean | undefined;
+  /** The maximum percentage of pool instances that may be allocated in a single availability zone. */
+  value?: number | undefined;
+}
+/** Zone allocation policy fields to update, leaving omitted fields unchanged. */
+export interface ZoneAllocationPolicyPatch {
+  /** The maximum number of availability zones that may be used. The value cannot exceed the number of zones supported by the region. */
+  maxZoneCount?: number | undefined;
+  /** The per-zone instance percentage policy fields to update. */
+  maxInstancePercentPerZonePolicy?: MaxInstancePercentPerZonePolicyPatch | undefined;
+}
+/** Resiliency policy fields to update, leaving omitted fields unchanged. */
+export interface ResiliencyPolicyPatch {
+  /** The zone allocation policy fields to update. */
+  zoneAllocationPolicy?: ZoneAllocationPolicyPatch | undefined;
+}
+/** Virtual machine settings retaining legacy requirements when updating zone policies. */
+export interface VirtualMachineConfigurationPatch {
+  /** A reference to an Azure Virtual Machines Marketplace image or the Azure Image resource of a custom Virtual Machine. To get the list of all imageReferences verified by Azure Batch, see the 'List supported node agent SKUs' operation. */
+  imageReference: ImageReference;
+  /** The Batch node agent is a program that runs on each node in the pool, and provides the command-and-control interface between the node and the Batch service. There are different implementations of the node agent, known as SKUs, for different operating systems. You must specify a node agent SKU which matches the selected image reference. To get the list of supported node agent SKUs along with their list of verified image references, see the 'List supported node agent SKUs' operation. */
+  nodeAgentSkuId: string;
+  /** This property must not be specified if the imageReference specifies a Linux OS image. */
+  windowsConfiguration?: WindowsConfiguration | undefined;
+  /** This property must be specified if the compute nodes in the pool need to have empty data disks attached to them. */
+  dataDisks?: VirtualMachineConfigurationPatchDataDisksList | undefined;
+  /** This only applies to images that contain the Windows operating system, and should only be used when you hold valid on-premises licenses for the nodes which will be deployed. If omitted, no on-premises licensing discount is applied. Values are: Windows_Server - The on-premises license is for Windows Server. Windows_Client - The on-premises license is for Windows Client. */
+  licenseType?: string | undefined;
+  /** If specified, setup is performed on each node in the pool to allow tasks to run in containers. All regular tasks and job manager tasks run on this pool must specify the containerSettings property, and all other tasks may specify it. */
+  containerConfiguration?: ContainerConfiguration | undefined;
+  /** If specified, encryption is performed on each node in the pool during node provisioning. */
+  diskEncryptionConfiguration?: DiskEncryptionConfiguration | undefined;
+  /** This configuration will specify rules on how nodes in the pool will be physically allocated. */
+  nodePlacementConfiguration?: NodePlacementConfiguration | undefined;
+  /** If specified, the extensions mentioned in this configuration will be installed on each node. */
+  extensions?: VirtualMachineConfigurationPatchExtensionsList | undefined;
+  /** Contains configuration for ephemeral OSDisk settings. */
+  osDisk?: OSDisk | undefined;
+  /** Specifies the security profile settings for the virtual machine or virtual machine scale set. */
+  securityProfile?: SecurityProfile | undefined;
+  /** The service artifact reference id in the form of /subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Compute/galleries/{galleryName}/serviceArtifacts/{serviceArtifactName}/vmArtifactsProfiles/{vmArtifactsProfilesName} */
+  serviceArtifactReference?: ServiceArtifactReference | undefined;
+  /** Specifies the hardware settings for the compute nodes. */
+  hardwareProfile?: HardwareProfile | undefined;
+  /** The availability zone placement policy to update. Omitted fields retain their existing values. */
+  placement?: PlacementPatch | undefined;
+  /** The resiliency policy to update. Omitted fields retain their existing values. */
+  resiliencyPolicy?: ResiliencyPolicyPatch | undefined;
+}
+/** Deployment settings with partial updates for the new zone policies. */
+export interface DeploymentConfigurationPatch {
+  /** The configuration for compute nodes in a pool based on the Azure Virtual Machines infrastructure. */
+  virtualMachineConfiguration?: VirtualMachineConfigurationPatch | undefined;
+}
+/** Pool settings with partial updates for the new zone policies. */
+export interface PoolPatchPropertiesInput {
+  /** The display name need not be unique and can contain any Unicode characters up to a maximum length of 1024. */
+  displayName?: string | undefined;
+  /** For information about available VM sizes, see Sizes for Virtual Machines in Azure (https://learn.microsoft.com/azure/virtual-machines/sizes/overview). Batch supports all Azure VM sizes except STANDARD_A0 and those with premium storage (STANDARD_GS, STANDARD_DS, and STANDARD_DSV2 series). */
+  vmSize?: string | undefined;
+  /** Specifies the profile of VM sizes and the allocation strategy used to allocate compute nodes for an Instance Mix pool. When specified, vmSize must be "Mix". This property can only be changed while the pool has no compute nodes. */
+  vmSkuProfile?: VirtualMachineSkuProfile | undefined;
+  /** Defines the desired size of the pool. This can either be 'fixedScale' where the requested targetDedicatedNodes is specified, or 'autoScale' which defines a formula which is periodically reevaluated. If this property is not specified, the pool will have a fixed scale with 0 targetDedicatedNodes. */
+  scaleSettings?: ScaleSettings | undefined;
+  /** This imposes restrictions on which nodes can be assigned to the pool. Enabling this value can reduce the chance of the requested number of nodes to be allocated in the pool. If not specified, this value defaults to 'Disabled'. */
+  interNodeCommunication?: InterNodeCommunicationState | (string & {}) | undefined;
+  /** The network configuration for a pool. */
+  networkConfiguration?: NetworkConfiguration | undefined;
+  /** If not specified, the default is spread. */
+  taskSchedulingPolicy?: TaskSchedulingPolicy | undefined;
+  /** The list of user accounts to be created on each node in the pool. */
+  userAccounts?: PoolPatchPropertiesInputUserAccountsList | undefined;
+  /** The Batch service does not assign any meaning to metadata; it is solely for the use of user code. */
+  metadata?: PoolPatchPropertiesInputMetadataList | undefined;
+  /** In an PATCH (update) operation, this property can be set to an empty object to remove the start task from the pool. */
+  startTask?: StartTask | undefined;
+  /** Changes to application package references affect all new compute nodes joining the pool, but do not affect compute nodes that are already in the pool until they are rebooted or reimaged. There is a maximum of 10 application package references on any given pool. */
+  applicationPackages?: PoolPatchPropertiesInputApplicationPackagesList | undefined;
+  /** This supports Azure Files, NFS, CIFS/SMB, and Blobfuse. */
+  mountConfiguration?: PoolPatchPropertiesInputMountConfigurationList | undefined;
+  /** Describes an upgrade policy - automatic, manual, or rolling. */
+  upgradePolicy?: UpgradePolicy | undefined;
+  /** Deployment configuration properties. */
+  deploymentConfiguration?: DeploymentConfigurationPatch | undefined;
+  /** When omitted, the existing value is preserved. The maximum value is the smaller of 4 times the number of cores of the vmSize of the pool or 256. */
+  taskSlotsPerNode?: number | undefined;
+}
 export interface UpdatePoolRequest {
   /** The ID of the target subscription. The value must be an UUID. */
   subscriptionId: string;
@@ -2400,44 +2623,44 @@ export interface UpdatePoolRequest {
   accountName: string;
   /** The pool name. This must be unique within the account. */
   poolName: string;
-  /** The properties associated with the pool. */
-  properties?: PoolPropertiesInput;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentityInput;
+  identity?: BatchPoolIdentityInput | undefined;
   /** The tags of the resource. */
-  tags?: UpdatePoolRequestTagsMap;
+  tags?: UpdatePoolRequestTagsMap | undefined;
+  /** The pool properties to update. */
+  properties?: PoolPatchPropertiesInput | undefined;
 }
 /** The tags of the resource. */
 export type UpdatePoolResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdatePoolResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the pool. */
-  properties?: PoolProperties;
+  properties?: PoolProperties | undefined;
   /** The type of identity used for the Batch Pool. */
-  identity?: BatchPoolIdentity;
+  identity?: BatchPoolIdentity | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: UpdatePoolResponseTagsMap;
+  tags?: UpdatePoolResponseTagsMap | undefined;
 }
 /** The private link service connection state of the private endpoint connection */
 export interface PrivateLinkServiceConnectionStateInput {
   /** The status of the Batch private endpoint connection */
   status: PrivateLinkServiceConnectionStatus | (string & {});
   /** Description of the private Connection state */
-  description?: string;
+  description?: string | undefined;
 }
 /** Private endpoint connection properties. */
 export interface PrivateEndpointConnectionPropertiesInput {
   /** The private link service connection state of the private endpoint connection. */
-  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStateInput;
+  privateLinkServiceConnectionState?: PrivateLinkServiceConnectionStateInput | undefined;
 }
 /** The tags of the resource. */
 export type UpdatePrivateEndpointConnectionRequestTagsMap = { [key: string]: string | undefined };
@@ -2451,33 +2674,33 @@ export interface UpdatePrivateEndpointConnectionRequest {
   /** The private endpoint connection name. This must be unique within the account. */
   privateEndpointConnectionName: string;
   /** The properties associated with the private endpoint connection. */
-  properties?: PrivateEndpointConnectionPropertiesInput;
+  properties?: PrivateEndpointConnectionPropertiesInput | undefined;
   /** The tags of the resource. */
-  tags?: UpdatePrivateEndpointConnectionRequestTagsMap;
+  tags?: UpdatePrivateEndpointConnectionRequestTagsMap | undefined;
 }
 /** The tags of the resource. */
 export type UpdatePrivateEndpointConnectionResponseTagsMap = { [key: string]: string | undefined };
 export interface UpdatePrivateEndpointConnectionResponse {
   /** Fully qualified resource ID for the resource. E.g. "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}" */
-  id?: string;
+  id?: string | undefined;
   /** The name of the resource */
-  name?: string;
+  name?: string | undefined;
   /** The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" */
-  type?: string;
+  type?: string | undefined;
   /** Azure Resource Manager metadata containing createdBy and modifiedBy information. */
-  systemData?: SystemData;
+  systemData?: SystemData | undefined;
   /** The properties associated with the private endpoint connection. */
-  properties?: PrivateEndpointConnectionProperties;
+  properties?: PrivateEndpointConnectionProperties | undefined;
   /** The ETag of the resource, used for concurrency statements. */
-  etag?: string;
+  etag?: string | undefined;
   /** The tags of the resource. */
-  tags?: UpdatePrivateEndpointConnectionResponseTagsMap;
+  tags?: UpdatePrivateEndpointConnectionResponseTagsMap | undefined;
   /** A link to the status monitor */
-  azureAsyncOperation?: string;
+  azureAsyncOperation?: string | undefined;
   /** The Location header contains the URL where the status of the long running operation can be checked. */
-  location?: string;
+  location?: string | undefined;
   /** The Retry-After header can indicate how long the client should wait before polling the operation status. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 export type ActivateApplicationPackageError = AzureOpError;
 /** Activates the specified application package. This should be done after the `ApplicationPackage` was created and uploaded. This needs to be done before an `ApplicationPackage` can be used on Pools or Tasks. */
@@ -2489,7 +2712,8 @@ export const ActivateApplicationPackage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ActivateApplicationPackageRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<ActivateApplicationPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2506,7 +2730,8 @@ export const BatchAccountSynchronizeAutoStorageKeys: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(128, __c4, 0) as any as S.Schema<BatchAccountSynchronizeAutoStorageKeysRequest>,
   output: __S(160, __c5, 0) as any as S.Schema<BatchAccountSynchronizeAutoStorageKeysResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2523,7 +2748,8 @@ export const CheckLocationNameAvailability: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(640, __c20, 0) as any as S.Schema<CheckLocationNameAvailabilityRequest>,
   output: __S(641, __c20, 1) as any as S.Schema<CheckNameAvailabilityResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2540,7 +2766,8 @@ export const CreateApplication: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1056, __c33, 0) as any as S.Schema<CreateApplicationRequest>,
   output: __S(1089, __c34, 1) as any as S.Schema<CreateApplicationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2557,7 +2784,8 @@ export const CreateApplicationPackage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1440, __c45, 0) as any as S.Schema<CreateApplicationPackageRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<CreateApplicationPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2574,7 +2802,8 @@ export const CreateBatchAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1537, __c48, 1) as any as S.Schema<CreateBatchAccountRequest>,
   output: __S(1538, __c48, 2) as any as S.Schema<CreateBatchAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2589,9 +2818,10 @@ export const CreatePool: API.OperationMethod<
   CreatePoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<CreatePoolRequest>,
-  output: __S(1960, __c61, 8) as any as S.Schema<CreatePoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1857, __c58, 1) as any as S.Schema<CreatePoolRequest>,
+  output: __S(1969, __c61, 17) as any as S.Schema<CreatePoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2606,9 +2836,10 @@ export const DeleteApplication: API.OperationMethod<
   DeleteApplicationError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2016, __c63, 0) as any as S.Schema<DeleteApplicationRequest>,
+  input: __S(1984, __c62, 0) as any as S.Schema<DeleteApplicationRequest>,
   output: __S(160, __c5, 0) as any as S.Schema<DeleteApplicationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2623,9 +2854,10 @@ export const DeleteApplicationPackage: API.OperationMethod<
   DeleteApplicationPackageError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c64, 0) as any as S.Schema<DeleteApplicationPackageRequest>,
+  input: __S(2016, __c63, 0) as any as S.Schema<DeleteApplicationPackageRequest>,
   output: __S(160, __c5, 0) as any as S.Schema<DeleteApplicationPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2640,9 +2872,10 @@ export const DeleteBatchAccount: API.OperationMethod<
   DeleteBatchAccountError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<DeleteBatchAccountRequest>,
-  output: __S(2112, __c66, 0) as any as S.Schema<DeleteBatchAccountResponse>,
-  errors: [UnknownAzureError],
+  input: __S(2048, __c64, 0) as any as S.Schema<DeleteBatchAccountRequest>,
+  output: __S(2080, __c65, 0) as any as S.Schema<DeleteBatchAccountResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2658,8 +2891,9 @@ export const DeletePool: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c6, 0) as any as S.Schema<DeletePoolRequest>,
-  output: __S(2112, __c66, 0) as any as S.Schema<DeletePoolResponse>,
-  errors: [UnknownAzureError],
+  output: __S(2080, __c65, 0) as any as S.Schema<DeletePoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2676,7 +2910,8 @@ export const DeletePrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(224, __c7, 0) as any as S.Schema<DeletePrivateEndpointConnectionRequest>,
   output: __S(225, __c7, 1) as any as S.Schema<DeletePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2692,8 +2927,9 @@ export const DisablePoolAutoScale: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c8, 0) as any as S.Schema<DisablePoolAutoScaleRequest>,
-  output: __S(1960, __c61, 8) as any as S.Schema<DisablePoolAutoScaleResponse>,
-  errors: [UnknownAzureError],
+  output: __S(1969, __c61, 17) as any as S.Schema<DisablePoolAutoScaleResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2710,7 +2946,8 @@ export const GetApplication: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c9, 0) as any as S.Schema<GetApplicationRequest>,
   output: __S(1089, __c34, 1) as any as S.Schema<GetApplicationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2727,7 +2964,8 @@ export const GetApplicationPackage: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(320, __c10, 0) as any as S.Schema<GetApplicationPackageRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<GetApplicationPackageResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2744,7 +2982,8 @@ export const GetBatchAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(352, __c11, 0) as any as S.Schema<GetBatchAccountRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<GetBatchAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2761,7 +3000,8 @@ export const GetBatchAccountDetector: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(416, __c13, 0) as any as S.Schema<GetBatchAccountDetectorRequest>,
   output: __S(449, __c14, 1) as any as S.Schema<GetBatchAccountDetectorResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2778,7 +3018,8 @@ export const GetBatchAccountKeys: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(480, __c15, 0) as any as S.Schema<GetBatchAccountKeysRequest>,
   output: __S(512, __c16, 0) as any as S.Schema<BatchAccountKeys>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2795,7 +3036,8 @@ export const GetLocationQuotas: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(544, __c17, 0) as any as S.Schema<GetLocationQuotasRequest>,
   output: __S(545, __c17, 1) as any as S.Schema<BatchLocationQuota>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2812,7 +3054,8 @@ export const GetNetworkSecurityPerimeterConfiguration: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(576, __c18, 0) as any as S.Schema<GetNetworkSecurityPerimeterConfigurationRequest>,
   output: __S(620, __c19, 12) as any as S.Schema<GetNetworkSecurityPerimeterConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2828,8 +3071,9 @@ export const GetPool: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(672, __c21, 0) as any as S.Schema<GetPoolRequest>,
-  output: __S(1960, __c61, 8) as any as S.Schema<GetPoolResponse>,
-  errors: [UnknownAzureError],
+  output: __S(1969, __c61, 17) as any as S.Schema<GetPoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2846,7 +3090,8 @@ export const GetPrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(704, __c22, 0) as any as S.Schema<GetPrivateEndpointConnectionRequest>,
   output: __S(1600, __c50, 0) as any as S.Schema<GetPrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2863,7 +3108,8 @@ export const GetPrivateLinkResource: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(736, __c23, 0) as any as S.Schema<GetPrivateLinkResourceRequest>,
   output: __S(769, __c24, 1) as any as S.Schema<GetPrivateLinkResourceResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2872,211 +3118,307 @@ export const GetPrivateLinkResource: API.OperationMethod<
 
 export type ListApplicationError = AzureOpError;
 /** Lists all of the applications in the specified account. */
-export const ListApplication: API.OperationMethod<
+export const ListApplication: API.PaginatedOperationMethod<
   ListApplicationRequest,
   ListApplicationsResult,
   ListApplicationError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Application
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(800, __c25, 0) as any as S.Schema<ListApplicationRequest>,
   output: __S(802, __c25, 2) as any as S.Schema<ListApplicationsResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListApplication",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListApplicationPackageError = AzureOpError;
 /** Lists all of the application packages in the specified application. */
-export const ListApplicationPackage: API.OperationMethod<
+export const ListApplicationPackage: API.PaginatedOperationMethod<
   ListApplicationPackageRequest,
   ListApplicationPackagesResult,
   ListApplicationPackageError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  ApplicationPackage
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(832, __c26, 0) as any as S.Schema<ListApplicationPackageRequest>,
   output: __S(834, __c26, 2) as any as S.Schema<ListApplicationPackagesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListApplicationPackage",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListBatchAccountError = AzureOpError;
 /** Gets information about the Batch accounts associated with the subscription. */
-export const ListBatchAccount: API.OperationMethod<
+export const ListBatchAccount: API.PaginatedOperationMethod<
   ListBatchAccountRequest,
   BatchAccountListResult,
   ListBatchAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  BatchAccount
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(864, __c27, 0) as any as S.Schema<ListBatchAccountRequest>,
   output: __S(897, __c28, 1) as any as S.Schema<BatchAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListBatchAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListBatchAccountByResourceGroupError = AzureOpError;
 /** Gets information about the Batch accounts associated with the specified resource group. */
-export const ListBatchAccountByResourceGroup: API.OperationMethod<
+export const ListBatchAccountByResourceGroup: API.PaginatedOperationMethod<
   ListBatchAccountByResourceGroupRequest,
   BatchAccountListResult,
   ListBatchAccountByResourceGroupError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  BatchAccount
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(928, __c29, 0) as any as S.Schema<ListBatchAccountByResourceGroupRequest>,
   output: __S(897, __c28, 1) as any as S.Schema<BatchAccountListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListBatchAccountByResourceGroup",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListBatchAccountDetectorsError = AzureOpError;
 /** Gets information about the detectors available for a given Batch account. */
-export const ListBatchAccountDetectors: API.OperationMethod<
+export const ListBatchAccountDetectors: API.PaginatedOperationMethod<
   ListBatchAccountDetectorsRequest,
   DetectorListResult,
   ListBatchAccountDetectorsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  DetectorResponse
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(960, __c30, 0) as any as S.Schema<ListBatchAccountDetectorsRequest>,
   output: __S(962, __c30, 2) as any as S.Schema<DetectorListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListBatchAccountDetectors",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListBatchAccountOutboundNetworkDependenciesEndpointsError = AzureOpError;
 /** Lists the endpoints that a Batch Compute Node under this Batch Account may call as part of Batch service administration. If you are deploying a Pool inside of a virtual network that you specify, you must make sure your network allows outbound access to these endpoints. Failure to allow access to these endpoints may cause Batch to mark the affected nodes as unusable. For more information about creating a pool inside of a virtual network, see https://learn.microsoft.com/azure/batch/batch-virtual-network. */
-export const ListBatchAccountOutboundNetworkDependenciesEndpoints: API.OperationMethod<
+export const ListBatchAccountOutboundNetworkDependenciesEndpoints: API.PaginatedOperationMethod<
   ListBatchAccountOutboundNetworkDependenciesEndpointsRequest,
   OutboundEnvironmentEndpointCollection,
   ListBatchAccountOutboundNetworkDependenciesEndpointsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  OutboundEnvironmentEndpoint
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(
     992,
     __c31,
     0,
   ) as any as S.Schema<ListBatchAccountOutboundNetworkDependenciesEndpointsRequest>,
   output: __S(999, __c31, 7) as any as S.Schema<OutboundEnvironmentEndpointCollection>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListBatchAccountOutboundNetworkDependenciesEndpoints",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListLocationSupportedVirtualMachineSkusError = AzureOpError;
 /** Gets the list of Batch supported Virtual Machine VM sizes available at the given location. */
-export const ListLocationSupportedVirtualMachineSkus: API.OperationMethod<
+export const ListLocationSupportedVirtualMachineSkus: API.PaginatedOperationMethod<
   ListLocationSupportedVirtualMachineSkusRequest,
   SupportedSkusResult,
   ListLocationSupportedVirtualMachineSkusError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  SupportedSku
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1024, __c32, 0) as any as S.Schema<ListLocationSupportedVirtualMachineSkusRequest>,
   output: __S(1029, __c32, 5) as any as S.Schema<SupportedSkusResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListLocationSupportedVirtualMachineSkus",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListNetworkSecurityPerimeterConfigurationsError = AzureOpError;
 /** Lists all of the NSP configurations in the specified account. */
-export const ListNetworkSecurityPerimeterConfigurations: API.OperationMethod<
+export const ListNetworkSecurityPerimeterConfigurations: API.PaginatedOperationMethod<
   ListNetworkSecurityPerimeterConfigurationsRequest,
   NetworkSecurityPerimeterConfigurationListResult,
   ListNetworkSecurityPerimeterConfigurationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  NetworkSecurityPerimeterConfigurationListResultValueItem
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1120, __c35, 0) as any as S.Schema<ListNetworkSecurityPerimeterConfigurationsRequest>,
   output: __S(1122, __c35, 2) as any as S.Schema<NetworkSecurityPerimeterConfigurationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListNetworkSecurityPerimeterConfigurations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListOperationsError = AzureOpError;
 /** Lists available operations for the Microsoft.Batch provider */
-export const ListOperations: API.OperationMethod<
+export const ListOperations: API.PaginatedOperationMethod<
   ListOperationsRequest,
   OperationListResult,
   ListOperationsError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Operation
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1152, __c36, 0) as any as S.Schema<ListOperationsRequest>,
   output: __S(1156, __c36, 4) as any as S.Schema<OperationListResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListOperations",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPoolByBatchAccountError = AzureOpError;
 /** Lists all of the pools in the specified account. */
-export const ListPoolByBatchAccount: API.OperationMethod<
+export const ListPoolByBatchAccount: API.PaginatedOperationMethod<
   ListPoolByBatchAccountRequest,
   ListPoolsResult,
   ListPoolByBatchAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  Pool
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1184, __c37, 0) as any as S.Schema<ListPoolByBatchAccountRequest>,
   output: __S(1186, __c37, 2) as any as S.Schema<ListPoolsResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPoolByBatchAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateEndpointConnectionByBatchAccountError = AzureOpError;
 /** Lists all of the private endpoint connections in the specified account. */
-export const ListPrivateEndpointConnectionByBatchAccount: API.OperationMethod<
+export const ListPrivateEndpointConnectionByBatchAccount: API.PaginatedOperationMethod<
   ListPrivateEndpointConnectionByBatchAccountRequest,
   ListPrivateEndpointConnectionsResult,
   ListPrivateEndpointConnectionByBatchAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateEndpointConnection
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1216, __c38, 0) as any as S.Schema<ListPrivateEndpointConnectionByBatchAccountRequest>,
   output: __S(1217, __c38, 1) as any as S.Schema<ListPrivateEndpointConnectionsResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateEndpointConnectionByBatchAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type ListPrivateLinkResourceByBatchAccountError = AzureOpError;
 /** Lists all of the private link resources in the specified account. */
-export const ListPrivateLinkResourceByBatchAccount: API.OperationMethod<
+export const ListPrivateLinkResourceByBatchAccount: API.PaginatedOperationMethod<
   ListPrivateLinkResourceByBatchAccountRequest,
   ListPrivateLinkResourcesResult,
   ListPrivateLinkResourceByBatchAccountError,
-  AzureOpContext
-> = /*@__PURE__*/ API.make(() => ({
+  AzureOpContext,
+  PrivateLinkResource
+> = /*@__PURE__*/ API.makePaginated(() => ({
   input: __S(1248, __c39, 0) as any as S.Schema<ListPrivateLinkResourceByBatchAccountRequest>,
   output: __S(1250, __c39, 2) as any as S.Schema<ListPrivateLinkResourcesResult>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListPrivateLinkResourceByBatchAccount",
-}));
+  pagination: {
+    mode: "cursor",
+    inputToken: "nextLink",
+    outputToken: "nextLink",
+    items: "value",
+  } as const,
+})) as any;
 
 export type NetworkSecurityPerimeterReconcileConfigurationError = AzureOpError;
 /** Reconciles the specified NSP configuration. */
@@ -3092,11 +3434,12 @@ export const NetworkSecurityPerimeterReconcileConfiguration: API.OperationMethod
     0,
   ) as any as S.Schema<NetworkSecurityPerimeterReconcileConfigurationRequest>,
   output: __S(
-    2112,
-    __c66,
+    2080,
+    __c65,
     0,
   ) as any as S.Schema<NetworkSecurityPerimeterReconcileConfigurationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3112,8 +3455,9 @@ export const PoolStopResize: API.OperationMethod<
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1312, __c41, 0) as any as S.Schema<PoolStopResizeRequest>,
-  output: __S(1960, __c61, 8) as any as S.Schema<PoolStopResizeResponse>,
-  errors: [UnknownAzureError],
+  output: __S(1969, __c61, 17) as any as S.Schema<PoolStopResizeResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3130,7 +3474,8 @@ export const RegenerateBatchAccountKey: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1344, __c42, 0) as any as S.Schema<RegenerateBatchAccountKeyRequest>,
   output: __S(512, __c16, 0) as any as S.Schema<BatchAccountKeys>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3147,7 +3492,8 @@ export const UpdateApplication: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1376, __c43, 0) as any as S.Schema<UpdateApplicationRequest>,
   output: __S(1089, __c34, 1) as any as S.Schema<UpdateApplicationResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3164,7 +3510,8 @@ export const UpdateBatchAccount: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1409, __c44, 1) as any as S.Schema<UpdateBatchAccountRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<UpdateBatchAccountResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3179,9 +3526,10 @@ export const UpdatePool: API.OperationMethod<
   UpdatePoolError,
   AzureOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<UpdatePoolRequest>,
-  output: __S(1960, __c61, 8) as any as S.Schema<UpdatePoolResponse>,
-  errors: [UnknownAzureError],
+  input: __S(1479, __c46, 7) as any as S.Schema<UpdatePoolRequest>,
+  output: __S(1969, __c61, 17) as any as S.Schema<UpdatePoolResponse>,
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3198,7 +3546,8 @@ export const UpdatePrivateEndpointConnection: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1506, __c47, 2) as any as S.Schema<UpdatePrivateEndpointConnectionRequest>,
   output: __S(1507, __c47, 3) as any as S.Schema<UpdatePrivateEndpointConnectionResponse>,
-  errors: [UnknownAzureError],
+  errors: [],
+  serviceErrors: AzureServiceErrors,
   protocol: AzureProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3222,7 +3571,7 @@ function __c0(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}/versions/{versionName}/activate",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "ActivateApplicationPackageRequest" });
@@ -3288,7 +3637,7 @@ function __c4(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/syncAutoStorageKeys",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "BatchAccountSynchronizeAutoStorageKeysRequest" });
@@ -3316,7 +3665,7 @@ function __c6(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools/{poolName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "DeletePoolRequest" });
@@ -3336,7 +3685,7 @@ function __c7(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "DeletePrivateEndpointConnectionRequest" });
@@ -3364,7 +3713,7 @@ function __c8(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools/{poolName}/disableAutoScale",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "DisablePoolAutoScaleRequest" });
@@ -3384,7 +3733,7 @@ function __c9(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetApplicationRequest" });
@@ -3405,7 +3754,7 @@ function __c10(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}/versions/{versionName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetApplicationPackageRequest" });
@@ -3424,7 +3773,7 @@ function __c11(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetBatchAccountRequest" });
@@ -3461,7 +3810,7 @@ function __c13(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/detectors/{detectorId}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetBatchAccountDetectorRequest" });
@@ -3502,7 +3851,7 @@ function __c15(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/listKeys",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetBatchAccountKeysRequest" });
@@ -3532,7 +3881,7 @@ function __c17(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Batch/locations/{locationName}/quotas",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetLocationQuotasRequest" });
@@ -3558,7 +3907,7 @@ function __c18(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/networkSecurityPerimeterConfigurations/{networkSecurityPerimeterConfigurationName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetNetworkSecurityPerimeterConfigurationRequest" });
@@ -3671,7 +4020,7 @@ function __c20(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Batch/locations/{locationName}/checkNameAvailability",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "CheckLocationNameAvailabilityRequest" });
@@ -3699,7 +4048,7 @@ function __c21(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools/{poolName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetPoolRequest" });
@@ -3719,7 +4068,7 @@ function __c22(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetPrivateEndpointConnectionRequest" });
@@ -3739,7 +4088,7 @@ function __c23(j: number): any {
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/privateLinkResources/{privateLinkResourceName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "GetPrivateLinkResourceRequest" });
@@ -3778,12 +4127,14 @@ function __c25(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           maxresults: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListApplicationRequest" });
@@ -3808,12 +4159,14 @@ function __c26(j: number): any {
           accountName: S.String.pipe(T.Label()),
           applicationName: S.String.pipe(T.Label()),
           maxresults: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}/versions",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListApplicationPackageRequest" });
@@ -3834,12 +4187,14 @@ function __c27(j: number): any {
       return S.suspend(() =>
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Batch/batchAccounts",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListBatchAccountRequest" });
@@ -3865,12 +4220,14 @@ function __c29(j: number): any {
         S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListBatchAccountByResourceGroupRequest" });
@@ -3884,12 +4241,14 @@ function __c30(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/detectors",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListBatchAccountDetectorsRequest" });
@@ -3912,12 +4271,14 @@ function __c31(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/outboundNetworkDependenciesEndpoints",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListBatchAccountOutboundNetworkDependenciesEndpointsRequest" });
@@ -3966,12 +4327,14 @@ function __c32(j: number): any {
           locationName: S.String.pipe(T.Label()),
           maxresults: S.optional(S.Number.pipe(T.Query())),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/providers/Microsoft.Batch/locations/{locationName}/virtualMachineSkus",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListLocationSupportedVirtualMachineSkusRequest" });
@@ -4020,7 +4383,7 @@ function __c33(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "CreateApplicationRequest" });
@@ -4058,12 +4421,14 @@ function __c35(j: number): any {
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/networkSecurityPerimeterConfigurations",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListNetworkSecurityPerimeterConfigurationsRequest" });
@@ -4082,12 +4447,15 @@ function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(
+        S.Struct({
+          nextLink: S.optional(S.String),
+        }).pipe(
           T.Http({
             method: "GET",
             uri: "/providers/Microsoft.Batch/operations",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListOperationsRequest" });
@@ -4132,17 +4500,19 @@ function __c37(j: number): any {
           maxresults: S.optional(S.Number.pipe(T.Query())),
           _select: S.optional(S.String.pipe(T.Query("$select"))),
           _filter: S.optional(S.String.pipe(T.Query("$filter"))),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPoolByBatchAccountRequest" });
     case 1:
-      return S.Array(__S(1960, __c61, 8));
+      return S.Array(__S(1969, __c61, 17));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -4161,12 +4531,14 @@ function __c38(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           maxresults: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/privateEndpointConnections",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateEndpointConnectionByBatchAccountRequest" });
@@ -4188,12 +4560,14 @@ function __c39(j: number): any {
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           maxresults: S.optional(S.Number.pipe(T.Query())),
+          nextLink: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "GET",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/privateLinkResources",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
+            nextLink: "nextLink",
           }),
         ),
       ).annotate({ identifier: "ListPrivateLinkResourceByBatchAccountRequest" });
@@ -4222,7 +4596,7 @@ function __c40(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/networkSecurityPerimeterConfigurations/{networkSecurityPerimeterConfigurationName}/reconcile",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "NetworkSecurityPerimeterReconcileConfigurationRequest" });
@@ -4242,7 +4616,7 @@ function __c41(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools/{poolName}/stopResize",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "PoolStopResizeRequest" });
@@ -4262,7 +4636,7 @@ function __c42(j: number): any {
             method: "POST",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/regenerateKeys",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "RegenerateBatchAccountKeyRequest" });
@@ -4284,7 +4658,7 @@ function __c43(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "UpdateApplicationRequest" });
@@ -4316,7 +4690,7 @@ function __c44(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "UpdateBatchAccountRequest" });
@@ -4339,7 +4713,7 @@ function __c45(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}/versions/{versionName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "CreateApplicationPackageRequest" });
@@ -4350,19 +4724,91 @@ function __c46(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          zonePlacementPolicy: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PlacementPatch" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          enabled: S.optional(S.Boolean),
+          value: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "MaxInstancePercentPerZonePolicyPatch" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          maxZoneCount: S.optional(S.Number),
+          maxInstancePercentPerZonePolicy: S.optional(__S(1473, __c46, 1)),
+        }),
+      ).annotate({ identifier: "ZoneAllocationPolicyPatch" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          zoneAllocationPolicy: S.optional(__S(1474, __c46, 2)),
+        }),
+      ).annotate({ identifier: "ResiliencyPolicyPatch" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          imageReference: __S(1891, __c59, 3),
+          nodeAgentSkuId: S.String,
+          windowsConfiguration: S.optional(__S(1892, __c59, 4)),
+          dataDisks: S.optional(__S(1897, __c59, 9)),
+          licenseType: S.optional(S.String),
+          containerConfiguration: S.optional(__S(1900, __c59, 12)),
+          diskEncryptionConfiguration: S.optional(__S(1902, __c59, 14)),
+          nodePlacementConfiguration: S.optional(__S(1903, __c59, 15)),
+          extensions: S.optional(__S(1905, __c59, 17)),
+          osDisk: S.optional(__S(1907, __c59, 19)),
+          securityProfile: S.optional(__S(1911, __c59, 23)),
+          serviceArtifactReference: S.optional(__S(1893, __c59, 5)),
+          hardwareProfile: S.optional(__S(1913, __c59, 25)),
+          placement: S.optional(__S(1472, __c46, 0)),
+          resiliencyPolicy: S.optional(__S(1475, __c46, 3)),
+        }),
+      ).annotate({ identifier: "VirtualMachineConfigurationPatch" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          virtualMachineConfiguration: S.optional(__S(1476, __c46, 4)),
+        }),
+      ).annotate({ identifier: "DeploymentConfigurationPatch" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          displayName: S.optional(S.String),
+          vmSize: S.optional(S.String),
+          vmSkuProfile: S.optional(__S(1890, __c59, 2)),
+          scaleSettings: S.optional(__S(1922, __c60, 2)),
+          interNodeCommunication: S.optional(S.String),
+          networkConfiguration: S.optional(__S(1931, __c60, 11)),
+          taskSchedulingPolicy: S.optional(__S(1932, __c60, 12)),
+          userAccounts: S.optional(__S(1936, __c60, 16)),
+          metadata: S.optional(__S(1938, __c60, 18)),
+          startTask: S.optional(__S(1948, __c60, 28)),
+          applicationPackages: S.optional(__S(1950, __c60, 30)),
+          mountConfiguration: S.optional(__S(1956, __c61, 4)),
+          upgradePolicy: S.optional(__S(1959, __c61, 7)),
+          deploymentConfiguration: S.optional(__S(1477, __c46, 5)),
+          taskSlotsPerNode: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "PoolPatchPropertiesInput" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           poolName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1984, __c62, 0)),
           identity: S.optional(__S(1825, __c57, 1)),
           tags: S.optional(__S(64, __c2, 0)),
+          properties: S.optional(__S(1478, __c46, 6)),
         }).pipe(
           T.Http({
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools/{poolName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "UpdatePoolRequest" });
@@ -4397,7 +4843,7 @@ function __c47(j: number): any {
             method: "PATCH",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/privateEndpointConnections/{privateEndpointConnectionName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "UpdatePrivateEndpointConnectionRequest" });
@@ -4447,7 +4893,7 @@ function __c48(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "CreateBatchAccountRequest" });
@@ -4674,11 +5120,31 @@ function __c58(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          displayName: S.optional(S.String),
+          vmSize: S.optional(S.String),
+          vmSkuProfile: S.optional(__S(1890, __c59, 2)),
+          deploymentConfiguration: S.optional(__S(1919, __c59, 31)),
+          scaleSettings: S.optional(__S(1922, __c60, 2)),
+          interNodeCommunication: S.optional(S.String),
+          networkConfiguration: S.optional(__S(1931, __c60, 11)),
+          taskSlotsPerNode: S.optional(S.Number),
+          taskSchedulingPolicy: S.optional(__S(1932, __c60, 12)),
+          userAccounts: S.optional(__S(1936, __c60, 16)),
+          metadata: S.optional(__S(1938, __c60, 18)),
+          startTask: S.optional(__S(1948, __c60, 28)),
+          applicationPackages: S.optional(__S(1950, __c60, 30)),
+          mountConfiguration: S.optional(__S(1956, __c61, 4)),
+          upgradePolicy: S.optional(__S(1959, __c61, 7)),
+        }),
+      ).annotate({ identifier: "PoolPropertiesInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
           subscriptionId: S.String.pipe(T.Label()),
           resourceGroupName: S.String.pipe(T.Label()),
           accountName: S.String.pipe(T.Label()),
           poolName: S.String.pipe(T.Label()),
-          properties: S.optional(__S(1984, __c62, 0)),
+          properties: S.optional(__S(1856, __c58, 0)),
           identity: S.optional(__S(1825, __c57, 1)),
           tags: S.optional(__S(64, __c2, 0)),
         }).pipe(
@@ -4686,7 +5152,7 @@ function __c58(j: number): any {
             method: "PUT",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/pools/{poolName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "CreatePoolRequest" });
@@ -4695,6 +5161,22 @@ function __c58(j: number): any {
 function __c59(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          rank: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "VirtualMachineSkuProfileVmSize" });
+    case 1:
+      return S.Array(__S(1888, __c59, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          vmSizes: S.optional(__S(1889, __c59, 1)),
+          allocationStrategy: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "VirtualMachineSkuProfile" });
+    case 3:
       return S.suspend(() =>
         S.Struct({
           publisher: S.optional(S.String),
@@ -4706,45 +5188,45 @@ function __c59(j: number): any {
           communityGalleryImageId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageReference" });
-    case 1:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           enableAutomaticUpdates: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "WindowsConfiguration" });
-    case 2:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
         }),
       ).annotate({ identifier: "DiskEncryptionSetParameters" });
-    case 3:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           securityEncryptionType: S.optional(S.String),
-          diskEncryptionSet: S.optional(__S(1890, __c59, 2)),
+          diskEncryptionSet: S.optional(__S(1893, __c59, 5)),
         }),
       ).annotate({ identifier: "VMDiskSecurityProfile" });
-    case 4:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           storageAccountType: S.optional(S.String),
-          securityProfile: S.optional(__S(1891, __c59, 3)),
-          diskEncryptionSet: S.optional(__S(1890, __c59, 2)),
+          securityProfile: S.optional(__S(1894, __c59, 6)),
+          diskEncryptionSet: S.optional(__S(1893, __c59, 5)),
         }),
       ).annotate({ identifier: "ManagedDisk" });
-    case 5:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           lun: S.Number,
           caching: S.optional(S.String),
           diskSizeGB: S.Number,
-          managedDisk: S.optional(__S(1892, __c59, 4)),
+          managedDisk: S.optional(__S(1895, __c59, 7)),
         }),
       ).annotate({ identifier: "DataDisk" });
-    case 6:
-      return S.Array(__S(1893, __c59, 5));
-    case 7:
+    case 9:
+      return S.Array(__S(1896, __c59, 8));
+    case 10:
       return S.suspend(() =>
         S.Struct({
           username: S.optional(S.String),
@@ -4753,17 +5235,17 @@ function __c59(j: number): any {
           identityReference: S.optional(__S(1792, __c56, 0)),
         }),
       ).annotate({ identifier: "ContainerRegistry" });
-    case 8:
-      return S.Array(__S(1895, __c59, 7));
-    case 9:
+    case 11:
+      return S.Array(__S(1898, __c59, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           containerImageNames: S.optional(__S(1760, __c55, 0)),
-          containerRegistries: S.optional(__S(1896, __c59, 8)),
+          containerRegistries: S.optional(__S(1899, __c59, 11)),
         }),
       ).annotate({ identifier: "ContainerConfiguration" });
-    case 10:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           keyUrl: S.optional(S.String),
@@ -4771,20 +5253,20 @@ function __c59(j: number): any {
           identityReference: S.optional(__S(1792, __c56, 0)),
         }),
       ).annotate({ identifier: "DiskCustomerManagedKey" });
-    case 11:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           targets: S.optional(__S(1793, __c56, 1)),
-          customerManagedKey: S.optional(__S(1898, __c59, 10)),
+          customerManagedKey: S.optional(__S(1901, __c59, 13)),
         }),
       ).annotate({ identifier: "DiskEncryptionConfiguration" });
-    case 12:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           policy: S.optional(S.String),
         }),
       ).annotate({ identifier: "NodePlacementConfiguration" });
-    case 13:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -4798,79 +5280,125 @@ function __c59(j: number): any {
           provisionAfterExtensions: S.optional(__S(1760, __c55, 0)),
         }),
       ).annotate({ identifier: "VMExtension" });
-    case 14:
-      return S.Array(__S(1901, __c59, 13));
-    case 15:
+    case 17:
+      return S.Array(__S(1904, __c59, 16));
+    case 18:
       return S.suspend(() =>
         S.Struct({
           placement: S.optional(S.String),
         }),
       ).annotate({ identifier: "DiffDiskSettings" });
-    case 16:
+    case 19:
       return S.suspend(() =>
         S.Struct({
-          ephemeralOSDiskSettings: S.optional(__S(1903, __c59, 15)),
+          ephemeralOSDiskSettings: S.optional(__S(1906, __c59, 18)),
           caching: S.optional(S.String),
-          managedDisk: S.optional(__S(1892, __c59, 4)),
+          managedDisk: S.optional(__S(1895, __c59, 7)),
           diskSizeGB: S.optional(S.Number),
           writeAcceleratorEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "OSDisk" });
-    case 17:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           secureBootEnabled: S.optional(S.Boolean),
           vTpmEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UefiSettings" });
-    case 18:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           mode: S.optional(S.String),
           inVMAccessControlProfileReferenceId: S.optional(S.String),
         }),
       ).annotate({ identifier: "HostEndpointSettings" });
-    case 19:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           enabled: S.optional(S.Boolean),
-          imds: S.optional(__S(1906, __c59, 18)),
-          wireServer: S.optional(__S(1906, __c59, 18)),
+          imds: S.optional(__S(1909, __c59, 21)),
+          wireServer: S.optional(__S(1909, __c59, 21)),
         }),
       ).annotate({ identifier: "ProxyAgentSettings" });
-    case 20:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           securityType: S.optional(S.String),
           encryptionAtHost: S.optional(S.Boolean),
-          uefiSettings: S.optional(__S(1905, __c59, 17)),
-          proxyAgentSettings: S.optional(__S(1907, __c59, 19)),
+          uefiSettings: S.optional(__S(1908, __c59, 20)),
+          proxyAgentSettings: S.optional(__S(1910, __c59, 22)),
         }),
       ).annotate({ identifier: "SecurityProfile" });
-    case 21:
+    case 24:
       return S.suspend(() =>
         S.Struct({
-          imageReference: __S(1888, __c59, 0),
+          vCPUsAvailable: S.optional(S.Number),
+          vCPUsPerCore: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "VmSizeProperties" });
+    case 25:
+      return S.suspend(() =>
+        S.Struct({
+          vmSizeProperties: S.optional(__S(1912, __c59, 24)),
+        }),
+      ).annotate({ identifier: "HardwareProfile" });
+    case 26:
+      return S.suspend(() =>
+        S.Struct({
+          zonePlacementPolicy: S.String,
+        }),
+      ).annotate({ identifier: "Placement" });
+    case 27:
+      return S.suspend(() =>
+        S.Struct({
+          enabled: S.optional(S.Boolean),
+          value: S.Number,
+        }),
+      ).annotate({ identifier: "MaxInstancePercentPerZonePolicy" });
+    case 28:
+      return S.suspend(() =>
+        S.Struct({
+          maxZoneCount: S.optional(S.Number),
+          maxInstancePercentPerZonePolicy: S.optional(__S(1915, __c59, 27)),
+        }),
+      ).annotate({ identifier: "ZoneAllocationPolicy" });
+    case 29:
+      return S.suspend(() =>
+        S.Struct({
+          zoneAllocationPolicy: __S(1916, __c59, 28),
+        }),
+      ).annotate({ identifier: "ResiliencyPolicy" });
+    case 30:
+      return S.suspend(() =>
+        S.Struct({
+          imageReference: __S(1891, __c59, 3),
           nodeAgentSkuId: S.String,
-          windowsConfiguration: S.optional(__S(1889, __c59, 1)),
-          dataDisks: S.optional(__S(1894, __c59, 6)),
+          windowsConfiguration: S.optional(__S(1892, __c59, 4)),
+          dataDisks: S.optional(__S(1897, __c59, 9)),
           licenseType: S.optional(S.String),
-          containerConfiguration: S.optional(__S(1897, __c59, 9)),
-          diskEncryptionConfiguration: S.optional(__S(1899, __c59, 11)),
-          nodePlacementConfiguration: S.optional(__S(1900, __c59, 12)),
-          extensions: S.optional(__S(1902, __c59, 14)),
-          osDisk: S.optional(__S(1904, __c59, 16)),
-          securityProfile: S.optional(__S(1908, __c59, 20)),
-          serviceArtifactReference: S.optional(__S(1890, __c59, 2)),
+          containerConfiguration: S.optional(__S(1900, __c59, 12)),
+          diskEncryptionConfiguration: S.optional(__S(1902, __c59, 14)),
+          nodePlacementConfiguration: S.optional(__S(1903, __c59, 15)),
+          extensions: S.optional(__S(1905, __c59, 17)),
+          osDisk: S.optional(__S(1907, __c59, 19)),
+          securityProfile: S.optional(__S(1911, __c59, 23)),
+          serviceArtifactReference: S.optional(__S(1893, __c59, 5)),
+          hardwareProfile: S.optional(__S(1913, __c59, 25)),
+          placement: S.optional(__S(1914, __c59, 26)),
+          resiliencyPolicy: S.optional(__S(1917, __c59, 29)),
         }),
       ).annotate({ identifier: "VirtualMachineConfiguration" });
-    case 22:
+    case 31:
       return S.suspend(() =>
         S.Struct({
-          virtualMachineConfiguration: S.optional(__S(1909, __c59, 21)),
+          virtualMachineConfiguration: S.optional(__S(1918, __c59, 30)),
         }),
       ).annotate({ identifier: "DeploymentConfiguration" });
-    case 23:
+  }
+}
+function __c60(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           resizeTimeout: S.optional(S.String),
@@ -4879,21 +5407,21 @@ function __c59(j: number): any {
           nodeDeallocationOption: S.optional(S.String),
         }),
       ).annotate({ identifier: "FixedScaleSettings" });
-    case 24:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           formula: S.String,
           evaluationInterval: S.optional(S.String),
         }),
       ).annotate({ identifier: "AutoScaleSettings" });
-    case 25:
+    case 2:
       return S.suspend(() =>
         S.Struct({
-          fixedScale: S.optional(__S(1911, __c59, 23)),
-          autoScale: S.optional(__S(1912, __c59, 24)),
+          fixedScale: S.optional(__S(1920, __c60, 0)),
+          autoScale: S.optional(__S(1921, __c60, 1)),
         }),
       ).annotate({ identifier: "ScaleSettings" });
-    case 26:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           priority: S.Number,
@@ -4902,9 +5430,9 @@ function __c59(j: number): any {
           sourcePortRanges: S.optional(__S(1760, __c55, 0)),
         }),
       ).annotate({ identifier: "NetworkSecurityGroupRule" });
-    case 27:
-      return S.Array(__S(1914, __c59, 26));
-    case 28:
+    case 4:
+      return S.Array(__S(1923, __c60, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -4912,92 +5440,88 @@ function __c59(j: number): any {
           backendPort: S.Number,
           frontendPortRangeStart: S.Number,
           frontendPortRangeEnd: S.Number,
-          networkSecurityGroupRules: S.optional(__S(1915, __c59, 27)),
+          networkSecurityGroupRules: S.optional(__S(1924, __c60, 4)),
         }),
       ).annotate({ identifier: "InboundNatPool" });
-    case 29:
-      return S.Array(__S(1916, __c59, 28));
-    case 30:
+    case 6:
+      return S.Array(__S(1925, __c60, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
-          inboundNatPools: __S(1917, __c59, 29),
+          inboundNatPools: __S(1926, __c60, 6),
         }),
       ).annotate({ identifier: "PoolEndpointConfiguration" });
-    case 31:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           ipTagType: S.optional(S.String),
           tag: S.optional(S.String),
         }),
       ).annotate({ identifier: "IPTag" });
-  }
-}
-function __c60(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(1919, __c59, 31));
-    case 1:
+    case 9:
+      return S.Array(__S(1928, __c60, 8));
+    case 10:
       return S.suspend(() =>
         S.Struct({
           provision: S.optional(S.String),
           ipAddressIds: S.optional(__S(1760, __c55, 0)),
           ipFamilies: S.optional(__S(1793, __c56, 1)),
-          ipTags: S.optional(__S(1920, __c60, 0)),
+          ipTags: S.optional(__S(1929, __c60, 9)),
         }),
       ).annotate({ identifier: "PublicIPAddressConfiguration" });
-    case 2:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           subnetId: S.optional(S.String),
           dynamicVnetAssignmentScope: S.optional(S.String),
-          endpointConfiguration: S.optional(__S(1918, __c59, 30)),
-          publicIPAddressConfiguration: S.optional(__S(1921, __c60, 1)),
+          endpointConfiguration: S.optional(__S(1927, __c60, 7)),
+          publicIPAddressConfiguration: S.optional(__S(1930, __c60, 10)),
           enableAcceleratedNetworking: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "NetworkConfiguration" });
-    case 3:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           jobDefaultOrder: S.optional(S.String),
           nodeFillType: S.String,
         }),
       ).annotate({ identifier: "TaskSchedulingPolicy" });
-    case 4:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           uid: S.optional(S.Number),
           gid: S.optional(S.Number),
-          sshPrivateKey: S.optional(S.String),
+          sshPrivateKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "LinuxUserConfiguration" });
-    case 5:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           loginMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "WindowsUserConfiguration" });
-    case 6:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           password: S.String.pipe(T.SensitiveValue({})),
           elevationLevel: S.optional(S.String),
-          linuxUserConfiguration: S.optional(__S(1924, __c60, 4)),
-          windowsUserConfiguration: S.optional(__S(1925, __c60, 5)),
+          linuxUserConfiguration: S.optional(__S(1933, __c60, 13)),
+          windowsUserConfiguration: S.optional(__S(1934, __c60, 14)),
         }),
       ).annotate({ identifier: "UserAccount" });
-    case 7:
-      return S.Array(__S(1926, __c60, 6));
-    case 8:
+    case 16:
+      return S.Array(__S(1935, __c60, 15));
+    case 17:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           value: S.String,
         }),
       ).annotate({ identifier: "MetadataItem" });
-    case 9:
-      return S.Array(__S(1928, __c60, 8));
-    case 10:
+    case 18:
+      return S.Array(__S(1937, __c60, 17));
+    case 19:
       return S.suspend(() =>
         S.Struct({
           autoStorageContainerName: S.optional(S.String),
@@ -5009,84 +5533,88 @@ function __c60(j: number): any {
           identityReference: S.optional(__S(1792, __c56, 0)),
         }),
       ).annotate({ identifier: "ResourceFile" });
-    case 11:
-      return S.Array(__S(1930, __c60, 10));
-    case 12:
+    case 20:
+      return S.Array(__S(1939, __c60, 19));
+    case 21:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           value: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnvironmentSetting" });
-    case 13:
-      return S.Array(__S(1932, __c60, 12));
-    case 14:
+    case 22:
+      return S.Array(__S(1941, __c60, 21));
+    case 23:
       return S.suspend(() =>
         S.Struct({
           scope: S.optional(S.String),
           elevationLevel: S.optional(S.String),
         }),
       ).annotate({ identifier: "AutoUserSpecification" });
-    case 15:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           userName: S.optional(S.String),
-          autoUser: S.optional(__S(1934, __c60, 14)),
+          autoUser: S.optional(__S(1943, __c60, 23)),
         }),
       ).annotate({ identifier: "UserIdentity" });
-    case 16:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           source: S.optional(S.String),
           isReadOnly: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ContainerHostBatchBindMountEntry" });
-    case 17:
-      return S.Array(__S(1936, __c60, 16));
-    case 18:
+    case 26:
+      return S.Array(__S(1945, __c60, 25));
+    case 27:
       return S.suspend(() =>
         S.Struct({
           containerRunOptions: S.optional(S.String),
           imageName: S.String,
-          registry: S.optional(__S(1895, __c59, 7)),
+          registry: S.optional(__S(1898, __c59, 10)),
           workingDirectory: S.optional(S.String),
-          containerHostBatchBindMounts: S.optional(__S(1937, __c60, 17)),
+          containerHostBatchBindMounts: S.optional(__S(1946, __c60, 26)),
         }),
       ).annotate({ identifier: "TaskContainerSettings" });
-    case 19:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           commandLine: S.optional(S.String),
-          resourceFiles: S.optional(__S(1931, __c60, 11)),
-          environmentSettings: S.optional(__S(1933, __c60, 13)),
-          userIdentity: S.optional(__S(1935, __c60, 15)),
+          resourceFiles: S.optional(__S(1940, __c60, 20)),
+          environmentSettings: S.optional(__S(1942, __c60, 22)),
+          userIdentity: S.optional(__S(1944, __c60, 24)),
           maxTaskRetryCount: S.optional(S.Number),
           waitForSuccess: S.optional(S.Boolean),
-          containerSettings: S.optional(__S(1938, __c60, 18)),
+          containerSettings: S.optional(__S(1947, __c60, 27)),
         }),
       ).annotate({ identifier: "StartTask" });
-    case 20:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           version: S.optional(S.String),
         }),
       ).annotate({ identifier: "ApplicationPackageReference" });
-    case 21:
-      return S.Array(__S(1940, __c60, 20));
-    case 22:
+    case 30:
+      return S.Array(__S(1949, __c60, 29));
+    case 31:
       return S.suspend(() =>
         S.Struct({
           accountName: S.String,
           containerName: S.String,
-          accountKey: S.optional(S.String),
-          sasKey: S.optional(S.String),
+          accountKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          sasKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
           blobfuseOptions: S.optional(S.String),
           relativeMountPath: S.String,
           identityReference: S.optional(__S(1792, __c56, 0)),
         }),
       ).annotate({ identifier: "AzureBlobFileSystemConfiguration" });
-    case 23:
+  }
+}
+function __c61(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           source: S.String,
@@ -5094,7 +5622,7 @@ function __c60(j: number): any {
           mountOptions: S.optional(S.String),
         }),
       ).annotate({ identifier: "NFSMountConfiguration" });
-    case 24:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           userName: S.String,
@@ -5104,28 +5632,28 @@ function __c60(j: number): any {
           password: S.String.pipe(T.SensitiveValue({})),
         }),
       ).annotate({ identifier: "CIFSMountConfiguration" });
-    case 25:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           accountName: S.String,
           azureFileUrl: S.String,
-          accountKey: S.String,
+          accountKey: S.String.pipe(T.SensitiveValue({})),
           relativeMountPath: S.String,
           mountOptions: S.optional(S.String),
         }),
       ).annotate({ identifier: "AzureFileShareConfiguration" });
-    case 26:
+    case 3:
       return S.suspend(() =>
         S.Struct({
-          azureBlobFileSystemConfiguration: S.optional(__S(1942, __c60, 22)),
-          nfsMountConfiguration: S.optional(__S(1943, __c60, 23)),
-          cifsMountConfiguration: S.optional(__S(1944, __c60, 24)),
-          azureFileShareConfiguration: S.optional(__S(1945, __c60, 25)),
+          azureBlobFileSystemConfiguration: S.optional(__S(1951, __c60, 31)),
+          nfsMountConfiguration: S.optional(__S(1952, __c61, 0)),
+          cifsMountConfiguration: S.optional(__S(1953, __c61, 1)),
+          azureFileShareConfiguration: S.optional(__S(1954, __c61, 2)),
         }),
       ).annotate({ identifier: "MountConfiguration" });
-    case 27:
-      return S.Array(__S(1946, __c60, 26));
-    case 28:
+    case 4:
+      return S.Array(__S(1955, __c61, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           disableAutomaticRollback: S.optional(S.Boolean),
@@ -5134,7 +5662,7 @@ function __c60(j: number): any {
           osRollingUpgradeDeferral: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "AutomaticOSUpgradePolicy" });
-    case 29:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           enableCrossZoneUpgrade: S.optional(S.Boolean),
@@ -5146,49 +5674,45 @@ function __c60(j: number): any {
           rollbackFailedInstancesOnPolicyBreach: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "RollingUpgradePolicy" });
-    case 30:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           mode: S.String,
-          automaticOSUpgradePolicy: S.optional(__S(1948, __c60, 28)),
-          rollingUpgradePolicy: S.optional(__S(1949, __c60, 29)),
+          automaticOSUpgradePolicy: S.optional(__S(1957, __c61, 5)),
+          rollingUpgradePolicy: S.optional(__S(1958, __c61, 6)),
         }),
       ).annotate({ identifier: "UpgradePolicy" });
-    case 31:
-      return S.Array(/*@__PURE__*/ S.suspend(() => __S(1952, __c61, 0)));
-  }
-}
-function __c61(j: number): any {
-  switch (j) {
-    case 0:
+    case 8:
+      return S.Array(/*@__PURE__*/ S.suspend(() => __S(1961, __c61, 9)));
+    case 9:
       return S.suspend(() =>
         S.Struct({
           code: S.String,
           message: S.String,
-          details: S.optional(__S(1951, __c60, 31)),
+          details: S.optional(__S(1960, __c61, 8)),
         }),
       ).annotate({ identifier: "AutoScaleRunError" });
-    case 1:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           evaluationTime: S.String,
           results: S.optional(S.String),
-          error: S.optional(__S(1952, __c61, 0)),
+          error: S.optional(__S(1961, __c61, 9)),
         }),
       ).annotate({ identifier: "AutoScaleRun" });
-    case 2:
-      return S.Array(/*@__PURE__*/ S.suspend(() => __S(1955, __c61, 3)));
-    case 3:
+    case 11:
+      return S.Array(/*@__PURE__*/ S.suspend(() => __S(1964, __c61, 12)));
+    case 12:
       return S.suspend(() =>
         S.Struct({
           code: S.String,
           message: S.String,
-          details: S.optional(__S(1954, __c61, 2)),
+          details: S.optional(__S(1963, __c61, 11)),
         }),
       ).annotate({ identifier: "ResizeError" });
-    case 4:
-      return S.Array(__S(1955, __c61, 3));
-    case 5:
+    case 13:
+      return S.Array(__S(1964, __c61, 12));
+    case 14:
       return S.suspend(() =>
         S.Struct({
           targetDedicatedNodes: S.optional(S.Number),
@@ -5196,10 +5720,10 @@ function __c61(j: number): any {
           resizeTimeout: S.optional(S.String),
           nodeDeallocationOption: S.optional(S.String),
           startTime: S.optional(S.String),
-          errors: S.optional(__S(1956, __c61, 4)),
+          errors: S.optional(__S(1965, __c61, 13)),
         }),
       ).annotate({ identifier: "ResizeOperationStatus" });
-    case 6:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           displayName: S.optional(S.String),
@@ -5210,40 +5734,41 @@ function __c61(j: number): any {
           allocationState: S.optional(S.String),
           allocationStateTransitionTime: S.optional(S.String),
           vmSize: S.optional(S.String),
-          deploymentConfiguration: S.optional(__S(1910, __c59, 22)),
+          vmSkuProfile: S.optional(__S(1890, __c59, 2)),
+          deploymentConfiguration: S.optional(__S(1919, __c59, 31)),
           currentDedicatedNodes: S.optional(S.Number),
           currentLowPriorityNodes: S.optional(S.Number),
-          scaleSettings: S.optional(__S(1913, __c59, 25)),
-          autoScaleRun: S.optional(__S(1953, __c61, 1)),
+          scaleSettings: S.optional(__S(1922, __c60, 2)),
+          autoScaleRun: S.optional(__S(1962, __c61, 10)),
           interNodeCommunication: S.optional(S.String),
-          networkConfiguration: S.optional(__S(1922, __c60, 2)),
+          networkConfiguration: S.optional(__S(1931, __c60, 11)),
           taskSlotsPerNode: S.optional(S.Number),
-          taskSchedulingPolicy: S.optional(__S(1923, __c60, 3)),
-          userAccounts: S.optional(__S(1927, __c60, 7)),
-          metadata: S.optional(__S(1929, __c60, 9)),
-          startTask: S.optional(__S(1939, __c60, 19)),
-          applicationPackages: S.optional(__S(1941, __c60, 21)),
-          resizeOperationStatus: S.optional(__S(1957, __c61, 5)),
-          mountConfiguration: S.optional(__S(1947, __c60, 27)),
-          upgradePolicy: S.optional(__S(1950, __c60, 30)),
+          taskSchedulingPolicy: S.optional(__S(1932, __c60, 12)),
+          userAccounts: S.optional(__S(1936, __c60, 16)),
+          metadata: S.optional(__S(1938, __c60, 18)),
+          startTask: S.optional(__S(1948, __c60, 28)),
+          applicationPackages: S.optional(__S(1950, __c60, 30)),
+          resizeOperationStatus: S.optional(__S(1966, __c61, 14)),
+          mountConfiguration: S.optional(__S(1956, __c61, 4)),
+          upgradePolicy: S.optional(__S(1959, __c61, 7)),
         }),
       ).annotate({ identifier: "PoolProperties" });
-    case 7:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           userAssignedIdentities: S.optional(__S(1795, __c56, 3)),
         }),
       ).annotate({ identifier: "BatchPoolIdentity" });
-    case 8:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
           systemData: S.optional(__S(32, __c1, 0)),
-          properties: S.optional(__S(1958, __c61, 6)),
-          identity: S.optional(__S(1959, __c61, 7)),
+          properties: S.optional(__S(1967, __c61, 15)),
+          identity: S.optional(__S(1968, __c61, 16)),
           etag: S.optional(S.String),
           tags: S.optional(__S(64, __c2, 0)),
         }),
@@ -5251,29 +5776,6 @@ function __c61(j: number): any {
   }
 }
 function __c62(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          displayName: S.optional(S.String),
-          vmSize: S.optional(S.String),
-          deploymentConfiguration: S.optional(__S(1910, __c59, 22)),
-          scaleSettings: S.optional(__S(1913, __c59, 25)),
-          interNodeCommunication: S.optional(S.String),
-          networkConfiguration: S.optional(__S(1922, __c60, 2)),
-          taskSlotsPerNode: S.optional(S.Number),
-          taskSchedulingPolicy: S.optional(__S(1923, __c60, 3)),
-          userAccounts: S.optional(__S(1927, __c60, 7)),
-          metadata: S.optional(__S(1929, __c60, 9)),
-          startTask: S.optional(__S(1939, __c60, 19)),
-          applicationPackages: S.optional(__S(1941, __c60, 21)),
-          mountConfiguration: S.optional(__S(1947, __c60, 27)),
-          upgradePolicy: S.optional(__S(1950, __c60, 30)),
-        }),
-      ).annotate({ identifier: "PoolPropertiesInput" });
-  }
-}
-function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5287,13 +5789,13 @@ function __c63(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "DeleteApplicationRequest" });
   }
 }
-function __c64(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5308,13 +5810,13 @@ function __c64(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}/applications/{applicationName}/versions/{versionName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "DeleteApplicationPackageRequest" });
   }
 }
-function __c65(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5327,13 +5829,13 @@ function __c65(j: number): any {
             method: "DELETE",
             uri: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Batch/batchAccounts/{accountName}",
             code: 200,
-            apiVersion: "2025-06-01",
+            apiVersion: "2026-10-01",
           }),
         ),
       ).annotate({ identifier: "DeleteBatchAccountRequest" });
   }
 }
-function __c66(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

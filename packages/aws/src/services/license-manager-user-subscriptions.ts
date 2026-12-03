@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -106,7 +108,7 @@ export class InternalServerException
     "InternalServerException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class ResourceNotFoundException
   extends /*@__PURE__*/ S.TaggedError<ResourceNotFoundException>()(
     "ResourceNotFoundException",
@@ -121,7 +123,7 @@ export class ServiceQuotaExceededException
 export class ThrottlingException
   extends /*@__PURE__*/ S.TaggedError<ThrottlingException>()("ThrottlingException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class ValidationException
   extends /*@__PURE__*/ S.TaggedError<ValidationException>()("ValidationException", {
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -132,7 +134,7 @@ export type IpV4List = string[];
 export type IpV6 = string;
 export type IpV6List = string[];
 export interface SecretsManagerCredentialsProvider {
-  SecretId?: string;
+  SecretId?: string | undefined;
 }
 export type CredentialsProvider = {
   SecretsManagerCredentialsProvider: SecretsManagerCredentialsProvider;
@@ -143,18 +145,18 @@ export interface DomainNetworkSettings {
   Subnets: string[];
 }
 export interface ActiveDirectorySettings {
-  DomainName?: string;
-  DomainIpv4List?: string[];
-  DomainIpv6List?: string[];
-  DomainCredentialsProvider?: CredentialsProvider;
-  DomainNetworkSettings?: DomainNetworkSettings;
+  DomainName?: string | undefined;
+  DomainIpv4List?: string[] | undefined;
+  DomainIpv6List?: string[] | undefined;
+  DomainCredentialsProvider?: CredentialsProvider | undefined;
+  DomainNetworkSettings?: DomainNetworkSettings | undefined;
 }
 export type ActiveDirectoryType = string;
 export interface ActiveDirectoryIdentityProvider {
-  DirectoryId?: string;
-  ActiveDirectorySettings?: ActiveDirectorySettings;
-  ActiveDirectoryType?: string;
-  IsSharedActiveDirectory?: boolean;
+  DirectoryId?: string | undefined;
+  ActiveDirectorySettings?: ActiveDirectorySettings | undefined;
+  ActiveDirectoryType?: string | undefined;
+  IsSharedActiveDirectory?: boolean | undefined;
 }
 export type IdentityProvider = { ActiveDirectoryIdentityProvider: ActiveDirectoryIdentityProvider };
 export type Tags = { [key: string]: string | undefined };
@@ -162,8 +164,8 @@ export interface AssociateUserRequest {
   Username: string;
   InstanceId: string;
   IdentityProvider: IdentityProvider;
-  Domain?: string;
-  Tags?: { [key: string]: string | undefined };
+  Domain?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type Arn = string;
 export interface InstanceUserSummary {
@@ -171,11 +173,11 @@ export interface InstanceUserSummary {
   InstanceId: string;
   IdentityProvider: IdentityProvider;
   Status: string;
-  InstanceUserArn?: string;
-  StatusMessage?: string;
-  Domain?: string;
-  AssociationDate?: string;
-  DisassociationDate?: string;
+  InstanceUserArn?: string | undefined;
+  StatusMessage?: string | undefined;
+  Domain?: string | undefined;
+  AssociationDate?: string | undefined;
+  DisassociationDate?: string | undefined;
 }
 export interface AssociateUserResponse {
   InstanceUserSummary: InstanceUserSummary;
@@ -192,47 +194,47 @@ export interface LicenseServerSettings {
 export interface CreateLicenseServerEndpointRequest {
   IdentityProviderArn: string;
   LicenseServerSettings: LicenseServerSettings;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateLicenseServerEndpointResponse {
-  IdentityProviderArn?: string;
-  LicenseServerEndpointArn?: string;
+  IdentityProviderArn?: string | undefined;
+  LicenseServerEndpointArn?: string | undefined;
 }
 export interface DeleteLicenseServerEndpointRequest {
   LicenseServerEndpointArn: string;
   ServerType: string;
 }
 export interface ServerEndpoint {
-  Endpoint?: string;
+  Endpoint?: string | undefined;
 }
 export type LicenseServerEndpointId = string;
 export type LicenseServerEndpointProvisioningStatus = string;
 export type LicenseServerHealthStatus = string;
 export interface LicenseServer {
-  ProvisioningStatus?: string;
-  HealthStatus?: string;
-  Ipv4Address?: string;
-  Ipv6Address?: string;
+  ProvisioningStatus?: string | undefined;
+  HealthStatus?: string | undefined;
+  Ipv4Address?: string | undefined;
+  Ipv6Address?: string | undefined;
 }
 export type LicenseServerList = LicenseServer[];
 export interface LicenseServerEndpoint {
-  IdentityProviderArn?: string;
-  ServerType?: string;
-  ServerEndpoint?: ServerEndpoint;
-  StatusMessage?: string;
-  LicenseServerEndpointId?: string;
-  LicenseServerEndpointArn?: string;
-  LicenseServerEndpointProvisioningStatus?: string;
-  LicenseServers?: LicenseServer[];
-  CreationTime?: Date;
+  IdentityProviderArn?: string | undefined;
+  ServerType?: string | undefined;
+  ServerEndpoint?: ServerEndpoint | undefined;
+  StatusMessage?: string | undefined;
+  LicenseServerEndpointId?: string | undefined;
+  LicenseServerEndpointArn?: string | undefined;
+  LicenseServerEndpointProvisioningStatus?: string | undefined;
+  LicenseServers?: LicenseServer[] | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface DeleteLicenseServerEndpointResponse {
-  LicenseServerEndpoint?: LicenseServerEndpoint;
+  LicenseServerEndpoint?: LicenseServerEndpoint | undefined;
 }
 export interface DeregisterIdentityProviderRequest {
-  IdentityProvider?: IdentityProvider;
-  Product?: string;
-  IdentityProviderArn?: string;
+  IdentityProvider?: IdentityProvider | undefined;
+  Product?: string | undefined;
+  IdentityProviderArn?: string | undefined;
 }
 export type SecurityGroup = string;
 export interface Settings {
@@ -244,118 +246,118 @@ export interface IdentityProviderSummary {
   Settings: Settings;
   Product: string;
   Status: string;
-  IdentityProviderArn?: string;
-  FailureMessage?: string;
-  OwnerAccountId?: string;
+  IdentityProviderArn?: string | undefined;
+  FailureMessage?: string | undefined;
+  OwnerAccountId?: string | undefined;
 }
 export interface DeregisterIdentityProviderResponse {
   IdentityProviderSummary: IdentityProviderSummary;
 }
 export interface DisassociateUserRequest {
-  Username?: string;
-  InstanceId?: string;
-  IdentityProvider?: IdentityProvider;
-  InstanceUserArn?: string;
-  Domain?: string;
+  Username?: string | undefined;
+  InstanceId?: string | undefined;
+  IdentityProvider?: IdentityProvider | undefined;
+  InstanceUserArn?: string | undefined;
+  Domain?: string | undefined;
 }
 export interface DisassociateUserResponse {
   InstanceUserSummary: InstanceUserSummary;
 }
 export type BoxInteger = number;
 export interface Filter {
-  Attribute?: string;
-  Operation?: string;
-  Value?: string;
+  Attribute?: string | undefined;
+  Operation?: string | undefined;
+  Value?: string | undefined;
 }
 export type FilterList = Filter[];
 export interface ListIdentityProvidersRequest {
-  MaxResults?: number;
-  Filters?: Filter[];
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
+  NextToken?: string | undefined;
 }
 export type IdentityProviderSummaryList = IdentityProviderSummary[];
 export interface ListIdentityProvidersResponse {
   IdentityProviderSummaries: IdentityProviderSummary[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export interface ListInstancesRequest {
-  MaxResults?: number;
-  NextToken?: string;
-  Filters?: Filter[];
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
+  Filters?: Filter[] | undefined;
 }
 export type StringList = string[];
 export interface InstanceSummary {
   InstanceId: string;
   Status: string;
   Products: string[];
-  LastStatusCheckDate?: string;
-  StatusMessage?: string;
-  OwnerAccountId?: string;
-  IdentityProvider?: IdentityProvider;
+  LastStatusCheckDate?: string | undefined;
+  StatusMessage?: string | undefined;
+  OwnerAccountId?: string | undefined;
+  IdentityProvider?: IdentityProvider | undefined;
 }
 export type InstanceSummaryList = InstanceSummary[];
 export interface ListInstancesResponse {
-  InstanceSummaries?: InstanceSummary[];
-  NextToken?: string;
+  InstanceSummaries?: InstanceSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListLicenseServerEndpointsRequest {
-  MaxResults?: number;
-  Filters?: Filter[];
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
+  NextToken?: string | undefined;
 }
 export type LicenseServerEndpointList = LicenseServerEndpoint[];
 export interface ListLicenseServerEndpointsResponse {
-  LicenseServerEndpoints?: LicenseServerEndpoint[];
-  NextToken?: string;
+  LicenseServerEndpoints?: LicenseServerEndpoint[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListProductSubscriptionsRequest {
-  Product?: string;
+  Product?: string | undefined;
   IdentityProvider: IdentityProvider;
-  MaxResults?: number;
-  Filters?: Filter[];
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ProductUserSummary {
   Username: string;
   Product: string;
   IdentityProvider: IdentityProvider;
   Status: string;
-  ProductUserArn?: string;
-  StatusMessage?: string;
-  Domain?: string;
-  SubscriptionStartDate?: string;
-  SubscriptionEndDate?: string;
-  LicenseExpirationDate?: string;
+  ProductUserArn?: string | undefined;
+  StatusMessage?: string | undefined;
+  Domain?: string | undefined;
+  SubscriptionStartDate?: string | undefined;
+  SubscriptionEndDate?: string | undefined;
+  LicenseExpirationDate?: string | undefined;
 }
 export type ProductUserSummaryList = ProductUserSummary[];
 export interface ListProductSubscriptionsResponse {
-  ProductUserSummaries?: ProductUserSummary[];
-  NextToken?: string;
+  ProductUserSummaries?: ProductUserSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export type ResourceArn = string;
 export interface ListTagsForResourceRequest {
   ResourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ListUserAssociationsRequest {
   InstanceId: string;
   IdentityProvider: IdentityProvider;
-  MaxResults?: number;
-  Filters?: Filter[];
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  Filters?: Filter[] | undefined;
+  NextToken?: string | undefined;
 }
 export type InstanceUserSummaryList = InstanceUserSummary[];
 export interface ListUserAssociationsResponse {
-  InstanceUserSummaries?: InstanceUserSummary[];
-  NextToken?: string;
+  InstanceUserSummaries?: InstanceUserSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface RegisterIdentityProviderRequest {
   IdentityProvider: IdentityProvider;
   Product: string;
-  Settings?: Settings;
-  Tags?: { [key: string]: string | undefined };
+  Settings?: Settings | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface RegisterIdentityProviderResponse {
   IdentityProviderSummary: IdentityProviderSummary;
@@ -364,18 +366,18 @@ export interface StartProductSubscriptionRequest {
   Username: string;
   IdentityProvider: IdentityProvider;
   Product: string;
-  Domain?: string;
-  Tags?: { [key: string]: string | undefined };
+  Domain?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface StartProductSubscriptionResponse {
   ProductUserSummary: ProductUserSummary;
 }
 export interface StopProductSubscriptionRequest {
-  Username?: string;
-  IdentityProvider?: IdentityProvider;
-  Product?: string;
-  ProductUserArn?: string;
-  Domain?: string;
+  Username?: string | undefined;
+  IdentityProvider?: IdentityProvider | undefined;
+  Product?: string | undefined;
+  ProductUserArn?: string | undefined;
+  Domain?: string | undefined;
 }
 export interface StopProductSubscriptionResponse {
   ProductUserSummary: ProductUserSummary;
@@ -394,12 +396,12 @@ export interface UntagResourceResponse {}
 export interface UpdateSettings {
   AddSubnets: string[];
   RemoveSubnets: string[];
-  SecurityGroupId?: string;
+  SecurityGroupId?: string | undefined;
 }
 export interface UpdateIdentityProviderSettingsRequest {
-  IdentityProvider?: IdentityProvider;
-  Product?: string;
-  IdentityProviderArn?: string;
+  IdentityProvider?: IdentityProvider | undefined;
+  Product?: string | undefined;
+  IdentityProviderArn?: string | undefined;
   UpdateSettings: UpdateSettings;
 }
 export interface UpdateIdentityProviderSettingsResponse {
@@ -420,7 +422,7 @@ export type AssociateUserError =
  * Your estimated bill for charges on the number of users and related costs will take 48 hours to appear for billing periods that haven't closed (marked as **Pending** billing status) in Amazon Web Services Billing. For more information, see Viewing your monthly charges in the *Amazon Web Services Billing User Guide*.
  */
 export const associateUser: API.OperationMethod<
-  AssociateUserRequest,
+  AssociateUserRequest & RegionInput,
   AssociateUserResponse,
   AssociateUserError,
   Credentials | HttpClient.HttpClient
@@ -436,6 +438,7 @@ export const associateUser: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateUser",
@@ -456,7 +459,7 @@ export type CreateLicenseServerEndpointError =
  * Creates a network endpoint for the Remote Desktop Services (RDS) license server.
  */
 export const createLicenseServerEndpoint: API.OperationMethod<
-  CreateLicenseServerEndpointRequest,
+  CreateLicenseServerEndpointRequest & RegionInput,
   CreateLicenseServerEndpointResponse,
   CreateLicenseServerEndpointError,
   Credentials | HttpClient.HttpClient
@@ -472,6 +475,7 @@ export const createLicenseServerEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLicenseServerEndpoint",
@@ -492,7 +496,7 @@ export type DeleteLicenseServerEndpointError =
  * Deletes a `LicenseServerEndpoint` resource.
  */
 export const deleteLicenseServerEndpoint: API.OperationMethod<
-  DeleteLicenseServerEndpointRequest,
+  DeleteLicenseServerEndpointRequest & RegionInput,
   DeleteLicenseServerEndpointResponse,
   DeleteLicenseServerEndpointError,
   Credentials | HttpClient.HttpClient
@@ -508,6 +512,7 @@ export const deleteLicenseServerEndpoint: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLicenseServerEndpoint",
@@ -528,7 +533,7 @@ export type DeregisterIdentityProviderError =
  * Deregisters the Active Directory identity provider from License Manager user-based subscriptions.
  */
 export const deregisterIdentityProvider: API.OperationMethod<
-  DeregisterIdentityProviderRequest,
+  DeregisterIdentityProviderRequest & RegionInput,
   DeregisterIdentityProviderResponse,
   DeregisterIdentityProviderError,
   Credentials | HttpClient.HttpClient
@@ -544,6 +549,7 @@ export const deregisterIdentityProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterIdentityProvider",
@@ -564,7 +570,7 @@ export type DisassociateUserError =
  * Disassociates the user from an EC2 instance providing user-based subscriptions.
  */
 export const disassociateUser: API.OperationMethod<
-  DisassociateUserRequest,
+  DisassociateUserRequest & RegionInput,
   DisassociateUserResponse,
   DisassociateUserError,
   Credentials | HttpClient.HttpClient
@@ -580,6 +586,7 @@ export const disassociateUser: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateUser",
@@ -600,7 +607,7 @@ export type ListIdentityProvidersError =
  * Lists the Active Directory identity providers for user-based subscriptions.
  */
 export const listIdentityProviders: API.PaginatedOperationMethod<
-  ListIdentityProvidersRequest,
+  ListIdentityProvidersRequest & RegionInput,
   ListIdentityProvidersResponse,
   ListIdentityProvidersError,
   Credentials | HttpClient.HttpClient,
@@ -617,6 +624,7 @@ export const listIdentityProviders: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIdentityProviders",
@@ -643,7 +651,7 @@ export type ListInstancesError =
  * Lists the EC2 instances providing user-based subscriptions.
  */
 export const listInstances: API.PaginatedOperationMethod<
-  ListInstancesRequest,
+  ListInstancesRequest & RegionInput,
   ListInstancesResponse,
   ListInstancesError,
   Credentials | HttpClient.HttpClient,
@@ -660,6 +668,7 @@ export const listInstances: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListInstances",
@@ -685,7 +694,7 @@ export type ListLicenseServerEndpointsError =
  * List the Remote Desktop Services (RDS) License Server endpoints
  */
 export const listLicenseServerEndpoints: API.PaginatedOperationMethod<
-  ListLicenseServerEndpointsRequest,
+  ListLicenseServerEndpointsRequest & RegionInput,
   ListLicenseServerEndpointsResponse,
   ListLicenseServerEndpointsError,
   Credentials | HttpClient.HttpClient,
@@ -701,6 +710,7 @@ export const listLicenseServerEndpoints: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLicenseServerEndpoints",
@@ -727,7 +737,7 @@ export type ListProductSubscriptionsError =
  * Lists the user-based subscription products available from an identity provider.
  */
 export const listProductSubscriptions: API.PaginatedOperationMethod<
-  ListProductSubscriptionsRequest,
+  ListProductSubscriptionsRequest & RegionInput,
   ListProductSubscriptionsResponse,
   ListProductSubscriptionsError,
   Credentials | HttpClient.HttpClient,
@@ -744,6 +754,7 @@ export const listProductSubscriptions: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProductSubscriptions",
@@ -766,7 +777,7 @@ export type ListTagsForResourceError =
  * Returns the list of tags for the specified resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -774,6 +785,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(80, __c10, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(81, __c10, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -794,7 +806,7 @@ export type ListUserAssociationsError =
  * Lists user associations for an identity provider.
  */
 export const listUserAssociations: API.PaginatedOperationMethod<
-  ListUserAssociationsRequest,
+  ListUserAssociationsRequest & RegionInput,
   ListUserAssociationsResponse,
   ListUserAssociationsError,
   Credentials | HttpClient.HttpClient,
@@ -811,6 +823,7 @@ export const listUserAssociations: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListUserAssociations",
@@ -837,7 +850,7 @@ export type RegisterIdentityProviderError =
  * Registers an identity provider for user-based subscriptions.
  */
 export const registerIdentityProvider: API.OperationMethod<
-  RegisterIdentityProviderRequest,
+  RegisterIdentityProviderRequest & RegionInput,
   RegisterIdentityProviderResponse,
   RegisterIdentityProviderError,
   Credentials | HttpClient.HttpClient
@@ -853,6 +866,7 @@ export const registerIdentityProvider: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterIdentityProvider",
@@ -875,7 +889,7 @@ export type StartProductSubscriptionError =
  * Your estimated bill for charges on the number of users and related costs will take 48 hours to appear for billing periods that haven't closed (marked as **Pending** billing status) in Amazon Web Services Billing. For more information, see Viewing your monthly charges in the *Amazon Web Services Billing User Guide*.
  */
 export const startProductSubscription: API.OperationMethod<
-  StartProductSubscriptionRequest,
+  StartProductSubscriptionRequest & RegionInput,
   StartProductSubscriptionResponse,
   StartProductSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -891,6 +905,7 @@ export const startProductSubscription: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartProductSubscription",
@@ -911,7 +926,7 @@ export type StopProductSubscriptionError =
  * Stops a product subscription for a user with the specified identity provider.
  */
 export const stopProductSubscription: API.OperationMethod<
-  StopProductSubscriptionRequest,
+  StopProductSubscriptionRequest & RegionInput,
   StopProductSubscriptionResponse,
   StopProductSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -927,6 +942,7 @@ export const stopProductSubscription: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopProductSubscription",
@@ -943,7 +959,7 @@ export type TagResourceError =
  * Adds tags to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -951,6 +967,7 @@ export const tagResource: API.OperationMethod<
   input: __S(128, __c16, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<TagResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException, ValidationException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -963,7 +980,7 @@ export type UntagResourceError = InternalServerException | ResourceNotFoundExcep
  * Removes tags from a resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -971,6 +988,7 @@ export const untagResource: API.OperationMethod<
   input: __S(144, __c18, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [InternalServerException, ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -988,7 +1006,7 @@ export type UpdateIdentityProviderSettingsError =
  * Updates additional product configuration settings for the registered identity provider.
  */
 export const updateIdentityProviderSettings: API.OperationMethod<
-  UpdateIdentityProviderSettingsRequest,
+  UpdateIdentityProviderSettingsRequest & RegionInput,
   UpdateIdentityProviderSettingsResponse,
   UpdateIdentityProviderSettingsError,
   Credentials | HttpClient.HttpClient
@@ -1001,6 +1019,7 @@ export const updateIdentityProviderSettings: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIdentityProviderSettings",

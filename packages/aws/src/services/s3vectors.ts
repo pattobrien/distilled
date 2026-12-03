@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { awsServiceErrorsWith } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -92,6 +94,12 @@ export class ConflictException
     { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(409),
   ).pipe(C.withConflictError) {}
+export class InternalServerException
+  extends /*@__PURE__*/ S.TaggedError<InternalServerException>()(
+    "InternalServerException",
+    { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(/*@__PURE__*/ T.HttpError(500), /*@__PURE__*/ T.Retryable()),
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class KmsDisabledException
   extends /*@__PURE__*/ S.TaggedError<KmsDisabledException>()(
     "KmsDisabledException",
@@ -122,6 +130,12 @@ export class NotFoundException
     { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(404),
   ).pipe(C.withBadRequestError) {}
+export class RequestTimeoutException
+  extends /*@__PURE__*/ S.TaggedError<RequestTimeoutException>()(
+    "RequestTimeoutException",
+    { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(/*@__PURE__*/ T.HttpError(408), /*@__PURE__*/ T.Retryable()),
+  ).pipe(C.withTimeoutError, C.withRetryableError) {}
 export class ServiceQuotaExceededException
   extends /*@__PURE__*/ S.TaggedError<ServiceQuotaExceededException>()(
     "ServiceQuotaExceededException",
@@ -134,6 +148,24 @@ export class ServiceUnavailableException
     { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.all(/*@__PURE__*/ T.HttpError(503), /*@__PURE__*/ T.Retryable()),
   ).pipe(C.withServerError, C.withRetryableError) {}
+export class TooManyRequestsException
+  extends /*@__PURE__*/ S.TaggedError<TooManyRequestsException>()(
+    "TooManyRequestsException",
+    { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(
+      /*@__PURE__*/ T.HttpError(429),
+      /*@__PURE__*/ T.Retryable({ throttling: true }),
+    ),
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
+export class ValidationException
+  extends /*@__PURE__*/ S.TaggedError<ValidationException>()("ValidationException", {
+    message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()),
+    fieldList: /*@__PURE__*/ S.optional(
+      /*@__PURE__*/ S.suspend(() => __S(1, __c0, 1)).annotate({
+        identifier: "ValidationExceptionFieldList",
+      }),
+    ),
+  }) {}
 export type VectorBucketName = string;
 export type VectorBucketArn = string;
 export type IndexName = string;
@@ -142,28 +174,48 @@ export type Dimension = number;
 export type DistanceMetric = "euclidean" | "cosine" | (string & {});
 export type MetadataKey = string;
 export type NonFilterableMetadataKeys = string[];
+export type LanguageCode =
+  | "en"
+  | "fr"
+  | "es"
+  | "pt"
+  | "it"
+  | "de"
+  | "nl"
+  | "zh"
+  | "ja"
+  | "ko"
+  | (string & {});
+export type AnalyzerStatus = "ACTIVE" | "BUILDING" | (string & {});
+export interface TextSearchConfiguration {
+  metadataKey: string;
+  language?: LanguageCode | undefined;
+  status?: AnalyzerStatus | undefined;
+}
+export type TextSearchConfigurations = TextSearchConfiguration[];
 export interface MetadataConfiguration {
-  nonFilterableMetadataKeys: string[];
+  nonFilterableMetadataKeys?: string[] | undefined;
+  textSearchConfigurations?: TextSearchConfiguration[] | undefined;
 }
 export type SseType = "AES256" | "aws:kms" | (string & {});
 export type KmsKeyArn = string;
 export interface EncryptionConfiguration {
-  sseType?: SseType;
-  kmsKeyArn?: string;
+  sseType?: SseType | undefined;
+  kmsKeyArn?: string | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
 export type TagsMap = { [key: string]: string | undefined };
 export interface CreateIndexInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
   indexName: string;
   dataType: DataType;
   dimension: number;
   distanceMetric: DistanceMetric;
-  metadataConfiguration?: MetadataConfiguration;
-  encryptionConfiguration?: EncryptionConfiguration;
-  tags?: { [key: string]: string | undefined };
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type IndexArn = string;
 export interface CreateIndexOutput {
@@ -171,41 +223,41 @@ export interface CreateIndexOutput {
 }
 export interface CreateVectorBucketInput {
   vectorBucketName: string;
-  encryptionConfiguration?: EncryptionConfiguration;
-  tags?: { [key: string]: string | undefined };
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateVectorBucketOutput {
   vectorBucketArn: string;
 }
 export interface DeleteIndexInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
 }
 export interface DeleteIndexOutput {}
 export interface DeleteVectorBucketInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
 }
 export interface DeleteVectorBucketOutput {}
 export interface DeleteVectorBucketPolicyInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
 }
 export interface DeleteVectorBucketPolicyOutput {}
 export type VectorKey = string;
 export type DeleteVectorsInputList = string[];
 export interface DeleteVectorsInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
   keys: string[];
 }
 export interface DeleteVectorsOutput {}
 export interface GetIndexInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
 }
 export type IndexMode = "CLASSIC" | "ENHANCED" | (string & {});
 export interface Index {
@@ -216,51 +268,51 @@ export interface Index {
   dataType: DataType;
   dimension: number;
   distanceMetric: DistanceMetric;
-  metadataConfiguration?: MetadataConfiguration;
-  encryptionConfiguration?: EncryptionConfiguration;
-  indexMode?: IndexMode;
+  metadataConfiguration?: MetadataConfiguration | undefined;
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  indexMode?: IndexMode | undefined;
 }
 export interface GetIndexOutput {
   index: Index;
 }
 export interface GetVectorBucketInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
 }
 export interface VectorBucket {
   vectorBucketName: string;
   vectorBucketArn: string;
   creationTime: Date;
-  encryptionConfiguration?: EncryptionConfiguration;
-  defaultIndexMode?: IndexMode;
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  defaultIndexMode?: IndexMode | undefined;
 }
 export interface GetVectorBucketOutput {
   vectorBucket: VectorBucket;
 }
 export interface GetVectorBucketPolicyInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
 }
 export type VectorBucketPolicy = string;
 export interface GetVectorBucketPolicyOutput {
-  policy?: string;
+  policy?: string | undefined;
 }
 export type GetVectorsInputList = string[];
 export interface GetVectorsInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
   keys: string[];
-  returnData?: boolean;
-  returnMetadata?: boolean;
+  returnData?: boolean | undefined;
+  returnMetadata?: boolean | undefined;
 }
 export type Float32VectorData = number[];
 export type VectorData = { float32: number[] };
 export type VectorMetadata = unknown;
 export interface GetOutputVector {
   key: string;
-  data?: VectorData;
-  metadata?: any;
+  data?: VectorData | undefined;
+  metadata?: any | undefined;
 }
 export type GetVectorsOutputList = GetOutputVector[];
 export interface GetVectorsOutput {
@@ -270,11 +322,11 @@ export type ListIndexesMaxResults = number;
 export type ListIndexesNextToken = string;
 export type ListIndexesPrefix = string;
 export interface ListIndexesInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
-  maxResults?: number;
-  nextToken?: string;
-  prefix?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  prefix?: string | undefined;
 }
 export interface IndexSummary {
   vectorBucketName: string;
@@ -284,7 +336,7 @@ export interface IndexSummary {
 }
 export type ListIndexesOutputList = IndexSummary[];
 export interface ListIndexesOutput {
-  nextToken?: string;
+  nextToken?: string | undefined;
   indexes: IndexSummary[];
 }
 export type ResourceARN = string;
@@ -298,9 +350,9 @@ export type ListVectorBucketsMaxResults = number;
 export type ListVectorBucketsNextToken = string;
 export type ListVectorBucketsPrefix = string;
 export interface ListVectorBucketsInput {
-  maxResults?: number;
-  nextToken?: string;
-  prefix?: string;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  prefix?: string | undefined;
 }
 export interface VectorBucketSummary {
   vectorBucketName: string;
@@ -309,7 +361,7 @@ export interface VectorBucketSummary {
 }
 export type ListVectorBucketsOutputList = VectorBucketSummary[];
 export interface ListVectorBucketsOutput {
-  nextToken?: string;
+  nextToken?: string | undefined;
   vectorBuckets: VectorBucketSummary[];
 }
 export type ListVectorsMaxResults = number;
@@ -317,75 +369,94 @@ export type ListVectorsNextToken = string;
 export type ListVectorsSegmentCount = number;
 export type ListVectorsSegmentIndex = number;
 export interface ListVectorsInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
-  maxResults?: number;
-  nextToken?: string;
-  segmentCount?: number;
-  segmentIndex?: number;
-  returnData?: boolean;
-  returnMetadata?: boolean;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+  segmentCount?: number | undefined;
+  segmentIndex?: number | undefined;
+  returnData?: boolean | undefined;
+  returnMetadata?: boolean | undefined;
 }
 export interface ListOutputVector {
   key: string;
-  data?: VectorData;
-  metadata?: any;
+  data?: VectorData | undefined;
+  metadata?: any | undefined;
 }
 export type ListVectorsOutputList = ListOutputVector[];
 export interface ListVectorsOutput {
-  nextToken?: string;
+  nextToken?: string | undefined;
   vectors: ListOutputVector[];
 }
 export interface PutVectorBucketDefaultIndexModeInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
   defaultIndexMode: IndexMode;
 }
 export interface PutVectorBucketDefaultIndexModeOutput {}
 export interface PutVectorBucketPolicyInput {
-  vectorBucketName?: string;
-  vectorBucketArn?: string;
+  vectorBucketName?: string | undefined;
+  vectorBucketArn?: string | undefined;
   policy: string;
 }
 export interface PutVectorBucketPolicyOutput {}
 export interface PutInputVector {
   key: string;
   data: VectorData;
-  metadata?: any;
+  metadata?: any | undefined;
 }
 export type PutVectorsInputList = PutInputVector[];
 export interface PutVectorsInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
   vectors: PutInputVector[];
 }
 export interface PutVectorsOutput {}
 export type TopK = number;
+export type QueryTextString = string;
+export interface QueryText {
+  text: string;
+  metadataKey: string;
+}
+export type QueryTextList = QueryText[];
 export type QueryVectorsNextToken = string;
 export interface QueryVectorsInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
   topK: number;
-  queryVector: VectorData;
-  filter?: any;
-  queryMode?: IndexMode;
-  returnMetadata?: boolean;
-  returnDistance?: boolean;
-  nextToken?: string;
+  queryVector?: VectorData | undefined;
+  filter?: any | undefined;
+  queryMode?: IndexMode | undefined;
+  returnMetadata?: boolean | undefined;
+  returnDistance?: boolean | undefined;
+  queryTexts?: QueryText[] | undefined;
+  returnScores?: boolean | undefined;
+  nextToken?: string | undefined;
+}
+export interface Bm25Score {
+  metadataKey: string;
+  score: number;
+}
+export type Bm25ScoreList = Bm25Score[];
+export interface QueryScores {
+  fused?: number | undefined;
+  bm25Scores?: Bm25Score[] | undefined;
+  vectorDistance?: number | undefined;
 }
 export interface QueryOutputVector {
-  distance?: number;
+  distance?: number | undefined;
+  scores?: QueryScores | undefined;
   key: string;
-  metadata?: any;
+  metadata?: any | undefined;
 }
 export type QueryVectorsOutputList = QueryOutputVector[];
 export interface QueryVectorsOutput {
   vectors: QueryOutputVector[];
   distanceMetric: DistanceMetric;
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface TagResourceInput {
   resourceArn: string;
@@ -399,18 +470,48 @@ export interface UntagResourceInput {
 }
 export interface UntagResourceOutput {}
 export interface UpdateIndexModeInput {
-  vectorBucketName?: string;
-  indexName?: string;
-  indexArn?: string;
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
   indexMode: IndexMode;
 }
 export interface UpdateIndexModeOutput {}
+export interface MetadataConfigurationAdd {
+  textSearchConfigurations?: TextSearchConfiguration[] | undefined;
+}
+export interface TextSearchConfigurationKey {
+  metadataKey: string;
+}
+export type TextSearchConfigurationKeys = TextSearchConfigurationKey[];
+export interface MetadataConfigurationDelete {
+  textSearchConfigurations?: TextSearchConfigurationKey[] | undefined;
+}
+export interface UpdateMetadataConfigurationInput {
+  vectorBucketName?: string | undefined;
+  indexName?: string | undefined;
+  indexArn?: string | undefined;
+  add?: MetadataConfigurationAdd | undefined;
+  delete?: MetadataConfigurationDelete | undefined;
+}
+export interface UpdateMetadataConfigurationOutput {
+  indexArn: string;
+}
 export type ExceptionMessage = string;
+export interface ValidationExceptionField {
+  path: string;
+  message: string;
+}
+export type ValidationExceptionFieldList = ValidationExceptionField[];
 export type CreateIndexError =
   | ConflictException
   | NotFoundException
   | ServiceQuotaExceededException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Creates a vector index within a vector bucket. To specify the vector bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
@@ -422,19 +523,26 @@ export type CreateIndexError =
  * You must have the `s3vectors:TagResource` permission in addition to `s3vectors:CreateIndex` permission to create a vector index with tags.
  */
 export const createIndex: API.OperationMethod<
-  CreateIndexInput,
+  CreateIndexInput & RegionInput,
   CreateIndexOutput,
   CreateIndexError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(92, __c23, 0) as any as S.Schema<CreateIndexInput>,
-  output: __S(93, __c23, 1) as any as S.Schema<CreateIndexOutput>,
+  input: __S(16, __c1, 0) as any as S.Schema<CreateIndexInput>,
+  output: __S(112, __c7, 0) as any as S.Schema<CreateIndexOutput>,
   errors: [
     ConflictException,
     NotFoundException,
     ServiceQuotaExceededException,
     ServiceUnavailableException,
   ],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateIndex",
@@ -446,6 +554,11 @@ export type CreateVectorBucketError =
   | ConflictException
   | ServiceQuotaExceededException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Creates a vector bucket in the Amazon Web Services Region that you want your bucket to be in.
@@ -457,14 +570,21 @@ export type CreateVectorBucketError =
  * You must have the `s3vectors:TagResource` permission in addition to `s3vectors:CreateVectorBucket` permission to create a vector bucket with tags.
  */
 export const createVectorBucket: API.OperationMethod<
-  CreateVectorBucketInput,
+  CreateVectorBucketInput & RegionInput,
   CreateVectorBucketOutput,
   CreateVectorBucketError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateVectorBucketInput>,
-  output: __S(1, __c0, 1) as any as S.Schema<CreateVectorBucketOutput>,
+  input: __S(128, __c8, 0) as any as S.Schema<CreateVectorBucketInput>,
+  output: __S(129, __c8, 1) as any as S.Schema<CreateVectorBucketOutput>,
   errors: [ConflictException, ServiceQuotaExceededException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateVectorBucket",
@@ -472,7 +592,15 @@ export const createVectorBucket: API.OperationMethod<
   span: "CreateVectorBucket",
 }));
 
-export type DeleteIndexError = NotFoundException | ServiceUnavailableException | CommonErrors;
+export type DeleteIndexError =
+  | NotFoundException
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
 /**
  * Deletes a vector index. To specify the vector index, you can either use both the vector bucket name and vector index name, or use the vector index Amazon Resource Name (ARN).
  *
@@ -481,14 +609,21 @@ export type DeleteIndexError = NotFoundException | ServiceUnavailableException |
  * You must have the `s3vectors:DeleteIndex` permission to use this operation.
  */
 export const deleteIndex: API.OperationMethod<
-  DeleteIndexInput,
+  DeleteIndexInput & RegionInput,
   DeleteIndexOutput,
   DeleteIndexError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4, __c1, 0) as any as S.Schema<DeleteIndexInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<DeleteIndexOutput>,
+  input: __S(144, __c9, 0) as any as S.Schema<DeleteIndexInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<DeleteIndexOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteIndex",
@@ -500,6 +635,11 @@ export type DeleteVectorBucketError =
   | ConflictException
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Deletes a vector bucket. All vector indexes in the vector bucket must be deleted before the vector bucket can be deleted. To perform this operation, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
@@ -509,14 +649,21 @@ export type DeleteVectorBucketError =
  * You must have the `s3vectors:DeleteVectorBucket` permission to use this operation.
  */
 export const deleteVectorBucket: API.OperationMethod<
-  DeleteVectorBucketInput,
+  DeleteVectorBucketInput & RegionInput,
   DeleteVectorBucketOutput,
   DeleteVectorBucketError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(12, __c3, 0) as any as S.Schema<DeleteVectorBucketInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<DeleteVectorBucketOutput>,
+  input: __S(176, __c11, 0) as any as S.Schema<DeleteVectorBucketInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<DeleteVectorBucketOutput>,
   errors: [ConflictException, NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVectorBucket",
@@ -527,6 +674,11 @@ export const deleteVectorBucket: API.OperationMethod<
 export type DeleteVectorBucketPolicyError =
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Deletes a vector bucket policy. To specify the bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
@@ -536,14 +688,21 @@ export type DeleteVectorBucketPolicyError =
  * You must have the `s3vectors:DeleteVectorBucketPolicy` permission to use this operation.
  */
 export const deleteVectorBucketPolicy: API.OperationMethod<
-  DeleteVectorBucketPolicyInput,
+  DeleteVectorBucketPolicyInput & RegionInput,
   DeleteVectorBucketPolicyOutput,
   DeleteVectorBucketPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c4, 0) as any as S.Schema<DeleteVectorBucketPolicyInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<DeleteVectorBucketPolicyOutput>,
+  input: __S(192, __c12, 0) as any as S.Schema<DeleteVectorBucketPolicyInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<DeleteVectorBucketPolicyOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVectorBucketPolicy",
@@ -559,6 +718,10 @@ export type DeleteVectorsError =
   | KmsNotFoundException
   | NotFoundException
   | ServiceUnavailableException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Deletes one or more vectors in a vector index. To specify the vector index, you can either use both the vector bucket name and vector index name, or use the vector index Amazon Resource Name (ARN).
@@ -568,15 +731,14 @@ export type DeleteVectorsError =
  * You must have the `s3vectors:DeleteVectors` permission to use this operation.
  */
 export const deleteVectors: API.OperationMethod<
-  DeleteVectorsInput,
+  DeleteVectorsInput & RegionInput,
   DeleteVectorsOutput,
   DeleteVectorsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20, __c5, 0) as any as S.Schema<DeleteVectorsInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<DeleteVectorsOutput>,
+  input: __S(208, __c13, 0) as any as S.Schema<DeleteVectorsInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<DeleteVectorsOutput>,
   errors: [
-    AccessDeniedException,
     KmsDisabledException,
     KmsInvalidKeyUsageException,
     KmsInvalidStateException,
@@ -584,6 +746,13 @@ export const deleteVectors: API.OperationMethod<
     NotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteVectors",
@@ -591,7 +760,15 @@ export const deleteVectors: API.OperationMethod<
   span: "DeleteVectors",
 }));
 
-export type GetIndexError = NotFoundException | ServiceUnavailableException | CommonErrors;
+export type GetIndexError =
+  | NotFoundException
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
 /**
  * Returns vector index attributes. To specify the vector index, you can either use both the vector bucket name and the vector index name, or use the vector index Amazon Resource Name (ARN).
  *
@@ -600,14 +777,21 @@ export type GetIndexError = NotFoundException | ServiceUnavailableException | Co
  * You must have the `s3vectors:GetIndex` permission to use this operation.
  */
 export const getIndex: API.OperationMethod<
-  GetIndexInput,
+  GetIndexInput & RegionInput,
   GetIndexOutput,
   GetIndexError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c6, 0) as any as S.Schema<GetIndexInput>,
-  output: __S(26, __c6, 2) as any as S.Schema<GetIndexOutput>,
+  input: __S(224, __c14, 0) as any as S.Schema<GetIndexInput>,
+  output: __S(226, __c14, 2) as any as S.Schema<GetIndexOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetIndex",
@@ -615,7 +799,15 @@ export const getIndex: API.OperationMethod<
   span: "GetIndex",
 }));
 
-export type GetVectorBucketError = NotFoundException | ServiceUnavailableException | CommonErrors;
+export type GetVectorBucketError =
+  | NotFoundException
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
 /**
  * Returns vector bucket attributes. To specify the bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
  *
@@ -624,14 +816,21 @@ export type GetVectorBucketError = NotFoundException | ServiceUnavailableExcepti
  * You must have the `s3vectors:GetVectorBucket` permission to use this operation.
  */
 export const getVectorBucket: API.OperationMethod<
-  GetVectorBucketInput,
+  GetVectorBucketInput & RegionInput,
   GetVectorBucketOutput,
   GetVectorBucketError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(28, __c7, 0) as any as S.Schema<GetVectorBucketInput>,
-  output: __S(30, __c7, 2) as any as S.Schema<GetVectorBucketOutput>,
+  input: __S(240, __c15, 0) as any as S.Schema<GetVectorBucketInput>,
+  output: __S(242, __c15, 2) as any as S.Schema<GetVectorBucketOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVectorBucket",
@@ -642,6 +841,11 @@ export const getVectorBucket: API.OperationMethod<
 export type GetVectorBucketPolicyError =
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Gets details about a vector bucket policy. To specify the bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
@@ -651,14 +855,21 @@ export type GetVectorBucketPolicyError =
  * You must have the `s3vectors:GetVectorBucketPolicy` permission to use this operation.
  */
 export const getVectorBucketPolicy: API.OperationMethod<
-  GetVectorBucketPolicyInput,
+  GetVectorBucketPolicyInput & RegionInput,
   GetVectorBucketPolicyOutput,
   GetVectorBucketPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c8, 0) as any as S.Schema<GetVectorBucketPolicyInput>,
-  output: __S(33, __c8, 1) as any as S.Schema<GetVectorBucketPolicyOutput>,
+  input: __S(256, __c16, 0) as any as S.Schema<GetVectorBucketPolicyInput>,
+  output: __S(257, __c16, 1) as any as S.Schema<GetVectorBucketPolicyOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVectorBucketPolicy",
@@ -673,6 +884,11 @@ export type GetVectorsError =
   | KmsNotFoundException
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Returns vector attributes. To specify the vector index, you can either use both the vector bucket name and the vector index name, or use the vector index Amazon Resource Name (ARN).
@@ -682,13 +898,13 @@ export type GetVectorsError =
  * You must have the `s3vectors:GetVectors` permission to use this operation.
  */
 export const getVectors: API.OperationMethod<
-  GetVectorsInput,
+  GetVectorsInput & RegionInput,
   GetVectorsOutput,
   GetVectorsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(36, __c9, 0) as any as S.Schema<GetVectorsInput>,
-  output: __S(37, __c9, 1) as any as S.Schema<GetVectorsOutput>,
+  input: __S(272, __c17, 0) as any as S.Schema<GetVectorsInput>,
+  output: __S(273, __c17, 1) as any as S.Schema<GetVectorsOutput>,
   errors: [
     KmsDisabledException,
     KmsInvalidKeyUsageException,
@@ -697,6 +913,13 @@ export const getVectors: API.OperationMethod<
     NotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetVectors",
@@ -704,7 +927,15 @@ export const getVectors: API.OperationMethod<
   span: "GetVectors",
 }));
 
-export type ListIndexesError = NotFoundException | ServiceUnavailableException | CommonErrors;
+export type ListIndexesError =
+  | NotFoundException
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
 /**
  * Returns a list of all the vector indexes within the specified vector bucket. To specify the bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
  *
@@ -713,15 +944,22 @@ export type ListIndexesError = NotFoundException | ServiceUnavailableException |
  * You must have the `s3vectors:ListIndexes` permission to use this operation.
  */
 export const listIndexes: API.PaginatedOperationMethod<
-  ListIndexesInput,
+  ListIndexesInput & RegionInput,
   ListIndexesOutput,
   ListIndexesError,
   Credentials | HttpClient.HttpClient,
   IndexSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(48, __c12, 0) as any as S.Schema<ListIndexesInput>,
-  output: __S(51, __c12, 3) as any as S.Schema<ListIndexesOutput>,
+  input: __S(320, __c20, 0) as any as S.Schema<ListIndexesInput>,
+  output: __S(323, __c20, 3) as any as S.Schema<ListIndexesOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIndexes",
@@ -738,6 +976,11 @@ export const listIndexes: API.PaginatedOperationMethod<
 export type ListTagsForResourceError =
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Lists all of the tags applied to a specified Amazon S3 Vectors resource. Each tag is a label consisting of a key and value pair. Tags can help you organize, track costs for, and control access to resources.
@@ -749,14 +992,21 @@ export type ListTagsForResourceError =
  * For vector buckets and vector indexes, you must have the `s3vectors:ListTagsForResource` permission to use this operation.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceInput,
+  ListTagsForResourceInput & RegionInput,
   ListTagsForResourceOutput,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(52, __c13, 0) as any as S.Schema<ListTagsForResourceInput>,
-  output: __S(53, __c13, 1) as any as S.Schema<ListTagsForResourceOutput>,
+  input: __S(336, __c21, 0) as any as S.Schema<ListTagsForResourceInput>,
+  output: __S(337, __c21, 1) as any as S.Schema<ListTagsForResourceOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -764,7 +1014,14 @@ export const listTagsForResource: API.OperationMethod<
   span: "ListTagsForResource",
 }));
 
-export type ListVectorBucketsError = ServiceUnavailableException | CommonErrors;
+export type ListVectorBucketsError =
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
 /**
  * Returns a list of all the vector buckets that are owned by the authenticated sender of the request.
  *
@@ -773,15 +1030,22 @@ export type ListVectorBucketsError = ServiceUnavailableException | CommonErrors;
  * You must have the `s3vectors:ListVectorBuckets` permission to use this operation.
  */
 export const listVectorBuckets: API.PaginatedOperationMethod<
-  ListVectorBucketsInput,
+  ListVectorBucketsInput & RegionInput,
   ListVectorBucketsOutput,
   ListVectorBucketsError,
   Credentials | HttpClient.HttpClient,
   VectorBucketSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(56, __c14, 0) as any as S.Schema<ListVectorBucketsInput>,
-  output: __S(59, __c14, 3) as any as S.Schema<ListVectorBucketsOutput>,
+  input: __S(352, __c22, 0) as any as S.Schema<ListVectorBucketsInput>,
+  output: __S(355, __c22, 3) as any as S.Schema<ListVectorBucketsOutput>,
   errors: [ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVectorBuckets",
@@ -799,6 +1063,10 @@ export type ListVectorsError =
   | AccessDeniedException
   | NotFoundException
   | ServiceUnavailableException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * List vectors in the specified vector index. To specify the vector index, you can either use both the vector bucket name and the vector index name, or use the vector index Amazon Resource Name (ARN).
@@ -814,15 +1082,22 @@ export type ListVectorsError =
  * - If you set `returnData` or `returnMetadata` to true, you must have both `s3vectors:ListVectors` and `s3vectors:GetVectors` permissions. The request fails with a `403 Forbidden` error if you request vector data or metadata without the `s3vectors:GetVectors` permission.
  */
 export const listVectors: API.PaginatedOperationMethod<
-  ListVectorsInput,
+  ListVectorsInput & RegionInput,
   ListVectorsOutput,
   ListVectorsError,
   Credentials | HttpClient.HttpClient,
   ListOutputVector
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(60, __c15, 0) as any as S.Schema<ListVectorsInput>,
-  output: __S(61, __c15, 1) as any as S.Schema<ListVectorsOutput>,
-  errors: [AccessDeniedException, NotFoundException, ServiceUnavailableException],
+  input: __S(368, __c23, 0) as any as S.Schema<ListVectorsInput>,
+  output: __S(369, __c23, 1) as any as S.Schema<ListVectorsOutput>,
+  errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListVectors",
@@ -839,6 +1114,11 @@ export const listVectors: API.PaginatedOperationMethod<
 export type PutVectorBucketDefaultIndexModeError =
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Updates the default index mode for a vector bucket. The updated default applies to vector indexes that you create after the request succeeds. The operation doesn't change existing vector indexes. To specify the vector bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
@@ -848,14 +1128,21 @@ export type PutVectorBucketDefaultIndexModeError =
  * You must have the `s3vectors:PutVectorBucketDefaultIndexMode` permission to use this operation.
  */
 export const putVectorBucketDefaultIndexMode: API.OperationMethod<
-  PutVectorBucketDefaultIndexModeInput,
+  PutVectorBucketDefaultIndexModeInput & RegionInput,
   PutVectorBucketDefaultIndexModeOutput,
   PutVectorBucketDefaultIndexModeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c16, 0) as any as S.Schema<PutVectorBucketDefaultIndexModeInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<PutVectorBucketDefaultIndexModeOutput>,
+  input: __S(384, __c24, 0) as any as S.Schema<PutVectorBucketDefaultIndexModeInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<PutVectorBucketDefaultIndexModeOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutVectorBucketDefaultIndexMode",
@@ -866,6 +1153,11 @@ export const putVectorBucketDefaultIndexMode: API.OperationMethod<
 export type PutVectorBucketPolicyError =
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Creates a bucket policy for a vector bucket. To specify the bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN).
@@ -875,14 +1167,21 @@ export type PutVectorBucketPolicyError =
  * You must have the `s3vectors:PutVectorBucketPolicy` permission to use this operation.
  */
 export const putVectorBucketPolicy: API.OperationMethod<
-  PutVectorBucketPolicyInput,
+  PutVectorBucketPolicyInput & RegionInput,
   PutVectorBucketPolicyOutput,
   PutVectorBucketPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(68, __c17, 0) as any as S.Schema<PutVectorBucketPolicyInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<PutVectorBucketPolicyOutput>,
+  input: __S(400, __c25, 0) as any as S.Schema<PutVectorBucketPolicyInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<PutVectorBucketPolicyOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutVectorBucketPolicy",
@@ -899,6 +1198,10 @@ export type PutVectorsError =
   | NotFoundException
   | ServiceQuotaExceededException
   | ServiceUnavailableException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Adds one or more vectors to a vector index. To specify the vector index, you can either use both the vector bucket name and the vector index name, or use the vector index Amazon Resource Name (ARN).
@@ -912,15 +1215,14 @@ export type PutVectorsError =
  * You must have the `s3vectors:PutVectors` permission to use this operation.
  */
 export const putVectors: API.OperationMethod<
-  PutVectorsInput,
+  PutVectorsInput & RegionInput,
   PutVectorsOutput,
   PutVectorsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(74, __c18, 2) as any as S.Schema<PutVectorsInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<PutVectorsOutput>,
+  input: __S(418, __c26, 2) as any as S.Schema<PutVectorsInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<PutVectorsOutput>,
   errors: [
-    AccessDeniedException,
     KmsDisabledException,
     KmsInvalidKeyUsageException,
     KmsInvalidStateException,
@@ -929,6 +1231,13 @@ export const putVectors: API.OperationMethod<
     ServiceQuotaExceededException,
     ServiceUnavailableException,
   ],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutVectors",
@@ -943,9 +1252,16 @@ export type QueryVectorsError =
   | KmsNotFoundException
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
- * Performs an approximate nearest neighbor search query in a vector index using a query vector. By default, it returns the keys of approximate nearest neighbors. You can optionally include the computed distance (between the query vector and each vector in the response) and metadata of each vector in the response.
+ * Returns matching vector keys from a vector index ranked by vector similarity, full-text relevance, or both. Specify `queryVector` to perform a vector search, specify `queryTexts` to perform a full-text search, or specify both to perform a hybrid search. Full-text search ranks results using BM25. Hybrid search combines the vector and full-text rankings using Reciprocal Rank Fusion (RRF).
+ *
+ * Amazon S3 Vectors ranks results by distance for a vector-only search, by BM25 score for a full-text-only search, and by RRF score for a hybrid search. You can optionally include computed distances, relevance scores, and vector metadata in the response. Full-text and hybrid searches require a vector index in `ENHANCED` mode.
  *
  * To specify the vector index, you can either use both the vector bucket name and the vector index name, or use the vector index Amazon Resource Name (ARN).
  *
@@ -953,19 +1269,19 @@ export type QueryVectorsError =
  *
  * You must have the `s3vectors:QueryVectors` permission to use this operation. Additional permissions are required based on the request parameters you specify:
  *
- * - With only `s3vectors:QueryVectors` permission, you can retrieve vector keys of approximate nearest neighbors and computed distances between these vectors. This permission is sufficient only when you don't set any metadata filters and don't request metadata (by keeping the `returnMetadata` parameter set to `false` or not specified).
+ * - With only `s3vectors:QueryVectors` permission, you can retrieve vector keys of approximate nearest neighbors and computed distances between these vectors. This permission is sufficient only when you don't set `queryTexts`, don't set any metadata filters, and don't request metadata (by keeping the `returnMetadata` parameter set to `false` or not specified).
  *
- * - If you specify a metadata filter or set `returnMetadata` to true, you must have both `s3vectors:QueryVectors` and `s3vectors:GetVectors` permissions. The request fails with a `403 Forbidden error` if you request metadata filtering or metadata without the `s3vectors:GetVectors` permission.
+ * - To use `queryTexts`, a metadata filter, or `returnMetadata` set to `true` with this operation, you must have both the `s3vectors:QueryVectors` and `s3vectors:GetVectors` permissions. If you use any of these options without the `s3vectors:GetVectors` permission, Amazon S3 Vectors returns an `AccessDeniedException`.
  */
 export const queryVectors: API.PaginatedOperationMethod<
-  QueryVectorsInput,
+  QueryVectorsInput & RegionInput,
   QueryVectorsOutput,
   QueryVectorsError,
   Credentials | HttpClient.HttpClient,
   QueryOutputVector
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(76, __c19, 0) as any as S.Schema<QueryVectorsInput>,
-  output: __S(79, __c19, 3) as any as S.Schema<QueryVectorsOutput>,
+  input: __S(434, __c27, 2) as any as S.Schema<QueryVectorsInput>,
+  output: __S(440, __c27, 8) as any as S.Schema<QueryVectorsOutput>,
   errors: [
     KmsDisabledException,
     KmsInvalidKeyUsageException,
@@ -974,6 +1290,13 @@ export const queryVectors: API.PaginatedOperationMethod<
     NotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "QueryVectors",
@@ -986,6 +1309,11 @@ export type TagResourceError =
   | ConflictException
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Applies one or more user-defined tags to an Amazon S3 Vectors resource or updates existing tags. Each tag is a label consisting of a key and value pair. Tags can help you organize, track costs for, and control access to your resources. You can add up to 50 tags for each resource.
@@ -997,14 +1325,21 @@ export type TagResourceError =
  * For vector buckets and vector indexes, you must have the `s3vectors:TagResource` permission to use this operation.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceInput,
+  TagResourceInput & RegionInput,
   TagResourceOutput,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c20, 0) as any as S.Schema<TagResourceInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<TagResourceOutput>,
+  input: __S(448, __c28, 0) as any as S.Schema<TagResourceInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<TagResourceOutput>,
   errors: [ConflictException, NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1016,6 +1351,11 @@ export type UntagResourceError =
   | ConflictException
   | NotFoundException
   | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
   | CommonErrors;
 /**
  * Removes the specified user-defined tags from an Amazon S3 Vectors resource. You can pass one or more tag keys.
@@ -1027,14 +1367,21 @@ export type UntagResourceError =
  * For vector buckets and vector indexes, you must have the `s3vectors:UntagResource` permission to use this operation.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceInput,
+  UntagResourceInput & RegionInput,
   UntagResourceOutput,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(84, __c21, 0) as any as S.Schema<UntagResourceInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<UntagResourceOutput>,
+  input: __S(464, __c29, 0) as any as S.Schema<UntagResourceInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<UntagResourceOutput>,
   errors: [ConflictException, NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1042,7 +1389,15 @@ export const untagResource: API.OperationMethod<
   span: "UntagResource",
 }));
 
-export type UpdateIndexModeError = NotFoundException | ServiceUnavailableException | CommonErrors;
+export type UpdateIndexModeError =
+  | NotFoundException
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
 /**
  * Updates the mode for an existing vector index. You can set the mode to `ENHANCED` for any vector index. You can set the mode to `CLASSIC` only for a vector index in a vector bucket created before September 30, 2026. This operation doesn't change the default index mode of the vector bucket or the mode of other vector indexes. Specify the vector index by using its Amazon Resource Name (ARN) or both the vector bucket name and vector index name.
  *
@@ -1051,14 +1406,21 @@ export type UpdateIndexModeError = NotFoundException | ServiceUnavailableExcepti
  * You must have the `s3vectors:UpdateIndexMode` permission to use this operation.
  */
 export const updateIndexMode: API.OperationMethod<
-  UpdateIndexModeInput,
+  UpdateIndexModeInput & RegionInput,
   UpdateIndexModeOutput,
   UpdateIndexModeError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(88, __c22, 0) as any as S.Schema<UpdateIndexModeInput>,
-  output: __S(8, __c2, 0) as any as S.Schema<UpdateIndexModeOutput>,
+  input: __S(480, __c30, 0) as any as S.Schema<UpdateIndexModeInput>,
+  output: __S(160, __c10, 0) as any as S.Schema<UpdateIndexModeOutput>,
   errors: [NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateIndexMode",
@@ -1066,15 +1428,138 @@ export const updateIndexMode: API.OperationMethod<
   span: "UpdateIndexMode",
 }));
 
+export type UpdateMetadataConfigurationError =
+  | ConflictException
+  | NotFoundException
+  | ServiceUnavailableException
+  | AccessDeniedException
+  | InternalServerException
+  | RequestTimeoutException
+  | TooManyRequestsException
+  | ValidationException
+  | CommonErrors;
+/**
+ * Adds or deletes text search configurations on a vector index. Specify either `add` or `delete`, but not both. The vector index must be in `ENHANCED` mode.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3vectors:UpdateMetadataConfiguration` permission to use this operation.
+ */
+export const updateMetadataConfiguration: API.OperationMethod<
+  UpdateMetadataConfigurationInput & RegionInput,
+  UpdateMetadataConfigurationOutput,
+  UpdateMetadataConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(500, __c31, 4) as any as S.Schema<UpdateMetadataConfigurationInput>,
+  output: __S(112, __c7, 0) as any as S.Schema<UpdateMetadataConfigurationOutput>,
+  errors: [ConflictException, NotFoundException, ServiceUnavailableException],
+  serviceErrors: awsServiceErrorsWith(
+    AccessDeniedException,
+    InternalServerException,
+    RequestTimeoutException,
+    TooManyRequestsException,
+    ValidationException,
+  ),
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateMetadataConfiguration",
+  telemetry: TELEMETRY,
+  span: "UpdateMetadataConfiguration",
+}));
+
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ path: S.String, message: S.String })).annotate({
+        identifier: "ValidationExceptionField",
+      });
+    case 1:
+      return S.Array(__S(0, __c0, 0));
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          vectorBucketName: S.optional(S.String),
+          vectorBucketArn: S.optional(S.String),
+          indexName: S.String,
+          dataType: S.String,
+          dimension: S.Number,
+          distanceMetric: S.String,
+          metadataConfiguration: S.optional(__S(80, __c5, 0)),
+          encryptionConfiguration: S.optional(__S(32, __c2, 0)),
+          tags: S.optional(__S(48, __c3, 0)),
+        }).pipe(
+          T.all(T.Http({ method: "POST", uri: "/CreateIndex" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "CreateIndexInput" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ sseType: S.optional(S.String), kmsKeyArn: S.optional(S.String) }),
+      ).annotate({ identifier: "EncryptionConfiguration" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          nonFilterableMetadataKeys: S.optional(__S(64, __c4, 0)),
+          textSearchConfigurations: S.optional(__S(97, __c6, 1)),
+        }),
+      ).annotate({ identifier: "MetadataConfiguration" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          metadataKey: S.String,
+          language: S.optional(S.String),
+          status: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "TextSearchConfiguration" });
+    case 1:
+      return S.Array(__S(96, __c6, 0));
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ indexArn: S.optional(S.String) })).annotate({
+        identifier: "CreateIndexOutput",
+      });
+  }
+}
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           vectorBucketName: S.String,
-          encryptionConfiguration: S.optional(__S(96, __c24, 0)),
-          tags: S.optional(__S(100, __c25, 0)),
+          encryptionConfiguration: S.optional(__S(32, __c2, 0)),
+          tags: S.optional(__S(48, __c3, 0)),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/CreateVectorBucket" }),
@@ -1092,7 +1577,7 @@ function __c0(j: number): any {
       });
   }
 }
-function __c1(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1106,13 +1591,13 @@ function __c1(j: number): any {
       ).annotate({ identifier: "DeleteIndexInput" });
   }
 }
-function __c2(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteIndexOutput" });
   }
 }
-function __c3(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1132,7 +1617,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "DeleteVectorBucketInput" });
   }
 }
-function __c4(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1152,7 +1637,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "DeleteVectorBucketPolicyInput" });
   }
 }
-function __c5(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1160,14 +1645,14 @@ function __c5(j: number): any {
           vectorBucketName: S.optional(S.String),
           indexName: S.optional(S.String),
           indexArn: S.optional(S.String),
-          keys: __S(104, __c26, 0),
+          keys: __S(64, __c4, 0),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/DeleteVectors" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "DeleteVectorsInput" });
   }
 }
-function __c6(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1187,18 +1672,18 @@ function __c6(j: number): any {
           dataType: S.String,
           dimension: S.Number,
           distanceMetric: S.String,
-          metadataConfiguration: S.optional(__S(108, __c27, 0)),
-          encryptionConfiguration: S.optional(__S(96, __c24, 0)),
+          metadataConfiguration: S.optional(__S(80, __c5, 0)),
+          encryptionConfiguration: S.optional(__S(32, __c2, 0)),
           indexMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "Index" });
     case 2:
-      return S.suspend(() => S.Struct({ index: __S(25, __c6, 1) })).annotate({
+      return S.suspend(() => S.Struct({ index: __S(225, __c14, 1) })).annotate({
         identifier: "GetIndexOutput",
       });
   }
 }
-function __c7(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1215,17 +1700,17 @@ function __c7(j: number): any {
           vectorBucketName: S.String,
           vectorBucketArn: S.String,
           creationTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          encryptionConfiguration: S.optional(__S(96, __c24, 0)),
+          encryptionConfiguration: S.optional(__S(32, __c2, 0)),
           defaultIndexMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "VectorBucket" });
     case 2:
-      return S.suspend(() => S.Struct({ vectorBucket: __S(29, __c7, 1) })).annotate({
+      return S.suspend(() => S.Struct({ vectorBucket: __S(241, __c15, 1) })).annotate({
         identifier: "GetVectorBucketOutput",
       });
   }
 }
-function __c8(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1249,7 +1734,7 @@ function __c8(j: number): any {
       });
   }
 }
-function __c9(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1257,7 +1742,7 @@ function __c9(j: number): any {
           vectorBucketName: S.optional(S.String),
           indexName: S.optional(S.String),
           indexArn: S.optional(S.String),
-          keys: __S(104, __c26, 0),
+          keys: __S(64, __c4, 0),
           returnData: S.optional(S.Boolean),
           returnMetadata: S.optional(S.Boolean),
         }).pipe(
@@ -1265,34 +1750,34 @@ function __c9(j: number): any {
         ),
       ).annotate({ identifier: "GetVectorsInput" });
     case 1:
-      return S.suspend(() => S.Struct({ vectors: __S(41, __c10, 1) })).annotate({
+      return S.suspend(() => S.Struct({ vectors: __S(289, __c18, 1) })).annotate({
         identifier: "GetVectorsOutput",
       });
   }
 }
-function __c10(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
-          data: S.optional(__S(45, __c11, 1)),
+          data: S.optional(__S(305, __c19, 1)),
           metadata: S.optional(S.Any),
         }),
       ).annotate({ identifier: "GetOutputVector" });
     case 1:
-      return S.Array(__S(40, __c10, 0));
+      return S.Array(__S(288, __c18, 0));
   }
 }
-function __c11(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Number);
     case 1:
-      return S.Union([/*@__PURE__*/ S.Struct({ float32: __S(44, __c11, 0) })]);
+      return S.Union([/*@__PURE__*/ S.Struct({ float32: __S(304, __c19, 0) })]);
   }
 }
-function __c12(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1316,14 +1801,14 @@ function __c12(j: number): any {
         }),
       ).annotate({ identifier: "IndexSummary" });
     case 2:
-      return S.Array(__S(49, __c12, 1));
+      return S.Array(__S(321, __c20, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), indexes: __S(50, __c12, 2) }),
+        S.Struct({ nextToken: S.optional(S.String), indexes: __S(322, __c20, 2) }),
       ).annotate({ identifier: "ListIndexesOutput" });
   }
 }
-function __c13(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1339,12 +1824,12 @@ function __c13(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceInput" });
     case 1:
-      return S.suspend(() => S.Struct({ tags: __S(100, __c25, 0) })).annotate({
+      return S.suspend(() => S.Struct({ tags: __S(48, __c3, 0) })).annotate({
         identifier: "ListTagsForResourceOutput",
       });
   }
 }
-function __c14(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1372,14 +1857,14 @@ function __c14(j: number): any {
         }),
       ).annotate({ identifier: "VectorBucketSummary" });
     case 2:
-      return S.Array(__S(57, __c14, 1));
+      return S.Array(__S(353, __c22, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), vectorBuckets: __S(58, __c14, 2) }),
+        S.Struct({ nextToken: S.optional(S.String), vectorBuckets: __S(354, __c22, 2) }),
       ).annotate({ identifier: "ListVectorBucketsOutput" });
   }
 }
-function __c15(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1399,11 +1884,11 @@ function __c15(j: number): any {
       ).annotate({ identifier: "ListVectorsInput" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ nextToken: S.optional(S.String), vectors: __S(41, __c10, 1) }),
+        S.Struct({ nextToken: S.optional(S.String), vectors: __S(289, __c18, 1) }),
       ).annotate({ identifier: "ListVectorsOutput" });
   }
 }
-function __c16(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1424,7 +1909,7 @@ function __c16(j: number): any {
       ).annotate({ identifier: "PutVectorBucketDefaultIndexModeInput" });
   }
 }
-function __c17(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1445,69 +1930,96 @@ function __c17(j: number): any {
       ).annotate({ identifier: "PutVectorBucketPolicyInput" });
   }
 }
-function __c18(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ key: S.String, data: __S(45, __c11, 1), metadata: S.optional(S.Any) }),
+        S.Struct({ key: S.String, data: __S(305, __c19, 1), metadata: S.optional(S.Any) }),
       ).annotate({ identifier: "PutInputVector" });
     case 1:
-      return S.Array(__S(72, __c18, 0));
+      return S.Array(__S(416, __c26, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           vectorBucketName: S.optional(S.String),
           indexName: S.optional(S.String),
           indexArn: S.optional(S.String),
-          vectors: __S(73, __c18, 1),
+          vectors: __S(417, __c26, 1),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/PutVectors" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "PutVectorsInput" });
   }
 }
-function __c19(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() => S.Struct({ text: S.String, metadataKey: S.String })).annotate({
+        identifier: "QueryText",
+      });
+    case 1:
+      return S.Array(__S(432, __c27, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
           vectorBucketName: S.optional(S.String),
           indexName: S.optional(S.String),
           indexArn: S.optional(S.String),
           topK: S.Number,
-          queryVector: __S(45, __c11, 1),
+          queryVector: S.optional(__S(305, __c19, 1)),
           filter: S.optional(S.Any),
           queryMode: S.optional(S.String),
           returnMetadata: S.optional(S.Boolean),
           returnDistance: S.optional(S.Boolean),
+          queryTexts: S.optional(__S(433, __c27, 1)),
+          returnScores: S.optional(S.Boolean),
           nextToken: S.optional(S.String),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/QueryVectors" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "QueryVectorsInput" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({ distance: S.optional(S.Number), key: S.String, metadata: S.optional(S.Any) }),
-      ).annotate({ identifier: "QueryOutputVector" });
-    case 2:
-      return S.Array(__S(77, __c19, 1));
     case 3:
+      return S.suspend(() => S.Struct({ metadataKey: S.String, score: S.Number })).annotate({
+        identifier: "Bm25Score",
+      });
+    case 4:
+      return S.Array(__S(435, __c27, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
-          vectors: __S(78, __c19, 2),
+          fused: S.optional(S.Number),
+          bm25Scores: S.optional(__S(436, __c27, 4)),
+          vectorDistance: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "QueryScores" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          distance: S.optional(S.Number),
+          scores: S.optional(__S(437, __c27, 5)),
+          key: S.String,
+          metadata: S.optional(S.Any),
+        }),
+      ).annotate({ identifier: "QueryOutputVector" });
+    case 7:
+      return S.Array(__S(438, __c27, 6));
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          vectors: __S(439, __c27, 7),
           distanceMetric: S.optional(S.String),
           nextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "QueryVectorsOutput" });
   }
 }
-function __c20(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tags: __S(100, __c25, 0),
+          tags: __S(48, __c3, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/tags/{resourceArn}" }),
@@ -1521,13 +2033,13 @@ function __c20(j: number): any {
       ).annotate({ identifier: "TagResourceInput" });
   }
 }
-function __c21(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tagKeys: __S(104, __c26, 0).pipe(T.HttpQuery("tagKeys")),
+          tagKeys: __S(64, __c4, 0).pipe(T.HttpQuery("tagKeys")),
         }).pipe(
           T.all(
             T.Http({ method: "DELETE", uri: "/tags/{resourceArn}" }),
@@ -1541,7 +2053,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "UntagResourceInput" });
   }
 }
-function __c22(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1556,56 +2068,41 @@ function __c22(j: number): any {
       ).annotate({ identifier: "UpdateIndexModeInput" });
   }
 }
-function __c23(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() =>
+        S.Struct({ textSearchConfigurations: S.optional(__S(97, __c6, 1)) }),
+      ).annotate({ identifier: "MetadataConfigurationAdd" });
+    case 1:
+      return S.suspend(() => S.Struct({ metadataKey: S.String })).annotate({
+        identifier: "TextSearchConfigurationKey",
+      });
+    case 2:
+      return S.Array(__S(497, __c31, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ textSearchConfigurations: S.optional(__S(498, __c31, 2)) }),
+      ).annotate({ identifier: "MetadataConfigurationDelete" });
+    case 4:
       return S.suspend(() =>
         S.Struct({
           vectorBucketName: S.optional(S.String),
-          vectorBucketArn: S.optional(S.String),
-          indexName: S.String,
-          dataType: S.String,
-          dimension: S.Number,
-          distanceMetric: S.String,
-          metadataConfiguration: S.optional(__S(108, __c27, 0)),
-          encryptionConfiguration: S.optional(__S(96, __c24, 0)),
-          tags: S.optional(__S(100, __c25, 0)),
+          indexName: S.optional(S.String),
+          indexArn: S.optional(S.String),
+          add: S.optional(__S(496, __c31, 0)),
+          delete: S.optional(__S(499, __c31, 3)),
         }).pipe(
-          T.all(T.Http({ method: "POST", uri: "/CreateIndex" }), svc, auth, proto, ver, rules),
+          T.all(
+            T.Http({ method: "POST", uri: "/UpdateMetadataConfiguration" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
         ),
-      ).annotate({ identifier: "CreateIndexInput" });
-    case 1:
-      return S.suspend(() => S.Struct({ indexArn: S.optional(S.String) })).annotate({
-        identifier: "CreateIndexOutput",
-      });
-  }
-}
-function __c24(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ sseType: S.optional(S.String), kmsKeyArn: S.optional(S.String) }),
-      ).annotate({ identifier: "EncryptionConfiguration" });
-  }
-}
-function __c25(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
-  }
-}
-function __c26(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ nonFilterableMetadataKeys: __S(104, __c26, 0) })).annotate({
-        identifier: "MetadataConfiguration",
-      });
+      ).annotate({ identifier: "UpdateMetadataConfigurationInput" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

@@ -5,7 +5,9 @@ import * as TxXray from "@distilled.cloud/core/telemetry-xray";
 import type * as HttpClient from "effect/http/HttpClient";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -97,8 +99,8 @@ export class InternalServiceException
 export type DeviceName = string;
 export type DeviceFleetName = string;
 export interface GetDeploymentsRequest {
-  DeviceName?: string;
-  DeviceFleetName?: string;
+  DeviceName?: string | undefined;
+  DeviceFleetName?: string | undefined;
 }
 export type EntityName = string;
 export type DeploymentType = "Model" | (string & {});
@@ -107,84 +109,84 @@ export type S3Uri = string;
 export type ChecksumType = "SHA1" | (string & {});
 export type ChecksumString = string;
 export interface Checksum {
-  Type?: ChecksumType;
-  Sum?: string;
+  Type?: ChecksumType | undefined;
+  Sum?: string | undefined;
 }
 export type ModelState = "DEPLOY" | "UNDEPLOY" | (string & {});
 export interface Definition {
-  ModelHandle?: string;
-  S3Url?: string;
-  Checksum?: Checksum;
-  State?: ModelState;
+  ModelHandle?: string | undefined;
+  S3Url?: string | undefined;
+  Checksum?: Checksum | undefined;
+  State?: ModelState | undefined;
 }
 export type Definitions = Definition[];
 export interface EdgeDeployment {
-  DeploymentName?: string;
-  Type?: DeploymentType;
-  FailureHandlingPolicy?: FailureHandlingPolicy;
-  Definitions?: Definition[];
+  DeploymentName?: string | undefined;
+  Type?: DeploymentType | undefined;
+  FailureHandlingPolicy?: FailureHandlingPolicy | undefined;
+  Definitions?: Definition[] | undefined;
 }
 export type EdgeDeployments = EdgeDeployment[];
 export interface GetDeploymentsResult {
-  Deployments?: EdgeDeployment[];
+  Deployments?: EdgeDeployment[] | undefined;
 }
 export interface GetDeviceRegistrationRequest {
-  DeviceName?: string;
-  DeviceFleetName?: string;
+  DeviceName?: string | undefined;
+  DeviceFleetName?: string | undefined;
 }
 export type DeviceRegistration = string;
 export type CacheTTLSeconds = string;
 export interface GetDeviceRegistrationResult {
-  DeviceRegistration?: string;
-  CacheTTL?: string;
+  DeviceRegistration?: string | undefined;
+  CacheTTL?: string | undefined;
 }
 export type Dimension = string;
 export type Metric = string;
 export type Value = number;
 export interface EdgeMetric {
-  Dimension?: string;
-  MetricName?: string;
-  Value?: number;
-  Timestamp?: Date;
+  Dimension?: string | undefined;
+  MetricName?: string | undefined;
+  Value?: number | undefined;
+  Timestamp?: Date | undefined;
 }
 export type EdgeMetrics = EdgeMetric[];
 export type ModelName = string;
 export type Version = string;
 export interface Model {
-  ModelName?: string;
-  ModelVersion?: string;
-  LatestSampleTime?: Date;
-  LatestInference?: Date;
-  ModelMetrics?: EdgeMetric[];
+  ModelName?: string | undefined;
+  ModelVersion?: string | undefined;
+  LatestSampleTime?: Date | undefined;
+  LatestInference?: Date | undefined;
+  ModelMetrics?: EdgeMetric[] | undefined;
 }
 export type Models = Model[];
 export type DeploymentStatus = "SUCCESS" | "FAIL" | (string & {});
 export interface DeploymentModel {
-  ModelHandle?: string;
-  ModelName?: string;
-  ModelVersion?: string;
-  DesiredState?: ModelState;
-  State?: ModelState;
-  Status?: DeploymentStatus;
-  StatusReason?: string;
-  RollbackFailureReason?: string;
+  ModelHandle?: string | undefined;
+  ModelName?: string | undefined;
+  ModelVersion?: string | undefined;
+  DesiredState?: ModelState | undefined;
+  State?: ModelState | undefined;
+  Status?: DeploymentStatus | undefined;
+  StatusReason?: string | undefined;
+  RollbackFailureReason?: string | undefined;
 }
 export type DeploymentModels = DeploymentModel[];
 export interface DeploymentResult {
-  DeploymentName?: string;
-  DeploymentStatus?: string;
-  DeploymentStatusMessage?: string;
-  DeploymentStartTime?: Date;
-  DeploymentEndTime?: Date;
-  DeploymentModels?: DeploymentModel[];
+  DeploymentName?: string | undefined;
+  DeploymentStatus?: string | undefined;
+  DeploymentStatusMessage?: string | undefined;
+  DeploymentStartTime?: Date | undefined;
+  DeploymentEndTime?: Date | undefined;
+  DeploymentModels?: DeploymentModel[] | undefined;
 }
 export interface SendHeartbeatRequest {
-  AgentMetrics?: EdgeMetric[];
-  Models?: Model[];
-  AgentVersion?: string;
-  DeviceName?: string;
-  DeviceFleetName?: string;
-  DeploymentResult?: DeploymentResult;
+  AgentMetrics?: EdgeMetric[] | undefined;
+  Models?: Model[] | undefined;
+  AgentVersion?: string | undefined;
+  DeviceName?: string | undefined;
+  DeviceFleetName?: string | undefined;
+  DeploymentResult?: DeploymentResult | undefined;
 }
 export interface SendHeartbeatResponse {}
 export type ErrorMessage = string;
@@ -193,7 +195,7 @@ export type GetDeploymentsError = InternalServiceException | CommonErrors;
  * Use to get the active deployments from a device.
  */
 export const getDeployments: API.OperationMethod<
-  GetDeploymentsRequest,
+  GetDeploymentsRequest & RegionInput,
   GetDeploymentsResult,
   GetDeploymentsError,
   Credentials | HttpClient.HttpClient
@@ -201,6 +203,7 @@ export const getDeployments: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<GetDeploymentsRequest>,
   output: __S(6, __c0, 6) as any as S.Schema<GetDeploymentsResult>,
   errors: [InternalServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDeployments",
@@ -213,7 +216,7 @@ export type GetDeviceRegistrationError = InternalServiceException | CommonErrors
  * Use to check if a device is registered with SageMaker Edge Manager.
  */
 export const getDeviceRegistration: API.OperationMethod<
-  GetDeviceRegistrationRequest,
+  GetDeviceRegistrationRequest & RegionInput,
   GetDeviceRegistrationResult,
   GetDeviceRegistrationError,
   Credentials | HttpClient.HttpClient
@@ -221,6 +224,7 @@ export const getDeviceRegistration: API.OperationMethod<
   input: __S(16, __c1, 0) as any as S.Schema<GetDeviceRegistrationRequest>,
   output: __S(17, __c1, 1) as any as S.Schema<GetDeviceRegistrationResult>,
   errors: [InternalServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDeviceRegistration",
@@ -233,7 +237,7 @@ export type SendHeartbeatError = InternalServiceException | CommonErrors;
  * Use to get the current status of devices registered on SageMaker Edge Manager.
  */
 export const sendHeartbeat: API.OperationMethod<
-  SendHeartbeatRequest,
+  SendHeartbeatRequest & RegionInput,
   SendHeartbeatResponse,
   SendHeartbeatError,
   Credentials | HttpClient.HttpClient
@@ -241,6 +245,7 @@ export const sendHeartbeat: API.OperationMethod<
   input: __S(39, __c2, 7) as any as S.Schema<SendHeartbeatRequest>,
   output: __S(40, __c2, 8) as any as S.Schema<SendHeartbeatResponse>,
   errors: [InternalServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SendHeartbeat",

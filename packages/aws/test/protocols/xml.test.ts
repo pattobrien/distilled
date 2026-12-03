@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { InvalidInput } from "@distilled.cloud/core/errors";
 import * as ResponseValidation from "@distilled.cloud/core/response-validation";
 import * as S from "@distilled.cloud/core/schema-lite";
+import type { Operation } from "@distilled.cloud/s3/client/operation";
+import { withEffects } from "@distilled.cloud/s3/client/protocol";
+import type { Response } from "@distilled.cloud/s3/client/response";
+import { encodeMessage, stringHeader } from "@distilled.cloud/s3/eventstream/codec";
+import { restXmlProtocol as restXml } from "@distilled.cloud/s3/protocols/rest-xml";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -10,16 +15,11 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as Stream from "effect/Stream";
 import { describe, it } from "vitest";
-import type { Operation } from "../../src/client/operation.ts";
-import { withEffects } from "../../src/client/protocol.ts";
-import type { Response } from "../../src/client/response.ts";
-import * as Credentials from "../../src/credentials.browser.ts";
+import * as Credentials from "../../src/credentials.ts";
 import * as Endpoint from "../../src/endpoint.ts";
 import { ParseError } from "../../src/errors.ts";
-import { encodeMessage, stringHeader } from "../../src/eventstream/codec.ts";
 import { awsQueryProtocol as awsQuery } from "../../src/protocols/aws-query.ts";
 import { ec2QueryProtocol as ec2Query } from "../../src/protocols/ec2-query.ts";
-import { restXmlProtocol as restXml } from "../../src/protocols/rest-xml.ts";
 import * as Region from "../../src/region.ts";
 import * as S3Control from "../../src/services/s3-control.ts";
 import * as S3 from "../../src/services/s3.ts";
@@ -431,8 +431,12 @@ describe("AwsProtocol REST-XML empty values", () => {
     assert.equal(output.Contents, undefined);
   });
 
-  for (const content of ["<RoutingRules/>", "<RoutingRules></RoutingRules>", ""]) {
-    it(`keeps an empty or absent wrapped list undefined: ${content}`, async () => {
+  for (const [content, expected] of [
+    ["<RoutingRules/>", []],
+    ["<RoutingRules></RoutingRules>", []],
+    ["", undefined],
+  ] as const) {
+    it(`reads an empty wrapped list as [] and an absent one as undefined: ${content}`, async () => {
       const { output } = await Effect.runPromise(
         capture(
           S3.getBucketWebsite(bucket),
@@ -440,7 +444,7 @@ describe("AwsProtocol REST-XML empty values", () => {
         ),
       );
       assert.deepEqual(output.IndexDocument, { Suffix: "index.html" });
-      assert.equal(output.RoutingRules, undefined);
+      assert.deepEqual(output.RoutingRules, expected);
     });
   }
 
@@ -454,7 +458,7 @@ describe("AwsProtocol REST-XML empty values", () => {
     assert.deepEqual(output.RoutingRules, [{ Condition: {}, Redirect: {} }]);
   });
 
-  it("does not treat an empty map or timestamp as a structure", async () => {
+  it("reads an empty map as {} and an empty timestamp as empty", async () => {
     const { output } = await Effect.runPromise(
       capture(
         S3Control.getAccessPoint({
@@ -465,7 +469,7 @@ describe("AwsProtocol REST-XML empty values", () => {
       ),
     );
     assert.equal(output.Name, "example-access-point");
-    assert.equal(output.Endpoints, undefined);
+    assert.deepEqual(output.Endpoints, {});
     assert.equal(String(output.CreationDate), "");
     assert.deepEqual(output.PublicAccessBlockConfiguration, {});
   });

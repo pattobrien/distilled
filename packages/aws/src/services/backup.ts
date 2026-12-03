@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -154,7 +156,7 @@ export class LimitExceededException
     message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()),
     Type: /*@__PURE__*/ S.optional(S.String),
     Context: /*@__PURE__*/ S.optional(S.String),
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class MissingParameterValueException
   extends /*@__PURE__*/ S.TaggedError<MissingParameterValueException>()(
     "MissingParameterValueException",
@@ -188,13 +190,13 @@ export type RequesterComment = string | redacted.Redacted<string>;
 export interface AssociateBackupVaultMpaApprovalTeamInput {
   BackupVaultName: string;
   MpaApprovalTeamArn: string;
-  RequesterComment?: string | redacted.Redacted<string>;
+  RequesterComment?: string | redacted.Redacted<string> | undefined;
 }
 export interface AssociateBackupVaultMpaApprovalTeamResponse {}
 export interface CancelLegalHoldInput {
   LegalHoldId: string;
   CancelDescription: string;
-  RetainRecordInDays?: number;
+  RetainRecordInDays?: number | undefined;
 }
 export interface CancelLegalHoldOutput {}
 export type AccessPointMetadataMapKeyString = string;
@@ -207,11 +209,11 @@ export type TagMapKeyString = string;
 export type TagMapValueString = string;
 export type TagMap = { [key: string]: string | undefined };
 export interface CreateBackupAccessPointRequest {
-  AccessPointMetadata?: { [key: string]: string | undefined };
-  AccessPointPolicy?: string;
+  AccessPointMetadata?: { [key: string]: string | undefined } | undefined;
+  AccessPointPolicy?: string | undefined;
   Name: string;
   RecoveryPointArn: string;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type AccessPointArn = string;
 export type AccessPointStatus =
@@ -231,18 +233,21 @@ export type BackupPlanName = string;
 export type BackupRuleName = string;
 export type CronExpression = string;
 export type WindowMinutes = number;
-export type LifecycleDeleteAfterEvent = "DELETE_AFTER_COPY" | (string & {});
+export type LifecycleDeleteAfterEvent =
+  | "DELETE_AFTER_COPY"
+  | "DELETE_AFTER_NEXT_BACKUP"
+  | (string & {});
 export interface Lifecycle {
-  MoveToColdStorageAfterDays?: number;
-  DeleteAfterDays?: number;
-  OptInToArchiveForSupportedResources?: boolean;
-  DeleteAfterEvent?: LifecycleDeleteAfterEvent;
+  MoveToColdStorageAfterDays?: number | undefined;
+  DeleteAfterDays?: number | undefined;
+  OptInToArchiveForSupportedResources?: boolean | undefined;
+  DeleteAfterEvent?: LifecycleDeleteAfterEvent | undefined;
 }
 export type TagKey = string;
 export type TagValue = string;
 export type Tags = { [key: string]: string | undefined };
 export interface CopyAction {
-  Lifecycle?: Lifecycle;
+  Lifecycle?: Lifecycle | undefined;
   DestinationBackupVaultArn: string;
 }
 export type CopyActions = CopyAction[];
@@ -250,64 +255,70 @@ export type Timezone = string;
 export type ResourceType = string;
 export type ResourceTypes = string[];
 export interface IndexAction {
-  ResourceTypes?: string[];
+  ResourceTypes?: string[] | undefined;
 }
 export type IndexActions = IndexAction[];
 export type MalwareScanner = "GUARDDUTY" | (string & {});
 export type ScanMode = "FULL_SCAN" | "INCREMENTAL_SCAN" | (string & {});
 export interface ScanAction {
-  MalwareScanner?: MalwareScanner;
-  ScanMode?: ScanMode;
+  MalwareScanner?: MalwareScanner | undefined;
+  ScanMode?: ScanMode | undefined;
 }
 export type ScanActions = ScanAction[];
+export interface LocalBackupConfiguration {
+  BackupToLocalVaultOnly?: boolean | undefined;
+  DeleteAfterDays: number;
+  DeleteAfterNextBackup?: boolean | undefined;
+}
 export interface BackupRuleInput {
   RuleName: string;
   TargetBackupVaultName: string;
-  TargetLogicallyAirGappedBackupVaultArn?: string;
-  ScheduleExpression?: string;
-  StartWindowMinutes?: number;
-  CompletionWindowMinutes?: number;
-  Lifecycle?: Lifecycle;
-  RecoveryPointTags?: { [key: string]: string | undefined };
-  CopyActions?: CopyAction[];
-  EnableContinuousBackup?: boolean;
-  ScheduleExpressionTimezone?: string;
-  IndexActions?: IndexAction[];
-  ScanActions?: ScanAction[];
+  TargetLogicallyAirGappedBackupVaultArn?: string | undefined;
+  ScheduleExpression?: string | undefined;
+  StartWindowMinutes?: number | undefined;
+  CompletionWindowMinutes?: number | undefined;
+  Lifecycle?: Lifecycle | undefined;
+  RecoveryPointTags?: { [key: string]: string | undefined } | undefined;
+  CopyActions?: CopyAction[] | undefined;
+  EnableContinuousBackup?: boolean | undefined;
+  ScheduleExpressionTimezone?: string | undefined;
+  IndexActions?: IndexAction[] | undefined;
+  ScanActions?: ScanAction[] | undefined;
+  LocalBackupConfiguration?: LocalBackupConfiguration | undefined;
 }
 export type BackupRulesInput = BackupRuleInput[];
 export type BackupOptionKey = string;
 export type BackupOptionValue = string;
 export type BackupOptions = { [key: string]: string | undefined };
 export interface AdvancedBackupSetting {
-  ResourceType?: string;
-  BackupOptions?: { [key: string]: string | undefined };
+  ResourceType?: string | undefined;
+  BackupOptions?: { [key: string]: string | undefined } | undefined;
 }
 export type AdvancedBackupSettings = AdvancedBackupSetting[];
 export type IAMRoleArn = string;
 export interface ScanSetting {
-  MalwareScanner?: MalwareScanner;
-  ResourceTypes?: string[];
-  ScannerRoleArn?: string;
+  MalwareScanner?: MalwareScanner | undefined;
+  ResourceTypes?: string[] | undefined;
+  ScannerRoleArn?: string | undefined;
 }
 export type ScanSettings = ScanSetting[];
 export interface BackupPlanInput {
   BackupPlanName: string;
   Rules: BackupRuleInput[];
-  AdvancedBackupSettings?: AdvancedBackupSetting[];
-  ScanSettings?: ScanSetting[];
+  AdvancedBackupSettings?: AdvancedBackupSetting[] | undefined;
+  ScanSettings?: ScanSetting[] | undefined;
 }
 export interface CreateBackupPlanInput {
   BackupPlan: BackupPlanInput;
-  BackupPlanTags?: { [key: string]: string | undefined };
-  CreatorRequestId?: string;
+  BackupPlanTags?: { [key: string]: string | undefined } | undefined;
+  CreatorRequestId?: string | undefined;
 }
 export interface CreateBackupPlanOutput {
-  BackupPlanId?: string;
-  BackupPlanArn?: string;
-  CreationDate?: Date;
-  VersionId?: string;
-  AdvancedBackupSettings?: AdvancedBackupSetting[];
+  BackupPlanId?: string | undefined;
+  BackupPlanArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  VersionId?: string | undefined;
+  AdvancedBackupSettings?: AdvancedBackupSetting[] | undefined;
 }
 export type BackupSelectionName = string;
 export type ResourceArns = string[];
@@ -321,44 +332,44 @@ export interface Condition {
 }
 export type ListOfTags = Condition[];
 export interface ConditionParameter {
-  ConditionKey?: string;
-  ConditionValue?: string;
+  ConditionKey?: string | undefined;
+  ConditionValue?: string | undefined;
 }
 export type ConditionParameters = ConditionParameter[];
 export interface Conditions {
-  StringEquals?: ConditionParameter[];
-  StringNotEquals?: ConditionParameter[];
-  StringLike?: ConditionParameter[];
-  StringNotLike?: ConditionParameter[];
+  StringEquals?: ConditionParameter[] | undefined;
+  StringNotEquals?: ConditionParameter[] | undefined;
+  StringLike?: ConditionParameter[] | undefined;
+  StringNotLike?: ConditionParameter[] | undefined;
 }
 export interface BackupSelection {
   SelectionName: string;
   IamRoleArn: string;
-  Resources?: string[];
-  ListOfTags?: Condition[];
-  NotResources?: string[];
-  Conditions?: Conditions;
+  Resources?: string[] | undefined;
+  ListOfTags?: Condition[] | undefined;
+  NotResources?: string[] | undefined;
+  Conditions?: Conditions | undefined;
 }
 export interface CreateBackupSelectionInput {
   BackupPlanId: string;
   BackupSelection: BackupSelection;
-  CreatorRequestId?: string;
+  CreatorRequestId?: string | undefined;
 }
 export interface CreateBackupSelectionOutput {
-  SelectionId?: string;
-  BackupPlanId?: string;
-  CreationDate?: Date;
+  SelectionId?: string | undefined;
+  BackupPlanId?: string | undefined;
+  CreationDate?: Date | undefined;
 }
 export interface CreateBackupVaultInput {
   BackupVaultName: string;
-  BackupVaultTags?: { [key: string]: string | undefined };
-  EncryptionKeyArn?: string;
-  CreatorRequestId?: string;
+  BackupVaultTags?: { [key: string]: string | undefined } | undefined;
+  EncryptionKeyArn?: string | undefined;
+  CreatorRequestId?: string | undefined;
 }
 export interface CreateBackupVaultOutput {
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  CreationDate?: Date;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  CreationDate?: Date | undefined;
 }
 export type FrameworkName = string;
 export type FrameworkDescription = string;
@@ -366,34 +377,34 @@ export type ControlName = string;
 export type ParameterName = string;
 export type ParameterValue = string;
 export interface ControlInputParameter {
-  ParameterName?: string;
-  ParameterValue?: string;
+  ParameterName?: string | undefined;
+  ParameterValue?: string | undefined;
 }
 export type ControlInputParameters = ControlInputParameter[];
 export type ComplianceResourceIdList = string[];
 export type ResourceTypeList = string[];
 export type StringMap = { [key: string]: string | undefined };
 export interface ControlScope {
-  ComplianceResourceIds?: string[];
-  ComplianceResourceTypes?: string[];
-  Tags?: { [key: string]: string | undefined };
+  ComplianceResourceIds?: string[] | undefined;
+  ComplianceResourceTypes?: string[] | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface FrameworkControl {
   ControlName: string;
-  ControlInputParameters?: ControlInputParameter[];
-  ControlScope?: ControlScope;
+  ControlInputParameters?: ControlInputParameter[] | undefined;
+  ControlScope?: ControlScope | undefined;
 }
 export type FrameworkControls = FrameworkControl[];
 export interface CreateFrameworkInput {
   FrameworkName: string;
-  FrameworkDescription?: string;
+  FrameworkDescription?: string | undefined;
   FrameworkControls: FrameworkControl[];
-  IdempotencyToken?: string;
-  FrameworkTags?: { [key: string]: string | undefined };
+  IdempotencyToken?: string | undefined;
+  FrameworkTags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateFrameworkOutput {
-  FrameworkName?: string;
-  FrameworkArn?: string;
+  FrameworkName?: string | undefined;
+  FrameworkArn?: string | undefined;
 }
 export type VaultNames = string[];
 export type ResourceIdentifiers = string[];
@@ -402,84 +413,96 @@ export interface DateRange {
   ToDate: Date;
 }
 export interface RecoveryPointSelection {
-  VaultNames?: string[];
-  ResourceIdentifiers?: string[];
-  DateRange?: DateRange;
+  VaultNames?: string[] | undefined;
+  ResourceIdentifiers?: string[] | undefined;
+  DateRange?: DateRange | undefined;
 }
 export interface CreateLegalHoldInput {
   Title: string;
   Description: string;
-  IdempotencyToken?: string;
-  RecoveryPointSelection?: RecoveryPointSelection;
-  Tags?: { [key: string]: string | undefined };
+  IdempotencyToken?: string | undefined;
+  RecoveryPointSelection?: RecoveryPointSelection | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export type LegalHoldStatus = "CREATING" | "ACTIVE" | "CANCELING" | "CANCELED" | (string & {});
 export interface CreateLegalHoldOutput {
-  Title?: string;
-  Status?: LegalHoldStatus;
-  Description?: string;
-  LegalHoldId?: string;
-  LegalHoldArn?: string;
-  CreationDate?: Date;
-  RecoveryPointSelection?: RecoveryPointSelection;
+  Title?: string | undefined;
+  Status?: LegalHoldStatus | undefined;
+  Description?: string | undefined;
+  LegalHoldId?: string | undefined;
+  LegalHoldArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  RecoveryPointSelection?: RecoveryPointSelection | undefined;
+}
+export interface CreateLocalBackupVaultInput {
+  ApplianceArn: string;
+  BackupVaultName: string;
+  BackupVaultTags?: { [key: string]: string | undefined } | undefined;
+  EncryptionKeyArn: string;
+  CreatorRequestId?: string | undefined;
+}
+export interface CreateLocalBackupVaultOutput {
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  CreationDate?: Date | undefined;
 }
 export interface CreateLogicallyAirGappedBackupVaultInput {
   BackupVaultName: string;
-  BackupVaultTags?: { [key: string]: string | undefined };
-  CreatorRequestId?: string;
+  BackupVaultTags?: { [key: string]: string | undefined } | undefined;
+  CreatorRequestId?: string | undefined;
   MinRetentionDays: number;
   MaxRetentionDays: number;
-  EncryptionKeyArn?: string;
+  EncryptionKeyArn?: string | undefined;
 }
 export type VaultState = "CREATING" | "AVAILABLE" | "FAILED" | (string & {});
 export interface CreateLogicallyAirGappedBackupVaultOutput {
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  CreationDate?: Date;
-  VaultState?: VaultState;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  VaultState?: VaultState | undefined;
 }
 export type ReportPlanName = string;
 export type ReportPlanDescription = string;
 export type FormatList = string[];
 export interface ReportDeliveryChannel {
   S3BucketName: string;
-  S3KeyPrefix?: string;
-  Formats?: string[];
+  S3KeyPrefix?: string | undefined;
+  Formats?: string[] | undefined;
 }
 export type StringList = string[];
 export interface ReportSetting {
   ReportTemplate: string;
-  FrameworkArns?: string[];
-  NumberOfFrameworks?: number;
-  Accounts?: string[];
-  OrganizationUnits?: string[];
-  Regions?: string[];
+  FrameworkArns?: string[] | undefined;
+  NumberOfFrameworks?: number | undefined;
+  Accounts?: string[] | undefined;
+  OrganizationUnits?: string[] | undefined;
+  Regions?: string[] | undefined;
 }
 export interface CreateReportPlanInput {
   ReportPlanName: string;
-  ReportPlanDescription?: string;
+  ReportPlanDescription?: string | undefined;
   ReportDeliveryChannel: ReportDeliveryChannel;
   ReportSetting: ReportSetting;
-  ReportPlanTags?: { [key: string]: string | undefined };
-  IdempotencyToken?: string;
+  ReportPlanTags?: { [key: string]: string | undefined } | undefined;
+  IdempotencyToken?: string | undefined;
 }
 export interface CreateReportPlanOutput {
-  ReportPlanName?: string;
-  ReportPlanArn?: string;
-  CreationTime?: Date;
+  ReportPlanName?: string | undefined;
+  ReportPlanArn?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface CreateRestoreAccessBackupVaultInput {
   SourceBackupVaultArn: string;
-  BackupVaultName?: string;
-  BackupVaultTags?: { [key: string]: string | undefined };
-  CreatorRequestId?: string;
-  RequesterComment?: string | redacted.Redacted<string>;
+  BackupVaultName?: string | undefined;
+  BackupVaultTags?: { [key: string]: string | undefined } | undefined;
+  CreatorRequestId?: string | undefined;
+  RequesterComment?: string | redacted.Redacted<string> | undefined;
 }
 export interface CreateRestoreAccessBackupVaultOutput {
-  RestoreAccessBackupVaultArn?: string;
-  VaultState?: VaultState;
-  RestoreAccessBackupVaultName?: string;
-  CreationDate?: Date;
+  RestoreAccessBackupVaultArn?: string | undefined;
+  VaultState?: VaultState | undefined;
+  RestoreAccessBackupVaultName?: string | undefined;
+  CreationDate?: Date | undefined;
 }
 export type RestoreTestingRecoveryPointSelectionAlgorithm =
   | "LATEST_WITHIN_WINDOW"
@@ -488,24 +511,24 @@ export type RestoreTestingRecoveryPointSelectionAlgorithm =
 export type RestoreTestingRecoveryPointType = "CONTINUOUS" | "SNAPSHOT" | (string & {});
 export type RestoreTestingRecoveryPointTypeList = RestoreTestingRecoveryPointType[];
 export interface RestoreTestingRecoveryPointSelection {
-  Algorithm?: RestoreTestingRecoveryPointSelectionAlgorithm;
-  ExcludeVaults?: string[];
-  IncludeVaults?: string[];
-  RecoveryPointTypes?: RestoreTestingRecoveryPointType[];
-  SelectionWindowDays?: number;
+  Algorithm?: RestoreTestingRecoveryPointSelectionAlgorithm | undefined;
+  ExcludeVaults?: string[] | undefined;
+  IncludeVaults?: string[] | undefined;
+  RecoveryPointTypes?: RestoreTestingRecoveryPointType[] | undefined;
+  SelectionWindowDays?: number | undefined;
 }
 export interface RestoreTestingPlanForCreate {
   RecoveryPointSelection: RestoreTestingRecoveryPointSelection;
   RestoreTestingPlanName: string;
   ScheduleExpression: string;
-  ScheduleExpressionTimezone?: string;
-  StartWindowHours?: number;
+  ScheduleExpressionTimezone?: string | undefined;
+  StartWindowHours?: number | undefined;
 }
 export type SensitiveStringMap = { [key: string]: string | undefined };
 export interface CreateRestoreTestingPlanInput {
-  CreatorRequestId?: string;
+  CreatorRequestId?: string | undefined;
   RestoreTestingPlan: RestoreTestingPlanForCreate;
-  Tags?: { [key: string]: string | undefined };
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateRestoreTestingPlanOutput {
   CreationTime: Date;
@@ -518,20 +541,20 @@ export interface KeyValue {
 }
 export type KeyValueList = KeyValue[];
 export interface ProtectedResourceConditions {
-  StringEquals?: KeyValue[];
-  StringNotEquals?: KeyValue[];
+  StringEquals?: KeyValue[] | undefined;
+  StringNotEquals?: KeyValue[] | undefined;
 }
 export interface RestoreTestingSelectionForCreate {
   IamRoleArn: string;
-  ProtectedResourceArns?: string[];
-  ProtectedResourceConditions?: ProtectedResourceConditions;
+  ProtectedResourceArns?: string[] | undefined;
+  ProtectedResourceConditions?: ProtectedResourceConditions | undefined;
   ProtectedResourceType: string;
-  RestoreMetadataOverrides?: { [key: string]: string | undefined };
+  RestoreMetadataOverrides?: { [key: string]: string | undefined } | undefined;
   RestoreTestingSelectionName: string;
-  ValidationWindowHours?: number;
+  ValidationWindowHours?: number | undefined;
 }
 export interface CreateRestoreTestingSelectionInput {
-  CreatorRequestId?: string;
+  CreatorRequestId?: string | undefined;
   RestoreTestingPlanName: string;
   RestoreTestingSelection: RestoreTestingSelectionForCreate;
 }
@@ -558,13 +581,13 @@ export interface TieringConfigurationInputForCreate {
 export type CreatorRequestId = string;
 export interface CreateTieringConfigurationInput {
   TieringConfiguration: TieringConfigurationInputForCreate;
-  TieringConfigurationTags?: { [key: string]: string | undefined };
-  CreatorRequestId?: string;
+  TieringConfigurationTags?: { [key: string]: string | undefined } | undefined;
+  CreatorRequestId?: string | undefined;
 }
 export interface CreateTieringConfigurationOutput {
-  TieringConfigurationArn?: string;
-  TieringConfigurationName?: string;
-  CreationTime?: Date;
+  TieringConfigurationArn?: string | undefined;
+  TieringConfigurationName?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface DeleteBackupAccessPointInput {
   AccessPointArn: string;
@@ -574,10 +597,10 @@ export interface DeleteBackupPlanInput {
   BackupPlanId: string;
 }
 export interface DeleteBackupPlanOutput {
-  BackupPlanId?: string;
-  BackupPlanArn?: string;
-  DeletionDate?: Date;
-  VersionId?: string;
+  BackupPlanId?: string | undefined;
+  BackupPlanArn?: string | undefined;
+  DeletionDate?: Date | undefined;
+  VersionId?: string | undefined;
 }
 export interface DeleteBackupSelectionInput {
   BackupPlanId: string;
@@ -633,8 +656,8 @@ export type BackupVaultArn = string;
 export type ResourceArn = string;
 export interface DescribeBackupAccessPointResponse {
   AccessPointArn: string;
-  AccessPointMetadata?: { [key: string]: string | undefined };
-  BackupVaultArn?: string;
+  AccessPointMetadata?: { [key: string]: string | undefined } | undefined;
+  BackupVaultArn?: string | undefined;
   BackupVaultName: string;
   CreationTime: Date;
   Name: string;
@@ -642,7 +665,7 @@ export interface DescribeBackupAccessPointResponse {
   ResourceArn: string;
   ResourceType: string;
   Status: AccessPointStatus;
-  StatusMessage?: string;
+  StatusMessage?: string | undefined;
 }
 export interface DescribeBackupJobInput {
   BackupJobId: string;
@@ -660,87 +683,90 @@ export type BackupJobState =
   | "PARTIAL"
   | (string & {});
 export interface RecoveryPointCreator {
-  BackupPlanId?: string;
-  BackupPlanArn?: string;
-  BackupPlanName?: string;
-  BackupPlanVersion?: string;
-  BackupRuleId?: string;
-  BackupRuleName?: string;
-  BackupRuleCron?: string;
-  BackupRuleTimezone?: string;
+  BackupPlanId?: string | undefined;
+  BackupPlanArn?: string | undefined;
+  BackupPlanName?: string | undefined;
+  BackupPlanVersion?: string | undefined;
+  BackupRuleId?: string | undefined;
+  BackupRuleName?: string | undefined;
+  BackupRuleCron?: string | undefined;
+  BackupRuleTimezone?: string | undefined;
 }
-export type BackupJobChildJobsInState = { [key in BackupJobState]?: number };
+export type BackupJobChildJobsInState = { [key in BackupJobState]?: number | undefined };
 export interface DescribeBackupJobOutput {
-  AccountId?: string;
-  BackupJobId?: string;
-  BackupVaultName?: string;
-  RecoveryPointLifecycle?: Lifecycle;
-  BackupVaultArn?: string;
-  VaultType?: string;
-  VaultLockState?: string;
-  RecoveryPointArn?: string;
-  EncryptionKeyArn?: string;
-  IsEncrypted?: boolean;
-  ResourceArn?: string;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  State?: BackupJobState;
-  StatusMessage?: string;
-  PercentDone?: string;
-  BackupSizeInBytes?: number;
-  IamRoleArn?: string;
-  CreatedBy?: RecoveryPointCreator;
-  ResourceType?: string;
-  BytesTransferred?: number;
-  ExpectedCompletionDate?: Date;
-  StartBy?: Date;
-  BackupOptions?: { [key: string]: string | undefined };
-  BackupType?: string;
-  ParentJobId?: string;
-  IsParent?: boolean;
-  NumberOfChildJobs?: number;
-  ChildJobsInState?: { [key: string]: number | undefined };
-  ResourceName?: string;
-  InitiationDate?: Date;
-  MessageCategory?: string;
+  AccountId?: string | undefined;
+  BackupJobId?: string | undefined;
+  BackupVaultName?: string | undefined;
+  RecoveryPointLifecycle?: Lifecycle | undefined;
+  BackupVaultArn?: string | undefined;
+  VaultType?: string | undefined;
+  VaultLockState?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  IsEncrypted?: boolean | undefined;
+  ResourceArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  State?: BackupJobState | undefined;
+  StatusMessage?: string | undefined;
+  PercentDone?: string | undefined;
+  BackupSizeInBytes?: number | undefined;
+  IamRoleArn?: string | undefined;
+  CreatedBy?: RecoveryPointCreator | undefined;
+  ResourceType?: string | undefined;
+  BytesTransferred?: number | undefined;
+  ExpectedCompletionDate?: Date | undefined;
+  StartBy?: Date | undefined;
+  BackupOptions?: { [key: string]: string | undefined } | undefined;
+  BackupType?: string | undefined;
+  ParentJobId?: string | undefined;
+  IsParent?: boolean | undefined;
+  NumberOfChildJobs?: number | undefined;
+  ChildJobsInState?: { [key: string]: number | undefined } | undefined;
+  ResourceName?: string | undefined;
+  InitiationDate?: Date | undefined;
+  MessageCategory?: string | undefined;
+  JobStatusCode?: string | undefined;
 }
 export interface DescribeBackupVaultInput {
   BackupVaultName: string;
-  BackupVaultAccountId?: string;
+  BackupVaultAccountId?: string | undefined;
 }
 export type VaultType =
   | "BACKUP_VAULT"
   | "LOGICALLY_AIR_GAPPED_BACKUP_VAULT"
   | "RESTORE_ACCESS_BACKUP_VAULT"
+  | "LOCAL_BACKUP_VAULT"
   | (string & {});
 export type Long2 = number;
 export type MpaSessionStatus = "PENDING" | "APPROVED" | "FAILED" | (string & {});
 export interface LatestMpaApprovalTeamUpdate {
-  MpaSessionArn?: string;
-  Status?: MpaSessionStatus;
-  StatusMessage?: string;
-  InitiationDate?: Date;
-  ExpiryDate?: Date;
+  MpaSessionArn?: string | undefined;
+  Status?: MpaSessionStatus | undefined;
+  StatusMessage?: string | undefined;
+  InitiationDate?: Date | undefined;
+  ExpiryDate?: Date | undefined;
 }
 export type EncryptionKeyType = "AWS_OWNED_KMS_KEY" | "CUSTOMER_MANAGED_KMS_KEY" | (string & {});
 export interface DescribeBackupVaultOutput {
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  VaultType?: VaultType;
-  VaultState?: VaultState;
-  EncryptionKeyArn?: string;
-  CreationDate?: Date;
-  CreatorRequestId?: string;
-  NumberOfRecoveryPoints?: number;
-  Locked?: boolean;
-  MinRetentionDays?: number;
-  MaxRetentionDays?: number;
-  LockDate?: Date;
-  SourceBackupVaultArn?: string;
-  MpaApprovalTeamArn?: string;
-  MpaSessionArn?: string;
-  LatestMpaApprovalTeamUpdate?: LatestMpaApprovalTeamUpdate;
-  EncryptionKeyType?: EncryptionKeyType;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  VaultType?: VaultType | undefined;
+  VaultState?: VaultState | undefined;
+  EncryptionKeyArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CreatorRequestId?: string | undefined;
+  NumberOfRecoveryPoints?: number | undefined;
+  Locked?: boolean | undefined;
+  MinRetentionDays?: number | undefined;
+  MaxRetentionDays?: number | undefined;
+  LockDate?: Date | undefined;
+  SourceBackupVaultArn?: string | undefined;
+  MpaApprovalTeamArn?: string | undefined;
+  MpaSessionArn?: string | undefined;
+  LatestMpaApprovalTeamUpdate?: LatestMpaApprovalTeamUpdate | undefined;
+  EncryptionKeyType?: EncryptionKeyType | undefined;
+  ApplianceArn?: string | undefined;
 }
 export interface DescribeCopyJobInput {
   CopyJobId: string;
@@ -752,78 +778,78 @@ export type CopyJobState =
   | "FAILED"
   | "PARTIAL"
   | (string & {});
-export type CopyJobChildJobsInState = { [key in CopyJobState]?: number };
+export type CopyJobChildJobsInState = { [key in CopyJobState]?: number | undefined };
 export interface CopyJob {
-  AccountId?: string;
-  CopyJobId?: string;
-  SourceBackupVaultArn?: string;
-  SourceRecoveryPointArn?: string;
-  DestinationBackupVaultArn?: string;
-  DestinationVaultType?: string;
-  DestinationVaultLockState?: string;
-  DestinationRecoveryPointArn?: string;
-  DestinationEncryptionKeyArn?: string;
-  DestinationRecoveryPointLifecycle?: Lifecycle;
-  ResourceArn?: string;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  State?: CopyJobState;
-  StatusMessage?: string;
-  BackupSizeInBytes?: number;
-  IamRoleArn?: string;
-  CreatedBy?: RecoveryPointCreator;
-  CreatedByBackupJobId?: string;
-  ResourceType?: string;
-  ParentJobId?: string;
-  IsParent?: boolean;
-  CompositeMemberIdentifier?: string;
-  NumberOfChildJobs?: number;
-  ChildJobsInState?: { [key: string]: number | undefined };
-  ResourceName?: string;
-  MessageCategory?: string;
+  AccountId?: string | undefined;
+  CopyJobId?: string | undefined;
+  SourceBackupVaultArn?: string | undefined;
+  SourceRecoveryPointArn?: string | undefined;
+  DestinationBackupVaultArn?: string | undefined;
+  DestinationVaultType?: string | undefined;
+  DestinationVaultLockState?: string | undefined;
+  DestinationRecoveryPointArn?: string | undefined;
+  DestinationEncryptionKeyArn?: string | undefined;
+  DestinationRecoveryPointLifecycle?: Lifecycle | undefined;
+  ResourceArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  State?: CopyJobState | undefined;
+  StatusMessage?: string | undefined;
+  BackupSizeInBytes?: number | undefined;
+  IamRoleArn?: string | undefined;
+  CreatedBy?: RecoveryPointCreator | undefined;
+  CreatedByBackupJobId?: string | undefined;
+  ResourceType?: string | undefined;
+  ParentJobId?: string | undefined;
+  IsParent?: boolean | undefined;
+  CompositeMemberIdentifier?: string | undefined;
+  NumberOfChildJobs?: number | undefined;
+  ChildJobsInState?: { [key: string]: number | undefined } | undefined;
+  ResourceName?: string | undefined;
+  MessageCategory?: string | undefined;
 }
 export interface DescribeCopyJobOutput {
-  CopyJob?: CopyJob;
+  CopyJob?: CopyJob | undefined;
 }
 export interface DescribeFrameworkInput {
   FrameworkName: string;
 }
 export interface DescribeFrameworkOutput {
-  FrameworkName?: string;
-  FrameworkArn?: string;
-  FrameworkDescription?: string;
-  FrameworkControls?: FrameworkControl[];
-  CreationTime?: Date;
-  DeploymentStatus?: string;
-  FrameworkStatus?: string;
-  IdempotencyToken?: string;
+  FrameworkName?: string | undefined;
+  FrameworkArn?: string | undefined;
+  FrameworkDescription?: string | undefined;
+  FrameworkControls?: FrameworkControl[] | undefined;
+  CreationTime?: Date | undefined;
+  DeploymentStatus?: string | undefined;
+  FrameworkStatus?: string | undefined;
+  IdempotencyToken?: string | undefined;
 }
 export interface DescribeGlobalSettingsInput {}
 export type GlobalSettingsName = string;
 export type GlobalSettingsValue = string;
 export type GlobalSettings = { [key: string]: string | undefined };
 export interface DescribeGlobalSettingsOutput {
-  GlobalSettings?: { [key: string]: string | undefined };
-  LastUpdateTime?: Date;
+  GlobalSettings?: { [key: string]: string | undefined } | undefined;
+  LastUpdateTime?: Date | undefined;
 }
 export interface DescribeProtectedResourceInput {
   ResourceArn: string;
 }
 export interface DescribeProtectedResourceOutput {
-  ResourceArn?: string;
-  ResourceType?: string;
-  LastBackupTime?: Date;
-  ResourceName?: string;
-  LastBackupVaultArn?: string;
-  LastRecoveryPointArn?: string;
-  LatestRestoreExecutionTimeMinutes?: number;
-  LatestRestoreJobCreationDate?: Date;
-  LatestRestoreRecoveryPointCreationDate?: Date;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  LastBackupTime?: Date | undefined;
+  ResourceName?: string | undefined;
+  LastBackupVaultArn?: string | undefined;
+  LastRecoveryPointArn?: string | undefined;
+  LatestRestoreExecutionTimeMinutes?: number | undefined;
+  LatestRestoreJobCreationDate?: Date | undefined;
+  LatestRestoreRecoveryPointCreationDate?: Date | undefined;
 }
 export interface DescribeRecoveryPointInput {
   BackupVaultName: string;
   RecoveryPointArn: string;
-  BackupVaultAccountId?: string;
+  BackupVaultAccountId?: string | undefined;
 }
 export type RecoveryPointStatus =
   | "COMPLETED"
@@ -835,8 +861,8 @@ export type RecoveryPointStatus =
   | "CREATING"
   | (string & {});
 export interface CalculatedLifecycle {
-  MoveToColdStorageAt?: Date;
-  DeleteAt?: Date;
+  MoveToColdStorageAt?: Date | undefined;
+  DeleteAt?: Date | undefined;
 }
 export type StorageClass = "WARM" | "COLD" | "DELETED" | (string & {});
 export type IndexStatus = "PENDING" | "ACTIVE" | "FAILED" | "DELETING" | (string & {});
@@ -849,88 +875,90 @@ export type ScanJobState =
 export type ScanFinding = "MALWARE" | (string & {});
 export type ScanFindings = ScanFinding[];
 export interface ScanResult {
-  MalwareScanner?: MalwareScanner;
-  ScanJobState?: ScanJobState;
-  LastScanTimestamp?: Date;
-  Findings?: ScanFinding[];
+  MalwareScanner?: MalwareScanner | undefined;
+  ScanJobState?: ScanJobState | undefined;
+  LastScanTimestamp?: Date | undefined;
+  Findings?: ScanFinding[] | undefined;
 }
 export type ScanResults = ScanResult[];
 export interface DescribeRecoveryPointOutput {
-  RecoveryPointArn?: string;
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  SourceBackupVaultArn?: string;
-  ResourceArn?: string;
-  ResourceType?: string;
-  CreatedBy?: RecoveryPointCreator;
-  IamRoleArn?: string;
-  Status?: RecoveryPointStatus;
-  StatusMessage?: string;
-  CreationDate?: Date;
-  InitiationDate?: Date;
-  CompletionDate?: Date;
-  BackupSizeInBytes?: number;
-  CalculatedLifecycle?: CalculatedLifecycle;
-  Lifecycle?: Lifecycle;
-  EncryptionKeyArn?: string;
-  IsEncrypted?: boolean;
-  StorageClass?: StorageClass;
-  LastRestoreTime?: Date;
-  ParentRecoveryPointArn?: string;
-  CompositeMemberIdentifier?: string;
-  IsParent?: boolean;
-  ResourceName?: string;
-  VaultType?: VaultType;
-  IndexStatus?: IndexStatus;
-  IndexStatusMessage?: string;
-  EncryptionKeyType?: EncryptionKeyType;
-  ScanResults?: ScanResult[];
+  RecoveryPointArn?: string | undefined;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  SourceBackupVaultArn?: string | undefined;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  CreatedBy?: RecoveryPointCreator | undefined;
+  IamRoleArn?: string | undefined;
+  Status?: RecoveryPointStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreationDate?: Date | undefined;
+  InitiationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  BackupSizeInBytes?: number | undefined;
+  CalculatedLifecycle?: CalculatedLifecycle | undefined;
+  Lifecycle?: Lifecycle | undefined;
+  EncryptionKeyArn?: string | undefined;
+  IsEncrypted?: boolean | undefined;
+  StorageClass?: StorageClass | undefined;
+  LastRestoreTime?: Date | undefined;
+  ParentRecoveryPointArn?: string | undefined;
+  CompositeMemberIdentifier?: string | undefined;
+  IsParent?: boolean | undefined;
+  ResourceName?: string | undefined;
+  VaultType?: VaultType | undefined;
+  IndexStatus?: IndexStatus | undefined;
+  IndexStatusMessage?: string | undefined;
+  EncryptionKeyType?: EncryptionKeyType | undefined;
+  ScanResults?: ScanResult[] | undefined;
 }
 export interface DescribeRegionSettingsInput {}
 export type IsEnabled = boolean;
 export type ResourceTypeOptInPreference = { [key: string]: boolean | undefined };
 export type ResourceTypeManagementPreference = { [key: string]: boolean | undefined };
+export type ResourceTypeOptInIncremental = { [key: string]: boolean | undefined };
 export interface DescribeRegionSettingsOutput {
-  ResourceTypeOptInPreference?: { [key: string]: boolean | undefined };
-  ResourceTypeManagementPreference?: { [key: string]: boolean | undefined };
+  ResourceTypeOptInPreference?: { [key: string]: boolean | undefined } | undefined;
+  ResourceTypeManagementPreference?: { [key: string]: boolean | undefined } | undefined;
+  ResourceTypeOptInIncremental?: { [key: string]: boolean | undefined } | undefined;
 }
 export type ReportJobId = string;
 export interface DescribeReportJobInput {
   ReportJobId: string;
 }
 export interface ReportDestination {
-  S3BucketName?: string;
-  S3Keys?: string[];
+  S3BucketName?: string | undefined;
+  S3Keys?: string[] | undefined;
 }
 export interface ReportJob {
-  ReportJobId?: string;
-  ReportPlanArn?: string;
-  ReportTemplate?: string;
-  CreationTime?: Date;
-  CompletionTime?: Date;
-  Status?: string;
-  StatusMessage?: string;
-  ReportDestination?: ReportDestination;
+  ReportJobId?: string | undefined;
+  ReportPlanArn?: string | undefined;
+  ReportTemplate?: string | undefined;
+  CreationTime?: Date | undefined;
+  CompletionTime?: Date | undefined;
+  Status?: string | undefined;
+  StatusMessage?: string | undefined;
+  ReportDestination?: ReportDestination | undefined;
 }
 export interface DescribeReportJobOutput {
-  ReportJob?: ReportJob;
+  ReportJob?: ReportJob | undefined;
 }
 export interface DescribeReportPlanInput {
   ReportPlanName: string;
 }
 export interface ReportPlan {
-  ReportPlanArn?: string;
-  ReportPlanName?: string;
-  ReportPlanDescription?: string;
-  ReportSetting?: ReportSetting;
-  ReportDeliveryChannel?: ReportDeliveryChannel;
-  DeploymentStatus?: string;
-  CreationTime?: Date;
-  LastAttemptedExecutionTime?: Date;
-  LastSuccessfulExecutionTime?: Date;
+  ReportPlanArn?: string | undefined;
+  ReportPlanName?: string | undefined;
+  ReportPlanDescription?: string | undefined;
+  ReportSetting?: ReportSetting | undefined;
+  ReportDeliveryChannel?: ReportDeliveryChannel | undefined;
+  DeploymentStatus?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastAttemptedExecutionTime?: Date | undefined;
+  LastSuccessfulExecutionTime?: Date | undefined;
 }
 export interface DescribeReportPlanOutput {
-  ReportPlan?: ReportPlan;
+  ReportPlan?: ReportPlan | undefined;
 }
 export type RestoreJobId = string;
 export interface DescribeRestoreJobInput {
@@ -944,7 +972,7 @@ export type RestoreJobStatus =
   | "FAILED"
   | (string & {});
 export interface RestoreJobCreator {
-  RestoreTestingPlanArn?: string;
+  RestoreTestingPlanArn?: string | undefined;
 }
 export type RestoreValidationStatus =
   | "FAILED"
@@ -954,29 +982,29 @@ export type RestoreValidationStatus =
   | (string & {});
 export type RestoreDeletionStatus = "DELETING" | "FAILED" | "SUCCESSFUL" | (string & {});
 export interface DescribeRestoreJobOutput {
-  AccountId?: string;
-  RestoreJobId?: string;
-  RecoveryPointArn?: string;
-  SourceResourceArn?: string;
-  BackupVaultArn?: string;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  Status?: RestoreJobStatus;
-  StatusMessage?: string;
-  PercentDone?: string;
-  BackupSizeInBytes?: number;
-  IamRoleArn?: string;
-  ExpectedCompletionTimeMinutes?: number;
-  CreatedResourceArn?: string;
-  ResourceType?: string;
-  RecoveryPointCreationDate?: Date;
-  CreatedBy?: RestoreJobCreator;
-  ValidationStatus?: RestoreValidationStatus;
-  ValidationStatusMessage?: string;
-  DeletionStatus?: RestoreDeletionStatus;
-  DeletionStatusMessage?: string;
-  IsParent?: boolean;
-  ParentJobId?: string;
+  AccountId?: string | undefined;
+  RestoreJobId?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  SourceResourceArn?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  Status?: RestoreJobStatus | undefined;
+  StatusMessage?: string | undefined;
+  PercentDone?: string | undefined;
+  BackupSizeInBytes?: number | undefined;
+  IamRoleArn?: string | undefined;
+  ExpectedCompletionTimeMinutes?: number | undefined;
+  CreatedResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  RecoveryPointCreationDate?: Date | undefined;
+  CreatedBy?: RestoreJobCreator | undefined;
+  ValidationStatus?: RestoreValidationStatus | undefined;
+  ValidationStatusMessage?: string | undefined;
+  DeletionStatus?: RestoreDeletionStatus | undefined;
+  DeletionStatusMessage?: string | undefined;
+  IsParent?: boolean | undefined;
+  ParentJobId?: string | undefined;
 }
 export interface DescribeScanJobInput {
   ScanJobId: string;
@@ -1004,9 +1032,9 @@ export interface DescribeScanJobOutput {
   AccountId: string;
   BackupVaultArn: string;
   BackupVaultName: string;
-  CompletionDate?: Date;
-  ContinuousScanEndTime?: Date;
-  ContinuousScanStartTime?: Date;
+  CompletionDate?: Date | undefined;
+  ContinuousScanEndTime?: Date | undefined;
+  ContinuousScanStartTime?: Date | undefined;
   CreatedBy: ScanJobCreator;
   CreationDate: Date;
   IamRoleArn: string;
@@ -1015,18 +1043,18 @@ export interface DescribeScanJobOutput {
   ResourceArn: string;
   ResourceName: string;
   ResourceType: ScanResourceType;
-  ScanBaseRecoveryPointArn?: string;
-  ScanId?: string;
+  ScanBaseRecoveryPointArn?: string | undefined;
+  ScanId?: string | undefined;
   ScanJobId: string;
   ScanMode: ScanMode;
-  ScanResult?: ScanResultInfo;
+  ScanResult?: ScanResultInfo | undefined;
   ScannerRoleArn: string;
   State: ScanState;
-  StatusMessage?: string;
+  StatusMessage?: string | undefined;
 }
 export interface DisassociateBackupVaultMpaApprovalTeamInput {
   BackupVaultName: string;
-  RequesterComment?: string | redacted.Redacted<string>;
+  RequesterComment?: string | redacted.Redacted<string> | undefined;
 }
 export interface DisassociateBackupVaultMpaApprovalTeamResponse {}
 export interface DisassociateRecoveryPointInput {
@@ -1043,36 +1071,37 @@ export interface ExportBackupPlanTemplateInput {
   BackupPlanId: string;
 }
 export interface ExportBackupPlanTemplateOutput {
-  BackupPlanTemplateJson?: string;
+  BackupPlanTemplateJson?: string | undefined;
 }
 export type MaxScheduledRunsPreview = number;
 export interface GetBackupPlanInput {
   BackupPlanId: string;
-  VersionId?: string;
-  MaxScheduledRunsPreview?: number;
+  VersionId?: string | undefined;
+  MaxScheduledRunsPreview?: number | undefined;
 }
 export interface BackupRule {
   RuleName: string;
   TargetBackupVaultName: string;
-  TargetLogicallyAirGappedBackupVaultArn?: string;
-  ScheduleExpression?: string;
-  StartWindowMinutes?: number;
-  CompletionWindowMinutes?: number;
-  Lifecycle?: Lifecycle;
-  RecoveryPointTags?: { [key: string]: string | undefined };
-  RuleId?: string;
-  CopyActions?: CopyAction[];
-  EnableContinuousBackup?: boolean;
-  ScheduleExpressionTimezone?: string;
-  IndexActions?: IndexAction[];
-  ScanActions?: ScanAction[];
+  TargetLogicallyAirGappedBackupVaultArn?: string | undefined;
+  ScheduleExpression?: string | undefined;
+  StartWindowMinutes?: number | undefined;
+  CompletionWindowMinutes?: number | undefined;
+  Lifecycle?: Lifecycle | undefined;
+  RecoveryPointTags?: { [key: string]: string | undefined } | undefined;
+  RuleId?: string | undefined;
+  CopyActions?: CopyAction[] | undefined;
+  EnableContinuousBackup?: boolean | undefined;
+  ScheduleExpressionTimezone?: string | undefined;
+  IndexActions?: IndexAction[] | undefined;
+  ScanActions?: ScanAction[] | undefined;
+  LocalBackupConfiguration?: LocalBackupConfiguration | undefined;
 }
 export type BackupRules = BackupRule[];
 export interface BackupPlan {
   BackupPlanName: string;
   Rules: BackupRule[];
-  AdvancedBackupSettings?: AdvancedBackupSetting[];
-  ScanSettings?: ScanSetting[];
+  AdvancedBackupSettings?: AdvancedBackupSetting[] | undefined;
+  ScanSettings?: ScanSetting[] | undefined;
 }
 export type RuleExecutionType =
   | "CONTINUOUS"
@@ -1080,54 +1109,54 @@ export type RuleExecutionType =
   | "CONTINUOUS_AND_SNAPSHOTS"
   | (string & {});
 export interface ScheduledPlanExecutionMember {
-  ExecutionTime?: Date;
-  RuleId?: string;
-  RuleExecutionType?: RuleExecutionType;
+  ExecutionTime?: Date | undefined;
+  RuleId?: string | undefined;
+  RuleExecutionType?: RuleExecutionType | undefined;
 }
 export type ScheduledRunsPreview = ScheduledPlanExecutionMember[];
 export interface GetBackupPlanOutput {
-  BackupPlan?: BackupPlan;
-  BackupPlanId?: string;
-  BackupPlanArn?: string;
-  VersionId?: string;
-  CreatorRequestId?: string;
-  CreationDate?: Date;
-  DeletionDate?: Date;
-  LastExecutionDate?: Date;
-  AdvancedBackupSettings?: AdvancedBackupSetting[];
-  ScheduledRunsPreview?: ScheduledPlanExecutionMember[];
+  BackupPlan?: BackupPlan | undefined;
+  BackupPlanId?: string | undefined;
+  BackupPlanArn?: string | undefined;
+  VersionId?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  CreationDate?: Date | undefined;
+  DeletionDate?: Date | undefined;
+  LastExecutionDate?: Date | undefined;
+  AdvancedBackupSettings?: AdvancedBackupSetting[] | undefined;
+  ScheduledRunsPreview?: ScheduledPlanExecutionMember[] | undefined;
 }
 export interface GetBackupPlanFromJSONInput {
   BackupPlanTemplateJson: string;
 }
 export interface GetBackupPlanFromJSONOutput {
-  BackupPlan?: BackupPlan;
+  BackupPlan?: BackupPlan | undefined;
 }
 export interface GetBackupPlanFromTemplateInput {
   BackupPlanTemplateId: string;
 }
 export interface GetBackupPlanFromTemplateOutput {
-  BackupPlanDocument?: BackupPlan;
+  BackupPlanDocument?: BackupPlan | undefined;
 }
 export interface GetBackupSelectionInput {
   BackupPlanId: string;
   SelectionId: string;
 }
 export interface GetBackupSelectionOutput {
-  BackupSelection?: BackupSelection;
-  SelectionId?: string;
-  BackupPlanId?: string;
-  CreationDate?: Date;
-  CreatorRequestId?: string;
+  BackupSelection?: BackupSelection | undefined;
+  SelectionId?: string | undefined;
+  BackupPlanId?: string | undefined;
+  CreationDate?: Date | undefined;
+  CreatorRequestId?: string | undefined;
 }
 export interface GetBackupVaultAccessPolicyInput {
   BackupVaultName: string;
 }
 export type IAMPolicy = string;
 export interface GetBackupVaultAccessPolicyOutput {
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  Policy?: string;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  Policy?: string | undefined;
 }
 export interface GetBackupVaultNotificationsInput {
   BackupVaultName: string;
@@ -1157,6 +1186,13 @@ export type BackupVaultEvent =
   | "EKS_RESTORE_OBJECT_FAILED"
   | "EKS_RESTORE_OBJECT_SKIPPED"
   | "EKS_BACKUP_OBJECT_FAILED"
+  | "EKS_RESTORE_MODIFICATION_SUCCESS"
+  | "EKS_RESTORE_MODIFICATION_FAILED"
+  | "LOG_BACKUP_PENDING"
+  | "LOG_BACKUP_CAPTURING"
+  | "LOG_BACKUP_NOT_CAPTURING"
+  | "LOG_BACKUP_UNKNOWN"
+  | "LOG_BACKUP_RANGE_BREAK"
   | "ACCESS_POINT_AVAILABLE"
   | "ACCESS_POINT_CREATION_FAILED"
   | "ACCESS_POINT_DELETED"
@@ -1165,26 +1201,35 @@ export type BackupVaultEvent =
   | "ACCESS_POINT_DISASSOCIATED"
   | (string & {});
 export type BackupVaultEvents = BackupVaultEvent[];
+export type S3BucketName = string;
+export type S3KeyPrefix = string;
+export interface ReportsInS3Configuration {
+  BucketName: string;
+  KeyPrefix?: string | undefined;
+  ExpectedBucketOwner: string;
+  ResourceTypes: string[];
+}
 export interface GetBackupVaultNotificationsOutput {
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  SNSTopicArn?: string;
-  BackupVaultEvents?: BackupVaultEvent[];
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  SNSTopicArn?: string | undefined;
+  BackupVaultEvents?: BackupVaultEvent[] | undefined;
+  ReportsInS3?: ReportsInS3Configuration | undefined;
 }
 export interface GetLegalHoldInput {
   LegalHoldId: string;
 }
 export interface GetLegalHoldOutput {
-  Title?: string;
-  Status?: LegalHoldStatus;
-  Description?: string;
-  CancelDescription?: string;
-  LegalHoldId?: string;
-  LegalHoldArn?: string;
-  CreationDate?: Date;
-  CancellationDate?: Date;
-  RetainRecordUntil?: Date;
-  RecoveryPointSelection?: RecoveryPointSelection;
+  Title?: string | undefined;
+  Status?: LegalHoldStatus | undefined;
+  Description?: string | undefined;
+  CancelDescription?: string | undefined;
+  LegalHoldId?: string | undefined;
+  LegalHoldArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CancellationDate?: Date | undefined;
+  RetainRecordUntil?: Date | undefined;
+  RecoveryPointSelection?: RecoveryPointSelection | undefined;
 }
 export interface GetPITRMalwareScanResultsInput {
   RecoveryPointArn: string;
@@ -1195,48 +1240,48 @@ export interface GetPITRMalwareScanResultsInput {
 export interface GetPITRMalwareScanResultsOutput {
   ScanEndTime: Date;
   ScanResult: ScanResultInfo;
-  LastScanJobTime?: Date;
-  ScanId?: string;
-  ScanMode?: ScanMode;
+  LastScanJobTime?: Date | undefined;
+  ScanId?: string | undefined;
+  ScanMode?: ScanMode | undefined;
 }
 export interface GetRecoveryPointIndexDetailsInput {
   BackupVaultName: string;
   RecoveryPointArn: string;
 }
 export interface GetRecoveryPointIndexDetailsOutput {
-  RecoveryPointArn?: string;
-  BackupVaultArn?: string;
-  SourceResourceArn?: string;
-  IndexCreationDate?: Date;
-  IndexDeletionDate?: Date;
-  IndexCompletionDate?: Date;
-  IndexStatus?: IndexStatus;
-  IndexStatusMessage?: string;
-  TotalItemsIndexed?: number;
+  RecoveryPointArn?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  SourceResourceArn?: string | undefined;
+  IndexCreationDate?: Date | undefined;
+  IndexDeletionDate?: Date | undefined;
+  IndexCompletionDate?: Date | undefined;
+  IndexStatus?: IndexStatus | undefined;
+  IndexStatusMessage?: string | undefined;
+  TotalItemsIndexed?: number | undefined;
 }
 export interface GetRecoveryPointRestoreMetadataInput {
   BackupVaultName: string;
   RecoveryPointArn: string;
-  BackupVaultAccountId?: string;
+  BackupVaultAccountId?: string | undefined;
 }
 export type MetadataKey = string;
 export type MetadataValue = string;
 export type Metadata = { [key: string]: string | undefined };
 export interface GetRecoveryPointRestoreMetadataOutput {
-  BackupVaultArn?: string;
-  RecoveryPointArn?: string;
-  RestoreMetadata?: { [key: string]: string | undefined };
-  ResourceType?: string;
+  BackupVaultArn?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  RestoreMetadata?: { [key: string]: string | undefined } | undefined;
+  ResourceType?: string | undefined;
 }
 export interface GetRestoreJobMetadataInput {
   RestoreJobId: string;
 }
 export interface GetRestoreJobMetadataOutput {
-  RestoreJobId?: string;
-  Metadata?: { [key: string]: string | undefined };
+  RestoreJobId?: string | undefined;
+  Metadata?: { [key: string]: string | undefined } | undefined;
 }
 export interface GetRestoreTestingInferredMetadataInput {
-  BackupVaultAccountId?: string;
+  BackupVaultAccountId?: string | undefined;
   BackupVaultName: string;
   RecoveryPointArn: string;
 }
@@ -1248,15 +1293,15 @@ export interface GetRestoreTestingPlanInput {
 }
 export interface RestoreTestingPlanForGet {
   CreationTime: Date;
-  CreatorRequestId?: string;
-  LastExecutionTime?: Date;
-  LastUpdateTime?: Date;
+  CreatorRequestId?: string | undefined;
+  LastExecutionTime?: Date | undefined;
+  LastUpdateTime?: Date | undefined;
   RecoveryPointSelection: RestoreTestingRecoveryPointSelection;
   RestoreTestingPlanArn: string;
   RestoreTestingPlanName: string;
   ScheduleExpression: string;
-  ScheduleExpressionTimezone?: string;
-  StartWindowHours?: number;
+  ScheduleExpressionTimezone?: string | undefined;
+  StartWindowHours?: number | undefined;
 }
 export interface GetRestoreTestingPlanOutput {
   RestoreTestingPlan: RestoreTestingPlanForGet;
@@ -1267,47 +1312,47 @@ export interface GetRestoreTestingSelectionInput {
 }
 export interface RestoreTestingSelectionForGet {
   CreationTime: Date;
-  CreatorRequestId?: string;
+  CreatorRequestId?: string | undefined;
   IamRoleArn: string;
-  ProtectedResourceArns?: string[];
-  ProtectedResourceConditions?: ProtectedResourceConditions;
+  ProtectedResourceArns?: string[] | undefined;
+  ProtectedResourceConditions?: ProtectedResourceConditions | undefined;
   ProtectedResourceType: string;
-  RestoreMetadataOverrides?: { [key: string]: string | undefined };
+  RestoreMetadataOverrides?: { [key: string]: string | undefined } | undefined;
   RestoreTestingPlanName: string;
   RestoreTestingSelectionName: string;
-  ValidationWindowHours?: number;
+  ValidationWindowHours?: number | undefined;
 }
 export interface GetRestoreTestingSelectionOutput {
   RestoreTestingSelection: RestoreTestingSelectionForGet;
 }
 export interface GetSupportedResourceTypesRequest {}
 export interface GetSupportedResourceTypesOutput {
-  ResourceTypes?: string[];
+  ResourceTypes?: string[] | undefined;
 }
 export interface GetTieringConfigurationInput {
   TieringConfigurationName: string;
 }
 export interface TieringConfiguration {
   TieringConfigurationName: string;
-  TieringConfigurationArn?: string;
+  TieringConfigurationArn?: string | undefined;
   BackupVaultName: string;
   ResourceSelection: ResourceSelection[];
-  CreatorRequestId?: string;
-  CreationTime?: Date;
-  LastUpdatedTime?: Date;
+  CreatorRequestId?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export interface GetTieringConfigurationOutput {
-  TieringConfiguration?: TieringConfiguration;
+  TieringConfiguration?: TieringConfiguration | undefined;
 }
 export type ListBackupAccessPointsRequestMaxResultsInteger = number;
 export interface ListBackupAccessPointsRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListAccessPointsMember {
   AccessPointArn: string;
   AccessPointMetadata: { [key: string]: string | undefined };
-  BackupVaultArn?: string;
+  BackupVaultArn?: string | undefined;
   BackupVaultName: string;
   CreationTime: Date;
   Name: string;
@@ -1315,85 +1360,85 @@ export interface ListAccessPointsMember {
   ResourceArn: string;
   ResourceType: string;
   Status: AccessPointStatus;
-  StatusMessage?: string;
+  StatusMessage?: string | undefined;
 }
 export type BackupAccessPoints = ListAccessPointsMember[];
 export interface ListBackupAccessPointsResponse {
   BackupAccessPoints: ListAccessPointsMember[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ListBackupAccessPointsByRecoveryPointRequestMaxResultsInteger = number;
 export interface ListBackupAccessPointsByRecoveryPointRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
   RecoveryPointArn: string;
 }
 export interface ListBackupAccessPointsByRecoveryPointResponse {
   BackupAccessPoints: ListAccessPointsMember[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type ListBackupAccessPointsByResourceRequestMaxResultsInteger = number;
 export interface ListBackupAccessPointsByResourceRequest {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
   ResourceArn: string;
 }
 export interface ListBackupAccessPointsByResourceResponse {
   BackupAccessPoints: ListAccessPointsMember[];
-  NextToken?: string;
+  NextToken?: string | undefined;
 }
 export type MaxResults = number;
 export interface ListBackupJobsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  ByResourceArn?: string;
-  ByState?: BackupJobState;
-  ByBackupVaultName?: string;
-  ByCreatedBefore?: Date;
-  ByCreatedAfter?: Date;
-  ByResourceType?: string;
-  ByAccountId?: string;
-  ByCompleteAfter?: Date;
-  ByCompleteBefore?: Date;
-  ByParentJobId?: string;
-  ByMessageCategory?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ByResourceArn?: string | undefined;
+  ByState?: BackupJobState | undefined;
+  ByBackupVaultName?: string | undefined;
+  ByCreatedBefore?: Date | undefined;
+  ByCreatedAfter?: Date | undefined;
+  ByResourceType?: string | undefined;
+  ByAccountId?: string | undefined;
+  ByCompleteAfter?: Date | undefined;
+  ByCompleteBefore?: Date | undefined;
+  ByParentJobId?: string | undefined;
+  ByMessageCategory?: string | undefined;
 }
 export interface BackupJob {
-  AccountId?: string;
-  BackupJobId?: string;
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  VaultType?: string;
-  VaultLockState?: string;
-  RecoveryPointArn?: string;
-  RecoveryPointLifecycle?: Lifecycle;
-  EncryptionKeyArn?: string;
-  IsEncrypted?: boolean;
-  ResourceArn?: string;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  State?: BackupJobState;
-  StatusMessage?: string;
-  PercentDone?: string;
-  BackupSizeInBytes?: number;
-  IamRoleArn?: string;
-  CreatedBy?: RecoveryPointCreator;
-  ExpectedCompletionDate?: Date;
-  StartBy?: Date;
-  ResourceType?: string;
-  BytesTransferred?: number;
-  BackupOptions?: { [key: string]: string | undefined };
-  BackupType?: string;
-  ParentJobId?: string;
-  IsParent?: boolean;
-  ResourceName?: string;
-  InitiationDate?: Date;
-  MessageCategory?: string;
+  AccountId?: string | undefined;
+  BackupJobId?: string | undefined;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  VaultType?: string | undefined;
+  VaultLockState?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  RecoveryPointLifecycle?: Lifecycle | undefined;
+  EncryptionKeyArn?: string | undefined;
+  IsEncrypted?: boolean | undefined;
+  ResourceArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  State?: BackupJobState | undefined;
+  StatusMessage?: string | undefined;
+  PercentDone?: string | undefined;
+  BackupSizeInBytes?: number | undefined;
+  IamRoleArn?: string | undefined;
+  CreatedBy?: RecoveryPointCreator | undefined;
+  ExpectedCompletionDate?: Date | undefined;
+  StartBy?: Date | undefined;
+  ResourceType?: string | undefined;
+  BytesTransferred?: number | undefined;
+  BackupOptions?: { [key: string]: string | undefined } | undefined;
+  BackupType?: string | undefined;
+  ParentJobId?: string | undefined;
+  IsParent?: boolean | undefined;
+  ResourceName?: string | undefined;
+  InitiationDate?: Date | undefined;
+  MessageCategory?: string | undefined;
 }
 export type BackupJobsList = BackupJob[];
 export interface ListBackupJobsOutput {
-  BackupJobs?: BackupJob[];
-  NextToken?: string;
+  BackupJobs?: BackupJob[] | undefined;
+  NextToken?: string | undefined;
 }
 export type BackupJobStatus =
   | "CREATED"
@@ -1411,139 +1456,140 @@ export type BackupJobStatus =
 export type MessageCategory = string;
 export type AggregationPeriod = "ONE_DAY" | "SEVEN_DAYS" | "FOURTEEN_DAYS" | (string & {});
 export interface ListBackupJobSummariesInput {
-  AccountId?: string;
-  State?: BackupJobStatus;
-  ResourceType?: string;
-  MessageCategory?: string;
-  AggregationPeriod?: AggregationPeriod;
-  MaxResults?: number;
-  NextToken?: string;
+  AccountId?: string | undefined;
+  State?: BackupJobStatus | undefined;
+  ResourceType?: string | undefined;
+  MessageCategory?: string | undefined;
+  AggregationPeriod?: AggregationPeriod | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type Region = string;
 export interface BackupJobSummary {
-  Region?: string;
-  AccountId?: string;
-  State?: BackupJobStatus;
-  ResourceType?: string;
-  MessageCategory?: string;
-  Count?: number;
-  StartTime?: Date;
-  EndTime?: Date;
+  Region?: string | undefined;
+  AccountId?: string | undefined;
+  State?: BackupJobStatus | undefined;
+  ResourceType?: string | undefined;
+  MessageCategory?: string | undefined;
+  Count?: number | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
 }
 export type BackupJobSummaryList = BackupJobSummary[];
 export interface ListBackupJobSummariesOutput {
-  BackupJobSummaries?: BackupJobSummary[];
-  AggregationPeriod?: string;
-  NextToken?: string;
+  BackupJobSummaries?: BackupJobSummary[] | undefined;
+  AggregationPeriod?: string | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListBackupPlansInput {
-  NextToken?: string;
-  MaxResults?: number;
-  IncludeDeleted?: boolean;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  IncludeDeleted?: boolean | undefined;
 }
 export interface BackupPlansListMember {
-  BackupPlanArn?: string;
-  BackupPlanId?: string;
-  CreationDate?: Date;
-  DeletionDate?: Date;
-  VersionId?: string;
-  BackupPlanName?: string;
-  CreatorRequestId?: string;
-  LastExecutionDate?: Date;
-  AdvancedBackupSettings?: AdvancedBackupSetting[];
+  BackupPlanArn?: string | undefined;
+  BackupPlanId?: string | undefined;
+  CreationDate?: Date | undefined;
+  DeletionDate?: Date | undefined;
+  VersionId?: string | undefined;
+  BackupPlanName?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  LastExecutionDate?: Date | undefined;
+  AdvancedBackupSettings?: AdvancedBackupSetting[] | undefined;
 }
 export type BackupPlansList = BackupPlansListMember[];
 export interface ListBackupPlansOutput {
-  NextToken?: string;
-  BackupPlansList?: BackupPlansListMember[];
+  NextToken?: string | undefined;
+  BackupPlansList?: BackupPlansListMember[] | undefined;
 }
 export interface ListBackupPlanTemplatesInput {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BackupPlanTemplatesListMember {
-  BackupPlanTemplateId?: string;
-  BackupPlanTemplateName?: string;
+  BackupPlanTemplateId?: string | undefined;
+  BackupPlanTemplateName?: string | undefined;
 }
 export type BackupPlanTemplatesList = BackupPlanTemplatesListMember[];
 export interface ListBackupPlanTemplatesOutput {
-  NextToken?: string;
-  BackupPlanTemplatesList?: BackupPlanTemplatesListMember[];
+  NextToken?: string | undefined;
+  BackupPlanTemplatesList?: BackupPlanTemplatesListMember[] | undefined;
 }
 export interface ListBackupPlanVersionsInput {
   BackupPlanId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type BackupPlanVersionsList = BackupPlansListMember[];
 export interface ListBackupPlanVersionsOutput {
-  NextToken?: string;
-  BackupPlanVersionsList?: BackupPlansListMember[];
+  NextToken?: string | undefined;
+  BackupPlanVersionsList?: BackupPlansListMember[] | undefined;
 }
 export interface ListBackupSelectionsInput {
   BackupPlanId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BackupSelectionsListMember {
-  SelectionId?: string;
-  SelectionName?: string;
-  BackupPlanId?: string;
-  CreationDate?: Date;
-  CreatorRequestId?: string;
-  IamRoleArn?: string;
+  SelectionId?: string | undefined;
+  SelectionName?: string | undefined;
+  BackupPlanId?: string | undefined;
+  CreationDate?: Date | undefined;
+  CreatorRequestId?: string | undefined;
+  IamRoleArn?: string | undefined;
 }
 export type BackupSelectionsList = BackupSelectionsListMember[];
 export interface ListBackupSelectionsOutput {
-  NextToken?: string;
-  BackupSelectionsList?: BackupSelectionsListMember[];
+  NextToken?: string | undefined;
+  BackupSelectionsList?: BackupSelectionsListMember[] | undefined;
 }
 export interface ListBackupVaultsInput {
-  ByVaultType?: VaultType;
-  ByShared?: boolean;
-  NextToken?: string;
-  MaxResults?: number;
+  ByVaultType?: VaultType | undefined;
+  ByShared?: boolean | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface BackupVaultListMember {
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  VaultType?: VaultType;
-  VaultState?: VaultState;
-  CreationDate?: Date;
-  EncryptionKeyArn?: string;
-  CreatorRequestId?: string;
-  NumberOfRecoveryPoints?: number;
-  Locked?: boolean;
-  MinRetentionDays?: number;
-  MaxRetentionDays?: number;
-  LockDate?: Date;
-  EncryptionKeyType?: EncryptionKeyType;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  VaultType?: VaultType | undefined;
+  VaultState?: VaultState | undefined;
+  CreationDate?: Date | undefined;
+  EncryptionKeyArn?: string | undefined;
+  CreatorRequestId?: string | undefined;
+  NumberOfRecoveryPoints?: number | undefined;
+  Locked?: boolean | undefined;
+  MinRetentionDays?: number | undefined;
+  MaxRetentionDays?: number | undefined;
+  LockDate?: Date | undefined;
+  EncryptionKeyType?: EncryptionKeyType | undefined;
+  ApplianceArn?: string | undefined;
 }
 export type BackupVaultList = BackupVaultListMember[];
 export interface ListBackupVaultsOutput {
-  BackupVaultList?: BackupVaultListMember[];
-  NextToken?: string;
+  BackupVaultList?: BackupVaultListMember[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCopyJobsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  ByResourceArn?: string;
-  ByState?: CopyJobState;
-  ByCreatedBefore?: Date;
-  ByCreatedAfter?: Date;
-  ByResourceType?: string;
-  ByDestinationVaultArn?: string;
-  ByAccountId?: string;
-  ByCompleteBefore?: Date;
-  ByCompleteAfter?: Date;
-  ByParentJobId?: string;
-  ByMessageCategory?: string;
-  BySourceRecoveryPointArn?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ByResourceArn?: string | undefined;
+  ByState?: CopyJobState | undefined;
+  ByCreatedBefore?: Date | undefined;
+  ByCreatedAfter?: Date | undefined;
+  ByResourceType?: string | undefined;
+  ByDestinationVaultArn?: string | undefined;
+  ByAccountId?: string | undefined;
+  ByCompleteBefore?: Date | undefined;
+  ByCompleteAfter?: Date | undefined;
+  ByParentJobId?: string | undefined;
+  ByMessageCategory?: string | undefined;
+  BySourceRecoveryPointArn?: string | undefined;
 }
 export type CopyJobsList = CopyJob[];
 export interface ListCopyJobsOutput {
-  CopyJobs?: CopyJob[];
-  NextToken?: string;
+  CopyJobs?: CopyJob[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CopyJobStatus =
   | "CREATED"
@@ -1559,315 +1605,315 @@ export type CopyJobStatus =
   | "ANY"
   | (string & {});
 export interface ListCopyJobSummariesInput {
-  AccountId?: string;
-  State?: CopyJobStatus;
-  ResourceType?: string;
-  MessageCategory?: string;
-  AggregationPeriod?: AggregationPeriod;
-  MaxResults?: number;
-  NextToken?: string;
+  AccountId?: string | undefined;
+  State?: CopyJobStatus | undefined;
+  ResourceType?: string | undefined;
+  MessageCategory?: string | undefined;
+  AggregationPeriod?: AggregationPeriod | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface CopyJobSummary {
-  Region?: string;
-  AccountId?: string;
-  State?: CopyJobStatus;
-  ResourceType?: string;
-  MessageCategory?: string;
-  Count?: number;
-  StartTime?: Date;
-  EndTime?: Date;
+  Region?: string | undefined;
+  AccountId?: string | undefined;
+  State?: CopyJobStatus | undefined;
+  ResourceType?: string | undefined;
+  MessageCategory?: string | undefined;
+  Count?: number | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
 }
 export type CopyJobSummaryList = CopyJobSummary[];
 export interface ListCopyJobSummariesOutput {
-  CopyJobSummaries?: CopyJobSummary[];
-  AggregationPeriod?: string;
-  NextToken?: string;
+  CopyJobSummaries?: CopyJobSummary[] | undefined;
+  AggregationPeriod?: string | undefined;
+  NextToken?: string | undefined;
 }
 export type MaxFrameworkInputs = number;
 export interface ListFrameworksInput {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface Framework {
-  FrameworkName?: string;
-  FrameworkArn?: string;
-  FrameworkDescription?: string;
-  NumberOfControls?: number;
-  CreationTime?: Date;
-  DeploymentStatus?: string;
+  FrameworkName?: string | undefined;
+  FrameworkArn?: string | undefined;
+  FrameworkDescription?: string | undefined;
+  NumberOfControls?: number | undefined;
+  CreationTime?: Date | undefined;
+  DeploymentStatus?: string | undefined;
 }
 export type FrameworkList = Framework[];
 export interface ListFrameworksOutput {
-  Frameworks?: Framework[];
-  NextToken?: string;
+  Frameworks?: Framework[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListIndexedRecoveryPointsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  SourceResourceArn?: string;
-  CreatedBefore?: Date;
-  CreatedAfter?: Date;
-  ResourceType?: string;
-  IndexStatus?: IndexStatus;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  SourceResourceArn?: string | undefined;
+  CreatedBefore?: Date | undefined;
+  CreatedAfter?: Date | undefined;
+  ResourceType?: string | undefined;
+  IndexStatus?: IndexStatus | undefined;
 }
 export interface IndexedRecoveryPoint {
-  RecoveryPointArn?: string;
-  SourceResourceArn?: string;
-  IamRoleArn?: string;
-  BackupCreationDate?: Date;
-  ResourceType?: string;
-  IndexCreationDate?: Date;
-  IndexStatus?: IndexStatus;
-  IndexStatusMessage?: string;
-  BackupVaultArn?: string;
+  RecoveryPointArn?: string | undefined;
+  SourceResourceArn?: string | undefined;
+  IamRoleArn?: string | undefined;
+  BackupCreationDate?: Date | undefined;
+  ResourceType?: string | undefined;
+  IndexCreationDate?: Date | undefined;
+  IndexStatus?: IndexStatus | undefined;
+  IndexStatusMessage?: string | undefined;
+  BackupVaultArn?: string | undefined;
 }
 export type IndexedRecoveryPointList = IndexedRecoveryPoint[];
 export interface ListIndexedRecoveryPointsOutput {
-  IndexedRecoveryPoints?: IndexedRecoveryPoint[];
-  NextToken?: string;
+  IndexedRecoveryPoints?: IndexedRecoveryPoint[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListLegalHoldsInput {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface LegalHold {
-  Title?: string;
-  Status?: LegalHoldStatus;
-  Description?: string;
-  LegalHoldId?: string;
-  LegalHoldArn?: string;
-  CreationDate?: Date;
-  CancellationDate?: Date;
+  Title?: string | undefined;
+  Status?: LegalHoldStatus | undefined;
+  Description?: string | undefined;
+  LegalHoldId?: string | undefined;
+  LegalHoldArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CancellationDate?: Date | undefined;
 }
 export type LegalHoldsList = LegalHold[];
 export interface ListLegalHoldsOutput {
-  NextToken?: string;
-  LegalHolds?: LegalHold[];
+  NextToken?: string | undefined;
+  LegalHolds?: LegalHold[] | undefined;
 }
 export interface ListProtectedResourcesInput {
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ProtectedResource {
-  ResourceArn?: string;
-  ResourceType?: string;
-  LastBackupTime?: Date;
-  ResourceName?: string;
-  LastBackupVaultArn?: string;
-  LastRecoveryPointArn?: string;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  LastBackupTime?: Date | undefined;
+  ResourceName?: string | undefined;
+  LastBackupVaultArn?: string | undefined;
+  LastRecoveryPointArn?: string | undefined;
 }
 export type ProtectedResourcesList = ProtectedResource[];
 export interface ListProtectedResourcesOutput {
-  Results?: ProtectedResource[];
-  NextToken?: string;
+  Results?: ProtectedResource[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListProtectedResourcesByBackupVaultInput {
   BackupVaultName: string;
-  BackupVaultAccountId?: string;
-  NextToken?: string;
-  MaxResults?: number;
+  BackupVaultAccountId?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListProtectedResourcesByBackupVaultOutput {
-  Results?: ProtectedResource[];
-  NextToken?: string;
+  Results?: ProtectedResource[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRecoveryPointsByBackupVaultInput {
   BackupVaultName: string;
-  BackupVaultAccountId?: string;
-  NextToken?: string;
-  MaxResults?: number;
-  ByResourceArn?: string;
-  ByResourceType?: string;
-  ByBackupPlanId?: string;
-  ByCreatedBefore?: Date;
-  ByCreatedAfter?: Date;
-  ByParentRecoveryPointArn?: string;
+  BackupVaultAccountId?: string | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ByResourceArn?: string | undefined;
+  ByResourceType?: string | undefined;
+  ByBackupPlanId?: string | undefined;
+  ByCreatedBefore?: Date | undefined;
+  ByCreatedAfter?: Date | undefined;
+  ByParentRecoveryPointArn?: string | undefined;
 }
 export interface AggregatedScanResult {
-  FailedScan?: boolean;
-  Findings?: ScanFinding[];
-  LastComputed?: Date;
+  FailedScan?: boolean | undefined;
+  Findings?: ScanFinding[] | undefined;
+  LastComputed?: Date | undefined;
 }
 export interface RecoveryPointByBackupVault {
-  RecoveryPointArn?: string;
-  BackupVaultName?: string;
-  BackupVaultArn?: string;
-  SourceBackupVaultArn?: string;
-  ResourceArn?: string;
-  ResourceType?: string;
-  CreatedBy?: RecoveryPointCreator;
-  IamRoleArn?: string;
-  Status?: RecoveryPointStatus;
-  StatusMessage?: string;
-  CreationDate?: Date;
-  InitiationDate?: Date;
-  CompletionDate?: Date;
-  BackupSizeInBytes?: number;
-  CalculatedLifecycle?: CalculatedLifecycle;
-  Lifecycle?: Lifecycle;
-  EncryptionKeyArn?: string;
-  IsEncrypted?: boolean;
-  LastRestoreTime?: Date;
-  ParentRecoveryPointArn?: string;
-  CompositeMemberIdentifier?: string;
-  IsParent?: boolean;
-  ResourceName?: string;
-  VaultType?: VaultType;
-  IndexStatus?: IndexStatus;
-  IndexStatusMessage?: string;
-  EncryptionKeyType?: EncryptionKeyType;
-  AggregatedScanResult?: AggregatedScanResult;
+  RecoveryPointArn?: string | undefined;
+  BackupVaultName?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  SourceBackupVaultArn?: string | undefined;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  CreatedBy?: RecoveryPointCreator | undefined;
+  IamRoleArn?: string | undefined;
+  Status?: RecoveryPointStatus | undefined;
+  StatusMessage?: string | undefined;
+  CreationDate?: Date | undefined;
+  InitiationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  BackupSizeInBytes?: number | undefined;
+  CalculatedLifecycle?: CalculatedLifecycle | undefined;
+  Lifecycle?: Lifecycle | undefined;
+  EncryptionKeyArn?: string | undefined;
+  IsEncrypted?: boolean | undefined;
+  LastRestoreTime?: Date | undefined;
+  ParentRecoveryPointArn?: string | undefined;
+  CompositeMemberIdentifier?: string | undefined;
+  IsParent?: boolean | undefined;
+  ResourceName?: string | undefined;
+  VaultType?: VaultType | undefined;
+  IndexStatus?: IndexStatus | undefined;
+  IndexStatusMessage?: string | undefined;
+  EncryptionKeyType?: EncryptionKeyType | undefined;
+  AggregatedScanResult?: AggregatedScanResult | undefined;
 }
 export type RecoveryPointByBackupVaultList = RecoveryPointByBackupVault[];
 export interface ListRecoveryPointsByBackupVaultOutput {
-  NextToken?: string;
-  RecoveryPoints?: RecoveryPointByBackupVault[];
+  NextToken?: string | undefined;
+  RecoveryPoints?: RecoveryPointByBackupVault[] | undefined;
 }
 export interface ListRecoveryPointsByLegalHoldInput {
   LegalHoldId: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface RecoveryPointMember {
-  RecoveryPointArn?: string;
-  ResourceArn?: string;
-  ResourceType?: string;
-  BackupVaultName?: string;
+  RecoveryPointArn?: string | undefined;
+  ResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  BackupVaultName?: string | undefined;
 }
 export type RecoveryPointsList = RecoveryPointMember[];
 export interface ListRecoveryPointsByLegalHoldOutput {
-  RecoveryPoints?: RecoveryPointMember[];
-  NextToken?: string;
+  RecoveryPoints?: RecoveryPointMember[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRecoveryPointsByResourceInput {
   ResourceArn: string;
-  NextToken?: string;
-  MaxResults?: number;
-  ManagedByAWSBackupOnly?: boolean;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ManagedByAWSBackupOnly?: boolean | undefined;
 }
 export interface RecoveryPointByResource {
-  RecoveryPointArn?: string;
-  CreationDate?: Date;
-  Status?: RecoveryPointStatus;
-  StatusMessage?: string;
-  EncryptionKeyArn?: string;
-  BackupSizeBytes?: number;
-  BackupVaultName?: string;
-  IsParent?: boolean;
-  ParentRecoveryPointArn?: string;
-  ResourceName?: string;
-  VaultType?: VaultType;
-  IndexStatus?: IndexStatus;
-  IndexStatusMessage?: string;
-  EncryptionKeyType?: EncryptionKeyType;
-  AggregatedScanResult?: AggregatedScanResult;
+  RecoveryPointArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  Status?: RecoveryPointStatus | undefined;
+  StatusMessage?: string | undefined;
+  EncryptionKeyArn?: string | undefined;
+  BackupSizeBytes?: number | undefined;
+  BackupVaultName?: string | undefined;
+  IsParent?: boolean | undefined;
+  ParentRecoveryPointArn?: string | undefined;
+  ResourceName?: string | undefined;
+  VaultType?: VaultType | undefined;
+  IndexStatus?: IndexStatus | undefined;
+  IndexStatusMessage?: string | undefined;
+  EncryptionKeyType?: EncryptionKeyType | undefined;
+  AggregatedScanResult?: AggregatedScanResult | undefined;
 }
 export type RecoveryPointByResourceList = RecoveryPointByResource[];
 export interface ListRecoveryPointsByResourceOutput {
-  NextToken?: string;
-  RecoveryPoints?: RecoveryPointByResource[];
+  NextToken?: string | undefined;
+  RecoveryPoints?: RecoveryPointByResource[] | undefined;
 }
 export interface ListReportJobsInput {
-  ByReportPlanName?: string;
-  ByCreationBefore?: Date;
-  ByCreationAfter?: Date;
-  ByStatus?: string;
-  MaxResults?: number;
-  NextToken?: string;
+  ByReportPlanName?: string | undefined;
+  ByCreationBefore?: Date | undefined;
+  ByCreationAfter?: Date | undefined;
+  ByStatus?: string | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ReportJobList = ReportJob[];
 export interface ListReportJobsOutput {
-  ReportJobs?: ReportJob[];
-  NextToken?: string;
+  ReportJobs?: ReportJob[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListReportPlansInput {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export type ReportPlanList = ReportPlan[];
 export interface ListReportPlansOutput {
-  ReportPlans?: ReportPlan[];
-  NextToken?: string;
+  ReportPlans?: ReportPlan[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRestoreAccessBackupVaultsInput {
   BackupVaultName: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export type MpaRevokeSessionStatus = "PENDING" | "FAILED" | (string & {});
 export interface LatestRevokeRequest {
-  MpaSessionArn?: string;
-  Status?: MpaRevokeSessionStatus;
-  StatusMessage?: string;
-  InitiationDate?: Date;
-  ExpiryDate?: Date;
+  MpaSessionArn?: string | undefined;
+  Status?: MpaRevokeSessionStatus | undefined;
+  StatusMessage?: string | undefined;
+  InitiationDate?: Date | undefined;
+  ExpiryDate?: Date | undefined;
 }
 export interface RestoreAccessBackupVaultListMember {
-  RestoreAccessBackupVaultArn?: string;
-  CreationDate?: Date;
-  ApprovalDate?: Date;
-  VaultState?: VaultState;
-  LatestRevokeRequest?: LatestRevokeRequest;
+  RestoreAccessBackupVaultArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  ApprovalDate?: Date | undefined;
+  VaultState?: VaultState | undefined;
+  LatestRevokeRequest?: LatestRevokeRequest | undefined;
 }
 export type RestoreAccessBackupVaultList = RestoreAccessBackupVaultListMember[];
 export interface ListRestoreAccessBackupVaultsOutput {
-  NextToken?: string;
-  RestoreAccessBackupVaults?: RestoreAccessBackupVaultListMember[];
+  NextToken?: string | undefined;
+  RestoreAccessBackupVaults?: RestoreAccessBackupVaultListMember[] | undefined;
 }
 export interface ListRestoreJobsInput {
-  NextToken?: string;
-  MaxResults?: number;
-  ByAccountId?: string;
-  ByResourceType?: string;
-  ByCreatedBefore?: Date;
-  ByCreatedAfter?: Date;
-  ByStatus?: RestoreJobStatus;
-  ByCompleteBefore?: Date;
-  ByCompleteAfter?: Date;
-  ByRestoreTestingPlanArn?: string;
-  ByParentJobId?: string;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
+  ByAccountId?: string | undefined;
+  ByResourceType?: string | undefined;
+  ByCreatedBefore?: Date | undefined;
+  ByCreatedAfter?: Date | undefined;
+  ByStatus?: RestoreJobStatus | undefined;
+  ByCompleteBefore?: Date | undefined;
+  ByCompleteAfter?: Date | undefined;
+  ByRestoreTestingPlanArn?: string | undefined;
+  ByParentJobId?: string | undefined;
 }
 export interface RestoreJobsListMember {
-  AccountId?: string;
-  RestoreJobId?: string;
-  RecoveryPointArn?: string;
-  SourceResourceArn?: string;
-  BackupVaultArn?: string;
-  CreationDate?: Date;
-  CompletionDate?: Date;
-  Status?: RestoreJobStatus;
-  StatusMessage?: string;
-  PercentDone?: string;
-  BackupSizeInBytes?: number;
-  IamRoleArn?: string;
-  ExpectedCompletionTimeMinutes?: number;
-  CreatedResourceArn?: string;
-  ResourceType?: string;
-  RecoveryPointCreationDate?: Date;
-  IsParent?: boolean;
-  ParentJobId?: string;
-  CreatedBy?: RestoreJobCreator;
-  ValidationStatus?: RestoreValidationStatus;
-  ValidationStatusMessage?: string;
-  DeletionStatus?: RestoreDeletionStatus;
-  DeletionStatusMessage?: string;
+  AccountId?: string | undefined;
+  RestoreJobId?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  SourceResourceArn?: string | undefined;
+  BackupVaultArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  CompletionDate?: Date | undefined;
+  Status?: RestoreJobStatus | undefined;
+  StatusMessage?: string | undefined;
+  PercentDone?: string | undefined;
+  BackupSizeInBytes?: number | undefined;
+  IamRoleArn?: string | undefined;
+  ExpectedCompletionTimeMinutes?: number | undefined;
+  CreatedResourceArn?: string | undefined;
+  ResourceType?: string | undefined;
+  RecoveryPointCreationDate?: Date | undefined;
+  IsParent?: boolean | undefined;
+  ParentJobId?: string | undefined;
+  CreatedBy?: RestoreJobCreator | undefined;
+  ValidationStatus?: RestoreValidationStatus | undefined;
+  ValidationStatusMessage?: string | undefined;
+  DeletionStatus?: RestoreDeletionStatus | undefined;
+  DeletionStatusMessage?: string | undefined;
 }
 export type RestoreJobsList = RestoreJobsListMember[];
 export interface ListRestoreJobsOutput {
-  RestoreJobs?: RestoreJobsListMember[];
-  NextToken?: string;
+  RestoreJobs?: RestoreJobsListMember[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListRestoreJobsByProtectedResourceInput {
   ResourceArn: string;
-  ByStatus?: RestoreJobStatus;
-  ByRecoveryPointCreationDateAfter?: Date;
-  ByRecoveryPointCreationDateBefore?: Date;
-  NextToken?: string;
-  MaxResults?: number;
+  ByStatus?: RestoreJobStatus | undefined;
+  ByRecoveryPointCreationDateAfter?: Date | undefined;
+  ByRecoveryPointCreationDateBefore?: Date | undefined;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListRestoreJobsByProtectedResourceOutput {
-  RestoreJobs?: RestoreJobsListMember[];
-  NextToken?: string;
+  RestoreJobs?: RestoreJobsListMember[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RestoreJobState =
   | "CREATED"
@@ -1880,52 +1926,52 @@ export type RestoreJobState =
   | "ANY"
   | (string & {});
 export interface ListRestoreJobSummariesInput {
-  AccountId?: string;
-  State?: RestoreJobState;
-  ResourceType?: string;
-  AggregationPeriod?: AggregationPeriod;
-  MaxResults?: number;
-  NextToken?: string;
+  AccountId?: string | undefined;
+  State?: RestoreJobState | undefined;
+  ResourceType?: string | undefined;
+  AggregationPeriod?: AggregationPeriod | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RestoreJobSummary {
-  Region?: string;
-  AccountId?: string;
-  State?: RestoreJobState;
-  ResourceType?: string;
-  Count?: number;
-  StartTime?: Date;
-  EndTime?: Date;
+  Region?: string | undefined;
+  AccountId?: string | undefined;
+  State?: RestoreJobState | undefined;
+  ResourceType?: string | undefined;
+  Count?: number | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
 }
 export type RestoreJobSummaryList = RestoreJobSummary[];
 export interface ListRestoreJobSummariesOutput {
-  RestoreJobSummaries?: RestoreJobSummary[];
-  AggregationPeriod?: string;
-  NextToken?: string;
+  RestoreJobSummaries?: RestoreJobSummary[] | undefined;
+  AggregationPeriod?: string | undefined;
+  NextToken?: string | undefined;
 }
 export type ListRestoreTestingPlansInputMaxResultsInteger = number;
 export interface ListRestoreTestingPlansInput {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface RestoreTestingPlanForList {
   CreationTime: Date;
-  LastExecutionTime?: Date;
-  LastUpdateTime?: Date;
+  LastExecutionTime?: Date | undefined;
+  LastUpdateTime?: Date | undefined;
   RestoreTestingPlanArn: string;
   RestoreTestingPlanName: string;
   ScheduleExpression: string;
-  ScheduleExpressionTimezone?: string;
-  StartWindowHours?: number;
+  ScheduleExpressionTimezone?: string | undefined;
+  StartWindowHours?: number | undefined;
 }
 export type RestoreTestingPlans = RestoreTestingPlanForList[];
 export interface ListRestoreTestingPlansOutput {
-  NextToken?: string;
+  NextToken?: string | undefined;
   RestoreTestingPlans: RestoreTestingPlanForList[];
 }
 export type ListRestoreTestingSelectionsInputMaxResultsInteger = number;
 export interface ListRestoreTestingSelectionsInput {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
   RestoreTestingPlanName: string;
 }
 export interface RestoreTestingSelectionForList {
@@ -1934,35 +1980,35 @@ export interface RestoreTestingSelectionForList {
   ProtectedResourceType: string;
   RestoreTestingPlanName: string;
   RestoreTestingSelectionName: string;
-  ValidationWindowHours?: number;
+  ValidationWindowHours?: number | undefined;
 }
 export type RestoreTestingSelections = RestoreTestingSelectionForList[];
 export interface ListRestoreTestingSelectionsOutput {
-  NextToken?: string;
+  NextToken?: string | undefined;
   RestoreTestingSelections: RestoreTestingSelectionForList[];
 }
 export type ListScanJobsInputMaxResultsInteger = number;
 export interface ListScanJobsInput {
-  ByAccountId?: string;
-  ByBackupVaultName?: string;
-  ByCompleteAfter?: Date;
-  ByCompleteBefore?: Date;
-  ByMalwareScanner?: MalwareScanner;
-  ByRecoveryPointArn?: string;
-  ByResourceArn?: string;
-  ByResourceType?: ScanResourceType;
-  ByScanResultStatus?: ScanResultStatus;
-  ByState?: ScanState;
-  MaxResults?: number;
-  NextToken?: string;
+  ByAccountId?: string | undefined;
+  ByBackupVaultName?: string | undefined;
+  ByCompleteAfter?: Date | undefined;
+  ByCompleteBefore?: Date | undefined;
+  ByMalwareScanner?: MalwareScanner | undefined;
+  ByRecoveryPointArn?: string | undefined;
+  ByResourceArn?: string | undefined;
+  ByResourceType?: ScanResourceType | undefined;
+  ByScanResultStatus?: ScanResultStatus | undefined;
+  ByState?: ScanState | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ScanJob {
   AccountId: string;
   BackupVaultArn: string;
   BackupVaultName: string;
-  CompletionDate?: Date;
-  ContinuousScanEndTime?: Date;
-  ContinuousScanStartTime?: Date;
+  CompletionDate?: Date | undefined;
+  ContinuousScanEndTime?: Date | undefined;
+  ContinuousScanStartTime?: Date | undefined;
   CreatedBy: ScanJobCreator;
   CreationDate: Date;
   IamRoleArn: string;
@@ -1971,18 +2017,18 @@ export interface ScanJob {
   ResourceArn: string;
   ResourceName: string;
   ResourceType: ScanResourceType;
-  ScanBaseRecoveryPointArn?: string;
-  ScanId?: string;
+  ScanBaseRecoveryPointArn?: string | undefined;
+  ScanId?: string | undefined;
   ScanJobId: string;
   ScanMode: ScanMode;
-  ScanResult?: ScanResultInfo;
+  ScanResult?: ScanResultInfo | undefined;
   ScannerRoleArn: string;
-  State?: ScanState;
-  StatusMessage?: string;
+  State?: ScanState | undefined;
+  StatusMessage?: string | undefined;
 }
 export type ScanJobs = ScanJob[];
 export interface ListScanJobsOutput {
-  NextToken?: string;
+  NextToken?: string | undefined;
   ScanJobs: ScanJob[];
 }
 export type ScanJobStatus =
@@ -1996,146 +2042,147 @@ export type ScanJobStatus =
   | "ANY"
   | (string & {});
 export interface ListScanJobSummariesInput {
-  AccountId?: string;
-  ResourceType?: string;
-  MalwareScanner?: MalwareScanner;
-  ScanResultStatus?: ScanResultStatus;
-  State?: ScanJobStatus;
-  AggregationPeriod?: AggregationPeriod;
-  MaxResults?: number;
-  NextToken?: string;
+  AccountId?: string | undefined;
+  ResourceType?: string | undefined;
+  MalwareScanner?: MalwareScanner | undefined;
+  ScanResultStatus?: ScanResultStatus | undefined;
+  State?: ScanJobStatus | undefined;
+  AggregationPeriod?: AggregationPeriod | undefined;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface ScanJobSummary {
-  Region?: string;
-  AccountId?: string;
-  State?: ScanJobStatus;
-  ResourceType?: string;
-  Count?: number;
-  StartTime?: Date;
-  EndTime?: Date;
-  MalwareScanner?: MalwareScanner;
-  ScanResultStatus?: ScanResultStatus;
+  Region?: string | undefined;
+  AccountId?: string | undefined;
+  State?: ScanJobStatus | undefined;
+  ResourceType?: string | undefined;
+  Count?: number | undefined;
+  StartTime?: Date | undefined;
+  EndTime?: Date | undefined;
+  MalwareScanner?: MalwareScanner | undefined;
+  ScanResultStatus?: ScanResultStatus | undefined;
 }
 export type ScanJobSummaryList = ScanJobSummary[];
 export interface ListScanJobSummariesOutput {
-  ScanJobSummaries?: ScanJobSummary[];
-  AggregationPeriod?: string;
-  NextToken?: string;
+  ScanJobSummaries?: ScanJobSummary[] | undefined;
+  AggregationPeriod?: string | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsInput {
   ResourceArn: string;
-  NextToken?: string;
-  MaxResults?: number;
+  NextToken?: string | undefined;
+  MaxResults?: number | undefined;
 }
 export interface ListTagsOutput {
-  NextToken?: string;
-  Tags?: { [key: string]: string | undefined };
+  NextToken?: string | undefined;
+  Tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface ListTieringConfigurationsInput {
-  MaxResults?: number;
-  NextToken?: string;
+  MaxResults?: number | undefined;
+  NextToken?: string | undefined;
 }
 export interface TieringConfigurationsListMember {
-  TieringConfigurationArn?: string;
-  TieringConfigurationName?: string;
-  BackupVaultName?: string;
-  CreationTime?: Date;
-  LastUpdatedTime?: Date;
+  TieringConfigurationArn?: string | undefined;
+  TieringConfigurationName?: string | undefined;
+  BackupVaultName?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export type TieringConfigurationsList = TieringConfigurationsListMember[];
 export interface ListTieringConfigurationsOutput {
-  TieringConfigurations?: TieringConfigurationsListMember[];
-  NextToken?: string;
+  TieringConfigurations?: TieringConfigurationsListMember[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface PutBackupVaultAccessPolicyInput {
   BackupVaultName: string;
-  Policy?: string;
+  Policy?: string | undefined;
 }
 export interface PutBackupVaultAccessPolicyResponse {}
 export interface PutBackupVaultLockConfigurationInput {
   BackupVaultName: string;
-  MinRetentionDays?: number;
-  MaxRetentionDays?: number;
-  ChangeableForDays?: number;
+  MinRetentionDays?: number | undefined;
+  MaxRetentionDays?: number | undefined;
+  ChangeableForDays?: number | undefined;
 }
 export interface PutBackupVaultLockConfigurationResponse {}
 export interface PutBackupVaultNotificationsInput {
   BackupVaultName: string;
   SNSTopicArn: string;
   BackupVaultEvents: BackupVaultEvent[];
+  ReportsInS3?: ReportsInS3Configuration | undefined;
 }
 export interface PutBackupVaultNotificationsResponse {}
 export interface PutRestoreValidationResultInput {
   RestoreJobId: string;
   ValidationStatus: RestoreValidationStatus;
-  ValidationStatusMessage?: string;
+  ValidationStatusMessage?: string | undefined;
 }
 export interface PutRestoreValidationResultResponse {}
 export interface RevokeRestoreAccessBackupVaultInput {
   BackupVaultName: string;
   RestoreAccessBackupVaultArn: string;
-  RequesterComment?: string | redacted.Redacted<string>;
+  RequesterComment?: string | redacted.Redacted<string> | undefined;
 }
 export interface RevokeRestoreAccessBackupVaultResponse {}
 export type Index = "ENABLED" | "DISABLED" | (string & {});
 export interface StartBackupJobInput {
   BackupVaultName: string;
-  LogicallyAirGappedBackupVaultArn?: string;
+  LogicallyAirGappedBackupVaultArn?: string | undefined;
   ResourceArn: string;
   IamRoleArn: string;
-  IdempotencyToken?: string;
-  StartWindowMinutes?: number;
-  CompleteWindowMinutes?: number;
-  Lifecycle?: Lifecycle;
-  RecoveryPointTags?: { [key: string]: string | undefined };
-  BackupOptions?: { [key: string]: string | undefined };
-  Index?: Index;
+  IdempotencyToken?: string | undefined;
+  StartWindowMinutes?: number | undefined;
+  CompleteWindowMinutes?: number | undefined;
+  Lifecycle?: Lifecycle | undefined;
+  RecoveryPointTags?: { [key: string]: string | undefined } | undefined;
+  BackupOptions?: { [key: string]: string | undefined } | undefined;
+  Index?: Index | undefined;
 }
 export interface StartBackupJobOutput {
-  BackupJobId?: string;
-  RecoveryPointArn?: string;
-  CreationDate?: Date;
-  IsParent?: boolean;
+  BackupJobId?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  IsParent?: boolean | undefined;
 }
 export interface StartCopyJobInput {
   RecoveryPointArn: string;
   SourceBackupVaultName: string;
   DestinationBackupVaultArn: string;
   IamRoleArn: string;
-  IdempotencyToken?: string;
-  Lifecycle?: Lifecycle;
+  IdempotencyToken?: string | undefined;
+  Lifecycle?: Lifecycle | undefined;
 }
 export interface StartCopyJobOutput {
-  CopyJobId?: string;
-  CreationDate?: Date;
-  IsParent?: boolean;
+  CopyJobId?: string | undefined;
+  CreationDate?: Date | undefined;
+  IsParent?: boolean | undefined;
 }
 export interface StartReportJobInput {
   ReportPlanName: string;
-  IdempotencyToken?: string;
+  IdempotencyToken?: string | undefined;
 }
 export interface StartReportJobOutput {
-  ReportJobId?: string;
+  ReportJobId?: string | undefined;
 }
 export interface StartRestoreJobInput {
   RecoveryPointArn: string;
   Metadata: { [key: string]: string | undefined };
-  IamRoleArn?: string;
-  IdempotencyToken?: string;
-  ResourceType?: string;
-  CopySourceTagsToRestoredResource?: boolean;
+  IamRoleArn?: string | undefined;
+  IdempotencyToken?: string | undefined;
+  ResourceType?: string | undefined;
+  CopySourceTagsToRestoredResource?: boolean | undefined;
 }
 export interface StartRestoreJobOutput {
-  RestoreJobId?: string;
+  RestoreJobId?: string | undefined;
 }
 export interface StartScanJobInput {
   BackupVaultName: string;
-  ContinuousScanEndTime?: Date;
+  ContinuousScanEndTime?: Date | undefined;
   IamRoleArn: string;
-  IdempotencyToken?: string;
+  IdempotencyToken?: string | undefined;
   MalwareScanner: MalwareScanner;
   RecoveryPointArn: string;
-  ScanBaseRecoveryPointArn?: string;
+  ScanBaseRecoveryPointArn?: string | undefined;
   ScanMode: ScanMode;
   ScannerRoleArn: string;
 }
@@ -2163,73 +2210,74 @@ export interface UpdateBackupPlanInput {
   BackupPlan: BackupPlanInput;
 }
 export interface UpdateBackupPlanOutput {
-  BackupPlanId?: string;
-  BackupPlanArn?: string;
-  CreationDate?: Date;
-  VersionId?: string;
-  AdvancedBackupSettings?: AdvancedBackupSetting[];
-  ScanSettings?: ScanSetting[];
+  BackupPlanId?: string | undefined;
+  BackupPlanArn?: string | undefined;
+  CreationDate?: Date | undefined;
+  VersionId?: string | undefined;
+  AdvancedBackupSettings?: AdvancedBackupSetting[] | undefined;
+  ScanSettings?: ScanSetting[] | undefined;
 }
 export interface UpdateFrameworkInput {
   FrameworkName: string;
-  FrameworkDescription?: string;
-  FrameworkControls?: FrameworkControl[];
-  IdempotencyToken?: string;
+  FrameworkDescription?: string | undefined;
+  FrameworkControls?: FrameworkControl[] | undefined;
+  IdempotencyToken?: string | undefined;
 }
 export interface UpdateFrameworkOutput {
-  FrameworkName?: string;
-  FrameworkArn?: string;
-  CreationTime?: Date;
+  FrameworkName?: string | undefined;
+  FrameworkArn?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface UpdateGlobalSettingsInput {
-  GlobalSettings?: { [key: string]: string | undefined };
+  GlobalSettings?: { [key: string]: string | undefined } | undefined;
 }
 export interface UpdateGlobalSettingsResponse {}
 export interface UpdateRecoveryPointIndexSettingsInput {
   BackupVaultName: string;
   RecoveryPointArn: string;
-  IamRoleArn?: string;
+  IamRoleArn?: string | undefined;
   Index: Index;
 }
 export interface UpdateRecoveryPointIndexSettingsOutput {
-  BackupVaultName?: string;
-  RecoveryPointArn?: string;
-  IndexStatus?: IndexStatus;
-  Index?: Index;
+  BackupVaultName?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  IndexStatus?: IndexStatus | undefined;
+  Index?: Index | undefined;
 }
 export interface UpdateRecoveryPointLifecycleInput {
   BackupVaultName: string;
   RecoveryPointArn: string;
-  Lifecycle?: Lifecycle;
+  Lifecycle?: Lifecycle | undefined;
 }
 export interface UpdateRecoveryPointLifecycleOutput {
-  BackupVaultArn?: string;
-  RecoveryPointArn?: string;
-  Lifecycle?: Lifecycle;
-  CalculatedLifecycle?: CalculatedLifecycle;
+  BackupVaultArn?: string | undefined;
+  RecoveryPointArn?: string | undefined;
+  Lifecycle?: Lifecycle | undefined;
+  CalculatedLifecycle?: CalculatedLifecycle | undefined;
 }
 export interface UpdateRegionSettingsInput {
-  ResourceTypeOptInPreference?: { [key: string]: boolean | undefined };
-  ResourceTypeManagementPreference?: { [key: string]: boolean | undefined };
+  ResourceTypeOptInPreference?: { [key: string]: boolean | undefined } | undefined;
+  ResourceTypeManagementPreference?: { [key: string]: boolean | undefined } | undefined;
+  ResourceTypeOptInIncremental?: { [key: string]: boolean | undefined } | undefined;
 }
 export interface UpdateRegionSettingsResponse {}
 export interface UpdateReportPlanInput {
   ReportPlanName: string;
-  ReportPlanDescription?: string;
-  ReportDeliveryChannel?: ReportDeliveryChannel;
-  ReportSetting?: ReportSetting;
-  IdempotencyToken?: string;
+  ReportPlanDescription?: string | undefined;
+  ReportDeliveryChannel?: ReportDeliveryChannel | undefined;
+  ReportSetting?: ReportSetting | undefined;
+  IdempotencyToken?: string | undefined;
 }
 export interface UpdateReportPlanOutput {
-  ReportPlanName?: string;
-  ReportPlanArn?: string;
-  CreationTime?: Date;
+  ReportPlanName?: string | undefined;
+  ReportPlanArn?: string | undefined;
+  CreationTime?: Date | undefined;
 }
 export interface RestoreTestingPlanForUpdate {
-  RecoveryPointSelection?: RestoreTestingRecoveryPointSelection;
-  ScheduleExpression?: string;
-  ScheduleExpressionTimezone?: string;
-  StartWindowHours?: number;
+  RecoveryPointSelection?: RestoreTestingRecoveryPointSelection | undefined;
+  ScheduleExpression?: string | undefined;
+  ScheduleExpressionTimezone?: string | undefined;
+  StartWindowHours?: number | undefined;
 }
 export interface UpdateRestoreTestingPlanInput {
   RestoreTestingPlan: RestoreTestingPlanForUpdate;
@@ -2242,11 +2290,11 @@ export interface UpdateRestoreTestingPlanOutput {
   UpdateTime: Date;
 }
 export interface RestoreTestingSelectionForUpdate {
-  IamRoleArn?: string;
-  ProtectedResourceArns?: string[];
-  ProtectedResourceConditions?: ProtectedResourceConditions;
-  RestoreMetadataOverrides?: { [key: string]: string | undefined };
-  ValidationWindowHours?: number;
+  IamRoleArn?: string | undefined;
+  ProtectedResourceArns?: string[] | undefined;
+  ProtectedResourceConditions?: ProtectedResourceConditions | undefined;
+  RestoreMetadataOverrides?: { [key: string]: string | undefined } | undefined;
+  ValidationWindowHours?: number | undefined;
 }
 export interface UpdateRestoreTestingSelectionInput {
   RestoreTestingPlanName: string;
@@ -2269,10 +2317,10 @@ export interface UpdateTieringConfigurationInput {
   TieringConfiguration: TieringConfigurationInputForUpdate;
 }
 export interface UpdateTieringConfigurationOutput {
-  TieringConfigurationArn?: string;
-  TieringConfigurationName?: string;
-  CreationTime?: Date;
-  LastUpdatedTime?: Date;
+  TieringConfigurationArn?: string | undefined;
+  TieringConfigurationName?: string | undefined;
+  CreationTime?: Date | undefined;
+  LastUpdatedTime?: Date | undefined;
 }
 export type AssociateBackupVaultMpaApprovalTeamError =
   | InvalidParameterValueException
@@ -2285,7 +2333,7 @@ export type AssociateBackupVaultMpaApprovalTeamError =
  * Associates an MPA approval team with a backup vault.
  */
 export const associateBackupVaultMpaApprovalTeam: API.OperationMethod<
-  AssociateBackupVaultMpaApprovalTeamInput,
+  AssociateBackupVaultMpaApprovalTeamInput & RegionInput,
   AssociateBackupVaultMpaApprovalTeamResponse,
   AssociateBackupVaultMpaApprovalTeamError,
   Credentials | HttpClient.HttpClient
@@ -2299,6 +2347,7 @@ export const associateBackupVaultMpaApprovalTeam: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AssociateBackupVaultMpaApprovalTeam",
@@ -2318,7 +2367,7 @@ export type CancelLegalHoldError =
  * by a user with sufficient permissions.
  */
 export const cancelLegalHold: API.OperationMethod<
-  CancelLegalHoldInput,
+  CancelLegalHoldInput & RegionInput,
   CancelLegalHoldOutput,
   CancelLegalHoldError,
   Credentials | HttpClient.HttpClient
@@ -2332,6 +2381,7 @@ export const cancelLegalHold: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelLegalHold",
@@ -2358,7 +2408,7 @@ export type CreateBackupAccessPointError =
  * and blocks deletion of that recovery point.
  */
 export const createBackupAccessPoint: API.OperationMethod<
-  CreateBackupAccessPointRequest,
+  CreateBackupAccessPointRequest & RegionInput,
   CreateBackupAccessPointResponse,
   CreateBackupAccessPointError,
   Credentials | HttpClient.HttpClient
@@ -2375,6 +2425,7 @@ export const createBackupAccessPoint: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBackupAccessPoint",
@@ -2398,13 +2449,13 @@ export type CreateBackupPlanError =
  * an `AlreadyExistsException` exception.
  */
 export const createBackupPlan: API.OperationMethod<
-  CreateBackupPlanInput,
+  CreateBackupPlanInput & RegionInput,
   CreateBackupPlanOutput,
   CreateBackupPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<CreateBackupPlanInput>,
-  output: __S(241, __c30, 1) as any as S.Schema<CreateBackupPlanOutput>,
+  input: __S(248, __c31, 0) as any as S.Schema<CreateBackupPlanInput>,
+  output: __S(249, __c31, 1) as any as S.Schema<CreateBackupPlanOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2412,6 +2463,7 @@ export const createBackupPlan: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBackupPlan",
@@ -2431,13 +2483,13 @@ export type CreateBackupSelectionError =
  * For examples, see Assigning resources programmatically.
  */
 export const createBackupSelection: API.OperationMethod<
-  CreateBackupSelectionInput,
+  CreateBackupSelectionInput & RegionInput,
   CreateBackupSelectionOutput,
   CreateBackupSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<CreateBackupSelectionInput>,
-  output: __S(297, __c37, 1) as any as S.Schema<CreateBackupSelectionOutput>,
+  input: __S(304, __c38, 0) as any as S.Schema<CreateBackupSelectionInput>,
+  output: __S(305, __c38, 1) as any as S.Schema<CreateBackupSelectionOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2445,6 +2497,7 @@ export const createBackupSelection: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBackupSelection",
@@ -2468,13 +2521,13 @@ export type CreateBackupVaultError =
  * vault.
  */
 export const createBackupVault: API.OperationMethod<
-  CreateBackupVaultInput,
+  CreateBackupVaultInput & RegionInput,
   CreateBackupVaultOutput,
   CreateBackupVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(312, __c39, 0) as any as S.Schema<CreateBackupVaultInput>,
-  output: __S(313, __c39, 1) as any as S.Schema<CreateBackupVaultOutput>,
+  input: __S(320, __c40, 0) as any as S.Schema<CreateBackupVaultInput>,
+  output: __S(328, __c41, 0) as any as S.Schema<CreateBackupVaultOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2482,6 +2535,7 @@ export const createBackupVault: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBackupVault",
@@ -2503,13 +2557,13 @@ export type CreateFrameworkError =
  * with your policies and which resources are not yet in compliance.
  */
 export const createFramework: API.OperationMethod<
-  CreateFrameworkInput,
+  CreateFrameworkInput & RegionInput,
   CreateFrameworkOutput,
   CreateFrameworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c40, 0) as any as S.Schema<CreateFrameworkInput>,
-  output: __S(321, __c40, 1) as any as S.Schema<CreateFrameworkOutput>,
+  input: __S(336, __c42, 0) as any as S.Schema<CreateFrameworkInput>,
+  output: __S(337, __c42, 1) as any as S.Schema<CreateFrameworkOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2517,6 +2571,7 @@ export const createFramework: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateFramework",
@@ -2537,24 +2592,75 @@ export type CreateLegalHoldError =
  * legal holds are on the recovery point.
  */
 export const createLegalHold: API.OperationMethod<
-  CreateLegalHoldInput,
+  CreateLegalHoldInput & RegionInput,
   CreateLegalHoldOutput,
   CreateLegalHoldError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c42, 0) as any as S.Schema<CreateLegalHoldInput>,
-  output: __S(337, __c42, 1) as any as S.Schema<CreateLegalHoldOutput>,
+  input: __S(352, __c44, 0) as any as S.Schema<CreateLegalHoldInput>,
+  output: __S(353, __c44, 1) as any as S.Schema<CreateLegalHoldOutput>,
   errors: [
     InvalidParameterValueException,
     LimitExceededException,
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLegalHold",
   telemetry: TELEMETRY,
   span: "CreateLegalHold",
+}));
+
+export type CreateLocalBackupVaultError =
+  | AlreadyExistsException
+  | InvalidParameterValueException
+  | LimitExceededException
+  | MissingParameterValueException
+  | ResourceNotFoundException
+  | ServiceUnavailableException
+  | CommonErrors;
+/**
+ * Creates a local backup vault for a backup appliance. A local backup vault represents,
+ * in the Amazon Web Services Cloud, the backup storage on a backup appliance that runs in
+ * your own environment. Recovery points in a local backup vault are stored on the
+ * appliance.
+ *
+ * Resources that you register with a backup appliance always back up to the
+ * appliance's local backup vault. To store those recovery points in the
+ * Amazon Web Services Cloud, copy them to a backup vault or a logically air-gapped
+ * backup vault.
+ *
+ * Each backup appliance can have one local backup vault. A local backup vault must be
+ * encrypted with a customer managed KMS key, and you can't change the key after you
+ * create the vault.
+ *
+ * Do not include sensitive data, such as passport numbers, in the name of a backup
+ * vault.
+ */
+export const createLocalBackupVault: API.OperationMethod<
+  CreateLocalBackupVaultInput & RegionInput,
+  CreateLocalBackupVaultOutput,
+  CreateLocalBackupVaultError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(368, __c46, 0) as any as S.Schema<CreateLocalBackupVaultInput>,
+  output: __S(328, __c41, 0) as any as S.Schema<CreateLocalBackupVaultOutput>,
+  errors: [
+    AlreadyExistsException,
+    InvalidParameterValueException,
+    LimitExceededException,
+    MissingParameterValueException,
+    ResourceNotFoundException,
+    ServiceUnavailableException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CreateLocalBackupVault",
+  telemetry: TELEMETRY,
+  span: "CreateLocalBackupVault",
 }));
 
 export type CreateLogicallyAirGappedBackupVaultError =
@@ -2576,13 +2682,13 @@ export type CreateLogicallyAirGappedBackupVaultError =
  * vault.
  */
 export const createLogicallyAirGappedBackupVault: API.OperationMethod<
-  CreateLogicallyAirGappedBackupVaultInput,
+  CreateLogicallyAirGappedBackupVaultInput & RegionInput,
   CreateLogicallyAirGappedBackupVaultOutput,
   CreateLogicallyAirGappedBackupVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<CreateLogicallyAirGappedBackupVaultInput>,
-  output: __S(353, __c44, 1) as any as S.Schema<CreateLogicallyAirGappedBackupVaultOutput>,
+  input: __S(376, __c47, 0) as any as S.Schema<CreateLogicallyAirGappedBackupVaultInput>,
+  output: __S(377, __c47, 1) as any as S.Schema<CreateLogicallyAirGappedBackupVaultOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2591,6 +2697,7 @@ export const createLogicallyAirGappedBackupVault: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLogicallyAirGappedBackupVault",
@@ -2613,13 +2720,13 @@ export type CreateReportPlanError =
  * an `AlreadyExistsException` exception.
  */
 export const createReportPlan: API.OperationMethod<
-  CreateReportPlanInput,
+  CreateReportPlanInput & RegionInput,
   CreateReportPlanOutput,
   CreateReportPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(360, __c45, 0) as any as S.Schema<CreateReportPlanInput>,
-  output: __S(368, __c46, 0) as any as S.Schema<CreateReportPlanOutput>,
+  input: __S(384, __c48, 0) as any as S.Schema<CreateReportPlanInput>,
+  output: __S(392, __c49, 0) as any as S.Schema<CreateReportPlanOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2627,6 +2734,7 @@ export const createReportPlan: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateReportPlan",
@@ -2647,13 +2755,13 @@ export type CreateRestoreAccessBackupVaultError =
  * Creates a restore access backup vault that provides temporary access to recovery points in a logically air-gapped backup vault, subject to MPA approval.
  */
 export const createRestoreAccessBackupVault: API.OperationMethod<
-  CreateRestoreAccessBackupVaultInput,
+  CreateRestoreAccessBackupVaultInput & RegionInput,
   CreateRestoreAccessBackupVaultOutput,
   CreateRestoreAccessBackupVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c48, 0) as any as S.Schema<CreateRestoreAccessBackupVaultInput>,
-  output: __S(385, __c48, 1) as any as S.Schema<CreateRestoreAccessBackupVaultOutput>,
+  input: __S(408, __c51, 0) as any as S.Schema<CreateRestoreAccessBackupVaultInput>,
+  output: __S(409, __c51, 1) as any as S.Schema<CreateRestoreAccessBackupVaultOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2663,6 +2771,7 @@ export const createRestoreAccessBackupVault: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRestoreAccessBackupVault",
@@ -2686,13 +2795,13 @@ export type CreateRestoreTestingPlanError =
  * CreateRestoreTestingSelection.
  */
 export const createRestoreTestingPlan: API.OperationMethod<
-  CreateRestoreTestingPlanInput,
+  CreateRestoreTestingPlanInput & RegionInput,
   CreateRestoreTestingPlanOutput,
   CreateRestoreTestingPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(393, __c49, 1) as any as S.Schema<CreateRestoreTestingPlanInput>,
-  output: __S(394, __c49, 2) as any as S.Schema<CreateRestoreTestingPlanOutput>,
+  input: __S(417, __c52, 1) as any as S.Schema<CreateRestoreTestingPlanInput>,
+  output: __S(418, __c52, 2) as any as S.Schema<CreateRestoreTestingPlanOutput>,
   errors: [
     AlreadyExistsException,
     ConflictException,
@@ -2701,6 +2810,7 @@ export const createRestoreTestingPlan: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRestoreTestingPlan",
@@ -2739,13 +2849,13 @@ export type CreateRestoreTestingSelectionError =
  * Request will fail if both are included.
  */
 export const createRestoreTestingSelection: API.OperationMethod<
-  CreateRestoreTestingSelectionInput,
+  CreateRestoreTestingSelectionInput & RegionInput,
   CreateRestoreTestingSelectionOutput,
   CreateRestoreTestingSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(417, __c52, 1) as any as S.Schema<CreateRestoreTestingSelectionInput>,
-  output: __S(418, __c52, 2) as any as S.Schema<CreateRestoreTestingSelectionOutput>,
+  input: __S(441, __c55, 1) as any as S.Schema<CreateRestoreTestingSelectionInput>,
+  output: __S(442, __c55, 2) as any as S.Schema<CreateRestoreTestingSelectionOutput>,
   errors: [
     AlreadyExistsException,
     InvalidParameterValueException,
@@ -2754,6 +2864,7 @@ export const createRestoreTestingSelection: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateRestoreTestingSelection",
@@ -2777,13 +2888,13 @@ export type CreateTieringConfigurationError =
  * Each vault can only have one vault-specific tiering configuration, in addition to any global configuration that applies to all vaults.
  */
 export const createTieringConfiguration: API.OperationMethod<
-  CreateTieringConfigurationInput,
+  CreateTieringConfigurationInput & RegionInput,
   CreateTieringConfigurationOutput,
   CreateTieringConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(433, __c54, 1) as any as S.Schema<CreateTieringConfigurationInput>,
-  output: __S(434, __c54, 2) as any as S.Schema<CreateTieringConfigurationOutput>,
+  input: __S(457, __c57, 1) as any as S.Schema<CreateTieringConfigurationInput>,
+  output: __S(458, __c57, 2) as any as S.Schema<CreateTieringConfigurationOutput>,
   errors: [
     AlreadyExistsException,
     ConflictException,
@@ -2792,6 +2903,7 @@ export const createTieringConfiguration: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTieringConfiguration",
@@ -2814,12 +2926,12 @@ export type DeleteBackupAccessPointError =
  * access point directly.
  */
 export const deleteBackupAccessPoint: API.OperationMethod<
-  DeleteBackupAccessPointInput,
+  DeleteBackupAccessPointInput & RegionInput,
   DeleteBackupAccessPointResponse,
   DeleteBackupAccessPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c56, 0) as any as S.Schema<DeleteBackupAccessPointInput>,
+  input: __S(472, __c59, 0) as any as S.Schema<DeleteBackupAccessPointInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBackupAccessPointResponse>,
   errors: [
     InvalidParameterValueException,
@@ -2828,6 +2940,7 @@ export const deleteBackupAccessPoint: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupAccessPoint",
@@ -2848,13 +2961,13 @@ export type DeleteBackupPlanError =
  * backup plan. Previous versions, if any, will still exist.
  */
 export const deleteBackupPlan: API.OperationMethod<
-  DeleteBackupPlanInput,
+  DeleteBackupPlanInput & RegionInput,
   DeleteBackupPlanOutput,
   DeleteBackupPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(456, __c57, 0) as any as S.Schema<DeleteBackupPlanInput>,
-  output: __S(457, __c57, 1) as any as S.Schema<DeleteBackupPlanOutput>,
+  input: __S(480, __c60, 0) as any as S.Schema<DeleteBackupPlanInput>,
+  output: __S(481, __c60, 1) as any as S.Schema<DeleteBackupPlanOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -2862,6 +2975,7 @@ export const deleteBackupPlan: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupPlan",
@@ -2880,12 +2994,12 @@ export type DeleteBackupSelectionError =
  * `SelectionId`.
  */
 export const deleteBackupSelection: API.OperationMethod<
-  DeleteBackupSelectionInput,
+  DeleteBackupSelectionInput & RegionInput,
   DeleteBackupSelectionResponse,
   DeleteBackupSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c58, 0) as any as S.Schema<DeleteBackupSelectionInput>,
+  input: __S(488, __c61, 0) as any as S.Schema<DeleteBackupSelectionInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBackupSelectionResponse>,
   errors: [
     InvalidParameterValueException,
@@ -2893,6 +3007,7 @@ export const deleteBackupSelection: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupSelection",
@@ -2901,6 +3016,7 @@ export const deleteBackupSelection: API.OperationMethod<
 }));
 
 export type DeleteBackupVaultError =
+  | ConflictException
   | InvalidParameterValueException
   | InvalidRequestException
   | MissingParameterValueException
@@ -2912,20 +3028,22 @@ export type DeleteBackupVaultError =
  * empty.
  */
 export const deleteBackupVault: API.OperationMethod<
-  DeleteBackupVaultInput,
+  DeleteBackupVaultInput & RegionInput,
   DeleteBackupVaultResponse,
   DeleteBackupVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(472, __c59, 0) as any as S.Schema<DeleteBackupVaultInput>,
+  input: __S(496, __c62, 0) as any as S.Schema<DeleteBackupVaultInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBackupVaultResponse>,
   errors: [
+    ConflictException,
     InvalidParameterValueException,
     InvalidRequestException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupVault",
@@ -2943,12 +3061,12 @@ export type DeleteBackupVaultAccessPolicyError =
  * Deletes the policy document that manages permissions on a backup vault.
  */
 export const deleteBackupVaultAccessPolicy: API.OperationMethod<
-  DeleteBackupVaultAccessPolicyInput,
+  DeleteBackupVaultAccessPolicyInput & RegionInput,
   DeleteBackupVaultAccessPolicyResponse,
   DeleteBackupVaultAccessPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c60, 0) as any as S.Schema<DeleteBackupVaultAccessPolicyInput>,
+  input: __S(504, __c63, 0) as any as S.Schema<DeleteBackupVaultAccessPolicyInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBackupVaultAccessPolicyResponse>,
   errors: [
     InvalidParameterValueException,
@@ -2956,6 +3074,7 @@ export const deleteBackupVaultAccessPolicy: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupVaultAccessPolicy",
@@ -2980,12 +3099,12 @@ export type DeleteBackupVaultLockConfigurationError =
  * *Backup Developer Guide*.
  */
 export const deleteBackupVaultLockConfiguration: API.OperationMethod<
-  DeleteBackupVaultLockConfigurationInput,
+  DeleteBackupVaultLockConfigurationInput & RegionInput,
   DeleteBackupVaultLockConfigurationResponse,
   DeleteBackupVaultLockConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(488, __c61, 0) as any as S.Schema<DeleteBackupVaultLockConfigurationInput>,
+  input: __S(512, __c64, 0) as any as S.Schema<DeleteBackupVaultLockConfigurationInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBackupVaultLockConfigurationResponse>,
   errors: [
     InvalidParameterValueException,
@@ -2994,6 +3113,7 @@ export const deleteBackupVaultLockConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupVaultLockConfiguration",
@@ -3011,12 +3131,12 @@ export type DeleteBackupVaultNotificationsError =
  * Deletes event notifications for the specified backup vault.
  */
 export const deleteBackupVaultNotifications: API.OperationMethod<
-  DeleteBackupVaultNotificationsInput,
+  DeleteBackupVaultNotificationsInput & RegionInput,
   DeleteBackupVaultNotificationsResponse,
   DeleteBackupVaultNotificationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c62, 0) as any as S.Schema<DeleteBackupVaultNotificationsInput>,
+  input: __S(520, __c65, 0) as any as S.Schema<DeleteBackupVaultNotificationsInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteBackupVaultNotificationsResponse>,
   errors: [
     InvalidParameterValueException,
@@ -3024,6 +3144,7 @@ export const deleteBackupVaultNotifications: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBackupVaultNotifications",
@@ -3042,12 +3163,12 @@ export type DeleteFrameworkError =
  * Deletes the framework specified by a framework name.
  */
 export const deleteFramework: API.OperationMethod<
-  DeleteFrameworkInput,
+  DeleteFrameworkInput & RegionInput,
   DeleteFrameworkResponse,
   DeleteFrameworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(504, __c63, 0) as any as S.Schema<DeleteFrameworkInput>,
+  input: __S(528, __c66, 0) as any as S.Schema<DeleteFrameworkInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteFrameworkResponse>,
   errors: [
     ConflictException,
@@ -3056,6 +3177,7 @@ export const deleteFramework: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteFramework",
@@ -3090,12 +3212,12 @@ export type DeleteRecoveryPointError =
  * the deletion will not be successful and will enter an `EXPIRED` state.
  */
 export const deleteRecoveryPoint: API.OperationMethod<
-  DeleteRecoveryPointInput,
+  DeleteRecoveryPointInput & RegionInput,
   DeleteRecoveryPointResponse,
   DeleteRecoveryPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c64, 0) as any as S.Schema<DeleteRecoveryPointInput>,
+  input: __S(536, __c67, 0) as any as S.Schema<DeleteRecoveryPointInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteRecoveryPointResponse>,
   errors: [
     InvalidParameterValueException,
@@ -3105,6 +3227,7 @@ export const deleteRecoveryPoint: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRecoveryPoint",
@@ -3123,12 +3246,12 @@ export type DeleteReportPlanError =
  * Deletes the report plan specified by a report plan name.
  */
 export const deleteReportPlan: API.OperationMethod<
-  DeleteReportPlanInput,
+  DeleteReportPlanInput & RegionInput,
   DeleteReportPlanResponse,
   DeleteReportPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(520, __c65, 0) as any as S.Schema<DeleteReportPlanInput>,
+  input: __S(544, __c68, 0) as any as S.Schema<DeleteReportPlanInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteReportPlanResponse>,
   errors: [
     ConflictException,
@@ -3137,6 +3260,7 @@ export const deleteReportPlan: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteReportPlan",
@@ -3155,14 +3279,15 @@ export type DeleteRestoreTestingPlanError =
  * restore testing selections are deleted first.
  */
 export const deleteRestoreTestingPlan: API.OperationMethod<
-  DeleteRestoreTestingPlanInput,
+  DeleteRestoreTestingPlanInput & RegionInput,
   DeleteRestoreTestingPlanResponse,
   DeleteRestoreTestingPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c66, 0) as any as S.Schema<DeleteRestoreTestingPlanInput>,
+  input: __S(552, __c69, 0) as any as S.Schema<DeleteRestoreTestingPlanInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteRestoreTestingPlanResponse>,
   errors: [InvalidRequestException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRestoreTestingPlan",
@@ -3182,14 +3307,15 @@ export type DeleteRestoreTestingSelectionError =
  * be deleted before the restore testing plan can be deleted.
  */
 export const deleteRestoreTestingSelection: API.OperationMethod<
-  DeleteRestoreTestingSelectionInput,
+  DeleteRestoreTestingSelectionInput & RegionInput,
   DeleteRestoreTestingSelectionResponse,
   DeleteRestoreTestingSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(536, __c67, 0) as any as S.Schema<DeleteRestoreTestingSelectionInput>,
+  input: __S(560, __c70, 0) as any as S.Schema<DeleteRestoreTestingSelectionInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteRestoreTestingSelectionResponse>,
   errors: [ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteRestoreTestingSelection",
@@ -3207,12 +3333,12 @@ export type DeleteTieringConfigurationError =
  * Deletes the tiering configuration specified by a tiering configuration name.
  */
 export const deleteTieringConfiguration: API.OperationMethod<
-  DeleteTieringConfigurationInput,
+  DeleteTieringConfigurationInput & RegionInput,
   DeleteTieringConfigurationOutput,
   DeleteTieringConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c68, 0) as any as S.Schema<DeleteTieringConfigurationInput>,
+  input: __S(568, __c71, 0) as any as S.Schema<DeleteTieringConfigurationInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DeleteTieringConfigurationOutput>,
   errors: [
     InvalidParameterValueException,
@@ -3220,6 +3346,7 @@ export const deleteTieringConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTieringConfiguration",
@@ -3242,13 +3369,13 @@ export type DescribeBackupAccessPointError =
  * Amazon S3 access point ARN and alias that you need to read the backup data.
  */
 export const describeBackupAccessPoint: API.OperationMethod<
-  DescribeBackupAccessPointInput,
+  DescribeBackupAccessPointInput & RegionInput,
   DescribeBackupAccessPointResponse,
   DescribeBackupAccessPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(552, __c69, 0) as any as S.Schema<DescribeBackupAccessPointInput>,
-  output: __S(553, __c69, 1) as any as S.Schema<DescribeBackupAccessPointResponse>,
+  input: __S(576, __c72, 0) as any as S.Schema<DescribeBackupAccessPointInput>,
+  output: __S(577, __c72, 1) as any as S.Schema<DescribeBackupAccessPointResponse>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -3256,6 +3383,7 @@ export const describeBackupAccessPoint: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBackupAccessPoint",
@@ -3274,13 +3402,13 @@ export type DescribeBackupJobError =
  * Returns backup job details for the specified `BackupJobId`.
  */
 export const describeBackupJob: API.OperationMethod<
-  DescribeBackupJobInput,
+  DescribeBackupJobInput & RegionInput,
   DescribeBackupJobOutput,
   DescribeBackupJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c70, 0) as any as S.Schema<DescribeBackupJobInput>,
-  output: __S(561, __c70, 1) as any as S.Schema<DescribeBackupJobOutput>,
+  input: __S(584, __c73, 0) as any as S.Schema<DescribeBackupJobInput>,
+  output: __S(585, __c73, 1) as any as S.Schema<DescribeBackupJobOutput>,
   errors: [
     DependencyFailureException,
     InvalidParameterValueException,
@@ -3288,6 +3416,7 @@ export const describeBackupJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBackupJob",
@@ -3305,19 +3434,20 @@ export type DescribeBackupVaultError =
  * Returns metadata about a backup vault specified by its name.
  */
 export const describeBackupVault: API.OperationMethod<
-  DescribeBackupVaultInput,
+  DescribeBackupVaultInput & RegionInput,
   DescribeBackupVaultOutput,
   DescribeBackupVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(584, __c73, 0) as any as S.Schema<DescribeBackupVaultInput>,
-  output: __S(585, __c73, 1) as any as S.Schema<DescribeBackupVaultOutput>,
+  input: __S(608, __c76, 0) as any as S.Schema<DescribeBackupVaultInput>,
+  output: __S(609, __c76, 1) as any as S.Schema<DescribeBackupVaultOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeBackupVault",
@@ -3335,19 +3465,20 @@ export type DescribeCopyJobError =
  * Returns metadata associated with creating a copy of a resource.
  */
 export const describeCopyJob: API.OperationMethod<
-  DescribeCopyJobInput,
+  DescribeCopyJobInput & RegionInput,
   DescribeCopyJobOutput,
   DescribeCopyJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(600, __c75, 0) as any as S.Schema<DescribeCopyJobInput>,
-  output: __S(601, __c75, 1) as any as S.Schema<DescribeCopyJobOutput>,
+  input: __S(624, __c78, 0) as any as S.Schema<DescribeCopyJobInput>,
+  output: __S(625, __c78, 1) as any as S.Schema<DescribeCopyJobOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCopyJob",
@@ -3365,19 +3496,20 @@ export type DescribeFrameworkError =
  * Returns the framework details for the specified `FrameworkName`.
  */
 export const describeFramework: API.OperationMethod<
-  DescribeFrameworkInput,
+  DescribeFrameworkInput & RegionInput,
   DescribeFrameworkOutput,
   DescribeFrameworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(616, __c77, 0) as any as S.Schema<DescribeFrameworkInput>,
-  output: __S(617, __c77, 1) as any as S.Schema<DescribeFrameworkOutput>,
+  input: __S(640, __c80, 0) as any as S.Schema<DescribeFrameworkInput>,
+  output: __S(641, __c80, 1) as any as S.Schema<DescribeFrameworkOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeFramework",
@@ -3393,14 +3525,15 @@ export type DescribeGlobalSettingsError =
  * Describes whether the Amazon Web Services account has enabled different cross-account management options, including cross-account backup, multi-party approval, and delegated administrator. Returns an error if the account is not a member of an Organizations organization. Example: `describe-global-settings --region us-west-2`
  */
 export const describeGlobalSettings: API.OperationMethod<
-  DescribeGlobalSettingsInput,
+  DescribeGlobalSettingsInput & RegionInput,
   DescribeGlobalSettingsOutput,
   DescribeGlobalSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c78, 0) as any as S.Schema<DescribeGlobalSettingsInput>,
-  output: __S(625, __c78, 1) as any as S.Schema<DescribeGlobalSettingsOutput>,
+  input: __S(648, __c81, 0) as any as S.Schema<DescribeGlobalSettingsInput>,
+  output: __S(649, __c81, 1) as any as S.Schema<DescribeGlobalSettingsOutput>,
   errors: [InvalidRequestException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeGlobalSettings",
@@ -3420,19 +3553,20 @@ export type DescribeProtectedResourceError =
  * resource.
  */
 export const describeProtectedResource: API.OperationMethod<
-  DescribeProtectedResourceInput,
+  DescribeProtectedResourceInput & RegionInput,
   DescribeProtectedResourceOutput,
   DescribeProtectedResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(632, __c79, 0) as any as S.Schema<DescribeProtectedResourceInput>,
-  output: __S(633, __c79, 1) as any as S.Schema<DescribeProtectedResourceOutput>,
+  input: __S(656, __c82, 0) as any as S.Schema<DescribeProtectedResourceInput>,
+  output: __S(657, __c82, 1) as any as S.Schema<DescribeProtectedResourceOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeProtectedResource",
@@ -3451,19 +3585,20 @@ export type DescribeRecoveryPointError =
  * lifecycle.
  */
 export const describeRecoveryPoint: API.OperationMethod<
-  DescribeRecoveryPointInput,
+  DescribeRecoveryPointInput & RegionInput,
   DescribeRecoveryPointOutput,
   DescribeRecoveryPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c80, 0) as any as S.Schema<DescribeRecoveryPointInput>,
-  output: __S(643, __c80, 3) as any as S.Schema<DescribeRecoveryPointOutput>,
+  input: __S(664, __c83, 0) as any as S.Schema<DescribeRecoveryPointInput>,
+  output: __S(667, __c83, 3) as any as S.Schema<DescribeRecoveryPointOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRecoveryPoint",
@@ -3480,14 +3615,15 @@ export type DescribeRegionSettingsError = ServiceUnavailableException | CommonEr
  * Region.
  */
 export const describeRegionSettings: API.OperationMethod<
-  DescribeRegionSettingsInput,
+  DescribeRegionSettingsInput & RegionInput,
   DescribeRegionSettingsOutput,
   DescribeRegionSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c82, 0) as any as S.Schema<DescribeRegionSettingsInput>,
-  output: __S(657, __c82, 1) as any as S.Schema<DescribeRegionSettingsOutput>,
+  input: __S(680, __c85, 0) as any as S.Schema<DescribeRegionSettingsInput>,
+  output: __S(681, __c85, 1) as any as S.Schema<DescribeRegionSettingsOutput>,
   errors: [ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRegionSettings",
@@ -3505,14 +3641,15 @@ export type DescribeReportJobError =
  * `ReportJobId`.
  */
 export const describeReportJob: API.OperationMethod<
-  DescribeReportJobInput,
+  DescribeReportJobInput & RegionInput,
   DescribeReportJobOutput,
   DescribeReportJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c84, 0) as any as S.Schema<DescribeReportJobInput>,
-  output: __S(673, __c84, 1) as any as S.Schema<DescribeReportJobOutput>,
+  input: __S(696, __c87, 0) as any as S.Schema<DescribeReportJobInput>,
+  output: __S(697, __c87, 1) as any as S.Schema<DescribeReportJobOutput>,
   errors: [MissingParameterValueException, ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReportJob",
@@ -3530,19 +3667,20 @@ export type DescribeReportPlanError =
  * Returns a list of all report plans for an Amazon Web Services account and Amazon Web Services Region.
  */
 export const describeReportPlan: API.OperationMethod<
-  DescribeReportPlanInput,
+  DescribeReportPlanInput & RegionInput,
   DescribeReportPlanOutput,
   DescribeReportPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c86, 0) as any as S.Schema<DescribeReportPlanInput>,
-  output: __S(689, __c86, 1) as any as S.Schema<DescribeReportPlanOutput>,
+  input: __S(712, __c89, 0) as any as S.Schema<DescribeReportPlanInput>,
+  output: __S(713, __c89, 1) as any as S.Schema<DescribeReportPlanOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeReportPlan",
@@ -3561,13 +3699,13 @@ export type DescribeRestoreJobError =
  * Returns metadata associated with a restore job that is specified by a job ID.
  */
 export const describeRestoreJob: API.OperationMethod<
-  DescribeRestoreJobInput,
+  DescribeRestoreJobInput & RegionInput,
   DescribeRestoreJobOutput,
   DescribeRestoreJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c88, 0) as any as S.Schema<DescribeRestoreJobInput>,
-  output: __S(705, __c88, 1) as any as S.Schema<DescribeRestoreJobOutput>,
+  input: __S(728, __c91, 0) as any as S.Schema<DescribeRestoreJobInput>,
+  output: __S(729, __c91, 1) as any as S.Schema<DescribeRestoreJobOutput>,
   errors: [
     DependencyFailureException,
     InvalidParameterValueException,
@@ -3575,6 +3713,7 @@ export const describeRestoreJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRestoreJob",
@@ -3592,19 +3731,20 @@ export type DescribeScanJobError =
  * Returns scan job details for the specified ScanJobID.
  */
 export const describeScanJob: API.OperationMethod<
-  DescribeScanJobInput,
+  DescribeScanJobInput & RegionInput,
   DescribeScanJobOutput,
   DescribeScanJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c90, 0) as any as S.Schema<DescribeScanJobInput>,
-  output: __S(721, __c90, 1) as any as S.Schema<DescribeScanJobOutput>,
+  input: __S(744, __c93, 0) as any as S.Schema<DescribeScanJobInput>,
+  output: __S(745, __c93, 1) as any as S.Schema<DescribeScanJobOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeScanJob",
@@ -3623,12 +3763,12 @@ export type DisassociateBackupVaultMpaApprovalTeamError =
  * Removes the association between an MPA approval team and a backup vault, disabling the MPA approval workflow for restore operations.
  */
 export const disassociateBackupVaultMpaApprovalTeam: API.OperationMethod<
-  DisassociateBackupVaultMpaApprovalTeamInput,
+  DisassociateBackupVaultMpaApprovalTeamInput & RegionInput,
   DisassociateBackupVaultMpaApprovalTeamResponse,
   DisassociateBackupVaultMpaApprovalTeamError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(744, __c93, 0) as any as S.Schema<DisassociateBackupVaultMpaApprovalTeamInput>,
+  input: __S(768, __c96, 0) as any as S.Schema<DisassociateBackupVaultMpaApprovalTeamInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DisassociateBackupVaultMpaApprovalTeamResponse>,
   errors: [
     InvalidParameterValueException,
@@ -3637,6 +3777,7 @@ export const disassociateBackupVaultMpaApprovalTeam: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateBackupVaultMpaApprovalTeam",
@@ -3660,12 +3801,12 @@ export type DisassociateRecoveryPointError =
  * Does not support snapshot backup recovery points.
  */
 export const disassociateRecoveryPoint: API.OperationMethod<
-  DisassociateRecoveryPointInput,
+  DisassociateRecoveryPointInput & RegionInput,
   DisassociateRecoveryPointResponse,
   DisassociateRecoveryPointError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c94, 0) as any as S.Schema<DisassociateRecoveryPointInput>,
+  input: __S(776, __c97, 0) as any as S.Schema<DisassociateRecoveryPointInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DisassociateRecoveryPointResponse>,
   errors: [
     InvalidParameterValueException,
@@ -3675,6 +3816,7 @@ export const disassociateRecoveryPoint: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateRecoveryPoint",
@@ -3694,12 +3836,12 @@ export type DisassociateRecoveryPointFromParentError =
  * between the specified recovery point and its parent (composite) recovery point.
  */
 export const disassociateRecoveryPointFromParent: API.OperationMethod<
-  DisassociateRecoveryPointFromParentInput,
+  DisassociateRecoveryPointFromParentInput & RegionInput,
   DisassociateRecoveryPointFromParentResponse,
   DisassociateRecoveryPointFromParentError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(760, __c95, 0) as any as S.Schema<DisassociateRecoveryPointFromParentInput>,
+  input: __S(784, __c98, 0) as any as S.Schema<DisassociateRecoveryPointFromParentInput>,
   output: __S(8, __c1, 0) as any as S.Schema<DisassociateRecoveryPointFromParentResponse>,
   errors: [
     InvalidParameterValueException,
@@ -3708,6 +3850,7 @@ export const disassociateRecoveryPointFromParent: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisassociateRecoveryPointFromParent",
@@ -3725,19 +3868,20 @@ export type ExportBackupPlanTemplateError =
  * Returns the backup plan that is specified by the plan ID as a backup template.
  */
 export const exportBackupPlanTemplate: API.OperationMethod<
-  ExportBackupPlanTemplateInput,
+  ExportBackupPlanTemplateInput & RegionInput,
   ExportBackupPlanTemplateOutput,
   ExportBackupPlanTemplateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c96, 0) as any as S.Schema<ExportBackupPlanTemplateInput>,
-  output: __S(769, __c96, 1) as any as S.Schema<ExportBackupPlanTemplateOutput>,
+  input: __S(792, __c99, 0) as any as S.Schema<ExportBackupPlanTemplateInput>,
+  output: __S(793, __c99, 1) as any as S.Schema<ExportBackupPlanTemplateOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ExportBackupPlanTemplate",
@@ -3756,19 +3900,20 @@ export type GetBackupPlanError =
  * details are the body of a backup plan in JSON format, in addition to plan metadata.
  */
 export const getBackupPlan: API.OperationMethod<
-  GetBackupPlanInput,
+  GetBackupPlanInput & RegionInput,
   GetBackupPlanOutput,
   GetBackupPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(776, __c97, 0) as any as S.Schema<GetBackupPlanInput>,
-  output: __S(779, __c97, 3) as any as S.Schema<GetBackupPlanOutput>,
+  input: __S(800, __c100, 0) as any as S.Schema<GetBackupPlanInput>,
+  output: __S(803, __c100, 3) as any as S.Schema<GetBackupPlanOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBackupPlan",
@@ -3787,13 +3932,13 @@ export type GetBackupPlanFromJSONError =
  * Returns a valid JSON document specifying a backup plan or an error.
  */
 export const getBackupPlanFromJSON: API.OperationMethod<
-  GetBackupPlanFromJSONInput,
+  GetBackupPlanFromJSONInput & RegionInput,
   GetBackupPlanFromJSONOutput,
   GetBackupPlanFromJSONError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(792, __c99, 0) as any as S.Schema<GetBackupPlanFromJSONInput>,
-  output: __S(793, __c99, 1) as any as S.Schema<GetBackupPlanFromJSONOutput>,
+  input: __S(816, __c102, 0) as any as S.Schema<GetBackupPlanFromJSONInput>,
+  output: __S(817, __c102, 1) as any as S.Schema<GetBackupPlanFromJSONOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -3801,6 +3946,7 @@ export const getBackupPlanFromJSON: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBackupPlanFromJSON",
@@ -3818,19 +3964,20 @@ export type GetBackupPlanFromTemplateError =
  * Returns the template specified by its `templateId` as a backup plan.
  */
 export const getBackupPlanFromTemplate: API.OperationMethod<
-  GetBackupPlanFromTemplateInput,
+  GetBackupPlanFromTemplateInput & RegionInput,
   GetBackupPlanFromTemplateOutput,
   GetBackupPlanFromTemplateError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c100, 0) as any as S.Schema<GetBackupPlanFromTemplateInput>,
-  output: __S(801, __c100, 1) as any as S.Schema<GetBackupPlanFromTemplateOutput>,
+  input: __S(824, __c103, 0) as any as S.Schema<GetBackupPlanFromTemplateInput>,
+  output: __S(825, __c103, 1) as any as S.Schema<GetBackupPlanFromTemplateOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBackupPlanFromTemplate",
@@ -3849,19 +3996,20 @@ export type GetBackupSelectionError =
  * resources that are associated with a backup plan.
  */
 export const getBackupSelection: API.OperationMethod<
-  GetBackupSelectionInput,
+  GetBackupSelectionInput & RegionInput,
   GetBackupSelectionOutput,
   GetBackupSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(808, __c101, 0) as any as S.Schema<GetBackupSelectionInput>,
-  output: __S(809, __c101, 1) as any as S.Schema<GetBackupSelectionOutput>,
+  input: __S(832, __c104, 0) as any as S.Schema<GetBackupSelectionInput>,
+  output: __S(833, __c104, 1) as any as S.Schema<GetBackupSelectionOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBackupSelection",
@@ -3880,19 +4028,20 @@ export type GetBackupVaultAccessPolicyError =
  * vault.
  */
 export const getBackupVaultAccessPolicy: API.OperationMethod<
-  GetBackupVaultAccessPolicyInput,
+  GetBackupVaultAccessPolicyInput & RegionInput,
   GetBackupVaultAccessPolicyOutput,
   GetBackupVaultAccessPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c102, 0) as any as S.Schema<GetBackupVaultAccessPolicyInput>,
-  output: __S(817, __c102, 1) as any as S.Schema<GetBackupVaultAccessPolicyOutput>,
+  input: __S(840, __c105, 0) as any as S.Schema<GetBackupVaultAccessPolicyInput>,
+  output: __S(841, __c105, 1) as any as S.Schema<GetBackupVaultAccessPolicyOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBackupVaultAccessPolicy",
@@ -3910,19 +4059,20 @@ export type GetBackupVaultNotificationsError =
  * Returns event notifications for the specified backup vault.
  */
 export const getBackupVaultNotifications: API.OperationMethod<
-  GetBackupVaultNotificationsInput,
+  GetBackupVaultNotificationsInput & RegionInput,
   GetBackupVaultNotificationsOutput,
   GetBackupVaultNotificationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(824, __c103, 0) as any as S.Schema<GetBackupVaultNotificationsInput>,
-  output: __S(825, __c103, 1) as any as S.Schema<GetBackupVaultNotificationsOutput>,
+  input: __S(848, __c106, 0) as any as S.Schema<GetBackupVaultNotificationsInput>,
+  output: __S(849, __c106, 1) as any as S.Schema<GetBackupVaultNotificationsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBackupVaultNotifications",
@@ -3941,19 +4091,20 @@ export type GetLegalHoldError =
  * body of a legal hold in JSON format, in addition to metadata.
  */
 export const getLegalHold: API.OperationMethod<
-  GetLegalHoldInput,
+  GetLegalHoldInput & RegionInput,
   GetLegalHoldOutput,
   GetLegalHoldError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c104, 0) as any as S.Schema<GetLegalHoldInput>,
-  output: __S(833, __c104, 1) as any as S.Schema<GetLegalHoldOutput>,
+  input: __S(864, __c108, 0) as any as S.Schema<GetLegalHoldInput>,
+  output: __S(865, __c108, 1) as any as S.Schema<GetLegalHoldOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetLegalHold",
@@ -3971,19 +4122,20 @@ export type GetPITRMalwareScanResultsError =
  * Returns the malware scan results for a specified point in time within a continuous (point-in-time recovery) backup.
  */
 export const getPITRMalwareScanResults: API.OperationMethod<
-  GetPITRMalwareScanResultsInput,
+  GetPITRMalwareScanResultsInput & RegionInput,
   GetPITRMalwareScanResultsOutput,
   GetPITRMalwareScanResultsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(840, __c105, 0) as any as S.Schema<GetPITRMalwareScanResultsInput>,
-  output: __S(841, __c105, 1) as any as S.Schema<GetPITRMalwareScanResultsOutput>,
+  input: __S(872, __c109, 0) as any as S.Schema<GetPITRMalwareScanResultsInput>,
+  output: __S(873, __c109, 1) as any as S.Schema<GetPITRMalwareScanResultsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPITRMalwareScanResults",
@@ -4002,19 +4154,20 @@ export type GetRecoveryPointIndexDetailsError =
  * the backup index associated with the specified recovery point.
  */
 export const getRecoveryPointIndexDetails: API.OperationMethod<
-  GetRecoveryPointIndexDetailsInput,
+  GetRecoveryPointIndexDetailsInput & RegionInput,
   GetRecoveryPointIndexDetailsOutput,
   GetRecoveryPointIndexDetailsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c106, 0) as any as S.Schema<GetRecoveryPointIndexDetailsInput>,
-  output: __S(849, __c106, 1) as any as S.Schema<GetRecoveryPointIndexDetailsOutput>,
+  input: __S(880, __c110, 0) as any as S.Schema<GetRecoveryPointIndexDetailsInput>,
+  output: __S(881, __c110, 1) as any as S.Schema<GetRecoveryPointIndexDetailsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecoveryPointIndexDetails",
@@ -4032,19 +4185,20 @@ export type GetRecoveryPointRestoreMetadataError =
  * Returns a set of metadata key-value pairs that were used to create the backup.
  */
 export const getRecoveryPointRestoreMetadata: API.OperationMethod<
-  GetRecoveryPointRestoreMetadataInput,
+  GetRecoveryPointRestoreMetadataInput & RegionInput,
   GetRecoveryPointRestoreMetadataOutput,
   GetRecoveryPointRestoreMetadataError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(856, __c107, 0) as any as S.Schema<GetRecoveryPointRestoreMetadataInput>,
-  output: __S(857, __c107, 1) as any as S.Schema<GetRecoveryPointRestoreMetadataOutput>,
+  input: __S(888, __c111, 0) as any as S.Schema<GetRecoveryPointRestoreMetadataInput>,
+  output: __S(889, __c111, 1) as any as S.Schema<GetRecoveryPointRestoreMetadataOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRecoveryPointRestoreMetadata",
@@ -4062,19 +4216,20 @@ export type GetRestoreJobMetadataError =
  * This request returns the metadata for the specified restore job.
  */
 export const getRestoreJobMetadata: API.OperationMethod<
-  GetRestoreJobMetadataInput,
+  GetRestoreJobMetadataInput & RegionInput,
   GetRestoreJobMetadataOutput,
   GetRestoreJobMetadataError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c108, 0) as any as S.Schema<GetRestoreJobMetadataInput>,
-  output: __S(865, __c108, 1) as any as S.Schema<GetRestoreJobMetadataOutput>,
+  input: __S(896, __c112, 0) as any as S.Schema<GetRestoreJobMetadataInput>,
+  output: __S(897, __c112, 1) as any as S.Schema<GetRestoreJobMetadataOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRestoreJobMetadata",
@@ -4095,19 +4250,20 @@ export type GetRestoreTestingInferredMetadataError =
  * `BackupVaultAccountId` is an optional parameter.
  */
 export const getRestoreTestingInferredMetadata: API.OperationMethod<
-  GetRestoreTestingInferredMetadataInput,
+  GetRestoreTestingInferredMetadataInput & RegionInput,
   GetRestoreTestingInferredMetadataOutput,
   GetRestoreTestingInferredMetadataError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(872, __c109, 0) as any as S.Schema<GetRestoreTestingInferredMetadataInput>,
-  output: __S(873, __c109, 1) as any as S.Schema<GetRestoreTestingInferredMetadataOutput>,
+  input: __S(904, __c113, 0) as any as S.Schema<GetRestoreTestingInferredMetadataInput>,
+  output: __S(905, __c113, 1) as any as S.Schema<GetRestoreTestingInferredMetadataOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRestoreTestingInferredMetadata",
@@ -4125,14 +4281,15 @@ export type GetRestoreTestingPlanError =
  * in JSON format, in addition to plan metadata.
  */
 export const getRestoreTestingPlan: API.OperationMethod<
-  GetRestoreTestingPlanInput,
+  GetRestoreTestingPlanInput & RegionInput,
   GetRestoreTestingPlanOutput,
   GetRestoreTestingPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c110, 0) as any as S.Schema<GetRestoreTestingPlanInput>,
-  output: __S(882, __c110, 2) as any as S.Schema<GetRestoreTestingPlanOutput>,
+  input: __S(912, __c114, 0) as any as S.Schema<GetRestoreTestingPlanInput>,
+  output: __S(914, __c114, 2) as any as S.Schema<GetRestoreTestingPlanOutput>,
   errors: [ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRestoreTestingPlan",
@@ -4149,14 +4306,15 @@ export type GetRestoreTestingSelectionError =
  * and elements of the restore testing plan.
  */
 export const getRestoreTestingSelection: API.OperationMethod<
-  GetRestoreTestingSelectionInput,
+  GetRestoreTestingSelectionInput & RegionInput,
   GetRestoreTestingSelectionOutput,
   GetRestoreTestingSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(888, __c111, 0) as any as S.Schema<GetRestoreTestingSelectionInput>,
-  output: __S(890, __c111, 2) as any as S.Schema<GetRestoreTestingSelectionOutput>,
+  input: __S(920, __c115, 0) as any as S.Schema<GetRestoreTestingSelectionInput>,
+  output: __S(922, __c115, 2) as any as S.Schema<GetRestoreTestingSelectionOutput>,
   errors: [ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetRestoreTestingSelection",
@@ -4169,14 +4327,15 @@ export type GetSupportedResourceTypesError = ServiceUnavailableException | Commo
  * Returns the Amazon Web Services resource types supported by Backup.
  */
 export const getSupportedResourceTypes: API.OperationMethod<
-  GetSupportedResourceTypesRequest,
+  GetSupportedResourceTypesRequest & RegionInput,
   GetSupportedResourceTypesOutput,
   GetSupportedResourceTypesError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c112, 0) as any as S.Schema<GetSupportedResourceTypesRequest>,
-  output: __S(280, __c35, 0) as any as S.Schema<GetSupportedResourceTypesOutput>,
+  input: __S(928, __c116, 0) as any as S.Schema<GetSupportedResourceTypesRequest>,
+  output: __S(288, __c36, 0) as any as S.Schema<GetSupportedResourceTypesOutput>,
   errors: [ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSupportedResourceTypes",
@@ -4196,19 +4355,20 @@ export type GetTieringConfigurationError =
  * in JSON format, in addition to configuration metadata.
  */
 export const getTieringConfiguration: API.OperationMethod<
-  GetTieringConfigurationInput,
+  GetTieringConfigurationInput & RegionInput,
   GetTieringConfigurationOutput,
   GetTieringConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(904, __c113, 0) as any as S.Schema<GetTieringConfigurationInput>,
-  output: __S(906, __c113, 2) as any as S.Schema<GetTieringConfigurationOutput>,
+  input: __S(936, __c117, 0) as any as S.Schema<GetTieringConfigurationInput>,
+  output: __S(938, __c117, 2) as any as S.Schema<GetTieringConfigurationOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTieringConfiguration",
@@ -4224,15 +4384,16 @@ export type ListBackupAccessPointsError =
  * Returns a list of the backup access points in your account and Region.
  */
 export const listBackupAccessPoints: API.PaginatedOperationMethod<
-  ListBackupAccessPointsRequest,
+  ListBackupAccessPointsRequest & RegionInput,
   ListBackupAccessPointsResponse,
   ListBackupAccessPointsError,
   Credentials | HttpClient.HttpClient,
   ListAccessPointsMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(912, __c114, 0) as any as S.Schema<ListBackupAccessPointsRequest>,
-  output: __S(922, __c115, 2) as any as S.Schema<ListBackupAccessPointsResponse>,
+  input: __S(944, __c118, 0) as any as S.Schema<ListBackupAccessPointsRequest>,
+  output: __S(954, __c119, 2) as any as S.Schema<ListBackupAccessPointsResponse>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupAccessPoints",
@@ -4257,15 +4418,16 @@ export type ListBackupAccessPointsByRecoveryPointError =
  * points created by those accounts.
  */
 export const listBackupAccessPointsByRecoveryPoint: API.PaginatedOperationMethod<
-  ListBackupAccessPointsByRecoveryPointRequest,
+  ListBackupAccessPointsByRecoveryPointRequest & RegionInput,
   ListBackupAccessPointsByRecoveryPointResponse,
   ListBackupAccessPointsByRecoveryPointError,
   Credentials | HttpClient.HttpClient,
   ListAccessPointsMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(928, __c116, 0) as any as S.Schema<ListBackupAccessPointsByRecoveryPointRequest>,
-  output: __S(922, __c115, 2) as any as S.Schema<ListBackupAccessPointsByRecoveryPointResponse>,
+  input: __S(960, __c120, 0) as any as S.Schema<ListBackupAccessPointsByRecoveryPointRequest>,
+  output: __S(954, __c119, 2) as any as S.Schema<ListBackupAccessPointsByRecoveryPointResponse>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupAccessPointsByRecoveryPoint",
@@ -4288,15 +4450,16 @@ export type ListBackupAccessPointsByResourceError =
  * bucket.
  */
 export const listBackupAccessPointsByResource: API.PaginatedOperationMethod<
-  ListBackupAccessPointsByResourceRequest,
+  ListBackupAccessPointsByResourceRequest & RegionInput,
   ListBackupAccessPointsByResourceResponse,
   ListBackupAccessPointsByResourceError,
   Credentials | HttpClient.HttpClient,
   ListAccessPointsMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(936, __c117, 0) as any as S.Schema<ListBackupAccessPointsByResourceRequest>,
-  output: __S(922, __c115, 2) as any as S.Schema<ListBackupAccessPointsByResourceResponse>,
+  input: __S(968, __c121, 0) as any as S.Schema<ListBackupAccessPointsByResourceRequest>,
+  output: __S(954, __c119, 2) as any as S.Schema<ListBackupAccessPointsByResourceResponse>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupAccessPointsByResource",
@@ -4319,15 +4482,16 @@ export type ListBackupJobsError =
  * days. For a longer period of time, consider using these monitoring tools.
  */
 export const listBackupJobs: API.PaginatedOperationMethod<
-  ListBackupJobsInput,
+  ListBackupJobsInput & RegionInput,
   ListBackupJobsOutput,
   ListBackupJobsError,
   Credentials | HttpClient.HttpClient,
   BackupJob
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(944, __c118, 0) as any as S.Schema<ListBackupJobsInput>,
-  output: __S(947, __c118, 3) as any as S.Schema<ListBackupJobsOutput>,
+  input: __S(976, __c122, 0) as any as S.Schema<ListBackupJobsInput>,
+  output: __S(979, __c122, 3) as any as S.Schema<ListBackupJobsOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupJobs",
@@ -4357,15 +4521,16 @@ export type ListBackupJobSummariesError =
  * StartTime, EndTime, and Count of included jobs.
  */
 export const listBackupJobSummaries: API.PaginatedOperationMethod<
-  ListBackupJobSummariesInput,
+  ListBackupJobSummariesInput & RegionInput,
   ListBackupJobSummariesOutput,
   ListBackupJobSummariesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(952, __c119, 0) as any as S.Schema<ListBackupJobSummariesInput>,
-  output: __S(953, __c119, 1) as any as S.Schema<ListBackupJobSummariesOutput>,
+  input: __S(984, __c123, 0) as any as S.Schema<ListBackupJobSummariesInput>,
+  output: __S(985, __c123, 1) as any as S.Schema<ListBackupJobSummariesOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupJobSummaries",
@@ -4388,20 +4553,21 @@ export type ListBackupPlansError =
  * Lists the active backup plans for the account.
  */
 export const listBackupPlans: API.PaginatedOperationMethod<
-  ListBackupPlansInput,
+  ListBackupPlansInput & RegionInput,
   ListBackupPlansOutput,
   ListBackupPlansError,
   Credentials | HttpClient.HttpClient,
   BackupPlansListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(968, __c121, 0) as any as S.Schema<ListBackupPlansInput>,
-  output: __S(969, __c121, 1) as any as S.Schema<ListBackupPlansOutput>,
+  input: __S(1000, __c125, 0) as any as S.Schema<ListBackupPlansInput>,
+  output: __S(1001, __c125, 1) as any as S.Schema<ListBackupPlansOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupPlans",
@@ -4425,20 +4591,21 @@ export type ListBackupPlanTemplatesError =
  * Lists the backup plan templates.
  */
 export const listBackupPlanTemplates: API.PaginatedOperationMethod<
-  ListBackupPlanTemplatesInput,
+  ListBackupPlanTemplatesInput & RegionInput,
   ListBackupPlanTemplatesOutput,
   ListBackupPlanTemplatesError,
   Credentials | HttpClient.HttpClient,
   BackupPlanTemplatesListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(984, __c123, 0) as any as S.Schema<ListBackupPlanTemplatesInput>,
-  output: __S(987, __c123, 3) as any as S.Schema<ListBackupPlanTemplatesOutput>,
+  input: __S(1016, __c127, 0) as any as S.Schema<ListBackupPlanTemplatesInput>,
+  output: __S(1019, __c127, 3) as any as S.Schema<ListBackupPlanTemplatesOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupPlanTemplates",
@@ -4463,20 +4630,21 @@ export type ListBackupPlanVersionsError =
  * backup plan IDs, creation and deletion dates, plan names, and version IDs.
  */
 export const listBackupPlanVersions: API.PaginatedOperationMethod<
-  ListBackupPlanVersionsInput,
+  ListBackupPlanVersionsInput & RegionInput,
   ListBackupPlanVersionsOutput,
   ListBackupPlanVersionsError,
   Credentials | HttpClient.HttpClient,
   BackupPlansListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(992, __c124, 0) as any as S.Schema<ListBackupPlanVersionsInput>,
-  output: __S(993, __c124, 1) as any as S.Schema<ListBackupPlanVersionsOutput>,
+  input: __S(1024, __c128, 0) as any as S.Schema<ListBackupPlanVersionsInput>,
+  output: __S(1025, __c128, 1) as any as S.Schema<ListBackupPlanVersionsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupPlanVersions",
@@ -4501,20 +4669,21 @@ export type ListBackupSelectionsError =
  * plan.
  */
 export const listBackupSelections: API.PaginatedOperationMethod<
-  ListBackupSelectionsInput,
+  ListBackupSelectionsInput & RegionInput,
   ListBackupSelectionsOutput,
   ListBackupSelectionsError,
   Credentials | HttpClient.HttpClient,
   BackupSelectionsListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1000, __c125, 0) as any as S.Schema<ListBackupSelectionsInput>,
-  output: __S(1003, __c125, 3) as any as S.Schema<ListBackupSelectionsOutput>,
+  input: __S(1032, __c129, 0) as any as S.Schema<ListBackupSelectionsInput>,
+  output: __S(1035, __c129, 3) as any as S.Schema<ListBackupSelectionsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupSelections",
@@ -4539,20 +4708,21 @@ export type ListBackupVaultsError =
  * them.
  */
 export const listBackupVaults: API.PaginatedOperationMethod<
-  ListBackupVaultsInput,
+  ListBackupVaultsInput & RegionInput,
   ListBackupVaultsOutput,
   ListBackupVaultsError,
   Credentials | HttpClient.HttpClient,
   BackupVaultListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1008, __c126, 0) as any as S.Schema<ListBackupVaultsInput>,
-  output: __S(1011, __c126, 3) as any as S.Schema<ListBackupVaultsOutput>,
+  input: __S(1040, __c130, 0) as any as S.Schema<ListBackupVaultsInput>,
+  output: __S(1043, __c130, 3) as any as S.Schema<ListBackupVaultsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBackupVaults",
@@ -4574,15 +4744,16 @@ export type ListCopyJobsError =
  * Returns metadata about your copy jobs.
  */
 export const listCopyJobs: API.PaginatedOperationMethod<
-  ListCopyJobsInput,
+  ListCopyJobsInput & RegionInput,
   ListCopyJobsOutput,
   ListCopyJobsError,
   Credentials | HttpClient.HttpClient,
   CopyJob
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1016, __c127, 0) as any as S.Schema<ListCopyJobsInput>,
-  output: __S(1018, __c127, 2) as any as S.Schema<ListCopyJobsOutput>,
+  input: __S(1048, __c131, 0) as any as S.Schema<ListCopyJobsInput>,
+  output: __S(1050, __c131, 2) as any as S.Schema<ListCopyJobsOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCopyJobs",
@@ -4612,15 +4783,16 @@ export type ListCopyJobSummariesError =
  * StartTime, EndTime, and Count of included jobs.
  */
 export const listCopyJobSummaries: API.PaginatedOperationMethod<
-  ListCopyJobSummariesInput,
+  ListCopyJobSummariesInput & RegionInput,
   ListCopyJobSummariesOutput,
   ListCopyJobSummariesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1024, __c128, 0) as any as S.Schema<ListCopyJobSummariesInput>,
-  output: __S(1025, __c128, 1) as any as S.Schema<ListCopyJobSummariesOutput>,
+  input: __S(1056, __c132, 0) as any as S.Schema<ListCopyJobSummariesInput>,
+  output: __S(1057, __c132, 1) as any as S.Schema<ListCopyJobSummariesOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCopyJobSummaries",
@@ -4641,15 +4813,16 @@ export type ListFrameworksError =
  * Returns a list of all frameworks for an Amazon Web Services account and Amazon Web Services Region.
  */
 export const listFrameworks: API.PaginatedOperationMethod<
-  ListFrameworksInput,
+  ListFrameworksInput & RegionInput,
   ListFrameworksOutput,
   ListFrameworksError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1032, __c129, 0) as any as S.Schema<ListFrameworksInput>,
-  output: __S(1035, __c129, 3) as any as S.Schema<ListFrameworksOutput>,
+  input: __S(1064, __c133, 0) as any as S.Schema<ListFrameworksInput>,
+  output: __S(1067, __c133, 3) as any as S.Schema<ListFrameworksOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFrameworks",
@@ -4676,15 +4849,16 @@ export type ListIndexedRecoveryPointsError =
  * and ResourceType.
  */
 export const listIndexedRecoveryPoints: API.PaginatedOperationMethod<
-  ListIndexedRecoveryPointsInput,
+  ListIndexedRecoveryPointsInput & RegionInput,
   ListIndexedRecoveryPointsOutput,
   ListIndexedRecoveryPointsError,
   Credentials | HttpClient.HttpClient,
   IndexedRecoveryPoint
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1040, __c130, 0) as any as S.Schema<ListIndexedRecoveryPointsInput>,
-  output: __S(1043, __c130, 3) as any as S.Schema<ListIndexedRecoveryPointsOutput>,
+  input: __S(1072, __c134, 0) as any as S.Schema<ListIndexedRecoveryPointsInput>,
+  output: __S(1075, __c134, 3) as any as S.Schema<ListIndexedRecoveryPointsOutput>,
   errors: [InvalidParameterValueException, ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIndexedRecoveryPoints",
@@ -4706,15 +4880,16 @@ export type ListLegalHoldsError =
  * This action returns metadata about active and previous legal holds.
  */
 export const listLegalHolds: API.PaginatedOperationMethod<
-  ListLegalHoldsInput,
+  ListLegalHoldsInput & RegionInput,
   ListLegalHoldsOutput,
   ListLegalHoldsError,
   Credentials | HttpClient.HttpClient,
   LegalHold
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1048, __c131, 0) as any as S.Schema<ListLegalHoldsInput>,
-  output: __S(1051, __c131, 3) as any as S.Schema<ListLegalHoldsOutput>,
+  input: __S(1080, __c135, 0) as any as S.Schema<ListLegalHoldsInput>,
+  output: __S(1083, __c135, 3) as any as S.Schema<ListLegalHoldsOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLegalHolds",
@@ -4739,15 +4914,16 @@ export type ListProtectedResourcesError =
  * and a resource type.
  */
 export const listProtectedResources: API.PaginatedOperationMethod<
-  ListProtectedResourcesInput,
+  ListProtectedResourcesInput & RegionInput,
   ListProtectedResourcesOutput,
   ListProtectedResourcesError,
   Credentials | HttpClient.HttpClient,
   ProtectedResource
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1056, __c132, 0) as any as S.Schema<ListProtectedResourcesInput>,
-  output: __S(1066, __c133, 2) as any as S.Schema<ListProtectedResourcesOutput>,
+  input: __S(1088, __c136, 0) as any as S.Schema<ListProtectedResourcesInput>,
+  output: __S(1098, __c137, 2) as any as S.Schema<ListProtectedResourcesOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProtectedResources",
@@ -4770,15 +4946,16 @@ export type ListProtectedResourcesByBackupVaultError =
  * This request lists the protected resources corresponding to each backup vault.
  */
 export const listProtectedResourcesByBackupVault: API.PaginatedOperationMethod<
-  ListProtectedResourcesByBackupVaultInput,
+  ListProtectedResourcesByBackupVaultInput & RegionInput,
   ListProtectedResourcesByBackupVaultOutput,
   ListProtectedResourcesByBackupVaultError,
   Credentials | HttpClient.HttpClient,
   ProtectedResource
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1072, __c134, 0) as any as S.Schema<ListProtectedResourcesByBackupVaultInput>,
-  output: __S(1066, __c133, 2) as any as S.Schema<ListProtectedResourcesByBackupVaultOutput>,
+  input: __S(1104, __c138, 0) as any as S.Schema<ListProtectedResourcesByBackupVaultInput>,
+  output: __S(1098, __c137, 2) as any as S.Schema<ListProtectedResourcesByBackupVaultOutput>,
   errors: [InvalidParameterValueException, ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListProtectedResourcesByBackupVault",
@@ -4802,20 +4979,21 @@ export type ListRecoveryPointsByBackupVaultError =
  * Returns detailed information about the recovery points stored in a backup vault.
  */
 export const listRecoveryPointsByBackupVault: API.PaginatedOperationMethod<
-  ListRecoveryPointsByBackupVaultInput,
+  ListRecoveryPointsByBackupVaultInput & RegionInput,
   ListRecoveryPointsByBackupVaultOutput,
   ListRecoveryPointsByBackupVaultError,
   Credentials | HttpClient.HttpClient,
   RecoveryPointByBackupVault
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1080, __c135, 0) as any as S.Schema<ListRecoveryPointsByBackupVaultInput>,
-  output: __S(1083, __c135, 3) as any as S.Schema<ListRecoveryPointsByBackupVaultOutput>,
+  input: __S(1112, __c139, 0) as any as S.Schema<ListRecoveryPointsByBackupVaultInput>,
+  output: __S(1115, __c139, 3) as any as S.Schema<ListRecoveryPointsByBackupVaultOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecoveryPointsByBackupVault",
@@ -4839,19 +5017,20 @@ export type ListRecoveryPointsByLegalHoldError =
  * specified legal hold.
  */
 export const listRecoveryPointsByLegalHold: API.PaginatedOperationMethod<
-  ListRecoveryPointsByLegalHoldInput,
+  ListRecoveryPointsByLegalHoldInput & RegionInput,
   ListRecoveryPointsByLegalHoldOutput,
   ListRecoveryPointsByLegalHoldError,
   Credentials | HttpClient.HttpClient,
   RecoveryPointMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1096, __c137, 0) as any as S.Schema<ListRecoveryPointsByLegalHoldInput>,
-  output: __S(1099, __c137, 3) as any as S.Schema<ListRecoveryPointsByLegalHoldOutput>,
+  input: __S(1128, __c141, 0) as any as S.Schema<ListRecoveryPointsByLegalHoldInput>,
+  output: __S(1131, __c141, 3) as any as S.Schema<ListRecoveryPointsByLegalHoldOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecoveryPointsByLegalHold",
@@ -4879,20 +5058,21 @@ export type ListRecoveryPointsByResourceError =
  * created by Backup.
  */
 export const listRecoveryPointsByResource: API.PaginatedOperationMethod<
-  ListRecoveryPointsByResourceInput,
+  ListRecoveryPointsByResourceInput & RegionInput,
   ListRecoveryPointsByResourceOutput,
   ListRecoveryPointsByResourceError,
   Credentials | HttpClient.HttpClient,
   RecoveryPointByResource
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1104, __c138, 0) as any as S.Schema<ListRecoveryPointsByResourceInput>,
-  output: __S(1107, __c138, 3) as any as S.Schema<ListRecoveryPointsByResourceOutput>,
+  input: __S(1136, __c142, 0) as any as S.Schema<ListRecoveryPointsByResourceInput>,
+  output: __S(1139, __c142, 3) as any as S.Schema<ListRecoveryPointsByResourceOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRecoveryPointsByResource",
@@ -4915,15 +5095,16 @@ export type ListReportJobsError =
  * Returns details about your report jobs.
  */
 export const listReportJobs: API.PaginatedOperationMethod<
-  ListReportJobsInput,
+  ListReportJobsInput & RegionInput,
   ListReportJobsOutput,
   ListReportJobsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1112, __c139, 0) as any as S.Schema<ListReportJobsInput>,
-  output: __S(1114, __c139, 2) as any as S.Schema<ListReportJobsOutput>,
+  input: __S(1144, __c143, 0) as any as S.Schema<ListReportJobsInput>,
+  output: __S(1146, __c143, 2) as any as S.Schema<ListReportJobsOutput>,
   errors: [InvalidParameterValueException, ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReportJobs",
@@ -4945,15 +5126,16 @@ export type ListReportPlansError =
  * plan, use `DescribeReportPlan`.
  */
 export const listReportPlans: API.PaginatedOperationMethod<
-  ListReportPlansInput,
+  ListReportPlansInput & RegionInput,
   ListReportPlansOutput,
   ListReportPlansError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1120, __c140, 0) as any as S.Schema<ListReportPlansInput>,
-  output: __S(1122, __c140, 2) as any as S.Schema<ListReportPlansOutput>,
+  input: __S(1152, __c144, 0) as any as S.Schema<ListReportPlansInput>,
+  output: __S(1154, __c144, 2) as any as S.Schema<ListReportPlansOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListReportPlans",
@@ -4976,20 +5158,21 @@ export type ListRestoreAccessBackupVaultsError =
  * Returns a list of restore access backup vaults associated with a specified backup vault.
  */
 export const listRestoreAccessBackupVaults: API.PaginatedOperationMethod<
-  ListRestoreAccessBackupVaultsInput,
+  ListRestoreAccessBackupVaultsInput & RegionInput,
   ListRestoreAccessBackupVaultsOutput,
   ListRestoreAccessBackupVaultsError,
   Credentials | HttpClient.HttpClient,
   RestoreAccessBackupVaultListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1128, __c141, 0) as any as S.Schema<ListRestoreAccessBackupVaultsInput>,
-  output: __S(1131, __c141, 3) as any as S.Schema<ListRestoreAccessBackupVaultsOutput>,
+  input: __S(1160, __c145, 0) as any as S.Schema<ListRestoreAccessBackupVaultsInput>,
+  output: __S(1163, __c145, 3) as any as S.Schema<ListRestoreAccessBackupVaultsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRestoreAccessBackupVaults",
@@ -5014,20 +5197,21 @@ export type ListRestoreJobsError =
  * including details about the recovery process.
  */
 export const listRestoreJobs: API.PaginatedOperationMethod<
-  ListRestoreJobsInput,
+  ListRestoreJobsInput & RegionInput,
   ListRestoreJobsOutput,
   ListRestoreJobsError,
   Credentials | HttpClient.HttpClient,
   RestoreJobsListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1136, __c142, 0) as any as S.Schema<ListRestoreJobsInput>,
-  output: __S(1146, __c143, 2) as any as S.Schema<ListRestoreJobsOutput>,
+  input: __S(1168, __c146, 0) as any as S.Schema<ListRestoreJobsInput>,
+  output: __S(1178, __c147, 2) as any as S.Schema<ListRestoreJobsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRestoreJobs",
@@ -5056,20 +5240,21 @@ export type ListRestoreJobsByProtectedResourceError =
  * `ByRecoveryPointCreationDateBefore`.
  */
 export const listRestoreJobsByProtectedResource: API.PaginatedOperationMethod<
-  ListRestoreJobsByProtectedResourceInput,
+  ListRestoreJobsByProtectedResourceInput & RegionInput,
   ListRestoreJobsByProtectedResourceOutput,
   ListRestoreJobsByProtectedResourceError,
   Credentials | HttpClient.HttpClient,
   RestoreJobsListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1152, __c144, 0) as any as S.Schema<ListRestoreJobsByProtectedResourceInput>,
-  output: __S(1146, __c143, 2) as any as S.Schema<ListRestoreJobsByProtectedResourceOutput>,
+  input: __S(1184, __c148, 0) as any as S.Schema<ListRestoreJobsByProtectedResourceInput>,
+  output: __S(1178, __c147, 2) as any as S.Schema<ListRestoreJobsByProtectedResourceOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRestoreJobsByProtectedResource",
@@ -5099,15 +5284,16 @@ export type ListRestoreJobSummariesError =
  * StartTime, EndTime, and Count of included jobs.
  */
 export const listRestoreJobSummaries: API.PaginatedOperationMethod<
-  ListRestoreJobSummariesInput,
+  ListRestoreJobSummariesInput & RegionInput,
   ListRestoreJobSummariesOutput,
   ListRestoreJobSummariesError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1160, __c145, 0) as any as S.Schema<ListRestoreJobSummariesInput>,
-  output: __S(1163, __c145, 3) as any as S.Schema<ListRestoreJobSummariesOutput>,
+  input: __S(1192, __c149, 0) as any as S.Schema<ListRestoreJobSummariesInput>,
+  output: __S(1195, __c149, 3) as any as S.Schema<ListRestoreJobSummariesOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRestoreJobSummaries",
@@ -5128,15 +5314,16 @@ export type ListRestoreTestingPlansError =
  * Returns a list of restore testing plans.
  */
 export const listRestoreTestingPlans: API.PaginatedOperationMethod<
-  ListRestoreTestingPlansInput,
+  ListRestoreTestingPlansInput & RegionInput,
   ListRestoreTestingPlansOutput,
   ListRestoreTestingPlansError,
   Credentials | HttpClient.HttpClient,
   RestoreTestingPlanForList
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1168, __c146, 0) as any as S.Schema<ListRestoreTestingPlansInput>,
-  output: __S(1171, __c146, 3) as any as S.Schema<ListRestoreTestingPlansOutput>,
+  input: __S(1200, __c150, 0) as any as S.Schema<ListRestoreTestingPlansInput>,
+  output: __S(1203, __c150, 3) as any as S.Schema<ListRestoreTestingPlansOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRestoreTestingPlans",
@@ -5160,15 +5347,16 @@ export type ListRestoreTestingSelectionsError =
  * by `MaxResults` and `RestoreTestingPlanName`.
  */
 export const listRestoreTestingSelections: API.PaginatedOperationMethod<
-  ListRestoreTestingSelectionsInput,
+  ListRestoreTestingSelectionsInput & RegionInput,
   ListRestoreTestingSelectionsOutput,
   ListRestoreTestingSelectionsError,
   Credentials | HttpClient.HttpClient,
   RestoreTestingSelectionForList
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1176, __c147, 0) as any as S.Schema<ListRestoreTestingSelectionsInput>,
-  output: __S(1179, __c147, 3) as any as S.Schema<ListRestoreTestingSelectionsOutput>,
+  input: __S(1208, __c151, 0) as any as S.Schema<ListRestoreTestingSelectionsInput>,
+  output: __S(1211, __c151, 3) as any as S.Schema<ListRestoreTestingSelectionsOutput>,
   errors: [InvalidParameterValueException, ResourceNotFoundException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRestoreTestingSelections",
@@ -5190,15 +5378,16 @@ export type ListScanJobsError =
  * Returns a list of existing scan jobs for an authenticated account for the last 30 days.
  */
 export const listScanJobs: API.PaginatedOperationMethod<
-  ListScanJobsInput,
+  ListScanJobsInput & RegionInput,
   ListScanJobsOutput,
   ListScanJobsError,
   Credentials | HttpClient.HttpClient,
   ScanJob
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1184, __c148, 0) as any as S.Schema<ListScanJobsInput>,
-  output: __S(1187, __c148, 3) as any as S.Schema<ListScanJobsOutput>,
+  input: __S(1216, __c152, 0) as any as S.Schema<ListScanJobsInput>,
+  output: __S(1219, __c152, 3) as any as S.Schema<ListScanJobsOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListScanJobs",
@@ -5220,15 +5409,16 @@ export type ListScanJobSummariesError =
  * This is a request for a summary of scan jobs created or running within the most recent 14 days.
  */
 export const listScanJobSummaries: API.PaginatedOperationMethod<
-  ListScanJobSummariesInput,
+  ListScanJobSummariesInput & RegionInput,
   ListScanJobSummariesOutput,
   ListScanJobSummariesError,
   Credentials | HttpClient.HttpClient,
   ScanJobSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1192, __c149, 0) as any as S.Schema<ListScanJobSummariesInput>,
-  output: __S(1195, __c149, 3) as any as S.Schema<ListScanJobSummariesOutput>,
+  input: __S(16, __c2, 0) as any as S.Schema<ListScanJobSummariesInput>,
+  output: __S(19, __c2, 3) as any as S.Schema<ListScanJobSummariesOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListScanJobSummaries",
@@ -5266,20 +5456,21 @@ export type ListTagsError =
  * `arn:aws:backup` and they are noted in the Feature availability by resource table.
  */
 export const listTags: API.PaginatedOperationMethod<
-  ListTagsInput,
+  ListTagsInput & RegionInput,
   ListTagsOutput,
   ListTagsError,
   Credentials | HttpClient.HttpClient,
   unknown
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(16, __c2, 0) as any as S.Schema<ListTagsInput>,
-  output: __S(17, __c2, 1) as any as S.Schema<ListTagsOutput>,
+  input: __S(24, __c3, 0) as any as S.Schema<ListTagsInput>,
+  output: __S(25, __c3, 1) as any as S.Schema<ListTagsOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTags",
@@ -5300,15 +5491,16 @@ export type ListTieringConfigurationsError =
  * Returns a list of tiering configurations.
  */
 export const listTieringConfigurations: API.PaginatedOperationMethod<
-  ListTieringConfigurationsInput,
+  ListTieringConfigurationsInput & RegionInput,
   ListTieringConfigurationsOutput,
   ListTieringConfigurationsError,
   Credentials | HttpClient.HttpClient,
   TieringConfigurationsListMember
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<ListTieringConfigurationsInput>,
-  output: __S(27, __c3, 3) as any as S.Schema<ListTieringConfigurationsOutput>,
+  input: __S(32, __c4, 0) as any as S.Schema<ListTieringConfigurationsInput>,
+  output: __S(35, __c4, 3) as any as S.Schema<ListTieringConfigurationsOutput>,
   errors: [InvalidParameterValueException, ServiceUnavailableException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTieringConfigurations",
@@ -5334,12 +5526,12 @@ export type PutBackupVaultAccessPolicyError =
  * format.
  */
 export const putBackupVaultAccessPolicy: API.OperationMethod<
-  PutBackupVaultAccessPolicyInput,
+  PutBackupVaultAccessPolicyInput & RegionInput,
   PutBackupVaultAccessPolicyResponse,
   PutBackupVaultAccessPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c4, 0) as any as S.Schema<PutBackupVaultAccessPolicyInput>,
+  input: __S(40, __c5, 0) as any as S.Schema<PutBackupVaultAccessPolicyInput>,
   output: __S(8, __c1, 0) as any as S.Schema<PutBackupVaultAccessPolicyResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5347,6 +5539,7 @@ export const putBackupVaultAccessPolicy: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBackupVaultAccessPolicy",
@@ -5377,12 +5570,12 @@ export type PutBackupVaultLockConfigurationError =
  * For more information, see Backup Vault Lock.
  */
 export const putBackupVaultLockConfiguration: API.OperationMethod<
-  PutBackupVaultLockConfigurationInput,
+  PutBackupVaultLockConfigurationInput & RegionInput,
   PutBackupVaultLockConfigurationResponse,
   PutBackupVaultLockConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c5, 0) as any as S.Schema<PutBackupVaultLockConfigurationInput>,
+  input: __S(48, __c6, 0) as any as S.Schema<PutBackupVaultLockConfigurationInput>,
   output: __S(8, __c1, 0) as any as S.Schema<PutBackupVaultLockConfigurationResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5391,6 +5584,7 @@ export const putBackupVaultLockConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBackupVaultLockConfiguration",
@@ -5408,12 +5602,12 @@ export type PutBackupVaultNotificationsError =
  * Turns on notifications on a backup vault for the specified topic and events.
  */
 export const putBackupVaultNotifications: API.OperationMethod<
-  PutBackupVaultNotificationsInput,
+  PutBackupVaultNotificationsInput & RegionInput,
   PutBackupVaultNotificationsResponse,
   PutBackupVaultNotificationsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c6, 0) as any as S.Schema<PutBackupVaultNotificationsInput>,
+  input: __S(56, __c7, 0) as any as S.Schema<PutBackupVaultNotificationsInput>,
   output: __S(8, __c1, 0) as any as S.Schema<PutBackupVaultNotificationsResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5421,6 +5615,7 @@ export const putBackupVaultNotifications: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBackupVaultNotifications",
@@ -5443,12 +5638,12 @@ export type PutRestoreValidationResultError =
  * `ValidationStatusMessage`.
  */
 export const putRestoreValidationResult: API.OperationMethod<
-  PutRestoreValidationResultInput,
+  PutRestoreValidationResultInput & RegionInput,
   PutRestoreValidationResultResponse,
   PutRestoreValidationResultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(56, __c7, 0) as any as S.Schema<PutRestoreValidationResultInput>,
+  input: __S(64, __c8, 0) as any as S.Schema<PutRestoreValidationResultInput>,
   output: __S(8, __c1, 0) as any as S.Schema<PutRestoreValidationResultResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5457,6 +5652,7 @@ export const putRestoreValidationResult: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutRestoreValidationResult",
@@ -5475,12 +5671,12 @@ export type RevokeRestoreAccessBackupVaultError =
  * Revokes access to a restore access backup vault, removing the ability to restore from its recovery points and permanently deleting the vault.
  */
 export const revokeRestoreAccessBackupVault: API.OperationMethod<
-  RevokeRestoreAccessBackupVaultInput,
+  RevokeRestoreAccessBackupVaultInput & RegionInput,
   RevokeRestoreAccessBackupVaultResponse,
   RevokeRestoreAccessBackupVaultError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c8, 0) as any as S.Schema<RevokeRestoreAccessBackupVaultInput>,
+  input: __S(72, __c9, 0) as any as S.Schema<RevokeRestoreAccessBackupVaultInput>,
   output: __S(8, __c1, 0) as any as S.Schema<RevokeRestoreAccessBackupVaultResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5489,6 +5685,7 @@ export const revokeRestoreAccessBackupVault: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RevokeRestoreAccessBackupVault",
@@ -5508,13 +5705,13 @@ export type StartBackupJobError =
  * Starts an on-demand backup job for the specified resource.
  */
 export const startBackupJob: API.OperationMethod<
-  StartBackupJobInput,
+  StartBackupJobInput & RegionInput,
   StartBackupJobOutput,
   StartBackupJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(72, __c9, 0) as any as S.Schema<StartBackupJobInput>,
-  output: __S(73, __c9, 1) as any as S.Schema<StartBackupJobOutput>,
+  input: __S(80, __c10, 0) as any as S.Schema<StartBackupJobInput>,
+  output: __S(81, __c10, 1) as any as S.Schema<StartBackupJobOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -5523,6 +5720,7 @@ export const startBackupJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartBackupJob",
@@ -5548,13 +5746,13 @@ export type StartCopyJobError =
  * operations.
  */
 export const startCopyJob: API.OperationMethod<
-  StartCopyJobInput,
+  StartCopyJobInput & RegionInput,
   StartCopyJobOutput,
   StartCopyJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c10, 0) as any as S.Schema<StartCopyJobInput>,
-  output: __S(81, __c10, 1) as any as S.Schema<StartCopyJobOutput>,
+  input: __S(88, __c11, 0) as any as S.Schema<StartCopyJobInput>,
+  output: __S(89, __c11, 1) as any as S.Schema<StartCopyJobOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -5563,6 +5761,7 @@ export const startCopyJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartCopyJob",
@@ -5580,19 +5779,20 @@ export type StartReportJobError =
  * Starts an on-demand report job for the specified report plan.
  */
 export const startReportJob: API.OperationMethod<
-  StartReportJobInput,
+  StartReportJobInput & RegionInput,
   StartReportJobOutput,
   StartReportJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(88, __c11, 0) as any as S.Schema<StartReportJobInput>,
-  output: __S(89, __c11, 1) as any as S.Schema<StartReportJobOutput>,
+  input: __S(104, __c13, 0) as any as S.Schema<StartReportJobInput>,
+  output: __S(105, __c13, 1) as any as S.Schema<StartReportJobOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartReportJob",
@@ -5611,13 +5811,13 @@ export type StartRestoreJobError =
  * Recovers the saved resource identified by an Amazon Resource Name (ARN).
  */
 export const startRestoreJob: API.OperationMethod<
-  StartRestoreJobInput,
+  StartRestoreJobInput & RegionInput,
   StartRestoreJobOutput,
   StartRestoreJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(104, __c13, 0) as any as S.Schema<StartRestoreJobInput>,
-  output: __S(105, __c13, 1) as any as S.Schema<StartRestoreJobOutput>,
+  input: __S(112, __c14, 0) as any as S.Schema<StartRestoreJobInput>,
+  output: __S(113, __c14, 1) as any as S.Schema<StartRestoreJobOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -5625,6 +5825,7 @@ export const startRestoreJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartRestoreJob",
@@ -5644,13 +5845,13 @@ export type StartScanJobError =
  * Starts scanning jobs for specific resources.
  */
 export const startScanJob: API.OperationMethod<
-  StartScanJobInput,
+  StartScanJobInput & RegionInput,
   StartScanJobOutput,
   StartScanJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<StartScanJobInput>,
-  output: __S(113, __c14, 1) as any as S.Schema<StartScanJobOutput>,
+  input: __S(120, __c15, 0) as any as S.Schema<StartScanJobInput>,
+  output: __S(121, __c15, 1) as any as S.Schema<StartScanJobOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -5659,6 +5860,7 @@ export const startScanJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartScanJob",
@@ -5697,12 +5899,12 @@ export type StopBackupJobError =
  * - Amazon RDS
  */
 export const stopBackupJob: API.OperationMethod<
-  StopBackupJobInput,
+  StopBackupJobInput & RegionInput,
   StopBackupJobResponse,
   StopBackupJobError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(120, __c15, 0) as any as S.Schema<StopBackupJobInput>,
+  input: __S(128, __c16, 0) as any as S.Schema<StopBackupJobInput>,
   output: __S(8, __c1, 0) as any as S.Schema<StopBackupJobResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5711,6 +5913,7 @@ export const stopBackupJob: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopBackupJob",
@@ -5729,12 +5932,12 @@ export type TagResourceError =
  * Assigns a set of key-value pairs to a resource.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceInput,
+  TagResourceInput & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<TagResourceInput>,
+  input: __S(136, __c17, 0) as any as S.Schema<TagResourceInput>,
   output: __S(8, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5743,6 +5946,7 @@ export const tagResource: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -5765,12 +5969,12 @@ export type UntagResourceError =
  * Amazon FSx, Neptune, and Amazon RDS.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceInput,
+  UntagResourceInput & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(136, __c17, 0) as any as S.Schema<UntagResourceInput>,
+  input: __S(144, __c18, 0) as any as S.Schema<UntagResourceInput>,
   output: __S(8, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5778,6 +5982,7 @@ export const untagResource: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -5795,19 +6000,20 @@ export type UpdateBackupPlanError =
  * Updates the specified backup plan. The new version is uniquely identified by its ID.
  */
 export const updateBackupPlan: API.OperationMethod<
-  UpdateBackupPlanInput,
+  UpdateBackupPlanInput & RegionInput,
   UpdateBackupPlanOutput,
   UpdateBackupPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<UpdateBackupPlanInput>,
-  output: __S(145, __c18, 1) as any as S.Schema<UpdateBackupPlanOutput>,
+  input: __S(152, __c19, 0) as any as S.Schema<UpdateBackupPlanInput>,
+  output: __S(153, __c19, 1) as any as S.Schema<UpdateBackupPlanOutput>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBackupPlan",
@@ -5828,13 +6034,13 @@ export type UpdateFrameworkError =
  * Updates the specified framework.
  */
 export const updateFramework: API.OperationMethod<
-  UpdateFrameworkInput,
+  UpdateFrameworkInput & RegionInput,
   UpdateFrameworkOutput,
   UpdateFrameworkError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(152, __c19, 0) as any as S.Schema<UpdateFrameworkInput>,
-  output: __S(153, __c19, 1) as any as S.Schema<UpdateFrameworkOutput>,
+  input: __S(160, __c20, 0) as any as S.Schema<UpdateFrameworkInput>,
+  output: __S(161, __c20, 1) as any as S.Schema<UpdateFrameworkOutput>,
   errors: [
     AlreadyExistsException,
     ConflictException,
@@ -5844,6 +6050,7 @@ export const updateFramework: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateFramework",
@@ -5861,12 +6068,12 @@ export type UpdateGlobalSettingsError =
  * Updates whether the Amazon Web Services account has enabled different cross-account management options, including cross-account backup, multi-party approval, and delegated administrator. Returns an error if the account is not an Organizations management account. Use the `DescribeGlobalSettings` API to determine the current settings.
  */
 export const updateGlobalSettings: API.OperationMethod<
-  UpdateGlobalSettingsInput,
+  UpdateGlobalSettingsInput & RegionInput,
   UpdateGlobalSettingsResponse,
   UpdateGlobalSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c20, 0) as any as S.Schema<UpdateGlobalSettingsInput>,
+  input: __S(168, __c21, 0) as any as S.Schema<UpdateGlobalSettingsInput>,
   output: __S(8, __c1, 0) as any as S.Schema<UpdateGlobalSettingsResponse>,
   errors: [
     InvalidParameterValueException,
@@ -5874,6 +6081,7 @@ export const updateGlobalSettings: API.OperationMethod<
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateGlobalSettings",
@@ -5894,13 +6102,13 @@ export type UpdateRecoveryPointIndexSettingsError =
  * Required: BackupVaultName, RecoveryPointArn, and IAMRoleArn
  */
 export const updateRecoveryPointIndexSettings: API.OperationMethod<
-  UpdateRecoveryPointIndexSettingsInput,
+  UpdateRecoveryPointIndexSettingsInput & RegionInput,
   UpdateRecoveryPointIndexSettingsOutput,
   UpdateRecoveryPointIndexSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(168, __c21, 0) as any as S.Schema<UpdateRecoveryPointIndexSettingsInput>,
-  output: __S(169, __c21, 1) as any as S.Schema<UpdateRecoveryPointIndexSettingsOutput>,
+  input: __S(176, __c22, 0) as any as S.Schema<UpdateRecoveryPointIndexSettingsInput>,
+  output: __S(177, __c22, 1) as any as S.Schema<UpdateRecoveryPointIndexSettingsOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -5908,6 +6116,7 @@ export const updateRecoveryPointIndexSettings: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRecoveryPointIndexSettings",
@@ -5944,13 +6153,13 @@ export type UpdateRecoveryPointLifecycleError =
  * This operation does not support continuous backups.
  */
 export const updateRecoveryPointLifecycle: API.OperationMethod<
-  UpdateRecoveryPointLifecycleInput,
+  UpdateRecoveryPointLifecycleInput & RegionInput,
   UpdateRecoveryPointLifecycleOutput,
   UpdateRecoveryPointLifecycleError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<UpdateRecoveryPointLifecycleInput>,
-  output: __S(177, __c22, 1) as any as S.Schema<UpdateRecoveryPointLifecycleOutput>,
+  input: __S(200, __c25, 0) as any as S.Schema<UpdateRecoveryPointLifecycleInput>,
+  output: __S(201, __c25, 1) as any as S.Schema<UpdateRecoveryPointLifecycleOutput>,
   errors: [
     InvalidParameterValueException,
     InvalidRequestException,
@@ -5958,6 +6167,7 @@ export const updateRecoveryPointLifecycle: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRecoveryPointLifecycle",
@@ -5978,18 +6188,19 @@ export type UpdateRegionSettingsError =
  * supported.
  */
 export const updateRegionSettings: API.OperationMethod<
-  UpdateRegionSettingsInput,
+  UpdateRegionSettingsInput & RegionInput,
   UpdateRegionSettingsResponse,
   UpdateRegionSettingsError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(200, __c25, 0) as any as S.Schema<UpdateRegionSettingsInput>,
+  input: __S(208, __c26, 0) as any as S.Schema<UpdateRegionSettingsInput>,
   output: __S(8, __c1, 0) as any as S.Schema<UpdateRegionSettingsResponse>,
   errors: [
     InvalidParameterValueException,
     MissingParameterValueException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRegionSettings",
@@ -6008,13 +6219,13 @@ export type UpdateReportPlanError =
  * Updates the specified report plan.
  */
 export const updateReportPlan: API.OperationMethod<
-  UpdateReportPlanInput,
+  UpdateReportPlanInput & RegionInput,
   UpdateReportPlanOutput,
   UpdateReportPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c26, 0) as any as S.Schema<UpdateReportPlanInput>,
-  output: __S(368, __c46, 0) as any as S.Schema<UpdateReportPlanOutput>,
+  input: __S(216, __c27, 0) as any as S.Schema<UpdateReportPlanInput>,
+  output: __S(392, __c49, 0) as any as S.Schema<UpdateReportPlanOutput>,
   errors: [
     ConflictException,
     InvalidParameterValueException,
@@ -6022,6 +6233,7 @@ export const updateReportPlan: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateReportPlan",
@@ -6054,13 +6266,13 @@ export type UpdateRestoreTestingPlanError =
  * - `SelectionWindowDays`
  */
 export const updateRestoreTestingPlan: API.OperationMethod<
-  UpdateRestoreTestingPlanInput,
+  UpdateRestoreTestingPlanInput & RegionInput,
   UpdateRestoreTestingPlanOutput,
   UpdateRestoreTestingPlanError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(217, __c27, 1) as any as S.Schema<UpdateRestoreTestingPlanInput>,
-  output: __S(218, __c27, 2) as any as S.Schema<UpdateRestoreTestingPlanOutput>,
+  input: __S(225, __c28, 1) as any as S.Schema<UpdateRestoreTestingPlanInput>,
+  output: __S(226, __c28, 2) as any as S.Schema<UpdateRestoreTestingPlanOutput>,
   errors: [
     ConflictException,
     InvalidParameterValueException,
@@ -6068,6 +6280,7 @@ export const updateRestoreTestingPlan: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRestoreTestingPlan",
@@ -6091,13 +6304,13 @@ export type UpdateRestoreTestingSelectionError =
  * You can use either protected resource ARNs or conditions, but not both.
  */
 export const updateRestoreTestingSelection: API.OperationMethod<
-  UpdateRestoreTestingSelectionInput,
+  UpdateRestoreTestingSelectionInput & RegionInput,
   UpdateRestoreTestingSelectionOutput,
   UpdateRestoreTestingSelectionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(225, __c28, 1) as any as S.Schema<UpdateRestoreTestingSelectionInput>,
-  output: __S(226, __c28, 2) as any as S.Schema<UpdateRestoreTestingSelectionOutput>,
+  input: __S(233, __c29, 1) as any as S.Schema<UpdateRestoreTestingSelectionInput>,
+  output: __S(234, __c29, 2) as any as S.Schema<UpdateRestoreTestingSelectionOutput>,
   errors: [
     ConflictException,
     InvalidParameterValueException,
@@ -6105,6 +6318,7 @@ export const updateRestoreTestingSelection: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRestoreTestingSelection",
@@ -6135,13 +6349,13 @@ export type UpdateTieringConfigurationError =
  * - `ResourceType`
  */
 export const updateTieringConfiguration: API.OperationMethod<
-  UpdateTieringConfigurationInput,
+  UpdateTieringConfigurationInput & RegionInput,
   UpdateTieringConfigurationOutput,
   UpdateTieringConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(233, __c29, 1) as any as S.Schema<UpdateTieringConfigurationInput>,
-  output: __S(234, __c29, 2) as any as S.Schema<UpdateTieringConfigurationOutput>,
+  input: __S(241, __c30, 1) as any as S.Schema<UpdateTieringConfigurationInput>,
+  output: __S(242, __c30, 2) as any as S.Schema<UpdateTieringConfigurationOutput>,
   errors: [
     AlreadyExistsException,
     ConflictException,
@@ -6151,6 +6365,7 @@ export const updateTieringConfiguration: API.OperationMethod<
     ResourceNotFoundException,
     ServiceUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTieringConfiguration",
@@ -6193,6 +6408,56 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          AccountId: S.optional(S.String).pipe(T.HttpQuery("AccountId")),
+          ResourceType: S.optional(S.String).pipe(T.HttpQuery("ResourceType")),
+          MalwareScanner: S.optional(S.String).pipe(T.HttpQuery("MalwareScanner")),
+          ScanResultStatus: S.optional(S.String).pipe(T.HttpQuery("ScanResultStatus")),
+          State: S.optional(S.String).pipe(T.HttpQuery("State")),
+          AggregationPeriod: S.optional(S.String).pipe(T.HttpQuery("AggregationPeriod")),
+          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("MaxResults")),
+          NextToken: S.optional(S.String).pipe(T.HttpQuery("NextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/audit/scan-job-summaries" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListScanJobSummariesInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Region: S.optional(S.String),
+          AccountId: S.optional(S.String),
+          State: S.optional(S.String),
+          ResourceType: S.optional(S.String),
+          Count: S.optional(S.Number),
+          StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          EndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
+          MalwareScanner: S.optional(S.String),
+          ScanResultStatus: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ScanJobSummary" });
+    case 2:
+      return S.Array(__S(17, __c2, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          ScanJobSummaries: S.optional(__S(18, __c2, 2)),
+          AggregationPeriod: S.optional(S.String),
+          NextToken: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ListScanJobSummariesOutput" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
@@ -6213,7 +6478,7 @@ function __c2(j: number): any {
       ).annotate({ identifier: "ListTagsOutput" });
   }
 }
-function __c3(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6242,17 +6507,17 @@ function __c3(j: number): any {
         }),
       ).annotate({ identifier: "TieringConfigurationsListMember" });
     case 2:
-      return S.Array(__S(25, __c3, 1));
+      return S.Array(__S(33, __c4, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          TieringConfigurations: S.optional(__S(26, __c3, 2)),
+          TieringConfigurations: S.optional(__S(34, __c4, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListTieringConfigurationsOutput" });
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6272,7 +6537,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "PutBackupVaultAccessPolicyInput" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6294,14 +6559,15 @@ function __c5(j: number): any {
       ).annotate({ identifier: "PutBackupVaultLockConfigurationInput" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           BackupVaultName: S.String.pipe(T.HttpLabel("BackupVaultName")),
           SNSTopicArn: S.String,
-          BackupVaultEvents: __S(400, __c50, 0),
+          BackupVaultEvents: __S(424, __c53, 0),
+          ReportsInS3: S.optional(__S(856, __c107, 0)),
         }).pipe(
           T.all(
             T.Http({
@@ -6318,7 +6584,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "PutBackupVaultNotificationsInput" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6339,7 +6605,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "PutRestoreValidationResultInput" });
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6363,7 +6629,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "RevokeRestoreAccessBackupVaultInput" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6375,7 +6641,7 @@ function __c9(j: number): any {
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           StartWindowMinutes: S.optional(S.Number),
           CompleteWindowMinutes: S.optional(S.Number),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
           RecoveryPointTags: S.optional(__S(192, __c24, 0)),
           BackupOptions: S.optional(__S(192, __c24, 0)),
           Index: S.optional(S.String),
@@ -6394,7 +6660,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "StartBackupJobOutput" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6404,7 +6670,7 @@ function __c10(j: number): any {
           DestinationBackupVaultArn: S.String,
           IamRoleArn: S.String,
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
         }).pipe(T.all(T.Http({ method: "PUT", uri: "/copy-jobs" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "StartCopyJobInput" });
     case 1:
@@ -6415,30 +6681,6 @@ function __c10(j: number): any {
           IsParent: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "StartCopyJobOutput" });
-  }
-}
-function __c11(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ReportPlanName: S.String.pipe(T.HttpLabel("ReportPlanName")),
-          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-        }).pipe(
-          T.all(
-            T.Http({ method: "POST", uri: "/audit/report-jobs/{ReportPlanName}" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "StartReportJobInput" });
-    case 1:
-      return S.suspend(() => S.Struct({ ReportJobId: S.optional(S.String) })).annotate({
-        identifier: "StartReportJobOutput",
-      });
   }
 }
 function __c12(j: number): any {
@@ -6467,6 +6709,30 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          ReportPlanName: S.String.pipe(T.HttpLabel("ReportPlanName")),
+          IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/audit/report-jobs/{ReportPlanName}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "StartReportJobInput" });
+    case 1:
+      return S.suspend(() => S.Struct({ ReportJobId: S.optional(S.String) })).annotate({
+        identifier: "StartReportJobOutput",
+      });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           RecoveryPointArn: S.String,
           Metadata: __S(192, __c24, 0),
           IamRoleArn: S.optional(S.String),
@@ -6483,7 +6749,7 @@ function __c13(j: number): any {
       });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6508,7 +6774,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "StartScanJobOutput" });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6525,7 +6791,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "StopBackupJobInput" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6545,13 +6811,13 @@ function __c16(j: number): any {
       ).annotate({ identifier: "TagResourceInput" });
   }
 }
-function __c17(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
-          TagKeyList: __S(256, __c32, 0),
+          TagKeyList: __S(264, __c33, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/untag/{ResourceArn}" }),
@@ -6565,13 +6831,13 @@ function __c17(j: number): any {
       ).annotate({ identifier: "UntagResourceInput" });
   }
 }
-function __c18(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           BackupPlanId: S.String.pipe(T.HttpLabel("BackupPlanId")),
-          BackupPlan: __S(250, __c31, 2),
+          BackupPlan: __S(258, __c32, 2),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/backup/plans/{BackupPlanId}" }),
@@ -6590,20 +6856,20 @@ function __c18(j: number): any {
           BackupPlanArn: S.optional(S.String),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           VersionId: S.optional(S.String),
-          AdvancedBackupSettings: S.optional(__S(289, __c36, 1)),
-          ScanSettings: S.optional(__S(278, __c34, 6)),
+          AdvancedBackupSettings: S.optional(__S(297, __c37, 1)),
+          ScanSettings: S.optional(__S(287, __c35, 7)),
         }),
       ).annotate({ identifier: "UpdateBackupPlanOutput" });
   }
 }
-function __c19(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           FrameworkName: S.String.pipe(T.HttpLabel("FrameworkName")),
           FrameworkDescription: S.optional(S.String),
-          FrameworkControls: S.optional(__S(332, __c41, 4)),
+          FrameworkControls: S.optional(__S(348, __c43, 4)),
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -6626,7 +6892,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "UpdateFrameworkOutput" });
   }
 }
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6636,7 +6902,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "UpdateGlobalSettingsInput" });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6668,39 +6934,6 @@ function __c21(j: number): any {
           Index: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateRecoveryPointIndexSettingsOutput" });
-  }
-}
-function __c22(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          BackupVaultName: S.String.pipe(T.HttpLabel("BackupVaultName")),
-          RecoveryPointArn: S.String.pipe(T.HttpLabel("RecoveryPointArn")),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
-        }).pipe(
-          T.all(
-            T.Http({
-              method: "POST",
-              uri: "/backup-vaults/{BackupVaultName}/recovery-points/{RecoveryPointArn}",
-            }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "UpdateRecoveryPointLifecycleInput" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          BackupVaultArn: S.optional(S.String),
-          RecoveryPointArn: S.optional(S.String),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
-          CalculatedLifecycle: S.optional(__S(648, __c81, 0)),
-        }),
-      ).annotate({ identifier: "UpdateRecoveryPointLifecycleOutput" });
   }
 }
 function __c23(j: number): any {
@@ -6741,12 +6974,32 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          ResourceTypeOptInPreference: S.optional(__S(664, __c83, 0)),
-          ResourceTypeManagementPreference: S.optional(__S(664, __c83, 0)),
+          BackupVaultName: S.String.pipe(T.HttpLabel("BackupVaultName")),
+          RecoveryPointArn: S.String.pipe(T.HttpLabel("RecoveryPointArn")),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
         }).pipe(
-          T.all(T.Http({ method: "PUT", uri: "/account-settings" }), svc, auth, proto, ver, rules),
+          T.all(
+            T.Http({
+              method: "POST",
+              uri: "/backup-vaults/{BackupVaultName}/recovery-points/{RecoveryPointArn}",
+            }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
         ),
-      ).annotate({ identifier: "UpdateRegionSettingsInput" });
+      ).annotate({ identifier: "UpdateRecoveryPointLifecycleInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          BackupVaultArn: S.optional(S.String),
+          RecoveryPointArn: S.optional(S.String),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
+          CalculatedLifecycle: S.optional(__S(672, __c84, 0)),
+        }),
+      ).annotate({ identifier: "UpdateRecoveryPointLifecycleOutput" });
   }
 }
 function __c26(j: number): any {
@@ -6754,10 +7007,24 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          ResourceTypeOptInPreference: S.optional(__S(688, __c86, 0)),
+          ResourceTypeManagementPreference: S.optional(__S(688, __c86, 0)),
+          ResourceTypeOptInIncremental: S.optional(__S(688, __c86, 0)),
+        }).pipe(
+          T.all(T.Http({ method: "PUT", uri: "/account-settings" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "UpdateRegionSettingsInput" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           ReportPlanName: S.String.pipe(T.HttpLabel("ReportPlanName")),
           ReportPlanDescription: S.optional(S.String),
-          ReportDeliveryChannel: S.optional(__S(376, __c47, 0)),
-          ReportSetting: S.optional(__S(377, __c47, 1)),
+          ReportDeliveryChannel: S.optional(__S(400, __c50, 0)),
+          ReportSetting: S.optional(__S(401, __c50, 1)),
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -6772,12 +7039,12 @@ function __c26(j: number): any {
       ).annotate({ identifier: "UpdateReportPlanInput" });
   }
 }
-function __c27(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          RecoveryPointSelection: S.optional(__S(408, __c51, 0)),
+          RecoveryPointSelection: S.optional(__S(432, __c54, 0)),
           ScheduleExpression: S.optional(S.String),
           ScheduleExpressionTimezone: S.optional(S.String),
           StartWindowHours: S.optional(S.Number),
@@ -6786,7 +7053,7 @@ function __c27(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          RestoreTestingPlan: __S(216, __c27, 0),
+          RestoreTestingPlan: __S(224, __c28, 0),
           RestoreTestingPlanName: S.String.pipe(T.HttpLabel("RestoreTestingPlanName")),
         }).pipe(
           T.all(
@@ -6810,14 +7077,14 @@ function __c27(j: number): any {
       ).annotate({ identifier: "UpdateRestoreTestingPlanOutput" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           IamRoleArn: S.optional(S.String),
-          ProtectedResourceArns: S.optional(__S(256, __c32, 0)),
-          ProtectedResourceConditions: S.optional(__S(426, __c53, 2)),
+          ProtectedResourceArns: S.optional(__S(264, __c33, 0)),
+          ProtectedResourceConditions: S.optional(__S(450, __c56, 2)),
           RestoreMetadataOverrides: S.optional(__S(192, __c24, 0)),
           ValidationWindowHours: S.optional(S.Number),
         }),
@@ -6826,7 +7093,7 @@ function __c28(j: number): any {
       return S.suspend(() =>
         S.Struct({
           RestoreTestingPlanName: S.String.pipe(T.HttpLabel("RestoreTestingPlanName")),
-          RestoreTestingSelection: __S(224, __c28, 0),
+          RestoreTestingSelection: __S(232, __c29, 0),
           RestoreTestingSelectionName: S.String.pipe(T.HttpLabel("RestoreTestingSelectionName")),
         }).pipe(
           T.all(
@@ -6854,17 +7121,17 @@ function __c28(j: number): any {
       ).annotate({ identifier: "UpdateRestoreTestingSelectionOutput" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ ResourceSelection: __S(441, __c55, 1), BackupVaultName: S.String }),
+        S.Struct({ ResourceSelection: __S(465, __c58, 1), BackupVaultName: S.String }),
       ).annotate({ identifier: "TieringConfigurationInputForUpdate" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           TieringConfigurationName: S.String.pipe(T.HttpLabel("TieringConfigurationName")),
-          TieringConfiguration: __S(232, __c29, 0),
+          TieringConfiguration: __S(240, __c30, 0),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/tiering-configurations/{TieringConfigurationName}" }),
@@ -6887,12 +7154,12 @@ function __c29(j: number): any {
       ).annotate({ identifier: "UpdateTieringConfigurationOutput" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          BackupPlan: __S(250, __c31, 2),
+          BackupPlan: __S(258, __c32, 2),
           BackupPlanTags: S.optional(__S(192, __c24, 0)),
           CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -6906,12 +7173,12 @@ function __c30(j: number): any {
           BackupPlanArn: S.optional(S.String),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           VersionId: S.optional(S.String),
-          AdvancedBackupSettings: S.optional(__S(289, __c36, 1)),
+          AdvancedBackupSettings: S.optional(__S(297, __c37, 1)),
         }),
       ).annotate({ identifier: "CreateBackupPlanOutput" });
   }
 }
-function __c31(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6922,35 +7189,36 @@ function __c31(j: number): any {
           ScheduleExpression: S.optional(S.String),
           StartWindowMinutes: S.optional(S.Number),
           CompletionWindowMinutes: S.optional(S.Number),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
           RecoveryPointTags: S.optional(__S(192, __c24, 0)),
-          CopyActions: S.optional(__S(273, __c34, 1)),
+          CopyActions: S.optional(__S(281, __c35, 1)),
           EnableContinuousBackup: S.optional(S.Boolean),
           ScheduleExpressionTimezone: S.optional(S.String),
-          IndexActions: S.optional(__S(274, __c34, 2)),
-          ScanActions: S.optional(__S(276, __c34, 4)),
+          IndexActions: S.optional(__S(282, __c35, 2)),
+          ScanActions: S.optional(__S(284, __c35, 4)),
+          LocalBackupConfiguration: S.optional(__S(285, __c35, 5)),
         }),
       ).annotate({ identifier: "BackupRuleInput" });
     case 1:
-      return S.Array(__S(248, __c31, 0));
+      return S.Array(__S(256, __c32, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           BackupPlanName: S.String,
-          Rules: __S(249, __c31, 1),
-          AdvancedBackupSettings: S.optional(__S(289, __c36, 1)),
-          ScanSettings: S.optional(__S(278, __c34, 6)),
+          Rules: __S(257, __c32, 1),
+          AdvancedBackupSettings: S.optional(__S(297, __c37, 1)),
+          ScanSettings: S.optional(__S(287, __c35, 7)),
         }),
       ).annotate({ identifier: "BackupPlanInput" });
   }
 }
-function __c32(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c33(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6963,46 +7231,54 @@ function __c33(j: number): any {
       ).annotate({ identifier: "Lifecycle" });
   }
 }
-function __c34(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
           DestinationBackupVaultArn: S.String,
         }),
       ).annotate({ identifier: "CopyAction" });
     case 1:
-      return S.Array(__S(272, __c34, 0));
-    case 2:
       return S.Array(__S(280, __c35, 0));
+    case 2:
+      return S.Array(__S(288, __c36, 0));
     case 3:
       return S.suspend(() =>
         S.Struct({ MalwareScanner: S.optional(S.String), ScanMode: S.optional(S.String) }),
       ).annotate({ identifier: "ScanAction" });
     case 4:
-      return S.Array(__S(275, __c34, 3));
+      return S.Array(__S(283, __c35, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
+          BackupToLocalVaultOnly: S.optional(S.Boolean),
+          DeleteAfterDays: S.Number,
+          DeleteAfterNextBackup: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "LocalBackupConfiguration" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
           MalwareScanner: S.optional(S.String),
-          ResourceTypes: S.optional(__S(256, __c32, 0)),
+          ResourceTypes: S.optional(__S(264, __c33, 0)),
           ScannerRoleArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScanSetting" });
-    case 6:
-      return S.Array(__S(277, __c34, 5));
+    case 7:
+      return S.Array(__S(286, __c35, 6));
   }
 }
-function __c35(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ ResourceTypes: S.optional(__S(256, __c32, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ ResourceTypes: S.optional(__S(264, __c33, 0)) })).annotate({
         identifier: "IndexAction",
       });
   }
 }
-function __c36(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7012,16 +7288,16 @@ function __c36(j: number): any {
         }),
       ).annotate({ identifier: "AdvancedBackupSetting" });
     case 1:
-      return S.Array(__S(288, __c36, 0));
+      return S.Array(__S(296, __c37, 0));
   }
 }
-function __c37(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           BackupPlanId: S.String.pipe(T.HttpLabel("BackupPlanId")),
-          BackupSelection: __S(309, __c38, 5),
+          BackupSelection: __S(317, __c39, 5),
           CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
           T.all(
@@ -7044,27 +7320,27 @@ function __c37(j: number): any {
       ).annotate({ identifier: "CreateBackupSelectionOutput" });
   }
 }
-function __c38(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ ConditionType: S.String, ConditionKey: S.String, ConditionValue: S.String }),
       ).annotate({ identifier: "Condition" });
     case 1:
-      return S.Array(__S(304, __c38, 0));
+      return S.Array(__S(312, __c39, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({ ConditionKey: S.optional(S.String), ConditionValue: S.optional(S.String) }),
       ).annotate({ identifier: "ConditionParameter" });
     case 3:
-      return S.Array(__S(306, __c38, 2));
+      return S.Array(__S(314, __c39, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          StringEquals: S.optional(__S(307, __c38, 3)),
-          StringNotEquals: S.optional(__S(307, __c38, 3)),
-          StringLike: S.optional(__S(307, __c38, 3)),
-          StringNotLike: S.optional(__S(307, __c38, 3)),
+          StringEquals: S.optional(__S(315, __c39, 3)),
+          StringNotEquals: S.optional(__S(315, __c39, 3)),
+          StringLike: S.optional(__S(315, __c39, 3)),
+          StringNotLike: S.optional(__S(315, __c39, 3)),
         }),
       ).annotate({ identifier: "Conditions" });
     case 5:
@@ -7072,15 +7348,15 @@ function __c38(j: number): any {
         S.Struct({
           SelectionName: S.String,
           IamRoleArn: S.String,
-          Resources: S.optional(__S(256, __c32, 0)),
-          ListOfTags: S.optional(__S(305, __c38, 1)),
-          NotResources: S.optional(__S(256, __c32, 0)),
-          Conditions: S.optional(__S(308, __c38, 4)),
+          Resources: S.optional(__S(264, __c33, 0)),
+          ListOfTags: S.optional(__S(313, __c39, 1)),
+          NotResources: S.optional(__S(264, __c33, 0)),
+          Conditions: S.optional(__S(316, __c39, 4)),
         }),
       ).annotate({ identifier: "BackupSelection" });
   }
 }
-function __c39(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7100,7 +7376,11 @@ function __c39(j: number): any {
           ),
         ),
       ).annotate({ identifier: "CreateBackupVaultInput" });
-    case 1:
+  }
+}
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           BackupVaultName: S.optional(S.String),
@@ -7110,14 +7390,14 @@ function __c39(j: number): any {
       ).annotate({ identifier: "CreateBackupVaultOutput" });
   }
 }
-function __c40(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           FrameworkName: S.String,
           FrameworkDescription: S.optional(S.String),
-          FrameworkControls: __S(332, __c41, 4),
+          FrameworkControls: __S(348, __c43, 4),
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
           FrameworkTags: S.optional(__S(192, __c24, 0)),
         }).pipe(
@@ -7130,19 +7410,19 @@ function __c40(j: number): any {
       ).annotate({ identifier: "CreateFrameworkOutput" });
   }
 }
-function __c41(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ ParameterName: S.optional(S.String), ParameterValue: S.optional(S.String) }),
       ).annotate({ identifier: "ControlInputParameter" });
     case 1:
-      return S.Array(__S(328, __c41, 0));
+      return S.Array(__S(344, __c43, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ComplianceResourceIds: S.optional(__S(256, __c32, 0)),
-          ComplianceResourceTypes: S.optional(__S(256, __c32, 0)),
+          ComplianceResourceIds: S.optional(__S(264, __c33, 0)),
+          ComplianceResourceTypes: S.optional(__S(264, __c33, 0)),
           Tags: S.optional(__S(192, __c24, 0)),
         }),
       ).annotate({ identifier: "ControlScope" });
@@ -7150,15 +7430,15 @@ function __c41(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ControlName: S.String,
-          ControlInputParameters: S.optional(__S(329, __c41, 1)),
-          ControlScope: S.optional(__S(330, __c41, 2)),
+          ControlInputParameters: S.optional(__S(345, __c43, 1)),
+          ControlScope: S.optional(__S(346, __c43, 2)),
         }),
       ).annotate({ identifier: "FrameworkControl" });
     case 4:
-      return S.Array(__S(331, __c41, 3));
+      return S.Array(__S(347, __c43, 3));
   }
 }
-function __c42(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7166,7 +7446,7 @@ function __c42(j: number): any {
           Title: S.String,
           Description: S.String,
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          RecoveryPointSelection: S.optional(__S(345, __c43, 1)),
+          RecoveryPointSelection: S.optional(__S(361, __c45, 1)),
           Tags: S.optional(__S(192, __c24, 0)),
         }).pipe(
           T.all(T.Http({ method: "POST", uri: "/legal-holds" }), svc, auth, proto, ver, rules),
@@ -7181,12 +7461,12 @@ function __c42(j: number): any {
           LegalHoldId: S.optional(S.String),
           LegalHoldArn: S.optional(S.String),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          RecoveryPointSelection: S.optional(__S(345, __c43, 1)),
+          RecoveryPointSelection: S.optional(__S(361, __c45, 1)),
         }),
       ).annotate({ identifier: "CreateLegalHoldOutput" });
   }
 }
-function __c43(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7198,14 +7478,37 @@ function __c43(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          VaultNames: S.optional(__S(256, __c32, 0)),
-          ResourceIdentifiers: S.optional(__S(256, __c32, 0)),
-          DateRange: S.optional(__S(344, __c43, 0)),
+          VaultNames: S.optional(__S(264, __c33, 0)),
+          ResourceIdentifiers: S.optional(__S(264, __c33, 0)),
+          DateRange: S.optional(__S(360, __c45, 0)),
         }),
       ).annotate({ identifier: "RecoveryPointSelection" });
   }
 }
-function __c44(j: number): any {
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ApplianceArn: S.String,
+          BackupVaultName: S.String.pipe(T.HttpLabel("BackupVaultName")),
+          BackupVaultTags: S.optional(__S(192, __c24, 0)),
+          EncryptionKeyArn: S.String,
+          CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/local-backup-vaults/{BackupVaultName}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateLocalBackupVaultInput" });
+  }
+}
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7238,15 +7541,15 @@ function __c44(j: number): any {
       ).annotate({ identifier: "CreateLogicallyAirGappedBackupVaultOutput" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ReportPlanName: S.String,
           ReportPlanDescription: S.optional(S.String),
-          ReportDeliveryChannel: __S(376, __c47, 0),
-          ReportSetting: __S(377, __c47, 1),
+          ReportDeliveryChannel: __S(400, __c50, 0),
+          ReportSetting: __S(401, __c50, 1),
           ReportPlanTags: S.optional(__S(192, __c24, 0)),
           IdempotencyToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -7262,7 +7565,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "CreateReportPlanInput" });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7274,30 +7577,30 @@ function __c46(j: number): any {
       ).annotate({ identifier: "CreateReportPlanOutput" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           S3BucketName: S.String,
           S3KeyPrefix: S.optional(S.String),
-          Formats: S.optional(__S(256, __c32, 0)),
+          Formats: S.optional(__S(264, __c33, 0)),
         }),
       ).annotate({ identifier: "ReportDeliveryChannel" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           ReportTemplate: S.String,
-          FrameworkArns: S.optional(__S(256, __c32, 0)),
+          FrameworkArns: S.optional(__S(264, __c33, 0)),
           NumberOfFrameworks: S.optional(S.Number),
-          Accounts: S.optional(__S(256, __c32, 0)),
-          OrganizationUnits: S.optional(__S(256, __c32, 0)),
-          Regions: S.optional(__S(256, __c32, 0)),
+          Accounts: S.optional(__S(264, __c33, 0)),
+          OrganizationUnits: S.optional(__S(264, __c33, 0)),
+          Regions: S.optional(__S(264, __c33, 0)),
         }),
       ).annotate({ identifier: "ReportSetting" });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7329,12 +7632,12 @@ function __c48(j: number): any {
       ).annotate({ identifier: "CreateRestoreAccessBackupVaultOutput" });
   }
 }
-function __c49(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          RecoveryPointSelection: __S(408, __c51, 0),
+          RecoveryPointSelection: __S(432, __c54, 0),
           RestoreTestingPlanName: S.String,
           ScheduleExpression: S.String,
           ScheduleExpressionTimezone: S.optional(S.String),
@@ -7345,7 +7648,7 @@ function __c49(j: number): any {
       return S.suspend(() =>
         S.Struct({
           CreatorRequestId: S.optional(S.String),
-          RestoreTestingPlan: __S(392, __c49, 0),
+          RestoreTestingPlan: __S(416, __c52, 0),
           Tags: S.optional(__S(192, __c24, 0)),
         }).pipe(
           T.all(
@@ -7368,34 +7671,34 @@ function __c49(j: number): any {
       ).annotate({ identifier: "CreateRestoreTestingPlanOutput" });
   }
 }
-function __c50(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c51(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Algorithm: S.optional(S.String),
-          ExcludeVaults: S.optional(__S(256, __c32, 0)),
-          IncludeVaults: S.optional(__S(256, __c32, 0)),
-          RecoveryPointTypes: S.optional(__S(400, __c50, 0)),
+          ExcludeVaults: S.optional(__S(264, __c33, 0)),
+          IncludeVaults: S.optional(__S(264, __c33, 0)),
+          RecoveryPointTypes: S.optional(__S(424, __c53, 0)),
           SelectionWindowDays: S.optional(S.Number),
         }),
       ).annotate({ identifier: "RestoreTestingRecoveryPointSelection" });
   }
 }
-function __c52(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           IamRoleArn: S.String,
-          ProtectedResourceArns: S.optional(__S(256, __c32, 0)),
-          ProtectedResourceConditions: S.optional(__S(426, __c53, 2)),
+          ProtectedResourceArns: S.optional(__S(264, __c33, 0)),
+          ProtectedResourceConditions: S.optional(__S(450, __c56, 2)),
           ProtectedResourceType: S.String,
           RestoreMetadataOverrides: S.optional(__S(192, __c24, 0)),
           RestoreTestingSelectionName: S.String,
@@ -7407,7 +7710,7 @@ function __c52(j: number): any {
         S.Struct({
           CreatorRequestId: S.optional(S.String),
           RestoreTestingPlanName: S.String.pipe(T.HttpLabel("RestoreTestingPlanName")),
-          RestoreTestingSelection: __S(416, __c52, 0),
+          RestoreTestingSelection: __S(440, __c55, 0),
         }).pipe(
           T.all(
             T.Http({
@@ -7433,37 +7736,37 @@ function __c52(j: number): any {
       ).annotate({ identifier: "CreateRestoreTestingSelectionOutput" });
   }
 }
-function __c53(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ Key: S.String, Value: S.String })).annotate({
         identifier: "KeyValue",
       });
     case 1:
-      return S.Array(__S(424, __c53, 0));
+      return S.Array(__S(448, __c56, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          StringEquals: S.optional(__S(425, __c53, 1)),
-          StringNotEquals: S.optional(__S(425, __c53, 1)),
+          StringEquals: S.optional(__S(449, __c56, 1)),
+          StringNotEquals: S.optional(__S(449, __c56, 1)),
         }),
       ).annotate({ identifier: "ProtectedResourceConditions" });
   }
 }
-function __c54(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           TieringConfigurationName: S.String,
           BackupVaultName: S.String,
-          ResourceSelection: __S(441, __c55, 1),
+          ResourceSelection: __S(465, __c58, 1),
         }),
       ).annotate({ identifier: "TieringConfigurationInputForCreate" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          TieringConfiguration: __S(432, __c54, 0),
+          TieringConfiguration: __S(456, __c57, 0),
           TieringConfigurationTags: S.optional(__S(192, __c24, 0)),
           CreatorRequestId: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(
@@ -7487,21 +7790,21 @@ function __c54(j: number): any {
       ).annotate({ identifier: "CreateTieringConfigurationOutput" });
   }
 }
-function __c55(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Resources: __S(256, __c32, 0),
+          Resources: __S(264, __c33, 0),
           TieringDownSettingsInDays: S.Number,
           ResourceType: S.String,
         }),
       ).annotate({ identifier: "ResourceSelection" });
     case 1:
-      return S.Array(__S(440, __c55, 0));
+      return S.Array(__S(464, __c58, 0));
   }
 }
-function __c56(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7518,7 +7821,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "DeleteBackupAccessPointInput" });
   }
 }
-function __c57(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7544,7 +7847,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "DeleteBackupPlanOutput" });
   }
 }
-function __c58(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7567,7 +7870,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "DeleteBackupSelectionInput" });
   }
 }
-function __c59(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7584,7 +7887,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "DeleteBackupVaultInput" });
   }
 }
-function __c60(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7601,7 +7904,7 @@ function __c60(j: number): any {
       ).annotate({ identifier: "DeleteBackupVaultAccessPolicyInput" });
   }
 }
-function __c61(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7618,7 +7921,7 @@ function __c61(j: number): any {
       ).annotate({ identifier: "DeleteBackupVaultLockConfigurationInput" });
   }
 }
-function __c62(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7638,7 +7941,7 @@ function __c62(j: number): any {
       ).annotate({ identifier: "DeleteBackupVaultNotificationsInput" });
   }
 }
-function __c63(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7655,7 +7958,7 @@ function __c63(j: number): any {
       ).annotate({ identifier: "DeleteFrameworkInput" });
   }
 }
-function __c64(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7678,7 +7981,7 @@ function __c64(j: number): any {
       ).annotate({ identifier: "DeleteRecoveryPointInput" });
   }
 }
-function __c65(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7695,7 +7998,7 @@ function __c65(j: number): any {
       ).annotate({ identifier: "DeleteReportPlanInput" });
   }
 }
-function __c66(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7714,7 +8017,7 @@ function __c66(j: number): any {
       ).annotate({ identifier: "DeleteRestoreTestingPlanInput" });
   }
 }
-function __c67(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7737,7 +8040,7 @@ function __c67(j: number): any {
       ).annotate({ identifier: "DeleteRestoreTestingSelectionInput" });
   }
 }
-function __c68(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7756,7 +8059,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "DeleteTieringConfigurationInput" });
   }
 }
-function __c69(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7789,7 +8092,7 @@ function __c69(j: number): any {
       ).annotate({ identifier: "DescribeBackupAccessPointResponse" });
   }
 }
-function __c70(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7810,7 +8113,7 @@ function __c70(j: number): any {
           AccountId: S.optional(S.String),
           BackupJobId: S.optional(S.String),
           BackupVaultName: S.optional(S.String),
-          RecoveryPointLifecycle: S.optional(__S(264, __c33, 0)),
+          RecoveryPointLifecycle: S.optional(__S(272, __c34, 0)),
           BackupVaultArn: S.optional(S.String),
           VaultType: S.optional(S.String),
           VaultLockState: S.optional(S.String),
@@ -7825,7 +8128,7 @@ function __c70(j: number): any {
           PercentDone: S.optional(S.String),
           BackupSizeInBytes: S.optional(S.Number),
           IamRoleArn: S.optional(S.String),
-          CreatedBy: S.optional(__S(568, __c71, 0)),
+          CreatedBy: S.optional(__S(592, __c74, 0)),
           ResourceType: S.optional(S.String),
           BytesTransferred: S.optional(S.Number),
           ExpectedCompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -7835,15 +8138,16 @@ function __c70(j: number): any {
           ParentJobId: S.optional(S.String),
           IsParent: S.optional(S.Boolean),
           NumberOfChildJobs: S.optional(S.Number),
-          ChildJobsInState: S.optional(__S(576, __c72, 0)),
+          ChildJobsInState: S.optional(__S(600, __c75, 0)),
           ResourceName: S.optional(S.String),
           InitiationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           MessageCategory: S.optional(S.String),
+          JobStatusCode: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeBackupJobOutput" });
   }
 }
-function __c71(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7860,13 +8164,13 @@ function __c71(j: number): any {
       ).annotate({ identifier: "RecoveryPointCreator" });
   }
 }
-function __c72(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.Number.pipe(S.optional));
   }
 }
-function __c73(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7902,13 +8206,14 @@ function __c73(j: number): any {
           SourceBackupVaultArn: S.optional(S.String),
           MpaApprovalTeamArn: S.optional(S.String),
           MpaSessionArn: S.optional(S.String),
-          LatestMpaApprovalTeamUpdate: S.optional(__S(592, __c74, 0)),
+          LatestMpaApprovalTeamUpdate: S.optional(__S(616, __c77, 0)),
           EncryptionKeyType: S.optional(S.String),
+          ApplianceArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeBackupVaultOutput" });
   }
 }
-function __c74(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7922,7 +8227,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "LatestMpaApprovalTeamUpdate" });
   }
 }
-function __c75(j: number): any {
+function __c78(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7938,12 +8243,12 @@ function __c75(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCopyJobInput" });
     case 1:
-      return S.suspend(() => S.Struct({ CopyJob: S.optional(__S(608, __c76, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ CopyJob: S.optional(__S(632, __c79, 0)) })).annotate({
         identifier: "DescribeCopyJobOutput",
       });
   }
 }
-function __c76(j: number): any {
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7957,7 +8262,7 @@ function __c76(j: number): any {
           DestinationVaultLockState: S.optional(S.String),
           DestinationRecoveryPointArn: S.optional(S.String),
           DestinationEncryptionKeyArn: S.optional(S.String),
-          DestinationRecoveryPointLifecycle: S.optional(__S(264, __c33, 0)),
+          DestinationRecoveryPointLifecycle: S.optional(__S(272, __c34, 0)),
           ResourceArn: S.optional(S.String),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -7965,21 +8270,21 @@ function __c76(j: number): any {
           StatusMessage: S.optional(S.String),
           BackupSizeInBytes: S.optional(S.Number),
           IamRoleArn: S.optional(S.String),
-          CreatedBy: S.optional(__S(568, __c71, 0)),
+          CreatedBy: S.optional(__S(592, __c74, 0)),
           CreatedByBackupJobId: S.optional(S.String),
           ResourceType: S.optional(S.String),
           ParentJobId: S.optional(S.String),
           IsParent: S.optional(S.Boolean),
           CompositeMemberIdentifier: S.optional(S.String),
           NumberOfChildJobs: S.optional(S.Number),
-          ChildJobsInState: S.optional(__S(576, __c72, 0)),
+          ChildJobsInState: S.optional(__S(600, __c75, 0)),
           ResourceName: S.optional(S.String),
           MessageCategory: S.optional(S.String),
         }),
       ).annotate({ identifier: "CopyJob" });
   }
 }
-function __c77(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8000,7 +8305,7 @@ function __c77(j: number): any {
           FrameworkName: S.optional(S.String),
           FrameworkArn: S.optional(S.String),
           FrameworkDescription: S.optional(S.String),
-          FrameworkControls: S.optional(__S(332, __c41, 4)),
+          FrameworkControls: S.optional(__S(348, __c43, 4)),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           DeploymentStatus: S.optional(S.String),
           FrameworkStatus: S.optional(S.String),
@@ -8009,7 +8314,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "DescribeFrameworkOutput" });
   }
 }
-function __c78(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8026,7 +8331,7 @@ function __c78(j: number): any {
       ).annotate({ identifier: "DescribeGlobalSettingsOutput" });
   }
 }
-function __c79(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8059,7 +8364,7 @@ function __c79(j: number): any {
       ).annotate({ identifier: "DescribeProtectedResourceOutput" });
   }
 }
-function __c80(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8087,11 +8392,11 @@ function __c80(j: number): any {
           MalwareScanner: S.optional(S.String),
           ScanJobState: S.optional(S.String),
           LastScanTimestamp: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          Findings: S.optional(__S(400, __c50, 0)),
+          Findings: S.optional(__S(424, __c53, 0)),
         }),
       ).annotate({ identifier: "ScanResult" });
     case 2:
-      return S.Array(__S(641, __c80, 1));
+      return S.Array(__S(665, __c83, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -8101,7 +8406,7 @@ function __c80(j: number): any {
           SourceBackupVaultArn: S.optional(S.String),
           ResourceArn: S.optional(S.String),
           ResourceType: S.optional(S.String),
-          CreatedBy: S.optional(__S(568, __c71, 0)),
+          CreatedBy: S.optional(__S(592, __c74, 0)),
           IamRoleArn: S.optional(S.String),
           Status: S.optional(S.String),
           StatusMessage: S.optional(S.String),
@@ -8109,8 +8414,8 @@ function __c80(j: number): any {
           InitiationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           BackupSizeInBytes: S.optional(S.Number),
-          CalculatedLifecycle: S.optional(__S(648, __c81, 0)),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          CalculatedLifecycle: S.optional(__S(672, __c84, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
           EncryptionKeyArn: S.optional(S.String),
           IsEncrypted: S.optional(S.Boolean),
           StorageClass: S.optional(S.String),
@@ -8123,12 +8428,12 @@ function __c80(j: number): any {
           IndexStatus: S.optional(S.String),
           IndexStatusMessage: S.optional(S.String),
           EncryptionKeyType: S.optional(S.String),
-          ScanResults: S.optional(__S(642, __c80, 2)),
+          ScanResults: S.optional(__S(666, __c83, 2)),
         }),
       ).annotate({ identifier: "DescribeRecoveryPointOutput" });
   }
 }
-function __c81(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8139,7 +8444,7 @@ function __c81(j: number): any {
       ).annotate({ identifier: "CalculatedLifecycle" });
   }
 }
-function __c82(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8150,19 +8455,20 @@ function __c82(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ResourceTypeOptInPreference: S.optional(__S(664, __c83, 0)),
-          ResourceTypeManagementPreference: S.optional(__S(664, __c83, 0)),
+          ResourceTypeOptInPreference: S.optional(__S(688, __c86, 0)),
+          ResourceTypeManagementPreference: S.optional(__S(688, __c86, 0)),
+          ResourceTypeOptInIncremental: S.optional(__S(688, __c86, 0)),
         }),
       ).annotate({ identifier: "DescribeRegionSettingsOutput" });
   }
 }
-function __c83(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, /*@__PURE__*/ S.Boolean.pipe(S.optional));
   }
 }
-function __c84(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8178,16 +8484,16 @@ function __c84(j: number): any {
         ),
       ).annotate({ identifier: "DescribeReportJobInput" });
     case 1:
-      return S.suspend(() => S.Struct({ ReportJob: S.optional(__S(681, __c85, 1)) })).annotate({
+      return S.suspend(() => S.Struct({ ReportJob: S.optional(__S(705, __c88, 1)) })).annotate({
         identifier: "DescribeReportJobOutput",
       });
   }
 }
-function __c85(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ S3BucketName: S.optional(S.String), S3Keys: S.optional(__S(256, __c32, 0)) }),
+        S.Struct({ S3BucketName: S.optional(S.String), S3Keys: S.optional(__S(264, __c33, 0)) }),
       ).annotate({ identifier: "ReportDestination" });
     case 1:
       return S.suspend(() =>
@@ -8199,12 +8505,12 @@ function __c85(j: number): any {
           CompletionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           Status: S.optional(S.String),
           StatusMessage: S.optional(S.String),
-          ReportDestination: S.optional(__S(680, __c85, 0)),
+          ReportDestination: S.optional(__S(704, __c88, 0)),
         }),
       ).annotate({ identifier: "ReportJob" });
   }
 }
-function __c86(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8220,12 +8526,12 @@ function __c86(j: number): any {
         ),
       ).annotate({ identifier: "DescribeReportPlanInput" });
     case 1:
-      return S.suspend(() => S.Struct({ ReportPlan: S.optional(__S(696, __c87, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ ReportPlan: S.optional(__S(720, __c90, 0)) })).annotate({
         identifier: "DescribeReportPlanOutput",
       });
   }
 }
-function __c87(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8233,8 +8539,8 @@ function __c87(j: number): any {
           ReportPlanArn: S.optional(S.String),
           ReportPlanName: S.optional(S.String),
           ReportPlanDescription: S.optional(S.String),
-          ReportSetting: S.optional(__S(377, __c47, 1)),
-          ReportDeliveryChannel: S.optional(__S(376, __c47, 0)),
+          ReportSetting: S.optional(__S(401, __c50, 1)),
+          ReportDeliveryChannel: S.optional(__S(400, __c50, 0)),
           DeploymentStatus: S.optional(S.String),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastAttemptedExecutionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -8243,7 +8549,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "ReportPlan" });
   }
 }
-function __c88(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8277,7 +8583,7 @@ function __c88(j: number): any {
           CreatedResourceArn: S.optional(S.String),
           ResourceType: S.optional(S.String),
           RecoveryPointCreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          CreatedBy: S.optional(__S(712, __c89, 0)),
+          CreatedBy: S.optional(__S(736, __c92, 0)),
           ValidationStatus: S.optional(S.String),
           ValidationStatusMessage: S.optional(S.String),
           DeletionStatus: S.optional(S.String),
@@ -8288,7 +8594,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "DescribeRestoreJobOutput" });
   }
 }
-function __c89(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ RestoreTestingPlanArn: S.optional(S.String) })).annotate({
@@ -8296,7 +8602,7 @@ function __c89(j: number): any {
       });
   }
 }
-function __c90(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8320,7 +8626,7 @@ function __c90(j: number): any {
           CompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ContinuousScanEndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ContinuousScanStartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          CreatedBy: __S(736, __c92, 0),
+          CreatedBy: __S(760, __c95, 0),
           CreationDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           IamRoleArn: S.String,
           MalwareScanner: S.String,
@@ -8332,7 +8638,7 @@ function __c90(j: number): any {
           ScanId: S.optional(S.String),
           ScanJobId: S.String,
           ScanMode: S.String,
-          ScanResult: S.optional(__S(728, __c91, 0)),
+          ScanResult: S.optional(__S(752, __c94, 0)),
           ScannerRoleArn: S.String,
           State: S.String,
           StatusMessage: S.optional(S.String),
@@ -8340,7 +8646,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "DescribeScanJobOutput" });
   }
 }
-function __c91(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ ScanResultStatus: S.String })).annotate({
@@ -8348,7 +8654,7 @@ function __c91(j: number): any {
       });
   }
 }
-function __c92(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8361,7 +8667,7 @@ function __c92(j: number): any {
       ).annotate({ identifier: "ScanJobCreator" });
   }
 }
-function __c93(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8384,7 +8690,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "DisassociateBackupVaultMpaApprovalTeamInput" });
   }
 }
-function __c94(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8407,7 +8713,7 @@ function __c94(j: number): any {
       ).annotate({ identifier: "DisassociateRecoveryPointInput" });
   }
 }
-function __c95(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8430,7 +8736,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "DisassociateRecoveryPointFromParentInput" });
   }
 }
-function __c96(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8451,7 +8757,7 @@ function __c96(j: number): any {
       });
   }
 }
-function __c97(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8481,11 +8787,11 @@ function __c97(j: number): any {
         }),
       ).annotate({ identifier: "ScheduledPlanExecutionMember" });
     case 2:
-      return S.Array(__S(777, __c97, 1));
+      return S.Array(__S(801, __c100, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          BackupPlan: S.optional(__S(786, __c98, 2)),
+          BackupPlan: S.optional(__S(810, __c101, 2)),
           BackupPlanId: S.optional(S.String),
           BackupPlanArn: S.optional(S.String),
           VersionId: S.optional(S.String),
@@ -8493,13 +8799,13 @@ function __c97(j: number): any {
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           DeletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastExecutionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          AdvancedBackupSettings: S.optional(__S(289, __c36, 1)),
-          ScheduledRunsPreview: S.optional(__S(778, __c97, 2)),
+          AdvancedBackupSettings: S.optional(__S(297, __c37, 1)),
+          ScheduledRunsPreview: S.optional(__S(802, __c100, 2)),
         }),
       ).annotate({ identifier: "GetBackupPlanOutput" });
   }
 }
-function __c98(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8510,30 +8816,31 @@ function __c98(j: number): any {
           ScheduleExpression: S.optional(S.String),
           StartWindowMinutes: S.optional(S.Number),
           CompletionWindowMinutes: S.optional(S.Number),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
           RecoveryPointTags: S.optional(__S(192, __c24, 0)),
           RuleId: S.optional(S.String),
-          CopyActions: S.optional(__S(273, __c34, 1)),
+          CopyActions: S.optional(__S(281, __c35, 1)),
           EnableContinuousBackup: S.optional(S.Boolean),
           ScheduleExpressionTimezone: S.optional(S.String),
-          IndexActions: S.optional(__S(274, __c34, 2)),
-          ScanActions: S.optional(__S(276, __c34, 4)),
+          IndexActions: S.optional(__S(282, __c35, 2)),
+          ScanActions: S.optional(__S(284, __c35, 4)),
+          LocalBackupConfiguration: S.optional(__S(285, __c35, 5)),
         }),
       ).annotate({ identifier: "BackupRule" });
     case 1:
-      return S.Array(__S(784, __c98, 0));
+      return S.Array(__S(808, __c101, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           BackupPlanName: S.String,
-          Rules: __S(785, __c98, 1),
-          AdvancedBackupSettings: S.optional(__S(289, __c36, 1)),
-          ScanSettings: S.optional(__S(278, __c34, 6)),
+          Rules: __S(809, __c101, 1),
+          AdvancedBackupSettings: S.optional(__S(297, __c37, 1)),
+          ScanSettings: S.optional(__S(287, __c35, 7)),
         }),
       ).annotate({ identifier: "BackupPlan" });
   }
 }
-function __c99(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8549,12 +8856,12 @@ function __c99(j: number): any {
         ),
       ).annotate({ identifier: "GetBackupPlanFromJSONInput" });
     case 1:
-      return S.suspend(() => S.Struct({ BackupPlan: S.optional(__S(786, __c98, 2)) })).annotate({
+      return S.suspend(() => S.Struct({ BackupPlan: S.optional(__S(810, __c101, 2)) })).annotate({
         identifier: "GetBackupPlanFromJSONOutput",
       });
   }
 }
-function __c100(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8571,11 +8878,11 @@ function __c100(j: number): any {
       ).annotate({ identifier: "GetBackupPlanFromTemplateInput" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ BackupPlanDocument: S.optional(__S(786, __c98, 2)) }),
+        S.Struct({ BackupPlanDocument: S.optional(__S(810, __c101, 2)) }),
       ).annotate({ identifier: "GetBackupPlanFromTemplateOutput" });
   }
 }
-function __c101(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8596,7 +8903,7 @@ function __c101(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          BackupSelection: S.optional(__S(309, __c38, 5)),
+          BackupSelection: S.optional(__S(317, __c39, 5)),
           SelectionId: S.optional(S.String),
           BackupPlanId: S.optional(S.String),
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -8605,7 +8912,7 @@ function __c101(j: number): any {
       ).annotate({ identifier: "GetBackupSelectionOutput" });
   }
 }
-function __c102(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8630,7 +8937,7 @@ function __c102(j: number): any {
       ).annotate({ identifier: "GetBackupVaultAccessPolicyOutput" });
   }
 }
-function __c103(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8654,12 +8961,26 @@ function __c103(j: number): any {
           BackupVaultName: S.optional(S.String),
           BackupVaultArn: S.optional(S.String),
           SNSTopicArn: S.optional(S.String),
-          BackupVaultEvents: S.optional(__S(400, __c50, 0)),
+          BackupVaultEvents: S.optional(__S(424, __c53, 0)),
+          ReportsInS3: S.optional(__S(856, __c107, 0)),
         }),
       ).annotate({ identifier: "GetBackupVaultNotificationsOutput" });
   }
 }
-function __c104(j: number): any {
+function __c107(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          BucketName: S.String,
+          KeyPrefix: S.optional(S.String),
+          ExpectedBucketOwner: S.String,
+          ResourceTypes: __S(264, __c33, 0),
+        }),
+      ).annotate({ identifier: "ReportsInS3Configuration" });
+  }
+}
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8686,19 +9007,19 @@ function __c104(j: number): any {
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CancellationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           RetainRecordUntil: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          RecoveryPointSelection: S.optional(__S(345, __c43, 1)),
+          RecoveryPointSelection: S.optional(__S(361, __c45, 1)),
         }),
       ).annotate({ identifier: "GetLegalHoldOutput" });
   }
 }
-function __c105(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           RecoveryPointArn: S.String.pipe(T.HttpQuery("RecoveryPointArn")),
           BackupVaultName: S.String.pipe(T.HttpQuery("BackupVaultName")),
-          ScanEndTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")).pipe(
+          ScanEndTime: T.DateFromString.pipe(T.TimestampFormat("date-time")).pipe(
             T.HttpQuery("ScanEndTime"),
           ),
           MalwareScanner: S.String.pipe(T.HttpQuery("MalwareScanner")),
@@ -8717,7 +9038,7 @@ function __c105(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ScanEndTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
-          ScanResult: __S(728, __c91, 0),
+          ScanResult: __S(752, __c94, 0),
           LastScanJobTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ScanId: S.optional(S.String),
           ScanMode: S.optional(S.String),
@@ -8725,7 +9046,7 @@ function __c105(j: number): any {
       ).annotate({ identifier: "GetPITRMalwareScanResultsOutput" });
   }
 }
-function __c106(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8762,7 +9083,7 @@ function __c106(j: number): any {
       ).annotate({ identifier: "GetRecoveryPointIndexDetailsOutput" });
   }
 }
-function __c107(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8795,7 +9116,7 @@ function __c107(j: number): any {
       ).annotate({ identifier: "GetRecoveryPointRestoreMetadataOutput" });
   }
 }
-function __c108(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8816,7 +9137,7 @@ function __c108(j: number): any {
       ).annotate({ identifier: "GetRestoreJobMetadataOutput" });
   }
 }
-function __c109(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8841,7 +9162,7 @@ function __c109(j: number): any {
       });
   }
 }
-function __c110(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8865,7 +9186,7 @@ function __c110(j: number): any {
           CreatorRequestId: S.optional(S.String),
           LastExecutionTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdateTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          RecoveryPointSelection: __S(408, __c51, 0),
+          RecoveryPointSelection: __S(432, __c54, 0),
           RestoreTestingPlanArn: S.String,
           RestoreTestingPlanName: S.String,
           ScheduleExpression: S.String,
@@ -8874,12 +9195,12 @@ function __c110(j: number): any {
         }),
       ).annotate({ identifier: "RestoreTestingPlanForGet" });
     case 2:
-      return S.suspend(() => S.Struct({ RestoreTestingPlan: __S(881, __c110, 1) })).annotate({
+      return S.suspend(() => S.Struct({ RestoreTestingPlan: __S(913, __c114, 1) })).annotate({
         identifier: "GetRestoreTestingPlanOutput",
       });
   }
 }
-function __c111(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8906,8 +9227,8 @@ function __c111(j: number): any {
           CreationTime: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           CreatorRequestId: S.optional(S.String),
           IamRoleArn: S.String,
-          ProtectedResourceArns: S.optional(__S(256, __c32, 0)),
-          ProtectedResourceConditions: S.optional(__S(426, __c53, 2)),
+          ProtectedResourceArns: S.optional(__S(264, __c33, 0)),
+          ProtectedResourceConditions: S.optional(__S(450, __c56, 2)),
           ProtectedResourceType: S.String,
           RestoreMetadataOverrides: S.optional(__S(192, __c24, 0)),
           RestoreTestingPlanName: S.String,
@@ -8916,12 +9237,12 @@ function __c111(j: number): any {
         }),
       ).annotate({ identifier: "RestoreTestingSelectionForGet" });
     case 2:
-      return S.suspend(() => S.Struct({ RestoreTestingSelection: __S(889, __c111, 1) })).annotate({
+      return S.suspend(() => S.Struct({ RestoreTestingSelection: __S(921, __c115, 1) })).annotate({
         identifier: "GetRestoreTestingSelectionOutput",
       });
   }
 }
-function __c112(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8938,7 +9259,7 @@ function __c112(j: number): any {
       ).annotate({ identifier: "GetSupportedResourceTypesRequest" });
   }
 }
-function __c113(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8961,7 +9282,7 @@ function __c113(j: number): any {
           TieringConfigurationName: S.String,
           TieringConfigurationArn: S.optional(S.String),
           BackupVaultName: S.String,
-          ResourceSelection: __S(441, __c55, 1),
+          ResourceSelection: __S(465, __c58, 1),
           CreatorRequestId: S.optional(S.String),
           CreationTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           LastUpdatedTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -8969,11 +9290,11 @@ function __c113(j: number): any {
       ).annotate({ identifier: "TieringConfiguration" });
     case 2:
       return S.suspend(() =>
-        S.Struct({ TieringConfiguration: S.optional(__S(905, __c113, 1)) }),
+        S.Struct({ TieringConfiguration: S.optional(__S(937, __c117, 1)) }),
       ).annotate({ identifier: "GetTieringConfigurationOutput" });
   }
 }
-function __c114(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8993,7 +9314,7 @@ function __c114(j: number): any {
       ).annotate({ identifier: "ListBackupAccessPointsRequest" });
   }
 }
-function __c115(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9012,14 +9333,14 @@ function __c115(j: number): any {
         }),
       ).annotate({ identifier: "ListAccessPointsMember" });
     case 1:
-      return S.Array(__S(920, __c115, 0));
+      return S.Array(__S(952, __c119, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ BackupAccessPoints: __S(921, __c115, 1), NextToken: S.optional(S.String) }),
+        S.Struct({ BackupAccessPoints: __S(953, __c119, 1), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListBackupAccessPointsResponse" });
   }
 }
-function __c116(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9043,7 +9364,7 @@ function __c116(j: number): any {
       ).annotate({ identifier: "ListBackupAccessPointsByRecoveryPointRequest" });
   }
 }
-function __c117(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9064,7 +9385,7 @@ function __c117(j: number): any {
       ).annotate({ identifier: "ListBackupAccessPointsByResourceRequest" });
   }
 }
-function __c118(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9074,18 +9395,18 @@ function __c118(j: number): any {
           ByResourceArn: S.optional(S.String).pipe(T.HttpQuery("resourceArn")),
           ByState: S.optional(S.String).pipe(T.HttpQuery("state")),
           ByBackupVaultName: S.optional(S.String).pipe(T.HttpQuery("backupVaultName")),
-          ByCreatedBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdBefore"),
           ),
-          ByCreatedAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdAfter"),
           ),
           ByResourceType: S.optional(S.String).pipe(T.HttpQuery("resourceType")),
           ByAccountId: S.optional(S.String).pipe(T.HttpQuery("accountId")),
-          ByCompleteAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("completeAfter"),
           ),
-          ByCompleteBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("completeBefore"),
           ),
           ByParentJobId: S.optional(S.String).pipe(T.HttpQuery("parentJobId")),
@@ -9104,7 +9425,7 @@ function __c118(j: number): any {
           VaultType: S.optional(S.String),
           VaultLockState: S.optional(S.String),
           RecoveryPointArn: S.optional(S.String),
-          RecoveryPointLifecycle: S.optional(__S(264, __c33, 0)),
+          RecoveryPointLifecycle: S.optional(__S(272, __c34, 0)),
           EncryptionKeyArn: S.optional(S.String),
           IsEncrypted: S.optional(S.Boolean),
           ResourceArn: S.optional(S.String),
@@ -9115,7 +9436,7 @@ function __c118(j: number): any {
           PercentDone: S.optional(S.String),
           BackupSizeInBytes: S.optional(S.Number),
           IamRoleArn: S.optional(S.String),
-          CreatedBy: S.optional(__S(568, __c71, 0)),
+          CreatedBy: S.optional(__S(592, __c74, 0)),
           ExpectedCompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           StartBy: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ResourceType: S.optional(S.String),
@@ -9130,14 +9451,14 @@ function __c118(j: number): any {
         }),
       ).annotate({ identifier: "BackupJob" });
     case 2:
-      return S.Array(__S(945, __c118, 1));
+      return S.Array(__S(977, __c122, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ BackupJobs: S.optional(__S(946, __c118, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ BackupJobs: S.optional(__S(978, __c122, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListBackupJobsOutput" });
   }
 }
-function __c119(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9163,14 +9484,14 @@ function __c119(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          BackupJobSummaries: S.optional(__S(961, __c120, 1)),
+          BackupJobSummaries: S.optional(__S(993, __c124, 1)),
           AggregationPeriod: S.optional(S.String),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListBackupJobSummariesOutput" });
   }
 }
-function __c120(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9186,10 +9507,10 @@ function __c120(j: number): any {
         }),
       ).annotate({ identifier: "BackupJobSummary" });
     case 1:
-      return S.Array(__S(960, __c120, 0));
+      return S.Array(__S(992, __c124, 0));
   }
 }
-function __c121(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9205,12 +9526,12 @@ function __c121(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          BackupPlansList: S.optional(__S(977, __c122, 1)),
+          BackupPlansList: S.optional(__S(1009, __c126, 1)),
         }),
       ).annotate({ identifier: "ListBackupPlansOutput" });
   }
 }
-function __c122(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9223,14 +9544,14 @@ function __c122(j: number): any {
           BackupPlanName: S.optional(S.String),
           CreatorRequestId: S.optional(S.String),
           LastExecutionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          AdvancedBackupSettings: S.optional(__S(289, __c36, 1)),
+          AdvancedBackupSettings: S.optional(__S(297, __c37, 1)),
         }),
       ).annotate({ identifier: "BackupPlansListMember" });
     case 1:
-      return S.Array(__S(976, __c122, 0));
+      return S.Array(__S(1008, __c126, 0));
   }
 }
-function __c123(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9256,17 +9577,17 @@ function __c123(j: number): any {
         }),
       ).annotate({ identifier: "BackupPlanTemplatesListMember" });
     case 2:
-      return S.Array(__S(985, __c123, 1));
+      return S.Array(__S(1017, __c127, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          BackupPlanTemplatesList: S.optional(__S(986, __c123, 2)),
+          BackupPlanTemplatesList: S.optional(__S(1018, __c127, 2)),
         }),
       ).annotate({ identifier: "ListBackupPlanTemplatesOutput" });
   }
 }
-function __c124(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9289,12 +9610,12 @@ function __c124(j: number): any {
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          BackupPlanVersionsList: S.optional(__S(977, __c122, 1)),
+          BackupPlanVersionsList: S.optional(__S(1009, __c126, 1)),
         }),
       ).annotate({ identifier: "ListBackupPlanVersionsOutput" });
   }
 }
-function __c125(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9325,17 +9646,17 @@ function __c125(j: number): any {
         }),
       ).annotate({ identifier: "BackupSelectionsListMember" });
     case 2:
-      return S.Array(__S(1001, __c125, 1));
+      return S.Array(__S(1033, __c129, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          BackupSelectionsList: S.optional(__S(1002, __c125, 2)),
+          BackupSelectionsList: S.optional(__S(1034, __c129, 2)),
         }),
       ).annotate({ identifier: "ListBackupSelectionsOutput" });
   }
 }
-function __c126(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9364,20 +9685,21 @@ function __c126(j: number): any {
           MaxRetentionDays: S.optional(S.Number),
           LockDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           EncryptionKeyType: S.optional(S.String),
+          ApplianceArn: S.optional(S.String),
         }),
       ).annotate({ identifier: "BackupVaultListMember" });
     case 2:
-      return S.Array(__S(1009, __c126, 1));
+      return S.Array(__S(1041, __c130, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          BackupVaultList: S.optional(__S(1010, __c126, 2)),
+          BackupVaultList: S.optional(__S(1042, __c130, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListBackupVaultsOutput" });
   }
 }
-function __c127(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9386,19 +9708,19 @@ function __c127(j: number): any {
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           ByResourceArn: S.optional(S.String).pipe(T.HttpQuery("resourceArn")),
           ByState: S.optional(S.String).pipe(T.HttpQuery("state")),
-          ByCreatedBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdBefore"),
           ),
-          ByCreatedAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdAfter"),
           ),
           ByResourceType: S.optional(S.String).pipe(T.HttpQuery("resourceType")),
           ByDestinationVaultArn: S.optional(S.String).pipe(T.HttpQuery("destinationVaultArn")),
           ByAccountId: S.optional(S.String).pipe(T.HttpQuery("accountId")),
-          ByCompleteBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("completeBefore"),
           ),
-          ByCompleteAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("completeAfter"),
           ),
           ByParentJobId: S.optional(S.String).pipe(T.HttpQuery("parentJobId")),
@@ -9409,14 +9731,14 @@ function __c127(j: number): any {
         }).pipe(T.all(T.Http({ method: "GET", uri: "/copy-jobs" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListCopyJobsInput" });
     case 1:
-      return S.Array(__S(608, __c76, 0));
+      return S.Array(__S(632, __c79, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ CopyJobs: S.optional(__S(1017, __c127, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ CopyJobs: S.optional(__S(1049, __c131, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListCopyJobsOutput" });
   }
 }
-function __c128(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9442,14 +9764,14 @@ function __c128(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          CopyJobSummaries: S.optional(__S(961, __c120, 1)),
+          CopyJobSummaries: S.optional(__S(993, __c124, 1)),
           AggregationPeriod: S.optional(S.String),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListCopyJobSummariesOutput" });
   }
 }
-function __c129(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9472,14 +9794,14 @@ function __c129(j: number): any {
         }),
       ).annotate({ identifier: "Framework" });
     case 2:
-      return S.Array(__S(1033, __c129, 1));
+      return S.Array(__S(1065, __c133, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ Frameworks: S.optional(__S(1034, __c129, 2)), NextToken: S.optional(S.String) }),
+        S.Struct({ Frameworks: S.optional(__S(1066, __c133, 2)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListFrameworksOutput" });
   }
 }
-function __c130(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9487,10 +9809,10 @@ function __c130(j: number): any {
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           SourceResourceArn: S.optional(S.String).pipe(T.HttpQuery("sourceResourceArn")),
-          CreatedBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          CreatedBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdBefore"),
           ),
-          CreatedAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          CreatedAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdAfter"),
           ),
           ResourceType: S.optional(S.String).pipe(T.HttpQuery("resourceType")),
@@ -9521,17 +9843,17 @@ function __c130(j: number): any {
         }),
       ).annotate({ identifier: "IndexedRecoveryPoint" });
     case 2:
-      return S.Array(__S(1041, __c130, 1));
+      return S.Array(__S(1073, __c134, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          IndexedRecoveryPoints: S.optional(__S(1042, __c130, 2)),
+          IndexedRecoveryPoints: S.optional(__S(1074, __c134, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListIndexedRecoveryPointsOutput" });
   }
 }
-function __c131(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9555,14 +9877,14 @@ function __c131(j: number): any {
         }),
       ).annotate({ identifier: "LegalHold" });
     case 2:
-      return S.Array(__S(1049, __c131, 1));
+      return S.Array(__S(1081, __c135, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), LegalHolds: S.optional(__S(1050, __c131, 2)) }),
+        S.Struct({ NextToken: S.optional(S.String), LegalHolds: S.optional(__S(1082, __c135, 2)) }),
       ).annotate({ identifier: "ListLegalHoldsOutput" });
   }
 }
-function __c132(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9573,7 +9895,7 @@ function __c132(j: number): any {
       ).annotate({ identifier: "ListProtectedResourcesInput" });
   }
 }
-function __c133(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9587,14 +9909,14 @@ function __c133(j: number): any {
         }),
       ).annotate({ identifier: "ProtectedResource" });
     case 1:
-      return S.Array(__S(1064, __c133, 0));
+      return S.Array(__S(1096, __c137, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ Results: S.optional(__S(1065, __c133, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ Results: S.optional(__S(1097, __c137, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListProtectedResourcesOutput" });
   }
 }
-function __c134(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9616,7 +9938,7 @@ function __c134(j: number): any {
       ).annotate({ identifier: "ListProtectedResourcesByBackupVaultInput" });
   }
 }
-function __c135(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9628,10 +9950,10 @@ function __c135(j: number): any {
           ByResourceArn: S.optional(S.String).pipe(T.HttpQuery("resourceArn")),
           ByResourceType: S.optional(S.String).pipe(T.HttpQuery("resourceType")),
           ByBackupPlanId: S.optional(S.String).pipe(T.HttpQuery("backupPlanId")),
-          ByCreatedBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdBefore"),
           ),
-          ByCreatedAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdAfter"),
           ),
           ByParentRecoveryPointArn: S.optional(S.String).pipe(
@@ -9657,7 +9979,7 @@ function __c135(j: number): any {
           SourceBackupVaultArn: S.optional(S.String),
           ResourceArn: S.optional(S.String),
           ResourceType: S.optional(S.String),
-          CreatedBy: S.optional(__S(568, __c71, 0)),
+          CreatedBy: S.optional(__S(592, __c74, 0)),
           IamRoleArn: S.optional(S.String),
           Status: S.optional(S.String),
           StatusMessage: S.optional(S.String),
@@ -9665,8 +9987,8 @@ function __c135(j: number): any {
           InitiationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           CompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           BackupSizeInBytes: S.optional(S.Number),
-          CalculatedLifecycle: S.optional(__S(648, __c81, 0)),
-          Lifecycle: S.optional(__S(264, __c33, 0)),
+          CalculatedLifecycle: S.optional(__S(672, __c84, 0)),
+          Lifecycle: S.optional(__S(272, __c34, 0)),
           EncryptionKeyArn: S.optional(S.String),
           IsEncrypted: S.optional(S.Boolean),
           LastRestoreTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
@@ -9678,33 +10000,33 @@ function __c135(j: number): any {
           IndexStatus: S.optional(S.String),
           IndexStatusMessage: S.optional(S.String),
           EncryptionKeyType: S.optional(S.String),
-          AggregatedScanResult: S.optional(__S(1088, __c136, 0)),
+          AggregatedScanResult: S.optional(__S(1120, __c140, 0)),
         }),
       ).annotate({ identifier: "RecoveryPointByBackupVault" });
     case 2:
-      return S.Array(__S(1081, __c135, 1));
+      return S.Array(__S(1113, __c139, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RecoveryPoints: S.optional(__S(1082, __c135, 2)),
+          RecoveryPoints: S.optional(__S(1114, __c139, 2)),
         }),
       ).annotate({ identifier: "ListRecoveryPointsByBackupVaultOutput" });
   }
 }
-function __c136(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           FailedScan: S.optional(S.Boolean),
-          Findings: S.optional(__S(400, __c50, 0)),
+          Findings: S.optional(__S(424, __c53, 0)),
           LastComputed: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
         }),
       ).annotate({ identifier: "AggregatedScanResult" });
   }
 }
-function __c137(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9733,17 +10055,17 @@ function __c137(j: number): any {
         }),
       ).annotate({ identifier: "RecoveryPointMember" });
     case 2:
-      return S.Array(__S(1097, __c137, 1));
+      return S.Array(__S(1129, __c141, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          RecoveryPoints: S.optional(__S(1098, __c137, 2)),
+          RecoveryPoints: S.optional(__S(1130, __c141, 2)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListRecoveryPointsByLegalHoldOutput" });
   }
 }
-function __c138(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9780,30 +10102,30 @@ function __c138(j: number): any {
           IndexStatus: S.optional(S.String),
           IndexStatusMessage: S.optional(S.String),
           EncryptionKeyType: S.optional(S.String),
-          AggregatedScanResult: S.optional(__S(1088, __c136, 0)),
+          AggregatedScanResult: S.optional(__S(1120, __c140, 0)),
         }),
       ).annotate({ identifier: "RecoveryPointByResource" });
     case 2:
-      return S.Array(__S(1105, __c138, 1));
+      return S.Array(__S(1137, __c142, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RecoveryPoints: S.optional(__S(1106, __c138, 2)),
+          RecoveryPoints: S.optional(__S(1138, __c142, 2)),
         }),
       ).annotate({ identifier: "ListRecoveryPointsByResourceOutput" });
   }
 }
-function __c139(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ByReportPlanName: S.optional(S.String).pipe(T.HttpQuery("ReportPlanName")),
-          ByCreationBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreationBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("CreationBefore"),
           ),
-          ByCreationAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreationAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("CreationAfter"),
           ),
           ByStatus: S.optional(S.String).pipe(T.HttpQuery("Status")),
@@ -9814,14 +10136,14 @@ function __c139(j: number): any {
         ),
       ).annotate({ identifier: "ListReportJobsInput" });
     case 1:
-      return S.Array(__S(681, __c85, 1));
+      return S.Array(__S(705, __c88, 1));
     case 2:
       return S.suspend(() =>
-        S.Struct({ ReportJobs: S.optional(__S(1113, __c139, 1)), NextToken: S.optional(S.String) }),
+        S.Struct({ ReportJobs: S.optional(__S(1145, __c143, 1)), NextToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListReportJobsOutput" });
   }
 }
-function __c140(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9840,17 +10162,17 @@ function __c140(j: number): any {
         ),
       ).annotate({ identifier: "ListReportPlansInput" });
     case 1:
-      return S.Array(__S(696, __c87, 0));
+      return S.Array(__S(720, __c90, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ReportPlans: S.optional(__S(1121, __c140, 1)),
+          ReportPlans: S.optional(__S(1153, __c144, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListReportPlansOutput" });
   }
 }
-function __c141(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9879,21 +10201,21 @@ function __c141(j: number): any {
           CreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ApprovalDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           VaultState: S.optional(S.String),
-          LatestRevokeRequest: S.optional(__S(592, __c74, 0)),
+          LatestRevokeRequest: S.optional(__S(616, __c77, 0)),
         }),
       ).annotate({ identifier: "RestoreAccessBackupVaultListMember" });
     case 2:
-      return S.Array(__S(1129, __c141, 1));
+      return S.Array(__S(1161, __c145, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RestoreAccessBackupVaults: S.optional(__S(1130, __c141, 2)),
+          RestoreAccessBackupVaults: S.optional(__S(1162, __c145, 2)),
         }),
       ).annotate({ identifier: "ListRestoreAccessBackupVaultsOutput" });
   }
 }
-function __c142(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9902,17 +10224,17 @@ function __c142(j: number): any {
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
           ByAccountId: S.optional(S.String).pipe(T.HttpQuery("accountId")),
           ByResourceType: S.optional(S.String).pipe(T.HttpQuery("resourceType")),
-          ByCreatedBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdBefore"),
           ),
-          ByCreatedAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCreatedAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("createdAfter"),
           ),
           ByStatus: S.optional(S.String).pipe(T.HttpQuery("status")),
-          ByCompleteBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("completeBefore"),
           ),
-          ByCompleteAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("completeAfter"),
           ),
           ByRestoreTestingPlanArn: S.optional(S.String).pipe(T.HttpQuery("restoreTestingPlanArn")),
@@ -9923,7 +10245,7 @@ function __c142(j: number): any {
       ).annotate({ identifier: "ListRestoreJobsInput" });
   }
 }
-function __c143(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9946,7 +10268,7 @@ function __c143(j: number): any {
           RecoveryPointCreationDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           IsParent: S.optional(S.Boolean),
           ParentJobId: S.optional(S.String),
-          CreatedBy: S.optional(__S(712, __c89, 0)),
+          CreatedBy: S.optional(__S(736, __c92, 0)),
           ValidationStatus: S.optional(S.String),
           ValidationStatusMessage: S.optional(S.String),
           DeletionStatus: S.optional(S.String),
@@ -9954,17 +10276,17 @@ function __c143(j: number): any {
         }),
       ).annotate({ identifier: "RestoreJobsListMember" });
     case 1:
-      return S.Array(__S(1144, __c143, 0));
+      return S.Array(__S(1176, __c147, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          RestoreJobs: S.optional(__S(1145, __c143, 1)),
+          RestoreJobs: S.optional(__S(1177, __c147, 1)),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListRestoreJobsOutput" });
   }
 }
-function __c144(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9972,10 +10294,10 @@ function __c144(j: number): any {
           ResourceArn: S.String.pipe(T.HttpLabel("ResourceArn")),
           ByStatus: S.optional(S.String).pipe(T.HttpQuery("status")),
           ByRecoveryPointCreationDateAfter: S.optional(
-            S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+            T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ).pipe(T.HttpQuery("recoveryPointCreationDateAfter")),
           ByRecoveryPointCreationDateBefore: S.optional(
-            S.Date.pipe(T.TimestampFormat("epoch-seconds")),
+            T.DateFromString.pipe(T.TimestampFormat("date-time")),
           ).pipe(T.HttpQuery("recoveryPointCreationDateBefore")),
           NextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
           MaxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
@@ -9992,7 +10314,7 @@ function __c144(j: number): any {
       ).annotate({ identifier: "ListRestoreJobsByProtectedResourceInput" });
   }
 }
-function __c145(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10027,18 +10349,18 @@ function __c145(j: number): any {
         }),
       ).annotate({ identifier: "RestoreJobSummary" });
     case 2:
-      return S.Array(__S(1161, __c145, 1));
+      return S.Array(__S(1193, __c149, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          RestoreJobSummaries: S.optional(__S(1162, __c145, 2)),
+          RestoreJobSummaries: S.optional(__S(1194, __c149, 2)),
           AggregationPeriod: S.optional(S.String),
           NextToken: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListRestoreJobSummariesOutput" });
   }
 }
-function __c146(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10070,14 +10392,14 @@ function __c146(j: number): any {
         }),
       ).annotate({ identifier: "RestoreTestingPlanForList" });
     case 2:
-      return S.Array(__S(1169, __c146, 1));
+      return S.Array(__S(1201, __c150, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), RestoreTestingPlans: __S(1170, __c146, 2) }),
+        S.Struct({ NextToken: S.optional(S.String), RestoreTestingPlans: __S(1202, __c150, 2) }),
       ).annotate({ identifier: "ListRestoreTestingPlansOutput" });
   }
 }
-function __c147(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -10111,27 +10433,27 @@ function __c147(j: number): any {
         }),
       ).annotate({ identifier: "RestoreTestingSelectionForList" });
     case 2:
-      return S.Array(__S(1177, __c147, 1));
+      return S.Array(__S(1209, __c151, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           NextToken: S.optional(S.String),
-          RestoreTestingSelections: __S(1178, __c147, 2),
+          RestoreTestingSelections: __S(1210, __c151, 2),
         }),
       ).annotate({ identifier: "ListRestoreTestingSelectionsOutput" });
   }
 }
-function __c148(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ByAccountId: S.optional(S.String).pipe(T.HttpQuery("ByAccountId")),
           ByBackupVaultName: S.optional(S.String).pipe(T.HttpQuery("ByBackupVaultName")),
-          ByCompleteAfter: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteAfter: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("ByCompleteAfter"),
           ),
-          ByCompleteBefore: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))).pipe(
+          ByCompleteBefore: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))).pipe(
             T.HttpQuery("ByCompleteBefore"),
           ),
           ByMalwareScanner: S.optional(S.String).pipe(T.HttpQuery("ByMalwareScanner")),
@@ -10153,7 +10475,7 @@ function __c148(j: number): any {
           CompletionDate: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ContinuousScanEndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
           ContinuousScanStartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          CreatedBy: __S(736, __c92, 0),
+          CreatedBy: __S(760, __c95, 0),
           CreationDate: S.Date.pipe(T.TimestampFormat("epoch-seconds")),
           IamRoleArn: S.String,
           MalwareScanner: S.String,
@@ -10165,68 +10487,18 @@ function __c148(j: number): any {
           ScanId: S.optional(S.String),
           ScanJobId: S.String,
           ScanMode: S.String,
-          ScanResult: S.optional(__S(728, __c91, 0)),
+          ScanResult: S.optional(__S(752, __c94, 0)),
           ScannerRoleArn: S.String,
           State: S.optional(S.String),
           StatusMessage: S.optional(S.String),
         }),
       ).annotate({ identifier: "ScanJob" });
     case 2:
-      return S.Array(__S(1185, __c148, 1));
+      return S.Array(__S(1217, __c152, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ NextToken: S.optional(S.String), ScanJobs: __S(1186, __c148, 2) }),
+        S.Struct({ NextToken: S.optional(S.String), ScanJobs: __S(1218, __c152, 2) }),
       ).annotate({ identifier: "ListScanJobsOutput" });
-  }
-}
-function __c149(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          AccountId: S.optional(S.String).pipe(T.HttpQuery("AccountId")),
-          ResourceType: S.optional(S.String).pipe(T.HttpQuery("ResourceType")),
-          MalwareScanner: S.optional(S.String).pipe(T.HttpQuery("MalwareScanner")),
-          ScanResultStatus: S.optional(S.String).pipe(T.HttpQuery("ScanResultStatus")),
-          State: S.optional(S.String).pipe(T.HttpQuery("State")),
-          AggregationPeriod: S.optional(S.String).pipe(T.HttpQuery("AggregationPeriod")),
-          MaxResults: S.optional(S.Number).pipe(T.HttpQuery("MaxResults")),
-          NextToken: S.optional(S.String).pipe(T.HttpQuery("NextToken")),
-        }).pipe(
-          T.all(
-            T.Http({ method: "GET", uri: "/audit/scan-job-summaries" }),
-            svc,
-            auth,
-            proto,
-            ver,
-            rules,
-          ),
-        ),
-      ).annotate({ identifier: "ListScanJobSummariesInput" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Region: S.optional(S.String),
-          AccountId: S.optional(S.String),
-          State: S.optional(S.String),
-          ResourceType: S.optional(S.String),
-          Count: S.optional(S.Number),
-          StartTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          EndTime: S.optional(S.Date.pipe(T.TimestampFormat("epoch-seconds"))),
-          MalwareScanner: S.optional(S.String),
-          ScanResultStatus: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ScanJobSummary" });
-    case 2:
-      return S.Array(__S(1193, __c149, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          ScanJobSummaries: S.optional(__S(1194, __c149, 2)),
-          AggregationPeriod: S.optional(S.String),
-          NextToken: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ListScanJobSummariesOutput" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

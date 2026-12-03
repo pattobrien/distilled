@@ -1,11 +1,14 @@
-import type * as API from "@distilled.cloud/core/api";
-import type { API_ERRORS, ConfigError, InvalidInput } from "@distilled.cloud/core/errors";
-import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/protocol-rest";
+import type { ErrorOf } from "@distilled.cloud/core/protocol";
+import {
+  restProtocol,
+  type RestErrorEnvelope,
+  unknownErrorProps,
+} from "@distilled.cloud/core/protocol-rest";
 /**
  * CustomerioProtocol -- hand-written.
  *
  * Customer.io's Journeys App API speaks bearer-authenticated JSON REST (no
- * response envelope), so the protocol is one `makeRestProtocol` call from
+ * response envelope), so the protocol is one `restProtocol` call from
  * `core/protocol-rest`:
  *
  *   request:  credentials -> `Authorization: Bearer <apiKey>` + base URL
@@ -21,25 +24,23 @@ import { makeRestProtocol, type RestErrorEnvelope } from "@distilled.cloud/core/
  */
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
-import type * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import { Credentials, type Config } from "./credentials.ts";
-import { UnknownCustomerioError, CustomerioParseError } from "./errors.ts";
+import { Credentials } from "./credentials.ts";
+import {
+  UnknownCustomerioError,
+  CustomerioParseError,
+  type CustomerioServiceError,
+} from "./errors.ts";
 
 /**
- * Error channel shared by every generated Customer.io operation. Generated
- * service files annotate operations with `API.OperationMethod<I, O,
- * CustomerioOpError, CustomerioOpContext>` explicitly so the compiler never
- * infers these back out of the schema generics.
+ * What every generated Customer.io operation fails with besides its own
+ * errors: the service's errors, the protocol's, and what resolving the
+ * credentials fails with. Generated service files annotate operations with
+ * `API.OperationMethod<I, O, CustomerioOpError, CustomerioOpContext>`
+ * explicitly so the compiler never infers these back out of the schema
+ * generics.
  */
-export type CustomerioOpError =
-  | InstanceType<(typeof API_ERRORS)[number]>
-  | UnknownCustomerioError
-  | ConfigError
-  | HttpClientError.HttpClientError
-  | CustomerioParseError
-  | InvalidInput;
+export type CustomerioOpError = CustomerioServiceError | ErrorOf<typeof CustomerioProtocol>;
 
 /** Context (requirements) shared by every generated Customer.io operation. */
 export type CustomerioOpContext = Credentials | HttpClient.HttpClient;
@@ -84,22 +85,15 @@ const errorEnvelope = (body: unknown): RestErrorEnvelope | undefined => {
   return { code, message };
 };
 
-export const CustomerioProtocol: Layer.Layer<API.Protocol> = /*@__PURE__*/ makeRestProtocol<Config>(
-  {
-    // The Credentials service holds an effect -- resolving it here (per
-    // request, on the calling fiber) picks up context-provided credentials.
-    credentials: /*@__PURE__*/ Effect.flatMap(Credentials, (resolve) => resolve),
-    baseUrl: (creds) => creds.apiBaseUrl,
-    headers: (creds) => ({
-      Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
-    }),
-    errorEnvelope,
-    unknownError: ({ code, message, body }) =>
-      new UnknownCustomerioError({
-        code: typeof code === "string" ? code : code !== undefined ? String(code) : undefined,
-        message,
-        body,
-      }),
-    parseError: ({ body, cause }) => new CustomerioParseError({ body, cause }),
-  },
-);
+export const CustomerioProtocol = /*@__PURE__*/ restProtocol({
+  // The Credentials service holds an effect -- resolving it here (per
+  // request, on the calling fiber) picks up context-provided credentials.
+  credentials: /*@__PURE__*/ Effect.flatten(Credentials),
+  baseUrl: (creds) => creds.apiBaseUrl,
+  headers: (creds) => ({
+    Authorization: `Bearer ${Redacted.value(creds.apiKey)}`,
+  }),
+  errorEnvelope,
+  unknownError: (info) => new UnknownCustomerioError(unknownErrorProps(info)),
+  parseError: ({ body, cause }) => new CustomerioParseError({ body, cause }),
+});

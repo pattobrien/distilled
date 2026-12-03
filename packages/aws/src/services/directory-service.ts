@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -411,33 +413,33 @@ export type Notes = string | redacted.Redacted<string>;
 export type CreatedDateTime = Date;
 export type LastUpdatedDateTime = Date;
 export interface SharedDirectory {
-  OwnerAccountId?: string;
-  OwnerDirectoryId?: string;
-  ShareMethod?: ShareMethod;
-  SharedAccountId?: string;
-  SharedDirectoryId?: string;
-  ShareStatus?: ShareStatus;
-  ShareNotes?: string | redacted.Redacted<string>;
-  CreatedDateTime?: Date;
-  LastUpdatedDateTime?: Date;
+  OwnerAccountId?: string | undefined;
+  OwnerDirectoryId?: string | undefined;
+  ShareMethod?: ShareMethod | undefined;
+  SharedAccountId?: string | undefined;
+  SharedDirectoryId?: string | undefined;
+  ShareStatus?: ShareStatus | undefined;
+  ShareNotes?: string | redacted.Redacted<string> | undefined;
+  CreatedDateTime?: Date | undefined;
+  LastUpdatedDateTime?: Date | undefined;
 }
 export interface AcceptSharedDirectoryResult {
-  SharedDirectory?: SharedDirectory;
+  SharedDirectory?: SharedDirectory | undefined;
 }
 export type CidrIp = string;
 export type CidrIpv6 = string;
 export type Description = string;
 export interface IpRoute {
-  CidrIp?: string;
-  CidrIpv6?: string;
-  Description?: string;
+  CidrIp?: string | undefined;
+  CidrIpv6?: string | undefined;
+  Description?: string | undefined;
 }
 export type IpRoutes = IpRoute[];
 export type UpdateSecurityGroupForDirectoryControllers = boolean;
 export interface AddIpRoutesRequest {
   DirectoryId: string;
   IpRoutes: IpRoute[];
-  UpdateSecurityGroupForDirectoryControllers?: boolean;
+  UpdateSecurityGroupForDirectoryControllers?: boolean | undefined;
 }
 export interface AddIpRoutesResult {}
 export type RegionName = string;
@@ -485,23 +487,23 @@ export type UserName = string;
 export interface DirectoryConnectSettings {
   VpcId: string;
   SubnetIds: string[];
-  CustomerDnsIps?: string[];
-  CustomerDnsIpsV6?: string[];
+  CustomerDnsIps?: string[] | undefined;
+  CustomerDnsIpsV6?: string[] | undefined;
   CustomerUserName: string;
 }
 export type NetworkType = "Dual-stack" | "IPv4" | "IPv6" | (string & {});
 export interface ConnectDirectoryRequest {
   Name: string;
-  ShortName?: string;
+  ShortName?: string | undefined;
   Password: string | redacted.Redacted<string>;
-  Description?: string;
+  Description?: string | undefined;
   Size: DirectorySize;
   ConnectSettings: DirectoryConnectSettings;
-  Tags?: Tag[];
-  NetworkType?: NetworkType;
+  Tags?: Tag[] | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export interface ConnectDirectoryResult {
-  DirectoryId?: string;
+  DirectoryId?: string | undefined;
 }
 export type AliasName = string;
 export interface CreateAliasRequest {
@@ -509,8 +511,8 @@ export interface CreateAliasRequest {
   Alias: string;
 }
 export interface CreateAliasResult {
-  DirectoryId?: string;
-  Alias?: string;
+  DirectoryId?: string | undefined;
+  Alias?: string | undefined;
 }
 export type ComputerName = string;
 export type ComputerPassword = string | redacted.Redacted<string>;
@@ -518,57 +520,57 @@ export type OrganizationalUnitDN = string;
 export type AttributeName = string;
 export type AttributeValue = string;
 export interface Attribute {
-  Name?: string;
-  Value?: string;
+  Name?: string | undefined;
+  Value?: string | undefined;
 }
 export type Attributes = Attribute[];
 export interface CreateComputerRequest {
   DirectoryId: string;
   ComputerName: string;
   Password: string | redacted.Redacted<string>;
-  OrganizationalUnitDistinguishedName?: string;
-  ComputerAttributes?: Attribute[];
+  OrganizationalUnitDistinguishedName?: string | undefined;
+  ComputerAttributes?: Attribute[] | undefined;
 }
 export type SID = string;
 export interface Computer {
-  ComputerId?: string;
-  ComputerName?: string;
-  ComputerAttributes?: Attribute[];
+  ComputerId?: string | undefined;
+  ComputerName?: string | undefined;
+  ComputerAttributes?: Attribute[] | undefined;
 }
 export interface CreateComputerResult {
-  Computer?: Computer;
+  Computer?: Computer | undefined;
 }
 export type RemoteDomainName = string;
 export interface CreateConditionalForwarderRequest {
   DirectoryId: string;
   RemoteDomainName: string;
-  DnsIpAddrs?: string[];
-  DnsIpv6Addrs?: string[];
+  DnsIpAddrs?: string[] | undefined;
+  DnsIpv6Addrs?: string[] | undefined;
 }
 export interface CreateConditionalForwarderResult {}
 export type Password = string | redacted.Redacted<string>;
 export interface CreateDirectoryRequest {
   Name: string;
-  ShortName?: string;
+  ShortName?: string | undefined;
   Password: string | redacted.Redacted<string>;
-  Description?: string;
+  Description?: string | undefined;
   Size: DirectorySize;
-  VpcSettings?: DirectoryVpcSettings;
-  Tags?: Tag[];
-  NetworkType?: NetworkType;
+  VpcSettings?: DirectoryVpcSettings | undefined;
+  Tags?: Tag[] | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export interface CreateDirectoryResult {
-  DirectoryId?: string;
+  DirectoryId?: string | undefined;
 }
 export type SecretArn = string;
 export type AssessmentId = string;
 export interface CreateHybridADRequest {
   SecretArn: string;
   AssessmentId: string;
-  Tags?: Tag[];
+  Tags?: Tag[] | undefined;
 }
 export interface CreateHybridADResult {
-  DirectoryId?: string;
+  DirectoryId?: string | undefined;
 }
 export type LogGroupName = string;
 export interface CreateLogSubscriptionRequest {
@@ -579,25 +581,25 @@ export interface CreateLogSubscriptionResult {}
 export type DirectoryEdition = "Enterprise" | "Standard" | "Hybrid" | (string & {});
 export interface CreateMicrosoftADRequest {
   Name: string;
-  ShortName?: string;
+  ShortName?: string | undefined;
   Password: string | redacted.Redacted<string>;
-  Description?: string;
+  Description?: string | undefined;
   VpcSettings: DirectoryVpcSettings;
-  Edition?: DirectoryEdition;
-  Tags?: Tag[];
-  NetworkType?: NetworkType;
+  Edition?: DirectoryEdition | undefined;
+  Tags?: Tag[] | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export interface CreateMicrosoftADResult {
-  DirectoryId?: string;
+  DirectoryId?: string | undefined;
 }
 export type SnapshotName = string;
 export interface CreateSnapshotRequest {
   DirectoryId: string;
-  Name?: string;
+  Name?: string | undefined;
 }
 export type SnapshotId = string;
 export interface CreateSnapshotResult {
-  SnapshotId?: string;
+  SnapshotId?: string | undefined;
 }
 export type TrustPassword = string | redacted.Redacted<string>;
 export type TrustDirection = "One-Way: Outgoing" | "One-Way: Incoming" | "Two-Way" | (string & {});
@@ -608,20 +610,20 @@ export interface CreateTrustRequest {
   RemoteDomainName: string;
   TrustPassword: string | redacted.Redacted<string>;
   TrustDirection: TrustDirection;
-  TrustType?: TrustType;
-  ConditionalForwarderIpAddrs?: string[];
-  ConditionalForwarderIpv6Addrs?: string[];
-  SelectiveAuth?: SelectiveAuth;
+  TrustType?: TrustType | undefined;
+  ConditionalForwarderIpAddrs?: string[] | undefined;
+  ConditionalForwarderIpv6Addrs?: string[] | undefined;
+  SelectiveAuth?: SelectiveAuth | undefined;
 }
 export type TrustId = string;
 export interface CreateTrustResult {
-  TrustId?: string;
+  TrustId?: string | undefined;
 }
 export interface DeleteADAssessmentRequest {
   AssessmentId: string;
 }
 export interface DeleteADAssessmentResult {
-  AssessmentId?: string;
+  AssessmentId?: string | undefined;
 }
 export interface DeleteConditionalForwarderRequest {
   DirectoryId: string;
@@ -632,7 +634,7 @@ export interface DeleteDirectoryRequest {
   DirectoryId: string;
 }
 export interface DeleteDirectoryResult {
-  DirectoryId?: string;
+  DirectoryId?: string | undefined;
 }
 export interface DeleteLogSubscriptionRequest {
   DirectoryId: string;
@@ -642,15 +644,15 @@ export interface DeleteSnapshotRequest {
   SnapshotId: string;
 }
 export interface DeleteSnapshotResult {
-  SnapshotId?: string;
+  SnapshotId?: string | undefined;
 }
 export type DeleteAssociatedConditionalForwarder = boolean;
 export interface DeleteTrustRequest {
   TrustId: string;
-  DeleteAssociatedConditionalForwarder?: boolean;
+  DeleteAssociatedConditionalForwarder?: boolean | undefined;
 }
 export interface DeleteTrustResult {
-  TrustId?: string;
+  TrustId?: string | undefined;
 }
 export type CertificateId = string;
 export interface DeregisterCertificateRequest {
@@ -680,21 +682,21 @@ export type AssessmentInstanceIds = string[];
 export type AssessmentReportType = string;
 export type AssessmentVersion = string;
 export interface Assessment {
-  AssessmentId?: string;
-  DirectoryId?: string;
-  DnsName?: string;
-  StartTime?: Date;
-  LastUpdateDateTime?: Date;
-  Status?: string;
-  StatusCode?: string;
-  StatusReason?: string;
-  CustomerDnsIps?: string[];
-  VpcId?: string;
-  SubnetIds?: string[];
-  SecurityGroupIds?: string[];
-  SelfManagedInstanceIds?: string[];
-  ReportType?: string;
-  Version?: string;
+  AssessmentId?: string | undefined;
+  DirectoryId?: string | undefined;
+  DnsName?: string | undefined;
+  StartTime?: Date | undefined;
+  LastUpdateDateTime?: Date | undefined;
+  Status?: string | undefined;
+  StatusCode?: string | undefined;
+  StatusReason?: string | undefined;
+  CustomerDnsIps?: string[] | undefined;
+  VpcId?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  SecurityGroupIds?: string[] | undefined;
+  SelfManagedInstanceIds?: string[] | undefined;
+  ReportType?: string | undefined;
+  Version?: string | undefined;
 }
 export type AssessmentValidationCategory = string;
 export type AssessmentValidationName = string;
@@ -703,23 +705,23 @@ export type AssessmentValidationStatusCode = string;
 export type AssessmentValidationStatusReason = string;
 export type AssessmentValidationTimeStamp = Date;
 export interface AssessmentValidation {
-  Category?: string;
-  Name?: string;
-  Status?: string;
-  StatusCode?: string;
-  StatusReason?: string;
-  StartTime?: Date;
-  LastUpdateDateTime?: Date;
+  Category?: string | undefined;
+  Name?: string | undefined;
+  Status?: string | undefined;
+  StatusCode?: string | undefined;
+  StatusReason?: string | undefined;
+  StartTime?: Date | undefined;
+  LastUpdateDateTime?: Date | undefined;
 }
 export type AssessmentValidations = AssessmentValidation[];
 export interface AssessmentReport {
-  DomainControllerIp?: string;
-  Validations?: AssessmentValidation[];
+  DomainControllerIp?: string | undefined;
+  Validations?: AssessmentValidation[] | undefined;
 }
 export type AssessmentReports = AssessmentReport[];
 export interface DescribeADAssessmentResult {
-  Assessment?: Assessment;
-  AssessmentReports?: AssessmentReport[];
+  Assessment?: Assessment | undefined;
+  AssessmentReports?: AssessmentReport[] | undefined;
 }
 export interface DescribeCAEnrollmentPolicyRequest {
   DirectoryId: string;
@@ -735,11 +737,11 @@ export type CaEnrollmentPolicyStatus =
   | (string & {});
 export type CaEnrollmentPolicyStatusReason = string;
 export interface DescribeCAEnrollmentPolicyResult {
-  DirectoryId?: string;
-  PcaConnectorArn?: string;
-  CaEnrollmentPolicyStatus?: CaEnrollmentPolicyStatus;
-  LastUpdatedDateTime?: Date;
-  CaEnrollmentPolicyStatusReason?: string;
+  DirectoryId?: string | undefined;
+  PcaConnectorArn?: string | undefined;
+  CaEnrollmentPolicyStatus?: CaEnrollmentPolicyStatus | undefined;
+  LastUpdatedDateTime?: Date | undefined;
+  CaEnrollmentPolicyStatusReason?: string | undefined;
 }
 export interface DescribeCertificateRequest {
   DirectoryId: string;
@@ -760,63 +762,63 @@ export type CertificateExpiryDateTime = Date;
 export type CertificateType = "ClientCertAuth" | "ClientLDAPS" | (string & {});
 export type OCSPUrl = string;
 export interface ClientCertAuthSettings {
-  OCSPUrl?: string;
+  OCSPUrl?: string | undefined;
 }
 export interface Certificate {
-  CertificateId?: string;
-  State?: CertificateState;
-  StateReason?: string;
-  CommonName?: string;
-  RegisteredDateTime?: Date;
-  ExpiryDateTime?: Date;
-  Type?: CertificateType;
-  ClientCertAuthSettings?: ClientCertAuthSettings;
+  CertificateId?: string | undefined;
+  State?: CertificateState | undefined;
+  StateReason?: string | undefined;
+  CommonName?: string | undefined;
+  RegisteredDateTime?: Date | undefined;
+  ExpiryDateTime?: Date | undefined;
+  Type?: CertificateType | undefined;
+  ClientCertAuthSettings?: ClientCertAuthSettings | undefined;
 }
 export interface DescribeCertificateResult {
-  Certificate?: Certificate;
+  Certificate?: Certificate | undefined;
 }
 export type ClientAuthenticationType = "SmartCard" | "SmartCardOrPassword" | (string & {});
 export type NextToken = string;
 export type PageLimit = number;
 export interface DescribeClientAuthenticationSettingsRequest {
   DirectoryId: string;
-  Type?: ClientAuthenticationType;
-  NextToken?: string;
-  Limit?: number;
+  Type?: ClientAuthenticationType | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type ClientAuthenticationStatus = "Enabled" | "Disabled" | (string & {});
 export interface ClientAuthenticationSettingInfo {
-  Type?: ClientAuthenticationType;
-  Status?: ClientAuthenticationStatus;
-  LastUpdatedDateTime?: Date;
+  Type?: ClientAuthenticationType | undefined;
+  Status?: ClientAuthenticationStatus | undefined;
+  LastUpdatedDateTime?: Date | undefined;
 }
 export type ClientAuthenticationSettingsInfo = ClientAuthenticationSettingInfo[];
 export interface DescribeClientAuthenticationSettingsResult {
-  ClientAuthenticationSettingsInfo?: ClientAuthenticationSettingInfo[];
-  NextToken?: string;
+  ClientAuthenticationSettingsInfo?: ClientAuthenticationSettingInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export type RemoteDomainNames = string[];
 export interface DescribeConditionalForwardersRequest {
   DirectoryId: string;
-  RemoteDomainNames?: string[];
+  RemoteDomainNames?: string[] | undefined;
 }
 export type ReplicationScope = "Domain" | (string & {});
 export interface ConditionalForwarder {
-  RemoteDomainName?: string;
-  DnsIpAddrs?: string[];
-  DnsIpv6Addrs?: string[];
-  ReplicationScope?: ReplicationScope;
+  RemoteDomainName?: string | undefined;
+  DnsIpAddrs?: string[] | undefined;
+  DnsIpv6Addrs?: string[] | undefined;
+  ReplicationScope?: ReplicationScope | undefined;
 }
 export type ConditionalForwarders = ConditionalForwarder[];
 export interface DescribeConditionalForwardersResult {
-  ConditionalForwarders?: ConditionalForwarder[];
+  ConditionalForwarders?: ConditionalForwarder[] | undefined;
 }
 export type DirectoryIds = string[];
 export type Limit = number;
 export interface DescribeDirectoriesRequest {
-  DirectoryIds?: string[];
-  NextToken?: string;
-  Limit?: number;
+  DirectoryIds?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type AccessUrl = string;
 export type DirectoryStage =
@@ -843,21 +845,21 @@ export type DirectoryType =
 export type AvailabilityZone = string;
 export type AvailabilityZones = string[];
 export interface DirectoryVpcSettingsDescription {
-  VpcId?: string;
-  SubnetIds?: string[];
-  SecurityGroupId?: string;
-  AvailabilityZones?: string[];
+  VpcId?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  SecurityGroupId?: string | undefined;
+  AvailabilityZones?: string[] | undefined;
 }
 export type IpAddrs = string[];
 export type IpV6Addrs = string[];
 export interface DirectoryConnectSettingsDescription {
-  VpcId?: string;
-  SubnetIds?: string[];
-  CustomerUserName?: string;
-  SecurityGroupId?: string;
-  AvailabilityZones?: string[];
-  ConnectIps?: string[];
-  ConnectIpsV6?: string[];
+  VpcId?: string | undefined;
+  SubnetIds?: string[] | undefined;
+  CustomerUserName?: string | undefined;
+  SecurityGroupId?: string | undefined;
+  AvailabilityZones?: string[] | undefined;
+  ConnectIps?: string[] | undefined;
+  ConnectIpsV6?: string[] | undefined;
 }
 export type Server = string;
 export type Servers = string[];
@@ -874,75 +876,75 @@ export type RadiusAuthenticationProtocol =
 export type RadiusDisplayLabel = string;
 export type UseSameUsername = boolean;
 export interface RadiusSettings {
-  RadiusServers?: string[];
-  RadiusServersIpv6?: string[];
-  RadiusPort?: number;
-  RadiusTimeout?: number;
-  RadiusRetries?: number;
-  SharedSecret?: string | redacted.Redacted<string>;
-  AuthenticationProtocol?: RadiusAuthenticationProtocol;
-  DisplayLabel?: string;
-  UseSameUsername?: boolean;
+  RadiusServers?: string[] | undefined;
+  RadiusServersIpv6?: string[] | undefined;
+  RadiusPort?: number | undefined;
+  RadiusTimeout?: number | undefined;
+  RadiusRetries?: number | undefined;
+  SharedSecret?: string | redacted.Redacted<string> | undefined;
+  AuthenticationProtocol?: RadiusAuthenticationProtocol | undefined;
+  DisplayLabel?: string | undefined;
+  UseSameUsername?: boolean | undefined;
 }
 export type RadiusStatus = "Creating" | "Completed" | "Failed" | (string & {});
 export type StageReason = string;
 export type SsoEnabled = boolean;
 export type DesiredNumberOfDomainControllers = number;
 export interface OwnerDirectoryDescription {
-  DirectoryId?: string;
-  AccountId?: string;
-  DnsIpAddrs?: string[];
-  DnsIpv6Addrs?: string[];
-  VpcSettings?: DirectoryVpcSettingsDescription;
-  RadiusSettings?: RadiusSettings;
-  RadiusStatus?: RadiusStatus;
-  NetworkType?: NetworkType;
+  DirectoryId?: string | undefined;
+  AccountId?: string | undefined;
+  DnsIpAddrs?: string[] | undefined;
+  DnsIpv6Addrs?: string[] | undefined;
+  VpcSettings?: DirectoryVpcSettingsDescription | undefined;
+  RadiusSettings?: RadiusSettings | undefined;
+  RadiusStatus?: RadiusStatus | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export type AdditionalRegions = string[];
 export interface RegionsInfo {
-  PrimaryRegion?: string;
-  AdditionalRegions?: string[];
+  PrimaryRegion?: string | undefined;
+  AdditionalRegions?: string[] | undefined;
 }
 export type OSVersion = "SERVER_2012" | "SERVER_2019" | (string & {});
 export interface HybridSettingsDescription {
-  SelfManagedDnsIpAddrs?: string[];
-  SelfManagedInstanceIds?: string[];
+  SelfManagedDnsIpAddrs?: string[] | undefined;
+  SelfManagedInstanceIds?: string[] | undefined;
 }
 export interface DirectoryDescription {
-  DirectoryId?: string;
-  Name?: string;
-  ShortName?: string;
-  Size?: DirectorySize;
-  Edition?: DirectoryEdition;
-  Alias?: string;
-  AccessUrl?: string;
-  Description?: string;
-  DnsIpAddrs?: string[];
-  DnsIpv6Addrs?: string[];
-  Stage?: DirectoryStage;
-  ShareStatus?: ShareStatus;
-  ShareMethod?: ShareMethod;
-  ShareNotes?: string | redacted.Redacted<string>;
-  LaunchTime?: Date;
-  StageLastUpdatedDateTime?: Date;
-  Type?: DirectoryType;
-  VpcSettings?: DirectoryVpcSettingsDescription;
-  ConnectSettings?: DirectoryConnectSettingsDescription;
-  RadiusSettings?: RadiusSettings;
-  RadiusStatus?: RadiusStatus;
-  StageReason?: string;
-  SsoEnabled?: boolean;
-  DesiredNumberOfDomainControllers?: number;
-  OwnerDirectoryDescription?: OwnerDirectoryDescription;
-  RegionsInfo?: RegionsInfo;
-  OsVersion?: OSVersion;
-  HybridSettings?: HybridSettingsDescription;
-  NetworkType?: NetworkType;
+  DirectoryId?: string | undefined;
+  Name?: string | undefined;
+  ShortName?: string | undefined;
+  Size?: DirectorySize | undefined;
+  Edition?: DirectoryEdition | undefined;
+  Alias?: string | undefined;
+  AccessUrl?: string | undefined;
+  Description?: string | undefined;
+  DnsIpAddrs?: string[] | undefined;
+  DnsIpv6Addrs?: string[] | undefined;
+  Stage?: DirectoryStage | undefined;
+  ShareStatus?: ShareStatus | undefined;
+  ShareMethod?: ShareMethod | undefined;
+  ShareNotes?: string | redacted.Redacted<string> | undefined;
+  LaunchTime?: Date | undefined;
+  StageLastUpdatedDateTime?: Date | undefined;
+  Type?: DirectoryType | undefined;
+  VpcSettings?: DirectoryVpcSettingsDescription | undefined;
+  ConnectSettings?: DirectoryConnectSettingsDescription | undefined;
+  RadiusSettings?: RadiusSettings | undefined;
+  RadiusStatus?: RadiusStatus | undefined;
+  StageReason?: string | undefined;
+  SsoEnabled?: boolean | undefined;
+  DesiredNumberOfDomainControllers?: number | undefined;
+  OwnerDirectoryDescription?: OwnerDirectoryDescription | undefined;
+  RegionsInfo?: RegionsInfo | undefined;
+  OsVersion?: OSVersion | undefined;
+  HybridSettings?: HybridSettingsDescription | undefined;
+  NetworkType?: NetworkType | undefined;
 }
 export type DirectoryDescriptions = DirectoryDescription[];
 export interface DescribeDirectoriesResult {
-  DirectoryDescriptions?: DirectoryDescription[];
-  NextToken?: string;
+  DirectoryDescriptions?: DirectoryDescription[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeDirectoryDataAccessRequest {
   DirectoryId: string;
@@ -955,15 +957,15 @@ export type DataAccessStatus =
   | "Failed"
   | (string & {});
 export interface DescribeDirectoryDataAccessResult {
-  DataAccessStatus?: DataAccessStatus;
+  DataAccessStatus?: DataAccessStatus | undefined;
 }
 export type DomainControllerId = string;
 export type DomainControllerIds = string[];
 export interface DescribeDomainControllersRequest {
   DirectoryId: string;
-  DomainControllerIds?: string[];
-  NextToken?: string;
-  Limit?: number;
+  DomainControllerIds?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type DomainControllerStatus =
   | "Creating"
@@ -977,40 +979,40 @@ export type DomainControllerStatus =
   | (string & {});
 export type DomainControllerStatusReason = string;
 export interface DomainController {
-  DirectoryId?: string;
-  DomainControllerId?: string;
-  DnsIpAddr?: string;
-  DnsIpv6Addr?: string;
-  VpcId?: string;
-  SubnetId?: string;
-  AvailabilityZone?: string;
-  Status?: DomainControllerStatus;
-  StatusReason?: string;
-  LaunchTime?: Date;
-  StatusLastUpdatedDateTime?: Date;
+  DirectoryId?: string | undefined;
+  DomainControllerId?: string | undefined;
+  DnsIpAddr?: string | undefined;
+  DnsIpv6Addr?: string | undefined;
+  VpcId?: string | undefined;
+  SubnetId?: string | undefined;
+  AvailabilityZone?: string | undefined;
+  Status?: DomainControllerStatus | undefined;
+  StatusReason?: string | undefined;
+  LaunchTime?: Date | undefined;
+  StatusLastUpdatedDateTime?: Date | undefined;
 }
 export type DomainControllers = DomainController[];
 export interface DescribeDomainControllersResult {
-  DomainControllers?: DomainController[];
-  NextToken?: string;
+  DomainControllers?: DomainController[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TopicNames = string[];
 export interface DescribeEventTopicsRequest {
-  DirectoryId?: string;
-  TopicNames?: string[];
+  DirectoryId?: string | undefined;
+  TopicNames?: string[] | undefined;
 }
 export type TopicArn = string;
 export type TopicStatus = "Registered" | "Topic not found" | "Failed" | "Deleted" | (string & {});
 export interface EventTopic {
-  DirectoryId?: string;
-  TopicName?: string;
-  TopicArn?: string;
-  CreatedDateTime?: Date;
-  Status?: TopicStatus;
+  DirectoryId?: string | undefined;
+  TopicName?: string | undefined;
+  TopicArn?: string | undefined;
+  CreatedDateTime?: Date | undefined;
+  Status?: TopicStatus | undefined;
 }
 export type EventTopics = EventTopic[];
 export interface DescribeEventTopicsResult {
-  EventTopics?: EventTopic[];
+  EventTopics?: EventTopic[] | undefined;
 }
 export type HybridUpdateType =
   | "SelfManagedInstances"
@@ -1018,77 +1020,77 @@ export type HybridUpdateType =
   | (string & {});
 export interface DescribeHybridADUpdateRequest {
   DirectoryId: string;
-  UpdateType?: HybridUpdateType;
-  NextToken?: string;
+  UpdateType?: HybridUpdateType | undefined;
+  NextToken?: string | undefined;
 }
 export type UpdateStatus = "Updated" | "Updating" | "UpdateFailed" | (string & {});
 export type UpdateStatusReason = string;
 export type InitiatedBy = string;
 export interface HybridUpdateValue {
-  InstanceIds?: string[];
-  DnsIps?: string[];
+  InstanceIds?: string[] | undefined;
+  DnsIps?: string[] | undefined;
 }
 export type StartDateTime = Date;
 export interface HybridUpdateInfoEntry {
-  Status?: UpdateStatus;
-  StatusReason?: string;
-  InitiatedBy?: string;
-  NewValue?: HybridUpdateValue;
-  PreviousValue?: HybridUpdateValue;
-  StartTime?: Date;
-  LastUpdatedDateTime?: Date;
-  AssessmentId?: string;
+  Status?: UpdateStatus | undefined;
+  StatusReason?: string | undefined;
+  InitiatedBy?: string | undefined;
+  NewValue?: HybridUpdateValue | undefined;
+  PreviousValue?: HybridUpdateValue | undefined;
+  StartTime?: Date | undefined;
+  LastUpdatedDateTime?: Date | undefined;
+  AssessmentId?: string | undefined;
 }
 export type HybridUpdateInfoEntries = HybridUpdateInfoEntry[];
 export interface HybridUpdateActivities {
-  SelfManagedInstances?: HybridUpdateInfoEntry[];
-  HybridAdministratorAccount?: HybridUpdateInfoEntry[];
+  SelfManagedInstances?: HybridUpdateInfoEntry[] | undefined;
+  HybridAdministratorAccount?: HybridUpdateInfoEntry[] | undefined;
 }
 export interface DescribeHybridADUpdateResult {
-  UpdateActivities?: HybridUpdateActivities;
-  NextToken?: string;
+  UpdateActivities?: HybridUpdateActivities | undefined;
+  NextToken?: string | undefined;
 }
 export type LDAPSType = "Client" | (string & {});
 export interface DescribeLDAPSSettingsRequest {
   DirectoryId: string;
-  Type?: LDAPSType;
-  NextToken?: string;
-  Limit?: number;
+  Type?: LDAPSType | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type LDAPSStatus = "Enabling" | "Enabled" | "EnableFailed" | "Disabled" | (string & {});
 export type LDAPSStatusReason = string;
 export interface LDAPSSettingInfo {
-  LDAPSStatus?: LDAPSStatus;
-  LDAPSStatusReason?: string;
-  LastUpdatedDateTime?: Date;
+  LDAPSStatus?: LDAPSStatus | undefined;
+  LDAPSStatusReason?: string | undefined;
+  LastUpdatedDateTime?: Date | undefined;
 }
 export type LDAPSSettingsInfo = LDAPSSettingInfo[];
 export interface DescribeLDAPSSettingsResult {
-  LDAPSSettingsInfo?: LDAPSSettingInfo[];
-  NextToken?: string;
+  LDAPSSettingsInfo?: LDAPSSettingInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeRegionsRequest {
   DirectoryId: string;
-  RegionName?: string;
-  NextToken?: string;
+  RegionName?: string | undefined;
+  NextToken?: string | undefined;
 }
 export type RegionType = "Primary" | "Additional" | (string & {});
 export type StateLastUpdatedDateTime = Date;
 export interface RegionDescription {
-  DirectoryId?: string;
-  RegionName?: string;
-  RegionType?: RegionType;
-  Status?: DirectoryStage;
-  VpcSettings?: DirectoryVpcSettings;
-  DesiredNumberOfDomainControllers?: number;
-  LaunchTime?: Date;
-  StatusLastUpdatedDateTime?: Date;
-  LastUpdatedDateTime?: Date;
+  DirectoryId?: string | undefined;
+  RegionName?: string | undefined;
+  RegionType?: RegionType | undefined;
+  Status?: DirectoryStage | undefined;
+  VpcSettings?: DirectoryVpcSettings | undefined;
+  DesiredNumberOfDomainControllers?: number | undefined;
+  LaunchTime?: Date | undefined;
+  StatusLastUpdatedDateTime?: Date | undefined;
+  LastUpdatedDateTime?: Date | undefined;
 }
 export type RegionsDescription = RegionDescription[];
 export interface DescribeRegionsResult {
-  RegionsDescription?: RegionDescription[];
-  NextToken?: string;
+  RegionsDescription?: RegionDescription[] | undefined;
+  NextToken?: string | undefined;
 }
 export type DirectoryConfigurationStatus =
   | "Requested"
@@ -1099,8 +1101,8 @@ export type DirectoryConfigurationStatus =
   | (string & {});
 export interface DescribeSettingsRequest {
   DirectoryId: string;
-  Status?: DirectoryConfigurationStatus;
-  NextToken?: string;
+  Status?: DirectoryConfigurationStatus | undefined;
+  NextToken?: string | undefined;
 }
 export type DirectoryConfigurationSettingType = string;
 export type DirectoryConfigurationSettingName = string;
@@ -1114,64 +1116,64 @@ export type DirectoryConfigurationSettingLastUpdatedDateTime = Date;
 export type DirectoryConfigurationSettingLastRequestedDateTime = Date;
 export type DirectoryConfigurationSettingDataType = string;
 export interface SettingEntry {
-  Type?: string;
-  Name?: string;
-  AllowedValues?: string;
-  AppliedValue?: string;
-  RequestedValue?: string;
-  RequestStatus?: DirectoryConfigurationStatus;
-  RequestDetailedStatus?: { [key: string]: DirectoryConfigurationStatus | undefined };
-  RequestStatusMessage?: string;
-  LastUpdatedDateTime?: Date;
-  LastRequestedDateTime?: Date;
-  DataType?: string;
+  Type?: string | undefined;
+  Name?: string | undefined;
+  AllowedValues?: string | undefined;
+  AppliedValue?: string | undefined;
+  RequestedValue?: string | undefined;
+  RequestStatus?: DirectoryConfigurationStatus | undefined;
+  RequestDetailedStatus?: { [key: string]: DirectoryConfigurationStatus | undefined } | undefined;
+  RequestStatusMessage?: string | undefined;
+  LastUpdatedDateTime?: Date | undefined;
+  LastRequestedDateTime?: Date | undefined;
+  DataType?: string | undefined;
 }
 export type SettingEntries = SettingEntry[];
 export interface DescribeSettingsResult {
-  DirectoryId?: string;
-  SettingEntries?: SettingEntry[];
-  NextToken?: string;
+  DirectoryId?: string | undefined;
+  SettingEntries?: SettingEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DescribeSharedDirectoriesRequest {
   OwnerDirectoryId: string;
-  SharedDirectoryIds?: string[];
-  NextToken?: string;
-  Limit?: number;
+  SharedDirectoryIds?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type SharedDirectories = SharedDirectory[];
 export interface DescribeSharedDirectoriesResult {
-  SharedDirectories?: SharedDirectory[];
-  NextToken?: string;
+  SharedDirectories?: SharedDirectory[] | undefined;
+  NextToken?: string | undefined;
 }
 export type SnapshotIds = string[];
 export interface DescribeSnapshotsRequest {
-  DirectoryId?: string;
-  SnapshotIds?: string[];
-  NextToken?: string;
-  Limit?: number;
+  DirectoryId?: string | undefined;
+  SnapshotIds?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type SnapshotType = "Auto" | "Manual" | (string & {});
 export type SnapshotStatus = "Creating" | "Completed" | "Failed" | (string & {});
 export type StartTime = Date;
 export interface Snapshot {
-  DirectoryId?: string;
-  SnapshotId?: string;
-  Type?: SnapshotType;
-  Name?: string;
-  Status?: SnapshotStatus;
-  StartTime?: Date;
+  DirectoryId?: string | undefined;
+  SnapshotId?: string | undefined;
+  Type?: SnapshotType | undefined;
+  Name?: string | undefined;
+  Status?: SnapshotStatus | undefined;
+  StartTime?: Date | undefined;
 }
 export type Snapshots = Snapshot[];
 export interface DescribeSnapshotsResult {
-  Snapshots?: Snapshot[];
-  NextToken?: string;
+  Snapshots?: Snapshot[] | undefined;
+  NextToken?: string | undefined;
 }
 export type TrustIds = string[];
 export interface DescribeTrustsRequest {
-  DirectoryId?: string;
-  TrustIds?: string[];
-  NextToken?: string;
-  Limit?: number;
+  DirectoryId?: string | undefined;
+  TrustIds?: string[] | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type TrustState =
   | "Creating"
@@ -1188,50 +1190,50 @@ export type TrustState =
   | (string & {});
 export type TrustStateReason = string;
 export interface Trust {
-  DirectoryId?: string;
-  TrustId?: string;
-  RemoteDomainName?: string;
-  TrustType?: TrustType;
-  TrustDirection?: TrustDirection;
-  TrustState?: TrustState;
-  CreatedDateTime?: Date;
-  LastUpdatedDateTime?: Date;
-  StateLastUpdatedDateTime?: Date;
-  TrustStateReason?: string;
-  SelectiveAuth?: SelectiveAuth;
+  DirectoryId?: string | undefined;
+  TrustId?: string | undefined;
+  RemoteDomainName?: string | undefined;
+  TrustType?: TrustType | undefined;
+  TrustDirection?: TrustDirection | undefined;
+  TrustState?: TrustState | undefined;
+  CreatedDateTime?: Date | undefined;
+  LastUpdatedDateTime?: Date | undefined;
+  StateLastUpdatedDateTime?: Date | undefined;
+  TrustStateReason?: string | undefined;
+  SelectiveAuth?: SelectiveAuth | undefined;
 }
 export type Trusts = Trust[];
 export interface DescribeTrustsResult {
-  Trusts?: Trust[];
-  NextToken?: string;
+  Trusts?: Trust[] | undefined;
+  NextToken?: string | undefined;
 }
 export type UpdateType = "OS" | "NETWORK" | "SIZE" | (string & {});
 export interface DescribeUpdateDirectoryRequest {
   DirectoryId: string;
   UpdateType: UpdateType;
-  RegionName?: string;
-  NextToken?: string;
+  RegionName?: string | undefined;
+  NextToken?: string | undefined;
 }
 export interface OSUpdateSettings {
-  OSVersion?: OSVersion;
+  OSVersion?: OSVersion | undefined;
 }
 export interface UpdateValue {
-  OSUpdateSettings?: OSUpdateSettings;
+  OSUpdateSettings?: OSUpdateSettings | undefined;
 }
 export interface UpdateInfoEntry {
-  Region?: string;
-  Status?: UpdateStatus;
-  StatusReason?: string;
-  InitiatedBy?: string;
-  NewValue?: UpdateValue;
-  PreviousValue?: UpdateValue;
-  StartTime?: Date;
-  LastUpdatedDateTime?: Date;
+  Region?: string | undefined;
+  Status?: UpdateStatus | undefined;
+  StatusReason?: string | undefined;
+  InitiatedBy?: string | undefined;
+  NewValue?: UpdateValue | undefined;
+  PreviousValue?: UpdateValue | undefined;
+  StartTime?: Date | undefined;
+  LastUpdatedDateTime?: Date | undefined;
 }
 export type UpdateActivities = UpdateInfoEntry[];
 export interface DescribeUpdateDirectoryResult {
-  UpdateActivities?: UpdateInfoEntry[];
-  NextToken?: string;
+  UpdateActivities?: UpdateInfoEntry[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface DisableCAEnrollmentPolicyRequest {
   DirectoryId: string;
@@ -1257,8 +1259,8 @@ export interface DisableRadiusRequest {
 export interface DisableRadiusResult {}
 export interface DisableSsoRequest {
   DirectoryId: string;
-  UserName?: string;
-  Password?: string | redacted.Redacted<string>;
+  UserName?: string | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
 }
 export interface DisableSsoResult {}
 export interface EnableCAEnrollmentPolicyRequest {
@@ -1287,81 +1289,81 @@ export interface EnableRadiusRequest {
 export interface EnableRadiusResult {}
 export interface EnableSsoRequest {
   DirectoryId: string;
-  UserName?: string;
-  Password?: string | redacted.Redacted<string>;
+  UserName?: string | undefined;
+  Password?: string | redacted.Redacted<string> | undefined;
 }
 export interface EnableSsoResult {}
 export interface GetDirectoryLimitsRequest {}
 export type CloudOnlyDirectoriesLimitReached = boolean;
 export type ConnectedDirectoriesLimitReached = boolean;
 export interface DirectoryLimits {
-  CloudOnlyDirectoriesLimit?: number;
-  CloudOnlyDirectoriesCurrentCount?: number;
-  CloudOnlyDirectoriesLimitReached?: boolean;
-  CloudOnlyMicrosoftADLimit?: number;
-  CloudOnlyMicrosoftADCurrentCount?: number;
-  CloudOnlyMicrosoftADLimitReached?: boolean;
-  ConnectedDirectoriesLimit?: number;
-  ConnectedDirectoriesCurrentCount?: number;
-  ConnectedDirectoriesLimitReached?: boolean;
+  CloudOnlyDirectoriesLimit?: number | undefined;
+  CloudOnlyDirectoriesCurrentCount?: number | undefined;
+  CloudOnlyDirectoriesLimitReached?: boolean | undefined;
+  CloudOnlyMicrosoftADLimit?: number | undefined;
+  CloudOnlyMicrosoftADCurrentCount?: number | undefined;
+  CloudOnlyMicrosoftADLimitReached?: boolean | undefined;
+  ConnectedDirectoriesLimit?: number | undefined;
+  ConnectedDirectoriesCurrentCount?: number | undefined;
+  ConnectedDirectoriesLimitReached?: boolean | undefined;
 }
 export interface GetDirectoryLimitsResult {
-  DirectoryLimits?: DirectoryLimits;
+  DirectoryLimits?: DirectoryLimits | undefined;
 }
 export interface GetSnapshotLimitsRequest {
   DirectoryId: string;
 }
 export type ManualSnapshotsLimitReached = boolean;
 export interface SnapshotLimits {
-  ManualSnapshotsLimit?: number;
-  ManualSnapshotsCurrentCount?: number;
-  ManualSnapshotsLimitReached?: boolean;
+  ManualSnapshotsLimit?: number | undefined;
+  ManualSnapshotsCurrentCount?: number | undefined;
+  ManualSnapshotsLimitReached?: boolean | undefined;
 }
 export interface GetSnapshotLimitsResult {
-  SnapshotLimits?: SnapshotLimits;
+  SnapshotLimits?: SnapshotLimits | undefined;
 }
 export type AssessmentLimit = number;
 export interface ListADAssessmentsRequest {
-  DirectoryId?: string;
-  NextToken?: string;
-  Limit?: number;
+  DirectoryId?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface AssessmentSummary {
-  AssessmentId?: string;
-  DirectoryId?: string;
-  DnsName?: string;
-  StartTime?: Date;
-  LastUpdateDateTime?: Date;
-  Status?: string;
-  CustomerDnsIps?: string[];
-  ReportType?: string;
+  AssessmentId?: string | undefined;
+  DirectoryId?: string | undefined;
+  DnsName?: string | undefined;
+  StartTime?: Date | undefined;
+  LastUpdateDateTime?: Date | undefined;
+  Status?: string | undefined;
+  CustomerDnsIps?: string[] | undefined;
+  ReportType?: string | undefined;
 }
 export type Assessments = AssessmentSummary[];
 export interface ListADAssessmentsResult {
-  Assessments?: AssessmentSummary[];
-  NextToken?: string;
+  Assessments?: AssessmentSummary[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListCertificatesRequest {
   DirectoryId: string;
-  NextToken?: string;
-  Limit?: number;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface CertificateInfo {
-  CertificateId?: string;
-  CommonName?: string;
-  State?: CertificateState;
-  ExpiryDateTime?: Date;
-  Type?: CertificateType;
+  CertificateId?: string | undefined;
+  CommonName?: string | undefined;
+  State?: CertificateState | undefined;
+  ExpiryDateTime?: Date | undefined;
+  Type?: CertificateType | undefined;
 }
 export type CertificatesInfo = CertificateInfo[];
 export interface ListCertificatesResult {
-  NextToken?: string;
-  CertificatesInfo?: CertificateInfo[];
+  NextToken?: string | undefined;
+  CertificatesInfo?: CertificateInfo[] | undefined;
 }
 export interface ListIpRoutesRequest {
   DirectoryId: string;
-  NextToken?: string;
-  Limit?: number;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type IpRouteStatusMsg =
   | "Adding"
@@ -1374,39 +1376,39 @@ export type IpRouteStatusMsg =
 export type AddedDateTime = Date;
 export type IpRouteStatusReason = string;
 export interface IpRouteInfo {
-  DirectoryId?: string;
-  CidrIp?: string;
-  CidrIpv6?: string;
-  IpRouteStatusMsg?: IpRouteStatusMsg;
-  AddedDateTime?: Date;
-  IpRouteStatusReason?: string;
-  Description?: string;
+  DirectoryId?: string | undefined;
+  CidrIp?: string | undefined;
+  CidrIpv6?: string | undefined;
+  IpRouteStatusMsg?: IpRouteStatusMsg | undefined;
+  AddedDateTime?: Date | undefined;
+  IpRouteStatusReason?: string | undefined;
+  Description?: string | undefined;
 }
 export type IpRoutesInfo = IpRouteInfo[];
 export interface ListIpRoutesResult {
-  IpRoutesInfo?: IpRouteInfo[];
-  NextToken?: string;
+  IpRoutesInfo?: IpRouteInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListLogSubscriptionsRequest {
-  DirectoryId?: string;
-  NextToken?: string;
-  Limit?: number;
+  DirectoryId?: string | undefined;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type SubscriptionCreatedDateTime = Date;
 export interface LogSubscription {
-  DirectoryId?: string;
-  LogGroupName?: string;
-  SubscriptionCreatedDateTime?: Date;
+  DirectoryId?: string | undefined;
+  LogGroupName?: string | undefined;
+  SubscriptionCreatedDateTime?: Date | undefined;
 }
 export type LogSubscriptions = LogSubscription[];
 export interface ListLogSubscriptionsResult {
-  LogSubscriptions?: LogSubscription[];
-  NextToken?: string;
+  LogSubscriptions?: LogSubscription[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListSchemaExtensionsRequest {
   DirectoryId: string;
-  NextToken?: string;
-  Limit?: number;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export type SchemaExtensionStatus =
   | "Initializing"
@@ -1422,37 +1424,37 @@ export type SchemaExtensionStatus =
 export type SchemaExtensionStatusReason = string;
 export type EndDateTime = Date;
 export interface SchemaExtensionInfo {
-  DirectoryId?: string;
-  SchemaExtensionId?: string;
-  Description?: string;
-  SchemaExtensionStatus?: SchemaExtensionStatus;
-  SchemaExtensionStatusReason?: string;
-  StartDateTime?: Date;
-  EndDateTime?: Date;
+  DirectoryId?: string | undefined;
+  SchemaExtensionId?: string | undefined;
+  Description?: string | undefined;
+  SchemaExtensionStatus?: SchemaExtensionStatus | undefined;
+  SchemaExtensionStatusReason?: string | undefined;
+  StartDateTime?: Date | undefined;
+  EndDateTime?: Date | undefined;
 }
 export type SchemaExtensionsInfo = SchemaExtensionInfo[];
 export interface ListSchemaExtensionsResult {
-  SchemaExtensionsInfo?: SchemaExtensionInfo[];
-  NextToken?: string;
+  SchemaExtensionsInfo?: SchemaExtensionInfo[] | undefined;
+  NextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   ResourceId: string;
-  NextToken?: string;
-  Limit?: number;
+  NextToken?: string | undefined;
+  Limit?: number | undefined;
 }
 export interface ListTagsForResourceResult {
-  Tags?: Tag[];
-  NextToken?: string;
+  Tags?: Tag[] | undefined;
+  NextToken?: string | undefined;
 }
 export type CertificateData = string;
 export interface RegisterCertificateRequest {
   DirectoryId: string;
   CertificateData: string;
-  Type?: CertificateType;
-  ClientCertAuthSettings?: ClientCertAuthSettings;
+  Type?: CertificateType | undefined;
+  ClientCertAuthSettings?: ClientCertAuthSettings | undefined;
 }
 export interface RegisterCertificateResult {
-  CertificateId?: string;
+  CertificateId?: string | undefined;
 }
 export interface RegisterEventTopicRequest {
   DirectoryId: string;
@@ -1463,14 +1465,14 @@ export interface RejectSharedDirectoryRequest {
   SharedDirectoryId: string;
 }
 export interface RejectSharedDirectoryResult {
-  SharedDirectoryId?: string;
+  SharedDirectoryId?: string | undefined;
 }
 export type CidrIps = string[];
 export type CidrIpv6s = string[];
 export interface RemoveIpRoutesRequest {
   DirectoryId: string;
-  CidrIps?: string[];
-  CidrIpv6s?: string[];
+  CidrIps?: string[] | undefined;
+  CidrIpv6s?: string[] | undefined;
 }
 export interface RemoveIpRoutesResult {}
 export interface RemoveRegionRequest {
@@ -1503,26 +1505,26 @@ export interface ShareTarget {
 }
 export interface ShareDirectoryRequest {
   DirectoryId: string;
-  ShareNotes?: string | redacted.Redacted<string>;
+  ShareNotes?: string | redacted.Redacted<string> | undefined;
   ShareTarget: ShareTarget;
   ShareMethod: ShareMethod;
 }
 export interface ShareDirectoryResult {
-  SharedDirectoryId?: string;
+  SharedDirectoryId?: string | undefined;
 }
 export interface AssessmentConfiguration {
   CustomerDnsIps: string[];
   DnsName: string;
   VpcSettings: DirectoryVpcSettings;
   InstanceIds: string[];
-  SecurityGroupIds?: string[];
+  SecurityGroupIds?: string[] | undefined;
 }
 export interface StartADAssessmentRequest {
-  AssessmentConfiguration?: AssessmentConfiguration;
-  DirectoryId?: string;
+  AssessmentConfiguration?: AssessmentConfiguration | undefined;
+  DirectoryId?: string | undefined;
 }
 export interface StartADAssessmentResult {
-  AssessmentId?: string;
+  AssessmentId?: string | undefined;
 }
 export type CreateSnapshotBeforeSchemaExtension = boolean;
 export type LdifContent = string;
@@ -1533,7 +1535,7 @@ export interface StartSchemaExtensionRequest {
   Description: string;
 }
 export interface StartSchemaExtensionResult {
-  SchemaExtensionId?: string;
+  SchemaExtensionId?: string | undefined;
 }
 export interface UnshareTarget {
   Id: string;
@@ -1544,30 +1546,30 @@ export interface UnshareDirectoryRequest {
   UnshareTarget: UnshareTarget;
 }
 export interface UnshareDirectoryResult {
-  SharedDirectoryId?: string;
+  SharedDirectoryId?: string | undefined;
 }
 export interface UpdateConditionalForwarderRequest {
   DirectoryId: string;
   RemoteDomainName: string;
-  DnsIpAddrs?: string[];
-  DnsIpv6Addrs?: string[];
+  DnsIpAddrs?: string[] | undefined;
+  DnsIpv6Addrs?: string[] | undefined;
 }
 export interface UpdateConditionalForwarderResult {}
 export interface DirectorySizeUpdateSettings {
-  DirectorySize?: DirectorySize;
+  DirectorySize?: DirectorySize | undefined;
 }
 export interface NetworkUpdateSettings {
-  NetworkType?: NetworkType;
-  CustomerDnsIpsV6?: string[];
+  NetworkType?: NetworkType | undefined;
+  CustomerDnsIpsV6?: string[] | undefined;
 }
 export type CreateSnapshotBeforeUpdate = boolean;
 export interface UpdateDirectorySetupRequest {
   DirectoryId: string;
   UpdateType: UpdateType;
-  OSUpdateSettings?: OSUpdateSettings;
-  DirectorySizeUpdateSettings?: DirectorySizeUpdateSettings;
-  NetworkUpdateSettings?: NetworkUpdateSettings;
-  CreateSnapshotBeforeUpdate?: boolean;
+  OSUpdateSettings?: OSUpdateSettings | undefined;
+  DirectorySizeUpdateSettings?: DirectorySizeUpdateSettings | undefined;
+  NetworkUpdateSettings?: NetworkUpdateSettings | undefined;
+  CreateSnapshotBeforeUpdate?: boolean | undefined;
 }
 export interface UpdateDirectorySetupResult {}
 export interface HybridAdministratorAccountUpdate {
@@ -1579,12 +1581,12 @@ export interface HybridCustomerInstancesSettings {
 }
 export interface UpdateHybridADRequest {
   DirectoryId: string;
-  HybridAdministratorAccountUpdate?: HybridAdministratorAccountUpdate;
-  SelfManagedInstancesSettings?: HybridCustomerInstancesSettings;
+  HybridAdministratorAccountUpdate?: HybridAdministratorAccountUpdate | undefined;
+  SelfManagedInstancesSettings?: HybridCustomerInstancesSettings | undefined;
 }
 export interface UpdateHybridADResult {
-  DirectoryId?: string;
-  AssessmentId?: string;
+  DirectoryId?: string | undefined;
+  AssessmentId?: string | undefined;
 }
 export interface UpdateNumberOfDomainControllersRequest {
   DirectoryId: string;
@@ -1606,22 +1608,22 @@ export interface UpdateSettingsRequest {
   Settings: Setting[];
 }
 export interface UpdateSettingsResult {
-  DirectoryId?: string;
+  DirectoryId?: string | undefined;
 }
 export interface UpdateTrustRequest {
   TrustId: string;
-  SelectiveAuth?: SelectiveAuth;
+  SelectiveAuth?: SelectiveAuth | undefined;
 }
 export type RequestId = string;
 export interface UpdateTrustResult {
-  RequestId?: string;
-  TrustId?: string;
+  RequestId?: string | undefined;
+  TrustId?: string | undefined;
 }
 export interface VerifyTrustRequest {
   TrustId: string;
 }
 export interface VerifyTrustResult {
-  TrustId?: string;
+  TrustId?: string | undefined;
 }
 export type ExceptionMessage = string;
 export type AcceptSharedDirectoryError =
@@ -1635,7 +1637,7 @@ export type AcceptSharedDirectoryError =
  * Accepts a directory sharing request that was sent from the directory owner account.
  */
 export const acceptSharedDirectory: API.OperationMethod<
-  AcceptSharedDirectoryRequest,
+  AcceptSharedDirectoryRequest & RegionInput,
   AcceptSharedDirectoryResult,
   AcceptSharedDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -1649,6 +1651,7 @@ export const acceptSharedDirectory: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AcceptSharedDirectory",
@@ -1677,7 +1680,7 @@ export type AddIpRoutesError =
  * permissions are required to run the *AddIpRoutes* operation, see Directory Service API Permissions: Actions, Resources, and Conditions Reference.
  */
 export const addIpRoutes: API.OperationMethod<
-  AddIpRoutesRequest,
+  AddIpRoutesRequest & RegionInput,
   AddIpRoutesResult,
   AddIpRoutesError,
   Credentials | HttpClient.HttpClient
@@ -1693,6 +1696,7 @@ export const addIpRoutes: API.OperationMethod<
     IpRouteLimitExceededException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddIpRoutes",
@@ -1716,7 +1720,7 @@ export type AddRegionError =
  * Adds two domain controllers in the specified Region for the specified directory.
  */
 export const addRegion: API.OperationMethod<
-  AddRegionRequest,
+  AddRegionRequest & RegionInput,
   AddRegionResult,
   AddRegionError,
   Credentials | HttpClient.HttpClient
@@ -1735,6 +1739,7 @@ export const addRegion: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddRegion",
@@ -1755,7 +1760,7 @@ export type AddTagsToResourceError =
  * unique to each resource.
  */
 export const addTagsToResource: API.OperationMethod<
-  AddTagsToResourceRequest,
+  AddTagsToResourceRequest & RegionInput,
   AddTagsToResourceResult,
   AddTagsToResourceError,
   Credentials | HttpClient.HttpClient
@@ -1769,6 +1774,7 @@ export const addTagsToResource: API.OperationMethod<
     ServiceException,
     TagLimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddTagsToResource",
@@ -1789,7 +1795,7 @@ export type CancelSchemaExtensionError =
  * `UpdatingSchema`.
  */
 export const cancelSchemaExtension: API.OperationMethod<
-  CancelSchemaExtensionRequest,
+  CancelSchemaExtensionRequest & RegionInput,
   CancelSchemaExtensionResult,
   CancelSchemaExtensionError,
   Credentials | HttpClient.HttpClient
@@ -1797,6 +1803,7 @@ export const cancelSchemaExtension: API.OperationMethod<
   input: __S(512, __c32, 0) as any as S.Schema<CancelSchemaExtensionRequest>,
   output: __S(416, __c26, 0) as any as S.Schema<CancelSchemaExtensionResult>,
   errors: [ClientException, EntityDoesNotExistException, ServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CancelSchemaExtension",
@@ -1818,7 +1825,7 @@ export type ConnectDirectoryError =
  * to run the `ConnectDirectory` operation, see Directory Service API Permissions: Actions, Resources, and Conditions Reference.
  */
 export const connectDirectory: API.OperationMethod<
-  ConnectDirectoryRequest,
+  ConnectDirectoryRequest & RegionInput,
   ConnectDirectoryResult,
   ConnectDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -1831,6 +1838,7 @@ export const connectDirectory: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ConnectDirectory",
@@ -1853,7 +1861,7 @@ export type CreateAliasError =
  * After an alias has been created, it cannot be deleted or reused, so this operation should only be used when absolutely necessary.
  */
 export const createAlias: API.OperationMethod<
-  CreateAliasRequest,
+  CreateAliasRequest & RegionInput,
   CreateAliasResult,
   CreateAliasError,
   Credentials | HttpClient.HttpClient
@@ -1867,6 +1875,7 @@ export const createAlias: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAlias",
@@ -1888,7 +1897,7 @@ export type CreateComputerError =
  * Creates an Active Directory computer object in the specified directory.
  */
 export const createComputer: API.OperationMethod<
-  CreateComputerRequest,
+  CreateComputerRequest & RegionInput,
   CreateComputerResult,
   CreateComputerError,
   Credentials | HttpClient.HttpClient
@@ -1905,6 +1914,7 @@ export const createComputer: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateComputer",
@@ -1927,7 +1937,7 @@ export type CreateConditionalForwarderError =
  * conditional forwarder points to the trusted domain.
  */
 export const createConditionalForwarder: API.OperationMethod<
-  CreateConditionalForwarderRequest,
+  CreateConditionalForwarderRequest & RegionInput,
   CreateConditionalForwarderResult,
   CreateConditionalForwarderError,
   Credentials | HttpClient.HttpClient
@@ -1943,6 +1953,7 @@ export const createConditionalForwarder: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateConditionalForwarder",
@@ -1965,7 +1976,7 @@ export type CreateDirectoryError =
  * to run the `CreateDirectory` operation, see Directory Service API Permissions: Actions, Resources, and Conditions Reference.
  */
 export const createDirectory: API.OperationMethod<
-  CreateDirectoryRequest,
+  CreateDirectoryRequest & RegionInput,
   CreateDirectoryResult,
   CreateDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -1979,6 +1990,7 @@ export const createDirectory: API.OperationMethod<
     ServiceException,
     SimpleADClosedToNewCustomers,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateDirectory",
@@ -2006,7 +2018,7 @@ export type CreateHybridADError =
  * monitor the progress of directory creation.
  */
 export const createHybridAD: API.OperationMethod<
-  CreateHybridADRequest,
+  CreateHybridADRequest & RegionInput,
   CreateHybridADResult,
   CreateHybridADError,
   Credentials | HttpClient.HttpClient
@@ -2022,6 +2034,7 @@ export const createHybridAD: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateHybridAD",
@@ -2042,7 +2055,7 @@ export type CreateLogSubscriptionError =
  * logs to the specified Amazon CloudWatch log group in your Amazon Web Services account.
  */
 export const createLogSubscription: API.OperationMethod<
-  CreateLogSubscriptionRequest,
+  CreateLogSubscriptionRequest & RegionInput,
   CreateLogSubscriptionResult,
   CreateLogSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -2057,6 +2070,7 @@ export const createLogSubscription: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateLogSubscription",
@@ -2079,7 +2093,7 @@ export type CreateMicrosoftADError =
  * are required to run the *CreateMicrosoftAD* operation, see Directory Service API Permissions: Actions, Resources, and Conditions Reference.
  */
 export const createMicrosoftAD: API.OperationMethod<
-  CreateMicrosoftADRequest,
+  CreateMicrosoftADRequest & RegionInput,
   CreateMicrosoftADResult,
   CreateMicrosoftADError,
   Credentials | HttpClient.HttpClient
@@ -2093,6 +2107,7 @@ export const createMicrosoftAD: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMicrosoftAD",
@@ -2113,7 +2128,7 @@ export type CreateSnapshotError =
  * You cannot take snapshots of AD Connector directories.
  */
 export const createSnapshot: API.OperationMethod<
-  CreateSnapshotRequest,
+  CreateSnapshotRequest & RegionInput,
   CreateSnapshotResult,
   CreateSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -2127,6 +2142,7 @@ export const createSnapshot: API.OperationMethod<
     ServiceException,
     SnapshotLimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSnapshot",
@@ -2153,7 +2169,7 @@ export type CreateTrustError =
  * external trust.
  */
 export const createTrust: API.OperationMethod<
-  CreateTrustRequest,
+  CreateTrustRequest & RegionInput,
   CreateTrustResult,
   CreateTrustError,
   Credentials | HttpClient.HttpClient
@@ -2168,6 +2184,7 @@ export const createTrust: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTrust",
@@ -2191,7 +2208,7 @@ export type DeleteADAssessmentError =
  * assessments even if they are in progress.
  */
 export const deleteADAssessment: API.OperationMethod<
-  DeleteADAssessmentRequest,
+  DeleteADAssessmentRequest & RegionInput,
   DeleteADAssessmentResult,
   DeleteADAssessmentError,
   Credentials | HttpClient.HttpClient
@@ -2205,6 +2222,7 @@ export const deleteADAssessment: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteADAssessment",
@@ -2225,7 +2243,7 @@ export type DeleteConditionalForwarderError =
  * directory.
  */
 export const deleteConditionalForwarder: API.OperationMethod<
-  DeleteConditionalForwarderRequest,
+  DeleteConditionalForwarderRequest & RegionInput,
   DeleteConditionalForwarderResult,
   DeleteConditionalForwarderError,
   Credentials | HttpClient.HttpClient
@@ -2240,6 +2258,7 @@ export const deleteConditionalForwarder: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteConditionalForwarder",
@@ -2260,7 +2279,7 @@ export type DeleteDirectoryError =
  * to run the `DeleteDirectory` operation, see Directory Service API Permissions: Actions, Resources, and Conditions Reference.
  */
 export const deleteDirectory: API.OperationMethod<
-  DeleteDirectoryRequest,
+  DeleteDirectoryRequest & RegionInput,
   DeleteDirectoryResult,
   DeleteDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -2268,6 +2287,7 @@ export const deleteDirectory: API.OperationMethod<
   input: __S(784, __c49, 0) as any as S.Schema<DeleteDirectoryRequest>,
   output: __S(544, __c34, 0) as any as S.Schema<DeleteDirectoryResult>,
   errors: [ClientException, EntityDoesNotExistException, ServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteDirectory",
@@ -2285,7 +2305,7 @@ export type DeleteLogSubscriptionError =
  * Deletes the specified log subscription.
  */
 export const deleteLogSubscription: API.OperationMethod<
-  DeleteLogSubscriptionRequest,
+  DeleteLogSubscriptionRequest & RegionInput,
   DeleteLogSubscriptionResult,
   DeleteLogSubscriptionError,
   Credentials | HttpClient.HttpClient
@@ -2298,6 +2318,7 @@ export const deleteLogSubscription: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteLogSubscription",
@@ -2315,7 +2336,7 @@ export type DeleteSnapshotError =
  * Deletes a directory snapshot.
  */
 export const deleteSnapshot: API.OperationMethod<
-  DeleteSnapshotRequest,
+  DeleteSnapshotRequest & RegionInput,
   DeleteSnapshotResult,
   DeleteSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -2328,6 +2349,7 @@ export const deleteSnapshot: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteSnapshot",
@@ -2347,7 +2369,7 @@ export type DeleteTrustError =
  * domain.
  */
 export const deleteTrust: API.OperationMethod<
-  DeleteTrustRequest,
+  DeleteTrustRequest & RegionInput,
   DeleteTrustResult,
   DeleteTrustError,
   Credentials | HttpClient.HttpClient
@@ -2361,6 +2383,7 @@ export const deleteTrust: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTrust",
@@ -2383,7 +2406,7 @@ export type DeregisterCertificateError =
  * certificate authentication.
  */
 export const deregisterCertificate: API.OperationMethod<
-  DeregisterCertificateRequest,
+  DeregisterCertificateRequest & RegionInput,
   DeregisterCertificateResult,
   DeregisterCertificateError,
   Credentials | HttpClient.HttpClient
@@ -2400,6 +2423,7 @@ export const deregisterCertificate: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterCertificate",
@@ -2417,7 +2441,7 @@ export type DeregisterEventTopicError =
  * Removes the specified directory as a publisher to the specified Amazon SNS topic.
  */
 export const deregisterEventTopic: API.OperationMethod<
-  DeregisterEventTopicRequest,
+  DeregisterEventTopicRequest & RegionInput,
   DeregisterEventTopicResult,
   DeregisterEventTopicError,
   Credentials | HttpClient.HttpClient
@@ -2430,6 +2454,7 @@ export const deregisterEventTopic: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeregisterEventTopic",
@@ -2450,7 +2475,7 @@ export type DescribeADAssessmentError =
  * assessment progress and review results.
  */
 export const describeADAssessment: API.OperationMethod<
-  DescribeADAssessmentRequest,
+  DescribeADAssessmentRequest & RegionInput,
   DescribeADAssessmentResult,
   DescribeADAssessmentError,
   Credentials | HttpClient.HttpClient
@@ -2464,6 +2489,7 @@ export const describeADAssessment: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeADAssessment",
@@ -2483,7 +2509,7 @@ export type DescribeCAEnrollmentPolicyError =
  * managed through Amazon Web Services Private Certificate Authority.
  */
 export const describeCAEnrollmentPolicy: API.OperationMethod<
-  DescribeCAEnrollmentPolicyRequest,
+  DescribeCAEnrollmentPolicyRequest & RegionInput,
   DescribeCAEnrollmentPolicyResult,
   DescribeCAEnrollmentPolicyError,
   Credentials | HttpClient.HttpClient
@@ -2496,6 +2522,7 @@ export const describeCAEnrollmentPolicy: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCAEnrollmentPolicy",
@@ -2516,7 +2543,7 @@ export type DescribeCertificateError =
  * certificate authentication.
  */
 export const describeCertificate: API.OperationMethod<
-  DescribeCertificateRequest,
+  DescribeCertificateRequest & RegionInput,
   DescribeCertificateResult,
   DescribeCertificateError,
   Credentials | HttpClient.HttpClient
@@ -2531,6 +2558,7 @@ export const describeCertificate: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCertificate",
@@ -2553,7 +2581,7 @@ export type DescribeClientAuthenticationSettingsError =
  * `SmartCard` is supported.
  */
 export const describeClientAuthenticationSettings: API.PaginatedOperationMethod<
-  DescribeClientAuthenticationSettingsRequest,
+  DescribeClientAuthenticationSettingsRequest & RegionInput,
   DescribeClientAuthenticationSettingsResult,
   DescribeClientAuthenticationSettingsError,
   Credentials | HttpClient.HttpClient,
@@ -2569,6 +2597,7 @@ export const describeClientAuthenticationSettings: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeClientAuthenticationSettings",
@@ -2597,7 +2626,7 @@ export type DescribeConditionalForwardersError =
  * conditional forwarders for the specified directory ID.
  */
 export const describeConditionalForwarders: API.OperationMethod<
-  DescribeConditionalForwardersRequest,
+  DescribeConditionalForwardersRequest & RegionInput,
   DescribeConditionalForwardersResult,
   DescribeConditionalForwardersError,
   Credentials | HttpClient.HttpClient
@@ -2612,6 +2641,7 @@ export const describeConditionalForwarders: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeConditionalForwarders",
@@ -2643,7 +2673,7 @@ export type DescribeDirectoriesError =
  * parameter.
  */
 export const describeDirectories: API.PaginatedOperationMethod<
-  DescribeDirectoriesRequest,
+  DescribeDirectoriesRequest & RegionInput,
   DescribeDirectoriesResult,
   DescribeDirectoriesError,
   Credentials | HttpClient.HttpClient,
@@ -2658,6 +2688,7 @@ export const describeDirectories: API.PaginatedOperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDirectories",
@@ -2683,7 +2714,7 @@ export type DescribeDirectoryDataAccessError =
  * specified directory.
  */
 export const describeDirectoryDataAccess: API.OperationMethod<
-  DescribeDirectoryDataAccessRequest,
+  DescribeDirectoryDataAccessRequest & RegionInput,
   DescribeDirectoryDataAccessResult,
   DescribeDirectoryDataAccessError,
   Credentials | HttpClient.HttpClient
@@ -2697,6 +2728,7 @@ export const describeDirectoryDataAccess: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDirectoryDataAccess",
@@ -2716,7 +2748,7 @@ export type DescribeDomainControllersError =
  * Provides information about any domain controllers in your directory.
  */
 export const describeDomainControllers: API.PaginatedOperationMethod<
-  DescribeDomainControllersRequest,
+  DescribeDomainControllersRequest & RegionInput,
   DescribeDomainControllersResult,
   DescribeDomainControllersError,
   Credentials | HttpClient.HttpClient,
@@ -2732,6 +2764,7 @@ export const describeDomainControllers: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeDomainControllers",
@@ -2754,7 +2787,7 @@ export type DescribeEventTopicsError =
  * describes all of the associations in the account.
  */
 export const describeEventTopics: API.OperationMethod<
-  DescribeEventTopicsRequest,
+  DescribeEventTopicsRequest & RegionInput,
   DescribeEventTopicsResult,
   DescribeEventTopicsError,
   Credentials | HttpClient.HttpClient
@@ -2767,6 +2800,7 @@ export const describeEventTopics: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeEventTopics",
@@ -2788,7 +2822,7 @@ export type DescribeHybridADUpdateError =
  * self-managed instance settings (IDs and DNS IPs).
  */
 export const describeHybridADUpdate: API.OperationMethod<
-  DescribeHybridADUpdateRequest,
+  DescribeHybridADUpdateRequest & RegionInput,
   DescribeHybridADUpdateResult,
   DescribeHybridADUpdateError,
   Credentials | HttpClient.HttpClient
@@ -2803,6 +2837,7 @@ export const describeHybridADUpdate: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeHybridADUpdate",
@@ -2822,7 +2857,7 @@ export type DescribeLDAPSSettingsError =
  * Describes the status of LDAP security for the specified directory.
  */
 export const describeLDAPSSettings: API.PaginatedOperationMethod<
-  DescribeLDAPSSettingsRequest,
+  DescribeLDAPSSettingsRequest & RegionInput,
   DescribeLDAPSSettingsResult,
   DescribeLDAPSSettingsError,
   Credentials | HttpClient.HttpClient,
@@ -2838,6 +2873,7 @@ export const describeLDAPSSettings: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeLDAPSSettings",
@@ -2865,7 +2901,7 @@ export type DescribeRegionsError =
  * replication.
  */
 export const describeRegions: API.PaginatedOperationMethod<
-  DescribeRegionsRequest,
+  DescribeRegionsRequest & RegionInput,
   DescribeRegionsResult,
   DescribeRegionsError,
   Credentials | HttpClient.HttpClient,
@@ -2882,6 +2918,7 @@ export const describeRegions: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRegions",
@@ -2906,7 +2943,7 @@ export type DescribeSettingsError =
  * Retrieves information about the configurable settings for the specified directory.
  */
 export const describeSettings: API.OperationMethod<
-  DescribeSettingsRequest,
+  DescribeSettingsRequest & RegionInput,
   DescribeSettingsResult,
   DescribeSettingsError,
   Credentials | HttpClient.HttpClient
@@ -2921,6 +2958,7 @@ export const describeSettings: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSettings",
@@ -2940,7 +2978,7 @@ export type DescribeSharedDirectoriesError =
  * Returns the shared directories in your account.
  */
 export const describeSharedDirectories: API.PaginatedOperationMethod<
-  DescribeSharedDirectoriesRequest,
+  DescribeSharedDirectoriesRequest & RegionInput,
   DescribeSharedDirectoriesResult,
   DescribeSharedDirectoriesError,
   Credentials | HttpClient.HttpClient,
@@ -2956,6 +2994,7 @@ export const describeSharedDirectories: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSharedDirectories",
@@ -2988,7 +3027,7 @@ export type DescribeSnapshotsError =
  * parameter.
  */
 export const describeSnapshots: API.PaginatedOperationMethod<
-  DescribeSnapshotsRequest,
+  DescribeSnapshotsRequest & RegionInput,
   DescribeSnapshotsResult,
   DescribeSnapshotsError,
   Credentials | HttpClient.HttpClient,
@@ -3003,6 +3042,7 @@ export const describeSnapshots: API.PaginatedOperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeSnapshots",
@@ -3031,7 +3071,7 @@ export type DescribeTrustsError =
  * describes all the trust relationships belonging to the account.
  */
 export const describeTrusts: API.PaginatedOperationMethod<
-  DescribeTrustsRequest,
+  DescribeTrustsRequest & RegionInput,
   DescribeTrustsResult,
   DescribeTrustsError,
   Credentials | HttpClient.HttpClient,
@@ -3047,6 +3087,7 @@ export const describeTrusts: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeTrusts",
@@ -3072,7 +3113,7 @@ export type DescribeUpdateDirectoryError =
  * Describes the updates of a directory for a particular update type.
  */
 export const describeUpdateDirectory: API.PaginatedOperationMethod<
-  DescribeUpdateDirectoryRequest,
+  DescribeUpdateDirectoryRequest & RegionInput,
   DescribeUpdateDirectoryResult,
   DescribeUpdateDirectoryError,
   Credentials | HttpClient.HttpClient,
@@ -3088,6 +3129,7 @@ export const describeUpdateDirectory: API.PaginatedOperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeUpdateDirectory",
@@ -3119,7 +3161,7 @@ export type DisableCAEnrollmentPolicyError =
  * enrolled, but existing certificates remain valid and functional until they expire.
  */
 export const disableCAEnrollmentPolicy: API.OperationMethod<
-  DisableCAEnrollmentPolicyRequest,
+  DisableCAEnrollmentPolicyRequest & RegionInput,
   DisableCAEnrollmentPolicyResult,
   DisableCAEnrollmentPolicyError,
   Credentials | HttpClient.HttpClient
@@ -3136,6 +3178,7 @@ export const disableCAEnrollmentPolicy: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableCAEnrollmentPolicy",
@@ -3155,7 +3198,7 @@ export type DisableClientAuthenticationError =
  * Disables alternative client authentication methods for the specified directory.
  */
 export const disableClientAuthentication: API.OperationMethod<
-  DisableClientAuthenticationRequest,
+  DisableClientAuthenticationRequest & RegionInput,
   DisableClientAuthenticationResult,
   DisableClientAuthenticationError,
   Credentials | HttpClient.HttpClient
@@ -3170,6 +3213,7 @@ export const disableClientAuthentication: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableClientAuthentication",
@@ -3191,7 +3235,7 @@ export type DisableDirectoryDataAccessError =
  * more information, see Directory Service Data API Reference.
  */
 export const disableDirectoryDataAccess: API.OperationMethod<
-  DisableDirectoryDataAccessRequest,
+  DisableDirectoryDataAccessRequest & RegionInput,
   DisableDirectoryDataAccessResult,
   DisableDirectoryDataAccessError,
   Credentials | HttpClient.HttpClient
@@ -3207,6 +3251,7 @@ export const disableDirectoryDataAccess: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableDirectoryDataAccess",
@@ -3227,7 +3272,7 @@ export type DisableLDAPSError =
  * Deactivates LDAP secure calls for the specified directory.
  */
 export const disableLDAPS: API.OperationMethod<
-  DisableLDAPSRequest,
+  DisableLDAPSRequest & RegionInput,
   DisableLDAPSResult,
   DisableLDAPSError,
   Credentials | HttpClient.HttpClient
@@ -3243,6 +3288,7 @@ export const disableLDAPS: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableLDAPS",
@@ -3260,7 +3306,7 @@ export type DisableRadiusError =
  * Service (RADIUS) server for an AD Connector or Microsoft AD directory.
  */
 export const disableRadius: API.OperationMethod<
-  DisableRadiusRequest,
+  DisableRadiusRequest & RegionInput,
   DisableRadiusResult,
   DisableRadiusError,
   Credentials | HttpClient.HttpClient
@@ -3268,6 +3314,7 @@ export const disableRadius: API.OperationMethod<
   input: __S(1264, __c79, 0) as any as S.Schema<DisableRadiusRequest>,
   output: __S(416, __c26, 0) as any as S.Schema<DisableRadiusResult>,
   errors: [ClientException, EntityDoesNotExistException, ServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableRadius",
@@ -3286,7 +3333,7 @@ export type DisableSsoError =
  * Disables single-sign on for a directory.
  */
 export const disableSso: API.OperationMethod<
-  DisableSsoRequest,
+  DisableSsoRequest & RegionInput,
   DisableSsoResult,
   DisableSsoError,
   Credentials | HttpClient.HttpClient
@@ -3300,6 +3347,7 @@ export const disableSso: API.OperationMethod<
     InsufficientPermissionsException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DisableSso",
@@ -3328,7 +3376,7 @@ export type EnableCAEnrollmentPolicyError =
  * necessary permissions.
  */
 export const enableCAEnrollmentPolicy: API.OperationMethod<
-  EnableCAEnrollmentPolicyRequest,
+  EnableCAEnrollmentPolicyRequest & RegionInput,
   EnableCAEnrollmentPolicyResult,
   EnableCAEnrollmentPolicyError,
   Credentials | HttpClient.HttpClient
@@ -3346,6 +3394,7 @@ export const enableCAEnrollmentPolicy: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableCAEnrollmentPolicy",
@@ -3366,7 +3415,7 @@ export type EnableClientAuthenticationError =
  * Enables alternative client authentication methods for the specified directory.
  */
 export const enableClientAuthentication: API.OperationMethod<
-  EnableClientAuthenticationRequest,
+  EnableClientAuthenticationRequest & RegionInput,
   EnableClientAuthenticationResult,
   EnableClientAuthenticationError,
   Credentials | HttpClient.HttpClient
@@ -3382,6 +3431,7 @@ export const enableClientAuthentication: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableClientAuthentication",
@@ -3403,7 +3453,7 @@ export type EnableDirectoryDataAccessError =
  * more information, see Directory Service Data API Reference.
  */
 export const enableDirectoryDataAccess: API.OperationMethod<
-  EnableDirectoryDataAccessRequest,
+  EnableDirectoryDataAccessRequest & RegionInput,
   EnableDirectoryDataAccessResult,
   EnableDirectoryDataAccessError,
   Credentials | HttpClient.HttpClient
@@ -3419,6 +3469,7 @@ export const enableDirectoryDataAccess: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableDirectoryDataAccess",
@@ -3440,7 +3491,7 @@ export type EnableLDAPSError =
  * Activates the switch for the specific directory to always use LDAP secure calls.
  */
 export const enableLDAPS: API.OperationMethod<
-  EnableLDAPSRequest,
+  EnableLDAPSRequest & RegionInput,
   EnableLDAPSResult,
   EnableLDAPSError,
   Credentials | HttpClient.HttpClient
@@ -3457,6 +3508,7 @@ export const enableLDAPS: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableLDAPS",
@@ -3476,7 +3528,7 @@ export type EnableRadiusError =
  * Service (RADIUS) server for an AD Connector or Microsoft AD directory.
  */
 export const enableRadius: API.OperationMethod<
-  EnableRadiusRequest,
+  EnableRadiusRequest & RegionInput,
   EnableRadiusResult,
   EnableRadiusError,
   Credentials | HttpClient.HttpClient
@@ -3490,6 +3542,7 @@ export const enableRadius: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableRadius",
@@ -3510,7 +3563,7 @@ export type EnableSsoError =
  * their credentials separately.
  */
 export const enableSso: API.OperationMethod<
-  EnableSsoRequest,
+  EnableSsoRequest & RegionInput,
   EnableSsoResult,
   EnableSsoError,
   Credentials | HttpClient.HttpClient
@@ -3524,6 +3577,7 @@ export const enableSso: API.OperationMethod<
     InsufficientPermissionsException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "EnableSso",
@@ -3540,7 +3594,7 @@ export type GetDirectoryLimitsError =
  * Obtains directory limit information for the current Region.
  */
 export const getDirectoryLimits: API.OperationMethod<
-  GetDirectoryLimitsRequest,
+  GetDirectoryLimitsRequest & RegionInput,
   GetDirectoryLimitsResult,
   GetDirectoryLimitsError,
   Credentials | HttpClient.HttpClient
@@ -3548,6 +3602,7 @@ export const getDirectoryLimits: API.OperationMethod<
   input: __S(1392, __c87, 0) as any as S.Schema<GetDirectoryLimitsRequest>,
   output: __S(1394, __c87, 2) as any as S.Schema<GetDirectoryLimitsResult>,
   errors: [ClientException, EntityDoesNotExistException, ServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetDirectoryLimits",
@@ -3564,7 +3619,7 @@ export type GetSnapshotLimitsError =
  * Obtains the manual snapshot limits for a directory.
  */
 export const getSnapshotLimits: API.OperationMethod<
-  GetSnapshotLimitsRequest,
+  GetSnapshotLimitsRequest & RegionInput,
   GetSnapshotLimitsResult,
   GetSnapshotLimitsError,
   Credentials | HttpClient.HttpClient
@@ -3572,6 +3627,7 @@ export const getSnapshotLimits: API.OperationMethod<
   input: __S(1408, __c88, 0) as any as S.Schema<GetSnapshotLimitsRequest>,
   output: __S(1410, __c88, 2) as any as S.Schema<GetSnapshotLimitsResult>,
   errors: [ClientException, EntityDoesNotExistException, ServiceException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetSnapshotLimits",
@@ -3592,7 +3648,7 @@ export type ListADAssessmentsError =
  * multiple assessments.
  */
 export const listADAssessments: API.PaginatedOperationMethod<
-  ListADAssessmentsRequest,
+  ListADAssessmentsRequest & RegionInput,
   ListADAssessmentsResult,
   ListADAssessmentsError,
   Credentials | HttpClient.HttpClient,
@@ -3607,6 +3663,7 @@ export const listADAssessments: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListADAssessments",
@@ -3633,7 +3690,7 @@ export type ListCertificatesError =
  * client certificate authentication.
  */
 export const listCertificates: API.PaginatedOperationMethod<
-  ListCertificatesRequest,
+  ListCertificatesRequest & RegionInput,
   ListCertificatesResult,
   ListCertificatesError,
   Credentials | HttpClient.HttpClient,
@@ -3649,6 +3706,7 @@ export const listCertificates: API.PaginatedOperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListCertificates",
@@ -3673,7 +3731,7 @@ export type ListIpRoutesError =
  * Lists the address blocks that you have added to a directory.
  */
 export const listIpRoutes: API.PaginatedOperationMethod<
-  ListIpRoutesRequest,
+  ListIpRoutesRequest & RegionInput,
   ListIpRoutesResult,
   ListIpRoutesError,
   Credentials | HttpClient.HttpClient,
@@ -3688,6 +3746,7 @@ export const listIpRoutes: API.PaginatedOperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListIpRoutes",
@@ -3711,7 +3770,7 @@ export type ListLogSubscriptionsError =
  * Lists the active log subscriptions for the Amazon Web Services account.
  */
 export const listLogSubscriptions: API.PaginatedOperationMethod<
-  ListLogSubscriptionsRequest,
+  ListLogSubscriptionsRequest & RegionInput,
   ListLogSubscriptionsResult,
   ListLogSubscriptionsError,
   Credentials | HttpClient.HttpClient,
@@ -3725,6 +3784,7 @@ export const listLogSubscriptions: API.PaginatedOperationMethod<
     InvalidNextTokenException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListLogSubscriptions",
@@ -3748,7 +3808,7 @@ export type ListSchemaExtensionsError =
  * Lists all schema extensions applied to a Microsoft AD Directory.
  */
 export const listSchemaExtensions: API.PaginatedOperationMethod<
-  ListSchemaExtensionsRequest,
+  ListSchemaExtensionsRequest & RegionInput,
   ListSchemaExtensionsResult,
   ListSchemaExtensionsError,
   Credentials | HttpClient.HttpClient,
@@ -3762,6 +3822,7 @@ export const listSchemaExtensions: API.PaginatedOperationMethod<
     InvalidNextTokenException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListSchemaExtensions",
@@ -3786,7 +3847,7 @@ export type ListTagsForResourceError =
  * Lists all tags on a directory.
  */
 export const listTagsForResource: API.PaginatedOperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResult,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient,
@@ -3801,6 +3862,7 @@ export const listTagsForResource: API.PaginatedOperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -3829,7 +3891,7 @@ export type RegisterCertificateError =
  * Registers a certificate for a secure LDAP or client certificate authentication.
  */
 export const registerCertificate: API.OperationMethod<
-  RegisterCertificateRequest,
+  RegisterCertificateRequest & RegionInput,
   RegisterCertificateResult,
   RegisterCertificateError,
   Credentials | HttpClient.HttpClient
@@ -3847,6 +3909,7 @@ export const registerCertificate: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterCertificate",
@@ -3868,7 +3931,7 @@ export type RegisterEventTopicError =
  * returns to an Active status.
  */
 export const registerEventTopic: API.OperationMethod<
-  RegisterEventTopicRequest,
+  RegisterEventTopicRequest & RegionInput,
   RegisterEventTopicResult,
   RegisterEventTopicError,
   Credentials | HttpClient.HttpClient
@@ -3881,6 +3944,7 @@ export const registerEventTopic: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterEventTopic",
@@ -3899,7 +3963,7 @@ export type RejectSharedDirectoryError =
  * Rejects a directory sharing request that was sent from the directory owner account.
  */
 export const rejectSharedDirectory: API.OperationMethod<
-  RejectSharedDirectoryRequest,
+  RejectSharedDirectoryRequest & RegionInput,
   RejectSharedDirectoryResult,
   RejectSharedDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -3913,6 +3977,7 @@ export const rejectSharedDirectory: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RejectSharedDirectory",
@@ -3931,7 +3996,7 @@ export type RemoveIpRoutesError =
  * Removes IP address blocks from a directory.
  */
 export const removeIpRoutes: API.OperationMethod<
-  RemoveIpRoutesRequest,
+  RemoveIpRoutesRequest & RegionInput,
   RemoveIpRoutesResult,
   RemoveIpRoutesError,
   Credentials | HttpClient.HttpClient
@@ -3945,6 +4010,7 @@ export const removeIpRoutes: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveIpRoutes",
@@ -3966,7 +4032,7 @@ export type RemoveRegionError =
  * `DeleteDirectory` API.
  */
 export const removeRegion: API.OperationMethod<
-  RemoveRegionRequest,
+  RemoveRegionRequest & RegionInput,
   RemoveRegionResult,
   RemoveRegionError,
   Credentials | HttpClient.HttpClient
@@ -3981,6 +4047,7 @@ export const removeRegion: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveRegion",
@@ -3998,7 +4065,7 @@ export type RemoveTagsFromResourceError =
  * Removes tags from a directory.
  */
 export const removeTagsFromResource: API.OperationMethod<
-  RemoveTagsFromResourceRequest,
+  RemoveTagsFromResourceRequest & RegionInput,
   RemoveTagsFromResourceResult,
   RemoveTagsFromResourceError,
   Credentials | HttpClient.HttpClient
@@ -4011,6 +4078,7 @@ export const removeTagsFromResource: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveTagsFromResource",
@@ -4046,7 +4114,7 @@ export type ResetUserPasswordError =
  * Guide.
  */
 export const resetUserPassword: API.OperationMethod<
-  ResetUserPasswordRequest,
+  ResetUserPasswordRequest & RegionInput,
   ResetUserPasswordResult,
   ResetUserPasswordError,
   Credentials | HttpClient.HttpClient
@@ -4062,6 +4130,7 @@ export const resetUserPassword: API.OperationMethod<
     UnsupportedOperationException,
     UserDoesNotExistException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ResetUserPassword",
@@ -4086,7 +4155,7 @@ export type RestoreFromSnapshotError =
  * `Active`, the restore operation is complete.
  */
 export const restoreFromSnapshot: API.OperationMethod<
-  RestoreFromSnapshotRequest,
+  RestoreFromSnapshotRequest & RegionInput,
   RestoreFromSnapshotResult,
   RestoreFromSnapshotError,
   Credentials | HttpClient.HttpClient
@@ -4099,6 +4168,7 @@ export const restoreFromSnapshot: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreFromSnapshot",
@@ -4137,7 +4207,7 @@ export type ShareDirectoryError =
  * which sends a directory sharing request to the directory consumer.
  */
 export const shareDirectory: API.OperationMethod<
-  ShareDirectoryRequest,
+  ShareDirectoryRequest & RegionInput,
   ShareDirectoryResult,
   ShareDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -4156,6 +4226,7 @@ export const shareDirectory: API.OperationMethod<
     ShareLimitExceededException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ShareDirectory",
@@ -4195,7 +4266,7 @@ export type StartADAssessmentError =
  * `AssessmentConfiguration`.
  */
 export const startADAssessment: API.OperationMethod<
-  StartADAssessmentRequest,
+  StartADAssessmentRequest & RegionInput,
   StartADAssessmentResult,
   StartADAssessmentError,
   Credentials | HttpClient.HttpClient
@@ -4210,6 +4281,7 @@ export const startADAssessment: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartADAssessment",
@@ -4229,7 +4301,7 @@ export type StartSchemaExtensionError =
  * Applies a schema extension to a Microsoft AD directory.
  */
 export const startSchemaExtension: API.OperationMethod<
-  StartSchemaExtensionRequest,
+  StartSchemaExtensionRequest & RegionInput,
   StartSchemaExtensionResult,
   StartSchemaExtensionError,
   Credentials | HttpClient.HttpClient
@@ -4244,6 +4316,7 @@ export const startSchemaExtension: API.OperationMethod<
     ServiceException,
     SnapshotLimitExceededException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartSchemaExtension",
@@ -4262,7 +4335,7 @@ export type UnshareDirectoryError =
  * Stops the directory sharing between the directory owner and consumer accounts.
  */
 export const unshareDirectory: API.OperationMethod<
-  UnshareDirectoryRequest,
+  UnshareDirectoryRequest & RegionInput,
   UnshareDirectoryResult,
   UnshareDirectoryError,
   Credentials | HttpClient.HttpClient
@@ -4276,6 +4349,7 @@ export const unshareDirectory: API.OperationMethod<
     InvalidTargetException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UnshareDirectory",
@@ -4296,7 +4370,7 @@ export type UpdateConditionalForwarderError =
  * directory.
  */
 export const updateConditionalForwarder: API.OperationMethod<
-  UpdateConditionalForwarderRequest,
+  UpdateConditionalForwarderRequest & RegionInput,
   UpdateConditionalForwarderResult,
   UpdateConditionalForwarderError,
   Credentials | HttpClient.HttpClient
@@ -4311,6 +4385,7 @@ export const updateConditionalForwarder: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateConditionalForwarder",
@@ -4333,7 +4408,7 @@ export type UpdateDirectorySetupError =
  * Updates directory configuration for the specified update type.
  */
 export const updateDirectorySetup: API.OperationMethod<
-  UpdateDirectorySetupRequest,
+  UpdateDirectorySetupRequest & RegionInput,
   UpdateDirectorySetupResult,
   UpdateDirectorySetupError,
   Credentials | HttpClient.HttpClient
@@ -4351,6 +4426,7 @@ export const updateDirectorySetup: API.OperationMethod<
     SnapshotLimitExceededException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateDirectorySetup",
@@ -4383,7 +4459,7 @@ export type UpdateHybridADError =
  * You must provide at least one update to UpdateHybridADRequest$HybridAdministratorAccountUpdate or UpdateHybridADRequest$SelfManagedInstancesSettings.
  */
 export const updateHybridAD: API.OperationMethod<
-  UpdateHybridADRequest,
+  UpdateHybridADRequest & RegionInput,
   UpdateHybridADResult,
   UpdateHybridADError,
   Credentials | HttpClient.HttpClient
@@ -4398,6 +4474,7 @@ export const updateHybridAD: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateHybridAD",
@@ -4422,7 +4499,7 @@ export type UpdateNumberOfDomainControllersError =
  * cannot make another update request.
  */
 export const updateNumberOfDomainControllers: API.OperationMethod<
-  UpdateNumberOfDomainControllersRequest,
+  UpdateNumberOfDomainControllersRequest & RegionInput,
   UpdateNumberOfDomainControllersResult,
   UpdateNumberOfDomainControllersError,
   Credentials | HttpClient.HttpClient
@@ -4438,6 +4515,7 @@ export const updateNumberOfDomainControllers: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateNumberOfDomainControllers",
@@ -4456,7 +4534,7 @@ export type UpdateRadiusError =
  * an AD Connector or Microsoft AD directory.
  */
 export const updateRadius: API.OperationMethod<
-  UpdateRadiusRequest,
+  UpdateRadiusRequest & RegionInput,
   UpdateRadiusResult,
   UpdateRadiusError,
   Credentials | HttpClient.HttpClient
@@ -4469,6 +4547,7 @@ export const updateRadius: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateRadius",
@@ -4490,7 +4569,7 @@ export type UpdateSettingsError =
  * Updates the configurable settings for the specified directory.
  */
 export const updateSettings: API.OperationMethod<
-  UpdateSettingsRequest,
+  UpdateSettingsRequest & RegionInput,
   UpdateSettingsResult,
   UpdateSettingsError,
   Credentials | HttpClient.HttpClient
@@ -4507,6 +4586,7 @@ export const updateSettings: API.OperationMethod<
     UnsupportedOperationException,
     UnsupportedSettingsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateSettings",
@@ -4525,7 +4605,7 @@ export type UpdateTrustError =
  * self-managed Active Directory.
  */
 export const updateTrust: API.OperationMethod<
-  UpdateTrustRequest,
+  UpdateTrustRequest & RegionInput,
   UpdateTrustResult,
   UpdateTrustError,
   Credentials | HttpClient.HttpClient
@@ -4538,6 +4618,7 @@ export const updateTrust: API.OperationMethod<
     InvalidParameterException,
     ServiceException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTrust",
@@ -4560,7 +4641,7 @@ export type VerifyTrustError =
  * external domain.
  */
 export const verifyTrust: API.OperationMethod<
-  VerifyTrustRequest,
+  VerifyTrustRequest & RegionInput,
   VerifyTrustResult,
   VerifyTrustError,
   Credentials | HttpClient.HttpClient
@@ -4574,6 +4655,7 @@ export const verifyTrust: API.OperationMethod<
     ServiceException,
     UnsupportedOperationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "VerifyTrust",

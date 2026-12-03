@@ -4,7 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
-import { UnknownPrismaError } from "../errors.ts";
+import { PrismaServiceErrors } from "../errors.ts";
 import { PrismaProtocol, type PrismaOpError, type PrismaOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -31,99 +31,100 @@ export class BadRequest
     /*@__PURE__*/ S.TaggedError<BadRequest>()("BadRequest", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(2, __c0, 2)),
+          /*@__PURE__*/ S.suspend(() => __S(9, __c1, 1)),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body | Error400Body | string;
+}
 
 export class Conflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Conflict>()("Conflict", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(2, __c0, 2)),
+          /*@__PURE__*/ S.suspend(() => __S(17, __c2, 1)),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409 }],
-  ) {}
-
-/** The hostname's CNAME to the app's switchboard does not resolve yet. Publish it (or wait for it to propagate) and retry. */
-export class DomainDnsNotConfigured
-  extends /*@__PURE__*/ T.applyErrorMatchers(
-    /*@__PURE__*/ S.TaggedError<DomainDnsNotConfigured>()("DomainDnsNotConfigured", {
-      message: S.String,
-    }).pipe(C.withBadRequestError),
-    [
-      { status: 400, message: { includes: "DNS is not configured" } },
-      { status: 400, body: { "/error/hint": { includes: "DNS is not configured" } } },
-    ],
-  ) {}
-
-/** The workspace has not proved it owns the domain. `body.error.verification` holds the TXT record (`type`, `name`, `value`, `ttl`) to publish before retrying. */
-export class DomainOwnershipRequired
-  extends /*@__PURE__*/ T.applyErrorMatchers(
-    /*@__PURE__*/ S.TaggedError<DomainOwnershipRequired>()("DomainOwnershipRequired", {
-      message: S.String,
-      body: S.Unknown,
-    }).pipe(C.withBadRequestError),
-    [{ status: 422, body: { "/error/code": "domain-ownership-required" } }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body | Error409Body3 | string;
+}
 
 export class Forbidden
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Forbidden>()("Forbidden", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(2, __c0, 2)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body | string;
+}
 
 export class NotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(2, __c0, 2)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body | string;
+}
 
 export class UnprocessableEntity
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<UnprocessableEntity>()("UnprocessableEntity", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(2, __c0, 2)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422 }],
-  ) {}
+  )
+{
+  declare readonly body?: Error404Body | string;
+}
 
-export interface CreateAuthGithubActionsTokenRequest {
-  /** The GitHub Actions OIDC token with audience `prisma-cloud`. */
-  token: string;
-  /** Requested token lifetime in seconds. Defaults to 1800 (30 min); capped at 3600 (60 min). */
-  expiresInSeconds?: number;
-}
-export interface CreateAuthGithubActionsTokenResponseData {
-  /** Prefixed integration token ID (`itgr_` prefix). */
-  id: string;
-  type: string;
-  /** The minted integration token. Returned once -- copy it immediately. */
-  value: string;
-  /** ISO 8601 instant after which the token is invalid. */
-  expiresAt: string;
-  /** Prefixed workspace ID the token is scoped to. */
-  workspaceId: string;
-}
-export interface CreateAuthGithubActionsTokenResponse {
-  data: CreateAuthGithubActionsTokenResponseData;
-}
 export interface CreateBucketRequest {
   /** ID of the project to create the bucket in */
   projectId: string;
   /** Display name for the bucket. Generated if omitted. */
-  name?: string;
+  name?: string | undefined;
   /** ID of the branch to associate the bucket with. Mutually exclusive with branchGitName. */
-  branchId?: string;
+  branchId?: string | undefined;
   /** Git name of the branch to associate the bucket with. Mutually exclusive with branchId. */
-  branchGitName?: string;
+  branchGitName?: string | undefined;
   /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. */
-  logicalId?: string;
+  logicalId?: string | undefined;
 }
 export interface CreateBucketResponseDataProject {
   id: string;
@@ -150,7 +151,7 @@ export type CreateBucketKeyRequestRole = "read" | "read_write";
 export interface CreateBucketKeyRequest {
   bucketId: string;
   /** Display name for the key. Generated if omitted. */
-  name?: string;
+  name?: string | undefined;
   /** Access role for the key: "read" or "read_write". */
   role: CreateBucketKeyRequestRole | (string & {});
 }
@@ -170,69 +171,6 @@ export interface CreateBucketKeyResponseData {
 export interface CreateBucketKeyResponse {
   data: CreateBucketKeyResponseData;
 }
-/** `ci` for a build reported from a CI run, `cli` for a deploy run directly by a human or agent. */
-export type CreateBuildRequestSource = "ci" | "cli";
-/** Identifies the CI run. Supplying it makes creation idempotent -- a repeat call for the same run returns the build that already exists. Omit it for builds with no run to name, such as a deploy from a laptop, where every call creates a new build. */
-export interface CreateBuildRequestRunIdentity {
-  /** CI provider the run identity belongs to. */
-  provider: string;
-  /** Provider's repository id (for GitHub, the numeric repo id). */
-  repositoryId: string;
-  /** Provider's workflow-run id. */
-  runId: string;
-  /** Attempt number of the run; a re-run is a separate build. */
-  runAttempt: number;
-}
-export interface CreateBuildRequest {
-  /** `ci` for a build reported from a CI run, `cli` for a deploy run directly by a human or agent. */
-  source: CreateBuildRequestSource | (string & {});
-  /** Commit the build ran on. */
-  commitSha: string;
-  /** Git branch name. */
-  branchName: string;
-  /** Identifies the CI run. Supplying it makes creation idempotent -- a repeat call for the same run returns the build that already exists. Omit it for builds with no run to name, such as a deploy from a laptop, where every call creates a new build. */
-  runIdentity?: CreateBuildRequestRunIdentity;
-  /** Link to the run's logs in the reporter's own system. */
-  externalLogUrl?: string;
-  /** Project the build targets, when it exists. A build may be reported before its project does. */
-  projectId?: string;
-  branchId?: string;
-  /** Content hash of the application topology this run deploys, as submitted to the application-topology endpoint. A value match, never a reference: equal hashes identify the same graph. */
-  applicationTopologyContentHash?: string;
-}
-export type CreateBuildResponseDataSource = "webhook" | "setup" | "manual" | "ci" | "cli";
-export type CreateBuildResponseDataState =
-  | "pending"
-  | "running"
-  | "succeeded"
-  | "failed"
-  | "cancelled";
-/** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-export type CreateBuildResponseDataPhase = "queued" | "build" | "deploy";
-export interface CreateBuildResponseData {
-  id: string;
-  source: CreateBuildResponseDataSource;
-  state: CreateBuildResponseDataState;
-  /** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-  phase: CreateBuildResponseDataPhase | null;
-  commitSha: string;
-  branchName: string;
-  /** Repository the build ran against. Set only when the workspace has a live link to it; a reported repository the platform does not know stays null. */
-  gitRepoId: string | null;
-  projectId: string | null;
-  branchId: string | null;
-  externalLogUrl: string | null;
-  deployedUrl: string | null;
-  applicationTopologyContentHash: string | null;
-  errorMessage: string | null;
-  failingStep: string | null;
-  createdAt: string;
-  startedAt: string | null;
-  finishedAt: string | null;
-}
-export interface CreateBuildResponse {
-  data: CreateBuildResponseData;
-}
 export interface CreateConnectionRequest {
   databaseId: string;
   name: string;
@@ -248,9 +186,9 @@ export type CreateConnectionResponseDataEndpointsPooled =
 export type CreateConnectionResponseDataEndpointsAccelerate =
   CreateConnectionResponseDataEndpointsDirect;
 export interface CreateConnectionResponseDataEndpoints {
-  direct?: CreateConnectionResponseDataEndpointsDirect;
-  pooled?: CreateConnectionResponseDataEndpointsDirect;
-  accelerate?: CreateConnectionResponseDataEndpointsDirect;
+  direct?: CreateConnectionResponseDataEndpointsDirect | undefined;
+  pooled?: CreateConnectionResponseDataEndpointsDirect | undefined;
+  accelerate?: CreateConnectionResponseDataEndpointsDirect | undefined;
 }
 /** Deprecated: use `endpoints.direct` instead. */
 export interface CreateConnectionResponseDataDirectConnection {
@@ -270,7 +208,7 @@ export interface CreateConnectionResponseData {
   /** Deprecated: use `endpoints.direct.connectionString` or `endpoints.pooled.connectionString` instead. */
   connectionString: string | Redacted.Redacted<string>;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
   /** Deprecated: use `endpoints.direct` instead. */
   host: string | null;
@@ -308,7 +246,7 @@ export interface CreateConnectionRotateResponseData {
   /** Deprecated: use `endpoints.direct.connectionString` or `endpoints.pooled.connectionString` instead. */
   connectionString: string | Redacted.Redacted<string>;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
   /** Deprecated: use `endpoints.direct` instead. */
   host: string | null;
@@ -344,44 +282,52 @@ export interface CreateDatabaseRequestSourceCase2 {
   /** ID of the database to clone from */
   databaseId: string;
 }
+export interface CreateDatabaseRequestSourceCase3 {
+  type: string;
+  /** ID of the database to restore from */
+  databaseId: string;
+  /** The time to restore the data to with point in time recovery (PITR), in the range that `GET /v1/databases/{databaseId}/backups/pitr` returns */
+  targetTime: string;
+}
 /** Source to create the database from. Omit to create an empty database. */
 export type CreateDatabaseRequestSource =
   | CreateDatabaseRequestSourceCase0
   | CreateDatabaseRequestSourceCase1
-  | CreateDatabaseRequestSourceCase2;
+  | CreateDatabaseRequestSourceCase2
+  | CreateDatabaseRequestSourceCase3;
 export interface CreateDatabaseRequest {
   /** ID of the project to create the database in */
   projectId: string;
   /** Use "inherit" to use the project's default region (falls back to the default database's region for projects without one). */
-  region?: CreateDatabaseRequestRegion | (string & {});
+  region?: CreateDatabaseRequestRegion | (string & {}) | undefined;
   /** Display name for the database */
-  name?: string;
+  name?: string | undefined;
   /** Whether this is the default database */
-  isDefault?: boolean;
+  isDefault?: boolean | undefined;
   /** Source to create the database from. Omit to create an empty database. */
-  source?: CreateDatabaseRequestSource;
+  source?: CreateDatabaseRequestSource | undefined;
   /** ID of the Branch to attach the database to. Omit to attach the database to the project's default Branch. Every database belongs to a Branch, so null is rejected. */
-  branchId?: string | null;
+  branchId?: string | null | undefined;
   /** Git name of the Branch to attach the database to; the Branch is created when it does not exist. Mutually exclusive with branchId. Omit to attach to the project's default Branch. Every database belongs to a Branch, so null is rejected. */
-  branchGitName?: string | null;
+  branchGitName?: string | null | undefined;
   /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. */
-  logicalId?: string;
+  logicalId?: string | undefined;
 }
 export type CreateDatabaseResponseDataStatus = "failure" | "provisioning" | "ready" | "recovering";
 export type CreateDatabaseResponseDataConnectionsItemKind = "postgres" | "accelerate";
 export interface CreateDatabaseResponseDataConnectionsItemEndpointsDirect {
   host: string;
   port: number;
-  connectionString?: string | Redacted.Redacted<string>;
+  connectionString?: string | Redacted.Redacted<string> | undefined;
 }
 export type CreateDatabaseResponseDataConnectionsItemEndpointsPooled =
   CreateDatabaseResponseDataConnectionsItemEndpointsDirect;
 export type CreateDatabaseResponseDataConnectionsItemEndpointsAccelerate =
   CreateDatabaseResponseDataConnectionsItemEndpointsDirect;
 export interface CreateDatabaseResponseDataConnectionsItemEndpoints {
-  direct?: CreateDatabaseResponseDataConnectionsItemEndpointsDirect;
-  pooled?: CreateDatabaseResponseDataConnectionsItemEndpointsDirect;
-  accelerate?: CreateDatabaseResponseDataConnectionsItemEndpointsDirect;
+  direct?: CreateDatabaseResponseDataConnectionsItemEndpointsDirect | undefined;
+  pooled?: CreateDatabaseResponseDataConnectionsItemEndpointsDirect | undefined;
+  accelerate?: CreateDatabaseResponseDataConnectionsItemEndpointsDirect | undefined;
 }
 /** Deprecated: use `endpoints.direct` instead. */
 export type CreateDatabaseResponseDataConnectionsItemDirectConnection =
@@ -396,7 +342,7 @@ export interface CreateDatabaseResponseDataConnectionsItem {
   kind: CreateDatabaseResponseDataConnectionsItemKind;
   endpoints: CreateDatabaseResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type CreateDatabaseResponseDataConnectionsList =
@@ -467,7 +413,7 @@ export interface CreateDatabaseConnectionResponseData {
   /** Deprecated: use `endpoints.direct.connectionString` or `endpoints.pooled.connectionString` instead. */
   connectionString: string | Redacted.Redacted<string>;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
   /** Deprecated: use `endpoints.direct` instead. */
   host: string | null;
@@ -499,9 +445,9 @@ export type CreateDatabaseRestoreResponseDataConnectionsItemEndpointsPooled =
 export type CreateDatabaseRestoreResponseDataConnectionsItemEndpointsAccelerate =
   CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect;
 export interface CreateDatabaseRestoreResponseDataConnectionsItemEndpoints {
-  direct?: CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect;
-  pooled?: CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect;
-  accelerate?: CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect;
+  direct?: CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect | undefined;
+  pooled?: CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect | undefined;
+  accelerate?: CreateDatabaseRestoreResponseDataConnectionsItemEndpointsDirect | undefined;
 }
 /** Deprecated: use `endpoints.direct` instead. */
 export type CreateDatabaseRestoreResponseDataConnectionsItemDirectConnection =
@@ -517,7 +463,7 @@ export interface CreateDatabaseRestoreResponseDataConnectionsItem {
   kind: CreateDatabaseRestoreResponseDataConnectionsItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type CreateDatabaseRestoreResponseDataConnectionsList =
@@ -548,84 +494,6 @@ export interface CreateDatabaseRestoreResponseData {
 export interface CreateDatabaseRestoreResponse {
   data: CreateDatabaseRestoreResponseData;
 }
-export interface CreateDeploymentStartRequest {
-  deploymentId: string;
-}
-export interface CreateDeploymentStartResponseData {
-  previewDomain: string;
-}
-export interface CreateDeploymentStartResponse {
-  data: CreateDeploymentStartResponseData;
-}
-export interface CreateDeploymentStopRequest {
-  deploymentId: string;
-}
-export interface CreateDeploymentStopResponse {}
-export interface CreateDomainRetryRequest {
-  domainId: string;
-}
-export type CreateDomainRetryResponseDataStatus =
-  | "pending_dns"
-  | "verifying"
-  | "verified_routing_blocked"
-  | "provisioning_tls"
-  | "active"
-  | "failed"
-  | "removing";
-export type CreateDomainRetryResponseDataFailureCategory = "dns" | "acme" | "storage" | "unknown";
-export interface CreateDomainRetryResponseDataDnsRecordsItem {
-  type: string;
-  name: string;
-  value: string;
-  ttl: number | null;
-}
-export type CreateDomainRetryResponseDataDnsRecordsList =
-  Array<CreateDomainRetryResponseDataDnsRecordsItem>;
-export interface CreateDomainRetryResponseData {
-  id: string;
-  type: string;
-  url: string;
-  hostname: string;
-  appId: string;
-  /** Deprecated: use `appId` instead. */
-  computeServiceId: string;
-  status: CreateDomainRetryResponseDataStatus;
-  foundryStatus: string;
-  failureReason: string | null;
-  failureCategory: CreateDomainRetryResponseDataFailureCategory | null;
-  certExpiresAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  dnsRecords: CreateDomainRetryResponseDataDnsRecordsList;
-}
-export interface CreateDomainRetryResponse {
-  data: CreateDomainRetryResponseData;
-}
-export type CreateEnvironmentVariableRequestClass = "production" | "preview";
-export interface CreateEnvironmentVariableRequest {
-  projectId: string;
-  branchId?: string;
-  class: CreateEnvironmentVariableRequestClass | (string & {});
-  key: string;
-  value: string;
-}
-export type CreateEnvironmentVariableResponseDataClass = "production" | "preview";
-export interface CreateEnvironmentVariableResponseData {
-  id: string;
-  type: string;
-  url: string;
-  projectId: string;
-  branchId: string | null;
-  class: CreateEnvironmentVariableResponseDataClass;
-  key: string;
-  valueKid: string;
-  isManagedBySystem: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-export interface CreateEnvironmentVariableResponse {
-  data: CreateEnvironmentVariableResponseData;
-}
 export type CreateProjectRequestRegion =
   | "us-east-1"
   | "us-west-1"
@@ -634,11 +502,11 @@ export type CreateProjectRequestRegion =
   | "ap-northeast-1"
   | "ap-southeast-1";
 export interface CreateProjectRequest {
-  createDatabase?: boolean;
-  name?: string;
-  region?: CreateProjectRequestRegion | (string & {});
-  logicalId?: string;
-  workspaceId?: string;
+  createDatabase?: boolean | undefined;
+  name?: string | undefined;
+  region?: CreateProjectRequestRegion | (string & {}) | undefined;
+  logicalId?: string | undefined;
+  workspaceId?: string | undefined;
 }
 export type CreateProjectResponseDataWorkspace = CreateBucketResponseDataProject;
 export type CreateProjectResponseDataDatabaseStatus = "provisioning" | "ready";
@@ -665,7 +533,7 @@ export interface CreateProjectResponseDataDatabaseConnectionsItem {
   kind: CreateProjectResponseDataDatabaseConnectionsItemKind;
   endpoints: CreateDatabaseResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type CreateProjectResponseDataDatabaseConnectionsList =
@@ -701,7 +569,7 @@ export interface CreateProjectResponseDataDatabaseApiKeysItem {
   /** Deprecated: use `endpoints.direct.connectionString` or `endpoints.pooled.connectionString` instead. */
   connectionString: string | Redacted.Redacted<string>;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
 }
 /** Deprecated: use `connections[]` instead. */
 export type CreateProjectResponseDataDatabaseApiKeysList =
@@ -744,50 +612,6 @@ export interface CreateProjectResponseData {
 export interface CreateProjectResponse {
   data: CreateProjectResponseData;
 }
-export interface CreateProjectBranchRequest {
-  projectId: string;
-  gitName: string;
-  isDefault?: boolean;
-}
-export type CreateProjectBranchResponseDataRole = "production" | "preview";
-/** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-export type CreateProjectBranchResponseDataProject = CreateBucketResponseDataProject;
-export interface CreateProjectBranchResponseData {
-  id: string;
-  type: string;
-  url: string;
-  gitName: string;
-  isDefault: boolean;
-  role: CreateProjectBranchResponseDataRole;
-  createdAt: string;
-  updatedAt: string;
-  /** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-  project: CreateBucketResponseDataProject;
-}
-export interface CreateProjectBranchResponse {
-  data: CreateProjectBranchResponseData;
-}
-export interface CreateProjectBranchAlchemyStateLeaseRequest {
-  projectId: string;
-  branchId: string;
-  /** Alchemy stack name (opaque wire value). */
-  stack: string;
-  /** Alchemy stage name (opaque wire value). */
-  stage: string;
-  /** Requested lease TTL in seconds. Default 60, clamped to [30, 300]. */
-  ttlSeconds?: number;
-  /** Free-form description of the acquiring deploy, echoed in the contention error so a blocked deploy can name who holds the lease. */
-  holderDescription?: string;
-}
-export interface CreateProjectBranchAlchemyStateLeaseResponseData {
-  /** Capability token for the deploy lease. Send it in the Alchemy-State-Lease-Id header with every state operation; do not log it. */
-  leaseId: string;
-  /** Lease expiry as an ISO-8601 timestamp. */
-  expiresAt: string;
-}
-export interface CreateProjectBranchAlchemyStateLeaseResponse {
-  data: CreateProjectBranchAlchemyStateLeaseResponseData;
-}
 /** Use "inherit" to use the project's default region (falls back to the default database's region for projects without one). */
 export type CreateProjectDatabaseRequestRegion =
   | "us-east-1"
@@ -800,24 +624,26 @@ export type CreateProjectDatabaseRequestRegion =
 /** Deprecated: use `source` instead. */
 export interface CreateProjectDatabaseRequestFromDatabase {
   id: string;
-  backupId?: string;
+  backupId?: string | undefined;
 }
 export type CreateProjectDatabaseRequestSourceCase0 = CreateDatabaseRequestSourceCase0;
 export type CreateProjectDatabaseRequestSourceCase1 = CreateDatabaseRequestSourceCase1;
 export type CreateProjectDatabaseRequestSourceCase2 = CreateDatabaseRequestSourceCase2;
+export type CreateProjectDatabaseRequestSourceCase3 = CreateDatabaseRequestSourceCase3;
 export type CreateProjectDatabaseRequestSource =
   | CreateDatabaseRequestSourceCase0
   | CreateDatabaseRequestSourceCase1
-  | CreateDatabaseRequestSourceCase2;
+  | CreateDatabaseRequestSourceCase2
+  | CreateDatabaseRequestSourceCase3;
 export interface CreateProjectDatabaseRequest {
   projectId: string;
   /** Use "inherit" to use the project's default region (falls back to the default database's region for projects without one). */
-  region?: CreateProjectDatabaseRequestRegion | (string & {});
-  name?: string;
-  isDefault?: boolean;
+  region?: CreateProjectDatabaseRequestRegion | (string & {}) | undefined;
+  name?: string | undefined;
+  isDefault?: boolean | undefined;
   /** Deprecated: use `source` instead. */
-  fromDatabase?: CreateProjectDatabaseRequestFromDatabase;
-  source?: CreateProjectDatabaseRequestSource;
+  fromDatabase?: CreateProjectDatabaseRequestFromDatabase | undefined;
+  source?: CreateProjectDatabaseRequestSource | undefined;
 }
 export type CreateProjectDatabaseResponseDataStatus = "provisioning" | "ready";
 export type CreateProjectDatabaseResponseDataConnectionsItemKind = "postgres" | "accelerate";
@@ -843,7 +669,7 @@ export interface CreateProjectDatabaseResponseDataConnectionsItem {
   kind: CreateProjectDatabaseResponseDataConnectionsItemKind;
   endpoints: CreateDatabaseResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type CreateProjectDatabaseResponseDataConnectionsList =
@@ -880,7 +706,7 @@ export interface CreateProjectDatabaseResponseDataApiKeysItem {
   /** Deprecated: use `endpoints.direct.connectionString` or `endpoints.pooled.connectionString` instead. */
   connectionString: string | Redacted.Redacted<string>;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
 }
 /** Deprecated: use `connections[]` instead. */
 export type CreateProjectDatabaseResponseDataApiKeysList =
@@ -915,213 +741,15 @@ export interface CreateProjectDatabaseResponse {
 }
 export interface CreateProjectTransferRequest {
   id: string;
-  recipientAccessToken: string;
+  recipientAccessToken: string | Redacted.Redacted<string>;
 }
 export interface CreateProjectTransferResponse {}
-export type CreateScmInstallationsInstallIntentRequestProvider = "github";
-export interface CreateScmInstallationsInstallIntentRequest {
-  provider: CreateScmInstallationsInstallIntentRequestProvider | (string & {});
-  workspaceId: string;
-  repository?: string;
-}
-export type CreateScmInstallationsInstallIntentResponseDataProvider = "github";
-export interface CreateScmInstallationsInstallIntentResponseData {
-  type: string;
-  provider: CreateScmInstallationsInstallIntentResponseDataProvider;
-  workspaceId: string;
-  installUrl: string;
-  alreadyLinked?: boolean;
-  accountLogin?: string;
-  hint?: string;
-}
-export interface CreateScmInstallationsInstallIntentResponse {
-  data: CreateScmInstallationsInstallIntentResponseData;
-}
-export type CreateServiceRequestRegionId =
-  | "us-east-1"
-  | "us-west-1"
-  | "eu-west-3"
-  | "eu-central-1"
-  | "ap-northeast-1"
-  | "ap-southeast-1";
-export interface CreateServiceRequest {
-  displayName: string;
-  regionId?: CreateServiceRequestRegionId | (string & {});
-  branchId?: string | null;
-  branchGitName?: string | null;
-  projectId: string;
-  /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. */
-  logicalId?: string;
-}
-export type CreateServiceResponseDataRegion = CreateDatabaseResponseDataRegion;
-export interface CreateServiceResponseData {
-  id: string;
-  type: string;
-  url: string;
-  name: string;
-  region: CreateDatabaseResponseDataRegion;
-  projectId: string;
-  branchId: string | null;
-  latestDeploymentId: string | null;
-  appEndpointDomain: string;
-  createdAt: string;
-  logicalId: string | null;
-}
-export interface CreateServiceResponse {
-  data: CreateServiceResponseData;
-}
-export interface CreateServiceDeploymentRequestPortMapping {
-  http?: number | null;
-}
-export interface CreateServiceDeploymentRequest {
-  serviceId: string;
-  portMapping?: CreateServiceDeploymentRequestPortMapping;
-  skipCodeUpload?: boolean;
-}
-export interface CreateServiceDeploymentResponseData {
-  id: string;
-  type: string;
-  url: string;
-  foundryVersionId: string;
-  uploadUrl: string | null;
-}
-export interface CreateServiceDeploymentResponse {
-  data: CreateServiceDeploymentResponseData;
-}
-export interface CreateServiceDomainRequest {
-  serviceId: string;
-  hostname: string;
-}
-export type CreateServiceDomainResponseDataStatus =
-  | "pending_dns"
-  | "verifying"
-  | "verified_routing_blocked"
-  | "provisioning_tls"
-  | "active"
-  | "failed"
-  | "removing";
-export type CreateServiceDomainResponseDataFailureCategory = "dns" | "acme" | "storage" | "unknown";
-export type CreateServiceDomainResponseDataDnsRecordsItem =
-  CreateDomainRetryResponseDataDnsRecordsItem;
-export type CreateServiceDomainResponseDataDnsRecordsList =
-  Array<CreateDomainRetryResponseDataDnsRecordsItem>;
-export interface CreateServiceDomainResponseData {
-  id: string;
-  type: string;
-  url: string;
-  hostname: string;
-  appId: string;
-  /** Deprecated: use `appId` instead. */
-  computeServiceId: string;
-  status: CreateServiceDomainResponseDataStatus;
-  foundryStatus: string;
-  failureReason: string | null;
-  failureCategory: CreateServiceDomainResponseDataFailureCategory | null;
-  certExpiresAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  dnsRecords: CreateServiceDomainResponseDataDnsRecordsList;
-}
-export interface CreateServiceDomainResponse {
-  data: CreateServiceDomainResponseData;
-}
-export interface CreateServicePromoteRequest {
-  serviceId: string;
-  deploymentId?: string;
-  /** Deprecated: use `deploymentId` instead. Ignored when `deploymentId` is also present. */
-  versionId?: string;
-}
-export interface CreateServicePromoteResponseData {
-  appEndpointDomain: string;
-  reassignedDomains: number;
-}
-export interface CreateServicePromoteResponse {
-  data: CreateServicePromoteResponseData;
-}
-export interface CreateServiceRollbackRequest {
-  serviceId: string;
-  deploymentId?: string;
-  /** Deprecated: use `deploymentId` instead. Ignored when `deploymentId` is also present. */
-  versionId?: string;
-}
-export type CreateServiceRollbackResponseData = CreateServicePromoteResponseData;
-export interface CreateServiceRollbackResponse {
-  data: CreateServicePromoteResponseData;
-}
-export interface CreateSourceRepositoryRequest {
-  projectId: string;
-  provider: string;
-  providerRepositoryId: number;
-  /** Optional SCM installation ID to use for linking. When omitted, the API auto-picks the workspace's installation. */
-  installationId?: string;
-}
-export type CreateSourceRepositoryResponseDataProvider = "github";
-export type CreateSourceRepositoryResponseDataStatus = "active" | "archived";
-export interface CreateSourceRepositoryResponseData {
-  id: string;
-  type: string;
-  url: string;
-  repoId: number;
-  provider: CreateSourceRepositoryResponseDataProvider;
-  repoFullName: string;
-  defaultBranch: string;
-  isPrivate: boolean;
-  status: CreateSourceRepositoryResponseDataStatus;
-  projectId: string;
-  installationId: string;
-  createdAt: string;
-  updatedAt: string;
-}
-export interface CreateSourceRepositoryResponse {
-  data: CreateSourceRepositoryResponseData;
-  hint?: string;
-}
-export interface CreateWorkspaceRequest {
-  displayName?: string;
-}
-export interface CreateWorkspaceResponseData {
-  id: string;
-  type: string;
-  url: string;
-  name: string;
-  createdAt: string;
-}
-export interface CreateWorkspaceResponse {
-  data: CreateWorkspaceResponseData;
-}
-export interface CreateWorkspaceDomainOwnershipRequest {
-  workspaceId: string;
-  /** An exact hostname such as `shop.example.com`, or a wildcard such as `*.example.com`. */
-  domain: string;
-}
-export interface CreateWorkspaceDomainOwnershipResponseDataVerification {
-  type: string;
-  /** DNS record name to publish. */
-  name: string;
-  /** DNS record value to publish. */
-  value: string;
-  /** Suggested TTL in seconds. */
-  ttl: number;
-}
-export interface CreateWorkspaceDomainOwnershipResponseData {
-  id: string;
-  type: string;
-  /** The workspace that proved it owns the domain. */
-  workspaceId: string;
-  domain: string;
-  verification: CreateWorkspaceDomainOwnershipResponseDataVerification;
-  verifiedAt: string;
-  createdAt: string;
-}
-export interface CreateWorkspaceDomainOwnershipResponse {
-  data: CreateWorkspaceDomainOwnershipResponseData;
-}
 export interface CreateWorkspaceServiceTokenRequest {
   workspaceId: string;
   /** Access only this project. Omit or pass null for Full Workspace access. */
-  projectId?: string | null;
+  projectId?: string | null | undefined;
   /** Expiry in the future. Defaults to 90 days; null opts out of expiry. */
-  expiresAt?: string | null;
+  expiresAt?: string | null | undefined;
   /** Display name for the service token. */
   name: string;
 }
@@ -1134,16 +762,12 @@ export interface CreateWorkspaceServiceTokenResponseData {
   projectId: string | null;
   valueHint: string;
   createdAt: string;
-  expiresAt?: string | null;
-  value: string;
+  expiresAt?: string | null | undefined;
+  value: string | Redacted.Redacted<string>;
 }
 export interface CreateWorkspaceServiceTokenResponse {
   data: CreateWorkspaceServiceTokenResponseData;
 }
-export interface DeleteBranchRequest {
-  branchId: string;
-}
-export interface DeleteBranchResponse {}
 export interface DeleteBucketRequest {
   bucketId: string;
 }
@@ -1161,22 +785,6 @@ export interface DeleteDatabaseRequest {
   databaseId: string;
 }
 export interface DeleteDatabaseResponse {}
-export interface DeleteDeploymentRequest {
-  deploymentId: string;
-}
-export interface DeleteDeploymentResponse {}
-export interface DeleteDomainRequest {
-  domainId: string;
-}
-export interface DeleteDomainResponse {}
-export interface DeleteDomainOwnershipRequest {
-  domainOwnershipId: string;
-}
-export interface DeleteDomainOwnershipResponse {}
-export interface DeleteEnvironmentVariableRequest {
-  envVarId: string;
-}
-export interface DeleteEnvironmentVariableResponse {}
 export interface DeleteIntegrationRequest {
   id: string;
 }
@@ -1185,34 +793,6 @@ export interface DeleteProjectRequest {
   id: string;
 }
 export interface DeleteProjectResponse {}
-export interface DeleteProjectBranchAlchemyStateLeaseRequest {
-  projectId: string;
-  branchId: string;
-}
-export interface DeleteProjectBranchAlchemyStateLeaseResponse {}
-export interface DeleteProjectBranchAlchemyStateStateStackRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage?: string;
-}
-export interface DeleteProjectBranchAlchemyStateStateStackResponse {}
-export interface DeleteProjectBranchAlchemyStateStateStackStageResourceRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-  fqn: string;
-}
-export interface DeleteProjectBranchAlchemyStateStateStackStageResourceResponse {}
-export interface DeleteServiceRequest {
-  serviceId: string;
-}
-export interface DeleteServiceResponse {}
-export interface DeleteSourceRepositoryRequest {
-  id: string;
-}
-export interface DeleteSourceRepositoryResponse {}
 export interface DeleteWorkspaceIntegrationRequest {
   workspaceId: string;
   clientId: string;
@@ -1239,28 +819,7 @@ export interface GetAgentApprovalResponse {
   expiresAt: string;
   windowExpiresAt: string | null;
   decidedAt: string | null;
-  hint?: string;
-}
-export interface GetBranchRequest {
-  branchId: string;
-}
-export type GetBranchResponseDataRole = "production" | "preview";
-/** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-export type GetBranchResponseDataProject = CreateBucketResponseDataProject;
-export interface GetBranchResponseData {
-  id: string;
-  type: string;
-  url: string;
-  gitName: string;
-  isDefault: boolean;
-  role: GetBranchResponseDataRole;
-  createdAt: string;
-  updatedAt: string;
-  /** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-  project: CreateBucketResponseDataProject;
-}
-export interface GetBranchResponse {
-  data: GetBranchResponseData;
+  hint?: string | undefined;
 }
 export interface GetBucketRequest {
   bucketId: string;
@@ -1273,9 +832,9 @@ export interface GetBucketResponse {
 export interface GetBucketKeysRequest {
   bucketId: string;
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Page size, 1-100 */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetBucketKeysResponseDataItemRole = "read" | "read_write";
 export interface GetBucketKeysResponseDataItem {
@@ -1299,15 +858,15 @@ export interface GetBucketKeysResponse {
 }
 export interface GetBucketsRequest {
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Page size, 1-100 */
-  limit?: number;
+  limit?: number | undefined;
   /** Filter buckets by project ID */
-  projectId?: string;
+  projectId?: string | undefined;
   /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. */
-  logicalId?: string;
-  branchId?: string;
-  branchGitName?: string;
+  logicalId?: string | undefined;
+  branchId?: string | undefined;
+  branchGitName?: string | undefined;
 }
 export type GetBucketsResponseDataItemProject = CreateBucketResponseDataProject;
 export type GetBucketsResponseDataItem = CreateBucketResponseData;
@@ -1315,107 +874,6 @@ export type GetBucketsResponseDataList = Array<CreateBucketResponseData>;
 export type GetBucketsResponsePagination = GetBucketKeysResponsePagination;
 export interface GetBucketsResponse {
   data: GetBucketsResponseDataList;
-  pagination: GetBucketKeysResponsePagination;
-}
-export interface GetBuildRequest {
-  buildId: string;
-}
-export type GetBuildResponseDataSource = "webhook" | "setup" | "manual" | "ci" | "cli";
-export type GetBuildResponseDataState =
-  | "pending"
-  | "running"
-  | "succeeded"
-  | "failed"
-  | "cancelled";
-/** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-export type GetBuildResponseDataPhase = "queued" | "build" | "deploy";
-export type GetBuildResponseDataResourcesItemResourceType =
-  | "project"
-  | "branch"
-  | "database"
-  | "app"
-  | "deployment"
-  | "bucket"
-  | "service_key"
-  | "config_variable";
-export type GetBuildResponseDataResourcesItemAction = "created" | "acted_on" | "deleted";
-export interface GetBuildResponseDataResourcesItem {
-  resourceType: GetBuildResponseDataResourcesItemResourceType;
-  /** Prefixed id of the reported resource. */
-  resourceId: string;
-  action: GetBuildResponseDataResourcesItemAction;
-  createdAt: string;
-}
-export type GetBuildResponseDataResourcesList = Array<GetBuildResponseDataResourcesItem>;
-export interface GetBuildResponseData {
-  id: string;
-  source: GetBuildResponseDataSource;
-  state: GetBuildResponseDataState;
-  /** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-  phase: GetBuildResponseDataPhase | null;
-  commitSha: string;
-  branchName: string;
-  /** Repository the build ran against. Set only when the workspace has a live link to it; a reported repository the platform does not know stays null. */
-  gitRepoId: string | null;
-  projectId: string | null;
-  branchId: string | null;
-  externalLogUrl: string | null;
-  deployedUrl: string | null;
-  applicationTopologyContentHash: string | null;
-  errorMessage: string | null;
-  failingStep: string | null;
-  createdAt: string;
-  startedAt: string | null;
-  finishedAt: string | null;
-  resources: GetBuildResponseDataResourcesList;
-}
-export interface GetBuildResponse {
-  data: GetBuildResponseData;
-}
-export type GetBuildsRequestState = "pending" | "running" | "succeeded" | "failed" | "cancelled";
-export interface GetBuildsRequest {
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-  projectId?: string;
-  branchId?: string;
-  state?: GetBuildsRequestState | (string & {});
-}
-export type GetBuildsResponseDataItemSource = "webhook" | "setup" | "manual" | "ci" | "cli";
-export type GetBuildsResponseDataItemState =
-  | "pending"
-  | "running"
-  | "succeeded"
-  | "failed"
-  | "cancelled";
-/** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-export type GetBuildsResponseDataItemPhase = "queued" | "build" | "deploy";
-export interface GetBuildsResponseDataItem {
-  id: string;
-  source: GetBuildsResponseDataItemSource;
-  state: GetBuildsResponseDataItemState;
-  /** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-  phase: GetBuildsResponseDataItemPhase | null;
-  commitSha: string;
-  branchName: string;
-  /** Repository the build ran against. Set only when the workspace has a live link to it; a reported repository the platform does not know stays null. */
-  gitRepoId: string | null;
-  projectId: string | null;
-  branchId: string | null;
-  externalLogUrl: string | null;
-  deployedUrl: string | null;
-  applicationTopologyContentHash: string | null;
-  errorMessage: string | null;
-  failingStep: string | null;
-  createdAt: string;
-  startedAt: string | null;
-  finishedAt: string | null;
-}
-export type GetBuildsResponseDataList = Array<GetBuildsResponseDataItem>;
-export type GetBuildsResponsePagination = GetBucketKeysResponsePagination;
-export interface GetBuildsResponse {
-  data: GetBuildsResponseDataList;
   pagination: GetBucketKeysResponsePagination;
 }
 export interface GetConnectionRequest {
@@ -1443,7 +901,7 @@ export interface GetConnectionResponseData {
   kind: GetConnectionResponseDataKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export interface GetConnectionResponse {
@@ -1451,10 +909,10 @@ export interface GetConnectionResponse {
 }
 export interface GetConnectionsRequest {
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
-  databaseId?: string;
+  limit?: number | undefined;
+  databaseId?: string | undefined;
 }
 export type GetConnectionsResponseDataItemKind = "postgres" | "accelerate";
 export type GetConnectionsResponseDataItemEndpointsDirect =
@@ -1478,7 +936,7 @@ export interface GetConnectionsResponseDataItem {
   kind: GetConnectionsResponseDataItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type GetConnectionsResponseDataList = Array<GetConnectionsResponseDataItem>;
@@ -1513,7 +971,7 @@ export interface GetDatabaseResponseDataConnectionsItem {
   kind: GetDatabaseResponseDataConnectionsItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type GetDatabaseResponseDataConnectionsList = Array<GetDatabaseResponseDataConnectionsItem>;
@@ -1547,7 +1005,7 @@ export interface GetDatabaseResponse {
 }
 export interface GetDatabaseBackupsRequest {
   databaseId: string;
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetDatabaseBackupsResponseDataItemBackupType = "full" | "incremental" | "differential";
 export type GetDatabaseBackupsResponseDataItemStatus =
@@ -1559,9 +1017,9 @@ export interface GetDatabaseBackupsResponseDataItem {
   id: string;
   backupType: GetDatabaseBackupsResponseDataItemBackupType;
   createdAt: string;
-  size?: number;
+  size?: number | undefined;
   status: GetDatabaseBackupsResponseDataItemStatus;
-  type?: string;
+  type?: string | undefined;
 }
 export type GetDatabaseBackupsResponseDataList = Array<GetDatabaseBackupsResponseDataItem>;
 export interface GetDatabaseBackupsResponseMeta {
@@ -1576,12 +1034,35 @@ export interface GetDatabaseBackupsResponse {
   meta: GetDatabaseBackupsResponseMeta;
   pagination: GetDatabaseBackupsResponsePagination;
 }
+export interface GetDatabaseBackupsPitrRequest {
+  databaseId: string;
+}
+/** Null when the database has no time that can be restored, or the plan does not include point in time recovery */
+export interface GetDatabaseBackupsPitrResponseDataWindow {
+  /** The oldest time to restore to */
+  oldest: string;
+  /** The newest time to restore to */
+  newest: string;
+}
+export interface GetDatabaseBackupsPitrResponseData {
+  /** Null when the database has no time that can be restored, or the plan does not include point in time recovery */
+  window: GetDatabaseBackupsPitrResponseDataWindow | null;
+}
+export interface GetDatabaseBackupsPitrResponseMeta {
+  backupRetentionDays: number;
+  /** Whether the workspace's plan includes point in time recovery. It needs the Pro plan or higher. */
+  availableOnPlan: boolean;
+}
+export interface GetDatabaseBackupsPitrResponse {
+  data: GetDatabaseBackupsPitrResponseData;
+  meta: GetDatabaseBackupsPitrResponseMeta;
+}
 export interface GetDatabaseConnectionsRequest {
   databaseId: string;
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetDatabaseConnectionsResponseDataItemKind = "postgres" | "accelerate";
 export type GetDatabaseConnectionsResponseDataItemEndpointsDirect =
@@ -1605,7 +1086,7 @@ export interface GetDatabaseConnectionsResponseDataItem {
   kind: GetDatabaseConnectionsResponseDataItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type GetDatabaseConnectionsResponseDataList = Array<GetDatabaseConnectionsResponseDataItem>;
@@ -1616,15 +1097,15 @@ export interface GetDatabaseConnectionsResponse {
 }
 export interface GetDatabasesRequest {
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
+  limit?: number | undefined;
   /** Filter databases by project ID */
-  projectId?: string;
+  projectId?: string | undefined;
   /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. */
-  logicalId?: string;
-  branchId?: string;
-  branchGitName?: string;
+  logicalId?: string | undefined;
+  branchId?: string | undefined;
+  branchGitName?: string | undefined;
 }
 export type GetDatabasesResponseDataItemStatus =
   | "failure"
@@ -1653,7 +1134,7 @@ export interface GetDatabasesResponseDataItemConnectionsItem {
   kind: GetDatabasesResponseDataItemConnectionsItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type GetDatabasesResponseDataItemConnectionsList =
@@ -1692,9 +1173,9 @@ export interface GetDatabasesResponse {
 export interface GetDatabaseUsageRequest {
   databaseId: string;
   /** Start date for metrics query. Defaults to start of current month if not provided. */
-  startDate?: string;
+  startDate?: string | undefined;
   /** End date for metrics query. Will be set to end of day if a future date is provided. Defaults to current date if not provided. */
-  endDate?: string;
+  endDate?: string | undefined;
 }
 export interface GetDatabaseUsageResponsePeriod {
   start: string;
@@ -1713,133 +1194,6 @@ export interface GetDatabaseUsageResponse {
   period: GetDatabaseUsageResponsePeriod;
   metrics: GetDatabaseUsageResponseMetrics;
   generatedAt: string;
-}
-export interface GetDeploymentRequest {
-  deploymentId: string;
-}
-/** Environment variable names present on this compute version. Values are always redacted as "[redacted]" and must not be treated as deployed secret values. */
-export type GetDeploymentResponseDataEnvVarsMap = { [key: string]: string | undefined };
-export interface GetDeploymentResponseDataPortMapping {
-  http?: number;
-}
-export interface GetDeploymentResponseData {
-  id: string;
-  type: string;
-  url: string;
-  serviceId: string;
-  foundryVersionId: string;
-  status: string;
-  previewDomain: string | null;
-  /** Environment variable names present on this compute version. Values are always redacted as "[redacted]" and must not be treated as deployed secret values. */
-  envVars?: GetDeploymentResponseDataEnvVarsMap;
-  portMapping?: GetDeploymentResponseDataPortMapping;
-  createdAt: string;
-}
-export interface GetDeploymentResponse {
-  data: GetDeploymentResponseData;
-}
-export interface GetDeploymentLogsRequest {
-  deploymentId: string;
-  tail?: number;
-  from_start?: boolean;
-  cursor?: string;
-}
-export interface GetDeploymentLogsResponse {}
-export interface GetDomainRequest {
-  domainId: string;
-}
-export type GetDomainResponseDataStatus =
-  | "pending_dns"
-  | "verifying"
-  | "verified_routing_blocked"
-  | "provisioning_tls"
-  | "active"
-  | "failed"
-  | "removing";
-export type GetDomainResponseDataFailureCategory = "dns" | "acme" | "storage" | "unknown";
-export type GetDomainResponseDataDnsRecordsItem = CreateDomainRetryResponseDataDnsRecordsItem;
-export type GetDomainResponseDataDnsRecordsList =
-  Array<CreateDomainRetryResponseDataDnsRecordsItem>;
-export interface GetDomainResponseData {
-  id: string;
-  type: string;
-  url: string;
-  hostname: string;
-  appId: string;
-  /** Deprecated: use `appId` instead. */
-  computeServiceId: string;
-  status: GetDomainResponseDataStatus;
-  foundryStatus: string;
-  failureReason: string | null;
-  failureCategory: GetDomainResponseDataFailureCategory | null;
-  certExpiresAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  dnsRecords: GetDomainResponseDataDnsRecordsList;
-}
-export interface GetDomainResponse {
-  data: GetDomainResponseData;
-}
-export interface GetDomainOwnershipRequest {
-  domainOwnershipId: string;
-}
-export type GetDomainOwnershipResponseDataVerification =
-  CreateWorkspaceDomainOwnershipResponseDataVerification;
-export type GetDomainOwnershipResponseData = CreateWorkspaceDomainOwnershipResponseData;
-export interface GetDomainOwnershipResponse {
-  data: CreateWorkspaceDomainOwnershipResponseData;
-}
-export interface GetEnvironmentVariableRequest {
-  envVarId: string;
-}
-export type GetEnvironmentVariableResponseDataClass = "production" | "preview";
-export interface GetEnvironmentVariableResponseData {
-  id: string;
-  type: string;
-  url: string;
-  projectId: string;
-  branchId: string | null;
-  class: GetEnvironmentVariableResponseDataClass;
-  key: string;
-  valueKid: string;
-  isManagedBySystem: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-export interface GetEnvironmentVariableResponse {
-  data: GetEnvironmentVariableResponseData;
-}
-export type GetEnvironmentVariablesRequestClass = "production" | "preview";
-export interface GetEnvironmentVariablesRequest {
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-  projectId?: string;
-  class?: GetEnvironmentVariablesRequestClass | (string & {});
-  key?: string;
-  branchId?: string;
-}
-export type GetEnvironmentVariablesResponseDataItemClass = "production" | "preview";
-export interface GetEnvironmentVariablesResponseDataItem {
-  id: string;
-  type: string;
-  url: string;
-  projectId: string;
-  branchId: string | null;
-  class: GetEnvironmentVariablesResponseDataItemClass;
-  key: string;
-  valueKid: string;
-  isManagedBySystem: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-export type GetEnvironmentVariablesResponseDataList =
-  Array<GetEnvironmentVariablesResponseDataItem>;
-export type GetEnvironmentVariablesResponsePagination = GetBucketKeysResponsePagination;
-export interface GetEnvironmentVariablesResponse {
-  data: GetEnvironmentVariablesResponseDataList;
-  pagination: GetBucketKeysResponsePagination;
 }
 export interface GetIntegrationRequest {
   id: string;
@@ -1868,9 +1222,9 @@ export interface GetIntegrationResponse {
 }
 export interface GetIntegrationsRequest {
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
+  limit?: number | undefined;
   workspaceId: string;
 }
 export type GetIntegrationsResponseDataItemScopesList = Array<string>;
@@ -1932,160 +1286,12 @@ export interface GetProjectResponseData {
 export interface GetProjectResponse {
   data: GetProjectResponseData;
 }
-export interface GetProjectBranchAlchemyStateStateStacksRequest {
-  projectId: string;
-  branchId: string;
-}
-export type GetProjectBranchAlchemyStateStateStacksResponseBodyList = Array<string>;
-export type GetProjectBranchAlchemyStateStateStacksResponse =
-  GetProjectBranchAlchemyStateStateStacksResponseBodyList;
-export interface GetProjectBranchAlchemyStateStateStackStageOutputRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-}
-export type GetProjectBranchAlchemyStateStateStackStageOutputResponse = unknown;
-export interface GetProjectBranchAlchemyStateStateStackStageReplacedResourcesRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-}
-export type GetProjectBranchAlchemyStateStateStackStageReplacedResourcesResponseBodyList =
-  Array<unknown>;
-export type GetProjectBranchAlchemyStateStateStackStageReplacedResourcesResponse =
-  GetProjectBranchAlchemyStateStateStackStageReplacedResourcesResponseBodyList;
-export interface GetProjectBranchAlchemyStateStateStackStageResourceRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-  fqn: string;
-}
-export type GetProjectBranchAlchemyStateStateStackStageResourceResponse = unknown;
-export interface GetProjectBranchAlchemyStateStateStackStageResourcesRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-}
-export type GetProjectBranchAlchemyStateStateStackStageResourcesResponseBodyList = Array<string>;
-export type GetProjectBranchAlchemyStateStateStackStageResourcesResponse =
-  GetProjectBranchAlchemyStateStateStackStageResourcesResponseBodyList;
-export interface GetProjectBranchAlchemyStateStateStackStagesRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-}
-export type GetProjectBranchAlchemyStateStateStackStagesResponseBodyList = Array<string>;
-export type GetProjectBranchAlchemyStateStateStackStagesResponse =
-  GetProjectBranchAlchemyStateStateStackStagesResponseBodyList;
-export interface GetProjectBranchAlchemyStateVersionRequest {
-  projectId: string;
-  branchId: string;
-}
-export interface GetProjectBranchAlchemyStateVersionResponse {
-  version: number;
-}
-export interface GetProjectBranchApplicationTopologyRequest {
-  projectId: string;
-  branchId: string;
-}
-export type GetProjectBranchApplicationTopologyResponseDataNodesItemKind =
-  | "module"
-  | "service"
-  | "resource";
-export interface GetProjectBranchApplicationTopologyResponseDataNodesItem {
-  logicalId: string;
-  parentLogicalId: string | null;
-  kind: GetProjectBranchApplicationTopologyResponseDataNodesItemKind;
-  type?: string;
-}
-export type GetProjectBranchApplicationTopologyResponseDataNodesList =
-  Array<GetProjectBranchApplicationTopologyResponseDataNodesItem>;
-export type GetProjectBranchApplicationTopologyResponseDataPortsItemDirection = "in" | "out";
-export interface GetProjectBranchApplicationTopologyResponseDataPortsItem {
-  logicalId: string;
-  direction: GetProjectBranchApplicationTopologyResponseDataPortsItemDirection;
-  name: string;
-  contractKind?: string;
-  contractHash?: string;
-}
-export type GetProjectBranchApplicationTopologyResponseDataPortsList =
-  Array<GetProjectBranchApplicationTopologyResponseDataPortsItem>;
-export type GetProjectBranchApplicationTopologyResponseDataEdgesItemFromDirection = "in" | "out";
-export interface GetProjectBranchApplicationTopologyResponseDataEdgesItemFrom {
-  logicalId: string;
-  direction: GetProjectBranchApplicationTopologyResponseDataEdgesItemFromDirection;
-  name: string;
-}
-export type GetProjectBranchApplicationTopologyResponseDataEdgesItemToDirection = "in" | "out";
-export interface GetProjectBranchApplicationTopologyResponseDataEdgesItemTo {
-  logicalId: string;
-  direction: GetProjectBranchApplicationTopologyResponseDataEdgesItemToDirection;
-  name: string;
-}
-export type GetProjectBranchApplicationTopologyResponseDataEdgesItemFamily =
-  | "communication"
-  | "data";
-export interface GetProjectBranchApplicationTopologyResponseDataEdgesItem {
-  from: GetProjectBranchApplicationTopologyResponseDataEdgesItemFrom;
-  to: GetProjectBranchApplicationTopologyResponseDataEdgesItemTo;
-  family: GetProjectBranchApplicationTopologyResponseDataEdgesItemFamily;
-  style?: string;
-}
-export type GetProjectBranchApplicationTopologyResponseDataEdgesList =
-  Array<GetProjectBranchApplicationTopologyResponseDataEdgesItem>;
-export interface GetProjectBranchApplicationTopologyResponseData {
-  nodes: GetProjectBranchApplicationTopologyResponseDataNodesList;
-  ports: GetProjectBranchApplicationTopologyResponseDataPortsList;
-  edges: GetProjectBranchApplicationTopologyResponseDataEdgesList;
-  contentHash?: string;
-  writtenAt?: string;
-}
-export interface GetProjectBranchApplicationTopologyResponse {
-  data: GetProjectBranchApplicationTopologyResponseData;
-}
-export interface GetProjectBranchesRequest {
-  projectId: string;
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-  gitName?: string;
-  gitNameContains?: string;
-}
-export type GetProjectBranchesResponseDataItemRole = "production" | "preview";
-/** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-export type GetProjectBranchesResponseDataItemProject = CreateBucketResponseDataProject;
-export interface GetProjectBranchesResponseDataItem {
-  id: string;
-  type: string;
-  url: string;
-  gitName: string;
-  isDefault: boolean;
-  role: GetProjectBranchesResponseDataItemRole;
-  createdAt: string;
-  updatedAt: string;
-  /** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-  project: CreateBucketResponseDataProject;
-}
-export type GetProjectBranchesResponseDataList = Array<GetProjectBranchesResponseDataItem>;
-export interface GetProjectBranchesResponsePagination {
-  nextCursor: string | null;
-  hasMore: boolean;
-}
-export interface GetProjectBranchesResponse {
-  data: GetProjectBranchesResponseDataList;
-  pagination: GetProjectBranchesResponsePagination;
-}
 export interface GetProjectDatabasesRequest {
   projectId: string;
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetProjectDatabasesResponseDataItemStatus =
   | "failure"
@@ -2115,7 +1321,7 @@ export interface GetProjectDatabasesResponseDataItemConnectionsItem {
   kind: GetProjectDatabasesResponseDataItemConnectionsItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type GetProjectDatabasesResponseDataItemConnectionsList =
@@ -2153,10 +1359,10 @@ export interface GetProjectDatabasesResponse {
 }
 export interface GetProjectsRequest {
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
-  logicalId?: string;
+  limit?: number | undefined;
+  logicalId?: string | undefined;
 }
 export type GetProjectsResponseDataItemWorkspace = CreateBucketResponseDataProject;
 export type GetProjectsResponseDataItem = GetProjectResponseData;
@@ -2168,7 +1374,7 @@ export interface GetProjectsResponse {
 }
 export type GetRegionsRequestProduct = "postgres" | "accelerate";
 export interface GetRegionsRequest {
-  product?: GetRegionsRequestProduct | (string & {});
+  product?: GetRegionsRequestProduct | (string & {}) | undefined;
 }
 export type GetRegionsResponseDataItemProduct = "postgres" | "accelerate";
 export type GetRegionsResponseDataItemStatus = "available" | "unavailable";
@@ -2177,7 +1383,7 @@ export interface GetRegionsResponseDataItem {
   type: string;
   name: string;
   product: GetRegionsResponseDataItemProduct;
-  status?: GetRegionsResponseDataItemStatus;
+  status?: GetRegionsResponseDataItemStatus | undefined;
 }
 export type GetRegionsResponseDataList = Array<GetRegionsResponseDataItem>;
 export interface GetRegionsResponse {
@@ -2205,252 +1411,25 @@ export type GetRegionsPostgresResponseDataList = Array<GetRegionsPostgresRespons
 export interface GetRegionsPostgresResponse {
   data: GetRegionsPostgresResponseDataList;
 }
-export interface GetScmInstallationRepositoriesRequest {
-  installationId: string;
-  /** Cursor for pagination (opaque, returned from previous response) */
-  cursor?: string;
-  /** Maximum repositories to return (default and max 100). */
-  limit?: number;
-}
-export interface GetScmInstallationRepositoriesResponseDataItem {
-  /** Numeric repository ID assigned by the SCM provider */
-  id: number;
-  type: string;
-  /** Full repository name, e.g. "octocat/hello" */
-  fullName: string;
-  defaultBranch: string;
-  isPrivate: boolean;
-}
-export type GetScmInstallationRepositoriesResponseDataList =
-  Array<GetScmInstallationRepositoriesResponseDataItem>;
-export type GetScmInstallationRepositoriesResponsePagination = GetProjectBranchesResponsePagination;
-export interface GetScmInstallationRepositoriesResponse {
-  data: GetScmInstallationRepositoriesResponseDataList;
-  pagination: GetProjectBranchesResponsePagination;
-}
-export interface GetScmInstallationsRequest {
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-  workspaceId: string;
-  repository?: string;
-}
-export type GetScmInstallationsResponseDataItemProvider = "github";
-export type GetScmInstallationsResponseDataItemAccountType = "user" | "organization";
-export interface GetScmInstallationsResponseDataItem {
-  id: string;
-  type: string;
-  url: string;
-  provider: GetScmInstallationsResponseDataItemProvider;
-  /** Numeric installation ID assigned by the SCM provider */
-  installationId: number;
-  /** Numeric account ID assigned by the SCM provider */
-  accountId: number;
-  accountLogin: string;
-  accountType: GetScmInstallationsResponseDataItemAccountType;
-  suspended: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-export type GetScmInstallationsResponseDataList = Array<GetScmInstallationsResponseDataItem>;
-export type GetScmInstallationsResponsePagination = GetBucketKeysResponsePagination;
-export interface GetScmInstallationsResponse {
-  data: GetScmInstallationsResponseDataList;
-  pagination: GetBucketKeysResponsePagination;
-  hint?: string;
-}
-export interface GetServiceRequest {
-  serviceId: string;
-}
-export type GetServiceResponseDataRegion = CreateDatabaseResponseDataRegion;
-export type GetServiceResponseData = CreateServiceResponseData;
-export interface GetServiceResponse {
-  data: CreateServiceResponseData;
-}
-export interface GetServiceDeploymentsRequest {
-  serviceId: string;
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-}
-export interface GetServiceDeploymentsResponseDataItem {
-  id: string;
-  type: string;
-  url: string;
-  serviceId: string;
-  foundryVersionId: string;
-  createdAt: string;
-}
-export type GetServiceDeploymentsResponseDataList = Array<GetServiceDeploymentsResponseDataItem>;
-export type GetServiceDeploymentsResponsePagination = GetBucketKeysResponsePagination;
-export interface GetServiceDeploymentsResponse {
-  data: GetServiceDeploymentsResponseDataList;
-  pagination: GetBucketKeysResponsePagination;
-}
-export interface GetServiceDomainsRequest {
-  serviceId: string;
-}
-export type GetServiceDomainsResponseDataItemStatus =
-  | "pending_dns"
-  | "verifying"
-  | "verified_routing_blocked"
-  | "provisioning_tls"
-  | "active"
-  | "failed"
-  | "removing";
-export type GetServiceDomainsResponseDataItemFailureCategory =
-  | "dns"
-  | "acme"
-  | "storage"
-  | "unknown";
-export type GetServiceDomainsResponseDataItemDnsRecordsItem =
-  CreateDomainRetryResponseDataDnsRecordsItem;
-export type GetServiceDomainsResponseDataItemDnsRecordsList =
-  Array<CreateDomainRetryResponseDataDnsRecordsItem>;
-export interface GetServiceDomainsResponseDataItem {
-  id: string;
-  type: string;
-  url: string;
-  hostname: string;
-  appId: string;
-  /** Deprecated: use `appId` instead. */
-  computeServiceId: string;
-  status: GetServiceDomainsResponseDataItemStatus;
-  foundryStatus: string;
-  failureReason: string | null;
-  failureCategory: GetServiceDomainsResponseDataItemFailureCategory | null;
-  certExpiresAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  dnsRecords: GetServiceDomainsResponseDataItemDnsRecordsList;
-}
-export type GetServiceDomainsResponseDataList = Array<GetServiceDomainsResponseDataItem>;
-export interface GetServiceDomainsResponsePagination {
-  hasMore: boolean;
-  nextCursor: unknown | null;
-}
-export interface GetServiceDomainsResponse {
-  data: GetServiceDomainsResponseDataList;
-  pagination: GetServiceDomainsResponsePagination;
-}
-export interface GetServicesRequest {
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-  projectId?: string;
-  /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. */
-  logicalId?: string;
-  branchId?: string;
-  branchGitName?: string;
-}
-export type GetServicesResponseDataItemRegion = CreateDatabaseResponseDataRegion;
-export type GetServicesResponseDataItem = CreateServiceResponseData;
-export type GetServicesResponseDataList = Array<CreateServiceResponseData>;
-export type GetServicesResponsePagination = GetBucketKeysResponsePagination;
-export interface GetServicesResponse {
-  data: GetServicesResponseDataList;
-  pagination: GetBucketKeysResponsePagination;
-}
-export interface GetSourceRepositoriesRequest {
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Limit for pagination */
-  limit?: number;
-  projectId: string;
-}
-export type GetSourceRepositoriesResponseDataItemProvider = "github";
-export type GetSourceRepositoriesResponseDataItemStatus = "active" | "archived";
-export interface GetSourceRepositoriesResponseDataItem {
-  id: string;
-  type: string;
-  url: string;
-  repoId: number;
-  provider: GetSourceRepositoriesResponseDataItemProvider;
-  repoFullName: string;
-  defaultBranch: string;
-  isPrivate: boolean;
-  status: GetSourceRepositoriesResponseDataItemStatus;
-  projectId: string;
-  installationId: string;
-  createdAt: string;
-  updatedAt: string;
-}
-export type GetSourceRepositoriesResponseDataList = Array<GetSourceRepositoriesResponseDataItem>;
-export type GetSourceRepositoriesResponsePagination = GetProjectBranchesResponsePagination;
-export interface GetSourceRepositoriesResponse {
-  data: GetSourceRepositoriesResponseDataList;
-  pagination: GetProjectBranchesResponsePagination;
-}
-export interface GetSourceRepositoryRequest {
-  id: string;
-}
-export type GetSourceRepositoryResponseDataProvider = "github";
-export type GetSourceRepositoryResponseDataStatus = "active" | "archived";
-export interface GetSourceRepositoryResponseData {
-  id: string;
-  type: string;
-  url: string;
-  repoId: number;
-  provider: GetSourceRepositoryResponseDataProvider;
-  repoFullName: string;
-  defaultBranch: string;
-  isPrivate: boolean;
-  status: GetSourceRepositoryResponseDataStatus;
-  projectId: string;
-  installationId: string;
-  createdAt: string;
-  updatedAt: string;
-}
-export interface GetSourceRepositoryResponse {
-  data: GetSourceRepositoryResponseData;
-  hint?: string;
-}
 export interface GetWorkspaceRequest {
   id: string;
 }
-export type GetWorkspaceResponseData = CreateWorkspaceResponseData;
+export interface GetWorkspaceResponseData {
+  id: string;
+  type: string;
+  url: string;
+  name: string;
+  createdAt: string;
+}
 export interface GetWorkspaceResponse {
-  data: CreateWorkspaceResponseData;
-}
-export interface GetWorkspaceDomainOwnershipsRequest {
-  workspaceId: string;
-  /** Cursor for pagination */
-  cursor?: string;
-  /** Page size, 1-100 */
-  limit?: number;
-  /** Return only the domain ownership of this domain. */
-  domain?: string;
-}
-export type GetWorkspaceDomainOwnershipsResponseDataItemVerification =
-  CreateWorkspaceDomainOwnershipResponseDataVerification;
-export type GetWorkspaceDomainOwnershipsResponseDataItem =
-  CreateWorkspaceDomainOwnershipResponseData;
-export type GetWorkspaceDomainOwnershipsResponseDataList =
-  Array<CreateWorkspaceDomainOwnershipResponseData>;
-export type GetWorkspaceDomainOwnershipsResponsePagination = GetBucketKeysResponsePagination;
-export interface GetWorkspaceDomainOwnershipsResponse {
-  data: GetWorkspaceDomainOwnershipsResponseDataList;
-  pagination: GetBucketKeysResponsePagination;
-}
-export interface GetWorkspaceDomainOwnershipsVerificationRequest {
-  workspaceId: string;
-  /** An exact hostname such as `shop.example.com`, or a wildcard such as `*.example.com`. */
-  domain: string;
-}
-export type GetWorkspaceDomainOwnershipsVerificationResponseData =
-  CreateWorkspaceDomainOwnershipResponseDataVerification;
-export interface GetWorkspaceDomainOwnershipsVerificationResponse {
-  data: CreateWorkspaceDomainOwnershipResponseDataVerification;
+  data: GetWorkspaceResponseData;
 }
 export interface GetWorkspaceIntegrationsRequest {
   workspaceId: string;
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetWorkspaceIntegrationsResponseDataItemScopesList = Array<string>;
 export type GetWorkspaceIntegrationsResponseDataItemClient = GetIntegrationResponseDataClient;
@@ -2473,12 +1452,12 @@ export interface GetWorkspaceIntegrationsResponse {
 }
 export interface GetWorkspacesRequest {
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Limit for pagination */
-  limit?: number;
+  limit?: number | undefined;
 }
-export type GetWorkspacesResponseDataItem = CreateWorkspaceResponseData;
-export type GetWorkspacesResponseDataList = Array<CreateWorkspaceResponseData>;
+export type GetWorkspacesResponseDataItem = GetWorkspaceResponseData;
+export type GetWorkspacesResponseDataList = Array<GetWorkspaceResponseData>;
 export type GetWorkspacesResponsePagination = GetBucketKeysResponsePagination;
 export interface GetWorkspacesResponse {
   data: GetWorkspacesResponseDataList;
@@ -2487,9 +1466,9 @@ export interface GetWorkspacesResponse {
 export interface GetWorkspaceServiceTokensRequest {
   workspaceId: string;
   /** Cursor for pagination */
-  cursor?: string;
+  cursor?: string | undefined;
   /** Page size, 1-100 */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetWorkspaceServiceTokensResponseDataItemScope = "workspace" | "project";
 export interface GetWorkspaceServiceTokensResponseDataItem {
@@ -2500,7 +1479,7 @@ export interface GetWorkspaceServiceTokensResponseDataItem {
   projectId: string | null;
   valueHint: string;
   createdAt: string;
-  expiresAt?: string | null;
+  expiresAt?: string | null | undefined;
 }
 export type GetWorkspaceServiceTokensResponseDataList =
   Array<GetWorkspaceServiceTokensResponseDataItem>;
@@ -2520,248 +1499,32 @@ export interface GetWorkspaceSubscriptionResponseData {
 export interface GetWorkspaceSubscriptionResponse {
   data: GetWorkspaceSubscriptionResponseData;
 }
-export type PutBuildResourceRequestResourceType =
-  | "project"
-  | "branch"
-  | "database"
-  | "app"
-  | "deployment"
-  | "bucket"
-  | "service_key"
-  | "config_variable";
-/** The strongest effect the build had on the resource. Re-reporting is safe: a weaker action never overwrites a stronger one, so `created` survives a later `acted_on`. */
-export type PutBuildResourceRequestAction = "created" | "acted_on" | "deleted";
-export interface PutBuildResourceRequest {
-  buildId: string;
-  resourceType: PutBuildResourceRequestResourceType | (string & {});
-  resourceId: string;
-  /** The strongest effect the build had on the resource. Re-reporting is safe: a weaker action never overwrites a stronger one, so `created` survives a later `acted_on`. */
-  action: PutBuildResourceRequestAction | (string & {});
-}
-export interface PutBuildResourceResponse {}
-export interface PutProjectBranchAlchemyStateStateStackStageOutputRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-}
-export type PutProjectBranchAlchemyStateStateStackStageOutputResponse = unknown;
-export interface PutProjectBranchAlchemyStateStateStackStageResourceRequest {
-  projectId: string;
-  branchId: string;
-  stack: string;
-  stage: string;
-  fqn: string;
-}
-export type PutProjectBranchAlchemyStateStateStackStageResourceResponse = unknown;
-export type PutProjectBranchApplicationTopologyRequestNodesItemKind =
-  | "module"
-  | "service"
-  | "resource";
-export interface PutProjectBranchApplicationTopologyRequestNodesItem {
-  logicalId: string;
-  parentLogicalId: string | null;
-  kind: PutProjectBranchApplicationTopologyRequestNodesItemKind | (string & {});
-  type?: string;
-}
-export type PutProjectBranchApplicationTopologyRequestNodesList =
-  Array<PutProjectBranchApplicationTopologyRequestNodesItem>;
-export type PutProjectBranchApplicationTopologyRequestPortsItemDirection = "in" | "out";
-export interface PutProjectBranchApplicationTopologyRequestPortsItem {
-  logicalId: string;
-  direction: PutProjectBranchApplicationTopologyRequestPortsItemDirection | (string & {});
-  name: string;
-  contractKind?: string;
-  contractHash?: string;
-}
-export type PutProjectBranchApplicationTopologyRequestPortsList =
-  Array<PutProjectBranchApplicationTopologyRequestPortsItem>;
-export type PutProjectBranchApplicationTopologyRequestEdgesItemFromDirection = "in" | "out";
-export interface PutProjectBranchApplicationTopologyRequestEdgesItemFrom {
-  logicalId: string;
-  direction: PutProjectBranchApplicationTopologyRequestEdgesItemFromDirection | (string & {});
-  name: string;
-}
-export type PutProjectBranchApplicationTopologyRequestEdgesItemToDirection = "in" | "out";
-export interface PutProjectBranchApplicationTopologyRequestEdgesItemTo {
-  logicalId: string;
-  direction: PutProjectBranchApplicationTopologyRequestEdgesItemToDirection | (string & {});
-  name: string;
-}
-export type PutProjectBranchApplicationTopologyRequestEdgesItemFamily = "communication" | "data";
-export interface PutProjectBranchApplicationTopologyRequestEdgesItem {
-  from: PutProjectBranchApplicationTopologyRequestEdgesItemFrom;
-  to: PutProjectBranchApplicationTopologyRequestEdgesItemTo;
-  family: PutProjectBranchApplicationTopologyRequestEdgesItemFamily | (string & {});
-  style?: string;
-}
-export type PutProjectBranchApplicationTopologyRequestEdgesList =
-  Array<PutProjectBranchApplicationTopologyRequestEdgesItem>;
-export interface PutProjectBranchApplicationTopologyRequest {
-  projectId: string;
-  branchId: string;
-  contentHash?: string;
-  nodes: PutProjectBranchApplicationTopologyRequestNodesList;
-  ports: PutProjectBranchApplicationTopologyRequestPortsList;
-  edges: PutProjectBranchApplicationTopologyRequestEdgesList;
-}
-export type PutProjectBranchApplicationTopologyResponseDataNodesItemKind =
-  | "module"
-  | "service"
-  | "resource";
-export interface PutProjectBranchApplicationTopologyResponseDataNodesItem {
-  logicalId: string;
-  parentLogicalId: string | null;
-  kind: PutProjectBranchApplicationTopologyResponseDataNodesItemKind;
-  type?: string;
-}
-export type PutProjectBranchApplicationTopologyResponseDataNodesList =
-  Array<PutProjectBranchApplicationTopologyResponseDataNodesItem>;
-export type PutProjectBranchApplicationTopologyResponseDataPortsItemDirection = "in" | "out";
-export interface PutProjectBranchApplicationTopologyResponseDataPortsItem {
-  logicalId: string;
-  direction: PutProjectBranchApplicationTopologyResponseDataPortsItemDirection;
-  name: string;
-  contractKind?: string;
-  contractHash?: string;
-}
-export type PutProjectBranchApplicationTopologyResponseDataPortsList =
-  Array<PutProjectBranchApplicationTopologyResponseDataPortsItem>;
-export type PutProjectBranchApplicationTopologyResponseDataEdgesItemFromDirection = "in" | "out";
-export interface PutProjectBranchApplicationTopologyResponseDataEdgesItemFrom {
-  logicalId: string;
-  direction: PutProjectBranchApplicationTopologyResponseDataEdgesItemFromDirection;
-  name: string;
-}
-export type PutProjectBranchApplicationTopologyResponseDataEdgesItemToDirection = "in" | "out";
-export interface PutProjectBranchApplicationTopologyResponseDataEdgesItemTo {
-  logicalId: string;
-  direction: PutProjectBranchApplicationTopologyResponseDataEdgesItemToDirection;
-  name: string;
-}
-export type PutProjectBranchApplicationTopologyResponseDataEdgesItemFamily =
-  | "communication"
-  | "data";
-export interface PutProjectBranchApplicationTopologyResponseDataEdgesItem {
-  from: PutProjectBranchApplicationTopologyResponseDataEdgesItemFrom;
-  to: PutProjectBranchApplicationTopologyResponseDataEdgesItemTo;
-  family: PutProjectBranchApplicationTopologyResponseDataEdgesItemFamily;
-  style?: string;
-}
-export type PutProjectBranchApplicationTopologyResponseDataEdgesList =
-  Array<PutProjectBranchApplicationTopologyResponseDataEdgesItem>;
-export interface PutProjectBranchApplicationTopologyResponseData {
-  nodes: PutProjectBranchApplicationTopologyResponseDataNodesList;
-  ports: PutProjectBranchApplicationTopologyResponseDataPortsList;
-  edges: PutProjectBranchApplicationTopologyResponseDataEdgesList;
-  contentHash?: string;
-  writtenAt?: string;
-}
-export interface PutProjectBranchApplicationTopologyResponse {
-  data: PutProjectBranchApplicationTopologyResponseData;
-}
-export interface UpdateBranchRequest {
-  branchId: string;
-  isDefault?: boolean | null;
-}
-export type UpdateBranchResponseDataRole = "production" | "preview";
-/** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-export type UpdateBranchResponseDataProject = CreateBucketResponseDataProject;
-export interface UpdateBranchResponseData {
-  id: string;
-  type: string;
-  url: string;
-  gitName: string;
-  isDefault: boolean;
-  role: UpdateBranchResponseDataRole;
-  createdAt: string;
-  updatedAt: string;
-  /** Thin reference to the parent Project. Member resources are intentionally NOT inlined -- list /v1/databases?branchId=<br_xxx> or /v1/apps?branchId=<br_xxx> instead (see API design principles "Flat and Hierarchical Coexistence"). */
-  project: CreateBucketResponseDataProject;
-}
-export interface UpdateBranchResponse {
-  data: UpdateBranchResponseData;
-}
 export interface UpdateBucketRequest {
   bucketId: string;
   /** New display name for the bucket. A label only: the provider bucket name does not change. */
-  displayName?: string;
+  displayName?: string | undefined;
   /** ID of the branch to move the bucket to. Mutually exclusive with branchGitName. */
-  branchId?: string;
+  branchId?: string | undefined;
   /** Git name of the branch to move the bucket to; the branch is created when it does not exist. Mutually exclusive with branchId. */
-  branchGitName?: string;
+  branchGitName?: string | undefined;
   /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. Send null to clear the logical id. */
-  logicalId?: string | null;
+  logicalId?: string | null | undefined;
 }
 export type UpdateBucketResponseDataProject = CreateBucketResponseDataProject;
 export type UpdateBucketResponseData = CreateBucketResponseData;
 export interface UpdateBucketResponse {
   data: CreateBucketResponseData;
 }
-/** How far the run has got. */
-export type UpdateBuildRequestPhase = "queued" | "build" | "deploy";
-export type UpdateBuildRequestState = "pending" | "running" | "succeeded" | "failed" | "cancelled";
-export interface UpdateBuildRequest {
-  buildId: string;
-  /** How far the run has got. */
-  phase?: UpdateBuildRequestPhase | (string & {});
-  state?: UpdateBuildRequestState | (string & {});
-  /** Name of the step that failed, free text -- step names come from build tooling the platform cannot validate. */
-  failingStep?: string;
-  errorMessage?: string;
-  externalLogUrl?: string;
-  /** Project the build targets. Can be set once and never changed: a reporter that learns the project partway through a deploy may set it, but a value already recorded cannot be changed. */
-  projectId?: string;
-  /** Branch the build targets. Can be set once and never changed, like `projectId`. */
-  branchId?: string;
-  /** Where the deployed app can be reached. Can be set once and never changed, like `projectId`. */
-  deployedUrl?: string;
-  /** Content hash of the application topology this run deploys, as submitted to the application-topology endpoint. A value match, never a reference: equal hashes identify the same graph. Can be set once and never changed, like `projectId`. */
-  applicationTopologyContentHash?: string;
-}
-export type UpdateBuildResponseDataSource = "webhook" | "setup" | "manual" | "ci" | "cli";
-export type UpdateBuildResponseDataState =
-  | "pending"
-  | "running"
-  | "succeeded"
-  | "failed"
-  | "cancelled";
-/** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-export type UpdateBuildResponseDataPhase = "queued" | "build" | "deploy";
-export interface UpdateBuildResponseData {
-  id: string;
-  source: UpdateBuildResponseDataSource;
-  state: UpdateBuildResponseDataState;
-  /** Null when nothing reported a phase; the platform never invents an observation it did not receive. */
-  phase: UpdateBuildResponseDataPhase | null;
-  commitSha: string;
-  branchName: string;
-  /** Repository the build ran against. Set only when the workspace has a live link to it; a reported repository the platform does not know stays null. */
-  gitRepoId: string | null;
-  projectId: string | null;
-  branchId: string | null;
-  externalLogUrl: string | null;
-  deployedUrl: string | null;
-  applicationTopologyContentHash: string | null;
-  errorMessage: string | null;
-  failingStep: string | null;
-  createdAt: string;
-  startedAt: string | null;
-  finishedAt: string | null;
-}
-export interface UpdateBuildResponse {
-  data: UpdateBuildResponseData;
-}
 export interface UpdateDatabaseRequest {
   databaseId: string;
   /** New display name for the database */
-  name?: string;
+  name?: string | undefined;
   /** ID of the Branch to move the database to. Every database belongs to a Branch, so null (detach) is rejected. */
-  branchId?: string | null;
+  branchId?: string | null | undefined;
   /** Git name of the Branch to move the database to; the Branch is created when it does not exist. Mutually exclusive with branchId. Every database belongs to a Branch, so null (detach) is rejected. */
-  branchGitName?: string | null;
+  branchGitName?: string | null | undefined;
   /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. Send null to clear the logical id. */
-  logicalId?: string | null;
+  logicalId?: string | null | undefined;
 }
 export type UpdateDatabaseResponseDataStatus = "failure" | "provisioning" | "ready" | "recovering";
 export type UpdateDatabaseResponseDataConnectionsItemKind = "postgres" | "accelerate";
@@ -2786,7 +1549,7 @@ export interface UpdateDatabaseResponseDataConnectionsItem {
   kind: UpdateDatabaseResponseDataConnectionsItemKind;
   endpoints: CreateDatabaseRestoreResponseDataConnectionsItemEndpoints;
   /** Deprecated: use `endpoints.direct` instead. */
-  directConnection?: CreateConnectionResponseDataDirectConnection | null;
+  directConnection?: CreateConnectionResponseDataDirectConnection | null | undefined;
   database: CreateBucketResponseDataProject;
 }
 export type UpdateDatabaseResponseDataConnectionsList =
@@ -2819,79 +1582,56 @@ export interface UpdateDatabaseResponseData {
 export interface UpdateDatabaseResponse {
   data: UpdateDatabaseResponseData;
 }
-export interface UpdateEnvironmentVariableRequest {
-  envVarId: string;
-  value: string;
-}
-export type UpdateEnvironmentVariableResponseDataClass = "production" | "preview";
-export interface UpdateEnvironmentVariableResponseData {
-  id: string;
-  type: string;
-  url: string;
-  projectId: string;
-  branchId: string | null;
-  class: UpdateEnvironmentVariableResponseDataClass;
-  key: string;
-  valueKid: string;
-  isManagedBySystem: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-export interface UpdateEnvironmentVariableResponse {
-  data: UpdateEnvironmentVariableResponseData;
-}
 export type UpdateProjectRequestSettingsMap = { [key: string]: unknown | undefined };
 export interface UpdateProjectRequest {
   id: string;
-  name?: string;
-  settings?: UpdateProjectRequestSettingsMap;
+  name?: string | undefined;
+  settings?: UpdateProjectRequestSettingsMap | undefined;
 }
 export type UpdateProjectResponseDataWorkspace = CreateBucketResponseDataProject;
 export type UpdateProjectResponseData = GetProjectResponseData;
 export interface UpdateProjectResponse {
   data: GetProjectResponseData;
 }
-export interface UpdateProjectBranchAlchemyStateLeaseRequest {
-  projectId: string;
-  branchId: string;
-  /** Requested lease TTL in seconds. Default 60, clamped to [30, 300]. */
-  ttlSeconds?: number;
+/** DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors. */
+export interface Error404BodyErrorVerification {
+  type: string;
+  /** DNS record name to publish. */
+  name: string;
+  /** DNS record value to publish. */
+  value: string;
+  /** Suggested TTL in seconds. */
+  ttl: number;
 }
-export type UpdateProjectBranchAlchemyStateLeaseResponseData =
-  CreateProjectBranchAlchemyStateLeaseResponseData;
-export interface UpdateProjectBranchAlchemyStateLeaseResponse {
-  data: CreateProjectBranchAlchemyStateLeaseResponseData;
+export interface Error404BodyError {
+  code: string;
+  message: string;
+  hint?: string | undefined;
+  /** DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors. */
+  verification?: Error404BodyErrorVerification | undefined;
 }
-export interface UpdateServiceRequest {
-  serviceId: string;
-  displayName?: string;
-  /** Declared identity of the resource, unique within its branch. Set by the tool that declares the resource. Send null to clear the logical id. */
-  logicalId?: string | null;
-  branchId?: string | null;
-  branchGitName?: string | null;
+export interface Error404Body {
+  error: Error404BodyError;
 }
-export type UpdateServiceResponseDataRegion = CreateDatabaseResponseDataRegion;
-export type UpdateServiceResponseData = CreateServiceResponseData;
-export interface UpdateServiceResponse {
-  data: CreateServiceResponseData;
+export type Error400BodyErrorList = Array<unknown>;
+export interface Error400Body {
+  success: boolean;
+  error: Error400BodyErrorList;
+  data: unknown;
 }
-export type CreateAuthGithubActionsTokenError = BadRequest | PrismaOpError;
-/** Exchange a GitHub Actions OIDC token for a project-scoped service token U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Verifies the GitHub Actions OIDC token and mints a short-lived project-scoped service token. The caller must request the token with audience `prisma-cloud`. Any verification failure returns a generic 401 -- the response never reveals whether a repository is connected. */
-export const createAuthGithubActionsToken: API.OperationMethod<
-  CreateAuthGithubActionsTokenRequest,
-  CreateAuthGithubActionsTokenResponse,
-  CreateAuthGithubActionsTokenError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c110, 0) as any as S.Schema<CreateAuthGithubActionsTokenRequest>,
-  output: __S(1762, __c110, 2) as any as S.Schema<CreateAuthGithubActionsTokenResponse>,
-  errors: [BadRequest, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateAuthGithubActionsToken",
-}));
-
+export type Error409BodyErrorCode2 = "quota-exceeded" | "client-error";
+/** DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors. */
+export type Error409BodyErrorVerification2 = Error404BodyErrorVerification;
+export interface Error409BodyError3 {
+  code: Error409BodyErrorCode2;
+  message: string;
+  hint?: string | undefined;
+  /** DNS record the caller must publish before retrying. Present on `domain-ownership-required` errors. */
+  verification?: Error404BodyErrorVerification | undefined;
+}
+export interface Error409Body3 {
+  error: Error409BodyError3;
+}
 export type CreateBucketError = BadRequest | Forbidden | NotFound | Conflict | PrismaOpError;
 /** Create bucket Creates a new object-store bucket in the specified project. */
 export const createBucket: API.OperationMethod<
@@ -2900,9 +1640,10 @@ export const createBucket: API.OperationMethod<
   CreateBucketError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2048, __c128, 0) as any as S.Schema<CreateBucketRequest>,
-  output: __S(2080, __c130, 0) as any as S.Schema<CreateBucketResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnknownPrismaError],
+  input: __S(440, __c55, 0) as any as S.Schema<CreateBucketRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<CreateBucketResponse>,
+  errors: [BadRequest, Forbidden, NotFound, Conflict],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2917,30 +1658,14 @@ export const createBucketKey: API.OperationMethod<
   CreateBucketKeyError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2288, __c143, 0) as any as S.Schema<CreateBucketKeyRequest>,
-  output: __S(2290, __c143, 2) as any as S.Schema<CreateBucketKeyResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(496, __c62, 0) as any as S.Schema<CreateBucketKeyRequest>,
+  output: __S(498, __c62, 2) as any as S.Schema<CreateBucketKeyResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateBucketKey",
-}));
-
-export type CreateBuildError = BadRequest | NotFound | PrismaOpError;
-/** Report a build U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Records a build any deploy tool is running -- a CI workflow, a deploy script, or Composer from a laptop. The workspace comes from the token, never from the body, which is what lets a build be reported before the project it will create exists. Supplying `runIdentity` makes the call idempotent: a repeat for the same run returns the build already recorded rather than a second one. The response is the same either way; a caller cannot tell whether it created the build or joined one. A build reported with no `runIdentity` has no dedup key, so a client that retries a lost response creates a second build. Supply a `runIdentity` whenever the run has one. */
-export const createBuild: API.OperationMethod<
-  CreateBuildRequest,
-  CreateBuildResponse,
-  CreateBuildError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1, __c0, 1) as any as S.Schema<CreateBuildRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CreateBuildResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateBuild",
 }));
 
 export type CreateConnectionError =
@@ -2956,9 +1681,10 @@ export const createConnection: API.OperationMethod<
   CreateConnectionError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<CreateConnectionRequest>,
-  output: __S(243, __c15, 3) as any as S.Schema<CreateConnectionResponse>,
-  errors: [BadRequest, Conflict, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(504, __c63, 0) as any as S.Schema<CreateConnectionRequest>,
+  output: __S(515, __c64, 3) as any as S.Schema<CreateConnectionResponse>,
+  errors: [BadRequest, Conflict, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2973,9 +1699,10 @@ export const createConnectionRotate: API.OperationMethod<
   CreateConnectionRotateError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<CreateConnectionRotateRequest>,
-  output: __S(243, __c15, 3) as any as S.Schema<CreateConnectionRotateResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(528, __c66, 0) as any as S.Schema<CreateConnectionRotateRequest>,
+  output: __S(515, __c64, 3) as any as S.Schema<CreateConnectionRotateResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -2996,9 +1723,10 @@ export const createDatabase: API.OperationMethod<
   CreateDatabaseError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(401, __c25, 1) as any as S.Schema<CreateDatabaseRequest>,
-  output: __S(404, __c25, 4) as any as S.Schema<CreateDatabaseResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(537, __c67, 1) as any as S.Schema<CreateDatabaseRequest>,
+  output: __S(540, __c67, 4) as any as S.Schema<CreateDatabaseResponse>,
+  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3017,9 +1745,10 @@ export const createDatabaseConnection: API.OperationMethod<
   CreateDatabaseConnectionError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<CreateDatabaseConnectionRequest>,
-  output: __S(243, __c15, 3) as any as S.Schema<CreateDatabaseConnectionResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(24, __c3, 0) as any as S.Schema<CreateDatabaseConnectionRequest>,
+  output: __S(515, __c64, 3) as any as S.Schema<CreateDatabaseConnectionResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3039,96 +1768,14 @@ export const createDatabaseRestore: API.OperationMethod<
   CreateDatabaseRestoreError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<CreateDatabaseRestoreRequest>,
-  output: __S(498, __c31, 2) as any as S.Schema<CreateDatabaseRestoreResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(32, __c4, 0) as any as S.Schema<CreateDatabaseRestoreRequest>,
+  output: __S(34, __c4, 2) as any as S.Schema<CreateDatabaseRestoreResponse>,
+  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateDatabaseRestore",
-}));
-
-export type CreateDeploymentStartError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Start deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Requests VM creation and startup for the deployment. The artifact must be uploaded before calling this endpoint. Returns a preview domain that becomes reachable once the VM is running. Poll the status endpoint until `running` is reached. */
-export const createDeploymentStart: API.OperationMethod<
-  CreateDeploymentStartRequest,
-  CreateDeploymentStartResponse,
-  CreateDeploymentStartError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<CreateDeploymentStartRequest>,
-  output: __S(562, __c35, 2) as any as S.Schema<CreateDeploymentStartResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateDeploymentStart",
-}));
-
-export type CreateDeploymentStopError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Stop deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Requests VM shutdown for the deployment. The deployment record and metadata are retained. Poll the status endpoint until `stopped` is reached. */
-export const createDeploymentStop: API.OperationMethod<
-  CreateDeploymentStopRequest,
-  CreateDeploymentStopResponse,
-  CreateDeploymentStopError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<CreateDeploymentStopRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<CreateDeploymentStopResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateDeploymentStop",
-}));
-
-export type CreateDomainRetryError = BadRequest | Forbidden | NotFound | Conflict | PrismaOpError;
-/** Retry custom domain provisioning U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Retries DNS verification and certificate issuance for a failed or pending domain. Returns 409 if the domain is not yet eligible for retry (e.g. still provisioning). */
-export const createDomainRetry: API.OperationMethod<
-  CreateDomainRetryRequest,
-  CreateDomainRetryResponse,
-  CreateDomainRetryError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<CreateDomainRetryRequest>,
-  output: __S(624, __c39, 0) as any as S.Schema<CreateDomainRetryResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateDomainRetry",
-}));
-
-export type CreateEnvironmentVariableError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Create an environment variable U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Creates a new environment variable in a project's `production` or `preview` environment, or a preview branch override when `branchId` is supplied. Returns 409 if a variable with the same key already exists in that scope -- use PATCH to replace its value. Values are stored encrypted and are not returned by subsequent reads. */
-export const createEnvironmentVariable: API.OperationMethod<
-  CreateEnvironmentVariableRequest,
-  CreateEnvironmentVariableResponse,
-  CreateEnvironmentVariableError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<CreateEnvironmentVariableRequest>,
-  output: __S(672, __c42, 0) as any as S.Schema<CreateEnvironmentVariableResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateEnvironmentVariable",
 }));
 
 export type CreateProjectError = BadRequest | Conflict | UnprocessableEntity | PrismaOpError;
@@ -3139,56 +1786,14 @@ export const createProject: API.OperationMethod<
   CreateProjectError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<CreateProjectRequest>,
-  output: __S(708, __c44, 4) as any as S.Schema<CreateProjectResponse>,
-  errors: [BadRequest, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(64, __c8, 0) as any as S.Schema<CreateProjectRequest>,
+  output: __S(68, __c8, 4) as any as S.Schema<CreateProjectResponse>,
+  errors: [BadRequest, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateProject",
-}));
-
-export type CreateProjectBranchError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Create a branch U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Creates an empty Branch under the specified Project. Buckets, databases, and apps are created separately. The first Branch in a Project is always created with isDefault=true and role=production regardless of the body value. Later Branches are created with role=preview. Setting isDefault=true while another Branch already holds the default atomically swaps the default flag only. */
-export const createProjectBranch: API.OperationMethod<
-  CreateProjectBranchRequest,
-  CreateProjectBranchResponse,
-  CreateProjectBranchError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c46, 0) as any as S.Schema<CreateProjectBranchRequest>,
-  output: __S(752, __c47, 0) as any as S.Schema<CreateProjectBranchResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateProjectBranch",
-}));
-
-export type CreateProjectBranchAlchemyStateLeaseError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Acquire Alchemy deploy lease U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Acquires the deploy lease for a (branch, stack, stage). An expired lease is replaced atomically; a live lease fails fast with 409 naming the current holder -- there is no queueing. Every Alchemy state operation requires a live deploy lease. */
-export const createProjectBranchAlchemyStateLease: API.OperationMethod<
-  CreateProjectBranchAlchemyStateLeaseRequest,
-  CreateProjectBranchAlchemyStateLeaseResponse,
-  CreateProjectBranchAlchemyStateLeaseError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<CreateProjectBranchAlchemyStateLeaseRequest>,
-  output: __S(801, __c50, 1) as any as S.Schema<CreateProjectBranchAlchemyStateLeaseResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateProjectBranchAlchemyStateLease",
 }));
 
 export type CreateProjectDatabaseError =
@@ -3205,9 +1810,10 @@ export const createProjectDatabase: API.OperationMethod<
   CreateProjectDatabaseError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(818, __c51, 2) as any as S.Schema<CreateProjectDatabaseRequest>,
-  output: __S(821, __c51, 5) as any as S.Schema<CreateProjectDatabaseResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(82, __c10, 2) as any as S.Schema<CreateProjectDatabaseRequest>,
+  output: __S(85, __c10, 5) as any as S.Schema<CreateProjectDatabaseResponse>,
+  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3227,222 +1833,14 @@ export const createProjectTransfer: API.OperationMethod<
   CreateProjectTransferError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<CreateProjectTransferRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<CreateProjectTransferResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(88, __c11, 0) as any as S.Schema<CreateProjectTransferRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<CreateProjectTransferResponse>,
+  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateProjectTransfer",
-}));
-
-export type CreateScmInstallationsInstallIntentError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Create an SCM App installation intent U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Creates an installation intent for the given workspace. If an existing installation can be proven to belong to the caller it is linked immediately (`alreadyLinked`); otherwise the response carries a URL the user opens to install the SCM app. Pass `repository` (owner/name) so an installation that already covers it but cannot be linked automatically is detected and explained in `hint`. Currently only `github` is supported. */
-export const createScmInstallationsInstallIntent: API.OperationMethod<
-  CreateScmInstallationsInstallIntentRequest,
-  CreateScmInstallationsInstallIntentResponse,
-  CreateScmInstallationsInstallIntentError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<CreateScmInstallationsInstallIntentRequest>,
-  output: __S(850, __c53, 2) as any as S.Schema<CreateScmInstallationsInstallIntentResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateScmInstallationsInstallIntent",
-}));
-
-export type CreateServiceError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Create service U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Creates a new service under the specified project. The `projectId` is required in the request body. The service is placed in the given region, or the project's default region if omitted (falling back to us-east-1). Returns `409 Conflict` when a service already occupies the slot on the resolved branch, either by name or by `logicalId`; the body includes the existing service's id, name, branch, and logical id, and `conflict` says which attribute clashed. The name is checked first. `logicalId` cannot be combined with `branchGitName`; pass `branchId` instead. */
-export const createService: API.OperationMethod<
-  CreateServiceRequest,
-  CreateServiceResponse,
-  CreateServiceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c54, 0) as any as S.Schema<CreateServiceRequest>,
-  output: __S(880, __c55, 0) as any as S.Schema<CreateServiceResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateService",
-}));
-
-export type CreateServiceDeploymentError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Create deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Creates a new deployment under the specified service. Returns a pre-signed upload URL for the artifact unless `skipCodeUpload` is set (which forks the active promoted deployment's artifact). Environment variables are resolved automatically from the service's attached Branch (production-class templates for the production Branch; preview-class templates for preview Branches). Manage env vars via the `/v1/environment-variables` endpoints, not as part of the deploy payload. */
-export const createServiceDeployment: API.OperationMethod<
-  CreateServiceDeploymentRequest,
-  CreateServiceDeploymentResponse,
-  CreateServiceDeploymentError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(913, __c57, 1) as any as S.Schema<CreateServiceDeploymentRequest>,
-  output: __S(915, __c57, 3) as any as S.Schema<CreateServiceDeploymentResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateServiceDeployment",
-}));
-
-export type CreateServiceDomainError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | DomainOwnershipRequired
-  | DomainDnsNotConfigured
-  | PrismaOpError;
-/** Create a custom domain U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Registers a custom hostname for the service. The hostname must CNAME to the regional switchboard target before DNS verification can succeed. Returns 429 if the service has reached its domain quota (default: 3). */
-export const createServiceDomain: API.OperationMethod<
-  CreateServiceDomainRequest,
-  CreateServiceDomainResponse,
-  CreateServiceDomainError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<CreateServiceDomainRequest>,
-  output: __S(624, __c39, 0) as any as S.Schema<CreateServiceDomainResponse>,
-  errors: [
-    BadRequest,
-    Forbidden,
-    NotFound,
-    Conflict,
-    UnprocessableEntity,
-    DomainOwnershipRequired,
-    DomainDnsNotConfigured,
-    UnknownPrismaError,
-  ],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateServiceDomain",
-}));
-
-export type CreateServicePromoteError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Promote deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Promotes a deployment to be the active deployment behind the service's stable endpoint. The deployment must be running. Returns the service endpoint domain. */
-export const createServicePromote: API.OperationMethod<
-  CreateServicePromoteRequest,
-  CreateServicePromoteResponse,
-  CreateServicePromoteError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<CreateServicePromoteRequest>,
-  output: __S(961, __c60, 1) as any as S.Schema<CreateServicePromoteResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateServicePromote",
-}));
-
-export type CreateServiceRollbackError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Roll a service back to an existing deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Makes any eligible existing deployment live behind the service's stable endpoint (rollback or roll-forward). Unlike promote, a stopped target is started and waited until it is running before the endpoint is switched, so the currently-live deployment keeps serving with zero downtime. Returns the service endpoint domain. */
-export const createServiceRollback: API.OperationMethod<
-  CreateServiceRollbackRequest,
-  CreateServiceRollbackResponse,
-  CreateServiceRollbackError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(976, __c61, 0) as any as S.Schema<CreateServiceRollbackRequest>,
-  output: __S(961, __c60, 1) as any as S.Schema<CreateServiceRollbackResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateServiceRollback",
-}));
-
-export type CreateSourceRepositoryError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Link a source repository to a project U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Links a GitHub repository to a Prisma project via an existing SCM installation. */
-export const createSourceRepository: API.OperationMethod<
-  CreateSourceRepositoryRequest,
-  CreateSourceRepositoryResponse,
-  CreateSourceRepositoryError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c62, 0) as any as S.Schema<CreateSourceRepositoryRequest>,
-  output: __S(1024, __c64, 0) as any as S.Schema<CreateSourceRepositoryResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateSourceRepository",
-}));
-
-export type CreateWorkspaceError = BadRequest | Forbidden | PrismaOpError;
-/** Create a workspace U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Creates a new free-plan workspace owned by the authenticated user. For agent tokens the workspace is created for the agent's sponsor, and the agent's permission policy treats this as an admin action -- under the default policy the sponsor approves it first. */
-export const createWorkspace: API.OperationMethod<
-  CreateWorkspaceRequest,
-  CreateWorkspaceResponse,
-  CreateWorkspaceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1040, __c65, 0) as any as S.Schema<CreateWorkspaceRequest>,
-  output: __S(1056, __c66, 0) as any as S.Schema<CreateWorkspaceResponse>,
-  errors: [BadRequest, Forbidden, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateWorkspace",
-}));
-
-export type CreateWorkspaceDomainOwnershipError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | DomainOwnershipRequired
-  | PrismaOpError;
-/** Prove the workspace owns a domain U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Looks up the domain's verification record and records the workspace's domain ownership when the record carries the workspace's value. A domain the workspace already owns is returned as it is, without a lookup. Read the record to publish from `GET /v1/workspaces/{workspaceId}/domain-ownerships/verification`, or from the 422 this route returns while the record is missing. */
-export const createWorkspaceDomainOwnership: API.OperationMethod<
-  CreateWorkspaceDomainOwnershipRequest,
-  CreateWorkspaceDomainOwnershipResponse,
-  CreateWorkspaceDomainOwnershipError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c68, 0) as any as S.Schema<CreateWorkspaceDomainOwnershipRequest>,
-  output: __S(1104, __c69, 0) as any as S.Schema<CreateWorkspaceDomainOwnershipResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, DomainOwnershipRequired, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateWorkspaceDomainOwnership",
 }));
 
 export type CreateWorkspaceServiceTokenError =
@@ -3457,35 +1855,14 @@ export const createWorkspaceServiceToken: API.OperationMethod<
   CreateWorkspaceServiceTokenError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c72, 0) as any as S.Schema<CreateWorkspaceServiceTokenRequest>,
-  output: __S(1154, __c72, 2) as any as S.Schema<CreateWorkspaceServiceTokenResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(104, __c13, 0) as any as S.Schema<CreateWorkspaceServiceTokenRequest>,
+  output: __S(106, __c13, 2) as any as S.Schema<CreateWorkspaceServiceTokenResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateWorkspaceServiceToken",
-}));
-
-export type DeleteBranchError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Soft-delete a branch U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Soft-deletes a Branch (sets deletedAt). Refuses if the Branch is the Project's current default, the Project's production Branch, or has live members. */
-export const deleteBranch: API.OperationMethod<
-  DeleteBranchRequest,
-  DeleteBranchResponse,
-  DeleteBranchError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1168, __c73, 0) as any as S.Schema<DeleteBranchRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteBranchResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteBranch",
 }));
 
 export type DeleteBucketError = BadRequest | NotFound | PrismaOpError;
@@ -3496,9 +1873,10 @@ export const deleteBucket: API.OperationMethod<
   DeleteBucketError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c74, 0) as any as S.Schema<DeleteBucketRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteBucketResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(112, __c14, 0) as any as S.Schema<DeleteBucketRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteBucketResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3513,9 +1891,10 @@ export const deleteBucketKey: API.OperationMethod<
   DeleteBucketKeyError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1200, __c75, 0) as any as S.Schema<DeleteBucketKeyRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteBucketKeyResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(120, __c15, 0) as any as S.Schema<DeleteBucketKeyRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteBucketKeyResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3530,9 +1909,10 @@ export const deleteConnection: API.OperationMethod<
   DeleteConnectionError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c76, 0) as any as S.Schema<DeleteConnectionRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteConnectionResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(128, __c16, 0) as any as S.Schema<DeleteConnectionRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteConnectionResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3552,85 +1932,14 @@ export const deleteDatabase: API.OperationMethod<
   DeleteDatabaseError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1232, __c77, 0) as any as S.Schema<DeleteDatabaseRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteDatabaseResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(136, __c17, 0) as any as S.Schema<DeleteDatabaseRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteDatabaseResponse>,
+  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteDatabase",
-}));
-
-export type DeleteDeploymentError = BadRequest | Forbidden | NotFound | Conflict | PrismaOpError;
-/** Delete deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Permanently deletes the deployment, its metadata, and any associated VM. The deployment must be stopped or in the `new` state before it can be deleted. */
-export const deleteDeployment: API.OperationMethod<
-  DeleteDeploymentRequest,
-  DeleteDeploymentResponse,
-  DeleteDeploymentError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c78, 0) as any as S.Schema<DeleteDeploymentRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteDeploymentResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteDeployment",
-}));
-
-export type DeleteDomainError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** Delete a custom domain U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Removes a custom domain binding. Authorization is derived from the parent compute service's workspace. */
-export const deleteDomain: API.OperationMethod<
-  DeleteDomainRequest,
-  DeleteDomainResponse,
-  DeleteDomainError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1264, __c79, 0) as any as S.Schema<DeleteDomainRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteDomainResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteDomain",
-}));
-
-export type DeleteDomainOwnershipError = BadRequest | NotFound | PrismaOpError;
-/** Delete a domain ownership U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Removes the workspace's record that it owns the domain. The verification record in DNS is not changed. */
-export const deleteDomainOwnership: API.OperationMethod<
-  DeleteDomainOwnershipRequest,
-  DeleteDomainOwnershipResponse,
-  DeleteDomainOwnershipError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c80, 0) as any as S.Schema<DeleteDomainOwnershipRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteDomainOwnershipResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteDomainOwnership",
-}));
-
-export type DeleteEnvironmentVariableError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Delete an environment variable U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Removes an environment variable. A second delete of the same variable returns 404. */
-export const deleteEnvironmentVariable: API.OperationMethod<
-  DeleteEnvironmentVariableRequest,
-  DeleteEnvironmentVariableResponse,
-  DeleteEnvironmentVariableError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1296, __c81, 0) as any as S.Schema<DeleteEnvironmentVariableRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteEnvironmentVariableResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteEnvironmentVariable",
 }));
 
 export type DeleteIntegrationError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
@@ -3641,9 +1950,10 @@ export const deleteIntegration: API.OperationMethod<
   DeleteIntegrationError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c82, 0) as any as S.Schema<DeleteIntegrationRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteIntegrationResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(144, __c18, 0) as any as S.Schema<DeleteIntegrationRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteIntegrationResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3663,114 +1973,14 @@ export const deleteProject: API.OperationMethod<
   DeleteProjectError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1328, __c83, 0) as any as S.Schema<DeleteProjectRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteProjectResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(152, __c19, 0) as any as S.Schema<DeleteProjectRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteProjectResponse>,
+  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteProject",
-}));
-
-export type DeleteProjectBranchAlchemyStateLeaseError = BadRequest | NotFound | PrismaOpError;
-/** Release Alchemy deploy lease U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Releases the deploy lease addressed by the Alchemy-State-Lease-Id header on clean deploy exit. A missing, replaced, or expired lease returns 404 -- a lost lease at release time is surfaced, not idempotently swallowed. */
-export const deleteProjectBranchAlchemyStateLease: API.OperationMethod<
-  DeleteProjectBranchAlchemyStateLeaseRequest,
-  DeleteProjectBranchAlchemyStateLeaseResponse,
-  DeleteProjectBranchAlchemyStateLeaseError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c84, 0) as any as S.Schema<DeleteProjectBranchAlchemyStateLeaseRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteProjectBranchAlchemyStateLeaseResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteProjectBranchAlchemyStateLease",
-}));
-
-export type DeleteProjectBranchAlchemyStateStateStackError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Delete Alchemy stack state U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Deletes every resource-state and output row of the stack, or only the given stage's rows when the stage query parameter is set. Requires a live deploy lease on the affected stage; without a stage it additionally requires that no other stage of the stack holds a live lease, so one stage's deploy can never delete state another stage's deploy is using. Idempotent. */
-export const deleteProjectBranchAlchemyStateStateStack: API.OperationMethod<
-  DeleteProjectBranchAlchemyStateStateStackRequest,
-  DeleteProjectBranchAlchemyStateStateStackResponse,
-  DeleteProjectBranchAlchemyStateStateStackError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1360, __c85, 0) as any as S.Schema<DeleteProjectBranchAlchemyStateStateStackRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteProjectBranchAlchemyStateStateStackResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteProjectBranchAlchemyStateStateStack",
-}));
-
-export type DeleteProjectBranchAlchemyStateStateStackStageResourceError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Delete Alchemy resource state U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Deletes the resource state row. Idempotent: deleting an absent row also returns 204. */
-export const deleteProjectBranchAlchemyStateStateStackStageResource: API.OperationMethod<
-  DeleteProjectBranchAlchemyStateStateStackStageResourceRequest,
-  DeleteProjectBranchAlchemyStateStateStackStageResourceResponse,
-  DeleteProjectBranchAlchemyStateStateStackStageResourceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    1376,
-    __c86,
-    0,
-  ) as any as S.Schema<DeleteProjectBranchAlchemyStateStateStackStageResourceRequest>,
-  output: __S(
-    592,
-    __c37,
-    0,
-  ) as any as S.Schema<DeleteProjectBranchAlchemyStateStateStackStageResourceResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteProjectBranchAlchemyStateStateStackStageResource",
-}));
-
-export type DeleteServiceError = BadRequest | Forbidden | NotFound | Conflict | PrismaOpError;
-/** Delete service U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Deletes a service. Deployments under the service are deleted before the service is deleted. */
-export const deleteService: API.OperationMethod<
-  DeleteServiceRequest,
-  DeleteServiceResponse,
-  DeleteServiceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1392, __c87, 0) as any as S.Schema<DeleteServiceRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteServiceResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteService",
-}));
-
-export type DeleteSourceRepositoryError = BadRequest | NotFound | PrismaOpError;
-/** Disconnect a source repository U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Disconnects the source repository link. Existing branches and their attached resources are preserved. */
-export const deleteSourceRepository: API.OperationMethod<
-  DeleteSourceRepositoryRequest,
-  DeleteSourceRepositoryResponse,
-  DeleteSourceRepositoryError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c88, 0) as any as S.Schema<DeleteSourceRepositoryRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteSourceRepositoryResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteSourceRepository",
 }));
 
 export type DeleteWorkspaceIntegrationError =
@@ -3785,9 +1995,10 @@ export const deleteWorkspaceIntegration: API.OperationMethod<
   DeleteWorkspaceIntegrationError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1424, __c89, 0) as any as S.Schema<DeleteWorkspaceIntegrationRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteWorkspaceIntegrationResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(160, __c20, 0) as any as S.Schema<DeleteWorkspaceIntegrationRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteWorkspaceIntegrationResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3802,9 +2013,10 @@ export const deleteWorkspaceServiceToken: API.OperationMethod<
   DeleteWorkspaceServiceTokenError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c90, 0) as any as S.Schema<DeleteWorkspaceServiceTokenRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<DeleteWorkspaceServiceTokenResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(168, __c21, 0) as any as S.Schema<DeleteWorkspaceServiceTokenRequest>,
+  output: __S(96, __c12, 0) as any as S.Schema<DeleteWorkspaceServiceTokenResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3819,30 +2031,14 @@ export const getAgentApproval: API.OperationMethod<
   GetAgentApprovalError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1456, __c91, 0) as any as S.Schema<GetAgentApprovalRequest>,
-  output: __S(1457, __c91, 1) as any as S.Schema<GetAgentApprovalResponse>,
-  errors: [NotFound, UnknownPrismaError],
+  input: __S(176, __c22, 0) as any as S.Schema<GetAgentApprovalRequest>,
+  output: __S(177, __c22, 1) as any as S.Schema<GetAgentApprovalResponse>,
+  errors: [NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetAgentApproval",
-}));
-
-export type GetBranchError = BadRequest | NotFound | PrismaOpError;
-/** Get a branch U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a single Branch by ID. Member resources are not inlined -- list them via /v1/databases?branchId= and /v1/apps?branchId=. */
-export const getBranch: API.OperationMethod<
-  GetBranchRequest,
-  GetBranchResponse,
-  GetBranchError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c92, 0) as any as S.Schema<GetBranchRequest>,
-  output: __S(752, __c47, 0) as any as S.Schema<GetBranchResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetBranch",
 }));
 
 export type GetBucketError = BadRequest | NotFound | PrismaOpError;
@@ -3853,9 +2049,10 @@ export const getBucket: API.OperationMethod<
   GetBucketError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1488, __c93, 0) as any as S.Schema<GetBucketRequest>,
-  output: __S(2080, __c130, 0) as any as S.Schema<GetBucketResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(184, __c23, 0) as any as S.Schema<GetBucketRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<GetBucketResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3870,9 +2067,10 @@ export const getBucketKeys: API.OperationMethod<
   GetBucketKeysError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c94, 0) as any as S.Schema<GetBucketKeysRequest>,
-  output: __S(1507, __c94, 3) as any as S.Schema<GetBucketKeysResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(192, __c24, 0) as any as S.Schema<GetBucketKeysRequest>,
+  output: __S(195, __c24, 3) as any as S.Schema<GetBucketKeysResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3887,47 +2085,14 @@ export const getBuckets: API.OperationMethod<
   GetBucketsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c96, 0) as any as S.Schema<GetBucketsRequest>,
-  output: __S(1538, __c96, 2) as any as S.Schema<GetBucketsResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(208, __c26, 0) as any as S.Schema<GetBucketsRequest>,
+  output: __S(210, __c26, 2) as any as S.Schema<GetBucketsResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetBuckets",
-}));
-
-export type GetBuildError = BadRequest | NotFound | PrismaOpError;
-/** Get a build U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns one build with the resources it reported acting on. */
-export const getBuild: API.OperationMethod<
-  GetBuildRequest,
-  GetBuildResponse,
-  GetBuildError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1552, __c97, 0) as any as S.Schema<GetBuildRequest>,
-  output: __S(1556, __c97, 4) as any as S.Schema<GetBuildResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetBuild",
-}));
-
-export type GetBuildsError = BadRequest | NotFound | PrismaOpError;
-/** List builds U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Lists the builds of the caller's workspace, newest first, filtered by project, branch, or state. `cursor` is opaque: pass back the `nextCursor` the previous page returned. */
-export const getBuilds: API.OperationMethod<
-  GetBuildsRequest,
-  GetBuildsResponse,
-  GetBuildsError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1568, __c98, 0) as any as S.Schema<GetBuildsRequest>,
-  output: __S(1570, __c98, 2) as any as S.Schema<GetBuildsResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetBuilds",
 }));
 
 export type GetConnectionError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
@@ -3938,9 +2103,10 @@ export const getConnection: API.OperationMethod<
   GetConnectionError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1584, __c99, 0) as any as S.Schema<GetConnectionRequest>,
-  output: __S(1585, __c99, 1) as any as S.Schema<GetConnectionResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(216, __c27, 0) as any as S.Schema<GetConnectionRequest>,
+  output: __S(217, __c27, 1) as any as S.Schema<GetConnectionResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3955,9 +2121,10 @@ export const getConnections: API.OperationMethod<
   GetConnectionsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c100, 0) as any as S.Schema<GetConnectionsRequest>,
-  output: __S(1616, __c101, 0) as any as S.Schema<GetConnectionsResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(224, __c28, 0) as any as S.Schema<GetConnectionsRequest>,
+  output: __S(232, __c29, 0) as any as S.Schema<GetConnectionsResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3977,9 +2144,10 @@ export const getDatabase: API.OperationMethod<
   GetDatabaseError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c102, 0) as any as S.Schema<GetDatabaseRequest>,
-  output: __S(1635, __c102, 3) as any as S.Schema<GetDatabaseResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(240, __c30, 0) as any as S.Schema<GetDatabaseRequest>,
+  output: __S(243, __c30, 3) as any as S.Schema<GetDatabaseResponse>,
+  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -3994,13 +2162,36 @@ export const getDatabaseBackups: API.OperationMethod<
   GetDatabaseBackupsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1648, __c103, 0) as any as S.Schema<GetDatabaseBackupsRequest>,
-  output: __S(1653, __c103, 5) as any as S.Schema<GetDatabaseBackupsResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(248, __c31, 0) as any as S.Schema<GetDatabaseBackupsRequest>,
+  output: __S(253, __c31, 5) as any as S.Schema<GetDatabaseBackupsResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetDatabaseBackups",
+}));
+
+export type GetDatabaseBackupsPitrError =
+  | BadRequest
+  | NotFound
+  | UnprocessableEntity
+  | PrismaOpError;
+/** Get point in time recovery (PITR) window Returns the oldest and newest time the database can be restored to. To restore, create a database with a `pitr` source. */
+export const getDatabaseBackupsPitr: API.OperationMethod<
+  GetDatabaseBackupsPitrRequest,
+  GetDatabaseBackupsPitrResponse,
+  GetDatabaseBackupsPitrError,
+  PrismaOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(256, __c32, 0) as any as S.Schema<GetDatabaseBackupsPitrRequest>,
+  output: __S(260, __c32, 4) as any as S.Schema<GetDatabaseBackupsPitrResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
+  protocol: PrismaProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetDatabaseBackupsPitr",
 }));
 
 export type GetDatabaseConnectionsError = UnprocessableEntity | PrismaOpError;
@@ -4011,9 +2202,10 @@ export const getDatabaseConnections: API.OperationMethod<
   GetDatabaseConnectionsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c104, 0) as any as S.Schema<GetDatabaseConnectionsRequest>,
-  output: __S(1616, __c101, 0) as any as S.Schema<GetDatabaseConnectionsResponse>,
-  errors: [UnprocessableEntity, UnknownPrismaError],
+  input: __S(264, __c33, 0) as any as S.Schema<GetDatabaseConnectionsRequest>,
+  output: __S(232, __c29, 0) as any as S.Schema<GetDatabaseConnectionsResponse>,
+  errors: [UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4028,9 +2220,10 @@ export const getDatabases: API.OperationMethod<
   GetDatabasesError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1680, __c105, 0) as any as S.Schema<GetDatabasesRequest>,
-  output: __S(1684, __c105, 4) as any as S.Schema<GetDatabasesResponse>,
-  errors: [BadRequest, Forbidden, UnknownPrismaError],
+  input: __S(272, __c34, 0) as any as S.Schema<GetDatabasesRequest>,
+  output: __S(276, __c34, 4) as any as S.Schema<GetDatabasesResponse>,
+  errors: [BadRequest, Forbidden],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4045,123 +2238,14 @@ export const getDatabaseUsage: API.OperationMethod<
   GetDatabaseUsageError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c106, 0) as any as S.Schema<GetDatabaseUsageRequest>,
-  output: __S(1700, __c106, 4) as any as S.Schema<GetDatabaseUsageResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(280, __c35, 0) as any as S.Schema<GetDatabaseUsageRequest>,
+  output: __S(284, __c35, 4) as any as S.Schema<GetDatabaseUsageResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetDatabaseUsage",
-}));
-
-export type GetDeploymentError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** Get deployment U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a deployment by ID, including its current status derived from the underlying VM state. */
-export const getDeployment: API.OperationMethod<
-  GetDeploymentRequest,
-  GetDeploymentResponse,
-  GetDeploymentError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1712, __c107, 0) as any as S.Schema<GetDeploymentRequest>,
-  output: __S(1716, __c107, 4) as any as S.Schema<GetDeploymentResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetDeployment",
-}));
-
-export type GetDeploymentLogsError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** Get deployment logs U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns log output for the specified deployment. Each record is a JSON object with `type: "log"` (log text + byte metadata) or `type: "terminal"` (end-of-page signal with a resume cursor). A plain GET responds with newline-delimited JSON (`application/x-ndjson`): it drains the requested window (`tail`, `from_start`, or `cursor`), ends with a terminal record carrying the cursor for the next page, and closes. Send an `Upgrade: websocket` header to follow the log live instead; a live segment ends after 10 minutes with the same terminal/cursor mechanism. */
-export const getDeploymentLogs: API.OperationMethod<
-  GetDeploymentLogsRequest,
-  GetDeploymentLogsResponse,
-  GetDeploymentLogsError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1728, __c108, 0) as any as S.Schema<GetDeploymentLogsRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<GetDeploymentLogsResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetDeploymentLogs",
-}));
-
-export type GetDomainError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** Get a custom domain U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns details for a custom domain by id. Authorization is derived from the parent compute service's workspace. */
-export const getDomain: API.OperationMethod<
-  GetDomainRequest,
-  GetDomainResponse,
-  GetDomainError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1744, __c109, 0) as any as S.Schema<GetDomainRequest>,
-  output: __S(624, __c39, 0) as any as S.Schema<GetDomainResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetDomain",
-}));
-
-export type GetDomainOwnershipError = BadRequest | NotFound | PrismaOpError;
-/** Get a domain ownership U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a domain the workspace has proved it owns. */
-export const getDomainOwnership: API.OperationMethod<
-  GetDomainOwnershipRequest,
-  GetDomainOwnershipResponse,
-  GetDomainOwnershipError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1776, __c111, 0) as any as S.Schema<GetDomainOwnershipRequest>,
-  output: __S(1104, __c69, 0) as any as S.Schema<GetDomainOwnershipResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetDomainOwnership",
-}));
-
-export type GetEnvironmentVariableError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Get an environment variable U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a single environment variable's metadata. The value is not returned. */
-export const getEnvironmentVariable: API.OperationMethod<
-  GetEnvironmentVariableRequest,
-  GetEnvironmentVariableResponse,
-  GetEnvironmentVariableError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c112, 0) as any as S.Schema<GetEnvironmentVariableRequest>,
-  output: __S(672, __c42, 0) as any as S.Schema<GetEnvironmentVariableResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetEnvironmentVariable",
-}));
-
-export type GetEnvironmentVariablesError =
-  | NotFound
-  | BadRequest
-  | UnprocessableEntity
-  | PrismaOpError;
-/** List environment variables U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a paginated list of environment variables. All filters are optional; combine `projectId`, `class`, and `key` to look up a specific variable by name. */
-export const getEnvironmentVariables: API.OperationMethod<
-  GetEnvironmentVariablesRequest,
-  GetEnvironmentVariablesResponse,
-  GetEnvironmentVariablesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1808, __c113, 0) as any as S.Schema<GetEnvironmentVariablesRequest>,
-  output: __S(1810, __c113, 2) as any as S.Schema<GetEnvironmentVariablesResponse>,
-  errors: [NotFound, BadRequest, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetEnvironmentVariables",
 }));
 
 export type GetIntegrationError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
@@ -4172,9 +2256,10 @@ export const getIntegration: API.OperationMethod<
   GetIntegrationError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c114, 0) as any as S.Schema<GetIntegrationRequest>,
-  output: __S(1825, __c114, 1) as any as S.Schema<GetIntegrationResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(288, __c36, 0) as any as S.Schema<GetIntegrationRequest>,
+  output: __S(289, __c36, 1) as any as S.Schema<GetIntegrationResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4189,9 +2274,10 @@ export const getIntegrations: API.OperationMethod<
   GetIntegrationsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1872, __c117, 0) as any as S.Schema<GetIntegrationsRequest>,
-  output: __S(1889, __c118, 1) as any as S.Schema<GetIntegrationsResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(304, __c38, 0) as any as S.Schema<GetIntegrationsRequest>,
+  output: __S(313, __c39, 1) as any as S.Schema<GetIntegrationsResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4202,9 +2288,10 @@ export type GetMeError = PrismaOpError;
 /** Get current authenticated principal Returns the user, workspace, and credential represented by the current token. */
 export const getMe: API.OperationMethod<GetMeRequest, GetMeResponse, GetMeError, PrismaOpContext> =
   /*@__PURE__*/ API.make(() => ({
-    input: __S(1904, __c119, 0) as any as S.Schema<GetMeRequest>,
-    output: __S(1908, __c119, 4) as any as S.Schema<GetMeResponse>,
-    errors: [UnknownPrismaError],
+    input: __S(320, __c40, 0) as any as S.Schema<GetMeRequest>,
+    output: __S(324, __c40, 4) as any as S.Schema<GetMeResponse>,
+    errors: [],
+    serviceErrors: PrismaServiceErrors,
     protocol: PrismaProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
@@ -4219,230 +2306,14 @@ export const getProject: API.OperationMethod<
   GetProjectError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1920, __c120, 0) as any as S.Schema<GetProjectRequest>,
-  output: __S(1936, __c121, 0) as any as S.Schema<GetProjectResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(328, __c41, 0) as any as S.Schema<GetProjectRequest>,
+  output: __S(344, __c43, 0) as any as S.Schema<GetProjectResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetProject",
-}));
-
-export type GetProjectBranchAlchemyStateStateStacksError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** List Alchemy stacks U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Lists the distinct stack names with state or output rows on the branch. Requires no deploy lease: the stock client's auth probe (checkHttpStateStoreAuth) calls this endpoint bare, and it exposes stack names only. */
-export const getProjectBranchAlchemyStateStateStacks: API.OperationMethod<
-  GetProjectBranchAlchemyStateStateStacksRequest,
-  GetProjectBranchAlchemyStateStateStacksResponse,
-  GetProjectBranchAlchemyStateStateStacksError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(1968, __c123, 0) as any as S.Schema<GetProjectBranchAlchemyStateStateStacksRequest>,
-  output: __S(1984, __c124, 0) as any as S.Schema<GetProjectBranchAlchemyStateStateStacksResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateStateStacks",
-}));
-
-export type GetProjectBranchAlchemyStateStateStackStageOutputError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Get Alchemy stack output U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the stored stack output for the stage, or a JSON null body when absent (the stock client maps null to undefined). */
-export const getProjectBranchAlchemyStateStateStackStageOutput: API.OperationMethod<
-  GetProjectBranchAlchemyStateStateStackStageOutputRequest,
-  GetProjectBranchAlchemyStateStateStackStageOutputResponse,
-  GetProjectBranchAlchemyStateStateStackStageOutputError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    2000,
-    __c125,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageOutputRequest>,
-  output: __S(
-    2016,
-    __c126,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageOutputResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateStateStackStageOutput",
-}));
-
-export type GetProjectBranchAlchemyStateStateStackStageReplacedResourcesError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** List replaced Alchemy resources U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the decrypted resource states of the stage whose status is "replaced". */
-export const getProjectBranchAlchemyStateStateStackStageReplacedResources: API.OperationMethod<
-  GetProjectBranchAlchemyStateStateStackStageReplacedResourcesRequest,
-  GetProjectBranchAlchemyStateStateStackStageReplacedResourcesResponse,
-  GetProjectBranchAlchemyStateStateStackStageReplacedResourcesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    2032,
-    __c127,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageReplacedResourcesRequest>,
-  output: __S(
-    2034,
-    __c127,
-    2,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageReplacedResourcesResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateStateStackStageReplacedResources",
-}));
-
-export type GetProjectBranchAlchemyStateStateStackStageResourceError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Get Alchemy resource state U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the stored resource state, or a JSON null body when absent (the stock client maps null to undefined). */
-export const getProjectBranchAlchemyStateStateStackStageResource: API.OperationMethod<
-  GetProjectBranchAlchemyStateStateStackStageResourceRequest,
-  GetProjectBranchAlchemyStateStateStackStageResourceResponse,
-  GetProjectBranchAlchemyStateStateStackStageResourceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    2112,
-    __c132,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageResourceRequest>,
-  output: __S(
-    2016,
-    __c126,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageResourceResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateStateStackStageResource",
-}));
-
-export type GetProjectBranchAlchemyStateStateStackStageResourcesError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** List Alchemy resources U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Lists the resource FQNs stored for the stage, ordered by FQN. */
-export const getProjectBranchAlchemyStateStateStackStageResources: API.OperationMethod<
-  GetProjectBranchAlchemyStateStateStackStageResourcesRequest,
-  GetProjectBranchAlchemyStateStateStackStageResourcesResponse,
-  GetProjectBranchAlchemyStateStateStackStageResourcesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    2128,
-    __c133,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageResourcesRequest>,
-  output: __S(
-    1984,
-    __c124,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStageResourcesResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateStateStackStageResources",
-}));
-
-export type GetProjectBranchAlchemyStateStateStackStagesError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** List Alchemy stages U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Lists the distinct stage names with state or output rows for the stack. Accepts a live deploy lease on any stage of the stack. */
-export const getProjectBranchAlchemyStateStateStackStages: API.OperationMethod<
-  GetProjectBranchAlchemyStateStateStackStagesRequest,
-  GetProjectBranchAlchemyStateStateStackStagesResponse,
-  GetProjectBranchAlchemyStateStateStackStagesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    2144,
-    __c134,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStagesRequest>,
-  output: __S(
-    1984,
-    __c124,
-    0,
-  ) as any as S.Schema<GetProjectBranchAlchemyStateStateStackStagesResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateStateStackStages",
-}));
-
-export type GetProjectBranchAlchemyStateVersionError = PrismaOpError;
-/** Alchemy state store version U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Unauthenticated contract-version probe served verbatim from the pinned alchemy HttpStateApi contract. Returns the constant only and never inspects the addressed project or branch. */
-export const getProjectBranchAlchemyStateVersion: API.OperationMethod<
-  GetProjectBranchAlchemyStateVersionRequest,
-  GetProjectBranchAlchemyStateVersionResponse,
-  GetProjectBranchAlchemyStateVersionError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2160, __c135, 0) as any as S.Schema<GetProjectBranchAlchemyStateVersionRequest>,
-  output: __S(2161, __c135, 1) as any as S.Schema<GetProjectBranchAlchemyStateVersionResponse>,
-  errors: [UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchAlchemyStateVersion",
-}));
-
-export type GetProjectBranchApplicationTopologyError = BadRequest | NotFound | PrismaOpError;
-/** Get branch topology U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the stored topology graph for the branch -- the same shape Composer submitted. Nodes, ports, and edges are returned in deterministic order. */
-export const getProjectBranchApplicationTopology: API.OperationMethod<
-  GetProjectBranchApplicationTopologyRequest,
-  GetProjectBranchApplicationTopologyResponse,
-  GetProjectBranchApplicationTopologyError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2176, __c136, 0) as any as S.Schema<GetProjectBranchApplicationTopologyRequest>,
-  output: __S(2200, __c137, 8) as any as S.Schema<GetProjectBranchApplicationTopologyResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranchApplicationTopology",
-}));
-
-export type GetProjectBranchesError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
-/** List branches in a project U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the live Branches of a Project. Supports two mutually exclusive filters: ?gitName= (exact match -- at most one row), ?gitNameContains= (case-sensitive substring). Soft-deleted Branches are not returned. Ordered by createdAt ascending. */
-export const getProjectBranches: API.OperationMethod<
-  GetProjectBranchesRequest,
-  GetProjectBranchesResponse,
-  GetProjectBranchesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c138, 0) as any as S.Schema<GetProjectBranchesRequest>,
-  output: __S(2210, __c138, 2) as any as S.Schema<GetProjectBranchesResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetProjectBranches",
 }));
 
 export type GetProjectDatabasesError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
@@ -4453,9 +2324,10 @@ export const getProjectDatabases: API.OperationMethod<
   GetProjectDatabasesError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2224, __c139, 0) as any as S.Schema<GetProjectDatabasesRequest>,
-  output: __S(2228, __c139, 4) as any as S.Schema<GetProjectDatabasesResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(352, __c44, 0) as any as S.Schema<GetProjectDatabasesRequest>,
+  output: __S(356, __c44, 4) as any as S.Schema<GetProjectDatabasesResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4470,9 +2342,10 @@ export const getProjects: API.OperationMethod<
   GetProjectsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c140, 0) as any as S.Schema<GetProjectsRequest>,
-  output: __S(2242, __c140, 2) as any as S.Schema<GetProjectsResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(360, __c45, 0) as any as S.Schema<GetProjectsRequest>,
+  output: __S(362, __c45, 2) as any as S.Schema<GetProjectsResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4487,9 +2360,10 @@ export const getRegions: API.OperationMethod<
   GetRegionsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2256, __c141, 0) as any as S.Schema<GetRegionsRequest>,
-  output: __S(2259, __c141, 3) as any as S.Schema<GetRegionsResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(368, __c46, 0) as any as S.Schema<GetRegionsRequest>,
+  output: __S(371, __c46, 3) as any as S.Schema<GetRegionsResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4504,9 +2378,10 @@ export const getRegionsAccelerate: API.OperationMethod<
   GetRegionsAccelerateError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2272, __c142, 0) as any as S.Schema<GetRegionsAccelerateRequest>,
-  output: __S(2275, __c142, 3) as any as S.Schema<GetRegionsAccelerateResponse>,
-  errors: [UnknownPrismaError],
+  input: __S(376, __c47, 0) as any as S.Schema<GetRegionsAccelerateRequest>,
+  output: __S(379, __c47, 3) as any as S.Schema<GetRegionsAccelerateResponse>,
+  errors: [],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4521,158 +2396,14 @@ export const getRegionsPostgres: API.OperationMethod<
   GetRegionsPostgresError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2304, __c144, 0) as any as S.Schema<GetRegionsPostgresRequest>,
-  output: __S(2307, __c144, 3) as any as S.Schema<GetRegionsPostgresResponse>,
-  errors: [UnknownPrismaError],
+  input: __S(384, __c48, 0) as any as S.Schema<GetRegionsPostgresRequest>,
+  output: __S(387, __c48, 3) as any as S.Schema<GetRegionsPostgresResponse>,
+  errors: [],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetRegionsPostgres",
-}));
-
-export type GetScmInstallationRepositoriesError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** List repositories accessible to an SCM installation U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Lists repositories accessible to the given SCM installation. */
-export const getScmInstallationRepositories: API.OperationMethod<
-  GetScmInstallationRepositoriesRequest,
-  GetScmInstallationRepositoriesResponse,
-  GetScmInstallationRepositoriesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2320, __c145, 0) as any as S.Schema<GetScmInstallationRepositoriesRequest>,
-  output: __S(2323, __c145, 3) as any as S.Schema<GetScmInstallationRepositoriesResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetScmInstallationRepositories",
-}));
-
-export type GetScmInstallationsError = BadRequest | PrismaOpError;
-/** List SCM installations for a workspace U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Lists active SCM installations connected to the given workspace. */
-export const getScmInstallations: API.OperationMethod<
-  GetScmInstallationsRequest,
-  GetScmInstallationsResponse,
-  GetScmInstallationsError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c146, 0) as any as S.Schema<GetScmInstallationsRequest>,
-  output: __S(2339, __c146, 3) as any as S.Schema<GetScmInstallationsResponse>,
-  errors: [BadRequest, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetScmInstallations",
-}));
-
-export type GetServiceError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** Get service U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a service by ID, including its region and active promoted deployment reference. */
-export const getService: API.OperationMethod<
-  GetServiceRequest,
-  GetServiceResponse,
-  GetServiceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2352, __c147, 0) as any as S.Schema<GetServiceRequest>,
-  output: __S(880, __c55, 0) as any as S.Schema<GetServiceResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetService",
-}));
-
-export type GetServiceDeploymentsError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** List deployments U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns all deployments belonging to a service, ordered by creation time (newest first). Supports cursor-based pagination. */
-export const getServiceDeployments: API.OperationMethod<
-  GetServiceDeploymentsRequest,
-  GetServiceDeploymentsResponse,
-  GetServiceDeploymentsError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2368, __c148, 0) as any as S.Schema<GetServiceDeploymentsRequest>,
-  output: __S(2371, __c148, 3) as any as S.Schema<GetServiceDeploymentsResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetServiceDeployments",
-}));
-
-export type GetServiceDomainsError = BadRequest | Forbidden | NotFound | PrismaOpError;
-/** List custom domains for a service U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns all custom domains attached to any deployment of the service. Domains are aggregated across all deployments since Foundry lists per deployment. */
-export const getServiceDomains: API.OperationMethod<
-  GetServiceDomainsRequest,
-  GetServiceDomainsResponse,
-  GetServiceDomainsError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2384, __c149, 0) as any as S.Schema<GetServiceDomainsRequest>,
-  output: __S(2387, __c149, 3) as any as S.Schema<GetServiceDomainsResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetServiceDomains",
-}));
-
-export type GetServicesError =
-  | BadRequest
-  | NotFound
-  | Forbidden
-  | UnprocessableEntity
-  | PrismaOpError;
-/** List services U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns all services the token has access to, ordered by creation time (oldest first). Optionally filter by project ID. Supports cursor-based pagination. */
-export const getServices: API.OperationMethod<
-  GetServicesRequest,
-  GetServicesResponse,
-  GetServicesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2400, __c150, 0) as any as S.Schema<GetServicesRequest>,
-  output: __S(2402, __c150, 2) as any as S.Schema<GetServicesResponse>,
-  errors: [BadRequest, NotFound, Forbidden, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetServices",
-}));
-
-export type GetSourceRepositoriesError = BadRequest | NotFound | PrismaOpError;
-/** List source repositories U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns source repositories linked to a project. Requires projectId query parameter. */
-export const getSourceRepositories: API.OperationMethod<
-  GetSourceRepositoriesRequest,
-  GetSourceRepositoriesResponse,
-  GetSourceRepositoriesError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2416, __c151, 0) as any as S.Schema<GetSourceRepositoriesRequest>,
-  output: __S(2418, __c151, 2) as any as S.Schema<GetSourceRepositoriesResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetSourceRepositories",
-}));
-
-export type GetSourceRepositoryError = BadRequest | NotFound | PrismaOpError;
-/** Get a source repository U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns a single source repository link by ID. */
-export const getSourceRepository: API.OperationMethod<
-  GetSourceRepositoryRequest,
-  GetSourceRepositoryResponse,
-  GetSourceRepositoryError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(2432, __c152, 0) as any as S.Schema<GetSourceRepositoryRequest>,
-  output: __S(1024, __c64, 0) as any as S.Schema<GetSourceRepositoryResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetSourceRepository",
 }));
 
 export type GetWorkspaceError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
@@ -4683,55 +2414,14 @@ export const getWorkspace: API.OperationMethod<
   GetWorkspaceError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2448, __c153, 0) as any as S.Schema<GetWorkspaceRequest>,
-  output: __S(1056, __c66, 0) as any as S.Schema<GetWorkspaceResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(392, __c49, 0) as any as S.Schema<GetWorkspaceRequest>,
+  output: __S(393, __c49, 1) as any as S.Schema<GetWorkspaceResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetWorkspace",
-}));
-
-export type GetWorkspaceDomainOwnershipsError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** List domain ownerships U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the domains the workspace has proved it owns, ordered by id. */
-export const getWorkspaceDomainOwnerships: API.OperationMethod<
-  GetWorkspaceDomainOwnershipsRequest,
-  GetWorkspaceDomainOwnershipsResponse,
-  GetWorkspaceDomainOwnershipsError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c3, 0) as any as S.Schema<GetWorkspaceDomainOwnershipsRequest>,
-  output: __S(50, __c3, 2) as any as S.Schema<GetWorkspaceDomainOwnershipsResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetWorkspaceDomainOwnerships",
-}));
-
-export type GetWorkspaceDomainOwnershipsVerificationError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Get the verification record for a domain U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Returns the TXT record the workspace must publish to prove it owns the domain. Looks nothing up and stores nothing. The record's value is the same for every domain in the workspace. */
-export const getWorkspaceDomainOwnershipsVerification: API.OperationMethod<
-  GetWorkspaceDomainOwnershipsVerificationRequest,
-  GetWorkspaceDomainOwnershipsVerificationResponse,
-  GetWorkspaceDomainOwnershipsVerificationError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(64, __c4, 0) as any as S.Schema<GetWorkspaceDomainOwnershipsVerificationRequest>,
-  output: __S(65, __c4, 1) as any as S.Schema<GetWorkspaceDomainOwnershipsVerificationResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetWorkspaceDomainOwnershipsVerification",
 }));
 
 export type GetWorkspaceIntegrationsError =
@@ -4746,9 +2436,10 @@ export const getWorkspaceIntegrations: API.OperationMethod<
   GetWorkspaceIntegrationsError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c5, 0) as any as S.Schema<GetWorkspaceIntegrationsRequest>,
-  output: __S(1889, __c118, 1) as any as S.Schema<GetWorkspaceIntegrationsResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(408, __c51, 0) as any as S.Schema<GetWorkspaceIntegrationsRequest>,
+  output: __S(313, __c39, 1) as any as S.Schema<GetWorkspaceIntegrationsResponse>,
+  errors: [BadRequest, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4763,9 +2454,10 @@ export const getWorkspaces: API.OperationMethod<
   GetWorkspacesError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<GetWorkspacesRequest>,
-  output: __S(98, __c6, 2) as any as S.Schema<GetWorkspacesResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(416, __c52, 0) as any as S.Schema<GetWorkspacesRequest>,
+  output: __S(418, __c52, 2) as any as S.Schema<GetWorkspacesResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4780,9 +2472,10 @@ export const getWorkspaceServiceTokens: API.OperationMethod<
   GetWorkspaceServiceTokensError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<GetWorkspaceServiceTokensRequest>,
-  output: __S(115, __c7, 3) as any as S.Schema<GetWorkspaceServiceTokensResponse>,
-  errors: [BadRequest, UnknownPrismaError],
+  input: __S(424, __c53, 0) as any as S.Schema<GetWorkspaceServiceTokensRequest>,
+  output: __S(427, __c53, 3) as any as S.Schema<GetWorkspaceServiceTokensResponse>,
+  errors: [BadRequest],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -4797,126 +2490,14 @@ export const getWorkspaceSubscription: API.OperationMethod<
   GetWorkspaceSubscriptionError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<GetWorkspaceSubscriptionRequest>,
-  output: __S(130, __c8, 2) as any as S.Schema<GetWorkspaceSubscriptionResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
+  input: __S(432, __c54, 0) as any as S.Schema<GetWorkspaceSubscriptionRequest>,
+  output: __S(434, __c54, 2) as any as S.Schema<GetWorkspaceSubscriptionResponse>,
+  errors: [BadRequest, NotFound],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetWorkspaceSubscription",
-}));
-
-export type PutBuildResourceError = BadRequest | NotFound | PrismaOpError;
-/** Report a resource a build acted on U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Records that the build created, acted on, or deleted a platform resource -- the provenance a deploy run leaves behind. Idempotent: re-reporting the same resource updates the row rather than adding one, and never weakens the recorded action. The resource must belong to the caller's workspace, and must still be findable: a soft-deleted resource can be reported, but `project`, `database`, `service_key` and `config_variable` leave no row behind, so a build that deletes one must report it before deleting it. Reporting a deployment as `created` also attaches the deployment to the build and records the app it deployed into, both in the same transaction, because a deployment relates its build to that app whether or not the reporter says so. */
-export const putBuildResource: API.OperationMethod<
-  PutBuildResourceRequest,
-  PutBuildResourceResponse,
-  PutBuildResourceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<PutBuildResourceRequest>,
-  output: __S(592, __c37, 0) as any as S.Schema<PutBuildResourceResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "PutBuildResource",
-}));
-
-export type PutProjectBranchAlchemyStateStateStackStageOutputError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Set Alchemy stack output U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Overwrites the stack output for the stage, encrypted at rest, and echoes the stored value. */
-export const putProjectBranchAlchemyStateStateStackStageOutput: API.OperationMethod<
-  PutProjectBranchAlchemyStateStateStackStageOutputRequest,
-  PutProjectBranchAlchemyStateStateStackStageOutputResponse,
-  PutProjectBranchAlchemyStateStateStackStageOutputError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    160,
-    __c10,
-    0,
-  ) as any as S.Schema<PutProjectBranchAlchemyStateStateStackStageOutputRequest>,
-  output: __S(
-    2016,
-    __c126,
-    0,
-  ) as any as S.Schema<PutProjectBranchAlchemyStateStateStackStageOutputResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "PutProjectBranchAlchemyStateStateStackStageOutput",
-}));
-
-export type PutProjectBranchAlchemyStateStateStackStageResourceError =
-  | BadRequest
-  | NotFound
-  | Conflict
-  | PrismaOpError;
-/** Set Alchemy resource state U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Stores the resource state encrypted at rest and echoes the stored value. */
-export const putProjectBranchAlchemyStateStateStackStageResource: API.OperationMethod<
-  PutProjectBranchAlchemyStateStateStackStageResourceRequest,
-  PutProjectBranchAlchemyStateStateStackStageResourceResponse,
-  PutProjectBranchAlchemyStateStateStackStageResourceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    176,
-    __c11,
-    0,
-  ) as any as S.Schema<PutProjectBranchAlchemyStateStateStackStageResourceRequest>,
-  output: __S(
-    2016,
-    __c126,
-    0,
-  ) as any as S.Schema<PutProjectBranchAlchemyStateStateStackStageResourceResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "PutProjectBranchAlchemyStateStateStackStageResource",
-}));
-
-export type PutProjectBranchApplicationTopologyError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Replace branch topology U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Atomically replaces the entire topology for a branch. Composer calls this after Load, before the apply. On error, Composer warns and continues -- the previous topology is preserved. */
-export const putProjectBranchApplicationTopology: API.OperationMethod<
-  PutProjectBranchApplicationTopologyRequest,
-  PutProjectBranchApplicationTopologyResponse,
-  PutProjectBranchApplicationTopologyError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<PutProjectBranchApplicationTopologyRequest>,
-  output: __S(2200, __c137, 8) as any as S.Schema<PutProjectBranchApplicationTopologyResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "PutProjectBranchApplicationTopology",
-}));
-
-export type UpdateBranchError = BadRequest | NotFound | UnprocessableEntity | PrismaOpError;
-/** Update a branch U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Promotes a Branch to be the Project's default. Only isDefault is mutable -- gitName rename and role changes are rejected. */
-export const updateBranch: API.OperationMethod<
-  UpdateBranchRequest,
-  UpdateBranchResponse,
-  UpdateBranchError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<UpdateBranchRequest>,
-  output: __S(752, __c47, 0) as any as S.Schema<UpdateBranchResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "UpdateBranch",
 }));
 
 export type UpdateBucketError =
@@ -4932,30 +2513,14 @@ export const updateBucket: API.OperationMethod<
   UpdateBucketError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c17, 0) as any as S.Schema<UpdateBucketRequest>,
-  output: __S(2080, __c130, 0) as any as S.Schema<UpdateBucketResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(472, __c59, 0) as any as S.Schema<UpdateBucketRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<UpdateBucketResponse>,
+  errors: [BadRequest, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateBucket",
-}));
-
-export type UpdateBuildError = BadRequest | NotFound | Conflict | PrismaOpError;
-/** Update a build U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Records progress on a build. Any holder of the workspace token may patch any field -- the webhook, the CI run and Composer each report the part of a deploy they can see, and the token is the boundary. Reaching `running` stamps `startedAt` and reaching a terminal state stamps `finishedAt`, both only if unset, so re-reporting the same state does not move the clock. Once a build has finished, its state no longer changes: a later report updates the other fields and leaves the state as the finishing report set it. `projectId`, `branchId`, `deployedUrl` and `applicationTopologyContentHash` can each be set once and never changed: a reporter that resolves them partway through a deploy sets them here, but a value already recorded cannot be changed and the attempt is a conflict. Sending the value already recorded is accepted and changes nothing. `projectId` and `branchId` must belong to the caller's workspace, and a branch must belong to the build's project, so a branch from another project is refused. */
-export const updateBuild: API.OperationMethod<
-  UpdateBuildRequest,
-  UpdateBuildResponse,
-  UpdateBuildError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c18, 0) as any as S.Schema<UpdateBuildRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<UpdateBuildResponse>,
-  errors: [BadRequest, NotFound, Conflict, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "UpdateBuild",
 }));
 
 export type UpdateDatabaseError =
@@ -4972,34 +2537,14 @@ export const updateDatabase: API.OperationMethod<
   UpdateDatabaseError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<UpdateDatabaseRequest>,
-  output: __S(307, __c19, 3) as any as S.Schema<UpdateDatabaseResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
+  input: __S(480, __c60, 0) as any as S.Schema<UpdateDatabaseRequest>,
+  output: __S(483, __c60, 3) as any as S.Schema<UpdateDatabaseResponse>,
+  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateDatabase",
-}));
-
-export type UpdateEnvironmentVariableError =
-  | BadRequest
-  | NotFound
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Update an environment variable's value U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Replaces the value of an existing environment variable. Only the value is mutable -- the project, environment, key, and branch are fixed at create-time. */
-export const updateEnvironmentVariable: API.OperationMethod<
-  UpdateEnvironmentVariableRequest,
-  UpdateEnvironmentVariableResponse,
-  UpdateEnvironmentVariableError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<UpdateEnvironmentVariableRequest>,
-  output: __S(672, __c42, 0) as any as S.Schema<UpdateEnvironmentVariableResponse>,
-  errors: [BadRequest, NotFound, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "UpdateEnvironmentVariable",
 }));
 
 export type UpdateProjectError =
@@ -5015,53 +2560,14 @@ export const updateProject: API.OperationMethod<
   UpdateProjectError,
   PrismaOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(337, __c21, 1) as any as S.Schema<UpdateProjectRequest>,
-  output: __S(1936, __c121, 0) as any as S.Schema<UpdateProjectResponse>,
-  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity, UnknownPrismaError],
+  input: __S(489, __c61, 1) as any as S.Schema<UpdateProjectRequest>,
+  output: __S(344, __c43, 0) as any as S.Schema<UpdateProjectResponse>,
+  errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: PrismaServiceErrors,
   protocol: PrismaProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateProject",
-}));
-
-export type UpdateProjectBranchAlchemyStateLeaseError = BadRequest | NotFound | PrismaOpError;
-/** Heartbeat Alchemy deploy lease U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Extends the unexpired deploy lease addressed by the Alchemy-State-Lease-Id header from now. A missing, replaced, or expired lease returns 404 -- the lost-lease signal; an expired lease can never be revived. */
-export const updateProjectBranchAlchemyStateLease: API.OperationMethod<
-  UpdateProjectBranchAlchemyStateLeaseRequest,
-  UpdateProjectBranchAlchemyStateLeaseResponse,
-  UpdateProjectBranchAlchemyStateLeaseError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<UpdateProjectBranchAlchemyStateLeaseRequest>,
-  output: __S(801, __c50, 1) as any as S.Schema<UpdateProjectBranchAlchemyStateLeaseResponse>,
-  errors: [BadRequest, NotFound, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "UpdateProjectBranchAlchemyStateLease",
-}));
-
-export type UpdateServiceError =
-  | BadRequest
-  | Forbidden
-  | NotFound
-  | Conflict
-  | UnprocessableEntity
-  | PrismaOpError;
-/** Update service U+26A0 Experimental endpoint: this API is in active development and may change at any time without notice. U+26A0 Updates the display name, logical id, or branch of a service. `logicalId` cannot be combined with `branchId` or `branchGitName` in one request; move the service first, then set its `logicalId`. */
-export const updateService: API.OperationMethod<
-  UpdateServiceRequest,
-  UpdateServiceResponse,
-  UpdateServiceError,
-  PrismaOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<UpdateServiceRequest>,
-  output: __S(880, __c55, 0) as any as S.Schema<UpdateServiceResponse>,
-  errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity, UnknownPrismaError],
-  protocol: PrismaProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "UpdateService",
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
@@ -5070,35 +2576,41 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          provider: S.String,
-          repositoryId: S.String,
-          runId: S.String,
-          runAttempt: S.Number,
+          type: S.String,
+          name: S.String,
+          value: S.String,
+          ttl: S.Number,
         }),
-      ).annotate({ identifier: "CreateBuildRequestRunIdentity" });
+      ).annotate({ identifier: "Error404BodyErrorVerification" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          source: S.String,
-          commitSha: S.String,
-          branchName: S.String,
-          runIdentity: S.optional(__S(0, __c0, 0)),
-          externalLogUrl: S.optional(S.String),
-          projectId: S.optional(S.String),
-          branchId: S.optional(S.String),
-          applicationTopologyContentHash: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/builds", code: 200 })),
-      ).annotate({ identifier: "CreateBuildRequest" });
+          code: S.String,
+          message: S.String,
+          hint: S.optional(S.String),
+          verification: S.optional(__S(0, __c0, 0)),
+        }),
+      ).annotate({ identifier: "Error404BodyError" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          error: __S(1, __c0, 1),
+        }),
+      ).annotate({ identifier: "Error404Body" });
   }
 }
 function __c1(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(S.Unknown);
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(32, __c2, 0),
+          success: S.Boolean,
+          error: __S(8, __c1, 0),
+          data: S.Unknown,
         }),
-      ).annotate({ identifier: "CreateBuildResponse" });
+      ).annotate({ identifier: "Error400Body" });
   }
 }
 function __c2(j: number): any {
@@ -5106,595 +2618,21 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          source: S.String,
-          state: S.String,
-          phase: S.NullOr(S.String),
-          commitSha: S.String,
-          branchName: S.String,
-          gitRepoId: S.NullOr(S.String),
-          projectId: S.NullOr(S.String),
-          branchId: S.NullOr(S.String),
-          externalLogUrl: S.NullOr(S.String),
-          deployedUrl: S.NullOr(S.String),
-          applicationTopologyContentHash: S.NullOr(S.String),
-          errorMessage: S.NullOr(S.String),
-          failingStep: S.NullOr(S.String),
-          createdAt: S.String,
-          startedAt: S.NullOr(S.String),
-          finishedAt: S.NullOr(S.String),
+          code: S.String,
+          message: S.String,
+          hint: S.optional(S.String),
+          verification: S.optional(__S(0, __c0, 0)),
         }),
-      ).annotate({ identifier: "CreateBuildResponseData" });
+      ).annotate({ identifier: "Error409BodyError3" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          error: __S(16, __c2, 0),
+        }),
+      ).annotate({ identifier: "Error409Body3" });
   }
 }
 function __c3(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          workspaceId: S.String.pipe(T.Label()),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          domain: S.optional(S.String.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/workspaces/{workspaceId}/domain-ownerships",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetWorkspaceDomainOwnershipsRequest" });
-    case 1:
-      return S.Array(__S(1120, __c70, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(49, __c3, 1),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetWorkspaceDomainOwnershipsResponse" });
-  }
-}
-function __c4(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          workspaceId: S.String.pipe(T.Label()),
-          domain: S.String.pipe(T.Query()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/workspaces/{workspaceId}/domain-ownerships/verification",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetWorkspaceDomainOwnershipsVerificationRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1136, __c71, 0),
-        }),
-      ).annotate({ identifier: "GetWorkspaceDomainOwnershipsVerificationResponse" });
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          workspaceId: S.String.pipe(T.Label()),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({ method: "GET", uri: "/v1/workspaces/{workspaceId}/integrations", code: 200 }),
-        ),
-      ).annotate({ identifier: "GetWorkspaceIntegrationsRequest" });
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/workspaces", code: 200 })),
-      ).annotate({ identifier: "GetWorkspacesRequest" });
-    case 1:
-      return S.Array(__S(1072, __c67, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(97, __c6, 1),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetWorkspacesResponse" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          workspaceId: S.String.pipe(T.Label()),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({ method: "GET", uri: "/v1/workspaces/{workspaceId}/service-tokens", code: 200 }),
-        ),
-      ).annotate({ identifier: "GetWorkspaceServiceTokensRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          name: S.String,
-          scope: S.String,
-          projectId: S.NullOr(S.String),
-          valueHint: S.String,
-          createdAt: S.String,
-          expiresAt: S.optional(S.NullOr(S.String)),
-        }),
-      ).annotate({ identifier: "GetWorkspaceServiceTokensResponseDataItem" });
-    case 2:
-      return S.Array(__S(113, __c7, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(114, __c7, 2),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetWorkspaceServiceTokensResponse" });
-  }
-}
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/workspaces/{id}/subscription", code: 200 })),
-      ).annotate({ identifier: "GetWorkspaceSubscriptionRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          planName: S.String,
-          usageBlocked: S.Boolean,
-          upgradeUrl: S.String,
-        }),
-      ).annotate({ identifier: "GetWorkspaceSubscriptionResponseData" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(129, __c8, 1),
-        }),
-      ).annotate({ identifier: "GetWorkspaceSubscriptionResponse" });
-  }
-}
-function __c9(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          buildId: S.String.pipe(T.Label()),
-          resourceType: S.String.pipe(T.Label()),
-          resourceId: S.String.pipe(T.Label()),
-          action: S.String,
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/v1/builds/{buildId}/resources/{resourceType}/{resourceId}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "PutBuildResourceRequest" });
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/output",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "PutProjectBranchAlchemyStateStateStackStageOutputRequest" });
-  }
-}
-function __c11(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-          fqn: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/resources/{fqn}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "PutProjectBranchAlchemyStateStateStackStageResourceRequest" });
-  }
-}
-function __c12(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          contentHash: S.optional(S.String),
-          nodes: __S(2193, __c137, 1),
-          ports: __S(2195, __c137, 3),
-          edges: __S(2198, __c137, 6),
-        }).pipe(
-          T.Http({
-            method: "PUT",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/application-topology",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "PutProjectBranchApplicationTopologyRequest" });
-  }
-}
-function __c13(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          databaseId: S.String,
-          name: S.String,
-        }).pipe(T.Http({ method: "POST", uri: "/v1/connections", code: 200 })),
-      ).annotate({ identifier: "CreateConnectionRequest" });
-  }
-}
-function __c14(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          host: S.String,
-          pass: S.String,
-          user: S.String,
-        }),
-      ).annotate({ identifier: "CreateConnectionResponseDataDirectConnection" });
-  }
-}
-function __c15(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          host: S.String,
-          port: S.Number,
-          connectionString: S.String.pipe(T.SensitiveValue({})),
-        }),
-      ).annotate({ identifier: "CreateConnectionResponseDataEndpointsDirect" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          direct: S.optional(__S(240, __c15, 0)),
-          pooled: S.optional(__S(240, __c15, 0)),
-          accelerate: S.optional(__S(240, __c15, 0)),
-        }),
-      ).annotate({ identifier: "CreateConnectionResponseDataEndpoints" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          createdAt: S.String,
-          kind: S.String,
-          endpoints: __S(241, __c15, 1),
-          connectionString: S.String.pipe(T.SensitiveValue({})),
-          directConnection: S.optional(S.NullOr(__S(224, __c14, 0))),
-          database: __S(2064, __c129, 0),
-          host: S.NullOr(S.String),
-          pass: S.NullOr(S.String),
-          user: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "CreateConnectionResponseData" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(242, __c15, 2),
-        }),
-      ).annotate({ identifier: "CreateConnectionResponse" });
-  }
-}
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          branchId: S.String.pipe(T.Label()),
-          isDefault: S.optional(S.NullOr(S.Boolean)),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/branches/{branchId}", code: 200 })),
-      ).annotate({ identifier: "UpdateBranchRequest" });
-  }
-}
-function __c17(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          bucketId: S.String.pipe(T.Label()),
-          displayName: S.optional(S.String),
-          branchId: S.optional(S.String),
-          branchGitName: S.optional(S.String),
-          logicalId: S.optional(S.NullOr(S.String)),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/buckets/{bucketId}", code: 200 })),
-      ).annotate({ identifier: "UpdateBucketRequest" });
-  }
-}
-function __c18(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          buildId: S.String.pipe(T.Label()),
-          phase: S.optional(S.String),
-          state: S.optional(S.String),
-          failingStep: S.optional(S.String),
-          errorMessage: S.optional(S.String),
-          externalLogUrl: S.optional(S.String),
-          projectId: S.optional(S.String),
-          branchId: S.optional(S.String),
-          deployedUrl: S.optional(S.String),
-          applicationTopologyContentHash: S.optional(S.String),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/builds/{buildId}", code: 200 })),
-      ).annotate({ identifier: "UpdateBuildRequest" });
-  }
-}
-function __c19(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          databaseId: S.String.pipe(T.Label()),
-          name: S.optional(S.String),
-          branchId: S.optional(S.NullOr(S.String)),
-          branchGitName: S.optional(S.NullOr(S.String)),
-          logicalId: S.optional(S.NullOr(S.String)),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/databases/{databaseId}", code: 200 })),
-      ).annotate({ identifier: "UpdateDatabaseRequest" });
-    case 1:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          status: S.String,
-          createdAt: S.String,
-          isDefault: S.Boolean,
-          defaultConnectionId: S.NullOr(S.String),
-          connections: __S(544, __c34, 0),
-          project: __S(2064, __c129, 0),
-          region: S.NullOr(__S(416, __c26, 0)),
-          source: S.NullOr(__S(305, __c19, 1)),
-          branchId: S.NullOr(S.String),
-          logicalId: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "UpdateDatabaseResponseData" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(306, __c19, 2),
-        }),
-      ).annotate({ identifier: "UpdateDatabaseResponse" });
-  }
-}
-function __c20(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          envVarId: S.String.pipe(T.Label()),
-          value: S.String,
-        }).pipe(
-          T.Http({ method: "PATCH", uri: "/v1/environment-variables/{envVarId}", code: 200 }),
-        ),
-      ).annotate({ identifier: "UpdateEnvironmentVariableRequest" });
-  }
-}
-function __c21(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, S.Unknown);
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String.pipe(T.Label()),
-          name: S.optional(S.String),
-          settings: S.optional(__S(336, __c21, 0)),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/projects/{id}", code: 200 })),
-      ).annotate({ identifier: "UpdateProjectRequest" });
-  }
-}
-function __c22(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          ttlSeconds: S.optional(S.Number),
-        }).pipe(
-          T.Http({
-            method: "PATCH",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/lease",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "UpdateProjectBranchAlchemyStateLeaseRequest" });
-  }
-}
-function __c23(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-          displayName: S.optional(S.String),
-          logicalId: S.optional(S.NullOr(S.String)),
-          branchId: S.optional(S.NullOr(S.String)),
-          branchGitName: S.optional(S.NullOr(S.String)),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/services/{serviceId}", code: 200 })),
-      ).annotate({ identifier: "UpdateServiceRequest" });
-  }
-}
-function __c24(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/connections/{id}/rotate", code: 200 })),
-      ).annotate({ identifier: "CreateConnectionRotateRequest" });
-  }
-}
-function __c25(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String,
-          region: S.optional(S.String),
-          name: S.optional(S.String),
-          isDefault: S.optional(S.Boolean),
-          source: S.optional(__S(400, __c25, 0)),
-          branchId: S.optional(S.NullOr(S.String)),
-          branchGitName: S.optional(S.NullOr(S.String)),
-          logicalId: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/databases", code: 200 })),
-      ).annotate({ identifier: "CreateDatabaseRequest" });
-    case 2:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          status: S.String,
-          createdAt: S.String,
-          isDefault: S.Boolean,
-          defaultConnectionId: S.NullOr(S.String),
-          connections: __S(451, __c28, 3),
-          project: __S(2064, __c129, 0),
-          region: S.NullOr(__S(416, __c26, 0)),
-          source: S.NullOr(__S(402, __c25, 2)),
-          branchId: S.NullOr(S.String),
-          logicalId: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "CreateDatabaseResponseData" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(403, __c25, 3),
-        }),
-      ).annotate({ identifier: "CreateDatabaseResponse" });
-  }
-}
-function __c26(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          name: S.String,
-        }),
-      ).annotate({ identifier: "CreateDatabaseResponseDataRegion" });
-  }
-}
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          databaseId: S.String,
-          backupId: S.String,
-        }),
-      ).annotate({ identifier: "CreateDatabaseRequestSourceCase1" });
-  }
-}
-function __c28(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          host: S.String,
-          port: S.Number,
-          connectionString: S.optional(S.String.pipe(T.SensitiveValue({}))),
-        }),
-      ).annotate({ identifier: "CreateDatabaseResponseDataConnectionsItemEndpointsDirect" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          direct: S.optional(__S(448, __c28, 0)),
-          pooled: S.optional(__S(448, __c28, 0)),
-          accelerate: S.optional(__S(448, __c28, 0)),
-        }),
-      ).annotate({ identifier: "CreateDatabaseResponseDataConnectionsItemEndpoints" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          createdAt: S.String,
-          kind: S.String,
-          endpoints: __S(449, __c28, 1),
-          directConnection: S.optional(S.NullOr(__S(224, __c14, 0))),
-          database: __S(2064, __c129, 0),
-        }),
-      ).annotate({ identifier: "CreateDatabaseResponseDataConnectionsItem" });
-    case 3:
-      return S.Array(__S(450, __c28, 2));
-  }
-}
-function __c29(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-        }),
-      ).annotate({ identifier: "CreateDatabaseRequestSourceCase0" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          databaseId: S.String,
-        }),
-      ).annotate({ identifier: "CreateDatabaseRequestSourceCase2" });
-  }
-}
-function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5707,13 +2645,13 @@ function __c30(j: number): any {
       ).annotate({ identifier: "CreateDatabaseConnectionRequest" });
   }
 }
-function __c31(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           targetDatabaseId: S.String.pipe(T.Label()),
-          source: __S(432, __c27, 0),
+          source: __S(552, __c69, 0),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/databases/{targetDatabaseId}/restore", code: 200 }),
         ),
@@ -5729,10 +2667,10 @@ function __c31(j: number): any {
           createdAt: S.String,
           isDefault: S.Boolean,
           defaultConnectionId: S.NullOr(S.String),
-          connections: __S(544, __c34, 0),
-          project: __S(2064, __c129, 0),
-          region: S.NullOr(__S(416, __c26, 0)),
-          source: __S(432, __c27, 0),
+          connections: __S(56, __c7, 0),
+          project: __S(464, __c58, 0),
+          region: S.NullOr(__S(544, __c68, 0)),
+          source: __S(552, __c69, 0),
           branchId: S.NullOr(S.String),
           logicalId: S.NullOr(S.String),
         }),
@@ -5740,12 +2678,12 @@ function __c31(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(497, __c31, 1),
+          data: __S(33, __c4, 1),
         }),
       ).annotate({ identifier: "CreateDatabaseRestoreResponse" });
   }
 }
-function __c32(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5757,14 +2695,14 @@ function __c32(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          direct: S.optional(__S(512, __c32, 0)),
-          pooled: S.optional(__S(512, __c32, 0)),
-          accelerate: S.optional(__S(512, __c32, 0)),
+          direct: S.optional(__S(40, __c5, 0)),
+          pooled: S.optional(__S(40, __c5, 0)),
+          accelerate: S.optional(__S(40, __c5, 0)),
         }),
       ).annotate({ identifier: "CreateDatabaseRestoreResponseDataConnectionsItemEndpoints" });
   }
 }
-function __c33(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5775,156 +2713,20 @@ function __c33(j: number): any {
           name: S.String,
           createdAt: S.String,
           kind: S.String,
-          endpoints: __S(513, __c32, 1),
-          directConnection: S.optional(S.NullOr(__S(224, __c14, 0))),
-          database: __S(2064, __c129, 0),
+          endpoints: __S(41, __c5, 1),
+          directConnection: S.optional(S.NullOr(__S(520, __c65, 0))),
+          database: __S(464, __c58, 0),
         }),
       ).annotate({ identifier: "CreateDatabaseRestoreResponseDataConnectionsItem" });
   }
 }
-function __c34(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(528, __c33, 0));
+      return S.Array(__S(48, __c6, 0));
   }
 }
-function __c35(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          deploymentId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/deployments/{deploymentId}/start", code: 200 })),
-      ).annotate({ identifier: "CreateDeploymentStartRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          previewDomain: S.String,
-        }),
-      ).annotate({ identifier: "CreateDeploymentStartResponseData" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(561, __c35, 1),
-        }),
-      ).annotate({ identifier: "CreateDeploymentStartResponse" });
-  }
-}
-function __c36(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          deploymentId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/deployments/{deploymentId}/stop", code: 200 })),
-      ).annotate({ identifier: "CreateDeploymentStopRequest" });
-  }
-}
-function __c37(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "CreateDeploymentStopResponse" });
-  }
-}
-function __c38(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          domainId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/domains/{domainId}/retry", code: 200 })),
-      ).annotate({ identifier: "CreateDomainRetryRequest" });
-  }
-}
-function __c39(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(642, __c40, 2),
-        }),
-      ).annotate({ identifier: "CreateDomainRetryResponse" });
-  }
-}
-function __c40(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          name: S.String,
-          value: S.String,
-          ttl: S.NullOr(S.Number),
-        }),
-      ).annotate({ identifier: "CreateDomainRetryResponseDataDnsRecordsItem" });
-    case 1:
-      return S.Array(__S(640, __c40, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          hostname: S.String,
-          appId: S.String,
-          computeServiceId: S.String,
-          status: S.String,
-          foundryStatus: S.String,
-          failureReason: S.NullOr(S.String),
-          failureCategory: S.NullOr(S.String),
-          certExpiresAt: S.NullOr(S.String),
-          createdAt: S.String,
-          updatedAt: S.String,
-          dnsRecords: __S(641, __c40, 1),
-        }),
-      ).annotate({ identifier: "CreateDomainRetryResponseData" });
-  }
-}
-function __c41(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String,
-          branchId: S.optional(S.String),
-          class: S.String,
-          key: S.String,
-          value: S.String,
-        }).pipe(T.Http({ method: "POST", uri: "/v1/environment-variables", code: 200 })),
-      ).annotate({ identifier: "CreateEnvironmentVariableRequest" });
-  }
-}
-function __c42(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(688, __c43, 0),
-        }),
-      ).annotate({ identifier: "CreateEnvironmentVariableResponse" });
-  }
-}
-function __c43(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          projectId: S.String,
-          branchId: S.NullOr(S.String),
-          class: S.String,
-          key: S.String,
-          valueKid: S.String,
-          isManagedBySystem: S.Boolean,
-          createdAt: S.String,
-          updatedAt: S.String,
-        }),
-      ).annotate({ identifier: "CreateEnvironmentVariableResponseData" });
-  }
-}
-function __c44(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5937,7 +2739,7 @@ function __c44(j: number): any {
         }).pipe(T.Http({ method: "POST", uri: "/v1/projects", code: 200 })),
       ).annotate({ identifier: "CreateProjectRequest" });
     case 1:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -5949,14 +2751,14 @@ function __c44(j: number): any {
           createdAt: S.String,
           isDefault: S.Boolean,
           defaultConnectionId: S.NullOr(S.String),
-          connections: __S(451, __c28, 3),
-          region: __S(416, __c26, 0),
-          source: S.NullOr(__S(705, __c44, 1)),
+          connections: __S(563, __c70, 3),
+          region: __S(544, __c68, 0),
+          source: S.NullOr(__S(65, __c8, 1)),
           branchId: S.NullOr(S.String),
           logicalId: S.NullOr(S.String),
-          apiKeys: __S(721, __c45, 1),
+          apiKeys: __S(73, __c9, 1),
           connectionString: S.NullOr(S.String).pipe(T.SensitiveValue({})),
-          directConnection: S.NullOr(__S(224, __c14, 0)),
+          directConnection: S.NullOr(__S(520, __c65, 0)),
         }),
       ).annotate({ identifier: "CreateProjectResponseDataDatabase" });
     case 3:
@@ -5969,19 +2771,19 @@ function __c44(j: number): any {
           logicalId: S.NullOr(S.String),
           createdAt: S.String,
           defaultRegion: S.NullOr(S.String),
-          workspace: __S(2064, __c129, 0),
-          database: S.NullOr(__S(706, __c44, 2)),
+          workspace: __S(464, __c58, 0),
+          database: S.NullOr(__S(66, __c8, 2)),
         }),
       ).annotate({ identifier: "CreateProjectResponseData" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(707, __c44, 3),
+          data: __S(67, __c8, 3),
         }),
       ).annotate({ identifier: "CreateProjectResponse" });
   }
 }
-function __c45(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5992,94 +2794,16 @@ function __c45(j: number): any {
           name: S.String,
           createdAt: S.String,
           kind: S.String,
-          endpoints: __S(513, __c32, 1),
+          endpoints: __S(41, __c5, 1),
           connectionString: S.String.pipe(T.SensitiveValue({})),
-          directConnection: S.optional(S.NullOr(__S(224, __c14, 0))),
+          directConnection: S.optional(S.NullOr(__S(520, __c65, 0))),
         }),
       ).annotate({ identifier: "CreateProjectResponseDataDatabaseApiKeysItem" });
     case 1:
-      return S.Array(__S(720, __c45, 0));
+      return S.Array(__S(72, __c9, 0));
   }
 }
-function __c46(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          gitName: S.String,
-          isDefault: S.optional(S.Boolean),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/projects/{projectId}/branches", code: 200 })),
-      ).annotate({ identifier: "CreateProjectBranchRequest" });
-  }
-}
-function __c47(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(768, __c48, 0),
-        }),
-      ).annotate({ identifier: "CreateProjectBranchResponse" });
-  }
-}
-function __c48(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          gitName: S.String,
-          isDefault: S.Boolean,
-          role: S.String,
-          createdAt: S.String,
-          updatedAt: S.String,
-          project: __S(2064, __c129, 0),
-        }),
-      ).annotate({ identifier: "CreateProjectBranchResponseData" });
-  }
-}
-function __c49(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String,
-          stage: S.String,
-          ttlSeconds: S.optional(S.Number),
-          holderDescription: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/lease",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateProjectBranchAlchemyStateLeaseRequest" });
-  }
-}
-function __c50(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          leaseId: S.String,
-          expiresAt: S.String,
-        }),
-      ).annotate({ identifier: "CreateProjectBranchAlchemyStateLeaseResponseData" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(800, __c50, 0),
-        }),
-      ).annotate({ identifier: "CreateProjectBranchAlchemyStateLeaseResponse" });
-  }
-}
-function __c51(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6089,7 +2813,9 @@ function __c51(j: number): any {
         }),
       ).annotate({ identifier: "CreateProjectDatabaseRequestFromDatabase" });
     case 1:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
+      return S.suspend(() =>
+        S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1), __S(576, __c72, 0)]),
+      );
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6097,12 +2823,12 @@ function __c51(j: number): any {
           region: S.optional(S.String),
           name: S.optional(S.String),
           isDefault: S.optional(S.Boolean),
-          fromDatabase: S.optional(__S(816, __c51, 0)),
-          source: S.optional(__S(817, __c51, 1)),
+          fromDatabase: S.optional(__S(80, __c10, 0)),
+          source: S.optional(__S(81, __c10, 1)),
         }).pipe(T.Http({ method: "POST", uri: "/v1/projects/{projectId}/databases", code: 200 })),
       ).annotate({ identifier: "CreateProjectDatabaseRequest" });
     case 3:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -6114,336 +2840,45 @@ function __c51(j: number): any {
           createdAt: S.String,
           isDefault: S.Boolean,
           defaultConnectionId: S.NullOr(S.String),
-          connections: __S(451, __c28, 3),
-          project: __S(2064, __c129, 0),
-          region: __S(416, __c26, 0),
-          source: S.NullOr(__S(819, __c51, 3)),
+          connections: __S(563, __c70, 3),
+          project: __S(464, __c58, 0),
+          region: __S(544, __c68, 0),
+          source: S.NullOr(__S(83, __c10, 3)),
           branchId: S.NullOr(S.String),
           logicalId: S.NullOr(S.String),
-          apiKeys: __S(721, __c45, 1),
+          apiKeys: __S(73, __c9, 1),
           connectionString: S.NullOr(S.String).pipe(T.SensitiveValue({})),
-          directConnection: S.NullOr(__S(224, __c14, 0)),
+          directConnection: S.NullOr(__S(520, __c65, 0)),
         }),
       ).annotate({ identifier: "CreateProjectDatabaseResponseData" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(820, __c51, 4),
+          data: __S(84, __c10, 4),
         }),
       ).annotate({ identifier: "CreateProjectDatabaseResponse" });
   }
 }
-function __c52(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.String.pipe(T.Label()),
-          recipientAccessToken: S.String,
+          recipientAccessToken: S.String.pipe(T.SensitiveValue({})),
         }).pipe(T.Http({ method: "POST", uri: "/v1/projects/{id}/transfer", code: 200 })),
       ).annotate({ identifier: "CreateProjectTransferRequest" });
   }
 }
-function __c53(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          provider: S.String,
-          workspaceId: S.String,
-          repository: S.optional(S.String),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/v1/scm-installations/install-intents", code: 200 }),
-        ),
-      ).annotate({ identifier: "CreateScmInstallationsInstallIntentRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          provider: S.String,
-          workspaceId: S.String,
-          installUrl: S.String,
-          alreadyLinked: S.optional(S.Boolean),
-          accountLogin: S.optional(S.String),
-          hint: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CreateScmInstallationsInstallIntentResponseData" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(849, __c53, 1),
-        }),
-      ).annotate({ identifier: "CreateScmInstallationsInstallIntentResponse" });
+      return S.suspend(() => S.Struct({})).annotate({
+        identifier: "CreateProjectTransferResponse",
+      });
   }
 }
-function __c54(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          displayName: S.String,
-          regionId: S.optional(S.String),
-          branchId: S.optional(S.NullOr(S.String)),
-          branchGitName: S.optional(S.NullOr(S.String)),
-          projectId: S.String,
-          logicalId: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/services", code: 200 })),
-      ).annotate({ identifier: "CreateServiceRequest" });
-  }
-}
-function __c55(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(896, __c56, 0),
-        }),
-      ).annotate({ identifier: "CreateServiceResponse" });
-  }
-}
-function __c56(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          region: __S(416, __c26, 0),
-          projectId: S.String,
-          branchId: S.NullOr(S.String),
-          latestDeploymentId: S.NullOr(S.String),
-          appEndpointDomain: S.String,
-          createdAt: S.String,
-          logicalId: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "CreateServiceResponseData" });
-  }
-}
-function __c57(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          http: S.optional(S.NullOr(S.Number)),
-        }),
-      ).annotate({ identifier: "CreateServiceDeploymentRequestPortMapping" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-          portMapping: S.optional(__S(912, __c57, 0)),
-          skipCodeUpload: S.optional(S.Boolean),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/services/{serviceId}/deployments", code: 200 })),
-      ).annotate({ identifier: "CreateServiceDeploymentRequest" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          foundryVersionId: S.String,
-          uploadUrl: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "CreateServiceDeploymentResponseData" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(914, __c57, 2),
-        }),
-      ).annotate({ identifier: "CreateServiceDeploymentResponse" });
-  }
-}
-function __c58(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-          hostname: S.String,
-        }).pipe(T.Http({ method: "POST", uri: "/v1/services/{serviceId}/domains", code: 200 })),
-      ).annotate({ identifier: "CreateServiceDomainRequest" });
-  }
-}
-function __c59(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-          deploymentId: S.optional(S.String),
-          versionId: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/services/{serviceId}/promote", code: 200 })),
-      ).annotate({ identifier: "CreateServicePromoteRequest" });
-  }
-}
-function __c60(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          appEndpointDomain: S.String,
-          reassignedDomains: S.Number,
-        }),
-      ).annotate({ identifier: "CreateServicePromoteResponseData" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(960, __c60, 0),
-        }),
-      ).annotate({ identifier: "CreateServicePromoteResponse" });
-  }
-}
-function __c61(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-          deploymentId: S.optional(S.String),
-          versionId: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/services/{serviceId}/rollback", code: 200 })),
-      ).annotate({ identifier: "CreateServiceRollbackRequest" });
-  }
-}
-function __c62(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String,
-          provider: S.String,
-          providerRepositoryId: S.Number,
-          installationId: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/source-repositories", code: 200 })),
-      ).annotate({ identifier: "CreateSourceRepositoryRequest" });
-  }
-}
-function __c63(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          repoId: S.Number,
-          provider: S.String,
-          repoFullName: S.String,
-          defaultBranch: S.String,
-          isPrivate: S.Boolean,
-          status: S.String,
-          projectId: S.String,
-          installationId: S.String,
-          createdAt: S.String,
-          updatedAt: S.String,
-        }),
-      ).annotate({ identifier: "CreateSourceRepositoryResponseData" });
-  }
-}
-function __c64(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1008, __c63, 0),
-          hint: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CreateSourceRepositoryResponse" });
-  }
-}
-function __c65(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          displayName: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/workspaces", code: 200 })),
-      ).annotate({ identifier: "CreateWorkspaceRequest" });
-  }
-}
-function __c66(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1072, __c67, 0),
-        }),
-      ).annotate({ identifier: "CreateWorkspaceResponse" });
-  }
-}
-function __c67(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          createdAt: S.String,
-        }),
-      ).annotate({ identifier: "CreateWorkspaceResponseData" });
-  }
-}
-function __c68(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          workspaceId: S.String.pipe(T.Label()),
-          domain: S.String,
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/v1/workspaces/{workspaceId}/domain-ownerships",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateWorkspaceDomainOwnershipRequest" });
-  }
-}
-function __c69(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1120, __c70, 0),
-        }),
-      ).annotate({ identifier: "CreateWorkspaceDomainOwnershipResponse" });
-  }
-}
-function __c70(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          workspaceId: S.String,
-          domain: S.String,
-          verification: __S(1136, __c71, 0),
-          verifiedAt: S.String,
-          createdAt: S.String,
-        }),
-      ).annotate({ identifier: "CreateWorkspaceDomainOwnershipResponseData" });
-  }
-}
-function __c71(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          name: S.String,
-          value: S.String,
-          ttl: S.Number,
-        }),
-      ).annotate({ identifier: "CreateWorkspaceDomainOwnershipResponseDataVerification" });
-  }
-}
-function __c72(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6467,28 +2902,18 @@ function __c72(j: number): any {
           valueHint: S.String,
           createdAt: S.String,
           expiresAt: S.optional(S.NullOr(S.String)),
-          value: S.String,
+          value: S.String.pipe(T.SensitiveValue({})),
         }),
       ).annotate({ identifier: "CreateWorkspaceServiceTokenResponseData" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1153, __c72, 1),
+          data: __S(105, __c13, 1),
         }),
       ).annotate({ identifier: "CreateWorkspaceServiceTokenResponse" });
   }
 }
-function __c73(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          branchId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/v1/branches/{branchId}", code: 200 })),
-      ).annotate({ identifier: "DeleteBranchRequest" });
-  }
-}
-function __c74(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6498,7 +2923,7 @@ function __c74(j: number): any {
       ).annotate({ identifier: "DeleteBucketRequest" });
   }
 }
-function __c75(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6511,7 +2936,7 @@ function __c75(j: number): any {
       ).annotate({ identifier: "DeleteBucketKeyRequest" });
   }
 }
-function __c76(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6521,7 +2946,7 @@ function __c76(j: number): any {
       ).annotate({ identifier: "DeleteConnectionRequest" });
   }
 }
-function __c77(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6531,51 +2956,7 @@ function __c77(j: number): any {
       ).annotate({ identifier: "DeleteDatabaseRequest" });
   }
 }
-function __c78(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          deploymentId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/v1/deployments/{deploymentId}", code: 200 })),
-      ).annotate({ identifier: "DeleteDeploymentRequest" });
-  }
-}
-function __c79(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          domainId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/v1/domains/{domainId}", code: 200 })),
-      ).annotate({ identifier: "DeleteDomainRequest" });
-  }
-}
-function __c80(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          domainOwnershipId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({ method: "DELETE", uri: "/v1/domain-ownerships/{domainOwnershipId}", code: 200 }),
-        ),
-      ).annotate({ identifier: "DeleteDomainOwnershipRequest" });
-  }
-}
-function __c81(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          envVarId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({ method: "DELETE", uri: "/v1/environment-variables/{envVarId}", code: 200 }),
-        ),
-      ).annotate({ identifier: "DeleteEnvironmentVariableRequest" });
-  }
-}
-function __c82(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6585,7 +2966,7 @@ function __c82(j: number): any {
       ).annotate({ identifier: "DeleteIntegrationRequest" });
   }
 }
-function __c83(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6595,83 +2976,7 @@ function __c83(j: number): any {
       ).annotate({ identifier: "DeleteProjectRequest" });
   }
 }
-function __c84(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/lease",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteProjectBranchAlchemyStateLeaseRequest" });
-  }
-}
-function __c85(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.optional(S.String.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteProjectBranchAlchemyStateStateStackRequest" });
-  }
-}
-function __c86(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-          fqn: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/resources/{fqn}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteProjectBranchAlchemyStateStateStackStageResourceRequest" });
-  }
-}
-function __c87(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/v1/services/{serviceId}", code: 200 })),
-      ).annotate({ identifier: "DeleteServiceRequest" });
-  }
-}
-function __c88(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "DELETE", uri: "/v1/source-repositories/{id}", code: 200 })),
-      ).annotate({ identifier: "DeleteSourceRepositoryRequest" });
-  }
-}
-function __c89(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6688,7 +2993,7 @@ function __c89(j: number): any {
       ).annotate({ identifier: "DeleteWorkspaceIntegrationRequest" });
   }
 }
-function __c90(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6705,7 +3010,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "DeleteWorkspaceServiceTokenRequest" });
   }
 }
-function __c91(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6726,17 +3031,7 @@ function __c91(j: number): any {
       ).annotate({ identifier: "GetAgentApprovalResponse" });
   }
 }
-function __c92(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          branchId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/branches/{branchId}", code: 200 })),
-      ).annotate({ identifier: "GetBranchRequest" });
-  }
-}
-function __c93(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6746,7 +3041,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "GetBucketRequest" });
   }
 }
-function __c94(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6768,17 +3063,17 @@ function __c94(j: number): any {
         }),
       ).annotate({ identifier: "GetBucketKeysResponseDataItem" });
     case 2:
-      return S.Array(__S(1505, __c94, 1));
+      return S.Array(__S(193, __c24, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1506, __c94, 2),
-          pagination: __S(1520, __c95, 0),
+          data: __S(194, __c24, 2),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetBucketKeysResponse" });
   }
 }
-function __c95(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6789,7 +3084,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "GetBucketKeysResponsePagination" });
   }
 }
-function __c96(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6803,90 +3098,17 @@ function __c96(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/buckets", code: 200 })),
       ).annotate({ identifier: "GetBucketsRequest" });
     case 1:
-      return S.Array(__S(2096, __c131, 0));
+      return S.Array(__S(448, __c56, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1537, __c96, 1),
-          pagination: __S(1520, __c95, 0),
+          data: __S(209, __c26, 1),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetBucketsResponse" });
   }
 }
-function __c97(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          buildId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/builds/{buildId}", code: 200 })),
-      ).annotate({ identifier: "GetBuildRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          resourceType: S.String,
-          resourceId: S.String,
-          action: S.String,
-          createdAt: S.String,
-        }),
-      ).annotate({ identifier: "GetBuildResponseDataResourcesItem" });
-    case 2:
-      return S.Array(__S(1553, __c97, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          source: S.String,
-          state: S.String,
-          phase: S.NullOr(S.String),
-          commitSha: S.String,
-          branchName: S.String,
-          gitRepoId: S.NullOr(S.String),
-          projectId: S.NullOr(S.String),
-          branchId: S.NullOr(S.String),
-          externalLogUrl: S.NullOr(S.String),
-          deployedUrl: S.NullOr(S.String),
-          applicationTopologyContentHash: S.NullOr(S.String),
-          errorMessage: S.NullOr(S.String),
-          failingStep: S.NullOr(S.String),
-          createdAt: S.String,
-          startedAt: S.NullOr(S.String),
-          finishedAt: S.NullOr(S.String),
-          resources: __S(1554, __c97, 2),
-        }),
-      ).annotate({ identifier: "GetBuildResponseData" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1555, __c97, 3),
-        }),
-      ).annotate({ identifier: "GetBuildResponse" });
-  }
-}
-function __c98(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          projectId: S.optional(S.String.pipe(T.Query())),
-          branchId: S.optional(S.String.pipe(T.Query())),
-          state: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/builds", code: 200 })),
-      ).annotate({ identifier: "GetBuildsRequest" });
-    case 1:
-      return S.Array(__S(32, __c2, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1569, __c98, 1),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetBuildsResponse" });
-  }
-}
-function __c99(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6897,12 +3119,12 @@ function __c99(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(528, __c33, 0),
+          data: __S(48, __c6, 0),
         }),
       ).annotate({ identifier: "GetConnectionResponse" });
   }
 }
-function __c100(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6914,18 +3136,18 @@ function __c100(j: number): any {
       ).annotate({ identifier: "GetConnectionsRequest" });
   }
 }
-function __c101(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          data: __S(544, __c34, 0),
-          pagination: __S(1520, __c95, 0),
+          data: __S(56, __c7, 0),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetConnectionsResponse" });
   }
 }
-function __c102(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6934,7 +3156,7 @@ function __c102(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/databases/{databaseId}", code: 200 })),
       ).annotate({ identifier: "GetDatabaseRequest" });
     case 1:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6946,10 +3168,10 @@ function __c102(j: number): any {
           createdAt: S.String,
           isDefault: S.Boolean,
           defaultConnectionId: S.NullOr(S.String),
-          connections: __S(544, __c34, 0),
-          project: __S(2064, __c129, 0),
-          region: S.NullOr(__S(416, __c26, 0)),
-          source: S.NullOr(__S(1633, __c102, 1)),
+          connections: __S(56, __c7, 0),
+          project: __S(464, __c58, 0),
+          region: S.NullOr(__S(544, __c68, 0)),
+          source: S.NullOr(__S(241, __c30, 1)),
           branchId: S.NullOr(S.String),
           logicalId: S.NullOr(S.String),
         }),
@@ -6957,12 +3179,12 @@ function __c102(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1634, __c102, 2),
+          data: __S(242, __c30, 2),
         }),
       ).annotate({ identifier: "GetDatabaseResponse" });
   }
 }
-function __c103(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6983,7 +3205,7 @@ function __c103(j: number): any {
         }),
       ).annotate({ identifier: "GetDatabaseBackupsResponseDataItem" });
     case 2:
-      return S.Array(__S(1649, __c103, 1));
+      return S.Array(__S(249, __c31, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7000,14 +3222,53 @@ function __c103(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1650, __c103, 2),
-          meta: __S(1651, __c103, 3),
-          pagination: __S(1652, __c103, 4),
+          data: __S(250, __c31, 2),
+          meta: __S(251, __c31, 3),
+          pagination: __S(252, __c31, 4),
         }),
       ).annotate({ identifier: "GetDatabaseBackupsResponse" });
   }
 }
-function __c104(j: number): any {
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          databaseId: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/databases/{databaseId}/backups/pitr", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetDatabaseBackupsPitrRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          oldest: S.String,
+          newest: S.String,
+        }),
+      ).annotate({ identifier: "GetDatabaseBackupsPitrResponseDataWindow" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          window: S.NullOr(__S(257, __c32, 1)),
+        }),
+      ).annotate({ identifier: "GetDatabaseBackupsPitrResponseData" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          backupRetentionDays: S.Number,
+          availableOnPlan: S.Boolean,
+        }),
+      ).annotate({ identifier: "GetDatabaseBackupsPitrResponseMeta" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(258, __c32, 2),
+          meta: __S(259, __c32, 3),
+        }),
+      ).annotate({ identifier: "GetDatabaseBackupsPitrResponse" });
+  }
+}
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7021,7 +3282,7 @@ function __c104(j: number): any {
       ).annotate({ identifier: "GetDatabaseConnectionsRequest" });
   }
 }
-function __c105(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7035,7 +3296,7 @@ function __c105(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/databases", code: 200 })),
       ).annotate({ identifier: "GetDatabasesRequest" });
     case 1:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -7047,26 +3308,26 @@ function __c105(j: number): any {
           createdAt: S.String,
           isDefault: S.Boolean,
           defaultConnectionId: S.NullOr(S.String),
-          connections: __S(544, __c34, 0),
-          project: __S(2064, __c129, 0),
-          region: S.NullOr(__S(416, __c26, 0)),
-          source: S.NullOr(__S(1681, __c105, 1)),
+          connections: __S(56, __c7, 0),
+          project: __S(464, __c58, 0),
+          region: S.NullOr(__S(544, __c68, 0)),
+          source: S.NullOr(__S(273, __c34, 1)),
           branchId: S.NullOr(S.String),
           logicalId: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "GetDatabasesResponseDataItem" });
     case 3:
-      return S.Array(__S(1682, __c105, 2));
+      return S.Array(__S(274, __c34, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1683, __c105, 3),
-          pagination: __S(1520, __c95, 0),
+          data: __S(275, __c34, 3),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetDatabasesResponse" });
   }
 }
-function __c106(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7093,156 +3354,21 @@ function __c106(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          operations: __S(1698, __c106, 2),
-          storage: __S(1698, __c106, 2),
+          operations: __S(282, __c35, 2),
+          storage: __S(282, __c35, 2),
         }),
       ).annotate({ identifier: "GetDatabaseUsageResponseMetrics" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          period: __S(1697, __c106, 1),
-          metrics: __S(1699, __c106, 3),
+          period: __S(281, __c35, 1),
+          metrics: __S(283, __c35, 3),
           generatedAt: S.String,
         }),
       ).annotate({ identifier: "GetDatabaseUsageResponse" });
   }
 }
-function __c107(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          deploymentId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/deployments/{deploymentId}", code: 200 })),
-      ).annotate({ identifier: "GetDeploymentRequest" });
-    case 1:
-      return S.Record(S.String, S.String);
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          http: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "GetDeploymentResponseDataPortMapping" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          serviceId: S.String,
-          foundryVersionId: S.String,
-          status: S.String,
-          previewDomain: S.NullOr(S.String),
-          envVars: S.optional(__S(1713, __c107, 1)),
-          portMapping: S.optional(__S(1714, __c107, 2)),
-          createdAt: S.String,
-        }),
-      ).annotate({ identifier: "GetDeploymentResponseData" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1715, __c107, 3),
-        }),
-      ).annotate({ identifier: "GetDeploymentResponse" });
-  }
-}
-function __c108(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          deploymentId: S.String.pipe(T.Label()),
-          tail: S.optional(S.Number.pipe(T.Query())),
-          from_start: S.optional(S.Boolean.pipe(T.Query(), T.StringEncoded())),
-          cursor: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/deployments/{deploymentId}/logs", code: 200 })),
-      ).annotate({ identifier: "GetDeploymentLogsRequest" });
-  }
-}
-function __c109(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          domainId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/domains/{domainId}", code: 200 })),
-      ).annotate({ identifier: "GetDomainRequest" });
-  }
-}
-function __c110(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          token: S.String,
-          expiresInSeconds: S.optional(S.Number),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/auth/github-actions/token", code: 200 })),
-      ).annotate({ identifier: "CreateAuthGithubActionsTokenRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          value: S.String,
-          expiresAt: S.String,
-          workspaceId: S.String,
-        }),
-      ).annotate({ identifier: "CreateAuthGithubActionsTokenResponseData" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1761, __c110, 1),
-        }),
-      ).annotate({ identifier: "CreateAuthGithubActionsTokenResponse" });
-  }
-}
-function __c111(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          domainOwnershipId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({ method: "GET", uri: "/v1/domain-ownerships/{domainOwnershipId}", code: 200 }),
-        ),
-      ).annotate({ identifier: "GetDomainOwnershipRequest" });
-  }
-}
-function __c112(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          envVarId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/environment-variables/{envVarId}", code: 200 })),
-      ).annotate({ identifier: "GetEnvironmentVariableRequest" });
-  }
-}
-function __c113(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          projectId: S.optional(S.String.pipe(T.Query())),
-          class: S.optional(S.String.pipe(T.Query())),
-          key: S.optional(S.String.pipe(T.Query())),
-          branchId: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/environment-variables", code: 200 })),
-      ).annotate({ identifier: "GetEnvironmentVariablesRequest" });
-    case 1:
-      return S.Array(__S(688, __c43, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1809, __c113, 1),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetEnvironmentVariablesResponse" });
-  }
-}
-function __c114(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7253,14 +3379,16 @@ function __c114(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1842, __c115, 2),
+          data: __S(299, __c37, 3),
         }),
       ).annotate({ identifier: "GetIntegrationResponse" });
   }
 }
-function __c115(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(S.String);
+    case 1:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -7268,7 +3396,7 @@ function __c115(j: number): any {
           createdAt: S.String,
         }),
       ).annotate({ identifier: "GetIntegrationResponseDataClient" });
-    case 1:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -7276,26 +3404,20 @@ function __c115(j: number): any {
           displayName: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "GetIntegrationResponseDataCreatedByUser" });
-    case 2:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           url: S.String,
           createdAt: S.String,
-          scopes: __S(1856, __c116, 0),
-          client: __S(1840, __c115, 0),
-          createdByUser: __S(1841, __c115, 1),
+          scopes: __S(296, __c37, 0),
+          client: __S(297, __c37, 1),
+          createdByUser: __S(298, __c37, 2),
         }),
       ).annotate({ identifier: "GetIntegrationResponseData" });
   }
 }
-function __c116(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c117(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7307,20 +3429,20 @@ function __c117(j: number): any {
       ).annotate({ identifier: "GetIntegrationsRequest" });
   }
 }
-function __c118(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(1842, __c115, 2));
+      return S.Array(__S(299, __c37, 3));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1888, __c118, 0),
-          pagination: __S(1520, __c95, 0),
+          data: __S(312, __c39, 0),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetIntegrationsResponse" });
   }
 }
-function __c119(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7345,20 +3467,20 @@ function __c119(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          user: S.NullOr(__S(1905, __c119, 1)),
-          workspace: S.NullOr(__S(416, __c26, 0)),
-          credential: __S(1906, __c119, 2),
+          user: S.NullOr(__S(321, __c40, 1)),
+          workspace: S.NullOr(__S(544, __c68, 0)),
+          credential: __S(322, __c40, 2),
         }),
       ).annotate({ identifier: "GetMeResponseData" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(1907, __c119, 3),
+          data: __S(323, __c40, 3),
         }),
       ).annotate({ identifier: "GetMeResponse" });
   }
 }
-function __c120(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7368,17 +3490,7 @@ function __c120(j: number): any {
       ).annotate({ identifier: "GetProjectRequest" });
   }
 }
-function __c121(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(1952, __c122, 0),
-        }),
-      ).annotate({ identifier: "GetProjectResponse" });
-  }
-}
-function __c122(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7390,328 +3502,22 @@ function __c122(j: number): any {
           logicalId: S.NullOr(S.String),
           createdAt: S.String,
           defaultRegion: S.NullOr(S.String),
-          workspace: __S(2064, __c129, 0),
+          workspace: __S(464, __c58, 0),
         }),
       ).annotate({ identifier: "GetProjectResponseData" });
   }
 }
-function __c123(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateStateStacksRequest" });
-  }
-}
-function __c124(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => __S(1856, __c116, 0).pipe(T.RawResponseRoot())).annotate({
-        identifier: "GetProjectBranchAlchemyStateStateStacksResponse",
-      });
-  }
-}
-function __c125(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/output",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateStateStackStageOutputRequest" });
-  }
-}
-function __c126(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Unknown.pipe(T.RawResponseRoot())).annotate({
-        identifier: "GetProjectBranchAlchemyStateStateStackStageOutputResponse",
-      });
-  }
-}
-function __c127(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/replaced-resources",
-            code: 200,
-          }),
-        ),
-      ).annotate({
-        identifier: "GetProjectBranchAlchemyStateStateStackStageReplacedResourcesRequest",
-      });
-    case 1:
-      return S.Array(S.Unknown);
-    case 2:
-      return S.suspend(() => __S(2033, __c127, 1).pipe(T.RawResponseRoot())).annotate({
-        identifier: "GetProjectBranchAlchemyStateStateStackStageReplacedResourcesResponse",
-      });
-  }
-}
-function __c128(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String,
-          name: S.optional(S.String),
-          branchId: S.optional(S.String),
-          branchGitName: S.optional(S.String),
-          logicalId: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/buckets", code: 200 })),
-      ).annotate({ identifier: "CreateBucketRequest" });
-  }
-}
-function __c129(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          url: S.String,
-          name: S.String,
+          data: __S(336, __c42, 0),
         }),
-      ).annotate({ identifier: "CreateBucketResponseDataProject" });
+      ).annotate({ identifier: "GetProjectResponse" });
   }
 }
-function __c130(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2096, __c131, 0),
-        }),
-      ).annotate({ identifier: "CreateBucketResponse" });
-  }
-}
-function __c131(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          type: S.String,
-          url: S.String,
-          name: S.String,
-          providerName: S.String,
-          status: S.String,
-          createdAt: S.String,
-          project: __S(2064, __c129, 0),
-          branchId: S.NullOr(S.String),
-          logicalId: S.NullOr(S.String),
-        }),
-      ).annotate({ identifier: "CreateBucketResponseData" });
-  }
-}
-function __c132(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-          fqn: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/resources/{fqn}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateStateStackStageResourceRequest" });
-  }
-}
-function __c133(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-          stage: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages/{stage}/resources",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateStateStackStageResourcesRequest" });
-  }
-}
-function __c134(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-          stack: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/state/stacks/{stack}/stages",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateStateStackStagesRequest" });
-  }
-}
-function __c135(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/alchemy-state/version",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateVersionRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          version: S.Number,
-        }),
-      ).annotate({ identifier: "GetProjectBranchAlchemyStateVersionResponse" });
-  }
-}
-function __c136(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          branchId: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/projects/{projectId}/branches/{branchId}/application-topology",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyRequest" });
-  }
-}
-function __c137(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          logicalId: S.String,
-          parentLogicalId: S.NullOr(S.String),
-          kind: S.String,
-          type: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyResponseDataNodesItem" });
-    case 1:
-      return S.Array(__S(2192, __c137, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          logicalId: S.String,
-          direction: S.String,
-          name: S.String,
-          contractKind: S.optional(S.String),
-          contractHash: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyResponseDataPortsItem" });
-    case 3:
-      return S.Array(__S(2194, __c137, 2));
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          logicalId: S.String,
-          direction: S.String,
-          name: S.String,
-        }),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyResponseDataEdgesItemFrom" });
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          from: __S(2196, __c137, 4),
-          to: __S(2196, __c137, 4),
-          family: S.String,
-          style: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyResponseDataEdgesItem" });
-    case 6:
-      return S.Array(__S(2197, __c137, 5));
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          nodes: __S(2193, __c137, 1),
-          ports: __S(2195, __c137, 3),
-          edges: __S(2198, __c137, 6),
-          contentHash: S.optional(S.String),
-          writtenAt: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyResponseData" });
-    case 8:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2199, __c137, 7),
-        }),
-      ).annotate({ identifier: "GetProjectBranchApplicationTopologyResponse" });
-  }
-}
-function __c138(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          projectId: S.String.pipe(T.Label()),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          gitName: S.optional(S.String.pipe(T.Query())),
-          gitNameContains: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/projects/{projectId}/branches", code: 200 })),
-      ).annotate({ identifier: "GetProjectBranchesRequest" });
-    case 1:
-      return S.Array(__S(768, __c48, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2209, __c138, 1),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetProjectBranchesResponse" });
-  }
-}
-function __c139(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7722,7 +3528,7 @@ function __c139(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/projects/{projectId}/databases", code: 200 })),
       ).annotate({ identifier: "GetProjectDatabasesRequest" });
     case 1:
-      return S.suspend(() => S.Union([__S(464, __c29, 0), __S(432, __c27, 0), __S(465, __c29, 1)]));
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -7734,26 +3540,26 @@ function __c139(j: number): any {
           createdAt: S.String,
           isDefault: S.Boolean,
           defaultConnectionId: S.NullOr(S.String),
-          connections: __S(544, __c34, 0),
-          project: __S(2064, __c129, 0),
-          region: S.NullOr(__S(416, __c26, 0)),
-          source: S.NullOr(__S(2225, __c139, 1)),
+          connections: __S(56, __c7, 0),
+          project: __S(464, __c58, 0),
+          region: S.NullOr(__S(544, __c68, 0)),
+          source: S.NullOr(__S(353, __c44, 1)),
           branchId: S.NullOr(S.String),
           logicalId: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "GetProjectDatabasesResponseDataItem" });
     case 3:
-      return S.Array(__S(2226, __c139, 2));
+      return S.Array(__S(354, __c44, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(2227, __c139, 3),
-          pagination: __S(1520, __c95, 0),
+          data: __S(355, __c44, 3),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetProjectDatabasesResponse" });
   }
 }
-function __c140(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7764,17 +3570,17 @@ function __c140(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/projects", code: 200 })),
       ).annotate({ identifier: "GetProjectsRequest" });
     case 1:
-      return S.Array(__S(1952, __c122, 0));
+      return S.Array(__S(336, __c42, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(2241, __c140, 1),
-          pagination: __S(1520, __c95, 0),
+          data: __S(361, __c45, 1),
+          pagination: __S(200, __c25, 0),
         }),
       ).annotate({ identifier: "GetProjectsResponse" });
   }
 }
-function __c141(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7793,16 +3599,16 @@ function __c141(j: number): any {
         }),
       ).annotate({ identifier: "GetRegionsResponseDataItem" });
     case 2:
-      return S.Array(__S(2257, __c141, 1));
+      return S.Array(__S(369, __c46, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(2258, __c141, 2),
+          data: __S(370, __c46, 2),
         }),
       ).annotate({ identifier: "GetRegionsResponse" });
   }
 }
-function __c142(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7817,16 +3623,289 @@ function __c142(j: number): any {
         }),
       ).annotate({ identifier: "GetRegionsAccelerateResponseDataItem" });
     case 2:
-      return S.Array(__S(2273, __c142, 1));
+      return S.Array(__S(377, __c47, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(2274, __c142, 2),
+          data: __S(378, __c47, 2),
         }),
       ).annotate({ identifier: "GetRegionsAccelerateResponse" });
   }
 }
-function __c143(j: number): any {
+function __c48(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({}).pipe(T.Http({ method: "GET", uri: "/v1/regions/postgres", code: 200 })),
+      ).annotate({ identifier: "GetRegionsPostgresRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          type: S.String,
+          name: S.String,
+          status: S.String,
+        }),
+      ).annotate({ identifier: "GetRegionsPostgresResponseDataItem" });
+    case 2:
+      return S.Array(__S(385, __c48, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(386, __c48, 2),
+        }),
+      ).annotate({ identifier: "GetRegionsPostgresResponse" });
+  }
+}
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "GET", uri: "/v1/workspaces/{id}", code: 200 })),
+      ).annotate({ identifier: "GetWorkspaceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(400, __c50, 0),
+        }),
+      ).annotate({ identifier: "GetWorkspaceResponse" });
+  }
+}
+function __c50(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          type: S.String,
+          url: S.String,
+          name: S.String,
+          createdAt: S.String,
+        }),
+      ).annotate({ identifier: "GetWorkspaceResponseData" });
+  }
+}
+function __c51(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          workspaceId: S.String.pipe(T.Label()),
+          cursor: S.optional(S.String.pipe(T.Query())),
+          limit: S.optional(S.Number.pipe(T.Query())),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/workspaces/{workspaceId}/integrations", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetWorkspaceIntegrationsRequest" });
+  }
+}
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          cursor: S.optional(S.String.pipe(T.Query())),
+          limit: S.optional(S.Number.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/v1/workspaces", code: 200 })),
+      ).annotate({ identifier: "GetWorkspacesRequest" });
+    case 1:
+      return S.Array(__S(400, __c50, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(417, __c52, 1),
+          pagination: __S(200, __c25, 0),
+        }),
+      ).annotate({ identifier: "GetWorkspacesResponse" });
+  }
+}
+function __c53(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          workspaceId: S.String.pipe(T.Label()),
+          cursor: S.optional(S.String.pipe(T.Query())),
+          limit: S.optional(S.Number.pipe(T.Query())),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/workspaces/{workspaceId}/service-tokens", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetWorkspaceServiceTokensRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          type: S.String,
+          name: S.String,
+          scope: S.String,
+          projectId: S.NullOr(S.String),
+          valueHint: S.String,
+          createdAt: S.String,
+          expiresAt: S.optional(S.NullOr(S.String)),
+        }),
+      ).annotate({ identifier: "GetWorkspaceServiceTokensResponseDataItem" });
+    case 2:
+      return S.Array(__S(425, __c53, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(426, __c53, 2),
+          pagination: __S(200, __c25, 0),
+        }),
+      ).annotate({ identifier: "GetWorkspaceServiceTokensResponse" });
+  }
+}
+function __c54(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "GET", uri: "/v1/workspaces/{id}/subscription", code: 200 })),
+      ).annotate({ identifier: "GetWorkspaceSubscriptionRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          planName: S.String,
+          usageBlocked: S.Boolean,
+          upgradeUrl: S.String,
+        }),
+      ).annotate({ identifier: "GetWorkspaceSubscriptionResponseData" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(433, __c54, 1),
+        }),
+      ).annotate({ identifier: "GetWorkspaceSubscriptionResponse" });
+  }
+}
+function __c55(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          projectId: S.String,
+          name: S.optional(S.String),
+          branchId: S.optional(S.String),
+          branchGitName: S.optional(S.String),
+          logicalId: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/buckets", code: 200 })),
+      ).annotate({ identifier: "CreateBucketRequest" });
+  }
+}
+function __c56(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          type: S.String,
+          url: S.String,
+          name: S.String,
+          providerName: S.String,
+          status: S.String,
+          createdAt: S.String,
+          project: __S(464, __c58, 0),
+          branchId: S.NullOr(S.String),
+          logicalId: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "CreateBucketResponseData" });
+  }
+}
+function __c57(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(448, __c56, 0),
+        }),
+      ).annotate({ identifier: "CreateBucketResponse" });
+  }
+}
+function __c58(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          url: S.String,
+          name: S.String,
+        }),
+      ).annotate({ identifier: "CreateBucketResponseDataProject" });
+  }
+}
+function __c59(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          bucketId: S.String.pipe(T.Label()),
+          displayName: S.optional(S.String),
+          branchId: S.optional(S.String),
+          branchGitName: S.optional(S.String),
+          logicalId: S.optional(S.NullOr(S.String)),
+        }).pipe(T.Http({ method: "PATCH", uri: "/v1/buckets/{bucketId}", code: 200 })),
+      ).annotate({ identifier: "UpdateBucketRequest" });
+  }
+}
+function __c60(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          databaseId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          branchId: S.optional(S.NullOr(S.String)),
+          branchGitName: S.optional(S.NullOr(S.String)),
+          logicalId: S.optional(S.NullOr(S.String)),
+        }).pipe(T.Http({ method: "PATCH", uri: "/v1/databases/{databaseId}", code: 200 })),
+      ).annotate({ identifier: "UpdateDatabaseRequest" });
+    case 1:
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          type: S.String,
+          url: S.String,
+          name: S.String,
+          status: S.String,
+          createdAt: S.String,
+          isDefault: S.Boolean,
+          defaultConnectionId: S.NullOr(S.String),
+          connections: __S(56, __c7, 0),
+          project: __S(464, __c58, 0),
+          region: S.NullOr(__S(544, __c68, 0)),
+          source: S.NullOr(__S(481, __c60, 1)),
+          branchId: S.NullOr(S.String),
+          logicalId: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "UpdateDatabaseResponseData" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(482, __c60, 2),
+        }),
+      ).annotate({ identifier: "UpdateDatabaseResponse" });
+  }
+}
+function __c61(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, S.Unknown);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          settings: S.optional(__S(488, __c61, 0)),
+        }).pipe(T.Http({ method: "PATCH", uri: "/v1/projects/{id}", code: 200 })),
+      ).annotate({ identifier: "UpdateProjectRequest" });
+  }
+}
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7854,246 +3933,227 @@ function __c143(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(2289, __c143, 1),
+          data: __S(497, __c62, 1),
         }),
       ).annotate({ identifier: "CreateBucketKeyResponse" });
   }
 }
-function __c144(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({}).pipe(T.Http({ method: "GET", uri: "/v1/regions/postgres", code: 200 })),
-      ).annotate({ identifier: "GetRegionsPostgresRequest" });
+        S.Struct({
+          databaseId: S.String,
+          name: S.String,
+        }).pipe(T.Http({ method: "POST", uri: "/v1/connections", code: 200 })),
+      ).annotate({ identifier: "CreateConnectionRequest" });
+  }
+}
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          host: S.String,
+          port: S.Number,
+          connectionString: S.String.pipe(T.SensitiveValue({})),
+        }),
+      ).annotate({ identifier: "CreateConnectionResponseDataEndpointsDirect" });
     case 1:
+      return S.suspend(() =>
+        S.Struct({
+          direct: S.optional(__S(512, __c64, 0)),
+          pooled: S.optional(__S(512, __c64, 0)),
+          accelerate: S.optional(__S(512, __c64, 0)),
+        }),
+      ).annotate({ identifier: "CreateConnectionResponseDataEndpoints" });
+    case 2:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           type: S.String,
+          url: S.String,
+          name: S.String,
+          createdAt: S.String,
+          kind: S.String,
+          endpoints: __S(513, __c64, 1),
+          connectionString: S.String.pipe(T.SensitiveValue({})),
+          directConnection: S.optional(S.NullOr(__S(520, __c65, 0))),
+          database: __S(464, __c58, 0),
+          host: S.NullOr(S.String),
+          pass: S.NullOr(S.String),
+          user: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "CreateConnectionResponseData" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(514, __c64, 2),
+        }),
+      ).annotate({ identifier: "CreateConnectionResponse" });
+  }
+}
+function __c65(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          host: S.String,
+          pass: S.String,
+          user: S.String,
+        }),
+      ).annotate({ identifier: "CreateConnectionResponseDataDirectConnection" });
+  }
+}
+function __c66(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/connections/{id}/rotate", code: 200 })),
+      ).annotate({ identifier: "CreateConnectionRotateRequest" });
+  }
+}
+function __c67(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1), __S(576, __c72, 0)]),
+      );
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          projectId: S.String,
+          region: S.optional(S.String),
+          name: S.optional(S.String),
+          isDefault: S.optional(S.Boolean),
+          source: S.optional(__S(536, __c67, 0)),
+          branchId: S.optional(S.NullOr(S.String)),
+          branchGitName: S.optional(S.NullOr(S.String)),
+          logicalId: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/databases", code: 200 })),
+      ).annotate({ identifier: "CreateDatabaseRequest" });
+    case 2:
+      return S.suspend(() => S.Union([__S(568, __c71, 0), __S(552, __c69, 0), __S(569, __c71, 1)]));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          type: S.String,
+          url: S.String,
           name: S.String,
           status: S.String,
+          createdAt: S.String,
+          isDefault: S.Boolean,
+          defaultConnectionId: S.NullOr(S.String),
+          connections: __S(563, __c70, 3),
+          project: __S(464, __c58, 0),
+          region: S.NullOr(__S(544, __c68, 0)),
+          source: S.NullOr(__S(538, __c67, 2)),
+          branchId: S.NullOr(S.String),
+          logicalId: S.NullOr(S.String),
         }),
-      ).annotate({ identifier: "GetRegionsPostgresResponseDataItem" });
-    case 2:
-      return S.Array(__S(2305, __c144, 1));
-    case 3:
+      ).annotate({ identifier: "CreateDatabaseResponseData" });
+    case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(2306, __c144, 2),
+          data: __S(539, __c67, 3),
         }),
-      ).annotate({ identifier: "GetRegionsPostgresResponse" });
+      ).annotate({ identifier: "CreateDatabaseResponse" });
   }
 }
-function __c145(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          installationId: S.String.pipe(T.Label()),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/scm-installations/{installationId}/repositories",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetScmInstallationRepositoriesRequest" });
-    case 1:
+          id: S.String,
+          name: S.String,
+        }),
+      ).annotate({ identifier: "CreateDatabaseResponseDataRegion" });
+  }
+}
+function __c69(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.Number,
           type: S.String,
-          fullName: S.String,
-          defaultBranch: S.String,
-          isPrivate: S.Boolean,
+          databaseId: S.String,
+          backupId: S.String,
         }),
-      ).annotate({ identifier: "GetScmInstallationRepositoriesResponseDataItem" });
-    case 2:
-      return S.Array(__S(2321, __c145, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2322, __c145, 2),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetScmInstallationRepositoriesResponse" });
+      ).annotate({ identifier: "CreateDatabaseRequestSourceCase1" });
   }
 }
-function __c146(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          workspaceId: S.String.pipe(T.Query()),
-          repository: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/scm-installations", code: 200 })),
-      ).annotate({ identifier: "GetScmInstallationsRequest" });
+          host: S.String,
+          port: S.Number,
+          connectionString: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "CreateDatabaseResponseDataConnectionsItemEndpointsDirect" });
     case 1:
+      return S.suspend(() =>
+        S.Struct({
+          direct: S.optional(__S(560, __c70, 0)),
+          pooled: S.optional(__S(560, __c70, 0)),
+          accelerate: S.optional(__S(560, __c70, 0)),
+        }),
+      ).annotate({ identifier: "CreateDatabaseResponseDataConnectionsItemEndpoints" });
+    case 2:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           type: S.String,
           url: S.String,
-          provider: S.String,
-          installationId: S.Number,
-          accountId: S.Number,
-          accountLogin: S.String,
-          accountType: S.String,
-          suspended: S.Boolean,
+          name: S.String,
           createdAt: S.String,
-          updatedAt: S.String,
+          kind: S.String,
+          endpoints: __S(561, __c70, 1),
+          directConnection: S.optional(S.NullOr(__S(520, __c65, 0))),
+          database: __S(464, __c58, 0),
         }),
-      ).annotate({ identifier: "GetScmInstallationsResponseDataItem" });
-    case 2:
-      return S.Array(__S(2337, __c146, 1));
+      ).annotate({ identifier: "CreateDatabaseResponseDataConnectionsItem" });
     case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2338, __c146, 2),
-          pagination: __S(1520, __c95, 0),
-          hint: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "GetScmInstallationsResponse" });
+      return S.Array(__S(562, __c70, 2));
   }
 }
-function __c147(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/services/{serviceId}", code: 200 })),
-      ).annotate({ identifier: "GetServiceRequest" });
-  }
-}
-function __c148(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/services/{serviceId}/deployments", code: 200 })),
-      ).annotate({ identifier: "GetServiceDeploymentsRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
           type: S.String,
-          url: S.String,
-          serviceId: S.String,
-          foundryVersionId: S.String,
-          createdAt: S.String,
         }),
-      ).annotate({ identifier: "GetServiceDeploymentsResponseDataItem" });
-    case 2:
-      return S.Array(__S(2369, __c148, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2370, __c148, 2),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetServiceDeploymentsResponse" });
-  }
-}
-function __c149(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          serviceId: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/services/{serviceId}/domains", code: 200 })),
-      ).annotate({ identifier: "GetServiceDomainsRequest" });
+      ).annotate({ identifier: "CreateDatabaseRequestSourceCase0" });
     case 1:
-      return S.Array(__S(642, __c40, 2));
-    case 2:
       return S.suspend(() =>
         S.Struct({
-          hasMore: S.Boolean,
-          nextCursor: S.NullOr(S.Unknown),
+          type: S.String,
+          databaseId: S.String,
         }),
-      ).annotate({ identifier: "GetServiceDomainsResponsePagination" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2385, __c149, 1),
-          pagination: __S(2386, __c149, 2),
-        }),
-      ).annotate({ identifier: "GetServiceDomainsResponse" });
+      ).annotate({ identifier: "CreateDatabaseRequestSourceCase2" });
   }
 }
-function __c150(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          projectId: S.optional(S.String.pipe(T.Query())),
-          logicalId: S.optional(S.String.pipe(T.Query())),
-          branchId: S.optional(S.String.pipe(T.Query())),
-          branchGitName: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/services", code: 200 })),
-      ).annotate({ identifier: "GetServicesRequest" });
-    case 1:
-      return S.Array(__S(896, __c56, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2401, __c150, 1),
-          pagination: __S(1520, __c95, 0),
+          type: S.String,
+          databaseId: S.String,
+          targetTime: S.String,
         }),
-      ).annotate({ identifier: "GetServicesResponse" });
-  }
-}
-function __c151(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          cursor: S.optional(S.String.pipe(T.Query())),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          projectId: S.String.pipe(T.Query()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/source-repositories", code: 200 })),
-      ).annotate({ identifier: "GetSourceRepositoriesRequest" });
-    case 1:
-      return S.Array(__S(1008, __c63, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(2417, __c151, 1),
-          pagination: __S(1520, __c95, 0),
-        }),
-      ).annotate({ identifier: "GetSourceRepositoriesResponse" });
-  }
-}
-function __c152(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/source-repositories/{id}", code: 200 })),
-      ).annotate({ identifier: "GetSourceRepositoryRequest" });
-  }
-}
-function __c153(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/workspaces/{id}", code: 200 })),
-      ).annotate({ identifier: "GetWorkspaceRequest" });
+      ).annotate({ identifier: "CreateDatabaseRequestSourceCase3" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.
 function __S(i: number, f: (j: number) => unknown, j: number): any {
   return (__s[i] ??= __L.at(f, j));
 }
+
+export { layerS3, S3BucketName, S3CredentialsError, type LayerS3Options } from "../layer-s3.ts";

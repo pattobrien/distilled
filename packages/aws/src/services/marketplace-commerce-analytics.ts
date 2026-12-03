@@ -5,7 +5,9 @@ import * as TxXray from "@distilled.cloud/core/telemetry-xray";
 import type * as HttpClient from "effect/http/HttpClient";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -138,13 +140,13 @@ export interface GenerateDataSetRequest {
   dataSetPublicationDate: Date;
   roleNameArn: string;
   destinationS3BucketName: string;
-  destinationS3Prefix?: string;
+  destinationS3Prefix?: string | undefined;
   snsTopicArn: string;
-  customerDefinedValues?: { [key: string]: string | undefined };
+  customerDefinedValues?: { [key: string]: string | undefined } | undefined;
 }
 export type DataSetRequestId = string;
 export interface GenerateDataSetResult {
-  dataSetRequestId?: string;
+  dataSetRequestId?: string | undefined;
 }
 export type SupportDataSetType =
   | "customer_support_contacts_data"
@@ -156,12 +158,12 @@ export interface StartSupportDataExportRequest {
   fromDate: Date;
   roleNameArn: string;
   destinationS3BucketName: string;
-  destinationS3Prefix?: string;
+  destinationS3Prefix?: string | undefined;
   snsTopicArn: string;
-  customerDefinedValues?: { [key: string]: string | undefined };
+  customerDefinedValues?: { [key: string]: string | undefined } | undefined;
 }
 export interface StartSupportDataExportResult {
-  dataSetRequestId?: string;
+  dataSetRequestId?: string | undefined;
 }
 export type ExceptionMessage = string;
 export type GenerateDataSetError = MarketplaceCommerceAnalyticsException | CommonErrors;
@@ -176,7 +178,7 @@ export type GenerateDataSetError = MarketplaceCommerceAnalyticsException | Commo
  * s3:PutObject, s3:GetBucketLocation, sns:GetTopicAttributes, sns:Publish, iam:GetRolePolicy.
  */
 export const generateDataSet: API.OperationMethod<
-  GenerateDataSetRequest,
+  GenerateDataSetRequest & RegionInput,
   GenerateDataSetResult,
   GenerateDataSetError,
   Credentials | HttpClient.HttpClient
@@ -184,6 +186,7 @@ export const generateDataSet: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<GenerateDataSetRequest>,
   output: __S(3, __c1, 1) as any as S.Schema<GenerateDataSetResult>,
   errors: [MarketplaceCommerceAnalyticsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GenerateDataSet",
@@ -203,7 +206,7 @@ export type StartSupportDataExportError = MarketplaceCommerceAnalyticsException 
  * s3:PutObject, s3:GetBucketLocation, sns:GetTopicAttributes, sns:Publish, iam:GetRolePolicy.
  */
 export const startSupportDataExport: API.OperationMethod<
-  StartSupportDataExportRequest,
+  StartSupportDataExportRequest & RegionInput,
   StartSupportDataExportResult,
   StartSupportDataExportError,
   Credentials | HttpClient.HttpClient
@@ -211,6 +214,7 @@ export const startSupportDataExport: API.OperationMethod<
   input: __S(4, __c2, 0) as any as S.Schema<StartSupportDataExportRequest>,
   output: __S(3, __c1, 1) as any as S.Schema<StartSupportDataExportResult>,
   errors: [MarketplaceCommerceAnalyticsException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartSupportDataExport",

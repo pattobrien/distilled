@@ -28,15 +28,15 @@ export {
 export type { DefaultErrors } from "@distilled.cloud/core/errors";
 
 import * as Category from "@distilled.cloud/core/category";
+import { API_ERRORS, UnknownErrorFields } from "@distilled.cloud/core/errors";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
 /** Unknown Trigger.dev error -- returned when nothing else matches the failure. */
 export class UnknownTriggerDevError
-  extends /*@__PURE__*/ Schema.TaggedError<UnknownTriggerDevError>()("UnknownTriggerDevError", {
-    code: /*@__PURE__*/ Schema.optional(Schema.String),
-    message: /*@__PURE__*/ Schema.optional(Schema.String),
-    body: Schema.Unknown,
-  }).pipe(Category.withServerError) {}
+  extends /*@__PURE__*/ Schema.TaggedError<UnknownTriggerDevError>()(
+    "UnknownTriggerDevError",
+    UnknownErrorFields,
+  ) {}
 
 /** Schema parse error wrapper. */
 export class TriggerDevParseError
@@ -44,3 +44,11 @@ export class TriggerDevParseError
     body: Schema.Unknown,
     cause: Schema.Unknown,
   }).pipe(Category.withParseError) {}
+
+/**
+ * The errors declared on the Trigger.dev service: any operation can return
+ * them, and every generated operation lists them as its `serviceErrors`. Today
+ * that is each of core's status classes (401, 403, 404, 429, the 5xx ...).
+ */
+export const TriggerDevServiceErrors = API_ERRORS;
+export type TriggerDevServiceError = InstanceType<(typeof TriggerDevServiceErrors)[number]>;

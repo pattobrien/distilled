@@ -7,7 +7,9 @@ import type * as redacted from "effect/Redacted";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import { SensitiveString } from "../sensitive.ts";
 import * as T from "../traits.ts";
@@ -174,9 +176,9 @@ export type SecurityGroupId = string;
 export type SecurityGroupIdList = string[];
 export type NetworkType = "IPV4" | "IPV6" | (string & {});
 export interface NetworkingRequest {
-  subnetIds?: string[];
-  securityGroupIds?: string[];
-  networkType?: NetworkType;
+  subnetIds?: string[] | undefined;
+  securityGroupIds?: string[] | undefined;
+  networkType?: NetworkType | undefined;
 }
 export interface SlurmCustomSetting {
   parameterName: string;
@@ -193,9 +195,21 @@ export interface CgroupCustomSetting {
   parameterValue: string;
 }
 export type CgroupCustomSettings = CgroupCustomSetting[];
+export type JobSubmitPluginType = "STARLARK" | (string & {});
+export interface JobSubmitScriptSource {
+  scriptLocation: string;
+  s3VersionId?: string | undefined;
+  checksum?: string | undefined;
+}
+export interface JobSubmitPlugin {
+  name: string;
+  type: JobSubmitPluginType;
+  scriptSource: JobSubmitScriptSource;
+}
+export type JobSubmitPluginList = JobSubmitPlugin[];
 export type AccountingMode = "STANDARD" | "NONE" | (string & {});
 export interface AccountingRequest {
-  defaultPurgeTimeInDays?: number;
+  defaultPurgeTimeInDays?: number | undefined;
   mode: AccountingMode;
 }
 export type SlurmRestMode = "STANDARD" | "NONE" | (string & {});
@@ -203,12 +217,13 @@ export interface SlurmRestRequest {
   mode: SlurmRestMode;
 }
 export interface ClusterSlurmConfigurationRequest {
-  scaleDownIdleTimeInSeconds?: number;
-  slurmCustomSettings?: SlurmCustomSetting[];
-  slurmdbdCustomSettings?: SlurmdbdCustomSetting[];
-  cgroupCustomSettings?: CgroupCustomSetting[];
-  accounting?: AccountingRequest;
-  slurmRest?: SlurmRestRequest;
+  scaleDownIdleTimeInSeconds?: number | undefined;
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
+  slurmdbdCustomSettings?: SlurmdbdCustomSetting[] | undefined;
+  cgroupCustomSettings?: CgroupCustomSetting[] | undefined;
+  jobSubmitPlugins?: JobSubmitPlugin[] | undefined;
+  accounting?: AccountingRequest | undefined;
+  slurmRest?: SlurmRestRequest | undefined;
 }
 export type SBClientToken = string;
 export type TagKey = string;
@@ -219,9 +234,9 @@ export interface CreateClusterRequest {
   scheduler: SchedulerRequest;
   size: Size;
   networking: NetworkingRequest;
-  slurmConfiguration?: ClusterSlurmConfigurationRequest;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  slurmConfiguration?: ClusterSlurmConfigurationRequest | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ClusterStatus =
   | "CREATING"
@@ -248,43 +263,44 @@ export interface JwtKey {
   secretVersion: string;
 }
 export interface JwtAuth {
-  jwtKey?: JwtKey;
+  jwtKey?: JwtKey | undefined;
 }
 export interface Accounting {
-  defaultPurgeTimeInDays?: number;
+  defaultPurgeTimeInDays?: number | undefined;
   mode: AccountingMode;
 }
 export interface SlurmRest {
   mode: SlurmRestMode;
 }
 export interface ClusterSlurmConfiguration {
-  scaleDownIdleTimeInSeconds?: number;
-  slurmCustomSettings?: SlurmCustomSetting[];
-  slurmdbdCustomSettings?: SlurmdbdCustomSetting[];
-  cgroupCustomSettings?: CgroupCustomSetting[];
-  authKey?: SlurmAuthKey;
-  jwtAuth?: JwtAuth;
-  accounting?: Accounting;
-  slurmRest?: SlurmRest;
+  scaleDownIdleTimeInSeconds?: number | undefined;
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
+  slurmdbdCustomSettings?: SlurmdbdCustomSetting[] | undefined;
+  cgroupCustomSettings?: CgroupCustomSetting[] | undefined;
+  jobSubmitPlugins?: JobSubmitPlugin[] | undefined;
+  authKey?: SlurmAuthKey | undefined;
+  jwtAuth?: JwtAuth | undefined;
+  accounting?: Accounting | undefined;
+  slurmRest?: SlurmRest | undefined;
 }
 export interface Networking {
-  subnetIds?: string[];
-  securityGroupIds?: string[];
-  networkType?: NetworkType;
+  subnetIds?: string[] | undefined;
+  securityGroupIds?: string[] | undefined;
+  networkType?: NetworkType | undefined;
 }
 export type EndpointType = "SLURMCTLD" | "SLURMDBD" | "SLURMRESTD" | (string & {});
 export interface Endpoint {
   type: EndpointType;
   privateIpAddress: string;
-  publicIpAddress?: string;
-  ipv6Address?: string;
+  publicIpAddress?: string | undefined;
+  ipv6Address?: string | undefined;
   port: string;
 }
-const Endpoint = /*@__PURE__*/ __L.at(__c23, 0) as any as S.Schema<Endpoint>;
+const Endpoint = /*@__PURE__*/ __L.at(__c24, 0) as any as S.Schema<Endpoint>;
 export type Endpoints = Endpoint[];
 export interface ErrorInfo {
-  code?: string;
-  message?: string;
+  code?: string | undefined;
+  message?: string | undefined;
 }
 export type ErrorInfoList = ErrorInfo[];
 export interface Cluster {
@@ -296,17 +312,18 @@ export interface Cluster {
   modifiedAt: Date;
   scheduler: Scheduler;
   size: Size;
-  slurmConfiguration?: ClusterSlurmConfiguration;
+  slurmConfiguration?: ClusterSlurmConfiguration | undefined;
   networking: Networking;
-  endpoints?: Endpoint[];
-  errorInfo?: ErrorInfo[];
+  endpoints?: Endpoint[] | undefined;
+  errorInfo?: ErrorInfo[] | undefined;
 }
 export interface CreateClusterResponse {
-  cluster?: Cluster;
+  cluster?: Cluster | undefined;
 }
+export type AmiId = string;
+export type KeyPairName = string;
 export type ClusterIdentifier = string;
 export type ComputeNodeGroupName = string;
-export type AmiId = string;
 export type StringList = string[];
 export type PurchaseOption =
   | "ONDEMAND"
@@ -314,6 +331,7 @@ export type PurchaseOption =
   | "CAPACITY_BLOCK"
   | "INTERRUPTIBLE_CAPACITY_RESERVATION"
   | (string & {});
+export type LaunchTemplateMode = "CUSTOM" | "MANAGED" | (string & {});
 export interface CustomLaunchTemplate {
   id: string;
   version: string;
@@ -324,7 +342,7 @@ export interface ScalingConfigurationRequest {
   maxInstanceCount: number;
 }
 export interface InstanceConfig {
-  instanceType?: string;
+  instanceType?: string | undefined;
 }
 export type InstanceList = InstanceConfig[];
 export type SpotAllocationStrategy =
@@ -333,19 +351,19 @@ export type SpotAllocationStrategy =
   | "price-capacity-optimized"
   | (string & {});
 export interface SpotOptions {
-  allocationStrategy?: SpotAllocationStrategy;
+  allocationStrategy?: SpotAllocationStrategy | undefined;
 }
 export type GresCustomSettingMap = { [key: string]: string | undefined };
 export type GresCustomSettings = { [key: string]: string | undefined }[];
 export interface ComputeNodeGroupSlurmConfigurationRequest {
-  scaleDownIdleTimeInSeconds?: number;
-  slurmCustomSettings?: SlurmCustomSetting[];
-  gresCustomSettings?: { [key: string]: string | undefined }[];
+  scaleDownIdleTimeInSeconds?: number | undefined;
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
+  gresCustomSettings?: { [key: string]: string | undefined }[] | undefined;
 }
 export interface ScriptSource {
   scriptLocation: string;
-  s3VersionId?: string;
-  checksum?: string;
+  s3VersionId?: string | undefined;
+  checksum?: string | undefined;
 }
 export type NodeLifecycleScriptArgument = string;
 export type NodeLifecycleScriptArguments = string[];
@@ -354,35 +372,63 @@ export type ExecutionPolicy = "FIRST_BOOT_ONLY" | "EVERY_BOOT" | (string & {});
 export interface NodeLifecycleScript {
   name: string;
   scriptSource: ScriptSource;
-  arguments?: string[];
-  onError?: OnError;
-  executionPolicy?: ExecutionPolicy;
+  arguments?: string[] | undefined;
+  onError?: OnError | undefined;
+  executionPolicy?: ExecutionPolicy | undefined;
 }
 export type NodeLifecycleScriptList = NodeLifecycleScript[];
 export interface NodeLifecycleStages {
-  nodeBootstrapped?: NodeLifecycleScript[];
-  nodeReady?: NodeLifecycleScript[];
+  nodeBootstrapped?: NodeLifecycleScript[] | undefined;
+  nodeReady?: NodeLifecycleScript[] | undefined;
 }
 export type ScriptCachingPolicy = "CACHE_ONCE" | "REFRESH_ON_REBOOT" | (string & {});
 export interface NodeLifecycleActionsRequest {
   stages: NodeLifecycleStages;
-  scriptCachingPolicy?: ScriptCachingPolicy;
+  scriptCachingPolicy?: ScriptCachingPolicy | undefined;
+}
+export type HealthMonitoringMode = "NONE" | "STANDARD" | (string & {});
+export type HealthMonitoringRepairAction = "AUTO" | "REPLACE" | "ISOLATE" | "NONE" | (string & {});
+export interface HealthMonitoring {
+  mode?: HealthMonitoringMode | undefined;
+  repairAction?: HealthMonitoringRepairAction | undefined;
+}
+export type DeepHealthCheckOnStartProfile = "NONE" | "QUICK" | "MEDIUM" | "LONG" | (string & {});
+export type DeepHealthCheckOnStartRepairAction =
+  | "AUTO"
+  | "REPLACE"
+  | "ISOLATE"
+  | "NONE"
+  | (string & {});
+export interface DeepHealthCheckOnStart {
+  profile?: DeepHealthCheckOnStartProfile | undefined;
+  repairAction?: DeepHealthCheckOnStartRepairAction | undefined;
+}
+export interface DeepHealthChecks {
+  onStart?: DeepHealthCheckOnStart | undefined;
+}
+export interface InstanceHealthChecksRequest {
+  healthMonitoring?: HealthMonitoring | undefined;
+  deepHealthChecks?: DeepHealthChecks | undefined;
 }
 export interface CreateComputeNodeGroupRequest {
+  amiId?: string | undefined;
+  securityGroupIds?: string[] | undefined;
+  sshKeyName?: string | undefined;
   clusterIdentifier: string;
   computeNodeGroupName: string;
-  amiId?: string;
   subnetIds: string[];
-  purchaseOption?: PurchaseOption;
-  customLaunchTemplate: CustomLaunchTemplate;
+  purchaseOption?: PurchaseOption | undefined;
+  launchTemplateMode?: LaunchTemplateMode | undefined;
+  customLaunchTemplate?: CustomLaunchTemplate | undefined;
   iamInstanceProfileArn: string;
   scalingConfiguration: ScalingConfigurationRequest;
   instanceConfigs: InstanceConfig[];
-  spotOptions?: SpotOptions;
-  slurmConfiguration?: ComputeNodeGroupSlurmConfigurationRequest;
-  nodeLifecycleActions?: NodeLifecycleActionsRequest;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  spotOptions?: SpotOptions | undefined;
+  slurmConfiguration?: ComputeNodeGroupSlurmConfigurationRequest | undefined;
+  nodeLifecycleActions?: NodeLifecycleActionsRequest | undefined;
+  instanceHealthChecks?: InstanceHealthChecksRequest | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type ComputeNodeGroupStatus =
   | "CREATING"
@@ -402,15 +448,22 @@ export interface ScalingConfiguration {
   maxInstanceCount: number;
 }
 export interface ComputeNodeGroupSlurmConfiguration {
-  scaleDownIdleTimeInSeconds?: number;
-  slurmCustomSettings?: SlurmCustomSetting[];
-  gresCustomSettings?: { [key: string]: string | undefined }[];
+  scaleDownIdleTimeInSeconds?: number | undefined;
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
+  gresCustomSettings?: { [key: string]: string | undefined }[] | undefined;
 }
 export interface NodeLifecycleActions {
   stages: NodeLifecycleStages;
-  scriptCachingPolicy?: ScriptCachingPolicy;
+  scriptCachingPolicy?: ScriptCachingPolicy | undefined;
+}
+export interface InstanceHealthChecks {
+  healthMonitoring?: HealthMonitoring | undefined;
+  deepHealthChecks?: DeepHealthChecks | undefined;
 }
 export interface ComputeNodeGroup {
+  amiId?: string | undefined;
+  securityGroupIds?: string[] | undefined;
+  sshKeyName?: string | undefined;
   name: string;
   id: string;
   arn: string;
@@ -418,36 +471,37 @@ export interface ComputeNodeGroup {
   createdAt: Date;
   modifiedAt: Date;
   status: ComputeNodeGroupStatus;
-  amiId?: string;
   subnetIds: string[];
-  purchaseOption?: PurchaseOption;
-  customLaunchTemplate: CustomLaunchTemplate;
+  purchaseOption?: PurchaseOption | undefined;
+  launchTemplateMode?: LaunchTemplateMode | undefined;
+  customLaunchTemplate?: CustomLaunchTemplate | undefined;
   iamInstanceProfileArn: string;
   scalingConfiguration: ScalingConfiguration;
   instanceConfigs: InstanceConfig[];
-  spotOptions?: SpotOptions;
-  slurmConfiguration?: ComputeNodeGroupSlurmConfiguration;
-  nodeLifecycleActions?: NodeLifecycleActions;
-  errorInfo?: ErrorInfo[];
+  spotOptions?: SpotOptions | undefined;
+  slurmConfiguration?: ComputeNodeGroupSlurmConfiguration | undefined;
+  nodeLifecycleActions?: NodeLifecycleActions | undefined;
+  instanceHealthChecks?: InstanceHealthChecks | undefined;
+  errorInfo?: ErrorInfo[] | undefined;
 }
 export interface CreateComputeNodeGroupResponse {
-  computeNodeGroup?: ComputeNodeGroup;
+  computeNodeGroup?: ComputeNodeGroup | undefined;
 }
 export type QueueName = string;
 export interface ComputeNodeGroupConfiguration {
-  computeNodeGroupId?: string;
+  computeNodeGroupId?: string | undefined;
 }
 export type ComputeNodeGroupConfigurationList = ComputeNodeGroupConfiguration[];
 export interface QueueSlurmConfigurationRequest {
-  slurmCustomSettings?: SlurmCustomSetting[];
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
 }
 export interface CreateQueueRequest {
   clusterIdentifier: string;
   queueName: string;
-  computeNodeGroupConfigurations?: ComputeNodeGroupConfiguration[];
-  slurmConfiguration?: QueueSlurmConfigurationRequest;
-  clientToken?: string;
-  tags?: { [key: string]: string | undefined };
+  computeNodeGroupConfigurations?: ComputeNodeGroupConfiguration[] | undefined;
+  slurmConfiguration?: QueueSlurmConfigurationRequest | undefined;
+  clientToken?: string | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type QueueStatus =
   | "CREATING"
@@ -462,7 +516,7 @@ export type QueueStatus =
   | "RESUMING"
   | (string & {});
 export interface QueueSlurmConfiguration {
-  slurmCustomSettings?: SlurmCustomSetting[];
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
 }
 export interface Queue {
   name: string;
@@ -473,55 +527,55 @@ export interface Queue {
   modifiedAt: Date;
   status: QueueStatus;
   computeNodeGroupConfigurations: ComputeNodeGroupConfiguration[];
-  slurmConfiguration?: QueueSlurmConfiguration;
-  errorInfo?: ErrorInfo[];
+  slurmConfiguration?: QueueSlurmConfiguration | undefined;
+  errorInfo?: ErrorInfo[] | undefined;
 }
 export interface CreateQueueResponse {
-  queue?: Queue;
+  queue?: Queue | undefined;
 }
 export interface DeleteClusterRequest {
   clusterIdentifier: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteClusterResponse {}
 export type ComputeNodeGroupIdentifier = string;
 export interface DeleteComputeNodeGroupRequest {
   clusterIdentifier: string;
   computeNodeGroupIdentifier: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteComputeNodeGroupResponse {}
 export type QueueIdentifier = string;
 export interface DeleteQueueRequest {
   clusterIdentifier: string;
   queueIdentifier: string;
-  clientToken?: string;
+  clientToken?: string | undefined;
 }
 export interface DeleteQueueResponse {}
 export interface GetClusterRequest {
   clusterIdentifier: string;
 }
 export interface GetClusterResponse {
-  cluster?: Cluster;
+  cluster?: Cluster | undefined;
 }
 export interface GetComputeNodeGroupRequest {
   clusterIdentifier: string;
   computeNodeGroupIdentifier: string;
 }
 export interface GetComputeNodeGroupResponse {
-  computeNodeGroup?: ComputeNodeGroup;
+  computeNodeGroup?: ComputeNodeGroup | undefined;
 }
 export interface GetQueueRequest {
   clusterIdentifier: string;
   queueIdentifier: string;
 }
 export interface GetQueueResponse {
-  queue?: Queue;
+  queue?: Queue | undefined;
 }
 export type MaxResults = number;
 export interface ListClustersRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ClusterSummary {
   name: string;
@@ -534,12 +588,12 @@ export interface ClusterSummary {
 export type ClusterList = ClusterSummary[];
 export interface ListClustersResponse {
   clusters: ClusterSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListComputeNodeGroupsRequest {
   clusterIdentifier: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ComputeNodeGroupSummary {
   name: string;
@@ -553,12 +607,12 @@ export interface ComputeNodeGroupSummary {
 export type ComputeNodeGroupList = ComputeNodeGroupSummary[];
 export interface ListComputeNodeGroupsResponse {
   computeNodeGroups: ComputeNodeGroupSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListQueuesRequest {
   clusterIdentifier: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface QueueSummary {
   name: string;
@@ -572,7 +626,7 @@ export interface QueueSummary {
 export type QueueList = QueueSummary[];
 export interface ListQueuesResponse {
   queues: QueueSummary[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type Arn = string;
 export interface ListTagsForResourceRequest {
@@ -580,7 +634,7 @@ export interface ListTagsForResourceRequest {
 }
 export type ResponseTagMap = { [key: string]: string | undefined };
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export type BootstrapId = string;
 export interface RegisterComputeNodeGroupInstanceRequest {
@@ -592,10 +646,12 @@ export interface RegisterComputeNodeGroupInstanceResponse {
   nodeID: string;
   sharedSecret: string | redacted.Redacted<string>;
   endpoints: Endpoint[];
-  clusterName?: string;
-  computeNodeGroupId?: string;
-  computeNodeGroupName?: string;
-  nodeLifecycleActions?: NodeLifecycleActions;
+  clusterName?: string | undefined;
+  computeNodeGroupId?: string | undefined;
+  computeNodeGroupName?: string | undefined;
+  nodeLifecycleActions?: NodeLifecycleActions | undefined;
+  schedulerVersion?: string | undefined;
+  instanceHealthChecks?: InstanceHealthChecks | undefined;
 }
 export interface TagResourceRequest {
   resourceArn: string;
@@ -609,70 +665,82 @@ export interface UntagResourceRequest {
 }
 export interface UntagResourceResponse {}
 export interface UpdateAccountingRequest {
-  defaultPurgeTimeInDays?: number;
-  mode?: AccountingMode;
+  defaultPurgeTimeInDays?: number | undefined;
+  mode?: AccountingMode | undefined;
 }
 export interface UpdateSlurmRestRequest {
-  mode?: SlurmRestMode;
+  mode?: SlurmRestMode | undefined;
 }
 export interface UpdateClusterSlurmConfigurationRequest {
-  scaleDownIdleTimeInSeconds?: number;
-  slurmCustomSettings?: SlurmCustomSetting[];
-  slurmdbdCustomSettings?: SlurmdbdCustomSetting[];
-  cgroupCustomSettings?: CgroupCustomSetting[];
-  accounting?: UpdateAccountingRequest;
-  slurmRest?: UpdateSlurmRestRequest;
+  scaleDownIdleTimeInSeconds?: number | undefined;
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
+  slurmdbdCustomSettings?: SlurmdbdCustomSetting[] | undefined;
+  cgroupCustomSettings?: CgroupCustomSetting[] | undefined;
+  jobSubmitPlugins?: JobSubmitPlugin[] | undefined;
+  accounting?: UpdateAccountingRequest | undefined;
+  slurmRest?: UpdateSlurmRestRequest | undefined;
 }
 export interface UpdateSchedulerRequest {
   version: string;
 }
 export interface UpdateClusterRequest {
   clusterIdentifier: string;
-  clientToken?: string;
-  slurmConfiguration?: UpdateClusterSlurmConfigurationRequest;
-  scheduler?: UpdateSchedulerRequest;
+  clientToken?: string | undefined;
+  slurmConfiguration?: UpdateClusterSlurmConfigurationRequest | undefined;
+  scheduler?: UpdateSchedulerRequest | undefined;
 }
 export interface UpdateClusterResponse {
-  cluster?: Cluster;
+  cluster?: Cluster | undefined;
 }
+export type AmiIdOrEmpty = string;
+export type SecurityGroupIdListOrEmpty = string[];
+export type KeyPairNameOrEmpty = string;
 export interface UpdateComputeNodeGroupSlurmConfigurationRequest {
-  scaleDownIdleTimeInSeconds?: number;
-  slurmCustomSettings?: SlurmCustomSetting[];
-  gresCustomSettings?: { [key: string]: string | undefined }[];
+  scaleDownIdleTimeInSeconds?: number | undefined;
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
+  gresCustomSettings?: { [key: string]: string | undefined }[] | undefined;
 }
 export interface UpdateNodeLifecycleActionsRequest {
   stages: NodeLifecycleStages;
-  scriptCachingPolicy?: ScriptCachingPolicy;
+  scriptCachingPolicy?: ScriptCachingPolicy | undefined;
+}
+export interface UpdateInstanceHealthChecksRequest {
+  healthMonitoring?: HealthMonitoring | undefined;
+  deepHealthChecks?: DeepHealthChecks | undefined;
 }
 export interface UpdateComputeNodeGroupRequest {
+  amiId?: string | undefined;
+  securityGroupIds?: string[] | undefined;
+  sshKeyName?: string | undefined;
   clusterIdentifier: string;
   computeNodeGroupIdentifier: string;
-  amiId?: string;
-  subnetIds?: string[];
-  customLaunchTemplate?: CustomLaunchTemplate;
-  purchaseOption?: PurchaseOption;
-  spotOptions?: SpotOptions;
-  scalingConfiguration?: ScalingConfigurationRequest;
-  iamInstanceProfileArn?: string;
-  slurmConfiguration?: UpdateComputeNodeGroupSlurmConfigurationRequest;
-  nodeLifecycleActions?: UpdateNodeLifecycleActionsRequest;
-  clientToken?: string;
+  subnetIds?: string[] | undefined;
+  launchTemplateMode?: LaunchTemplateMode | undefined;
+  customLaunchTemplate?: CustomLaunchTemplate | undefined;
+  purchaseOption?: PurchaseOption | undefined;
+  spotOptions?: SpotOptions | undefined;
+  scalingConfiguration?: ScalingConfigurationRequest | undefined;
+  iamInstanceProfileArn?: string | undefined;
+  slurmConfiguration?: UpdateComputeNodeGroupSlurmConfigurationRequest | undefined;
+  nodeLifecycleActions?: UpdateNodeLifecycleActionsRequest | undefined;
+  instanceHealthChecks?: UpdateInstanceHealthChecksRequest | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateComputeNodeGroupResponse {
-  computeNodeGroup?: ComputeNodeGroup;
+  computeNodeGroup?: ComputeNodeGroup | undefined;
 }
 export interface UpdateQueueSlurmConfigurationRequest {
-  slurmCustomSettings?: SlurmCustomSetting[];
+  slurmCustomSettings?: SlurmCustomSetting[] | undefined;
 }
 export interface UpdateQueueRequest {
   clusterIdentifier: string;
   queueIdentifier: string;
-  computeNodeGroupConfigurations?: ComputeNodeGroupConfiguration[];
-  slurmConfiguration?: UpdateQueueSlurmConfigurationRequest;
-  clientToken?: string;
+  computeNodeGroupConfigurations?: ComputeNodeGroupConfiguration[] | undefined;
+  slurmConfiguration?: UpdateQueueSlurmConfigurationRequest | undefined;
+  clientToken?: string | undefined;
 }
 export interface UpdateQueueResponse {
-  queue?: Queue;
+  queue?: Queue | undefined;
 }
 export type ValidationExceptionReason =
   | "unknownOperation"
@@ -699,13 +767,13 @@ export type CreateClusterError =
  * It takes time for PCS to create the cluster. The cluster is in a `Creating` state until it is ready to use. There can only be 1 cluster in a `Creating` state per Amazon Web Services Region per Amazon Web Services account. `CreateCluster` fails with a `ServiceQuotaExceededException` if there is already a cluster in a `Creating` state.
  */
 export const createCluster: API.OperationMethod<
-  CreateClusterRequest,
+  CreateClusterRequest & RegionInput,
   CreateClusterResponse,
   CreateClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(305, __c19, 1) as any as S.Schema<CreateClusterRequest>,
-  output: __S(344, __c21, 8) as any as S.Schema<CreateClusterResponse>,
+  output: __S(346, __c21, 10) as any as S.Schema<CreateClusterResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -714,6 +782,7 @@ export const createCluster: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateCluster",
@@ -731,16 +800,16 @@ export type CreateComputeNodeGroupError =
   | ValidationException
   | CommonErrors;
 /**
- * Creates a managed set of compute nodes. You associate a compute node group with a cluster through 1 or more PCS queues or as part of the login fleet. A compute node group includes the definition of the compute properties and lifecycle management. PCS uses the information you provide to this API action to launch compute nodes in your account. You can only specify subnets in the same Amazon VPC as your cluster. You receive billing charges for the compute nodes that PCS launches in your account. You must already have a launch template before you call this API. For more information, see Launch an instance from a launch template in the *Amazon Elastic Compute Cloud User Guide for Linux Instances*.
+ * Creates a managed set of compute nodes. You associate a compute node group with a cluster through 1 or more PCS queues or as part of the login fleet. A compute node group includes the definition of the compute properties and lifecycle management. PCS uses the information you provide to this API action to launch compute nodes in your account. You can only specify subnets in the same Amazon VPC as your cluster. You receive billing charges for the compute nodes that PCS launches in your account. You can configure common instance settings, such as the AMI, security groups, and SSH key pair, directly on the compute node group, or you can provide a custom EC2 launch template. To use a launch template that PCS manages, set `launchTemplateMode` to `MANAGED` and don't provide `customLaunchTemplate`. In this case, you must specify `amiId` and `securityGroupIds`. For more information, see Configuring instance settings for compute node groups in PCS in the *PCS User Guide*.
  */
 export const createComputeNodeGroup: API.OperationMethod<
-  CreateComputeNodeGroupRequest,
+  CreateComputeNodeGroupRequest & RegionInput,
   CreateComputeNodeGroupResponse,
   CreateComputeNodeGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<CreateComputeNodeGroupRequest>,
-  output: __S(456, __c28, 8) as any as S.Schema<CreateComputeNodeGroupResponse>,
+  input: __S(432, __c27, 0) as any as S.Schema<CreateComputeNodeGroupRequest>,
+  output: __S(472, __c29, 8) as any as S.Schema<CreateComputeNodeGroupResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -750,6 +819,7 @@ export const createComputeNodeGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateComputeNodeGroup",
@@ -770,13 +840,13 @@ export type CreateQueueError =
  * Creates a job queue. You must associate 1 or more compute node groups with the queue. You can associate 1 compute node group with multiple queues.
  */
 export const createQueue: API.OperationMethod<
-  CreateQueueRequest,
+  CreateQueueRequest & RegionInput,
   CreateQueueResponse,
   CreateQueueError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<CreateQueueRequest>,
-  output: __S(484, __c30, 4) as any as S.Schema<CreateQueueResponse>,
+  input: __S(480, __c30, 0) as any as S.Schema<CreateQueueRequest>,
+  output: __S(500, __c31, 4) as any as S.Schema<CreateQueueResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -786,6 +856,7 @@ export const createQueue: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateQueue",
@@ -805,7 +876,7 @@ export type DeleteClusterError =
  * Deletes a cluster and all its linked resources. You must delete all queues and compute node groups associated with the cluster before you can delete the cluster.
  */
 export const deleteCluster: API.OperationMethod<
-  DeleteClusterRequest,
+  DeleteClusterRequest & RegionInput,
   DeleteClusterResponse,
   DeleteClusterError,
   Credentials | HttpClient.HttpClient
@@ -820,6 +891,7 @@ export const deleteCluster: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteCluster",
@@ -839,7 +911,7 @@ export type DeleteComputeNodeGroupError =
  * Deletes a compute node group. You must delete all queues associated with the compute node group first.
  */
 export const deleteComputeNodeGroup: API.OperationMethod<
-  DeleteComputeNodeGroupRequest,
+  DeleteComputeNodeGroupRequest & RegionInput,
   DeleteComputeNodeGroupResponse,
   DeleteComputeNodeGroupError,
   Credentials | HttpClient.HttpClient
@@ -854,6 +926,7 @@ export const deleteComputeNodeGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteComputeNodeGroup",
@@ -873,7 +946,7 @@ export type DeleteQueueError =
  * Deletes a job queue. If the compute node group associated with this queue isn't associated with any other queues, PCS terminates all the compute nodes for this queue.
  */
 export const deleteQueue: API.OperationMethod<
-  DeleteQueueRequest,
+  DeleteQueueRequest & RegionInput,
   DeleteQueueResponse,
   DeleteQueueError,
   Credentials | HttpClient.HttpClient
@@ -888,6 +961,7 @@ export const deleteQueue: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteQueue",
@@ -907,13 +981,13 @@ export type GetClusterError =
  * Returns detailed information about a running cluster in your account. This API action provides networking information, endpoint information for communication with the scheduler, and provisioning status.
  */
 export const getCluster: API.OperationMethod<
-  GetClusterRequest,
+  GetClusterRequest & RegionInput,
   GetClusterResponse,
   GetClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c4, 0) as any as S.Schema<GetClusterRequest>,
-  output: __S(344, __c21, 8) as any as S.Schema<GetClusterResponse>,
+  output: __S(346, __c21, 10) as any as S.Schema<GetClusterResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -922,6 +996,7 @@ export const getCluster: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetCluster",
@@ -941,13 +1016,13 @@ export type GetComputeNodeGroupError =
  * Returns detailed information about a compute node group. This API action provides networking information, EC2 instance type, compute node group status, and scheduler (such as Slurm) configuration.
  */
 export const getComputeNodeGroup: API.OperationMethod<
-  GetComputeNodeGroupRequest,
+  GetComputeNodeGroupRequest & RegionInput,
   GetComputeNodeGroupResponse,
   GetComputeNodeGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(80, __c5, 0) as any as S.Schema<GetComputeNodeGroupRequest>,
-  output: __S(456, __c28, 8) as any as S.Schema<GetComputeNodeGroupResponse>,
+  output: __S(472, __c29, 8) as any as S.Schema<GetComputeNodeGroupResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -956,6 +1031,7 @@ export const getComputeNodeGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetComputeNodeGroup",
@@ -975,13 +1051,13 @@ export type GetQueueError =
  * Returns detailed information about a queue. The information includes the compute node groups that the queue uses to schedule jobs.
  */
 export const getQueue: API.OperationMethod<
-  GetQueueRequest,
+  GetQueueRequest & RegionInput,
   GetQueueResponse,
   GetQueueError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(96, __c6, 0) as any as S.Schema<GetQueueRequest>,
-  output: __S(484, __c30, 4) as any as S.Schema<GetQueueResponse>,
+  output: __S(500, __c31, 4) as any as S.Schema<GetQueueResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -990,6 +1066,7 @@ export const getQueue: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetQueue",
@@ -1009,7 +1086,7 @@ export type ListClustersError =
  * Returns a list of running clusters in your account.
  */
 export const listClusters: API.PaginatedOperationMethod<
-  ListClustersRequest,
+  ListClustersRequest & RegionInput,
   ListClustersResponse,
   ListClustersError,
   Credentials | HttpClient.HttpClient,
@@ -1025,6 +1102,7 @@ export const listClusters: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListClusters",
@@ -1050,7 +1128,7 @@ export type ListComputeNodeGroupsError =
  * Returns a list of all compute node groups associated with a cluster.
  */
 export const listComputeNodeGroups: API.PaginatedOperationMethod<
-  ListComputeNodeGroupsRequest,
+  ListComputeNodeGroupsRequest & RegionInput,
   ListComputeNodeGroupsResponse,
   ListComputeNodeGroupsError,
   Credentials | HttpClient.HttpClient,
@@ -1066,6 +1144,7 @@ export const listComputeNodeGroups: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListComputeNodeGroups",
@@ -1091,7 +1170,7 @@ export type ListQueuesError =
  * Returns a list of all queues associated with a cluster.
  */
 export const listQueues: API.PaginatedOperationMethod<
-  ListQueuesRequest,
+  ListQueuesRequest & RegionInput,
   ListQueuesResponse,
   ListQueuesError,
   Credentials | HttpClient.HttpClient,
@@ -1107,6 +1186,7 @@ export const listQueues: API.PaginatedOperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListQueues",
@@ -1125,7 +1205,7 @@ export type ListTagsForResourceError = ResourceNotFoundException | CommonErrors;
  * Returns a list of all tags on an PCS resource.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1133,6 +1213,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(176, __c11, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(177, __c11, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1150,7 +1231,7 @@ export type RegisterComputeNodeGroupInstanceError =
  * PCS uses this API action to register the compute nodes it launches in your account.
  */
 export const registerComputeNodeGroupInstance: API.OperationMethod<
-  RegisterComputeNodeGroupInstanceRequest,
+  RegisterComputeNodeGroupInstanceRequest & RegionInput,
   RegisterComputeNodeGroupInstanceResponse,
   RegisterComputeNodeGroupInstanceError,
   Credentials | HttpClient.HttpClient
@@ -1158,6 +1239,7 @@ export const registerComputeNodeGroupInstance: API.OperationMethod<
   input: __S(192, __c12, 0) as any as S.Schema<RegisterComputeNodeGroupInstanceRequest>,
   output: __S(193, __c12, 1) as any as S.Schema<RegisterComputeNodeGroupInstanceResponse>,
   errors: [AccessDeniedException, InternalServerException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterComputeNodeGroupInstance",
@@ -1173,7 +1255,7 @@ export type TagResourceError =
  * Adds or edits tags on an PCS resource. Each tag consists of a tag key and a tag value. The tag key and tag value are case-sensitive strings. The tag value can be an empty (null) string. To add a tag, specify a new tag key and a tag value. To edit a tag, specify an existing tag key and a new tag value.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1181,6 +1263,7 @@ export const tagResource: API.OperationMethod<
   input: __S(208, __c13, 0) as any as S.Schema<TagResourceRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<TagResourceResponse>,
   errors: [ResourceNotFoundException, ServiceQuotaExceededException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -1193,7 +1276,7 @@ export type UntagResourceError = ResourceNotFoundException | CommonErrors;
  * Deletes tags from an PCS resource. To delete a tag, specify the tag key and the Amazon Resource Name (ARN) of the PCS resource.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
@@ -1201,6 +1284,7 @@ export const untagResource: API.OperationMethod<
   input: __S(224, __c14, 0) as any as S.Schema<UntagResourceRequest>,
   output: __S(16, __c1, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [ResourceNotFoundException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -1222,13 +1306,13 @@ export type UpdateClusterError =
  * You can only update clusters that are in `ACTIVE`, `UPDATE_FAILED`, or `SUSPENDED` state. All associated resources (queues and compute node groups) must be in `ACTIVE` state before you can update the cluster.
  */
 export const updateCluster: API.OperationMethod<
-  UpdateClusterRequest,
+  UpdateClusterRequest & RegionInput,
   UpdateClusterResponse,
   UpdateClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(244, __c15, 4) as any as S.Schema<UpdateClusterRequest>,
-  output: __S(344, __c21, 8) as any as S.Schema<UpdateClusterResponse>,
+  output: __S(346, __c21, 10) as any as S.Schema<UpdateClusterResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1237,6 +1321,7 @@ export const updateCluster: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateCluster",
@@ -1257,13 +1342,13 @@ export type UpdateComputeNodeGroupError =
  * Updates a compute node group. You can update many of the fields related to your compute node group including the configurations for networking, compute nodes, and settings specific to your scheduler (such as Slurm).
  */
 export const updateComputeNodeGroup: API.OperationMethod<
-  UpdateComputeNodeGroupRequest,
+  UpdateComputeNodeGroupRequest & RegionInput,
   UpdateComputeNodeGroupResponse,
   UpdateComputeNodeGroupError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c16, 0) as any as S.Schema<UpdateComputeNodeGroupRequest>,
-  output: __S(456, __c28, 8) as any as S.Schema<UpdateComputeNodeGroupResponse>,
+  output: __S(472, __c29, 8) as any as S.Schema<UpdateComputeNodeGroupResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1273,6 +1358,7 @@ export const updateComputeNodeGroup: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateComputeNodeGroup",
@@ -1293,13 +1379,13 @@ export type UpdateQueueError =
  * Updates the compute node group configuration of a queue. Use this API to change the compute node groups that the queue can send jobs to.
  */
 export const updateQueue: API.OperationMethod<
-  UpdateQueueRequest,
+  UpdateQueueRequest & RegionInput,
   UpdateQueueResponse,
   UpdateQueueError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(272, __c17, 0) as any as S.Schema<UpdateQueueRequest>,
-  output: __S(484, __c30, 4) as any as S.Schema<UpdateQueueResponse>,
+  output: __S(500, __c31, 4) as any as S.Schema<UpdateQueueResponse>,
   errors: [
     AccessDeniedException,
     ConflictException,
@@ -1309,6 +1395,7 @@ export const updateQueue: API.OperationMethod<
     ThrottlingException,
     ValidationException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateQueue",
@@ -1475,7 +1562,7 @@ function __c11(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ tags: S.optional(__S(400, __c25, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ tags: S.optional(__S(416, __c26, 0)) })).annotate({
         identifier: "ListTagsForResourceResponse",
       });
   }
@@ -1497,7 +1584,9 @@ function __c12(j: number): any {
           clusterName: S.optional(S.String),
           computeNodeGroupId: S.optional(S.String),
           computeNodeGroupName: S.optional(S.String),
-          nodeLifecycleActions: S.optional(__S(436, __c27, 4)),
+          nodeLifecycleActions: S.optional(__S(451, __c28, 3)),
+          schedulerVersion: S.optional(S.String),
+          instanceHealthChecks: S.optional(__S(455, __c28, 7)),
         }),
       ).annotate({ identifier: "RegisterComputeNodeGroupInstanceResponse" });
   }
@@ -1506,7 +1595,7 @@ function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ resourceArn: S.String, tags: __S(400, __c25, 0) }).pipe(
+        S.Struct({ resourceArn: S.String, tags: __S(416, __c26, 0) }).pipe(
           T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "TagResourceRequest" });
@@ -1537,9 +1626,10 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           scaleDownIdleTimeInSeconds: S.optional(S.Number),
-          slurmCustomSettings: S.optional(__S(385, __c24, 1)),
-          slurmdbdCustomSettings: S.optional(__S(385, __c24, 1)),
-          cgroupCustomSettings: S.optional(__S(385, __c24, 1)),
+          slurmCustomSettings: S.optional(__S(401, __c25, 1)),
+          slurmdbdCustomSettings: S.optional(__S(401, __c25, 1)),
+          cgroupCustomSettings: S.optional(__S(401, __c25, 1)),
+          jobSubmitPlugins: S.optional(__S(339, __c21, 3)),
           accounting: S.optional(__S(240, __c15, 0)),
           slurmRest: S.optional(__S(241, __c15, 1)),
         }),
@@ -1564,17 +1654,21 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          amiId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(352, __c22, 0)),
+          sshKeyName: S.optional(S.String),
           clusterIdentifier: S.String,
           computeNodeGroupIdentifier: S.String,
-          amiId: S.optional(S.String),
           subnetIds: S.optional(__S(352, __c22, 0)),
-          customLaunchTemplate: S.optional(__S(448, __c28, 0)),
+          launchTemplateMode: S.optional(S.String),
+          customLaunchTemplate: S.optional(__S(464, __c29, 0)),
           purchaseOption: S.optional(S.String),
-          spotOptions: S.optional(__S(452, __c28, 4)),
-          scalingConfiguration: S.optional(__S(449, __c28, 1)),
+          spotOptions: S.optional(__S(468, __c29, 4)),
+          scalingConfiguration: S.optional(__S(465, __c29, 1)),
           iamInstanceProfileArn: S.optional(S.String),
-          slurmConfiguration: S.optional(__S(454, __c28, 6)),
-          nodeLifecycleActions: S.optional(__S(436, __c27, 4)),
+          slurmConfiguration: S.optional(__S(470, __c29, 6)),
+          nodeLifecycleActions: S.optional(__S(451, __c28, 3)),
+          instanceHealthChecks: S.optional(__S(455, __c28, 7)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateComputeNodeGroupRequest" });
@@ -1587,8 +1681,8 @@ function __c17(j: number): any {
         S.Struct({
           clusterIdentifier: S.String,
           queueIdentifier: S.String,
-          computeNodeGroupConfigurations: S.optional(__S(481, __c30, 1)),
-          slurmConfiguration: S.optional(__S(482, __c30, 2)),
+          computeNodeGroupConfigurations: S.optional(__S(497, __c31, 1)),
+          slurmConfiguration: S.optional(__S(498, __c31, 2)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "UpdateQueueRequest" });
@@ -1610,11 +1704,12 @@ function __c19(j: number): any {
       return S.suspend(() =>
         S.Struct({
           scaleDownIdleTimeInSeconds: S.optional(S.Number),
-          slurmCustomSettings: S.optional(__S(385, __c24, 1)),
-          slurmdbdCustomSettings: S.optional(__S(385, __c24, 1)),
-          cgroupCustomSettings: S.optional(__S(385, __c24, 1)),
-          accounting: S.optional(__S(338, __c21, 2)),
-          slurmRest: S.optional(__S(339, __c21, 3)),
+          slurmCustomSettings: S.optional(__S(401, __c25, 1)),
+          slurmdbdCustomSettings: S.optional(__S(401, __c25, 1)),
+          cgroupCustomSettings: S.optional(__S(401, __c25, 1)),
+          jobSubmitPlugins: S.optional(__S(339, __c21, 3)),
+          accounting: S.optional(__S(340, __c21, 4)),
+          slurmRest: S.optional(__S(341, __c21, 5)),
         }),
       ).annotate({ identifier: "ClusterSlurmConfigurationRequest" });
     case 1:
@@ -1626,7 +1721,7 @@ function __c19(j: number): any {
           networking: __S(337, __c21, 1),
           slurmConfiguration: S.optional(__S(304, __c19, 0)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(400, __c25, 0)),
+          tags: S.optional(__S(416, __c26, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateClusterRequest" });
   }
@@ -1653,34 +1748,41 @@ function __c21(j: number): any {
       ).annotate({ identifier: "NetworkingRequest" });
     case 2:
       return S.suspend(() =>
+        S.Struct({ name: S.String, type: S.String, scriptSource: __S(368, __c23, 0) }),
+      ).annotate({ identifier: "JobSubmitPlugin" });
+    case 3:
+      return S.Array(__S(338, __c21, 2));
+    case 4:
+      return S.suspend(() =>
         S.Struct({ defaultPurgeTimeInDays: S.optional(S.Number), mode: S.String }),
       ).annotate({ identifier: "AccountingRequest" });
-    case 3:
+    case 5:
       return S.suspend(() => S.Struct({ mode: S.String })).annotate({
         identifier: "SlurmRestRequest",
       });
-    case 4:
+    case 6:
       return S.suspend(() => S.Struct({ secretArn: S.String, secretVersion: S.String })).annotate({
         identifier: "SlurmAuthKey",
       });
-    case 5:
-      return S.suspend(() => S.Struct({ jwtKey: S.optional(__S(340, __c21, 4)) })).annotate({
+    case 7:
+      return S.suspend(() => S.Struct({ jwtKey: S.optional(__S(342, __c21, 6)) })).annotate({
         identifier: "JwtAuth",
       });
-    case 6:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           scaleDownIdleTimeInSeconds: S.optional(S.Number),
-          slurmCustomSettings: S.optional(__S(385, __c24, 1)),
-          slurmdbdCustomSettings: S.optional(__S(385, __c24, 1)),
-          cgroupCustomSettings: S.optional(__S(385, __c24, 1)),
-          authKey: S.optional(__S(340, __c21, 4)),
-          jwtAuth: S.optional(__S(341, __c21, 5)),
-          accounting: S.optional(__S(338, __c21, 2)),
-          slurmRest: S.optional(__S(339, __c21, 3)),
+          slurmCustomSettings: S.optional(__S(401, __c25, 1)),
+          slurmdbdCustomSettings: S.optional(__S(401, __c25, 1)),
+          cgroupCustomSettings: S.optional(__S(401, __c25, 1)),
+          jobSubmitPlugins: S.optional(__S(339, __c21, 3)),
+          authKey: S.optional(__S(342, __c21, 6)),
+          jwtAuth: S.optional(__S(343, __c21, 7)),
+          accounting: S.optional(__S(340, __c21, 4)),
+          slurmRest: S.optional(__S(341, __c21, 5)),
         }),
       ).annotate({ identifier: "ClusterSlurmConfiguration" });
-    case 7:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -1691,14 +1793,14 @@ function __c21(j: number): any {
           modifiedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           scheduler: __S(336, __c21, 0),
           size: S.String,
-          slurmConfiguration: S.optional(__S(342, __c21, 6)),
+          slurmConfiguration: S.optional(__S(344, __c21, 8)),
           networking: __S(337, __c21, 1),
           endpoints: S.optional(__S(320, __c20, 0)),
-          errorInfo: S.optional(__S(387, __c24, 3)),
+          errorInfo: S.optional(__S(403, __c25, 3)),
         }),
       ).annotate({ identifier: "Cluster" });
-    case 8:
-      return S.suspend(() => S.Struct({ cluster: S.optional(__S(343, __c21, 7)) })).annotate({
+    case 10:
+      return S.suspend(() => S.Struct({ cluster: S.optional(__S(345, __c21, 9)) })).annotate({
         identifier: "CreateClusterResponse",
       });
   }
@@ -1714,6 +1816,18 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          scriptLocation: S.String,
+          s3VersionId: S.optional(S.String),
+          checksum: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "JobSubmitScriptSource" });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           type: S.String,
           privateIpAddress: S.String,
           publicIpAddress: S.optional(S.String),
@@ -1723,49 +1837,26 @@ function __c23(j: number): any {
       ).annotate({ identifier: "Endpoint" });
   }
 }
-function __c24(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({ parameterName: S.String, parameterValue: S.String }),
       ).annotate({ identifier: "SlurmCustomSetting" });
     case 1:
-      return S.Array(__S(384, __c24, 0));
+      return S.Array(__S(400, __c25, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({ code: S.optional(S.String), message: S.optional(S.String) }),
       ).annotate({ identifier: "ErrorInfo" });
     case 3:
-      return S.Array(__S(386, __c24, 2));
-  }
-}
-function __c25(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+      return S.Array(__S(402, __c25, 2));
   }
 }
 function __c26(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          clusterIdentifier: S.String,
-          computeNodeGroupName: S.String,
-          amiId: S.optional(S.String),
-          subnetIds: __S(352, __c22, 0),
-          purchaseOption: S.optional(S.String),
-          customLaunchTemplate: __S(448, __c28, 0),
-          iamInstanceProfileArn: S.String,
-          scalingConfiguration: __S(449, __c28, 1),
-          instanceConfigs: __S(451, __c28, 3),
-          spotOptions: S.optional(__S(452, __c28, 4)),
-          slurmConfiguration: S.optional(__S(454, __c28, 6)),
-          nodeLifecycleActions: S.optional(__S(436, __c27, 4)),
-          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(400, __c25, 0)),
-        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
-      ).annotate({ identifier: "CreateComputeNodeGroupRequest" });
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
   }
 }
 function __c27(j: number): any {
@@ -1773,37 +1864,75 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scriptLocation: S.String,
-          s3VersionId: S.optional(S.String),
-          checksum: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ScriptSource" });
-    case 1:
+          amiId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(352, __c22, 0)),
+          sshKeyName: S.optional(S.String),
+          clusterIdentifier: S.String,
+          computeNodeGroupName: S.String,
+          subnetIds: __S(352, __c22, 0),
+          purchaseOption: S.optional(S.String),
+          launchTemplateMode: S.optional(S.String),
+          customLaunchTemplate: S.optional(__S(464, __c29, 0)),
+          iamInstanceProfileArn: S.String,
+          scalingConfiguration: __S(465, __c29, 1),
+          instanceConfigs: __S(467, __c29, 3),
+          spotOptions: S.optional(__S(468, __c29, 4)),
+          slurmConfiguration: S.optional(__S(470, __c29, 6)),
+          nodeLifecycleActions: S.optional(__S(451, __c28, 3)),
+          instanceHealthChecks: S.optional(__S(455, __c28, 7)),
+          clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
+          tags: S.optional(__S(416, __c26, 0)),
+        }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
+      ).annotate({ identifier: "CreateComputeNodeGroupRequest" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          scriptSource: __S(432, __c27, 0),
+          scriptSource: __S(368, __c23, 0),
           arguments: S.optional(__S(352, __c22, 0)),
           onError: S.optional(S.String),
           executionPolicy: S.optional(S.String),
         }),
       ).annotate({ identifier: "NodeLifecycleScript" });
+    case 1:
+      return S.Array(__S(448, __c28, 0));
     case 2:
-      return S.Array(__S(433, __c27, 1));
-    case 3:
       return S.suspend(() =>
         S.Struct({
-          nodeBootstrapped: S.optional(__S(434, __c27, 2)),
-          nodeReady: S.optional(__S(434, __c27, 2)),
+          nodeBootstrapped: S.optional(__S(449, __c28, 1)),
+          nodeReady: S.optional(__S(449, __c28, 1)),
         }),
       ).annotate({ identifier: "NodeLifecycleStages" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ stages: __S(450, __c28, 2), scriptCachingPolicy: S.optional(S.String) }),
+      ).annotate({ identifier: "NodeLifecycleActionsRequest" });
     case 4:
       return S.suspend(() =>
-        S.Struct({ stages: __S(435, __c27, 3), scriptCachingPolicy: S.optional(S.String) }),
-      ).annotate({ identifier: "NodeLifecycleActionsRequest" });
+        S.Struct({ mode: S.optional(S.String), repairAction: S.optional(S.String) }),
+      ).annotate({ identifier: "HealthMonitoring" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({ profile: S.optional(S.String), repairAction: S.optional(S.String) }),
+      ).annotate({ identifier: "DeepHealthCheckOnStart" });
+    case 6:
+      return S.suspend(() => S.Struct({ onStart: S.optional(__S(453, __c28, 5)) })).annotate({
+        identifier: "DeepHealthChecks",
+      });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          healthMonitoring: S.optional(__S(452, __c28, 4)),
+          deepHealthChecks: S.optional(__S(454, __c28, 6)),
+        }),
+      ).annotate({ identifier: "InstanceHealthChecksRequest" });
   }
 }
-function __c28(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ id: S.String, version: S.String })).annotate({
@@ -1818,24 +1947,27 @@ function __c28(j: number): any {
         identifier: "InstanceConfig",
       });
     case 3:
-      return S.Array(__S(450, __c28, 2));
+      return S.Array(__S(466, __c29, 2));
     case 4:
       return S.suspend(() => S.Struct({ allocationStrategy: S.optional(S.String) })).annotate({
         identifier: "SpotOptions",
       });
     case 5:
-      return S.Array(__S(400, __c25, 0));
+      return S.Array(__S(416, __c26, 0));
     case 6:
       return S.suspend(() =>
         S.Struct({
           scaleDownIdleTimeInSeconds: S.optional(S.Number),
-          slurmCustomSettings: S.optional(__S(385, __c24, 1)),
-          gresCustomSettings: S.optional(__S(453, __c28, 5)),
+          slurmCustomSettings: S.optional(__S(401, __c25, 1)),
+          gresCustomSettings: S.optional(__S(469, __c29, 5)),
         }),
       ).annotate({ identifier: "ComputeNodeGroupSlurmConfigurationRequest" });
     case 7:
       return S.suspend(() =>
         S.Struct({
+          amiId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(352, __c22, 0)),
+          sshKeyName: S.optional(S.String),
           name: S.String,
           id: S.String,
           arn: S.String,
@@ -1843,51 +1975,52 @@ function __c28(j: number): any {
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           modifiedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          amiId: S.optional(S.String),
           subnetIds: __S(352, __c22, 0),
           purchaseOption: S.optional(S.String),
-          customLaunchTemplate: __S(448, __c28, 0),
+          launchTemplateMode: S.optional(S.String),
+          customLaunchTemplate: S.optional(__S(464, __c29, 0)),
           iamInstanceProfileArn: S.String,
-          scalingConfiguration: __S(449, __c28, 1),
-          instanceConfigs: __S(451, __c28, 3),
-          spotOptions: S.optional(__S(452, __c28, 4)),
-          slurmConfiguration: S.optional(__S(454, __c28, 6)),
-          nodeLifecycleActions: S.optional(__S(436, __c27, 4)),
-          errorInfo: S.optional(__S(387, __c24, 3)),
+          scalingConfiguration: __S(465, __c29, 1),
+          instanceConfigs: __S(467, __c29, 3),
+          spotOptions: S.optional(__S(468, __c29, 4)),
+          slurmConfiguration: S.optional(__S(470, __c29, 6)),
+          nodeLifecycleActions: S.optional(__S(451, __c28, 3)),
+          instanceHealthChecks: S.optional(__S(455, __c28, 7)),
+          errorInfo: S.optional(__S(403, __c25, 3)),
         }),
       ).annotate({ identifier: "ComputeNodeGroup" });
     case 8:
       return S.suspend(() =>
-        S.Struct({ computeNodeGroup: S.optional(__S(455, __c28, 7)) }),
+        S.Struct({ computeNodeGroup: S.optional(__S(471, __c29, 7)) }),
       ).annotate({ identifier: "CreateComputeNodeGroupResponse" });
   }
 }
-function __c29(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           clusterIdentifier: S.String,
           queueName: S.String,
-          computeNodeGroupConfigurations: S.optional(__S(481, __c30, 1)),
-          slurmConfiguration: S.optional(__S(482, __c30, 2)),
+          computeNodeGroupConfigurations: S.optional(__S(497, __c31, 1)),
+          slurmConfiguration: S.optional(__S(498, __c31, 2)),
           clientToken: S.optional(S.String).pipe(T.IdempotencyToken()),
-          tags: S.optional(__S(400, __c25, 0)),
+          tags: S.optional(__S(416, __c26, 0)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateQueueRequest" });
   }
 }
-function __c30(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ computeNodeGroupId: S.optional(S.String) })).annotate({
         identifier: "ComputeNodeGroupConfiguration",
       });
     case 1:
-      return S.Array(__S(480, __c30, 0));
+      return S.Array(__S(496, __c31, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ slurmCustomSettings: S.optional(__S(385, __c24, 1)) }),
+        S.Struct({ slurmCustomSettings: S.optional(__S(401, __c25, 1)) }),
       ).annotate({ identifier: "QueueSlurmConfigurationRequest" });
     case 3:
       return S.suspend(() =>
@@ -1899,13 +2032,13 @@ function __c30(j: number): any {
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           modifiedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           status: S.String,
-          computeNodeGroupConfigurations: __S(481, __c30, 1),
-          slurmConfiguration: S.optional(__S(482, __c30, 2)),
-          errorInfo: S.optional(__S(387, __c24, 3)),
+          computeNodeGroupConfigurations: __S(497, __c31, 1),
+          slurmConfiguration: S.optional(__S(498, __c31, 2)),
+          errorInfo: S.optional(__S(403, __c25, 3)),
         }),
       ).annotate({ identifier: "Queue" });
     case 4:
-      return S.suspend(() => S.Struct({ queue: S.optional(__S(483, __c30, 3)) })).annotate({
+      return S.suspend(() => S.Struct({ queue: S.optional(__S(499, __c31, 3)) })).annotate({
         identifier: "CreateQueueResponse",
       });
   }

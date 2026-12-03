@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -157,7 +159,7 @@ export class LimitExceededException
       identifier: "LimitExceededErrorCode",
     }),
     canRetry: S.Boolean,
-  }) {}
+  }).pipe(C.withThrottlingError, C.withRetryableError) {}
 export class NoSuchEntityException
   extends /*@__PURE__*/ S.TaggedError<NoSuchEntityException>()("NoSuchEntityException", {
     message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()),
@@ -176,7 +178,7 @@ export class ServiceTemporarilyUnavailableException
     "ServiceTemporarilyUnavailableException",
     { message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()), canRetry: S.Boolean },
     /*@__PURE__*/ T.HttpError(503),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class UnsupportedFeatureException
   extends /*@__PURE__*/ S.TaggedError<UnsupportedFeatureException>()(
     "UnsupportedFeatureException",
@@ -188,7 +190,7 @@ export type AttributeKey = string;
 export type AttributeValue = string;
 export interface Attribute {
   key: string;
-  value?: string;
+  value?: string | undefined;
 }
 export type UserAttributeList = Attribute[];
 export interface AddAttributesToFindingsRequest {
@@ -214,7 +216,7 @@ export interface AddAttributesToFindingsResponse {
 export type AssessmentTargetName = string;
 export interface CreateAssessmentTargetRequest {
   assessmentTargetName: string;
-  resourceGroupArn?: string;
+  resourceGroupArn?: string | undefined;
 }
 export interface CreateAssessmentTargetResponse {
   assessmentTargetArn: string;
@@ -227,7 +229,7 @@ export interface CreateAssessmentTemplateRequest {
   assessmentTemplateName: string;
   durationInSeconds: number;
   rulesPackageArns: string[];
-  userAttributesForFindings?: Attribute[];
+  userAttributesForFindings?: Attribute[] | undefined;
 }
 export interface CreateAssessmentTemplateResponse {
   assessmentTemplateArn: string;
@@ -243,7 +245,7 @@ export type TagKey = string;
 export type TagValue = string;
 export interface ResourceGroupTag {
   key: string;
-  value?: string;
+  value?: string | undefined;
 }
 export type ResourceGroupTags = ResourceGroupTag[];
 export interface CreateResourceGroupRequest {
@@ -307,15 +309,15 @@ export type AssessmentRunNotificationSnsStatusCode =
 export interface AssessmentRunNotification {
   date: Date;
   event: InspectorEvent;
-  message?: string;
+  message?: string | undefined;
   error: boolean;
-  snsTopicArn?: string;
-  snsPublishStatusCode?: AssessmentRunNotificationSnsStatusCode;
+  snsTopicArn?: string | undefined;
+  snsPublishStatusCode?: AssessmentRunNotificationSnsStatusCode | undefined;
 }
 export type AssessmentRunNotificationList = AssessmentRunNotification[];
 export type Severity = "Low" | "Medium" | "High" | "Informational" | "Undefined" | (string & {});
 export type FindingCount = number;
-export type AssessmentRunFindingCounts = { [key in Severity]?: number };
+export type AssessmentRunFindingCounts = { [key in Severity]?: number | undefined };
 export interface AssessmentRun {
   arn: string;
   name: string;
@@ -325,8 +327,8 @@ export interface AssessmentRun {
   rulesPackageArns: string[];
   userAttributesForFindings: Attribute[];
   createdAt: Date;
-  startedAt?: Date;
-  completedAt?: Date;
+  startedAt?: Date | undefined;
+  completedAt?: Date | undefined;
   stateChangedAt: Date;
   dataCollected: boolean;
   stateChanges: AssessmentRunStateChange[];
@@ -344,7 +346,7 @@ export interface DescribeAssessmentTargetsRequest {
 export interface AssessmentTarget {
   arn: string;
   name: string;
-  resourceGroupArn?: string;
+  resourceGroupArn?: string | undefined;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -364,7 +366,7 @@ export interface AssessmentTemplate {
   durationInSeconds: number;
   rulesPackageArns: string[];
   userAttributesForFindings: Attribute[];
-  lastAssessmentRunArn?: string;
+  lastAssessmentRunArn?: string | undefined;
   assessmentRunCount: number;
   createdAt: Date;
 }
@@ -383,14 +385,14 @@ export type BatchDescribeExclusionsArnList = string[];
 export type Locale = "EN_US" | (string & {});
 export interface DescribeExclusionsRequest {
   exclusionArns: string[];
-  locale?: Locale;
+  locale?: Locale | undefined;
 }
 export type Text = string;
 export type ScopeType = "INSTANCE_ID" | "RULES_PACKAGE_ARN" | (string & {});
 export type ScopeValue = string;
 export interface Scope {
-  key?: ScopeType;
-  value?: string;
+  key?: ScopeType | undefined;
+  value?: string | undefined;
 }
 export type ScopeList = Scope[];
 export type AttributeList = Attribute[];
@@ -400,7 +402,7 @@ export interface Exclusion {
   description: string;
   recommendation: string;
   scopes: Scope[];
-  attributes?: Attribute[];
+  attributes?: Attribute[] | undefined;
 }
 export type ExclusionMap = { [key: string]: Exclusion | undefined };
 export interface DescribeExclusionsResponse {
@@ -409,14 +411,14 @@ export interface DescribeExclusionsResponse {
 }
 export interface DescribeFindingsRequest {
   findingArns: string[];
-  locale?: Locale;
+  locale?: Locale | undefined;
 }
 export type NumericVersion = number;
 export type ServiceName = string;
 export interface InspectorServiceAttributes {
   schemaVersion: number;
-  assessmentRunArn?: string;
-  rulesPackageArn?: string;
+  assessmentRunArn?: string | undefined;
+  rulesPackageArn?: string | undefined;
 }
 export type AssetType = "ec2-instance" | (string & {});
 export type AgentId = string;
@@ -427,61 +429,61 @@ export type Ipv4Address = string;
 export type Ipv4AddressList = string[];
 export interface Tag {
   key: string;
-  value?: string;
+  value?: string | undefined;
 }
 export type Tags = Tag[];
 export interface PrivateIp {
-  privateDnsName?: string;
-  privateIpAddress?: string;
+  privateDnsName?: string | undefined;
+  privateIpAddress?: string | undefined;
 }
 export type PrivateIpAddresses = PrivateIp[];
 export type Ipv6Addresses = string[];
 export interface SecurityGroup {
-  groupName?: string;
-  groupId?: string;
+  groupName?: string | undefined;
+  groupId?: string | undefined;
 }
 export type SecurityGroups = SecurityGroup[];
 export interface NetworkInterface {
-  networkInterfaceId?: string;
-  subnetId?: string;
-  vpcId?: string;
-  privateDnsName?: string;
-  privateIpAddress?: string;
-  privateIpAddresses?: PrivateIp[];
-  publicDnsName?: string;
-  publicIp?: string;
-  ipv6Addresses?: string[];
-  securityGroups?: SecurityGroup[];
+  networkInterfaceId?: string | undefined;
+  subnetId?: string | undefined;
+  vpcId?: string | undefined;
+  privateDnsName?: string | undefined;
+  privateIpAddress?: string | undefined;
+  privateIpAddresses?: PrivateIp[] | undefined;
+  publicDnsName?: string | undefined;
+  publicIp?: string | undefined;
+  ipv6Addresses?: string[] | undefined;
+  securityGroups?: SecurityGroup[] | undefined;
 }
 export type NetworkInterfaces = NetworkInterface[];
 export interface AssetAttributes {
   schemaVersion: number;
-  agentId?: string;
-  autoScalingGroup?: string;
-  amiId?: string;
-  hostname?: string;
-  ipv4Addresses?: string[];
-  tags?: Tag[];
-  networkInterfaces?: NetworkInterface[];
+  agentId?: string | undefined;
+  autoScalingGroup?: string | undefined;
+  amiId?: string | undefined;
+  hostname?: string | undefined;
+  ipv4Addresses?: string[] | undefined;
+  tags?: Tag[] | undefined;
+  networkInterfaces?: NetworkInterface[] | undefined;
 }
 export type FindingId = string;
 export type NumericSeverity = number;
 export type IocConfidence = number;
 export interface Finding {
   arn: string;
-  schemaVersion?: number;
-  service?: string;
-  serviceAttributes?: InspectorServiceAttributes;
-  assetType?: AssetType;
-  assetAttributes?: AssetAttributes;
-  id?: string;
-  title?: string;
-  description?: string;
-  recommendation?: string;
-  severity?: Severity;
-  numericSeverity?: number;
-  confidence?: number;
-  indicatorOfCompromise?: boolean;
+  schemaVersion?: number | undefined;
+  service?: string | undefined;
+  serviceAttributes?: InspectorServiceAttributes | undefined;
+  assetType?: AssetType | undefined;
+  assetAttributes?: AssetAttributes | undefined;
+  id?: string | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  recommendation?: string | undefined;
+  severity?: Severity | undefined;
+  numericSeverity?: number | undefined;
+  confidence?: number | undefined;
+  indicatorOfCompromise?: boolean | undefined;
   attributes: Attribute[];
   userAttributes: Attribute[];
   createdAt: Date;
@@ -507,7 +509,7 @@ export interface DescribeResourceGroupsResponse {
 }
 export interface DescribeRulesPackagesRequest {
   rulesPackageArns: string[];
-  locale?: Locale;
+  locale?: Locale | undefined;
 }
 export type RulesPackageName = string;
 export type Version = string;
@@ -517,7 +519,7 @@ export interface RulesPackage {
   name: string;
   version: string;
   provider: string;
-  description?: string;
+  description?: string | undefined;
 }
 export type RulesPackageList = RulesPackage[];
 export interface DescribeRulesPackagesResponse {
@@ -535,16 +537,16 @@ export type ReportStatus = "WORK_IN_PROGRESS" | "FAILED" | "COMPLETED" | (string
 export type Url = string;
 export interface GetAssessmentReportResponse {
   status: ReportStatus;
-  url?: string;
+  url?: string | undefined;
 }
 export type PaginationToken = string;
 export type ListMaxResults = number;
 export interface GetExclusionsPreviewRequest {
   assessmentTemplateArn: string;
   previewToken: string;
-  nextToken?: string;
-  maxResults?: number;
-  locale?: Locale;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
+  locale?: Locale | undefined;
 }
 export type PreviewStatus = "WORK_IN_PROGRESS" | "COMPLETED" | (string & {});
 export interface ExclusionPreview {
@@ -552,13 +554,13 @@ export interface ExclusionPreview {
   description: string;
   recommendation: string;
   scopes: Scope[];
-  attributes?: Attribute[];
+  attributes?: Attribute[] | undefined;
 }
 export type ExclusionPreviewList = ExclusionPreview[];
 export interface GetExclusionsPreviewResponse {
   previewStatus: PreviewStatus;
-  exclusionPreviews?: ExclusionPreview[];
-  nextToken?: string;
+  exclusionPreviews?: ExclusionPreview[] | undefined;
+  nextToken?: string | undefined;
 }
 export interface GetTelemetryMetadataRequest {
   assessmentRunArn: string;
@@ -567,7 +569,7 @@ export type MessageType = string;
 export interface TelemetryMetadata {
   messageType: string;
   count: number;
-  dataSize?: number;
+  dataSize?: number | undefined;
 }
 export type TelemetryMetadataList = TelemetryMetadata[];
 export interface GetTelemetryMetadataResponse {
@@ -590,88 +592,88 @@ export interface AgentFilter {
 }
 export interface ListAssessmentRunAgentsRequest {
   assessmentRunArn: string;
-  filter?: AgentFilter;
-  nextToken?: string;
-  maxResults?: number;
+  filter?: AgentFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface AssessmentRunAgent {
   agentId: string;
   assessmentRunArn: string;
   agentHealth: AgentHealth;
   agentHealthCode: AgentHealthCode;
-  agentHealthDetails?: string;
-  autoScalingGroup?: string;
+  agentHealthDetails?: string | undefined;
+  autoScalingGroup?: string | undefined;
   telemetryMetadata: TelemetryMetadata[];
 }
 export type AssessmentRunAgentList = AssessmentRunAgent[];
 export interface ListAssessmentRunAgentsResponse {
   assessmentRunAgents: AssessmentRunAgent[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ListParentArnList = string[];
 export type NamePattern = string;
 export type AssessmentRunStateList = AssessmentRunState[];
 export interface DurationRange {
-  minSeconds?: number;
-  maxSeconds?: number;
+  minSeconds?: number | undefined;
+  maxSeconds?: number | undefined;
 }
 export type FilterRulesPackageArnList = string[];
 export interface TimestampRange {
-  beginDate?: Date;
-  endDate?: Date;
+  beginDate?: Date | undefined;
+  endDate?: Date | undefined;
 }
 export interface AssessmentRunFilter {
-  namePattern?: string;
-  states?: AssessmentRunState[];
-  durationRange?: DurationRange;
-  rulesPackageArns?: string[];
-  startTimeRange?: TimestampRange;
-  completionTimeRange?: TimestampRange;
-  stateChangeTimeRange?: TimestampRange;
+  namePattern?: string | undefined;
+  states?: AssessmentRunState[] | undefined;
+  durationRange?: DurationRange | undefined;
+  rulesPackageArns?: string[] | undefined;
+  startTimeRange?: TimestampRange | undefined;
+  completionTimeRange?: TimestampRange | undefined;
+  stateChangeTimeRange?: TimestampRange | undefined;
 }
 export interface ListAssessmentRunsRequest {
-  assessmentTemplateArns?: string[];
-  filter?: AssessmentRunFilter;
-  nextToken?: string;
-  maxResults?: number;
+  assessmentTemplateArns?: string[] | undefined;
+  filter?: AssessmentRunFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type ListReturnedArnList = string[];
 export interface ListAssessmentRunsResponse {
   assessmentRunArns: string[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface AssessmentTargetFilter {
-  assessmentTargetNamePattern?: string;
+  assessmentTargetNamePattern?: string | undefined;
 }
 export interface ListAssessmentTargetsRequest {
-  filter?: AssessmentTargetFilter;
-  nextToken?: string;
-  maxResults?: number;
+  filter?: AssessmentTargetFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ListAssessmentTargetsResponse {
   assessmentTargetArns: string[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface AssessmentTemplateFilter {
-  namePattern?: string;
-  durationRange?: DurationRange;
-  rulesPackageArns?: string[];
+  namePattern?: string | undefined;
+  durationRange?: DurationRange | undefined;
+  rulesPackageArns?: string[] | undefined;
 }
 export interface ListAssessmentTemplatesRequest {
-  assessmentTargetArns?: string[];
-  filter?: AssessmentTemplateFilter;
-  nextToken?: string;
-  maxResults?: number;
+  assessmentTargetArns?: string[] | undefined;
+  filter?: AssessmentTemplateFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ListAssessmentTemplatesResponse {
   assessmentTemplateArns: string[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type ListEventSubscriptionsMaxResults = number;
 export interface ListEventSubscriptionsRequest {
-  resourceArn?: string;
-  nextToken?: string;
-  maxResults?: number;
+  resourceArn?: string | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface EventSubscription {
   event: InspectorEvent;
@@ -686,16 +688,16 @@ export interface Subscription {
 export type SubscriptionList = Subscription[];
 export interface ListEventSubscriptionsResponse {
   subscriptions: Subscription[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListExclusionsRequest {
   assessmentRunArn: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ListExclusionsResponse {
   exclusionArns: string[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export type AgentIdList = string[];
 export type AutoScalingGroupList = string[];
@@ -703,32 +705,32 @@ export type RuleName = string;
 export type RuleNameList = string[];
 export type SeverityList = Severity[];
 export interface FindingFilter {
-  agentIds?: string[];
-  autoScalingGroups?: string[];
-  ruleNames?: string[];
-  severities?: Severity[];
-  rulesPackageArns?: string[];
-  attributes?: Attribute[];
-  userAttributes?: Attribute[];
-  creationTimeRange?: TimestampRange;
+  agentIds?: string[] | undefined;
+  autoScalingGroups?: string[] | undefined;
+  ruleNames?: string[] | undefined;
+  severities?: Severity[] | undefined;
+  rulesPackageArns?: string[] | undefined;
+  attributes?: Attribute[] | undefined;
+  userAttributes?: Attribute[] | undefined;
+  creationTimeRange?: TimestampRange | undefined;
 }
 export interface ListFindingsRequest {
-  assessmentRunArns?: string[];
-  filter?: FindingFilter;
-  nextToken?: string;
-  maxResults?: number;
+  assessmentRunArns?: string[] | undefined;
+  filter?: FindingFilter | undefined;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ListFindingsResponse {
   findingArns: string[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListRulesPackagesRequest {
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export interface ListRulesPackagesResponse {
   rulesPackageArns: string[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface ListTagsForResourceRequest {
   resourceArn: string;
@@ -740,26 +742,26 @@ export interface ListTagsForResourceResponse {
 export type PreviewAgentsMaxResults = number;
 export interface PreviewAgentsRequest {
   previewAgentsArn: string;
-  nextToken?: string;
-  maxResults?: number;
+  nextToken?: string | undefined;
+  maxResults?: number | undefined;
 }
 export type AgentVersion = string;
 export type OperatingSystem = string;
 export type KernelVersion = string;
 export interface AgentPreview {
-  hostname?: string;
+  hostname?: string | undefined;
   agentId: string;
-  autoScalingGroup?: string;
-  agentHealth?: AgentHealth;
-  agentVersion?: string;
-  operatingSystem?: string;
-  kernelVersion?: string;
-  ipv4Address?: string;
+  autoScalingGroup?: string | undefined;
+  agentHealth?: AgentHealth | undefined;
+  agentVersion?: string | undefined;
+  operatingSystem?: string | undefined;
+  kernelVersion?: string | undefined;
+  ipv4Address?: string | undefined;
 }
 export type AgentPreviewList = AgentPreview[];
 export interface PreviewAgentsResponse {
   agentPreviews: AgentPreview[];
-  nextToken?: string;
+  nextToken?: string | undefined;
 }
 export interface RegisterCrossAccountAccessRoleRequest {
   roleArn: string;
@@ -775,12 +777,12 @@ export interface RemoveAttributesFromFindingsResponse {
 }
 export interface SetTagsForResourceRequest {
   resourceArn: string;
-  tags?: Tag[];
+  tags?: Tag[] | undefined;
 }
 export interface SetTagsForResourceResponse {}
 export interface StartAssessmentRunRequest {
   assessmentTemplateArn: string;
-  assessmentRunName?: string;
+  assessmentRunName?: string | undefined;
 }
 export interface StartAssessmentRunResponse {
   assessmentRunArn: string;
@@ -788,7 +790,7 @@ export interface StartAssessmentRunResponse {
 export type StopAction = "START_EVALUATION" | "SKIP_EVALUATION" | (string & {});
 export interface StopAssessmentRunRequest {
   assessmentRunArn: string;
-  stopAction?: StopAction;
+  stopAction?: StopAction | undefined;
 }
 export interface StopAssessmentRunResponse {}
 export interface SubscribeToEventRequest {
@@ -806,7 +808,7 @@ export interface UnsubscribeFromEventResponse {}
 export interface UpdateAssessmentTargetRequest {
   assessmentTargetArn: string;
   assessmentTargetName: string;
-  resourceGroupArn?: string;
+  resourceGroupArn?: string | undefined;
 }
 export interface UpdateAssessmentTargetResponse {}
 export type ErrorMessage = string;
@@ -915,7 +917,7 @@ export type AddAttributesToFindingsError =
  * ARNs of the findings.
  */
 export const addAttributesToFindings: API.OperationMethod<
-  AddAttributesToFindingsRequest,
+  AddAttributesToFindingsRequest & RegionInput,
   AddAttributesToFindingsResponse,
   AddAttributesToFindingsError,
   Credentials | HttpClient.HttpClient
@@ -929,6 +931,7 @@ export const addAttributesToFindings: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AddAttributesToFindings",
@@ -956,7 +959,7 @@ export type CreateAssessmentTargetError =
  * Amazon Inspector Assessment Targets.
  */
 export const createAssessmentTarget: API.OperationMethod<
-  CreateAssessmentTargetRequest,
+  CreateAssessmentTargetRequest & RegionInput,
   CreateAssessmentTargetResponse,
   CreateAssessmentTargetError,
   Credentials | HttpClient.HttpClient
@@ -972,6 +975,7 @@ export const createAssessmentTarget: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAssessmentTarget",
@@ -994,7 +998,7 @@ export type CreateAssessmentTemplateError =
  * perform security assessments.
  */
 export const createAssessmentTemplate: API.OperationMethod<
-  CreateAssessmentTemplateRequest,
+  CreateAssessmentTemplateRequest & RegionInput,
   CreateAssessmentTemplateResponse,
   CreateAssessmentTemplateError,
   Credentials | HttpClient.HttpClient
@@ -1009,6 +1013,7 @@ export const createAssessmentTemplate: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateAssessmentTemplate",
@@ -1030,7 +1035,7 @@ export type CreateExclusionsPreviewError =
  * detect before it runs the assessment.
  */
 export const createExclusionsPreview: API.OperationMethod<
-  CreateExclusionsPreviewRequest,
+  CreateExclusionsPreviewRequest & RegionInput,
   CreateExclusionsPreviewResponse,
   CreateExclusionsPreviewError,
   Credentials | HttpClient.HttpClient
@@ -1045,6 +1050,7 @@ export const createExclusionsPreview: API.OperationMethod<
     PreviewGenerationInProgressException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateExclusionsPreview",
@@ -1066,7 +1072,7 @@ export type CreateResourceGroupError =
  * target. For more information, see CreateAssessmentTarget.
  */
 export const createResourceGroup: API.OperationMethod<
-  CreateResourceGroupRequest,
+  CreateResourceGroupRequest & RegionInput,
   CreateResourceGroupResponse,
   CreateResourceGroupError,
   Credentials | HttpClient.HttpClient
@@ -1080,6 +1086,7 @@ export const createResourceGroup: API.OperationMethod<
     LimitExceededException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateResourceGroup",
@@ -1100,7 +1107,7 @@ export type DeleteAssessmentRunError =
  * run.
  */
 export const deleteAssessmentRun: API.OperationMethod<
-  DeleteAssessmentRunRequest,
+  DeleteAssessmentRunRequest & RegionInput,
   DeleteAssessmentRunResponse,
   DeleteAssessmentRunError,
   Credentials | HttpClient.HttpClient
@@ -1115,6 +1122,7 @@ export const deleteAssessmentRun: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAssessmentRun",
@@ -1135,7 +1143,7 @@ export type DeleteAssessmentTargetError =
  * target.
  */
 export const deleteAssessmentTarget: API.OperationMethod<
-  DeleteAssessmentTargetRequest,
+  DeleteAssessmentTargetRequest & RegionInput,
   DeleteAssessmentTargetResponse,
   DeleteAssessmentTargetError,
   Credentials | HttpClient.HttpClient
@@ -1150,6 +1158,7 @@ export const deleteAssessmentTarget: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAssessmentTarget",
@@ -1170,7 +1179,7 @@ export type DeleteAssessmentTemplateError =
  * template.
  */
 export const deleteAssessmentTemplate: API.OperationMethod<
-  DeleteAssessmentTemplateRequest,
+  DeleteAssessmentTemplateRequest & RegionInput,
   DeleteAssessmentTemplateResponse,
   DeleteAssessmentTemplateError,
   Credentials | HttpClient.HttpClient
@@ -1185,6 +1194,7 @@ export const deleteAssessmentTemplate: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteAssessmentTemplate",
@@ -1198,7 +1208,7 @@ export type DescribeAssessmentRunsError = InternalException | InvalidInputExcept
  * runs.
  */
 export const describeAssessmentRuns: API.OperationMethod<
-  DescribeAssessmentRunsRequest,
+  DescribeAssessmentRunsRequest & RegionInput,
   DescribeAssessmentRunsResponse,
   DescribeAssessmentRunsError,
   Credentials | HttpClient.HttpClient
@@ -1206,6 +1216,7 @@ export const describeAssessmentRuns: API.OperationMethod<
   input: __S(208, __c13, 0) as any as S.Schema<DescribeAssessmentRunsRequest>,
   output: __S(216, __c13, 8) as any as S.Schema<DescribeAssessmentRunsResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAssessmentRuns",
@@ -1222,7 +1233,7 @@ export type DescribeAssessmentTargetsError =
  * targets.
  */
 export const describeAssessmentTargets: API.OperationMethod<
-  DescribeAssessmentTargetsRequest,
+  DescribeAssessmentTargetsRequest & RegionInput,
   DescribeAssessmentTargetsResponse,
   DescribeAssessmentTargetsError,
   Credentials | HttpClient.HttpClient
@@ -1230,6 +1241,7 @@ export const describeAssessmentTargets: API.OperationMethod<
   input: __S(240, __c15, 0) as any as S.Schema<DescribeAssessmentTargetsRequest>,
   output: __S(243, __c15, 3) as any as S.Schema<DescribeAssessmentTargetsResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAssessmentTargets",
@@ -1246,7 +1258,7 @@ export type DescribeAssessmentTemplatesError =
  * templates.
  */
 export const describeAssessmentTemplates: API.OperationMethod<
-  DescribeAssessmentTemplatesRequest,
+  DescribeAssessmentTemplatesRequest & RegionInput,
   DescribeAssessmentTemplatesResponse,
   DescribeAssessmentTemplatesError,
   Credentials | HttpClient.HttpClient
@@ -1254,6 +1266,7 @@ export const describeAssessmentTemplates: API.OperationMethod<
   input: __S(256, __c16, 0) as any as S.Schema<DescribeAssessmentTemplatesRequest>,
   output: __S(259, __c16, 3) as any as S.Schema<DescribeAssessmentTemplatesResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeAssessmentTemplates",
@@ -1267,7 +1280,7 @@ export type DescribeCrossAccountAccessRoleError = InternalException | CommonErro
  * account.
  */
 export const describeCrossAccountAccessRole: API.OperationMethod<
-  DescribeCrossAccountAccessRoleRequest,
+  DescribeCrossAccountAccessRoleRequest & RegionInput,
   DescribeCrossAccountAccessRoleResponse,
   DescribeCrossAccountAccessRoleError,
   Credentials | HttpClient.HttpClient
@@ -1275,6 +1288,7 @@ export const describeCrossAccountAccessRole: API.OperationMethod<
   input: __S(272, __c17, 0) as any as S.Schema<DescribeCrossAccountAccessRoleRequest>,
   output: __S(273, __c17, 1) as any as S.Schema<DescribeCrossAccountAccessRoleResponse>,
   errors: [InternalException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeCrossAccountAccessRole",
@@ -1287,7 +1301,7 @@ export type DescribeExclusionsError = InternalException | InvalidInputException 
  * Describes the exclusions that are specified by the exclusions' ARNs.
  */
 export const describeExclusions: API.OperationMethod<
-  DescribeExclusionsRequest,
+  DescribeExclusionsRequest & RegionInput,
   DescribeExclusionsResponse,
   DescribeExclusionsError,
   Credentials | HttpClient.HttpClient
@@ -1295,6 +1309,7 @@ export const describeExclusions: API.OperationMethod<
   input: __S(288, __c18, 0) as any as S.Schema<DescribeExclusionsRequest>,
   output: __S(291, __c18, 3) as any as S.Schema<DescribeExclusionsResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeExclusions",
@@ -1307,7 +1322,7 @@ export type DescribeFindingsError = InternalException | InvalidInputException | 
  * Describes the findings that are specified by the ARNs of the findings.
  */
 export const describeFindings: API.OperationMethod<
-  DescribeFindingsRequest,
+  DescribeFindingsRequest & RegionInput,
   DescribeFindingsResponse,
   DescribeFindingsError,
   Credentials | HttpClient.HttpClient
@@ -1315,6 +1330,7 @@ export const describeFindings: API.OperationMethod<
   input: __S(320, __c20, 0) as any as S.Schema<DescribeFindingsRequest>,
   output: __S(331, __c20, 11) as any as S.Schema<DescribeFindingsResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeFindings",
@@ -1328,7 +1344,7 @@ export type DescribeResourceGroupsError = InternalException | InvalidInputExcept
  * groups.
  */
 export const describeResourceGroups: API.OperationMethod<
-  DescribeResourceGroupsRequest,
+  DescribeResourceGroupsRequest & RegionInput,
   DescribeResourceGroupsResponse,
   DescribeResourceGroupsError,
   Credentials | HttpClient.HttpClient
@@ -1336,6 +1352,7 @@ export const describeResourceGroups: API.OperationMethod<
   input: __S(336, __c21, 0) as any as S.Schema<DescribeResourceGroupsRequest>,
   output: __S(339, __c21, 3) as any as S.Schema<DescribeResourceGroupsResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeResourceGroups",
@@ -1349,7 +1366,7 @@ export type DescribeRulesPackagesError = InternalException | InvalidInputExcepti
  * packages.
  */
 export const describeRulesPackages: API.OperationMethod<
-  DescribeRulesPackagesRequest,
+  DescribeRulesPackagesRequest & RegionInput,
   DescribeRulesPackagesResponse,
   DescribeRulesPackagesError,
   Credentials | HttpClient.HttpClient
@@ -1357,6 +1374,7 @@ export const describeRulesPackages: API.OperationMethod<
   input: __S(352, __c22, 0) as any as S.Schema<DescribeRulesPackagesRequest>,
   output: __S(355, __c22, 3) as any as S.Schema<DescribeRulesPackagesResponse>,
   errors: [InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DescribeRulesPackages",
@@ -1378,7 +1396,7 @@ export type GetAssessmentReportError =
  * specified assessment run.
  */
 export const getAssessmentReport: API.OperationMethod<
-  GetAssessmentReportRequest,
+  GetAssessmentReportRequest & RegionInput,
   GetAssessmentReportResponse,
   GetAssessmentReportError,
   Credentials | HttpClient.HttpClient
@@ -1394,6 +1412,7 @@ export const getAssessmentReport: API.OperationMethod<
     ServiceTemporarilyUnavailableException,
     UnsupportedFeatureException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetAssessmentReport",
@@ -1413,7 +1432,7 @@ export type GetExclusionsPreviewError =
  * API.
  */
 export const getExclusionsPreview: API.PaginatedOperationMethod<
-  GetExclusionsPreviewRequest,
+  GetExclusionsPreviewRequest & RegionInput,
   GetExclusionsPreviewResponse,
   GetExclusionsPreviewError,
   Credentials | HttpClient.HttpClient,
@@ -1422,6 +1441,7 @@ export const getExclusionsPreview: API.PaginatedOperationMethod<
   input: __S(384, __c24, 0) as any as S.Schema<GetExclusionsPreviewRequest>,
   output: __S(387, __c24, 3) as any as S.Schema<GetExclusionsPreviewResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetExclusionsPreview",
@@ -1445,7 +1465,7 @@ export type GetTelemetryMetadataError =
  * run.
  */
 export const getTelemetryMetadata: API.OperationMethod<
-  GetTelemetryMetadataRequest,
+  GetTelemetryMetadataRequest & RegionInput,
   GetTelemetryMetadataResponse,
   GetTelemetryMetadataError,
   Credentials | HttpClient.HttpClient
@@ -1453,6 +1473,7 @@ export const getTelemetryMetadata: API.OperationMethod<
   input: __S(400, __c25, 0) as any as S.Schema<GetTelemetryMetadataRequest>,
   output: __S(401, __c25, 1) as any as S.Schema<GetTelemetryMetadataResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTelemetryMetadata",
@@ -1471,7 +1492,7 @@ export type ListAssessmentRunAgentsError =
  * assessment runs.
  */
 export const listAssessmentRunAgents: API.PaginatedOperationMethod<
-  ListAssessmentRunAgentsRequest,
+  ListAssessmentRunAgentsRequest & RegionInput,
   ListAssessmentRunAgentsResponse,
   ListAssessmentRunAgentsError,
   Credentials | HttpClient.HttpClient,
@@ -1480,6 +1501,7 @@ export const listAssessmentRunAgents: API.PaginatedOperationMethod<
   input: __S(433, __c27, 1) as any as S.Schema<ListAssessmentRunAgentsRequest>,
   output: __S(436, __c27, 4) as any as S.Schema<ListAssessmentRunAgentsResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssessmentRunAgents",
@@ -1503,7 +1525,7 @@ export type ListAssessmentRunsError =
  * specified by the ARNs of the assessment templates.
  */
 export const listAssessmentRuns: API.PaginatedOperationMethod<
-  ListAssessmentRunsRequest,
+  ListAssessmentRunsRequest & RegionInput,
   ListAssessmentRunsResponse,
   ListAssessmentRunsError,
   Credentials | HttpClient.HttpClient,
@@ -1512,6 +1534,7 @@ export const listAssessmentRuns: API.PaginatedOperationMethod<
   input: __S(465, __c29, 1) as any as S.Schema<ListAssessmentRunsRequest>,
   output: __S(466, __c29, 2) as any as S.Schema<ListAssessmentRunsResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssessmentRuns",
@@ -1535,7 +1558,7 @@ export type ListAssessmentTargetsError =
  * Targets.
  */
 export const listAssessmentTargets: API.PaginatedOperationMethod<
-  ListAssessmentTargetsRequest,
+  ListAssessmentTargetsRequest & RegionInput,
   ListAssessmentTargetsResponse,
   ListAssessmentTargetsError,
   Credentials | HttpClient.HttpClient,
@@ -1544,6 +1567,7 @@ export const listAssessmentTargets: API.PaginatedOperationMethod<
   input: __S(513, __c32, 1) as any as S.Schema<ListAssessmentTargetsRequest>,
   output: __S(514, __c32, 2) as any as S.Schema<ListAssessmentTargetsResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssessmentTargets",
@@ -1567,7 +1591,7 @@ export type ListAssessmentTemplatesError =
  * specified by the ARNs of the assessment targets.
  */
 export const listAssessmentTemplates: API.PaginatedOperationMethod<
-  ListAssessmentTemplatesRequest,
+  ListAssessmentTemplatesRequest & RegionInput,
   ListAssessmentTemplatesResponse,
   ListAssessmentTemplatesError,
   Credentials | HttpClient.HttpClient,
@@ -1576,6 +1600,7 @@ export const listAssessmentTemplates: API.PaginatedOperationMethod<
   input: __S(529, __c33, 1) as any as S.Schema<ListAssessmentTemplatesRequest>,
   output: __S(530, __c33, 2) as any as S.Schema<ListAssessmentTemplatesResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListAssessmentTemplates",
@@ -1599,7 +1624,7 @@ export type ListEventSubscriptionsError =
  * the ARN of the assessment template. For more information, see SubscribeToEvent and UnsubscribeFromEvent.
  */
 export const listEventSubscriptions: API.PaginatedOperationMethod<
-  ListEventSubscriptionsRequest,
+  ListEventSubscriptionsRequest & RegionInput,
   ListEventSubscriptionsResponse,
   ListEventSubscriptionsError,
   Credentials | HttpClient.HttpClient,
@@ -1608,6 +1633,7 @@ export const listEventSubscriptions: API.PaginatedOperationMethod<
   input: __S(544, __c34, 0) as any as S.Schema<ListEventSubscriptionsRequest>,
   output: __S(549, __c34, 5) as any as S.Schema<ListEventSubscriptionsResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListEventSubscriptions",
@@ -1630,7 +1656,7 @@ export type ListExclusionsError =
  * List exclusions that are generated by the assessment run.
  */
 export const listExclusions: API.PaginatedOperationMethod<
-  ListExclusionsRequest,
+  ListExclusionsRequest & RegionInput,
   ListExclusionsResponse,
   ListExclusionsError,
   Credentials | HttpClient.HttpClient,
@@ -1639,6 +1665,7 @@ export const listExclusions: API.PaginatedOperationMethod<
   input: __S(560, __c35, 0) as any as S.Schema<ListExclusionsRequest>,
   output: __S(561, __c35, 1) as any as S.Schema<ListExclusionsResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListExclusions",
@@ -1662,7 +1689,7 @@ export type ListFindingsError =
  * ARNs of the assessment runs.
  */
 export const listFindings: API.PaginatedOperationMethod<
-  ListFindingsRequest,
+  ListFindingsRequest & RegionInput,
   ListFindingsResponse,
   ListFindingsError,
   Credentials | HttpClient.HttpClient,
@@ -1671,6 +1698,7 @@ export const listFindings: API.PaginatedOperationMethod<
   input: __S(577, __c36, 1) as any as S.Schema<ListFindingsRequest>,
   output: __S(578, __c36, 2) as any as S.Schema<ListFindingsResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListFindings",
@@ -1692,7 +1720,7 @@ export type ListRulesPackagesError =
  * Lists all available Amazon Inspector rules packages.
  */
 export const listRulesPackages: API.PaginatedOperationMethod<
-  ListRulesPackagesRequest,
+  ListRulesPackagesRequest & RegionInput,
   ListRulesPackagesResponse,
   ListRulesPackagesError,
   Credentials | HttpClient.HttpClient,
@@ -1701,6 +1729,7 @@ export const listRulesPackages: API.PaginatedOperationMethod<
   input: __S(592, __c37, 0) as any as S.Schema<ListRulesPackagesRequest>,
   output: __S(593, __c37, 1) as any as S.Schema<ListRulesPackagesResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListRulesPackages",
@@ -1723,7 +1752,7 @@ export type ListTagsForResourceError =
  * Lists all tags associated with an assessment template.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1731,6 +1760,7 @@ export const listTagsForResource: API.OperationMethod<
   input: __S(608, __c38, 0) as any as S.Schema<ListTagsForResourceRequest>,
   output: __S(609, __c38, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [AccessDeniedException, InternalException, InvalidInputException, NoSuchEntityException],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
@@ -1750,7 +1780,7 @@ export type PreviewAgentsError =
  * assessment target.
  */
 export const previewAgents: API.PaginatedOperationMethod<
-  PreviewAgentsRequest,
+  PreviewAgentsRequest & RegionInput,
   PreviewAgentsResponse,
   PreviewAgentsError,
   Credentials | HttpClient.HttpClient,
@@ -1765,6 +1795,7 @@ export const previewAgents: API.PaginatedOperationMethod<
     InvalidInputException,
     NoSuchEntityException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PreviewAgents",
@@ -1789,7 +1820,7 @@ export type RegisterCrossAccountAccessRoleError =
  * perform security assessments.
  */
 export const registerCrossAccountAccessRole: API.OperationMethod<
-  RegisterCrossAccountAccessRoleRequest,
+  RegisterCrossAccountAccessRoleRequest & RegionInput,
   RegisterCrossAccountAccessRoleResponse,
   RegisterCrossAccountAccessRoleError,
   Credentials | HttpClient.HttpClient
@@ -1803,6 +1834,7 @@ export const registerCrossAccountAccessRole: API.OperationMethod<
     InvalidInputException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RegisterCrossAccountAccessRole",
@@ -1822,7 +1854,7 @@ export type RemoveAttributesFromFindingsError =
  * by the ARNs of the findings where an attribute with the specified key exists.
  */
 export const removeAttributesFromFindings: API.OperationMethod<
-  RemoveAttributesFromFindingsRequest,
+  RemoveAttributesFromFindingsRequest & RegionInput,
   RemoveAttributesFromFindingsResponse,
   RemoveAttributesFromFindingsError,
   Credentials | HttpClient.HttpClient
@@ -1836,6 +1868,7 @@ export const removeAttributesFromFindings: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RemoveAttributesFromFindings",
@@ -1855,7 +1888,7 @@ export type SetTagsForResourceError =
  * ARN of the assessment template.
  */
 export const setTagsForResource: API.OperationMethod<
-  SetTagsForResourceRequest,
+  SetTagsForResourceRequest & RegionInput,
   SetTagsForResourceResponse,
   SetTagsForResourceError,
   Credentials | HttpClient.HttpClient
@@ -1869,6 +1902,7 @@ export const setTagsForResource: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SetTagsForResource",
@@ -1892,7 +1926,7 @@ export type StartAssessmentRunError =
  * agents per AWS account.
  */
 export const startAssessmentRun: API.OperationMethod<
-  StartAssessmentRunRequest,
+  StartAssessmentRunRequest & RegionInput,
   StartAssessmentRunResponse,
   StartAssessmentRunError,
   Credentials | HttpClient.HttpClient
@@ -1909,6 +1943,7 @@ export const startAssessmentRun: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StartAssessmentRun",
@@ -1928,7 +1963,7 @@ export type StopAssessmentRunError =
  * run.
  */
 export const stopAssessmentRun: API.OperationMethod<
-  StopAssessmentRunRequest,
+  StopAssessmentRunRequest & RegionInput,
   StopAssessmentRunResponse,
   StopAssessmentRunError,
   Credentials | HttpClient.HttpClient
@@ -1942,6 +1977,7 @@ export const stopAssessmentRun: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "StopAssessmentRun",
@@ -1962,7 +1998,7 @@ export type SubscribeToEventError =
  * about a specified event to a specified SNS topic.
  */
 export const subscribeToEvent: API.OperationMethod<
-  SubscribeToEventRequest,
+  SubscribeToEventRequest & RegionInput,
   SubscribeToEventResponse,
   SubscribeToEventError,
   Credentials | HttpClient.HttpClient
@@ -1977,6 +2013,7 @@ export const subscribeToEvent: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SubscribeToEvent",
@@ -1996,7 +2033,7 @@ export type UnsubscribeFromEventError =
  * notifications about a specified event to a specified SNS topic.
  */
 export const unsubscribeFromEvent: API.OperationMethod<
-  UnsubscribeFromEventRequest,
+  UnsubscribeFromEventRequest & RegionInput,
   UnsubscribeFromEventResponse,
   UnsubscribeFromEventError,
   Credentials | HttpClient.HttpClient
@@ -2010,6 +2047,7 @@ export const unsubscribeFromEvent: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UnsubscribeFromEvent",
@@ -2032,7 +2070,7 @@ export type UpdateAssessmentTargetError =
  * and region are included in the assessment target.
  */
 export const updateAssessmentTarget: API.OperationMethod<
-  UpdateAssessmentTargetRequest,
+  UpdateAssessmentTargetRequest & RegionInput,
   UpdateAssessmentTargetResponse,
   UpdateAssessmentTargetError,
   Credentials | HttpClient.HttpClient
@@ -2046,6 +2084,7 @@ export const updateAssessmentTarget: API.OperationMethod<
     NoSuchEntityException,
     ServiceTemporarilyUnavailableException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateAssessmentTarget",

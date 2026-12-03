@@ -11,54 +11,10 @@ export * as T from "./traits.ts";
 export {
   GithubProtocol,
   API_VERSION,
+  paceWrites,
   type GithubOpError,
   type GithubOpContext,
 } from "./protocol.ts";
+export * as App from "./app.ts";
+export * as OAuth from "./oauth.ts";
 export * as Retry from "./retry.ts";
-// Every tag except `credentials`, which collides with the auth helper
-// exported from ./credentials.ts. The Credentials API is
-// `@distilled.cloud/github/credentials`.
-export {
-  actions,
-  activity,
-  agentTasks,
-  agents,
-  apps,
-  billing,
-  campaigns,
-  checks,
-  codeQuality,
-  codeScanning,
-  codeSecurity,
-  codesOfConduct,
-  codespaces,
-  copilotSpaces,
-  copilot,
-  dependabot,
-  dependencyGraph,
-  emojis,
-  gists,
-  git,
-  gitignore,
-  hostedCompute,
-  interactions,
-  issues,
-  licenses,
-  markdown,
-  meta,
-  migrations,
-  oidc,
-  orgs,
-  packages,
-  privateRegistries,
-  projects,
-  pulls,
-  rateLimit,
-  reactions,
-  repos,
-  search,
-  secretScanning,
-  securityAdvisories,
-  teams,
-  users,
-} from "./services/index.ts";

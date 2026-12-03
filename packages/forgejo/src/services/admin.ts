@@ -4,6 +4,7 @@ import * as C from "@distilled.cloud/core/category";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
+import { ForgejoServiceErrors } from "../errors.ts";
 import { ForgejoProtocol, type ForgejoOpError, type ForgejoOpContext } from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
@@ -30,45 +31,84 @@ export class BadRequest
     /*@__PURE__*/ S.TaggedError<BadRequest>()("BadRequest", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 400 }],
-  ) {}
+  )
+{
+  declare readonly body?: APIError | string;
+}
 
 export class Conflict
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Conflict>()("Conflict", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409 }],
-  ) {}
+  )
+{
+  declare readonly body?: APIError | string;
+}
 
 export class Forbidden
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<Forbidden>()("Forbidden", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withAuthError),
     [{ status: 403 }],
-  ) {}
+  )
+{
+  declare readonly body?: APIForbiddenError | string;
+}
 
 export class NotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<NotFound>()("NotFound", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(432, __c27, 0)), S.String]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 404 }],
-  ) {}
+  )
+{
+  declare readonly body?: APINotFound | string;
+}
 
 export class UnprocessableEntity
   extends /*@__PURE__*/ T.applyErrorMatchers(
     /*@__PURE__*/ S.TaggedError<UnprocessableEntity>()("UnprocessableEntity", {
       code: S.Number,
       message: S.String,
+      body: /*@__PURE__*/ S.optional(
+        /*@__PURE__*/ S.Union([
+          /*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)),
+          /*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)),
+          S.String,
+        ]),
+      ),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422 }],
-  ) {}
+  )
+{
+  declare readonly body?: APIValidationError | APIError | string;
+}
 
 export interface AdminAddRuleToQuotaGroupRequest {
   /** quota group to add a rule to */
@@ -107,11 +147,11 @@ export type AdminCreateHookRequestType =
   | "wechatwork"
   | "packagist";
 export interface AdminCreateHookRequest {
-  active?: boolean;
-  authorization_header?: string;
-  branch_filter?: string;
+  active?: boolean | undefined;
+  authorization_header?: string | undefined;
+  branch_filter?: string | undefined;
   config: CreateHookOptionConfig;
-  events?: AdminCreateHookRequestEventsList;
+  events?: AdminCreateHookRequestEventsList | undefined;
   type: AdminCreateHookRequestType | (string & {});
 }
 /** Deprecated: use Metadata instead */
@@ -120,15 +160,15 @@ export type HookEventsList = Array<string>;
 /** Hook a hook is a web hook when one repository changed */
 export interface Hook {
   active: boolean;
-  authorization_header?: string;
-  branch_filter?: string;
+  authorization_header?: string | undefined;
+  branch_filter?: string | undefined;
   /** Deprecated: use Metadata instead */
-  config?: HookConfigMap;
-  content_type?: string;
+  config?: HookConfigMap | undefined;
+  content_type?: string | undefined;
   created_at: string;
-  events?: HookEventsList;
+  events?: HookEventsList | undefined;
   id: number;
-  metadata?: unknown;
+  metadata?: unknown | undefined;
   type: string;
   updated_at: string;
   url: string;
@@ -138,31 +178,31 @@ export type AdminCreateOrgRequestVisibility = "public" | "limited" | "private";
 export interface AdminCreateOrgRequest {
   /** username of the user that will own the created organization */
   owner: string;
-  description?: string;
-  email?: string;
-  full_name?: string;
-  location?: string;
-  repo_admin_change_team_access?: boolean;
+  description?: string | undefined;
+  email?: string | undefined;
+  full_name?: string | undefined;
+  location?: string | undefined;
+  repo_admin_change_team_access?: boolean | undefined;
   username: string;
   /** possible values are `public` (default), `limited` or `private` */
-  visibility?: AdminCreateOrgRequestVisibility | (string & {});
-  website?: string;
+  visibility?: AdminCreateOrgRequestVisibility | (string & {}) | undefined;
+  website?: string | undefined;
 }
 /** Organization represents an organization */
 export interface Organization {
-  avatar_url?: string;
-  created?: string;
-  description?: string;
-  email?: string;
-  full_name?: string;
+  avatar_url?: string | undefined;
+  created?: string | undefined;
+  description?: string | undefined;
+  email?: string | undefined;
+  full_name?: string | undefined;
   id: number;
-  location?: string;
-  name?: string;
-  repo_admin_change_team_access?: boolean;
+  location?: string | undefined;
+  name?: string | undefined;
+  repo_admin_change_team_access?: boolean | undefined;
   /** deprecated */
   username: string;
-  visibility?: string;
-  website?: string;
+  visibility?: string | undefined;
+  website?: string | undefined;
 }
 export interface AdminCreatePublicKeyRequest {
   /** username of the user */
@@ -170,116 +210,116 @@ export interface AdminCreatePublicKeyRequest {
   /** An armored SSH key to add */
   key: string;
   /** Describe if the key has only read access or read/write */
-  read_only?: boolean;
+  read_only?: boolean | undefined;
   /** Title of the key to add */
   title: string;
 }
 /** User represents a user */
 export interface User {
   /** Is user active */
-  active?: boolean;
+  active?: boolean | undefined;
   /** URL to the user's avatar */
-  avatar_url?: string;
-  created?: string;
+  avatar_url?: string | undefined;
+  created?: string | undefined;
   /** the user's description */
-  description?: string;
-  email?: string;
+  description?: string | undefined;
+  email?: string | undefined;
   /** user counts */
-  followers_count?: number;
-  following_count?: number;
+  followers_count?: number | undefined;
+  following_count?: number | undefined;
   /** the user's full name */
-  full_name?: string;
+  full_name?: string | undefined;
   /** URL to the user's profile page */
-  html_url?: string;
+  html_url?: string | undefined;
   /** the user's id */
   id: number;
   /** Is the user an administrator */
-  is_admin?: boolean;
+  is_admin?: boolean | undefined;
   /** User locale */
-  language?: string;
-  last_login?: string;
+  language?: string | undefined;
+  last_login?: string | undefined;
   /** the user's location */
-  location?: string;
+  location?: string | undefined;
   /** the user's username */
   login: string;
   /** the user's authentication sign-in name. */
-  login_name?: string;
+  login_name?: string | undefined;
   /** Is user login prohibited */
-  prohibit_login?: boolean;
+  prohibit_login?: boolean | undefined;
   /** the user's pronouns */
-  pronouns?: string;
+  pronouns?: string | undefined;
   /** Is user restricted */
-  restricted?: boolean;
+  restricted?: boolean | undefined;
   /** The ID of the user's Authentication Source */
-  source_id?: number;
-  starred_repos_count?: number;
+  source_id?: number | undefined;
+  starred_repos_count?: number | undefined;
   /** User visibility level option: public, limited, private */
-  visibility?: string;
+  visibility?: string | undefined;
   /** the user's website */
-  website?: string;
+  website?: string | undefined;
 }
 /** PublicKey publickey is a user key to push code to repository */
 export interface PublicKey {
-  created_at?: string;
-  fingerprint?: string;
-  id?: number;
-  key?: string;
-  key_type?: string;
-  read_only?: boolean;
-  title?: string;
-  updated_at?: string;
-  url?: string;
-  user?: User;
-  verified?: boolean;
+  created_at?: string | undefined;
+  fingerprint?: string | undefined;
+  id?: number | undefined;
+  key?: string | undefined;
+  key_type?: string | undefined;
+  read_only?: boolean | undefined;
+  title?: string | undefined;
+  updated_at?: string | undefined;
+  url?: string | undefined;
+  user?: User | undefined;
+  verified?: boolean | undefined;
 }
 /** The subjects affected by the rule */
 export type CreateQuotaRuleOptionsSubjectsList = Array<string>;
 /** CreateQuotaRuleOptions represents the options for creating a quota rule */
 export interface CreateQuotaRuleOptions {
   /** The limit set by the rule */
-  limit?: number;
+  limit?: number | undefined;
   /** Name of the rule to create */
-  name?: string;
+  name?: string | undefined;
   /** The subjects affected by the rule */
-  subjects?: CreateQuotaRuleOptionsSubjectsList;
+  subjects?: CreateQuotaRuleOptionsSubjectsList | undefined;
 }
 /** Rules to add to the newly created group. If a rule does not exist, it will be created. */
 export type AdminCreateQuotaGroupRequestRulesList = Array<CreateQuotaRuleOptions>;
 export interface AdminCreateQuotaGroupRequest {
   /** Name of the quota group to create */
-  name?: string;
+  name?: string | undefined;
   /** Rules to add to the newly created group. If a rule does not exist, it will be created. */
-  rules?: AdminCreateQuotaGroupRequestRulesList;
+  rules?: AdminCreateQuotaGroupRequestRulesList | undefined;
 }
 /** Subjects the rule affects */
 export type QuotaRuleInfoSubjectsList = Array<string>;
 /** QuotaRuleInfo contains information about a quota rule */
 export interface QuotaRuleInfo {
   /** The limit set by the rule */
-  limit?: number;
+  limit?: number | undefined;
   /** Name of the rule (only shown to admins) */
-  name?: string;
+  name?: string | undefined;
   /** Subjects the rule affects */
-  subjects?: QuotaRuleInfoSubjectsList;
+  subjects?: QuotaRuleInfoSubjectsList | undefined;
 }
 /** Rules associated with the group */
 export type QuotaGroupRulesList = Array<QuotaRuleInfo>;
 /** QuotaGroup represents a quota group */
 export interface QuotaGroup {
   /** Name of the group */
-  name?: string;
+  name?: string | undefined;
   /** Rules associated with the group */
-  rules?: QuotaGroupRulesList;
+  rules?: QuotaGroupRulesList | undefined;
 }
 /** The subjects affected by the rule */
 export type AdminCreateQuotaRuleRequestSubjectsList = Array<string>;
 export interface AdminCreateQuotaRuleRequest {
   /** The limit set by the rule */
-  limit?: number;
+  limit?: number | undefined;
   /** Name of the rule to create */
-  name?: string;
+  name?: string | undefined;
   /** The subjects affected by the rule */
-  subjects?: AdminCreateQuotaRuleRequestSubjectsList;
+  subjects?: AdminCreateQuotaRuleRequestSubjectsList | undefined;
 }
 /** ObjectFormatName of the underlying git repository */
 export type AdminCreateRepoRequestObjectFormatName = "sha1" | "sha256";
@@ -293,171 +333,171 @@ export interface AdminCreateRepoRequest {
   /** username of the user. This user will own the created repository */
   username: string;
   /** Whether the repository should be auto-initialized? */
-  auto_init?: boolean;
+  auto_init?: boolean | undefined;
   /** DefaultBranch of the repository (used when initializes and in template) */
-  default_branch?: string;
+  default_branch?: string | undefined;
   /** Description of the repository to create */
-  description?: string;
+  description?: string | undefined;
   /** Gitignores to use, separated by commas */
-  gitignores?: string;
+  gitignores?: string | undefined;
   /** Label-Set to use */
-  issue_labels?: string;
+  issue_labels?: string | undefined;
   /** License to use */
-  license?: string;
+  license?: string | undefined;
   /** Name of the repository to create */
   name: string;
   /** ObjectFormatName of the underlying git repository */
-  object_format_name?: AdminCreateRepoRequestObjectFormatName | (string & {});
+  object_format_name?: AdminCreateRepoRequestObjectFormatName | (string & {}) | undefined;
   /** Whether the repository is private */
-  private?: boolean;
+  private?: boolean | undefined;
   /** Readme of the repository to create */
-  readme?: string;
+  readme?: string | undefined;
   /** Whether the repository is template */
-  template?: boolean;
+  template?: boolean | undefined;
   /** TrustModel of the repository */
-  trust_model?: AdminCreateRepoRequestTrustModel | (string & {});
+  trust_model?: AdminCreateRepoRequestTrustModel | (string & {}) | undefined;
 }
 /** ExternalTracker represents settings for external tracker */
 export interface ExternalTracker {
   /** External Issue Tracker URL Format. Use the placeholders {user}, {repo} and {index} for the username, repository name and issue index. */
-  external_tracker_format?: string;
+  external_tracker_format?: string | undefined;
   /** External Issue Tracker issue regular expression */
-  external_tracker_regexp_pattern?: string;
+  external_tracker_regexp_pattern?: string | undefined;
   /** External Issue Tracker Number Format, either `numeric`, `alphanumeric`, or `regexp` */
-  external_tracker_style?: string;
+  external_tracker_style?: string | undefined;
   /** URL of external issue tracker. */
-  external_tracker_url?: string;
+  external_tracker_url?: string | undefined;
 }
 /** ExternalWiki represents setting for external wiki */
 export interface ExternalWiki {
   /** URL of external wiki. */
-  external_wiki_url?: string;
+  external_wiki_url?: string | undefined;
 }
 /** InternalTracker represents settings for internal tracker */
 export interface InternalTracker {
   /** Let only contributors track time (Built-in issue tracker) */
-  allow_only_contributors_to_track_time?: boolean;
+  allow_only_contributors_to_track_time?: boolean | undefined;
   /** Enable dependencies for issues and pull requests (Built-in issue tracker) */
-  enable_issue_dependencies?: boolean;
+  enable_issue_dependencies?: boolean | undefined;
   /** Enable time tracking (Built-in issue tracker) */
-  enable_time_tracker?: boolean;
+  enable_time_tracker?: boolean | undefined;
 }
 /** ObjectFormatName of the underlying git repository */
 export type RepositoryObjectFormatName = "sha1" | "sha256";
 /** Permission represents a set of permissions */
 export interface Permission {
-  admin?: boolean;
-  pull?: boolean;
-  push?: boolean;
+  admin?: boolean | undefined;
+  pull?: boolean | undefined;
+  push?: boolean | undefined;
 }
 export type TeamPermission = "none" | "read" | "write" | "admin" | "owner";
 export type TeamUnitsList = Array<string>;
 export type TeamUnitsMapMap = { [key: string]: string | undefined };
 /** Team represents a team in an organization */
 export interface Team {
-  can_create_org_repo?: boolean;
-  description?: string;
+  can_create_org_repo?: boolean | undefined;
+  description?: string | undefined;
   id: number;
-  includes_all_repositories?: boolean;
+  includes_all_repositories?: boolean | undefined;
   name: string;
-  organization?: Organization;
-  permission?: TeamPermission;
-  units?: TeamUnitsList;
-  units_map?: TeamUnitsMapMap;
+  organization?: Organization | undefined;
+  permission?: TeamPermission | undefined;
+  units?: TeamUnitsList | undefined;
+  units_map?: TeamUnitsMapMap | undefined;
 }
 export type RepoTransferTeamsList = Array<Team>;
 /** RepoTransfer represents a pending repo transfer */
 export interface RepoTransfer {
-  doer?: User;
-  recipient?: User;
-  teams?: RepoTransferTeamsList;
+  doer?: User | undefined;
+  recipient?: User | undefined;
+  teams?: RepoTransferTeamsList | undefined;
 }
 export type RepositoryTopicsList = Array<string>;
 /** Repository represents a repository */
 export interface Repository {
-  allow_fast_forward_only_merge?: boolean;
-  allow_merge_commits?: boolean;
-  allow_rebase?: boolean;
-  allow_rebase_explicit?: boolean;
-  allow_rebase_update?: boolean;
-  allow_squash_merge?: boolean;
-  archived?: boolean;
-  archived_at?: string;
-  avatar_url?: string;
+  allow_fast_forward_only_merge?: boolean | undefined;
+  allow_merge_commits?: boolean | undefined;
+  allow_rebase?: boolean | undefined;
+  allow_rebase_explicit?: boolean | undefined;
+  allow_rebase_update?: boolean | undefined;
+  allow_squash_merge?: boolean | undefined;
+  archived?: boolean | undefined;
+  archived_at?: string | undefined;
+  avatar_url?: string | undefined;
   clone_url: string;
   created_at: string;
-  default_allow_maintainer_edit?: boolean;
+  default_allow_maintainer_edit?: boolean | undefined;
   default_branch: string;
-  default_delete_branch_after_merge?: boolean;
-  default_merge_style?: string;
-  default_update_style?: string;
-  description?: string;
-  empty?: boolean;
-  external_tracker?: ExternalTracker;
-  external_wiki?: ExternalWiki;
-  fork?: boolean;
-  forks_count?: number;
+  default_delete_branch_after_merge?: boolean | undefined;
+  default_merge_style?: string | undefined;
+  default_update_style?: string | undefined;
+  description?: string | undefined;
+  empty?: boolean | undefined;
+  external_tracker?: ExternalTracker | undefined;
+  external_wiki?: ExternalWiki | undefined;
+  fork?: boolean | undefined;
+  forks_count?: number | undefined;
   full_name: string;
-  globally_editable_wiki?: boolean;
-  has_actions?: boolean;
-  has_issues?: boolean;
-  has_packages?: boolean;
-  has_projects?: boolean;
-  has_pull_requests?: boolean;
-  has_releases?: boolean;
+  globally_editable_wiki?: boolean | undefined;
+  has_actions?: boolean | undefined;
+  has_issues?: boolean | undefined;
+  has_packages?: boolean | undefined;
+  has_projects?: boolean | undefined;
+  has_pull_requests?: boolean | undefined;
+  has_releases?: boolean | undefined;
   /** is the wiki enabled */
-  has_wiki?: boolean;
+  has_wiki?: boolean | undefined;
   /** have wiki pages ever been created */
-  has_wiki_contents?: boolean;
+  has_wiki_contents?: boolean | undefined;
   html_url: string;
   id: number;
-  ignore_whitespace_conflicts?: boolean;
-  internal?: boolean;
-  internal_tracker?: InternalTracker;
-  language?: string;
-  languages_url?: string;
-  link?: string;
-  mirror?: boolean;
-  mirror_interval?: string;
-  mirror_updated?: string;
+  ignore_whitespace_conflicts?: boolean | undefined;
+  internal?: boolean | undefined;
+  internal_tracker?: InternalTracker | undefined;
+  language?: string | undefined;
+  languages_url?: string | undefined;
+  link?: string | undefined;
+  mirror?: boolean | undefined;
+  mirror_interval?: string | undefined;
+  mirror_updated?: string | undefined;
   name: string;
   /** ObjectFormatName of the underlying git repository */
-  object_format_name?: RepositoryObjectFormatName;
-  open_issues_count?: number;
-  open_pr_counter?: number;
-  original_url?: string;
+  object_format_name?: RepositoryObjectFormatName | undefined;
+  open_issues_count?: number | undefined;
+  open_pr_counter?: number | undefined;
+  original_url?: string | undefined;
   owner: User;
-  parent?: Repository;
-  permissions?: Permission;
-  private?: boolean;
-  release_counter?: number;
-  repo_transfer?: RepoTransfer;
-  size?: number;
+  parent?: Repository | undefined;
+  permissions?: Permission | undefined;
+  private?: boolean | undefined;
+  release_counter?: number | undefined;
+  repo_transfer?: RepoTransfer | undefined;
+  size?: number | undefined;
   ssh_url: string;
-  stars_count?: number;
-  template?: boolean;
-  topics?: RepositoryTopicsList;
+  stars_count?: number | undefined;
+  template?: boolean | undefined;
+  topics?: RepositoryTopicsList | undefined;
   updated_at: string;
-  url?: string;
-  watchers_count?: number;
-  website?: string;
-  wiki_branch?: string;
-  wiki_clone_url?: string;
-  wiki_ssh_url?: string;
+  url?: string | undefined;
+  watchers_count?: number | undefined;
+  website?: string | undefined;
+  wiki_branch?: string | undefined;
+  wiki_clone_url?: string | undefined;
+  wiki_ssh_url?: string | undefined;
 }
 export interface AdminCreateUserRequest {
   /** For explicitly setting the user creation timestamp. Useful when users are migrated from other systems. When omitted, the user's creation timestamp will be set to "now". */
-  created_at?: string;
+  created_at?: string | undefined;
   email: string;
-  full_name?: string;
-  login_name?: string;
-  must_change_password?: boolean;
-  password?: string | Redacted.Redacted<string>;
-  restricted?: boolean;
-  send_notify?: boolean;
-  source_id?: number;
+  full_name?: string | undefined;
+  login_name?: string | undefined;
+  must_change_password?: boolean | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  restricted?: boolean | undefined;
+  send_notify?: boolean | undefined;
+  source_id?: number | undefined;
   username: string;
-  visibility?: string;
+  visibility?: string | undefined;
 }
 export interface RepoTargetOption {
   /** Name of repository */
@@ -473,15 +513,15 @@ export interface AdminCreateUserAccessTokenRequest {
   username: string;
   name: string;
   /** If provided and not-empty, creates an access token with access only to specified repositories. */
-  repositories?: AdminCreateUserAccessTokenRequestRepositoriesList;
-  scopes?: AdminCreateUserAccessTokenRequestScopesList;
+  repositories?: AdminCreateUserAccessTokenRequestRepositoriesList | undefined;
+  scopes?: AdminCreateUserAccessTokenRequestScopesList | undefined;
 }
 /** RepositoryMeta basic repository information */
 export interface RepositoryMeta {
-  full_name?: string;
-  id?: number;
-  name?: string;
-  owner?: string;
+  full_name?: string | undefined;
+  id?: number | undefined;
+  name?: string | undefined;
+  owner?: string | undefined;
 }
 /** Indicates that an access token only has access to the specified repositories. Will be null if the access token is not limited to a set of specified repositories. */
 export type AccessTokenRepositoriesList = Array<RepositoryMeta>;
@@ -491,9 +531,9 @@ export interface AccessToken {
   id: number;
   name: string;
   /** Indicates that an access token only has access to the specified repositories. Will be null if the access token is not limited to a set of specified repositories. */
-  repositories?: AccessTokenRepositoriesList;
-  scopes?: AccessTokenScopesList;
-  sha1?: string | Redacted.Redacted<string>;
+  repositories?: AccessTokenRepositoriesList | undefined;
+  scopes?: AccessTokenScopesList | undefined;
+  sha1?: string | Redacted.Redacted<string> | undefined;
   token_last_eight: string;
 }
 export interface AdminDeleteHookRequest {
@@ -522,7 +562,7 @@ export interface AdminDeleteUserRequest {
   /** username of user to delete */
   username: string;
   /** purge the user from the system completely */
-  purge?: boolean;
+  purge?: boolean | undefined;
 }
 export interface AdminDeleteUserResponse {}
 export interface AdminDeleteUserAccessTokenRequest {
@@ -538,7 +578,7 @@ export interface AdminDeleteUserEmailsRequest {
   /** username of user to delete email addresses from */
   username: string;
   /** email addresses to delete */
-  emails?: AdminDeleteUserEmailsRequestEmailsList;
+  emails?: AdminDeleteUserEmailsRequestEmailsList | undefined;
 }
 export interface AdminDeleteUserEmailsResponse {}
 export interface AdminDeleteUserPublicKeyRequest {
@@ -553,11 +593,11 @@ export type AdminEditHookRequestEventsList = Array<string>;
 export interface AdminEditHookRequest {
   /** id of the hook to update */
   id: number;
-  active?: boolean;
-  authorization_header?: string;
-  branch_filter?: string;
-  config?: AdminEditHookRequestConfigMap;
-  events?: AdminEditHookRequestEventsList;
+  active?: boolean | undefined;
+  authorization_header?: string | undefined;
+  branch_filter?: string | undefined;
+  config?: AdminEditHookRequestConfigMap | undefined;
+  events?: AdminEditHookRequestEventsList | undefined;
 }
 /** The subjects affected by the rule */
 export type AdminEditQuotaRuleRequestSubjectsList = Array<string>;
@@ -565,37 +605,37 @@ export interface AdminEditQuotaRuleRequest {
   /** Quota rule to change */
   quotarule: string;
   /** The limit set by the rule */
-  limit?: number;
+  limit?: number | undefined;
   /** The subjects affected by the rule */
-  subjects?: AdminEditQuotaRuleRequestSubjectsList;
+  subjects?: AdminEditQuotaRuleRequestSubjectsList | undefined;
 }
 export interface AdminEditUserRequest {
   /** username of user to edit */
   username: string;
-  active?: boolean;
-  admin?: boolean;
-  allow_create_organization?: boolean;
-  allow_git_hook?: boolean;
-  allow_import_local?: boolean;
-  description?: string;
-  email?: string;
-  full_name?: string;
-  hide_email?: boolean;
-  location?: string;
-  login_name?: string;
-  max_repo_creation?: number;
-  must_change_password?: boolean;
-  password?: string | Redacted.Redacted<string>;
-  prohibit_login?: boolean;
-  pronouns?: string;
-  restricted?: boolean;
-  source_id?: number;
-  visibility?: string;
-  website?: string;
+  active?: boolean | undefined;
+  admin?: boolean | undefined;
+  allow_create_organization?: boolean | undefined;
+  allow_git_hook?: boolean | undefined;
+  allow_import_local?: boolean | undefined;
+  description?: string | undefined;
+  email?: string | undefined;
+  full_name?: string | undefined;
+  hide_email?: boolean | undefined;
+  location?: string | undefined;
+  login_name?: string | undefined;
+  max_repo_creation?: number | undefined;
+  must_change_password?: boolean | undefined;
+  password?: string | Redacted.Redacted<string> | undefined;
+  prohibit_login?: boolean | undefined;
+  pronouns?: string | undefined;
+  restricted?: boolean | undefined;
+  source_id?: number | undefined;
+  visibility?: string | undefined;
+  website?: string | undefined;
 }
 export interface AdminGetActionRunJobsRequest {
   /** a comma separated list of labels to search for */
-  labels?: string;
+  labels?: string | undefined;
 }
 /** the action run job needed ids */
 export type ActionRunJobNeedsList = Array<string>;
@@ -604,51 +644,51 @@ export type ActionRunJobRunsOnList = Array<string>;
 /** ActionRunJob represents a job of a run */
 export interface ActionRunJob {
   /** How many times the job has been attempted including the current attempt. */
-  attempt?: number;
+  attempt?: number | undefined;
   /** Opaque identifier that uniquely identifies a single attempt of a job. */
-  handle?: string;
+  handle?: string | undefined;
   /** Identifier of this job. */
-  id?: number;
+  id?: number | undefined;
   /** the action run job name */
-  name?: string;
+  name?: string | undefined;
   /** the action run job needed ids */
-  needs?: ActionRunJobNeedsList;
+  needs?: ActionRunJobNeedsList | undefined;
   /** the owner id */
-  owner_id?: number;
+  owner_id?: number | undefined;
   /** the repository id */
-  repo_id?: number;
+  repo_id?: number | undefined;
   /** Identifier of the workflow run this job belongs to. */
-  run_id?: number;
+  run_id?: number | undefined;
   /** the action run job labels to run on */
-  runs_on?: ActionRunJobRunsOnList;
+  runs_on?: ActionRunJobRunsOnList | undefined;
   /** the action run job status */
-  status?: string;
+  status?: string | undefined;
   /** the action run job latest task id */
-  task_id?: number;
+  task_id?: number | undefined;
 }
 export type AdminGetActionRunJobsResponseBodyList = Array<ActionRunJob>;
 export type AdminGetActionRunJobsResponse = AdminGetActionRunJobsResponseBodyList;
 export interface AdminGetAllEmailsRequest {
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 /** Email an email address belonging to a user */
 export interface Email {
-  email?: string;
-  primary?: boolean;
-  user_id?: number;
-  username?: string;
-  verified?: boolean;
+  email?: string | undefined;
+  primary?: boolean | undefined;
+  user_id?: number | undefined;
+  username?: string | undefined;
+  verified?: boolean | undefined;
 }
 export type AdminGetAllEmailsResponseBodyList = Array<Email>;
 export type AdminGetAllEmailsResponse = AdminGetAllEmailsResponseBodyList;
 export interface AdminGetAllOrgsRequest {
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type AdminGetAllOrgsResponseBodyList = Array<Organization>;
 export type AdminGetAllOrgsResponse = AdminGetAllOrgsResponseBodyList;
@@ -673,54 +713,54 @@ export type QuotaGroupList = Array<QuotaGroup>;
 /** QuotaUsedSizeAssetsAttachments represents the size-based attachment quota usage of a user */
 export interface QuotaUsedSizeAssetsAttachments {
   /** Storage size used for the user's issue & comment attachments */
-  issues?: number;
+  issues?: number | undefined;
   /** Storage size used for the user's release attachments */
-  releases?: number;
+  releases?: number | undefined;
 }
 /** QuotaUsedSizeAssetsPackages represents the size-based package quota usage of a user */
 export interface QuotaUsedSizeAssetsPackages {
   /** Storage suze used for the user's packages */
-  all?: number;
+  all?: number | undefined;
 }
 /** QuotaUsedSizeAssets represents the size-based asset usage of a user */
 export interface QuotaUsedSizeAssets {
   /** Storage size used for the user's artifacts */
-  artifacts?: number;
-  attachments?: QuotaUsedSizeAssetsAttachments;
-  packages?: QuotaUsedSizeAssetsPackages;
+  artifacts?: number | undefined;
+  attachments?: QuotaUsedSizeAssetsAttachments | undefined;
+  packages?: QuotaUsedSizeAssetsPackages | undefined;
 }
 /** QuotaUsedSizeGit represents the size-based git (lfs) quota usage of a user */
 export interface QuotaUsedSizeGit {
   /** Storage size of the user's Git LFS objects */
-  LFS?: number;
+  LFS?: number | undefined;
 }
 /** QuotaUsedSizeRepos represents the size-based repository quota usage of a user */
 export interface QuotaUsedSizeRepos {
   /** Storage size of the user's private repositories */
-  private?: number;
+  private?: number | undefined;
   /** Storage size of the user's public repositories */
-  public?: number;
+  public?: number | undefined;
 }
 /** QuotaUsedSize represents the size-based quota usage of a user */
 export interface QuotaUsedSize {
-  assets?: QuotaUsedSizeAssets;
-  git?: QuotaUsedSizeGit;
-  repos?: QuotaUsedSizeRepos;
+  assets?: QuotaUsedSizeAssets | undefined;
+  git?: QuotaUsedSizeGit | undefined;
+  repos?: QuotaUsedSizeRepos | undefined;
 }
 /** QuotaUsed represents the quota usage of a user */
 export interface QuotaUsed {
-  size?: QuotaUsedSize;
+  size?: QuotaUsedSize | undefined;
 }
 /** QuotaInfo represents information about a user's quota */
 export interface QuotaInfo {
-  groups?: QuotaGroupList;
-  used?: QuotaUsed;
+  groups?: QuotaGroupList | undefined;
+  used?: QuotaUsed | undefined;
 }
 export interface AdminListHooksRequest {
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type AdminListHooksResponseBodyList = Array<Hook>;
 export type AdminListHooksResponse = AdminListHooksResponseBodyList;
@@ -733,9 +773,9 @@ export interface AdminListUserAccessTokensRequest {
   /** username of user */
   username: string;
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type AdminListUserAccessTokensResponseBodyList = Array<AccessToken>;
 export type AdminListUserAccessTokensResponse = AdminListUserAccessTokensResponseBodyList;
@@ -774,11 +814,11 @@ export interface AdminRenameUserRequest {
 export interface AdminRenameUserResponse {}
 export interface AdminSearchEmailsRequest {
   /** keyword */
-  q?: string;
+  q?: string | undefined;
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type AdminSearchEmailsResponseBodyList = Array<Email>;
 export type AdminSearchEmailsResponse = AdminSearchEmailsResponseBodyList;
@@ -791,17 +831,17 @@ export type AdminSearchUsersRequestSort =
   | "leastupdate";
 export interface AdminSearchUsersRequest {
   /** ID of the user's login source to search for */
-  source_id?: number;
+  source_id?: number | undefined;
   /** user's login name to search for */
-  login_name?: string;
+  login_name?: string | undefined;
   /** whether or not to filter users with the 2fa enabled */
-  is_2fa_enabled?: boolean;
+  is_2fa_enabled?: boolean | undefined;
   /** sort order of results */
-  sort?: AdminSearchUsersRequestSort | (string & {});
+  sort?: AdminSearchUsersRequestSort | (string & {}) | undefined;
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type AdminSearchUsersResponseBodyList = Array<User>;
 export type AdminSearchUsersResponse = AdminSearchUsersResponseBodyList;
@@ -830,80 +870,93 @@ export type ActionRunnerStatus = "offline" | "idle" | "active";
 /** ActionRunner represents a runner */
 export interface ActionRunner {
   /** Description provides optional details about this runner. */
-  description?: string;
+  description?: string | undefined;
   /** Indicates if runner is ephemeral runner */
-  ephemeral?: boolean;
+  ephemeral?: boolean | undefined;
   /** ID uniquely identifies this runner. */
-  id?: number;
+  id?: number | undefined;
   /** Labels is a list of labels attached to this runner. */
-  labels?: ActionRunnerLabelsList;
+  labels?: ActionRunnerLabelsList | undefined;
   /** Name of the runner; not unique. */
-  name?: string;
+  name?: string | undefined;
   /** OwnerID is the identifier of the user or organization this runner belongs to. O if the runner is owned by a repository. */
-  owner_id?: number;
+  owner_id?: number | undefined;
   /** RepoID is the identifier of the repository this runner belongs to. 0 if the runner belongs to a user or organization. */
-  repo_id?: number;
+  repo_id?: number | undefined;
   /** Status indicates whether this runner is offline, or active, for example. */
-  status?: ActionRunnerStatus;
+  status?: ActionRunnerStatus | undefined;
   /** UUID uniquely identifies this runner. */
-  uuid?: string;
+  uuid?: string | undefined;
   /** Version is the self-reported version string of Forgejo Runner. */
-  version?: string;
+  version?: string | undefined;
 }
 export interface GetAdminRunnersRequest {
   /** whether to include all visible runners (true) or only those that are directly owned by the instance (false) */
-  visible?: boolean;
+  visible?: boolean | undefined;
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 export type GetAdminRunnersResponseBodyList = Array<ActionRunner>;
 export type GetAdminRunnersResponse = GetAdminRunnersResponseBodyList;
 export interface ListAdminCronRequest {
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
 }
 /** Cron represents a Cron task */
 export interface Cron {
-  exec_times?: number;
-  name?: string;
-  next?: string;
-  prev?: string;
-  schedule?: string;
+  exec_times?: number | undefined;
+  name?: string | undefined;
+  next?: string | undefined;
+  prev?: string | undefined;
+  schedule?: string | undefined;
 }
 export type ListAdminCronResponseBodyList = Array<Cron>;
 export type ListAdminCronResponse = ListAdminCronResponseBodyList;
 export interface ListAdminUnadoptedRequest {
   /** page number of results to return (1-based) */
-  page?: number;
+  page?: number | undefined;
   /** page size of results */
-  limit?: number;
+  limit?: number | undefined;
   /** pattern of repositories to search for */
-  pattern?: string;
+  pattern?: string | undefined;
 }
 export type ListAdminUnadoptedResponseBodyList = Array<string>;
 export type ListAdminUnadoptedResponse = ListAdminUnadoptedResponseBodyList;
 export interface RegisterAdminRunnerRequest {
   /** Description of the runner to register. */
-  description?: string;
+  description?: string | undefined;
   /** Register as ephemeral runner https://forgejo.org/docs/latest/admin/actions/security/#ephemeral-runner */
-  ephemeral?: boolean;
+  ephemeral?: boolean | undefined;
   /** Name of the runner to register. The name of the runner does not have to be unique. */
   name: string;
 }
 export interface RegisterRunnerResponse {
-  id?: number;
-  token?: string;
-  uuid?: string;
+  id?: number | undefined;
+  token?: string | Redacted.Redacted<string> | undefined;
+  uuid?: string | undefined;
 }
 export interface RunAdminCronRequest {
   /** task to run */
   task: string;
 }
 export interface RunAdminCronResponse {}
+/** APIError is an api error with a message */
+export interface APIError {
+  message?: string | undefined;
+  url?: string | undefined;
+}
+export type APIForbiddenError = APIError;
+export type APINotFoundErrorsList = Array<string>;
+export interface APINotFound {
+  errors?: APINotFoundErrorsList | undefined;
+  message?: string | undefined;
+  url?: string | undefined;
+}
+export type APIValidationError = APIError;
 export type AdminAddRuleToQuotaGroupError =
   | BadRequest
   | Forbidden
@@ -918,9 +971,10 @@ export const adminAddRuleToQuotaGroup: API.OperationMethod<
   AdminAddRuleToQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<AdminAddRuleToQuotaGroupRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminAddRuleToQuotaGroupResponse>,
+  input: __S(832, __c52, 0) as any as S.Schema<AdminAddRuleToQuotaGroupRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminAddRuleToQuotaGroupResponse>,
   errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -941,9 +995,10 @@ export const adminAddUserToQuotaGroup: API.OperationMethod<
   AdminAddUserToQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(864, __c54, 0) as any as S.Schema<AdminAddUserToQuotaGroupRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminAddUserToQuotaGroupResponse>,
+  input: __S(912, __c57, 0) as any as S.Schema<AdminAddUserToQuotaGroupRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminAddUserToQuotaGroupResponse>,
   errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -958,9 +1013,10 @@ export const adminAdoptRepository: API.OperationMethod<
   AdminAdoptRepositoryError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<AdminAdoptRepositoryRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminAdoptRepositoryResponse>,
+  input: __S(928, __c58, 0) as any as S.Schema<AdminAdoptRepositoryRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminAdoptRepositoryResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -975,9 +1031,10 @@ export const adminCreateHook: API.OperationMethod<
   AdminCreateHookError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<AdminCreateHookRequest>,
-  output: __S(944, __c59, 0) as any as S.Schema<Hook>,
+  input: __S(944, __c59, 0) as any as S.Schema<AdminCreateHookRequest>,
+  output: __S(976, __c61, 0) as any as S.Schema<Hook>,
   errors: [],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -992,9 +1049,10 @@ export const adminCreateOrg: API.OperationMethod<
   AdminCreateOrgError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c60, 0) as any as S.Schema<AdminCreateOrgRequest>,
-  output: __S(976, __c61, 0) as any as S.Schema<Organization>,
+  input: __S(992, __c62, 0) as any as S.Schema<AdminCreateOrgRequest>,
+  output: __S(1008, __c63, 0) as any as S.Schema<Organization>,
   errors: [Forbidden, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1009,9 +1067,10 @@ export const adminCreatePublicKey: API.OperationMethod<
   AdminCreatePublicKeyError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<AdminCreatePublicKeyRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<PublicKey>,
+  input: __S(16, __c1, 0) as any as S.Schema<AdminCreatePublicKeyRequest>,
+  output: __S(17, __c1, 1) as any as S.Schema<PublicKey>,
   errors: [Forbidden, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1031,9 +1090,10 @@ export const adminCreateQuotaGroup: API.OperationMethod<
   AdminCreateQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<AdminCreateQuotaGroupRequest>,
-  output: __S(64, __c4, 0) as any as S.Schema<QuotaGroup>,
+  input: __S(48, __c3, 0) as any as S.Schema<AdminCreateQuotaGroupRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<QuotaGroup>,
   errors: [BadRequest, Forbidden, Conflict, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1053,9 +1113,10 @@ export const adminCreateQuotaRule: API.OperationMethod<
   AdminCreateQuotaRuleError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<AdminCreateQuotaRuleRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<QuotaRuleInfo>,
+  input: __S(112, __c7, 0) as any as S.Schema<AdminCreateQuotaRuleRequest>,
+  output: __S(64, __c4, 0) as any as S.Schema<QuotaRuleInfo>,
   errors: [BadRequest, Forbidden, Conflict, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1076,9 +1137,10 @@ export const adminCreateRepo: API.OperationMethod<
   AdminCreateRepoError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<AdminCreateRepoRequest>,
-  output: __S(120, __c7, 8) as any as S.Schema<Repository>,
+  input: __S(128, __c8, 0) as any as S.Schema<AdminCreateRepoRequest>,
+  output: __S(136, __c8, 8) as any as S.Schema<Repository>,
   errors: [BadRequest, Forbidden, NotFound, Conflict, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1093,9 +1155,10 @@ export const adminCreateUser: API.OperationMethod<
   AdminCreateUserError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<AdminCreateUserRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<User>,
+  input: __S(144, __c9, 0) as any as S.Schema<AdminCreateUserRequest>,
+  output: __S(32, __c2, 0) as any as S.Schema<User>,
   errors: [BadRequest, Forbidden, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1110,9 +1173,10 @@ export const adminCreateUserAccessToken: API.OperationMethod<
   AdminCreateUserAccessTokenError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(146, __c9, 2) as any as S.Schema<AdminCreateUserAccessTokenRequest>,
-  output: __S(162, __c10, 2) as any as S.Schema<AccessToken>,
+  input: __S(162, __c10, 2) as any as S.Schema<AdminCreateUserAccessTokenRequest>,
+  output: __S(178, __c11, 2) as any as S.Schema<AccessToken>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1127,9 +1191,10 @@ export const adminDeleteHook: API.OperationMethod<
   AdminDeleteHookError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c11, 0) as any as S.Schema<AdminDeleteHookRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteHookResponse>,
+  input: __S(192, __c12, 0) as any as S.Schema<AdminDeleteHookRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteHookResponse>,
   errors: [],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1144,9 +1209,10 @@ export const adminDeleteQuotaGroup: API.OperationMethod<
   AdminDeleteQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<AdminDeleteQuotaGroupRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteQuotaGroupResponse>,
+  input: __S(208, __c13, 0) as any as S.Schema<AdminDeleteQuotaGroupRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteQuotaGroupResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1161,9 +1227,10 @@ export const adminDeleteQuotaRule: API.OperationMethod<
   AdminDeleteQuotaRuleError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<AdminDeleteQuotaRuleRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteQuotaRuleResponse>,
+  input: __S(224, __c14, 0) as any as S.Schema<AdminDeleteQuotaRuleRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteQuotaRuleResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1178,9 +1245,10 @@ export const adminDeleteUnadoptedRepository: API.OperationMethod<
   AdminDeleteUnadoptedRepositoryError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<AdminDeleteUnadoptedRepositoryRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteUnadoptedRepositoryResponse>,
+  input: __S(240, __c15, 0) as any as S.Schema<AdminDeleteUnadoptedRepositoryRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteUnadoptedRepositoryResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1195,9 +1263,10 @@ export const adminDeleteUser: API.OperationMethod<
   AdminDeleteUserError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<AdminDeleteUserRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteUserResponse>,
+  input: __S(256, __c16, 0) as any as S.Schema<AdminDeleteUserRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteUserResponse>,
   errors: [Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1216,9 +1285,10 @@ export const adminDeleteUserAccessToken: API.OperationMethod<
   AdminDeleteUserAccessTokenError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<AdminDeleteUserAccessTokenRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteUserAccessTokenResponse>,
+  input: __S(272, __c17, 0) as any as S.Schema<AdminDeleteUserAccessTokenRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteUserAccessTokenResponse>,
   errors: [Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1233,9 +1303,10 @@ export const adminDeleteUserEmails: API.OperationMethod<
   AdminDeleteUserEmailsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c17, 0) as any as S.Schema<AdminDeleteUserEmailsRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteUserEmailsResponse>,
+  input: __S(288, __c18, 0) as any as S.Schema<AdminDeleteUserEmailsRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteUserEmailsResponse>,
   errors: [Forbidden, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1250,9 +1321,10 @@ export const adminDeleteUserPublicKey: API.OperationMethod<
   AdminDeleteUserPublicKeyError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c18, 0) as any as S.Schema<AdminDeleteUserPublicKeyRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminDeleteUserPublicKeyResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<AdminDeleteUserPublicKeyRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminDeleteUserPublicKeyResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1267,9 +1339,10 @@ export const adminEditHook: API.OperationMethod<
   AdminEditHookError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<AdminEditHookRequest>,
-  output: __S(944, __c59, 0) as any as S.Schema<Hook>,
+  input: __S(320, __c20, 0) as any as S.Schema<AdminEditHookRequest>,
+  output: __S(976, __c61, 0) as any as S.Schema<Hook>,
   errors: [],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1289,9 +1362,10 @@ export const adminEditQuotaRule: API.OperationMethod<
   AdminEditQuotaRuleError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<AdminEditQuotaRuleRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<QuotaRuleInfo>,
+  input: __S(336, __c21, 0) as any as S.Schema<AdminEditQuotaRuleRequest>,
+  output: __S(64, __c4, 0) as any as S.Schema<QuotaRuleInfo>,
   errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1306,9 +1380,10 @@ export const adminEditUser: API.OperationMethod<
   AdminEditUserError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<AdminEditUserRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<User>,
+  input: __S(352, __c22, 0) as any as S.Schema<AdminEditUserRequest>,
+  output: __S(32, __c2, 0) as any as S.Schema<User>,
   errors: [BadRequest, Forbidden, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1323,9 +1398,10 @@ export const adminGetActionRunJobs: API.OperationMethod<
   AdminGetActionRunJobsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<AdminGetActionRunJobsRequest>,
-  output: __S(355, __c22, 3) as any as S.Schema<AdminGetActionRunJobsResponse>,
+  input: __S(368, __c23, 0) as any as S.Schema<AdminGetActionRunJobsRequest>,
+  output: __S(371, __c23, 3) as any as S.Schema<AdminGetActionRunJobsResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1340,9 +1416,10 @@ export const adminGetAllEmails: API.OperationMethod<
   AdminGetAllEmailsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<AdminGetAllEmailsRequest>,
-  output: __S(386, __c24, 2) as any as S.Schema<AdminGetAllEmailsResponse>,
+  input: __S(384, __c24, 0) as any as S.Schema<AdminGetAllEmailsRequest>,
+  output: __S(402, __c25, 2) as any as S.Schema<AdminGetAllEmailsResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1357,9 +1434,10 @@ export const adminGetAllOrgs: API.OperationMethod<
   AdminGetAllOrgsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<AdminGetAllOrgsRequest>,
-  output: __S(402, __c25, 2) as any as S.Schema<AdminGetAllOrgsResponse>,
+  input: __S(416, __c26, 0) as any as S.Schema<AdminGetAllOrgsRequest>,
+  output: __S(418, __c26, 2) as any as S.Schema<AdminGetAllOrgsResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1374,9 +1452,10 @@ export const adminGetHook: API.OperationMethod<
   AdminGetHookError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<AdminGetHookRequest>,
-  output: __S(944, __c59, 0) as any as S.Schema<Hook>,
+  input: __S(464, __c29, 0) as any as S.Schema<AdminGetHookRequest>,
+  output: __S(976, __c61, 0) as any as S.Schema<Hook>,
   errors: [],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1391,9 +1470,10 @@ export const adminGetQuotaGroup: API.OperationMethod<
   AdminGetQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<AdminGetQuotaGroupRequest>,
-  output: __S(64, __c4, 0) as any as S.Schema<QuotaGroup>,
+  input: __S(480, __c30, 0) as any as S.Schema<AdminGetQuotaGroupRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<QuotaGroup>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1408,9 +1488,10 @@ export const adminGetQuotaRule: API.OperationMethod<
   AdminGetQuotaRuleError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<AdminGetQuotaRuleRequest>,
-  output: __S(48, __c3, 0) as any as S.Schema<QuotaRuleInfo>,
+  input: __S(496, __c31, 0) as any as S.Schema<AdminGetQuotaRuleRequest>,
+  output: __S(64, __c4, 0) as any as S.Schema<QuotaRuleInfo>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1430,9 +1511,10 @@ export const adminGetUserQuota: API.OperationMethod<
   AdminGetUserQuotaError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<AdminGetUserQuotaRequest>,
-  output: __S(472, __c29, 8) as any as S.Schema<QuotaInfo>,
+  input: __S(512, __c32, 0) as any as S.Schema<AdminGetUserQuotaRequest>,
+  output: __S(520, __c32, 8) as any as S.Schema<QuotaInfo>,
   errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1447,9 +1529,10 @@ export const adminListHooks: API.OperationMethod<
   AdminListHooksError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<AdminListHooksRequest>,
-  output: __S(498, __c31, 2) as any as S.Schema<AdminListHooksResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<AdminListHooksRequest>,
+  output: __S(546, __c34, 2) as any as S.Schema<AdminListHooksResponse>,
   errors: [],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1464,9 +1547,10 @@ export const adminListQuotaGroups: API.OperationMethod<
   AdminListQuotaGroupsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<AdminListQuotaGroupsRequest>,
-  output: __S(513, __c32, 1) as any as S.Schema<AdminListQuotaGroupsResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<AdminListQuotaGroupsRequest>,
+  output: __S(561, __c35, 1) as any as S.Schema<AdminListQuotaGroupsResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1481,9 +1565,10 @@ export const adminListQuotaRules: API.OperationMethod<
   AdminListQuotaRulesError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<AdminListQuotaRulesRequest>,
-  output: __S(529, __c33, 1) as any as S.Schema<AdminListQuotaRulesResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<AdminListQuotaRulesRequest>,
+  output: __S(577, __c36, 1) as any as S.Schema<AdminListQuotaRulesResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1498,9 +1583,10 @@ export const adminListUserAccessTokens: API.OperationMethod<
   AdminListUserAccessTokensError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<AdminListUserAccessTokensRequest>,
-  output: __S(546, __c34, 2) as any as S.Schema<AdminListUserAccessTokensResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<AdminListUserAccessTokensRequest>,
+  output: __S(594, __c37, 2) as any as S.Schema<AdminListUserAccessTokensResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1515,9 +1601,10 @@ export const adminListUserEmails: API.OperationMethod<
   AdminListUserEmailsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<AdminListUserEmailsRequest>,
-  output: __S(386, __c24, 2) as any as S.Schema<AdminListUserEmailsResponse>,
+  input: __S(608, __c38, 0) as any as S.Schema<AdminListUserEmailsRequest>,
+  output: __S(402, __c25, 2) as any as S.Schema<AdminListUserEmailsResponse>,
   errors: [Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1532,9 +1619,10 @@ export const adminListUsersInQuotaGroup: API.OperationMethod<
   AdminListUsersInQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<AdminListUsersInQuotaGroupRequest>,
-  output: __S(593, __c37, 1) as any as S.Schema<AdminListUsersInQuotaGroupResponse>,
+  input: __S(624, __c39, 0) as any as S.Schema<AdminListUsersInQuotaGroupRequest>,
+  output: __S(641, __c40, 1) as any as S.Schema<AdminListUsersInQuotaGroupResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1549,9 +1637,10 @@ export const adminRemoveRuleFromQuotaGroup: API.OperationMethod<
   AdminRemoveRuleFromQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<AdminRemoveRuleFromQuotaGroupRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminRemoveRuleFromQuotaGroupResponse>,
+  input: __S(656, __c41, 0) as any as S.Schema<AdminRemoveRuleFromQuotaGroupRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminRemoveRuleFromQuotaGroupResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1566,9 +1655,10 @@ export const adminRemoveUserFromQuotaGroup: API.OperationMethod<
   AdminRemoveUserFromQuotaGroupError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<AdminRemoveUserFromQuotaGroupRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminRemoveUserFromQuotaGroupResponse>,
+  input: __S(672, __c42, 0) as any as S.Schema<AdminRemoveUserFromQuotaGroupRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminRemoveUserFromQuotaGroupResponse>,
   errors: [BadRequest, Forbidden, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1583,9 +1673,10 @@ export const adminRenameUser: API.OperationMethod<
   AdminRenameUserError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<AdminRenameUserRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminRenameUserResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<AdminRenameUserRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminRenameUserResponse>,
   errors: [Forbidden, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1600,9 +1691,10 @@ export const adminSearchEmails: API.OperationMethod<
   AdminSearchEmailsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<AdminSearchEmailsRequest>,
-  output: __S(386, __c24, 2) as any as S.Schema<AdminSearchEmailsResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<AdminSearchEmailsRequest>,
+  output: __S(402, __c25, 2) as any as S.Schema<AdminSearchEmailsResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1617,9 +1709,10 @@ export const adminSearchUsers: API.OperationMethod<
   AdminSearchUsersError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<AdminSearchUsersRequest>,
-  output: __S(593, __c37, 1) as any as S.Schema<AdminSearchUsersResponse>,
+  input: __S(720, __c45, 0) as any as S.Schema<AdminSearchUsersRequest>,
+  output: __S(641, __c40, 1) as any as S.Schema<AdminSearchUsersResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1639,9 +1732,10 @@ export const adminSetUserQuotaGroups: API.OperationMethod<
   AdminSetUserQuotaGroupsError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<AdminSetUserQuotaGroupsRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<AdminSetUserQuotaGroupsResponse>,
+  input: __S(736, __c46, 0) as any as S.Schema<AdminSetUserQuotaGroupsRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<AdminSetUserQuotaGroupsResponse>,
   errors: [BadRequest, Forbidden, NotFound, UnprocessableEntity],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1656,9 +1750,10 @@ export const deleteAdminRunner: API.OperationMethod<
   DeleteAdminRunnerError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<DeleteAdminRunnerRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<DeleteAdminRunnerResponse>,
+  input: __S(752, __c47, 0) as any as S.Schema<DeleteAdminRunnerRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<DeleteAdminRunnerResponse>,
   errors: [BadRequest, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1673,9 +1768,10 @@ export const getAdminRunner: API.OperationMethod<
   GetAdminRunnerError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<GetAdminRunnerRequest>,
-  output: __S(736, __c46, 0) as any as S.Schema<ActionRunner>,
+  input: __S(768, __c48, 0) as any as S.Schema<GetAdminRunnerRequest>,
+  output: __S(784, __c49, 0) as any as S.Schema<ActionRunner>,
   errors: [BadRequest, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1690,9 +1786,10 @@ export const getAdminRunners: API.OperationMethod<
   GetAdminRunnersError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(752, __c47, 0) as any as S.Schema<GetAdminRunnersRequest>,
-  output: __S(754, __c47, 2) as any as S.Schema<GetAdminRunnersResponse>,
+  input: __S(800, __c50, 0) as any as S.Schema<GetAdminRunnersRequest>,
+  output: __S(802, __c50, 2) as any as S.Schema<GetAdminRunnersResponse>,
   errors: [BadRequest, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1707,9 +1804,10 @@ export const listAdminCron: API.OperationMethod<
   ListAdminCronError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c48, 0) as any as S.Schema<ListAdminCronRequest>,
-  output: __S(771, __c48, 3) as any as S.Schema<ListAdminCronResponse>,
+  input: __S(816, __c51, 0) as any as S.Schema<ListAdminCronRequest>,
+  output: __S(819, __c51, 3) as any as S.Schema<ListAdminCronResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1724,9 +1822,10 @@ export const listAdminUnadopted: API.OperationMethod<
   ListAdminUnadoptedError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(816, __c51, 0) as any as S.Schema<ListAdminUnadoptedRequest>,
-  output: __S(817, __c51, 1) as any as S.Schema<ListAdminUnadoptedResponse>,
+  input: __S(864, __c54, 0) as any as S.Schema<ListAdminUnadoptedRequest>,
+  output: __S(865, __c54, 1) as any as S.Schema<ListAdminUnadoptedResponse>,
   errors: [Forbidden],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1741,9 +1840,10 @@ export const registerAdminRunner: API.OperationMethod<
   RegisterAdminRunnerError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c52, 0) as any as S.Schema<RegisterAdminRunnerRequest>,
-  output: __S(833, __c52, 1) as any as S.Schema<RegisterRunnerResponse>,
+  input: __S(880, __c55, 0) as any as S.Schema<RegisterAdminRunnerRequest>,
+  output: __S(881, __c55, 1) as any as S.Schema<RegisterRunnerResponse>,
   errors: [BadRequest, NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1758,9 +1858,10 @@ export const runAdminCron: API.OperationMethod<
   RunAdminCronError,
   ForgejoOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(848, __c53, 0) as any as S.Schema<RunAdminCronRequest>,
-  output: __S(800, __c50, 0) as any as S.Schema<RunAdminCronResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<RunAdminCronRequest>,
+  output: __S(848, __c53, 0) as any as S.Schema<RunAdminCronResponse>,
   errors: [NotFound],
+  serviceErrors: ForgejoServiceErrors,
   protocol: ForgejoProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
@@ -1769,6 +1870,17 @@ export const runAdminCron: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          message: S.optional(S.String),
+          url: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "APIError" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1791,13 +1903,13 @@ function __c0(j: number): any {
           title: S.optional(S.String),
           updated_at: S.optional(S.String),
           url: S.optional(S.String),
-          user: S.optional(__S(16, __c1, 0)),
+          user: S.optional(__S(32, __c2, 0)),
           verified: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "PublicKey" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1829,27 +1941,15 @@ function __c1(j: number): any {
       ).annotate({ identifier: "User" });
   }
 }
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.optional(S.String),
-          rules: S.optional(__S(80, __c5, 0)),
-        }).pipe(T.Http({ method: "POST", uri: "/admin/quota/groups", code: 200 })),
-      ).annotate({ identifier: "AdminCreateQuotaGroupRequest" });
-  }
-}
 function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          limit: S.optional(S.Number),
           name: S.optional(S.String),
-          subjects: S.optional(__S(912, __c57, 0)),
-        }),
-      ).annotate({ identifier: "CreateQuotaRuleOptions" });
+          rules: S.optional(__S(96, __c6, 0)),
+        }).pipe(T.Http({ method: "POST", uri: "/admin/quota/groups", code: 200 })),
+      ).annotate({ identifier: "AdminCreateQuotaGroupRequest" });
   }
 }
 function __c4(j: number): any {
@@ -1857,31 +1957,43 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          limit: S.optional(S.Number),
           name: S.optional(S.String),
-          rules: S.optional(__S(80, __c5, 0)),
+          subjects: S.optional(__S(448, __c28, 0)),
         }),
-      ).annotate({ identifier: "QuotaGroup" });
+      ).annotate({ identifier: "CreateQuotaRuleOptions" });
   }
 }
 function __c5(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(48, __c3, 0));
+      return S.suspend(() =>
+        S.Struct({
+          name: S.optional(S.String),
+          rules: S.optional(__S(96, __c6, 0)),
+        }),
+      ).annotate({ identifier: "QuotaGroup" });
   }
 }
 function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(64, __c4, 0));
+  }
+}
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           limit: S.optional(S.Number),
           name: S.optional(S.String),
-          subjects: S.optional(__S(912, __c57, 0)),
+          subjects: S.optional(__S(448, __c28, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/admin/quota/rules", code: 200 })),
       ).annotate({ identifier: "AdminCreateQuotaRuleRequest" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1940,20 +2052,20 @@ function __c7(j: number): any {
           id: S.Number,
           includes_all_repositories: S.optional(S.Boolean),
           name: S.String,
-          organization: S.optional(__S(976, __c61, 0)),
+          organization: S.optional(__S(1008, __c63, 0)),
           permission: S.optional(S.String),
-          units: S.optional(__S(912, __c57, 0)),
-          units_map: S.optional(__S(928, __c58, 0)),
+          units: S.optional(__S(448, __c28, 0)),
+          units_map: S.optional(__S(960, __c60, 0)),
         }),
       ).annotate({ identifier: "Team" });
     case 6:
-      return S.Array(__S(117, __c7, 5));
+      return S.Array(__S(133, __c8, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          doer: S.optional(__S(16, __c1, 0)),
-          recipient: S.optional(__S(16, __c1, 0)),
-          teams: S.optional(__S(118, __c7, 6)),
+          doer: S.optional(__S(32, __c2, 0)),
+          recipient: S.optional(__S(32, __c2, 0)),
+          teams: S.optional(__S(134, __c8, 6)),
         }),
       ).annotate({ identifier: "RepoTransfer" });
     case 8:
@@ -1977,8 +2089,8 @@ function __c7(j: number): any {
           default_update_style: S.optional(S.String),
           description: S.optional(S.String),
           empty: S.optional(S.Boolean),
-          external_tracker: S.optional(__S(113, __c7, 1)),
-          external_wiki: S.optional(__S(114, __c7, 2)),
+          external_tracker: S.optional(__S(129, __c8, 1)),
+          external_wiki: S.optional(__S(130, __c8, 2)),
           fork: S.optional(S.Boolean),
           forks_count: S.optional(S.Number),
           full_name: S.String,
@@ -1995,7 +2107,7 @@ function __c7(j: number): any {
           id: S.Number,
           ignore_whitespace_conflicts: S.optional(S.Boolean),
           internal: S.optional(S.Boolean),
-          internal_tracker: S.optional(__S(115, __c7, 3)),
+          internal_tracker: S.optional(__S(131, __c8, 3)),
           language: S.optional(S.String),
           languages_url: S.optional(S.String),
           link: S.optional(S.String),
@@ -2007,17 +2119,17 @@ function __c7(j: number): any {
           open_issues_count: S.optional(S.Number),
           open_pr_counter: S.optional(S.Number),
           original_url: S.optional(S.String),
-          owner: __S(16, __c1, 0),
-          parent: S.optional(__S(120, __c7, 8)),
-          permissions: S.optional(__S(116, __c7, 4)),
+          owner: __S(32, __c2, 0),
+          parent: S.optional(__S(136, __c8, 8)),
+          permissions: S.optional(__S(132, __c8, 4)),
           private: S.optional(S.Boolean),
           release_counter: S.optional(S.Number),
-          repo_transfer: S.optional(__S(119, __c7, 7)),
+          repo_transfer: S.optional(__S(135, __c8, 7)),
           size: S.optional(S.Number),
           ssh_url: S.String,
           stars_count: S.optional(S.Number),
           template: S.optional(S.Boolean),
-          topics: S.optional(__S(912, __c57, 0)),
+          topics: S.optional(__S(448, __c28, 0)),
           updated_at: S.String,
           url: S.optional(S.String),
           watchers_count: S.optional(S.Number),
@@ -2029,7 +2141,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "Repository" });
   }
 }
-function __c8(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2049,7 +2161,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "AdminCreateUserRequest" });
   }
 }
-function __c9(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2059,19 +2171,19 @@ function __c9(j: number): any {
         }),
       ).annotate({ identifier: "RepoTargetOption" });
     case 1:
-      return S.Array(__S(144, __c9, 0));
+      return S.Array(__S(160, __c10, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           username: S.String.pipe(T.Label()),
           name: S.String,
-          repositories: S.optional(__S(145, __c9, 1)),
-          scopes: S.optional(__S(912, __c57, 0)),
+          repositories: S.optional(__S(161, __c10, 1)),
+          scopes: S.optional(__S(448, __c28, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/admin/users/{username}/tokens", code: 200 })),
       ).annotate({ identifier: "AdminCreateUserAccessTokenRequest" });
   }
 }
-function __c10(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2083,22 +2195,22 @@ function __c10(j: number): any {
         }),
       ).annotate({ identifier: "RepositoryMeta" });
     case 1:
-      return S.Array(__S(160, __c10, 0));
+      return S.Array(__S(176, __c11, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           created_at: S.String,
           id: S.Number,
           name: S.String,
-          repositories: S.optional(__S(161, __c10, 1)),
-          scopes: S.optional(__S(912, __c57, 0)),
+          repositories: S.optional(__S(177, __c11, 1)),
+          scopes: S.optional(__S(448, __c28, 0)),
           sha1: S.optional(S.String.pipe(T.SensitiveValue({}))),
           token_last_eight: S.String,
         }),
       ).annotate({ identifier: "AccessToken" });
   }
 }
-function __c11(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2108,7 +2220,7 @@ function __c11(j: number): any {
       ).annotate({ identifier: "AdminDeleteHookRequest" });
   }
 }
-function __c12(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2118,7 +2230,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "AdminDeleteQuotaGroupRequest" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2128,7 +2240,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "AdminDeleteQuotaRuleRequest" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2139,7 +2251,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "AdminDeleteUnadoptedRepositoryRequest" });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2150,7 +2262,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "AdminDeleteUserRequest" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2163,18 +2275,18 @@ function __c16(j: number): any {
       ).annotate({ identifier: "AdminDeleteUserAccessTokenRequest" });
   }
 }
-function __c17(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           username: S.String.pipe(T.Label()),
-          emails: S.optional(__S(912, __c57, 0)),
+          emails: S.optional(__S(448, __c28, 0)),
         }).pipe(T.Http({ method: "DELETE", uri: "/admin/users/{username}/emails", code: 200 })),
       ).annotate({ identifier: "AdminDeleteUserEmailsRequest" });
   }
 }
-function __c18(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2185,7 +2297,7 @@ function __c18(j: number): any {
       ).annotate({ identifier: "AdminDeleteUserPublicKeyRequest" });
   }
 }
-function __c19(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2194,25 +2306,25 @@ function __c19(j: number): any {
           active: S.optional(S.Boolean),
           authorization_header: S.optional(S.String),
           branch_filter: S.optional(S.String),
-          config: S.optional(__S(928, __c58, 0)),
-          events: S.optional(__S(912, __c57, 0)),
+          config: S.optional(__S(960, __c60, 0)),
+          events: S.optional(__S(448, __c28, 0)),
         }).pipe(T.Http({ method: "PATCH", uri: "/admin/hooks/{id}", code: 200 })),
       ).annotate({ identifier: "AdminEditHookRequest" });
   }
 }
-function __c20(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           quotarule: S.String.pipe(T.Label()),
           limit: S.optional(S.Number),
-          subjects: S.optional(__S(912, __c57, 0)),
+          subjects: S.optional(__S(448, __c28, 0)),
         }).pipe(T.Http({ method: "PATCH", uri: "/admin/quota/rules/{quotarule}", code: 200 })),
       ).annotate({ identifier: "AdminEditQuotaRuleRequest" });
   }
 }
-function __c21(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2242,7 +2354,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "AdminEditUserRequest" });
   }
 }
-function __c22(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2257,24 +2369,24 @@ function __c22(j: number): any {
           handle: S.optional(S.String),
           id: S.optional(S.Number),
           name: S.optional(S.String),
-          needs: S.optional(__S(912, __c57, 0)),
+          needs: S.optional(__S(448, __c28, 0)),
           owner_id: S.optional(S.Number),
           repo_id: S.optional(S.Number),
           run_id: S.optional(S.Number),
-          runs_on: S.optional(__S(912, __c57, 0)),
+          runs_on: S.optional(__S(448, __c28, 0)),
           status: S.optional(S.String),
           task_id: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ActionRunJob" });
     case 2:
-      return S.Array(__S(353, __c22, 1));
+      return S.Array(__S(369, __c23, 1));
     case 3:
-      return S.suspend(() => __S(354, __c22, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(370, __c23, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminGetActionRunJobsResponse",
       });
   }
 }
-function __c23(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2285,7 +2397,7 @@ function __c23(j: number): any {
       ).annotate({ identifier: "AdminGetAllEmailsRequest" });
   }
 }
-function __c24(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2298,14 +2410,14 @@ function __c24(j: number): any {
         }),
       ).annotate({ identifier: "Email" });
     case 1:
-      return S.Array(__S(384, __c24, 0));
+      return S.Array(__S(400, __c25, 0));
     case 2:
-      return S.suspend(() => __S(385, __c24, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(401, __c25, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminGetAllEmailsResponse",
       });
   }
 }
-function __c25(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2315,14 +2427,32 @@ function __c25(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/admin/orgs", code: 200 })),
       ).annotate({ identifier: "AdminGetAllOrgsRequest" });
     case 1:
-      return S.Array(__S(976, __c61, 0));
+      return S.Array(__S(1008, __c63, 0));
     case 2:
-      return S.suspend(() => __S(401, __c25, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(417, __c26, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminGetAllOrgsResponse",
       });
   }
 }
-function __c26(j: number): any {
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          errors: S.optional(__S(448, __c28, 0)),
+          message: S.optional(S.String),
+          url: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "APINotFound" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2332,7 +2462,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "AdminGetHookRequest" });
   }
 }
-function __c27(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2342,7 +2472,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "AdminGetQuotaGroupRequest" });
   }
 }
-function __c28(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2352,7 +2482,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "AdminGetQuotaRuleRequest" });
   }
 }
-function __c29(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2377,8 +2507,8 @@ function __c29(j: number): any {
       return S.suspend(() =>
         S.Struct({
           artifacts: S.optional(S.Number),
-          attachments: S.optional(__S(465, __c29, 1)),
-          packages: S.optional(__S(466, __c29, 2)),
+          attachments: S.optional(__S(513, __c32, 1)),
+          packages: S.optional(__S(514, __c32, 2)),
         }),
       ).annotate({ identifier: "QuotaUsedSizeAssets" });
     case 4:
@@ -2397,33 +2527,33 @@ function __c29(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          assets: S.optional(__S(467, __c29, 3)),
-          git: S.optional(__S(468, __c29, 4)),
-          repos: S.optional(__S(469, __c29, 5)),
+          assets: S.optional(__S(515, __c32, 3)),
+          git: S.optional(__S(516, __c32, 4)),
+          repos: S.optional(__S(517, __c32, 5)),
         }),
       ).annotate({ identifier: "QuotaUsedSize" });
     case 7:
       return S.suspend(() =>
         S.Struct({
-          size: S.optional(__S(470, __c29, 6)),
+          size: S.optional(__S(518, __c32, 6)),
         }),
       ).annotate({ identifier: "QuotaUsed" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          groups: S.optional(__S(480, __c30, 0)),
-          used: S.optional(__S(471, __c29, 7)),
+          groups: S.optional(__S(528, __c33, 0)),
+          used: S.optional(__S(519, __c32, 7)),
         }),
       ).annotate({ identifier: "QuotaInfo" });
   }
 }
-function __c30(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(64, __c4, 0));
+      return S.Array(__S(80, __c5, 0));
   }
 }
-function __c31(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2433,38 +2563,38 @@ function __c31(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/admin/hooks", code: 200 })),
       ).annotate({ identifier: "AdminListHooksRequest" });
     case 1:
-      return S.Array(__S(944, __c59, 0));
+      return S.Array(__S(976, __c61, 0));
     case 2:
-      return S.suspend(() => __S(497, __c31, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(545, __c34, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminListHooksResponse",
       });
   }
 }
-function __c32(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({}).pipe(T.Http({ method: "GET", uri: "/admin/quota/groups", code: 200 })),
       ).annotate({ identifier: "AdminListQuotaGroupsRequest" });
     case 1:
-      return S.suspend(() => __S(480, __c30, 0).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(528, __c33, 0).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminListQuotaGroupsResponse",
       });
   }
 }
-function __c33(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({}).pipe(T.Http({ method: "GET", uri: "/admin/quota/rules", code: 200 })),
       ).annotate({ identifier: "AdminListQuotaRulesRequest" });
     case 1:
-      return S.suspend(() => __S(80, __c5, 0).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(96, __c6, 0).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminListQuotaRulesResponse",
       });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2475,14 +2605,14 @@ function __c34(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/admin/users/{username}/tokens", code: 200 })),
       ).annotate({ identifier: "AdminListUserAccessTokensRequest" });
     case 1:
-      return S.Array(__S(162, __c10, 2));
+      return S.Array(__S(178, __c11, 2));
     case 2:
-      return S.suspend(() => __S(545, __c34, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(593, __c37, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminListUserAccessTokensResponse",
       });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2492,7 +2622,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "AdminListUserEmailsRequest" });
   }
 }
-function __c36(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2504,17 +2634,17 @@ function __c36(j: number): any {
       ).annotate({ identifier: "AdminListUsersInQuotaGroupRequest" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(16, __c1, 0));
+      return S.Array(__S(32, __c2, 0));
     case 1:
-      return S.suspend(() => __S(592, __c37, 0).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(640, __c40, 0).pipe(T.RawResponseRoot())).annotate({
         identifier: "AdminListUsersInQuotaGroupResponse",
       });
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2531,7 +2661,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "AdminRemoveRuleFromQuotaGroupRequest" });
   }
 }
-function __c39(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2548,7 +2678,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "AdminRemoveUserFromQuotaGroupRequest" });
   }
 }
-function __c40(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2559,7 +2689,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "AdminRenameUserRequest" });
   }
 }
-function __c41(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2571,7 +2701,7 @@ function __c41(j: number): any {
       ).annotate({ identifier: "AdminSearchEmailsRequest" });
   }
 }
-function __c42(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2586,18 +2716,18 @@ function __c42(j: number): any {
       ).annotate({ identifier: "AdminSearchUsersRequest" });
   }
 }
-function __c43(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           username: S.String.pipe(T.Label()),
-          groups: __S(912, __c57, 0),
+          groups: __S(448, __c28, 0),
         }).pipe(T.Http({ method: "POST", uri: "/admin/users/{username}/quota/groups", code: 200 })),
       ).annotate({ identifier: "AdminSetUserQuotaGroupsRequest" });
   }
 }
-function __c44(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2607,7 +2737,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "DeleteAdminRunnerRequest" });
   }
 }
-function __c45(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2617,7 +2747,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "GetAdminRunnerRequest" });
   }
 }
-function __c46(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2625,7 +2755,7 @@ function __c46(j: number): any {
           description: S.optional(S.String),
           ephemeral: S.optional(S.Boolean),
           id: S.optional(S.Number),
-          labels: S.optional(__S(912, __c57, 0)),
+          labels: S.optional(__S(448, __c28, 0)),
           name: S.optional(S.String),
           owner_id: S.optional(S.Number),
           repo_id: S.optional(S.Number),
@@ -2636,7 +2766,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "ActionRunner" });
   }
 }
-function __c47(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2647,14 +2777,14 @@ function __c47(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/admin/actions/runners", code: 200 })),
       ).annotate({ identifier: "GetAdminRunnersRequest" });
     case 1:
-      return S.Array(__S(736, __c46, 0));
+      return S.Array(__S(784, __c49, 0));
     case 2:
-      return S.suspend(() => __S(753, __c47, 1).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(801, __c50, 1).pipe(T.RawResponseRoot())).annotate({
         identifier: "GetAdminRunnersResponse",
       });
   }
 }
-function __c48(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2674,14 +2804,14 @@ function __c48(j: number): any {
         }),
       ).annotate({ identifier: "Cron" });
     case 2:
-      return S.Array(__S(769, __c48, 1));
+      return S.Array(__S(817, __c51, 1));
     case 3:
-      return S.suspend(() => __S(770, __c48, 2).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(818, __c51, 2).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAdminCronResponse",
       });
   }
 }
-function __c49(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2698,7 +2828,7 @@ function __c49(j: number): any {
       ).annotate({ identifier: "AdminAddRuleToQuotaGroupRequest" });
   }
 }
-function __c50(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({
@@ -2706,7 +2836,7 @@ function __c50(j: number): any {
       });
   }
 }
-function __c51(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2717,12 +2847,12 @@ function __c51(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/admin/unadopted", code: 200 })),
       ).annotate({ identifier: "ListAdminUnadoptedRequest" });
     case 1:
-      return S.suspend(() => __S(912, __c57, 0).pipe(T.RawResponseRoot())).annotate({
+      return S.suspend(() => __S(448, __c28, 0).pipe(T.RawResponseRoot())).annotate({
         identifier: "ListAdminUnadoptedResponse",
       });
   }
 }
-function __c52(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2736,13 +2866,13 @@ function __c52(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.Number),
-          token: S.optional(S.String),
+          token: S.optional(S.String.pipe(T.SensitiveValue({}))),
           uuid: S.optional(S.String),
         }),
       ).annotate({ identifier: "RegisterRunnerResponse" });
   }
 }
-function __c53(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2752,7 +2882,7 @@ function __c53(j: number): any {
       ).annotate({ identifier: "RunAdminCronRequest" });
   }
 }
-function __c54(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2769,7 +2899,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "AdminAddUserToQuotaGroupRequest" });
   }
 }
-function __c55(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2780,7 +2910,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "AdminAdoptRepositoryRequest" });
   }
 }
-function __c56(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2788,26 +2918,20 @@ function __c56(j: number): any {
           active: S.optional(S.Boolean),
           authorization_header: S.optional(S.String),
           branch_filter: S.optional(S.String),
-          config: __S(928, __c58, 0),
-          events: S.optional(__S(912, __c57, 0)),
+          config: __S(960, __c60, 0),
+          events: S.optional(__S(448, __c28, 0)),
           type: S.String,
         }).pipe(T.Http({ method: "POST", uri: "/admin/hooks", code: 200 })),
       ).annotate({ identifier: "AdminCreateHookRequest" });
   }
 }
-function __c57(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c58(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.String);
   }
 }
-function __c59(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2815,10 +2939,10 @@ function __c59(j: number): any {
           active: S.Boolean,
           authorization_header: S.optional(S.String),
           branch_filter: S.optional(S.String),
-          config: S.optional(__S(928, __c58, 0)),
+          config: S.optional(__S(960, __c60, 0)),
           content_type: S.optional(S.String),
           created_at: S.String,
-          events: S.optional(__S(912, __c57, 0)),
+          events: S.optional(__S(448, __c28, 0)),
           id: S.Number,
           metadata: S.optional(S.Unknown),
           type: S.String,
@@ -2828,7 +2952,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "Hook" });
   }
 }
-function __c60(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2846,7 +2970,7 @@ function __c60(j: number): any {
       ).annotate({ identifier: "AdminCreateOrgRequest" });
   }
 }
-function __c61(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

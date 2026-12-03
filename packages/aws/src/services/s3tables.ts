@@ -6,7 +6,9 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as C from "../category.ts";
 import type { Credentials } from "../credentials.ts";
 import type { CommonErrors } from "../errors.ts";
+import { AwsServiceErrors } from "../errors.ts";
 import { AwsProtocol } from "../protocol.ts";
+import type { RegionInput } from "../region.ts";
 import { Retry } from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -19,7 +21,14 @@ const auth = /*@__PURE__*/ T.AwsAuthSigv4({ name: "s3tables" });
 const ver = /*@__PURE__*/ T.ServiceVersion("2018-05-10");
 const proto = /*@__PURE__*/ T.AwsProtocolsRestJson1();
 const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
-  const { Region, UseDualStack = false, UseFIPS = false, Endpoint } = p;
+  const {
+    UseDualStack = false,
+    UseFIPS = false,
+    Endpoint,
+    Region,
+    IsPutRowsEndpoint,
+    TableResourceArn,
+  } = p;
   const e = (u: unknown, p = {}, h = {}): T.EndpointResolverResult => ({
     type: "endpoint" as const,
     endpoint: { url: u as string, properties: p, headers: h },
@@ -28,6 +37,102 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
     type: "error" as const,
     message: m as string,
   });
+  const _p0 = (_0: unknown) => ({
+    authSchemes: [{ name: "sigv4", signingName: "s3tables", signingRegion: `${_0}` }],
+  });
+  {
+    const ParsedEndpoint = _.parseURL(Endpoint);
+    const OverrideAuthorityPrefix = _.substring(
+      _.getAttr(ParsedEndpoint, "authority"),
+      0,
+      8,
+      false,
+    );
+    if (
+      Endpoint != null &&
+      IsPutRowsEndpoint != null &&
+      IsPutRowsEndpoint === true &&
+      ParsedEndpoint != null &&
+      ParsedEndpoint !== false &&
+      OverrideAuthorityPrefix != null &&
+      OverrideAuthorityPrefix !== false &&
+      OverrideAuthorityPrefix === "putrows."
+    ) {
+      {
+        const ParsedTableResourceArn = _.parseArn(TableResourceArn);
+        const TableResourceAccountId = _.getAttr(ParsedTableResourceArn, "accountId");
+        if (
+          TableResourceArn != null &&
+          ParsedTableResourceArn != null &&
+          ParsedTableResourceArn !== false &&
+          _.getAttr(ParsedTableResourceArn, "service") === "s3tables" &&
+          TableResourceAccountId != null &&
+          TableResourceAccountId !== false &&
+          _.isValidHostLabel(TableResourceAccountId, false)
+        ) {
+          return e(
+            `${_.getAttr(ParsedEndpoint, "scheme")}://${TableResourceAccountId}.${_.getAttr(ParsedEndpoint, "authority")}${_.getAttr(ParsedEndpoint, "path")}`,
+          );
+        }
+      }
+      return err(
+        "The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID",
+      );
+    }
+  }
+  {
+    const PartitionResult = _.partition(Region);
+    if (
+      !(Endpoint != null) &&
+      IsPutRowsEndpoint != null &&
+      IsPutRowsEndpoint === true &&
+      Region != null &&
+      PartitionResult != null &&
+      PartitionResult !== false
+    ) {
+      {
+        const ParsedTableResourceArn = _.parseArn(TableResourceArn);
+        const TableResourceAccountId = _.getAttr(ParsedTableResourceArn, "accountId");
+        if (
+          TableResourceArn != null &&
+          ParsedTableResourceArn != null &&
+          ParsedTableResourceArn !== false &&
+          _.getAttr(ParsedTableResourceArn, "service") === "s3tables" &&
+          TableResourceAccountId != null &&
+          TableResourceAccountId !== false &&
+          _.isValidHostLabel(TableResourceAccountId, false)
+        ) {
+          if (
+            !(_.getAttr(ParsedTableResourceArn, "partition") === _.getAttr(PartitionResult, "name"))
+          ) {
+            return err(
+              `The addressed ARN is in partition ${_.getAttr(ParsedTableResourceArn, "partition")} but the client resolves to ${_.getAttr(PartitionResult, "name")}`,
+            );
+          }
+          if (!(_.getAttr(ParsedTableResourceArn, "region") === `${Region}`)) {
+            return err(
+              `The addressed ARN is in region ${_.getAttr(ParsedTableResourceArn, "region")} but the client is configured for ${Region}`,
+            );
+          }
+          if (UseFIPS === true) {
+            return e(
+              `https://${TableResourceAccountId}.putrows.s3tables-data-fips.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+              _p0(Region),
+              {},
+            );
+          }
+          return e(
+            `https://${TableResourceAccountId}.putrows.s3tables-data.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
+            _p0(Region),
+            {},
+          );
+        }
+      }
+      return err(
+        "The S3 Tables PutRows data-plane endpoint requires an s3tables ARN with a valid account ID",
+      );
+    }
+  }
   if (Endpoint != null) {
     if (UseFIPS === true) {
       return err("Invalid Configuration: FIPS and custom endpoint are not supported");
@@ -54,13 +159,13 @@ const rules = /*@__PURE__*/ T.EndpointResolver((p, _) => {
             "FIPS and DualStack are enabled, but this partition does not support one or both",
           );
         }
-        if (UseFIPS === true) {
+        if (UseFIPS === true && UseDualStack === false) {
           if (_.getAttr(PartitionResult, "supportsFIPS") === true) {
             return e(`https://s3tables-fips.${Region}.${_.getAttr(PartitionResult, "dnsSuffix")}`);
           }
           return err("FIPS is enabled but this partition does not support FIPS");
         }
-        if (UseDualStack === true) {
+        if (UseFIPS === false && UseDualStack === true) {
           if (true === _.getAttr(PartitionResult, "supportsDualStack")) {
             return e(
               `https://s3tables.${Region}.${_.getAttr(PartitionResult, "dualStackDnsSuffix")}`,
@@ -118,7 +223,7 @@ export class InternalServerErrorException
     "InternalServerErrorException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(500),
-  ).pipe(C.withServerError) {}
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class MethodNotAllowedException
   extends /*@__PURE__*/ S.TaggedError<MethodNotAllowedException>()(
     "MethodNotAllowedException",
@@ -131,12 +236,23 @@ export class NotFoundException
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(404),
   ).pipe(C.withBadRequestError) {}
+export class ServiceUnavailableException
+  extends /*@__PURE__*/ S.TaggedError<ServiceUnavailableException>()(
+    "ServiceUnavailableException",
+    { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
+    /*@__PURE__*/ T.all(/*@__PURE__*/ T.HttpError(503), /*@__PURE__*/ T.Retryable()),
+  ).pipe(C.withServerError, C.withRetryableError) {}
 export class TooManyRequestsException
   extends /*@__PURE__*/ S.TaggedError<TooManyRequestsException>()(
     "TooManyRequestsException",
     { message: /*@__PURE__*/ S.optional(S.String).pipe(/*@__PURE__*/ T.ErrorMessage()) },
     /*@__PURE__*/ T.HttpError(429),
-  ).pipe(C.withThrottlingError) {}
+  ).pipe(C.withThrottlingError, C.withRetryableError) {}
+export type TableARN = string;
+export interface CompleteTableMigrationRequest {
+  tableARN: string;
+}
+export interface CompleteTableMigrationResponse {}
 export type TableBucketARN = string;
 export type NamespaceName = string;
 export type NamespaceList = string[];
@@ -151,10 +267,10 @@ export interface CreateNamespaceResponse {
 export type TableName = string;
 export type OpenTableFormat = "ICEBERG" | (string & {});
 export interface SchemaField {
-  id?: number;
+  id?: number | undefined;
   name: string;
   type: string;
-  required?: boolean;
+  required?: boolean | undefined;
 }
 export type SchemaFieldList = SchemaField[];
 export interface IcebergSchema {
@@ -166,26 +282,26 @@ export interface SchemaV2Field {
   name: string;
   type: any;
   required: boolean;
-  doc?: string;
+  doc?: string | undefined;
 }
 export type SchemaV2FieldList = SchemaV2Field[];
 export type IntegerList = number[];
 export interface IcebergSchemaV2 {
   type: SchemaV2FieldType;
   fields: SchemaV2Field[];
-  schemaId?: number;
-  identifierFieldIds?: number[];
+  schemaId?: number | undefined;
+  identifierFieldIds?: number[] | undefined;
 }
 export interface IcebergPartitionField {
   sourceId: number;
   transform: string;
   name: string;
-  fieldId?: number;
+  fieldId?: number | undefined;
 }
 export type IcebergPartitionFieldList = IcebergPartitionField[];
 export interface IcebergPartitionSpec {
   fields: IcebergPartitionField[];
-  specId?: number;
+  specId?: number | undefined;
 }
 export type IcebergSortDirection = "asc" | "desc" | (string & {});
 export type IcebergNullOrder = "nulls-first" | "nulls-last" | (string & {});
@@ -202,17 +318,17 @@ export interface IcebergSortOrder {
 }
 export type TableProperties = { [key: string]: string | undefined };
 export interface IcebergMetadata {
-  schema?: IcebergSchema;
-  schemaV2?: IcebergSchemaV2;
-  partitionSpec?: IcebergPartitionSpec;
-  writeOrder?: IcebergSortOrder;
-  properties?: { [key: string]: string | undefined };
+  schema?: IcebergSchema | undefined;
+  schemaV2?: IcebergSchemaV2 | undefined;
+  partitionSpec?: IcebergPartitionSpec | undefined;
+  writeOrder?: IcebergSortOrder | undefined;
+  properties?: { [key: string]: string | undefined } | undefined;
 }
 export type TableMetadata = { iceberg: IcebergMetadata };
 export type SSEAlgorithm = "AES256" | "aws:kms" | (string & {});
 export interface EncryptionConfiguration {
   sseAlgorithm: SSEAlgorithm;
-  kmsKeyArn?: string;
+  kmsKeyArn?: string | undefined;
 }
 export type StorageClass = "STANDARD" | "INTELLIGENT_TIERING" | (string & {});
 export interface StorageClassConfiguration {
@@ -226,12 +342,11 @@ export interface CreateTableRequest {
   namespace: string;
   name: string;
   format: OpenTableFormat;
-  metadata?: TableMetadata;
-  encryptionConfiguration?: EncryptionConfiguration;
-  storageClassConfiguration?: StorageClassConfiguration;
-  tags?: { [key: string]: string | undefined };
+  metadata?: TableMetadata | undefined;
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  storageClassConfiguration?: StorageClassConfiguration | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
-export type TableARN = string;
 export type VersionToken = string;
 export interface CreateTableResponse {
   tableARN: string;
@@ -240,9 +355,9 @@ export interface CreateTableResponse {
 export type TableBucketName = string;
 export interface CreateTableBucketRequest {
   name: string;
-  encryptionConfiguration?: EncryptionConfiguration;
-  storageClassConfiguration?: StorageClassConfiguration;
-  tags?: { [key: string]: string | undefined };
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  storageClassConfiguration?: StorageClassConfiguration | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
 }
 export interface CreateTableBucketResponse {
   arn: string;
@@ -252,11 +367,16 @@ export interface DeleteNamespaceRequest {
   namespace: string;
 }
 export interface DeleteNamespaceResponse {}
+export type StorageLensConfigurationId = string;
+export interface DeleteStorageLensConfigurationRequest {
+  storageLensId: string;
+}
+export interface DeleteStorageLensConfigurationResponse {}
 export interface DeleteTableRequest {
   tableBucketARN: string;
   namespace: string;
   name: string;
-  versionToken?: string;
+  versionToken?: string | undefined;
 }
 export interface DeleteTableResponse {}
 export interface DeleteTableBucketRequest {
@@ -277,7 +397,7 @@ export interface DeleteTableBucketPolicyRequest {
 export interface DeleteTableBucketPolicyResponse {}
 export interface DeleteTableBucketReplicationRequest {
   tableBucketARN: string;
-  versionToken?: string;
+  versionToken?: string | undefined;
 }
 export interface DeleteTableBucketReplicationResponse {}
 export interface DeleteTablePolicyRequest {
@@ -291,6 +411,27 @@ export interface DeleteTableReplicationRequest {
   versionToken: string;
 }
 export interface DeleteTableReplicationResponse {}
+export interface DisassociateTableReplicationRequest {
+  tableArn: string;
+}
+export interface DisassociateTableReplicationResponse {}
+export type ChannelId = string;
+export interface GetChannelRequest {
+  tableARN: string;
+  channelId?: string | undefined;
+}
+export type ChannelState = "active" | "failing" | (string & {});
+export type ChannelErrorCode =
+  | "kms_key_disabled"
+  | "kms_access_denied"
+  | "kms_key_not_found"
+  | (string & {});
+export interface GetChannelResponse {
+  state: ChannelState;
+  approximateNumberOfBufferedRows: number;
+  errorCode?: ChannelErrorCode | undefined;
+  errorMessage?: string | undefined;
+}
 export interface GetNamespaceRequest {
   tableBucketARN: string;
   namespace: string;
@@ -303,14 +444,71 @@ export interface GetNamespaceResponse {
   createdAt: Date;
   createdBy: string;
   ownerAccountId: string;
-  namespaceId?: string;
-  tableBucketId?: string;
+  namespaceId?: string | undefined;
+  tableBucketId?: string | undefined;
+}
+export interface GetStorageLensConfigurationRequest {
+  storageLensId: string;
+}
+export type StorageLensMetricsCategoryType =
+  | "ActivityMetrics"
+  | "MaintenanceMetrics"
+  | "StorageMetrics"
+  | (string & {});
+export type StorageLensMetricsCategoryList = StorageLensMetricsCategoryType[];
+export type TableBucketARNList = string[];
+export type Region = string;
+export type RegionList = string[];
+export interface StorageLensScope {
+  tableBuckets?: string[] | undefined;
+  regions?: string[] | undefined;
+}
+export interface StorageLensConfigurationItem {
+  isEnabled: boolean;
+}
+export type StorageLensOutputFormat = "CSV" | "Parquet" | (string & {});
+export type StorageLensOutputSchemaVersion = "V_1" | (string & {});
+export type S3BucketARN = string;
+export interface S3BucketDestination {
+  format: StorageLensOutputFormat;
+  outputSchemaVersion: StorageLensOutputSchemaVersion;
+  accountId: string;
+  arn: string;
+  prefix?: string | undefined;
+  encryption?: EncryptionConfiguration | undefined;
+}
+export interface StorageLensTableDestination {
+  isEnabled: boolean;
+  encryption?: EncryptionConfiguration | undefined;
+}
+export interface StorageLensDataExport {
+  cloudWatchMetrics?: StorageLensConfigurationItem | undefined;
+  s3BucketDestination?: S3BucketDestination | undefined;
+  storageLensTableDestination?: StorageLensTableDestination | undefined;
+}
+export type AwsOrgARN = string;
+export interface StorageLensAwsOrg {
+  arn?: string | undefined;
+}
+export type StorageLensARN = string;
+export interface StorageLensConfiguration {
+  id: string;
+  advancedMetricsCategories: StorageLensMetricsCategoryType[];
+  include?: StorageLensScope | undefined;
+  exclude?: StorageLensScope | undefined;
+  dataExport?: StorageLensDataExport | undefined;
+  isEnabled: boolean;
+  awsOrg?: StorageLensAwsOrg | undefined;
+  storageLensArn?: string | undefined;
+}
+export interface GetStorageLensConfigurationResponse {
+  storageLensConfiguration: StorageLensConfiguration;
 }
 export interface GetTableRequest {
-  tableBucketARN?: string;
-  namespace?: string;
-  name?: string;
-  tableArn?: string;
+  tableBucketARN?: string | undefined;
+  namespace?: string | undefined;
+  name?: string | undefined;
+  tableArn?: string | undefined;
 }
 export type TableType = "customer" | "aws" | (string & {});
 export type MetadataLocation = string;
@@ -319,26 +517,26 @@ export interface ReplicationInformation {
   sourceTableARN: string;
 }
 export interface ManagedTableInformation {
-  replicationInformation?: ReplicationInformation;
+  replicationInformation?: ReplicationInformation | undefined;
 }
 export interface GetTableResponse {
   name: string;
   type: TableType;
   tableARN: string;
   namespace: string[];
-  namespaceId?: string;
+  namespaceId?: string | undefined;
   versionToken: string;
-  metadataLocation?: string;
+  metadataLocation?: string | undefined;
   warehouseLocation: string;
   createdAt: Date;
   createdBy: string;
-  managedByService?: string;
+  managedByService?: string | undefined;
   modifiedAt: Date;
-  modifiedBy?: string;
+  modifiedBy?: string | undefined;
   ownerAccountId: string;
   format: OpenTableFormat;
-  tableBucketId?: string;
-  managedTableInformation?: ManagedTableInformation;
+  tableBucketId?: string | undefined;
+  managedTableInformation?: ManagedTableInformation | undefined;
 }
 export interface GetTableBucketRequest {
   tableBucketARN: string;
@@ -349,14 +547,37 @@ export interface GetTableBucketResponse {
   name: string;
   ownerAccountId: string;
   createdAt: Date;
-  tableBucketId?: string;
-  type?: TableBucketType;
+  tableBucketId?: string | undefined;
+  type?: TableBucketType | undefined;
 }
 export interface GetTableBucketEncryptionRequest {
   tableBucketARN: string;
 }
 export interface GetTableBucketEncryptionResponse {
   encryptionConfiguration: EncryptionConfiguration;
+}
+export interface GetTableBucketLoggingRequest {
+  tableBucketARN: string;
+}
+export type LoggingTargetBucket = string;
+export type LoggingTargetPrefix = string;
+export type PartitionDateSource = "EventTime" | "DeliveryTime" | (string & {});
+export interface PartitionedPrefix {
+  partitionDateSource: PartitionDateSource;
+}
+export interface TargetObjectKeyFormat {
+  partitionedPrefix: PartitionedPrefix;
+}
+export interface LoggingEnabled {
+  targetBucket: string;
+  targetPrefix: string;
+  targetObjectKeyFormat: TargetObjectKeyFormat;
+}
+export interface TableBucketLoggingStatus {
+  loggingEnabled?: LoggingEnabled | undefined;
+}
+export interface GetTableBucketLoggingResponse {
+  tableBucketLoggingStatus: TableBucketLoggingStatus;
 }
 export interface GetTableBucketMaintenanceConfigurationRequest {
   tableBucketARN: string;
@@ -365,18 +586,18 @@ export type TableBucketMaintenanceType = "icebergUnreferencedFileRemoval" | (str
 export type MaintenanceStatus = "enabled" | "disabled" | (string & {});
 export type PositiveInteger = number;
 export interface IcebergUnreferencedFileRemovalSettings {
-  unreferencedDays?: number;
-  nonCurrentDays?: number;
+  unreferencedDays?: number | undefined;
+  nonCurrentDays?: number | undefined;
 }
 export type TableBucketMaintenanceSettings = {
   icebergUnreferencedFileRemoval: IcebergUnreferencedFileRemovalSettings;
 };
 export interface TableBucketMaintenanceConfigurationValue {
-  status?: MaintenanceStatus;
-  settings?: TableBucketMaintenanceSettings;
+  status?: MaintenanceStatus | undefined;
+  settings?: TableBucketMaintenanceSettings | undefined;
 }
 export type TableBucketMaintenanceConfiguration = {
-  [key in TableBucketMaintenanceType]?: TableBucketMaintenanceConfigurationValue;
+  [key in TableBucketMaintenanceType]?: TableBucketMaintenanceConfigurationValue | undefined;
 };
 export interface GetTableBucketMaintenanceConfigurationResponse {
   tableBucketARN: string;
@@ -387,7 +608,7 @@ export interface GetTableBucketMetricsConfigurationRequest {
 }
 export interface GetTableBucketMetricsConfigurationResponse {
   tableBucketARN: string;
-  id?: string;
+  id?: string | undefined;
 }
 export interface GetTableBucketPolicyRequest {
   tableBucketARN: string;
@@ -441,22 +662,22 @@ export type TableMaintenanceType =
   | (string & {});
 export type IcebergCompactionStrategy = "auto" | "binpack" | "sort" | "z-order" | (string & {});
 export interface IcebergCompactionSettings {
-  targetFileSizeMB?: number;
-  strategy?: IcebergCompactionStrategy;
+  targetFileSizeMB?: number | undefined;
+  strategy?: IcebergCompactionStrategy | undefined;
 }
 export interface IcebergSnapshotManagementSettings {
-  minSnapshotsToKeep?: number;
-  maxSnapshotAgeHours?: number;
+  minSnapshotsToKeep?: number | undefined;
+  maxSnapshotAgeHours?: number | undefined;
 }
 export type TableMaintenanceSettings =
-  | { icebergCompaction: IcebergCompactionSettings; icebergSnapshotManagement?: never }
-  | { icebergCompaction?: never; icebergSnapshotManagement: IcebergSnapshotManagementSettings };
+  | { icebergCompaction: IcebergCompactionSettings; icebergSnapshotManagement?: undefined }
+  | { icebergCompaction?: undefined; icebergSnapshotManagement: IcebergSnapshotManagementSettings };
 export interface TableMaintenanceConfigurationValue {
-  status?: MaintenanceStatus;
-  settings?: TableMaintenanceSettings;
+  status?: MaintenanceStatus | undefined;
+  settings?: TableMaintenanceSettings | undefined;
 }
 export type TableMaintenanceConfiguration = {
-  [key in TableMaintenanceType]?: TableMaintenanceConfigurationValue;
+  [key in TableMaintenanceType]?: TableMaintenanceConfigurationValue | undefined;
 };
 export interface GetTableMaintenanceConfigurationResponse {
   tableARN: string;
@@ -475,11 +696,11 @@ export type TableMaintenanceJobType =
 export type JobStatus = "Not_Yet_Run" | "Successful" | "Failed" | "Disabled" | (string & {});
 export interface TableMaintenanceJobStatusValue {
   status: JobStatus;
-  lastRunTimestamp?: Date;
-  failureMessage?: string;
+  lastRunTimestamp?: Date | undefined;
+  failureMessage?: string | undefined;
 }
 export type TableMaintenanceJobStatus = {
-  [key in TableMaintenanceJobType]?: TableMaintenanceJobStatusValue;
+  [key in TableMaintenanceJobType]?: TableMaintenanceJobStatusValue | undefined;
 };
 export interface GetTableMaintenanceJobStatusResponse {
   tableARN: string;
@@ -492,8 +713,122 @@ export interface GetTableMetadataLocationRequest {
 }
 export interface GetTableMetadataLocationResponse {
   versionToken: string;
-  metadataLocation?: string;
+  metadataLocation?: string | undefined;
   warehouseLocation: string;
+}
+export type MigrationId = string;
+export interface GetTableMigrationRequest {
+  migrationId?: string | undefined;
+  tableARN?: string | undefined;
+}
+export type MigrationType = "start" | "sync" | (string & {});
+export type MigrationState =
+  | "new"
+  | "planning"
+  | "pendingReview"
+  | "queued"
+  | "migrating"
+  | "succeeded"
+  | "failed"
+  | "cancelling"
+  | "cancelled"
+  | (string & {});
+export type RoleArn = string;
+export type MigrationFailureCode =
+  | "rolePermissions"
+  | "sourcePermissions"
+  | "destinationPermissions"
+  | "resourceNotFound"
+  | "sourceNotSupported"
+  | "objectMigrationReport"
+  | "objectCompatibilityReport"
+  | "tableCompatibilityReport"
+  | "internalError"
+  | "reportBucketNotSupported"
+  | (string & {});
+export type MigrationFailureDetail = string;
+export interface MigrationFailureReason {
+  code: MigrationFailureCode;
+  detail?: string | undefined;
+}
+export interface PlanningStats {
+  objectsScanned?: number | undefined;
+  objectsPlanned?: number | undefined;
+  partitionCount?: number | undefined;
+}
+export interface MigrationStats {
+  objectsMigrated?: number | undefined;
+  objectsFailedMigration?: number | undefined;
+  objectsPendingMigration?: number | undefined;
+}
+export type MigrationSourceType = "glueTable" | (string & {});
+export interface GlueTableSource {
+  catalogId: string;
+  databaseName: string;
+  tableName: string;
+}
+export type SourceConfiguration = { glueTable: GlueTableSource };
+export type MigrationTargetFileSizeMB = number;
+export interface MigrationCompactionSettings {
+  targetFileSizeMB?: number | undefined;
+  strategy?: IcebergCompactionStrategy | undefined;
+}
+export type MigrationMinSnapshotsToKeep = number;
+export interface MigrationSnapshotManagementSettings {
+  minSnapshotsToKeep?: number | undefined;
+  maxSnapshotAgeHours?: number | undefined;
+}
+export interface MaintenanceSettings {
+  icebergCompaction?: MigrationCompactionSettings | undefined;
+  icebergSnapshotManagement?: MigrationSnapshotManagementSettings | undefined;
+}
+export type UnmatchedSourceFieldsPolicy = "fail" | "drop" | (string & {});
+export type IncompatibleValuesPolicy = "fail" | "setNull" | (string & {});
+export interface MigrationPolicies {
+  unmatchedSourceFieldsPolicy?: UnmatchedSourceFieldsPolicy | undefined;
+  incompatibleValuesPolicy?: IncompatibleValuesPolicy | undefined;
+}
+export interface DataMigrationOverview {
+  maintenanceSettings: MaintenanceSettings;
+  migrationPolicies: MigrationPolicies;
+}
+export type MigrationReportPrefix = string;
+export type ReportObjectKey = string;
+export type ChecksumCRC64NVME = string;
+export type FindingCategory = "access" | "metadata" | "data" | "internal" | (string & {});
+export type FindingCategoryCounts = { [key in FindingCategory]?: number | undefined };
+export interface ReportOverview {
+  prefix?: string | undefined;
+  key?: string | undefined;
+  checksumCRC64NVME?: string | undefined;
+  invalidFindings?: { [key: string]: number | undefined } | undefined;
+}
+export interface MigrationOutputOverview {
+  bucket: string;
+  tableCompatibilityReport: ReportOverview;
+  objectCompatibilityReport: ReportOverview;
+  objectMigrationReport: ReportOverview;
+}
+export interface GetTableMigrationResponse {
+  migrationId: string;
+  tableBucketARN: string;
+  namespace: string;
+  tableARN?: string | undefined;
+  name: string;
+  type: MigrationType;
+  state: MigrationState;
+  roleARN: string;
+  reviewMigrationPlan: boolean;
+  hasValidPlan?: boolean | undefined;
+  createdAt: Date;
+  stateUpdatedAt: Date;
+  failureReason?: MigrationFailureReason | undefined;
+  planningStats?: PlanningStats | undefined;
+  migrationStats?: MigrationStats | undefined;
+  sourceType: MigrationSourceType;
+  source: SourceConfiguration;
+  dataMigration: DataMigrationOverview;
+  migrationOutput: MigrationOutputOverview;
 }
 export interface GetTablePolicyRequest {
   tableBucketARN: string;
@@ -508,11 +843,11 @@ export interface GetTableRecordExpirationConfigurationRequest {
 }
 export type TableRecordExpirationStatus = "enabled" | "disabled" | (string & {});
 export interface TableRecordExpirationSettings {
-  days?: number;
+  days?: number | undefined;
 }
 export interface TableRecordExpirationConfigurationValue {
-  status?: TableRecordExpirationStatus;
-  settings?: TableRecordExpirationSettings;
+  status?: TableRecordExpirationStatus | undefined;
+  settings?: TableRecordExpirationSettings | undefined;
 }
 export interface GetTableRecordExpirationConfigurationResponse {
   configuration: TableRecordExpirationConfigurationValue;
@@ -527,15 +862,15 @@ export type TableRecordExpirationJobStatus =
   | "Disabled"
   | (string & {});
 export interface TableRecordExpirationJobMetrics {
-  deletedDataFiles?: number;
-  deletedRecords?: number;
-  removedFilesSize?: number;
+  deletedDataFiles?: number | undefined;
+  deletedRecords?: number | undefined;
+  removedFilesSize?: number | undefined;
 }
 export interface GetTableRecordExpirationJobStatusResponse {
   status: TableRecordExpirationJobStatus;
-  lastRunTimestamp?: Date;
-  failureMessage?: string;
-  metrics?: TableRecordExpirationJobMetrics;
+  lastRunTimestamp?: Date | undefined;
+  failureMessage?: string | undefined;
+  metrics?: TableRecordExpirationJobMetrics | undefined;
 }
 export interface GetTableReplicationRequest {
   tableArn: string;
@@ -563,9 +898,9 @@ export interface LastSuccessfulReplicatedUpdate {
 export interface ReplicationDestinationStatusModel {
   replicationStatus: ReplicationStatus;
   destinationTableBucketArn: string;
-  destinationTableArn?: string;
-  lastSuccessfulReplicatedUpdate?: LastSuccessfulReplicatedUpdate;
-  failureMessage?: string;
+  destinationTableArn?: string | undefined;
+  lastSuccessfulReplicatedUpdate?: LastSuccessfulReplicatedUpdate | undefined;
+  failureMessage?: string | undefined;
 }
 export type ReplicationDestinationStatuses = ReplicationDestinationStatusModel[];
 export interface GetTableReplicationStatusResponse {
@@ -584,50 +919,92 @@ export type NextToken = string;
 export type ListNamespacesLimit = number;
 export interface ListNamespacesRequest {
   tableBucketARN: string;
-  prefix?: string;
-  continuationToken?: string;
-  maxNamespaces?: number;
+  prefix?: string | undefined;
+  continuationToken?: string | undefined;
+  maxNamespaces?: number | undefined;
 }
 export interface NamespaceSummary {
   namespace: string[];
   createdAt: Date;
   createdBy: string;
   ownerAccountId: string;
-  namespaceId?: string;
-  tableBucketId?: string;
+  namespaceId?: string | undefined;
+  tableBucketId?: string | undefined;
 }
 export type NamespaceSummaryList = NamespaceSummary[];
 export interface ListNamespacesResponse {
   namespaces: NamespaceSummary[];
-  continuationToken?: string;
+  continuationToken?: string | undefined;
+}
+export interface ListStorageLensConfigurationsRequest {
+  nextToken?: string | undefined;
+}
+export interface StorageLensConfigurationSummary {
+  homeRegion: string;
+  id: string;
+  storageLensArn: string;
+  isEnabled?: boolean | undefined;
+}
+export type StorageLensConfigurationSummaryList = StorageLensConfigurationSummary[];
+export interface ListStorageLensConfigurationsResponse {
+  nextToken?: string | undefined;
+  storageLensConfigurations: StorageLensConfigurationSummary[];
 }
 export type ListTableBucketsLimit = number;
 export interface ListTableBucketsRequest {
-  prefix?: string;
-  continuationToken?: string;
-  maxBuckets?: number;
-  type?: TableBucketType;
+  prefix?: string | undefined;
+  continuationToken?: string | undefined;
+  maxBuckets?: number | undefined;
+  type?: TableBucketType | undefined;
 }
 export interface TableBucketSummary {
   arn: string;
   name: string;
   ownerAccountId: string;
   createdAt: Date;
-  tableBucketId?: string;
-  type?: TableBucketType;
+  tableBucketId?: string | undefined;
+  type?: TableBucketType | undefined;
 }
 export type TableBucketSummaryList = TableBucketSummary[];
 export interface ListTableBucketsResponse {
   tableBuckets: TableBucketSummary[];
-  continuationToken?: string;
+  continuationToken?: string | undefined;
+}
+export type ListTableMigrationsLimit = number;
+export interface ListTableMigrationsRequest {
+  tableBucketARN?: string | undefined;
+  namespace?: string | undefined;
+  name?: string | undefined;
+  tableARN?: string | undefined;
+  state?: MigrationState | undefined;
+  hasValidPlan?: boolean | undefined;
+  maxResults?: number | undefined;
+  nextToken?: string | undefined;
+}
+export interface MigrationSummary {
+  migrationId: string;
+  tableBucketARN: string;
+  namespace: string;
+  tableARN?: string | undefined;
+  name: string;
+  type: MigrationType;
+  state: MigrationState;
+  hasValidPlan?: boolean | undefined;
+  createdAt: Date;
+  stateUpdatedAt: Date;
+}
+export type MigrationSummaryList = MigrationSummary[];
+export interface ListTableMigrationsResponse {
+  migrations: MigrationSummary[];
+  nextToken?: string | undefined;
 }
 export type ListTablesLimit = number;
 export interface ListTablesRequest {
   tableBucketARN: string;
-  namespace?: string;
-  prefix?: string;
-  continuationToken?: string;
-  maxTables?: number;
+  namespace?: string | undefined;
+  prefix?: string | undefined;
+  continuationToken?: string | undefined;
+  maxTables?: number | undefined;
 }
 export interface TableSummary {
   namespace: string[];
@@ -636,27 +1013,58 @@ export interface TableSummary {
   tableARN: string;
   createdAt: Date;
   modifiedAt: Date;
-  managedByService?: string;
-  namespaceId?: string;
-  tableBucketId?: string;
+  managedByService?: string | undefined;
+  namespaceId?: string | undefined;
+  tableBucketId?: string | undefined;
 }
 export type TableSummaryList = TableSummary[];
 export interface ListTablesResponse {
   tables: TableSummary[];
-  continuationToken?: string;
+  continuationToken?: string | undefined;
 }
 export type ResourceArn = string;
 export interface ListTagsForResourceRequest {
   resourceArn: string;
 }
 export interface ListTagsForResourceResponse {
-  tags?: { [key: string]: string | undefined };
+  tags?: { [key: string]: string | undefined } | undefined;
+}
+export type PayloadFormat = "JSON" | "AVRO" | (string & {});
+export type ChecksumAlgorithm =
+  | "CRC32"
+  | "CRC32C"
+  | "CRC64NVME"
+  | "SHA1"
+  | "SHA256"
+  | (string & {});
+export interface PutRowsRequest {
+  tableARN: string;
+  channelId?: string | undefined;
+  payload: Uint8Array;
+  payloadFormat: PayloadFormat;
+  checksumAlgorithm?: ChecksumAlgorithm | undefined;
+}
+export interface PutRowsResponse {
+  acceptedRows: number;
+}
+export interface PutStorageLensConfigurationRequest {
+  storageLensId: string;
+  storageLensConfiguration: StorageLensConfiguration;
+  tags?: { [key: string]: string | undefined } | undefined;
+}
+export interface PutStorageLensConfigurationResponse {
+  arn: string;
 }
 export interface PutTableBucketEncryptionRequest {
   tableBucketARN: string;
   encryptionConfiguration: EncryptionConfiguration;
 }
 export interface PutTableBucketEncryptionResponse {}
+export interface PutTableBucketLoggingRequest {
+  tableBucketARN: string;
+  tableBucketLoggingStatus: TableBucketLoggingStatus;
+}
+export interface PutTableBucketLoggingResponse {}
 export interface PutTableBucketMaintenanceConfigurationRequest {
   tableBucketARN: string;
   type: TableBucketMaintenanceType;
@@ -674,7 +1082,7 @@ export interface PutTableBucketPolicyRequest {
 export interface PutTableBucketPolicyResponse {}
 export interface PutTableBucketReplicationRequest {
   tableBucketARN: string;
-  versionToken?: string;
+  versionToken?: string | undefined;
   configuration: TableBucketReplicationConfiguration;
 }
 export interface PutTableBucketReplicationResponse {
@@ -708,7 +1116,7 @@ export interface PutTableRecordExpirationConfigurationRequest {
 export interface PutTableRecordExpirationConfigurationResponse {}
 export interface PutTableReplicationRequest {
   tableArn: string;
-  versionToken?: string;
+  versionToken?: string | undefined;
   configuration: TableReplicationConfiguration;
 }
 export interface PutTableReplicationResponse {
@@ -719,11 +1127,66 @@ export interface RenameTableRequest {
   tableBucketARN: string;
   namespace: string;
   name: string;
-  newNamespaceName?: string;
-  newName?: string;
-  versionToken?: string;
+  newNamespaceName?: string | undefined;
+  newName?: string | undefined;
+  versionToken?: string | undefined;
 }
 export interface RenameTableResponse {}
+export type DataFileFormat = "parquet" | (string & {});
+export type CompressionCodec = "zstd" | "snappy" | "gzip" | "uncompressed" | (string & {});
+export interface MigrationTableProperties {
+  writeFormat?: DataFileFormat | undefined;
+  icebergFormatVersion?: number | undefined;
+  compressionCodec?: CompressionCodec | undefined;
+  dictionaryEncoding?: boolean | undefined;
+}
+export interface DestinationTable {
+  tableBucketARN: string;
+  namespace: string;
+  name: string;
+  encryptionConfiguration?: EncryptionConfiguration | undefined;
+  storageClassConfiguration?: StorageClassConfiguration | undefined;
+  tags?: { [key: string]: string | undefined } | undefined;
+  properties?: MigrationTableProperties | undefined;
+  schema?: IcebergSchemaV2 | undefined;
+  icebergSortOrder?: IcebergSortOrder | undefined;
+}
+export interface DataMigrationSettings {
+  maintenanceSettings?: MaintenanceSettings | undefined;
+  migrationPolicies?: MigrationPolicies | undefined;
+}
+export interface MigrationReportPrefixes {
+  tableCompatibilityReport?: string | undefined;
+  objectCompatibilityReport?: string | undefined;
+  objectMigrationReport?: string | undefined;
+}
+export interface MigrationOutputConfiguration {
+  bucket: string;
+  prefixes?: MigrationReportPrefixes | undefined;
+}
+export interface StartTableMigrationRequest {
+  roleARN: string;
+  destinationTable: DestinationTable;
+  sourceType: MigrationSourceType;
+  source: SourceConfiguration;
+  dataMigration?: DataMigrationSettings | undefined;
+  reviewMigrationPlan?: boolean | undefined;
+  migrationOutput: MigrationOutputConfiguration;
+}
+export interface StartTableMigrationResponse {
+  migrationId: string;
+  state: MigrationState;
+}
+export interface SyncTableMigrationRequest {
+  roleARN: string;
+  tableARN: string;
+  reviewMigrationPlan?: boolean | undefined;
+  migrationOutput: MigrationOutputConfiguration;
+}
+export interface SyncTableMigrationResponse {
+  migrationId: string;
+  state: MigrationState;
+}
 export interface TagResourceRequest {
   resourceArn: string;
   tags: { [key: string]: string | undefined };
@@ -749,7 +1212,60 @@ export interface UpdateTableMetadataLocationResponse {
   versionToken: string;
   metadataLocation: string;
 }
+export type MigrationRequestedState = "queued" | "cancelled" | (string & {});
+export interface UpdateTableMigrationRequest {
+  tableARN?: string | undefined;
+  migrationId?: string | undefined;
+  requestedState: MigrationRequestedState;
+  updateDescription?: string | undefined;
+}
+export interface UpdateTableMigrationResponse {
+  migrationId: string;
+  state: MigrationState;
+  tableARN?: string | undefined;
+}
 export type ErrorMessage = string;
+export type CompleteTableMigrationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Completes the migration of a table. The table's most recent migration must be in the `succeeded`, `failed` or `cancelled` state. After you complete the migration, you can't sync the table again, and you can write to and maintain the table as you do any other table: compaction starts, and unreferenced file removal follows the table bucket's configuration. You can't undo this operation. Calling it again for the same table returns a `ConflictException`.
+ *
+ * ### Permissions
+ *
+ * - You must have the `s3tables:CompleteTableMigration` permission to use this operation.
+ */
+export const completeTableMigration: API.OperationMethod<
+  CompleteTableMigrationRequest & RegionInput,
+  CompleteTableMigrationResponse,
+  CompleteTableMigrationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1360, __c85, 0) as any as S.Schema<CompleteTableMigrationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<CompleteTableMigrationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "CompleteTableMigration",
+  telemetry: TELEMETRY,
+  span: "CompleteTableMigration",
+}));
+
 export type CreateNamespaceError =
   | BadRequestException
   | ConflictException
@@ -766,13 +1282,13 @@ export type CreateNamespaceError =
  * You must have the `s3tables:CreateNamespace` permission to use this operation.
  */
 export const createNamespace: API.OperationMethod<
-  CreateNamespaceRequest,
+  CreateNamespaceRequest & RegionInput,
   CreateNamespaceResponse,
   CreateNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<CreateNamespaceRequest>,
-  output: __S(1889, __c59, 1) as any as S.Schema<CreateNamespaceResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<CreateNamespaceRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<CreateNamespaceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -781,6 +1297,7 @@ export const createNamespace: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateNamespace",
@@ -814,13 +1331,13 @@ export type CreateTableError =
  * Additionally, If you choose SSE-KMS encryption you must grant the S3 Tables maintenance principal access to your KMS key. For more information, see Permissions requirements for S3 Tables SSE-KMS encryption.
  */
 export const createTable: API.OperationMethod<
-  CreateTableRequest,
+  CreateTableRequest & RegionInput,
   CreateTableResponse,
   CreateTableError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1967, __c61, 15) as any as S.Schema<CreateTableRequest>,
-  output: __S(1968, __c61, 16) as any as S.Schema<CreateTableResponse>,
+  input: __S(40, __c2, 8) as any as S.Schema<CreateTableRequest>,
+  output: __S(41, __c2, 9) as any as S.Schema<CreateTableResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -829,6 +1346,7 @@ export const createTable: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTable",
@@ -858,13 +1376,13 @@ export type CreateTableBucketError =
  * - To create a table bucket with tags, you must have the `s3tables:TagResource` permission in addition to `s3tables:CreateTableBucket` permission.
  */
 export const createTableBucket: API.OperationMethod<
-  CreateTableBucketRequest,
+  CreateTableBucketRequest & RegionInput,
   CreateTableBucketResponse,
   CreateTableBucketError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateTableBucketRequest>,
-  output: __S(1, __c0, 1) as any as S.Schema<CreateTableBucketResponse>,
+  input: __S(112, __c7, 0) as any as S.Schema<CreateTableBucketRequest>,
+  output: __S(128, __c8, 0) as any as S.Schema<CreateTableBucketResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -873,6 +1391,7 @@ export const createTableBucket: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateTableBucket",
@@ -896,13 +1415,13 @@ export type DeleteNamespaceError =
  * You must have the `s3tables:DeleteNamespace` permission to use this operation.
  */
 export const deleteNamespace: API.OperationMethod<
-  DeleteNamespaceRequest,
+  DeleteNamespaceRequest & RegionInput,
   DeleteNamespaceResponse,
   DeleteNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c1, 0) as any as S.Schema<DeleteNamespaceRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteNamespaceResponse>,
+  input: __S(144, __c9, 0) as any as S.Schema<DeleteNamespaceRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteNamespaceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -911,11 +1430,51 @@ export const deleteNamespace: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteNamespace",
   telemetry: TELEMETRY,
   span: "DeleteNamespace",
+}));
+
+export type DeleteStorageLensConfigurationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Deletes an Amazon S3 Storage Lens for Tables configuration. Send the request to the configuration's home Region. For more information, see Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables in the *Amazon Simple Storage Service User Guide*.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3tables:DeleteStorageLensConfiguration` permission to use this operation. For more information, see Setting Amazon S3 Storage Lens for Tables permissions in the *Amazon Simple Storage Service User Guide*.
+ */
+export const deleteStorageLensConfiguration: API.OperationMethod<
+  DeleteStorageLensConfigurationRequest & RegionInput,
+  DeleteStorageLensConfigurationResponse,
+  DeleteStorageLensConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(160, __c10, 0) as any as S.Schema<DeleteStorageLensConfigurationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteStorageLensConfigurationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DeleteStorageLensConfiguration",
+  telemetry: TELEMETRY,
+  span: "DeleteStorageLensConfiguration",
 }));
 
 export type DeleteTableError =
@@ -934,13 +1493,13 @@ export type DeleteTableError =
  * You must have the `s3tables:DeleteTable` permission to use this operation.
  */
 export const deleteTable: API.OperationMethod<
-  DeleteTableRequest,
+  DeleteTableRequest & RegionInput,
   DeleteTableResponse,
   DeleteTableError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c3, 0) as any as S.Schema<DeleteTableRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableResponse>,
+  input: __S(176, __c11, 0) as any as S.Schema<DeleteTableRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -949,6 +1508,7 @@ export const deleteTable: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTable",
@@ -972,13 +1532,13 @@ export type DeleteTableBucketError =
  * You must have the `s3tables:DeleteTableBucket` permission to use this operation.
  */
 export const deleteTableBucket: API.OperationMethod<
-  DeleteTableBucketRequest,
+  DeleteTableBucketRequest & RegionInput,
   DeleteTableBucketResponse,
   DeleteTableBucketError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c4, 0) as any as S.Schema<DeleteTableBucketRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableBucketResponse>,
+  input: __S(192, __c12, 0) as any as S.Schema<DeleteTableBucketRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableBucketResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -987,6 +1547,7 @@ export const deleteTableBucket: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTableBucket",
@@ -1010,13 +1571,13 @@ export type DeleteTableBucketEncryptionError =
  * You must have the `s3tables:DeleteTableBucketEncryption` permission to use this operation.
  */
 export const deleteTableBucketEncryption: API.OperationMethod<
-  DeleteTableBucketEncryptionRequest,
+  DeleteTableBucketEncryptionRequest & RegionInput,
   DeleteTableBucketEncryptionResponse,
   DeleteTableBucketEncryptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c5, 0) as any as S.Schema<DeleteTableBucketEncryptionRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableBucketEncryptionResponse>,
+  input: __S(208, __c13, 0) as any as S.Schema<DeleteTableBucketEncryptionRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableBucketEncryptionResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1025,6 +1586,7 @@ export const deleteTableBucketEncryption: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTableBucketEncryption",
@@ -1048,13 +1610,13 @@ export type DeleteTableBucketMetricsConfigurationError =
  * You must have the `s3tables:DeleteTableBucketMetricsConfiguration` permission to use this operation.
  */
 export const deleteTableBucketMetricsConfiguration: API.OperationMethod<
-  DeleteTableBucketMetricsConfigurationRequest,
+  DeleteTableBucketMetricsConfigurationRequest & RegionInput,
   DeleteTableBucketMetricsConfigurationResponse,
   DeleteTableBucketMetricsConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c6, 0) as any as S.Schema<DeleteTableBucketMetricsConfigurationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableBucketMetricsConfigurationResponse>,
+  input: __S(224, __c14, 0) as any as S.Schema<DeleteTableBucketMetricsConfigurationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableBucketMetricsConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1063,6 +1625,7 @@ export const deleteTableBucketMetricsConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTableBucketMetricsConfiguration",
@@ -1086,13 +1649,13 @@ export type DeleteTableBucketPolicyError =
  * You must have the `s3tables:DeleteTableBucketPolicy` permission to use this operation.
  */
 export const deleteTableBucketPolicy: API.OperationMethod<
-  DeleteTableBucketPolicyRequest,
+  DeleteTableBucketPolicyRequest & RegionInput,
   DeleteTableBucketPolicyResponse,
   DeleteTableBucketPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c7, 0) as any as S.Schema<DeleteTableBucketPolicyRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableBucketPolicyResponse>,
+  input: __S(240, __c15, 0) as any as S.Schema<DeleteTableBucketPolicyRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableBucketPolicyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1101,6 +1664,7 @@ export const deleteTableBucketPolicy: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTableBucketPolicy",
@@ -1125,13 +1689,13 @@ export type DeleteTableBucketReplicationError =
  * You must have the `s3tables:DeleteTableBucketReplication` permission to use this operation.
  */
 export const deleteTableBucketReplication: API.OperationMethod<
-  DeleteTableBucketReplicationRequest,
+  DeleteTableBucketReplicationRequest & RegionInput,
   DeleteTableBucketReplicationResponse,
   DeleteTableBucketReplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<DeleteTableBucketReplicationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableBucketReplicationResponse>,
+  input: __S(256, __c16, 0) as any as S.Schema<DeleteTableBucketReplicationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableBucketReplicationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1141,6 +1705,7 @@ export const deleteTableBucketReplication: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTableBucketReplication",
@@ -1164,13 +1729,13 @@ export type DeleteTablePolicyError =
  * You must have the `s3tables:DeleteTablePolicy` permission to use this operation.
  */
 export const deleteTablePolicy: API.OperationMethod<
-  DeleteTablePolicyRequest,
+  DeleteTablePolicyRequest & RegionInput,
   DeleteTablePolicyResponse,
   DeleteTablePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c9, 0) as any as S.Schema<DeleteTablePolicyRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTablePolicyResponse>,
+  input: __S(272, __c17, 0) as any as S.Schema<DeleteTablePolicyRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTablePolicyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1179,6 +1744,7 @@ export const deleteTablePolicy: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTablePolicy",
@@ -1203,13 +1769,13 @@ export type DeleteTableReplicationError =
  * You must have the `s3tables:DeleteTableReplication` permission to use this operation.
  */
 export const deleteTableReplication: API.OperationMethod<
-  DeleteTableReplicationRequest,
+  DeleteTableReplicationRequest & RegionInput,
   DeleteTableReplicationResponse,
   DeleteTableReplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c10, 0) as any as S.Schema<DeleteTableReplicationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<DeleteTableReplicationResponse>,
+  input: __S(288, __c18, 0) as any as S.Schema<DeleteTableReplicationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DeleteTableReplicationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1219,11 +1785,108 @@ export const deleteTableReplication: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteTableReplication",
   telemetry: TELEMETRY,
   span: "DeleteTableReplication",
+}));
+
+export type DisassociateTableReplicationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Disassociates a replica table from replication, making it a standalone writable table. Any in-progress replication to the table stops, and in-flight commits fail without being committed to the table. Disassociating a table from replication is permanent and can't be reversed.
+ *
+ * You can only disassociate a replica table. If you call this operation on a table that isn't a replica table, including a table that you have already disassociated, the request fails.
+ *
+ * After you disassociate a table from replication, you can write to the table as you do any other table. `GetTable` no longer returns `managedByService` and `managedTableInformation` for the table, and `ListTables` no longer returns `managedByService` for it. On the source table, `GetTableReplicationStatus` reports a failure for this destination the next time replication to it is attempted.
+ *
+ * Disassociating a table from replication doesn't change its maintenance configuration. Review the maintenance settings of the table, such as compaction, after you disassociate it.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3tables:DisassociateTableReplication` permission to use this operation.
+ */
+export const disassociateTableReplication: API.OperationMethod<
+  DisassociateTableReplicationRequest & RegionInput,
+  DisassociateTableReplicationResponse,
+  DisassociateTableReplicationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(304, __c19, 0) as any as S.Schema<DisassociateTableReplicationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<DisassociateTableReplicationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "DisassociateTableReplication",
+  telemetry: TELEMETRY,
+  span: "DisassociateTableReplication",
+}));
+
+export type GetChannelError =
+  | AccessDeniedException
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Gets the current state of a table's channel in Amazon S3 Tables.
+ *
+ * The operation returns the following information about the channel:
+ *
+ * - The state of the channel
+ *
+ * - The approximate number of rows that the channel has buffered and not yet committed to the table
+ *
+ * - An error code and a message that describe the error, if an error blocks commits
+ *
+ * The default channel is created the first time that `PutRows` writes to the table. Until then, `GetChannel` fails with a `NotFoundException` error.
+ *
+ * ### Permissions
+ *
+ * To use this operation, you must have the `s3tables:GetChannel` permission on the table.
+ */
+export const getChannel: API.OperationMethod<
+  GetChannelRequest & RegionInput,
+  GetChannelResponse,
+  GetChannelError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(320, __c20, 0) as any as S.Schema<GetChannelRequest>,
+  output: __S(321, __c20, 1) as any as S.Schema<GetChannelResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetChannel",
+  telemetry: TELEMETRY,
+  span: "GetChannel",
 }));
 
 export type GetNamespaceError =
@@ -1243,13 +1906,13 @@ export type GetNamespaceError =
  * You must have the `s3tables:GetNamespace` permission to use this operation.
  */
 export const getNamespace: API.OperationMethod<
-  GetNamespaceRequest,
+  GetNamespaceRequest & RegionInput,
   GetNamespaceResponse,
   GetNamespaceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c11, 0) as any as S.Schema<GetNamespaceRequest>,
-  output: __S(384, __c12, 0) as any as S.Schema<GetNamespaceResponse>,
+  input: __S(336, __c21, 0) as any as S.Schema<GetNamespaceRequest>,
+  output: __S(352, __c22, 0) as any as S.Schema<GetNamespaceResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1259,11 +1922,51 @@ export const getNamespace: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetNamespace",
   telemetry: TELEMETRY,
   span: "GetNamespace",
+}));
+
+export type GetStorageLensConfigurationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Gets an Amazon S3 Storage Lens for Tables configuration. Send the request to the configuration's home Region. For more information, see Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables in the *Amazon Simple Storage Service User Guide*. For a complete list of S3 Storage Lens for Tables metrics, see Amazon S3 Storage Lens for Tables metrics glossary in the *Amazon Simple Storage Service User Guide*.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3tables:GetStorageLensConfiguration` permission to use this operation. For more information, see Setting Amazon S3 Storage Lens for Tables permissions in the *Amazon Simple Storage Service User Guide*.
+ */
+export const getStorageLensConfiguration: API.OperationMethod<
+  GetStorageLensConfigurationRequest & RegionInput,
+  GetStorageLensConfigurationResponse,
+  GetStorageLensConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(368, __c23, 0) as any as S.Schema<GetStorageLensConfigurationRequest>,
+  output: __S(369, __c23, 1) as any as S.Schema<GetStorageLensConfigurationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetStorageLensConfiguration",
+  telemetry: TELEMETRY,
+  span: "GetStorageLensConfiguration",
 }));
 
 export type GetTableError =
@@ -1283,13 +1986,13 @@ export type GetTableError =
  * You must have the `s3tables:GetTable` permission to use this operation.
  */
 export const getTable: API.OperationMethod<
-  GetTableRequest,
+  GetTableRequest & RegionInput,
   GetTableResponse,
   GetTableError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c13, 0) as any as S.Schema<GetTableRequest>,
-  output: __S(419, __c13, 3) as any as S.Schema<GetTableResponse>,
+  input: __S(400, __c25, 0) as any as S.Schema<GetTableRequest>,
+  output: __S(403, __c25, 3) as any as S.Schema<GetTableResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1299,6 +2002,7 @@ export const getTable: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTable",
@@ -1323,13 +2027,13 @@ export type GetTableBucketError =
  * You must have the `s3tables:GetTableBucket` permission to use this operation.
  */
 export const getTableBucket: API.OperationMethod<
-  GetTableBucketRequest,
+  GetTableBucketRequest & RegionInput,
   GetTableBucketResponse,
   GetTableBucketError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c14, 0) as any as S.Schema<GetTableBucketRequest>,
-  output: __S(480, __c15, 0) as any as S.Schema<GetTableBucketResponse>,
+  input: __S(416, __c26, 0) as any as S.Schema<GetTableBucketRequest>,
+  output: __S(432, __c27, 0) as any as S.Schema<GetTableBucketResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1339,6 +2043,7 @@ export const getTableBucket: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucket",
@@ -1362,13 +2067,13 @@ export type GetTableBucketEncryptionError =
  * You must have the `s3tables:GetTableBucketEncryption` permission to use this operation.
  */
 export const getTableBucketEncryption: API.OperationMethod<
-  GetTableBucketEncryptionRequest,
+  GetTableBucketEncryptionRequest & RegionInput,
   GetTableBucketEncryptionResponse,
   GetTableBucketEncryptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c16, 0) as any as S.Schema<GetTableBucketEncryptionRequest>,
-  output: __S(544, __c17, 0) as any as S.Schema<GetTableBucketEncryptionResponse>,
+  input: __S(448, __c28, 0) as any as S.Schema<GetTableBucketEncryptionRequest>,
+  output: __S(464, __c29, 0) as any as S.Schema<GetTableBucketEncryptionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1377,11 +2082,51 @@ export const getTableBucketEncryption: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucketEncryption",
   telemetry: TELEMETRY,
   span: "GetTableBucketEncryption",
+}));
+
+export type GetTableBucketLoggingError =
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Gets the server access logging configuration for a table bucket. For more information, see Server access logging for table buckets in the *Amazon Simple Storage Service User Guide*.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3tables:GetTableBucketLogging` permission to use this operation.
+ */
+export const getTableBucketLogging: API.OperationMethod<
+  GetTableBucketLoggingRequest & RegionInput,
+  GetTableBucketLoggingResponse,
+  GetTableBucketLoggingError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(480, __c30, 0) as any as S.Schema<GetTableBucketLoggingRequest>,
+  output: __S(481, __c30, 1) as any as S.Schema<GetTableBucketLoggingResponse>,
+  errors: [
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetTableBucketLogging",
+  telemetry: TELEMETRY,
+  span: "GetTableBucketLogging",
 }));
 
 export type GetTableBucketMaintenanceConfigurationError =
@@ -1400,13 +2145,13 @@ export type GetTableBucketMaintenanceConfigurationError =
  * You must have the `s3tables:GetTableBucketMaintenanceConfiguration` permission to use this operation.
  */
 export const getTableBucketMaintenanceConfiguration: API.OperationMethod<
-  GetTableBucketMaintenanceConfigurationRequest,
+  GetTableBucketMaintenanceConfigurationRequest & RegionInput,
   GetTableBucketMaintenanceConfigurationResponse,
   GetTableBucketMaintenanceConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c18, 0) as any as S.Schema<GetTableBucketMaintenanceConfigurationRequest>,
-  output: __S(578, __c18, 2) as any as S.Schema<GetTableBucketMaintenanceConfigurationResponse>,
+  input: __S(512, __c32, 0) as any as S.Schema<GetTableBucketMaintenanceConfigurationRequest>,
+  output: __S(514, __c32, 2) as any as S.Schema<GetTableBucketMaintenanceConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1415,6 +2160,7 @@ export const getTableBucketMaintenanceConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucketMaintenanceConfiguration",
@@ -1438,13 +2184,13 @@ export type GetTableBucketMetricsConfigurationError =
  * You must have the `s3tables:GetTableBucketMetricsConfiguration` permission to use this operation.
  */
 export const getTableBucketMetricsConfiguration: API.OperationMethod<
-  GetTableBucketMetricsConfigurationRequest,
+  GetTableBucketMetricsConfigurationRequest & RegionInput,
   GetTableBucketMetricsConfigurationResponse,
   GetTableBucketMetricsConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c20, 0) as any as S.Schema<GetTableBucketMetricsConfigurationRequest>,
-  output: __S(641, __c20, 1) as any as S.Schema<GetTableBucketMetricsConfigurationResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<GetTableBucketMetricsConfigurationRequest>,
+  output: __S(545, __c34, 1) as any as S.Schema<GetTableBucketMetricsConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1453,6 +2199,7 @@ export const getTableBucketMetricsConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucketMetricsConfiguration",
@@ -1476,13 +2223,13 @@ export type GetTableBucketPolicyError =
  * You must have the `s3tables:GetTableBucketPolicy` permission to use this operation.
  */
 export const getTableBucketPolicy: API.OperationMethod<
-  GetTableBucketPolicyRequest,
+  GetTableBucketPolicyRequest & RegionInput,
   GetTableBucketPolicyResponse,
   GetTableBucketPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<GetTableBucketPolicyRequest>,
-  output: __S(704, __c22, 0) as any as S.Schema<GetTableBucketPolicyResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<GetTableBucketPolicyRequest>,
+  output: __S(576, __c36, 0) as any as S.Schema<GetTableBucketPolicyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1491,6 +2238,7 @@ export const getTableBucketPolicy: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucketPolicy",
@@ -1515,13 +2263,13 @@ export type GetTableBucketReplicationError =
  * You must have the `s3tables:GetTableBucketReplication` permission to use this operation.
  */
 export const getTableBucketReplication: API.OperationMethod<
-  GetTableBucketReplicationRequest,
+  GetTableBucketReplicationRequest & RegionInput,
   GetTableBucketReplicationResponse,
   GetTableBucketReplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c23, 0) as any as S.Schema<GetTableBucketReplicationRequest>,
-  output: __S(768, __c24, 0) as any as S.Schema<GetTableBucketReplicationResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<GetTableBucketReplicationRequest>,
+  output: __S(608, __c38, 0) as any as S.Schema<GetTableBucketReplicationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1531,6 +2279,7 @@ export const getTableBucketReplication: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucketReplication",
@@ -1554,13 +2303,13 @@ export type GetTableBucketStorageClassError =
  * You must have the `s3tables:GetTableBucketStorageClass` permission to use this operation.
  */
 export const getTableBucketStorageClass: API.OperationMethod<
-  GetTableBucketStorageClassRequest,
+  GetTableBucketStorageClassRequest & RegionInput,
   GetTableBucketStorageClassResponse,
   GetTableBucketStorageClassError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<GetTableBucketStorageClassRequest>,
-  output: __S(864, __c27, 0) as any as S.Schema<GetTableBucketStorageClassResponse>,
+  input: __S(640, __c40, 0) as any as S.Schema<GetTableBucketStorageClassRequest>,
+  output: __S(656, __c41, 0) as any as S.Schema<GetTableBucketStorageClassResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1569,6 +2318,7 @@ export const getTableBucketStorageClass: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableBucketStorageClass",
@@ -1592,13 +2342,13 @@ export type GetTableEncryptionError =
  * You must have the `s3tables:GetTableEncryption` permission to use this operation.
  */
 export const getTableEncryption: API.OperationMethod<
-  GetTableEncryptionRequest,
+  GetTableEncryptionRequest & RegionInput,
   GetTableEncryptionResponse,
   GetTableEncryptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c28, 0) as any as S.Schema<GetTableEncryptionRequest>,
-  output: __S(544, __c17, 0) as any as S.Schema<GetTableEncryptionResponse>,
+  input: __S(672, __c42, 0) as any as S.Schema<GetTableEncryptionRequest>,
+  output: __S(464, __c29, 0) as any as S.Schema<GetTableEncryptionResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1607,6 +2357,7 @@ export const getTableEncryption: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableEncryption",
@@ -1632,13 +2383,13 @@ export type GetTableMaintenanceConfigurationError =
  * - You must have the `s3tables:GetTableData` permission to use set the compaction strategy to `sort` or `zorder`.
  */
 export const getTableMaintenanceConfiguration: API.OperationMethod<
-  GetTableMaintenanceConfigurationRequest,
+  GetTableMaintenanceConfigurationRequest & RegionInput,
   GetTableMaintenanceConfigurationResponse,
   GetTableMaintenanceConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<GetTableMaintenanceConfigurationRequest>,
-  output: __S(930, __c29, 2) as any as S.Schema<GetTableMaintenanceConfigurationResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<GetTableMaintenanceConfigurationRequest>,
+  output: __S(690, __c43, 2) as any as S.Schema<GetTableMaintenanceConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1647,6 +2398,7 @@ export const getTableMaintenanceConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableMaintenanceConfiguration",
@@ -1670,13 +2422,13 @@ export type GetTableMaintenanceJobStatusError =
  * You must have the `s3tables:GetTableMaintenanceJobStatus` permission to use this operation.
  */
 export const getTableMaintenanceJobStatus: API.OperationMethod<
-  GetTableMaintenanceJobStatusRequest,
+  GetTableMaintenanceJobStatusRequest & RegionInput,
   GetTableMaintenanceJobStatusResponse,
   GetTableMaintenanceJobStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(992, __c31, 0) as any as S.Schema<GetTableMaintenanceJobStatusRequest>,
-  output: __S(995, __c31, 3) as any as S.Schema<GetTableMaintenanceJobStatusResponse>,
+  input: __S(736, __c46, 0) as any as S.Schema<GetTableMaintenanceJobStatusRequest>,
+  output: __S(739, __c46, 3) as any as S.Schema<GetTableMaintenanceJobStatusResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1685,6 +2437,7 @@ export const getTableMaintenanceJobStatus: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableMaintenanceJobStatus",
@@ -1708,13 +2461,13 @@ export type GetTableMetadataLocationError =
  * You must have the `s3tables:GetTableMetadataLocation` permission to use this operation.
  */
 export const getTableMetadataLocation: API.OperationMethod<
-  GetTableMetadataLocationRequest,
+  GetTableMetadataLocationRequest & RegionInput,
   GetTableMetadataLocationResponse,
   GetTableMetadataLocationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<GetTableMetadataLocationRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<GetTableMetadataLocationResponse>,
+  input: __S(752, __c47, 0) as any as S.Schema<GetTableMetadataLocationRequest>,
+  output: __S(753, __c47, 1) as any as S.Schema<GetTableMetadataLocationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1723,11 +2476,51 @@ export const getTableMetadataLocation: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableMetadataLocation",
   telemetry: TELEMETRY,
   span: "GetTableMetadataLocation",
+}));
+
+export type GetTableMigrationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Gets the details of a migration, including its state, the reason it failed, its statistics and the location of its reports. Identify the migration by its `migrationId`, or specify the `tableARN` of a destination table to get that table's most recent migration.
+ *
+ * ### Permissions
+ *
+ * - You must have the `s3tables:GetTableMigration` permission to use this operation.
+ */
+export const getTableMigration: API.OperationMethod<
+  GetTableMigrationRequest & RegionInput,
+  GetTableMigrationResponse,
+  GetTableMigrationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(768, __c48, 0) as any as S.Schema<GetTableMigrationRequest>,
+  output: __S(776, __c48, 8) as any as S.Schema<GetTableMigrationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "GetTableMigration",
+  telemetry: TELEMETRY,
+  span: "GetTableMigration",
 }));
 
 export type GetTablePolicyError =
@@ -1746,13 +2539,13 @@ export type GetTablePolicyError =
  * You must have the `s3tables:GetTablePolicy` permission to use this operation.
  */
 export const getTablePolicy: API.OperationMethod<
-  GetTablePolicyRequest,
+  GetTablePolicyRequest & RegionInput,
   GetTablePolicyResponse,
   GetTablePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<GetTablePolicyRequest>,
-  output: __S(704, __c22, 0) as any as S.Schema<GetTablePolicyResponse>,
+  input: __S(800, __c50, 0) as any as S.Schema<GetTablePolicyRequest>,
+  output: __S(576, __c36, 0) as any as S.Schema<GetTablePolicyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1761,6 +2554,7 @@ export const getTablePolicy: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTablePolicy",
@@ -1784,13 +2578,13 @@ export type GetTableRecordExpirationConfigurationError =
  * You must have the `s3tables:GetTableRecordExpirationConfiguration` permission to use this operation.
  */
 export const getTableRecordExpirationConfiguration: API.OperationMethod<
-  GetTableRecordExpirationConfigurationRequest,
+  GetTableRecordExpirationConfigurationRequest & RegionInput,
   GetTableRecordExpirationConfigurationResponse,
   GetTableRecordExpirationConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<GetTableRecordExpirationConfigurationRequest>,
-  output: __S(1089, __c34, 1) as any as S.Schema<GetTableRecordExpirationConfigurationResponse>,
+  input: __S(816, __c51, 0) as any as S.Schema<GetTableRecordExpirationConfigurationRequest>,
+  output: __S(817, __c51, 1) as any as S.Schema<GetTableRecordExpirationConfigurationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -1799,6 +2593,7 @@ export const getTableRecordExpirationConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableRecordExpirationConfiguration",
@@ -1822,13 +2617,13 @@ export type GetTableRecordExpirationJobStatusError =
  * You must have the `s3tables:GetTableRecordExpirationJobStatus` permission to use this operation.
  */
 export const getTableRecordExpirationJobStatus: API.OperationMethod<
-  GetTableRecordExpirationJobStatusRequest,
+  GetTableRecordExpirationJobStatusRequest & RegionInput,
   GetTableRecordExpirationJobStatusResponse,
   GetTableRecordExpirationJobStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<GetTableRecordExpirationJobStatusRequest>,
-  output: __S(1154, __c36, 2) as any as S.Schema<GetTableRecordExpirationJobStatusResponse>,
+  input: __S(848, __c53, 0) as any as S.Schema<GetTableRecordExpirationJobStatusRequest>,
+  output: __S(850, __c53, 2) as any as S.Schema<GetTableRecordExpirationJobStatusResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -1837,6 +2632,7 @@ export const getTableRecordExpirationJobStatus: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableRecordExpirationJobStatus",
@@ -1861,13 +2657,13 @@ export type GetTableReplicationError =
  * You must have the `s3tables:GetTableReplication` permission to use this operation.
  */
 export const getTableReplication: API.OperationMethod<
-  GetTableReplicationRequest,
+  GetTableReplicationRequest & RegionInput,
   GetTableReplicationResponse,
   GetTableReplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<GetTableReplicationRequest>,
-  output: __S(768, __c24, 0) as any as S.Schema<GetTableReplicationResponse>,
+  input: __S(864, __c54, 0) as any as S.Schema<GetTableReplicationRequest>,
+  output: __S(608, __c38, 0) as any as S.Schema<GetTableReplicationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1877,6 +2673,7 @@ export const getTableReplication: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableReplication",
@@ -1900,13 +2697,13 @@ export type GetTableReplicationStatusError =
  * You must have the `s3tables:GetTableReplicationStatus` permission to use this operation.
  */
 export const getTableReplicationStatus: API.OperationMethod<
-  GetTableReplicationStatusRequest,
+  GetTableReplicationStatusRequest & RegionInput,
   GetTableReplicationStatusResponse,
   GetTableReplicationStatusError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<GetTableReplicationStatusRequest>,
-  output: __S(1220, __c38, 4) as any as S.Schema<GetTableReplicationStatusResponse>,
+  input: __S(880, __c55, 0) as any as S.Schema<GetTableReplicationStatusRequest>,
+  output: __S(884, __c55, 4) as any as S.Schema<GetTableReplicationStatusResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -1915,6 +2712,7 @@ export const getTableReplicationStatus: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableReplicationStatus",
@@ -1938,13 +2736,13 @@ export type GetTableStorageClassError =
  * You must have the `s3tables:GetTableStorageClass` permission to use this operation.
  */
 export const getTableStorageClass: API.OperationMethod<
-  GetTableStorageClassRequest,
+  GetTableStorageClassRequest & RegionInput,
   GetTableStorageClassResponse,
   GetTableStorageClassError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<GetTableStorageClassRequest>,
-  output: __S(864, __c27, 0) as any as S.Schema<GetTableStorageClassResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<GetTableStorageClassRequest>,
+  output: __S(656, __c41, 0) as any as S.Schema<GetTableStorageClassResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1953,6 +2751,7 @@ export const getTableStorageClass: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetTableStorageClass",
@@ -1977,14 +2776,14 @@ export type ListNamespacesError =
  * You must have the `s3tables:ListNamespaces` permission to use this operation.
  */
 export const listNamespaces: API.PaginatedOperationMethod<
-  ListNamespacesRequest,
+  ListNamespacesRequest & RegionInput,
   ListNamespacesResponse,
   ListNamespacesError,
   Credentials | HttpClient.HttpClient,
   NamespaceSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<ListNamespacesRequest>,
-  output: __S(1282, __c40, 2) as any as S.Schema<ListNamespacesResponse>,
+  input: __S(912, __c57, 0) as any as S.Schema<ListNamespacesRequest>,
+  output: __S(914, __c57, 2) as any as S.Schema<ListNamespacesResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -1994,6 +2793,7 @@ export const listNamespaces: API.PaginatedOperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListNamespaces",
@@ -2005,6 +2805,53 @@ export const listNamespaces: API.PaginatedOperationMethod<
   } as const,
   telemetry: TELEMETRY,
   span: "ListNamespaces",
+})) as any;
+
+export type ListStorageLensConfigurationsError =
+  | AccessDeniedException
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Lists the Amazon S3 Storage Lens for Tables configurations in your account whose home Region is the Region that you send the request to. For more information, see Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables in the *Amazon Simple Storage Service User Guide*.
+ *
+ * Results are paginated. To get the next page of results, pass the `nextToken` from a response in your next request. Continue until a response has no `nextToken`.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3tables:ListStorageLensConfigurations` permission to use this operation. For more information, see Setting Amazon S3 Storage Lens for Tables permissions in the *Amazon Simple Storage Service User Guide*.
+ */
+export const listStorageLensConfigurations: API.PaginatedOperationMethod<
+  ListStorageLensConfigurationsRequest & RegionInput,
+  ListStorageLensConfigurationsResponse,
+  ListStorageLensConfigurationsError,
+  Credentials | HttpClient.HttpClient,
+  StorageLensConfigurationSummary
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(928, __c58, 0) as any as S.Schema<ListStorageLensConfigurationsRequest>,
+  output: __S(931, __c58, 3) as any as S.Schema<ListStorageLensConfigurationsResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListStorageLensConfigurations",
+  pagination: {
+    inputToken: "nextToken",
+    outputToken: "nextToken",
+    items: "storageLensConfigurations",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListStorageLensConfigurations",
 })) as any;
 
 export type ListTableBucketsError =
@@ -2024,14 +2871,14 @@ export type ListTableBucketsError =
  * You must have the `s3tables:ListTableBuckets` permission to use this operation.
  */
 export const listTableBuckets: API.PaginatedOperationMethod<
-  ListTableBucketsRequest,
+  ListTableBucketsRequest & RegionInput,
   ListTableBucketsResponse,
   ListTableBucketsError,
   Credentials | HttpClient.HttpClient,
   TableBucketSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<ListTableBucketsRequest>,
-  output: __S(1314, __c41, 2) as any as S.Schema<ListTableBucketsResponse>,
+  input: __S(944, __c59, 0) as any as S.Schema<ListTableBucketsRequest>,
+  output: __S(946, __c59, 2) as any as S.Schema<ListTableBucketsResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -2041,6 +2888,7 @@ export const listTableBuckets: API.PaginatedOperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTableBuckets",
@@ -2052,6 +2900,54 @@ export const listTableBuckets: API.PaginatedOperationMethod<
   } as const,
   telemetry: TELEMETRY,
   span: "ListTableBuckets",
+})) as any;
+
+export type ListTableMigrationsError =
+  | AccessDeniedException
+  | BadRequestException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Lists the migrations whose destination is in a table bucket, a namespace or a table. Specify a `tableBucketARN` to list the migrations into a table bucket, and add a `namespace`, or a `namespace` and a `name`, to narrow the list. Or specify a `tableARN` to list the migrations into a table.
+ *
+ * Migrations are listed newest first. Results are paginated: use `maxResults` to set the page size, and pass the `nextToken` from a response to retrieve the next page of results. A page can contain fewer migrations than `maxResults`, or none, and still return a `nextToken`. Continue until a response has no `nextToken`.
+ *
+ * ### Permissions
+ *
+ * - You must have the `s3tables:ListTableMigrations` permission to use this operation.
+ */
+export const listTableMigrations: API.PaginatedOperationMethod<
+  ListTableMigrationsRequest & RegionInput,
+  ListTableMigrationsResponse,
+  ListTableMigrationsError,
+  Credentials | HttpClient.HttpClient,
+  MigrationSummary
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  input: __S(960, __c60, 0) as any as S.Schema<ListTableMigrationsRequest>,
+  output: __S(963, __c60, 3) as any as S.Schema<ListTableMigrationsResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "ListTableMigrations",
+  pagination: {
+    inputToken: "nextToken",
+    outputToken: "nextToken",
+    items: "migrations",
+    pageSize: "maxResults",
+  } as const,
+  telemetry: TELEMETRY,
+  span: "ListTableMigrations",
 })) as any;
 
 export type ListTablesError =
@@ -2070,14 +2966,14 @@ export type ListTablesError =
  * You must have the `s3tables:ListTables` permission to use this operation.
  */
 export const listTables: API.PaginatedOperationMethod<
-  ListTablesRequest,
+  ListTablesRequest & RegionInput,
   ListTablesResponse,
   ListTablesError,
   Credentials | HttpClient.HttpClient,
   TableSummary
 > = /*@__PURE__*/ API.makePaginated(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<ListTablesRequest>,
-  output: __S(1347, __c42, 3) as any as S.Schema<ListTablesResponse>,
+  input: __S(976, __c61, 0) as any as S.Schema<ListTablesRequest>,
+  output: __S(979, __c61, 3) as any as S.Schema<ListTablesResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2086,6 +2982,7 @@ export const listTables: API.PaginatedOperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTables",
@@ -2114,16 +3011,16 @@ export type ListTagsForResourceError =
  *
  * ### Permissions
  *
- * For tables and table buckets, you must have the `s3tables:ListTagsForResource` permission to use this operation.
+ * For tables, table buckets, and S3 Storage Lens for Tables configurations, you must have the `s3tables:ListTagsForResource` permission to use this operation.
  */
 export const listTagsForResource: API.OperationMethod<
-  ListTagsForResourceRequest,
+  ListTagsForResourceRequest & RegionInput,
   ListTagsForResourceResponse,
   ListTagsForResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<ListTagsForResourceRequest>,
-  output: __S(1377, __c43, 1) as any as S.Schema<ListTagsForResourceResponse>,
+  input: __S(992, __c62, 0) as any as S.Schema<ListTagsForResourceRequest>,
+  output: __S(993, __c62, 1) as any as S.Schema<ListTagsForResourceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2132,11 +3029,128 @@ export const listTagsForResource: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListTagsForResource",
   telemetry: TELEMETRY,
   span: "ListTagsForResource",
+}));
+
+export type PutRowsError =
+  | AccessDeniedException
+  | BadRequestException
+  | InternalServerErrorException
+  | NotFoundException
+  | ServiceUnavailableException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * The `PutRows` operation writes rows to a channel of a table in Amazon S3 Tables, so that you can stream data into the table.
+ *
+ * The following limits apply to each request:
+ *
+ * - The maximum payload size is 50 MiB (52,428,800 bytes). If the payload is larger, the request fails with a `BadRequestException` error.
+ *
+ * - The maximum number of rows in a payload is 500,000. If the payload contains more rows, the request fails with a `BadRequestException` error.
+ *
+ * - Only the `default` channel is supported. If you specify any other `channelId`, the request fails with a `BadRequestException` error.
+ *
+ * You can gzip-compress the request body and set `Content-Encoding: gzip`. The 50 MiB limit applies to the request body and, if the body is compressed, also to the decompressed body. The data decoded from the payload is also limited to 50 MiB.
+ *
+ * To send Avro, set `payloadFormat` to `AVRO`. The payload of each request must be a single Apache Avro Object Container File (OCF) with at least one row. To write more files, send a separate request for each one. Each field of the writer schema must match a column of the table. The row limit counts the rows in the file.
+ *
+ * ### Permissions
+ *
+ * To use this operation, you must have all of the following permissions on the table. Amazon S3 Tables doesn't have a separate `s3tables:PutRows` permission.
+ *
+ * - `s3tables:GetTableData`
+ *
+ * - `s3tables:PutTableData`
+ *
+ * - `s3tables:GetTableMetadataLocation`
+ *
+ * - `s3tables:UpdateTableMetadataLocation`
+ */
+export const putRows: API.OperationMethod<
+  PutRowsRequest & RegionInput,
+  PutRowsResponse,
+  PutRowsError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1008, __c63, 0) as any as S.Schema<PutRowsRequest>,
+  output: __S(1009, __c63, 1) as any as S.Schema<PutRowsResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    InternalServerErrorException,
+    NotFoundException,
+    ServiceUnavailableException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "PutRows",
+  telemetry: TELEMETRY,
+  span: "PutRows",
+}));
+
+export type PutStorageLensConfigurationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Creates a new Amazon S3 Storage Lens for Tables configuration, or replaces an existing configuration that has the same ID. A configuration reports daily metrics about how the data in your table buckets is stored, accessed, and maintained. For more information, see Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables in the *Amazon Simple Storage Service User Guide*. For a complete list of S3 Storage Lens for Tables metrics, see Amazon S3 Storage Lens for Tables metrics glossary in the *Amazon Simple Storage Service User Guide*.
+ *
+ * The Amazon Web Services Region that you send the request to becomes the configuration's home Region, and you can't change it later. You can create a configuration only in a supported home Region.
+ *
+ * ### Permissions
+ *
+ * To use this operation, you must have the following permissions:
+ *
+ * - `s3tables:PutStorageLensConfiguration`
+ *
+ * - `s3tables:TagResource` - Required if you specify `tags`.
+ *
+ * - `s3tables:UntagResource` - Required if the request removes tags from an existing configuration.
+ *
+ * - `s3tables:CreateTableBucket` and `s3tables:PutTableBucketPolicy` - Required if you enable `storageLensTableDestination`. S3 Storage Lens uses them to create the Amazon Web Services managed table bucket `aws-s3` in your account.
+ *
+ * - `organizations:DescribeOrganization` and `organizations:ListAWSServiceAccessForOrganization` - Required if you specify `awsOrg`.
+ *
+ * - `organizations:ListDelegatedAdministrators` - Required if you specify `awsOrg` in a delegated administrator account.
+ *
+ * - `iam:CreateServiceLinkedRole` - Required if you specify `awsOrg` and the service-linked role `AWSServiceRoleForS3StorageLens` doesn't exist in your account.
+ *
+ * For more information, see Setting Amazon S3 Storage Lens for Tables permissions in the *Amazon Simple Storage Service User Guide*.
+ */
+export const putStorageLensConfiguration: API.OperationMethod<
+  PutStorageLensConfigurationRequest & RegionInput,
+  PutStorageLensConfigurationResponse,
+  PutStorageLensConfigurationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1024, __c64, 0) as any as S.Schema<PutStorageLensConfigurationRequest>,
+  output: __S(128, __c8, 0) as any as S.Schema<PutStorageLensConfigurationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "PutStorageLensConfiguration",
+  telemetry: TELEMETRY,
+  span: "PutStorageLensConfiguration",
 }));
 
 export type PutTableBucketEncryptionError =
@@ -2157,13 +3171,13 @@ export type PutTableBucketEncryptionError =
  * If you choose SSE-KMS encryption you must grant the S3 Tables maintenance principal access to your KMS key. For more information, see Permissions requirements for S3 Tables SSE-KMS encryption in the *Amazon Simple Storage Service User Guide*.
  */
 export const putTableBucketEncryption: API.OperationMethod<
-  PutTableBucketEncryptionRequest,
+  PutTableBucketEncryptionRequest & RegionInput,
   PutTableBucketEncryptionResponse,
   PutTableBucketEncryptionError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<PutTableBucketEncryptionRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableBucketEncryptionResponse>,
+  input: __S(1040, __c65, 0) as any as S.Schema<PutTableBucketEncryptionRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableBucketEncryptionResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2172,11 +3186,51 @@ export const putTableBucketEncryption: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableBucketEncryption",
   telemetry: TELEMETRY,
   span: "PutTableBucketEncryption",
+}));
+
+export type PutTableBucketLoggingError =
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Sets, updates, or removes the server access logging configuration for a table bucket. When logging is enabled, Amazon S3 delivers a record of the requests made to the table bucket and its tables to the target general purpose bucket that you specify. To disable logging, call this operation with an empty `tableBucketLoggingStatus`. For more information, see Server access logging for table buckets in the *Amazon Simple Storage Service User Guide*.
+ *
+ * ### Permissions
+ *
+ * You must have the `s3tables:PutTableBucketLogging` permission to use this operation.
+ */
+export const putTableBucketLogging: API.OperationMethod<
+  PutTableBucketLoggingRequest & RegionInput,
+  PutTableBucketLoggingResponse,
+  PutTableBucketLoggingError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1056, __c66, 0) as any as S.Schema<PutTableBucketLoggingRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableBucketLoggingResponse>,
+  errors: [
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "PutTableBucketLogging",
+  telemetry: TELEMETRY,
+  span: "PutTableBucketLogging",
 }));
 
 export type PutTableBucketMaintenanceConfigurationError =
@@ -2195,13 +3249,13 @@ export type PutTableBucketMaintenanceConfigurationError =
  * You must have the `s3tables:PutTableBucketMaintenanceConfiguration` permission to use this operation.
  */
 export const putTableBucketMaintenanceConfiguration: API.OperationMethod<
-  PutTableBucketMaintenanceConfigurationRequest,
+  PutTableBucketMaintenanceConfigurationRequest & RegionInput,
   PutTableBucketMaintenanceConfigurationResponse,
   PutTableBucketMaintenanceConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<PutTableBucketMaintenanceConfigurationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableBucketMaintenanceConfigurationResponse>,
+  input: __S(1072, __c67, 0) as any as S.Schema<PutTableBucketMaintenanceConfigurationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableBucketMaintenanceConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2210,6 +3264,7 @@ export const putTableBucketMaintenanceConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableBucketMaintenanceConfiguration",
@@ -2233,13 +3288,13 @@ export type PutTableBucketMetricsConfigurationError =
  * You must have the `s3tables:PutTableBucketMetricsConfiguration` permission to use this operation.
  */
 export const putTableBucketMetricsConfiguration: API.OperationMethod<
-  PutTableBucketMetricsConfigurationRequest,
+  PutTableBucketMetricsConfigurationRequest & RegionInput,
   PutTableBucketMetricsConfigurationResponse,
   PutTableBucketMetricsConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<PutTableBucketMetricsConfigurationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableBucketMetricsConfigurationResponse>,
+  input: __S(1088, __c68, 0) as any as S.Schema<PutTableBucketMetricsConfigurationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableBucketMetricsConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2248,6 +3303,7 @@ export const putTableBucketMetricsConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableBucketMetricsConfiguration",
@@ -2271,13 +3327,13 @@ export type PutTableBucketPolicyError =
  * You must have the `s3tables:PutTableBucketPolicy` permission to use this operation.
  */
 export const putTableBucketPolicy: API.OperationMethod<
-  PutTableBucketPolicyRequest,
+  PutTableBucketPolicyRequest & RegionInput,
   PutTableBucketPolicyResponse,
   PutTableBucketPolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<PutTableBucketPolicyRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableBucketPolicyResponse>,
+  input: __S(1104, __c69, 0) as any as S.Schema<PutTableBucketPolicyRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableBucketPolicyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2286,6 +3342,7 @@ export const putTableBucketPolicy: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableBucketPolicy",
@@ -2326,13 +3383,13 @@ export type PutTableBucketReplicationError =
  * - You must have `iam:PassRole` permission with condition allowing roles to be passed to `replication.s3tables.amazonaws.com`.
  */
 export const putTableBucketReplication: API.OperationMethod<
-  PutTableBucketReplicationRequest,
+  PutTableBucketReplicationRequest & RegionInput,
   PutTableBucketReplicationResponse,
   PutTableBucketReplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c48, 0) as any as S.Schema<PutTableBucketReplicationRequest>,
-  output: __S(1568, __c49, 0) as any as S.Schema<PutTableBucketReplicationResponse>,
+  input: __S(1120, __c70, 0) as any as S.Schema<PutTableBucketReplicationRequest>,
+  output: __S(1136, __c71, 0) as any as S.Schema<PutTableBucketReplicationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -2342,6 +3399,7 @@ export const putTableBucketReplication: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableBucketReplication",
@@ -2365,13 +3423,13 @@ export type PutTableBucketStorageClassError =
  * You must have the `s3tables:PutTableBucketStorageClass` permission to use this operation.
  */
 export const putTableBucketStorageClass: API.OperationMethod<
-  PutTableBucketStorageClassRequest,
+  PutTableBucketStorageClassRequest & RegionInput,
   PutTableBucketStorageClassResponse,
   PutTableBucketStorageClassError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<PutTableBucketStorageClassRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableBucketStorageClassResponse>,
+  input: __S(1152, __c72, 0) as any as S.Schema<PutTableBucketStorageClassRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableBucketStorageClassResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2380,6 +3438,7 @@ export const putTableBucketStorageClass: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableBucketStorageClass",
@@ -2403,13 +3462,13 @@ export type PutTableMaintenanceConfigurationError =
  * You must have the `s3tables:PutTableMaintenanceConfiguration` permission to use this operation.
  */
 export const putTableMaintenanceConfiguration: API.OperationMethod<
-  PutTableMaintenanceConfigurationRequest,
+  PutTableMaintenanceConfigurationRequest & RegionInput,
   PutTableMaintenanceConfigurationResponse,
   PutTableMaintenanceConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<PutTableMaintenanceConfigurationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableMaintenanceConfigurationResponse>,
+  input: __S(1168, __c73, 0) as any as S.Schema<PutTableMaintenanceConfigurationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableMaintenanceConfigurationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2418,6 +3477,7 @@ export const putTableMaintenanceConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableMaintenanceConfiguration",
@@ -2441,13 +3501,13 @@ export type PutTablePolicyError =
  * You must have the `s3tables:PutTablePolicy` permission to use this operation.
  */
 export const putTablePolicy: API.OperationMethod<
-  PutTablePolicyRequest,
+  PutTablePolicyRequest & RegionInput,
   PutTablePolicyResponse,
   PutTablePolicyError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1664, __c52, 0) as any as S.Schema<PutTablePolicyRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTablePolicyResponse>,
+  input: __S(1184, __c74, 0) as any as S.Schema<PutTablePolicyRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTablePolicyResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2456,6 +3516,7 @@ export const putTablePolicy: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTablePolicy",
@@ -2479,13 +3540,13 @@ export type PutTableRecordExpirationConfigurationError =
  * You must have the `s3tables:PutTableRecordExpirationConfiguration` permission to use this operation.
  */
 export const putTableRecordExpirationConfiguration: API.OperationMethod<
-  PutTableRecordExpirationConfigurationRequest,
+  PutTableRecordExpirationConfigurationRequest & RegionInput,
   PutTableRecordExpirationConfigurationResponse,
   PutTableRecordExpirationConfigurationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<PutTableRecordExpirationConfigurationRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<PutTableRecordExpirationConfigurationResponse>,
+  input: __S(1200, __c75, 0) as any as S.Schema<PutTableRecordExpirationConfigurationRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<PutTableRecordExpirationConfigurationResponse>,
   errors: [
     BadRequestException,
     ForbiddenException,
@@ -2494,6 +3555,7 @@ export const putTableRecordExpirationConfiguration: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableRecordExpirationConfiguration",
@@ -2532,13 +3594,13 @@ export type PutTableReplicationError =
  * - You must have `iam:PassRole` permission with condition allowing roles to be passed to `replication.s3tables.amazonaws.com`.
  */
 export const putTableReplication: API.OperationMethod<
-  PutTableReplicationRequest,
+  PutTableReplicationRequest & RegionInput,
   PutTableReplicationResponse,
   PutTableReplicationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1728, __c54, 0) as any as S.Schema<PutTableReplicationRequest>,
-  output: __S(1568, __c49, 0) as any as S.Schema<PutTableReplicationResponse>,
+  input: __S(1216, __c76, 0) as any as S.Schema<PutTableReplicationRequest>,
+  output: __S(1136, __c71, 0) as any as S.Schema<PutTableReplicationResponse>,
   errors: [
     AccessDeniedException,
     BadRequestException,
@@ -2548,6 +3610,7 @@ export const putTableReplication: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutTableReplication",
@@ -2571,13 +3634,13 @@ export type RenameTableError =
  * You must have the `s3tables:RenameTable` permission to use this operation.
  */
 export const renameTable: API.OperationMethod<
-  RenameTableRequest,
+  RenameTableRequest & RegionInput,
   RenameTableResponse,
   RenameTableError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<RenameTableRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<RenameTableResponse>,
+  input: __S(1232, __c77, 0) as any as S.Schema<RenameTableRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<RenameTableResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2586,11 +3649,110 @@ export const renameTable: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RenameTable",
   telemetry: TELEMETRY,
   span: "RenameTable",
+}));
+
+export type StartTableMigrationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Starts migrating an Amazon Web Services Glue Data Catalog table into a new table in a table bucket. The migration runs asynchronously: this operation returns the migration ID and its initial state, and you track progress with `GetTableMigration`.
+ *
+ * The namespace must already exist. If a table with the specified name already exists, the request fails with a `ConflictException`. The request has no client token. If a request times out, call `ListTableMigrations` to check whether the migration started before you retry.
+ *
+ * The migration creates the table during planning and commits data to it as it runs. Until you call `CompleteTableMigration`, you can read the table, but you can't write to it. If the migration fails or is cancelled, the table and the data already committed to it remain.
+ *
+ * The migration first checks the source and the destination, and writes the table compatibility and object compatibility reports to the bucket that you specify in `migrationOutput`. If you set `reviewMigrationPlan` to `true`, the migration waits in the `pendingReview` state so that you can review the reports, and continues only when you call `UpdateTableMigration` with `requestedState` set to `queued`. Otherwise, it continues to migrate the data, and writes the object migration report when the migration ends. If planning fails, the migration writes no object migration report.
+ *
+ * ### Permissions
+ *
+ * - You must have the `s3tables:StartTableMigration` permission to use this operation.
+ *
+ * - You must have the `iam:PassRole` permission on the role that you specify in `roleARN`, with a condition that allows passing it to `migration.s3tables.amazonaws.com`. Set the `iam:AssociatedResourceArn` condition key to the table bucket ARN.
+ *
+ * - If `destinationTable` specifies SSE-KMS encryption, you must have the `kms:DescribeKey` and `kms:GenerateDataKey` permissions on the KMS key. You must also grant the S3 Tables maintenance principal access to the key. For more information, see Permissions requirements for S3 Tables SSE-KMS encryption.
+ */
+export const startTableMigration: API.OperationMethod<
+  StartTableMigrationRequest & RegionInput,
+  StartTableMigrationResponse,
+  StartTableMigrationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1251, __c78, 3) as any as S.Schema<StartTableMigrationRequest>,
+  output: __S(1266, __c79, 2) as any as S.Schema<StartTableMigrationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "StartTableMigration",
+  telemetry: TELEMETRY,
+  span: "StartTableMigration",
+}));
+
+export type SyncTableMigrationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Migrates the changes in the source table since the previous start or sync, such as added and deleted source objects, into the destination table. The sync runs asynchronously: this operation returns the migration ID of the sync and its initial state, and you track progress with `GetTableMigration`.
+ *
+ * A sync uses the source, destination, and data migration settings of the table's migration, and plans the work and writes its reports in the same way as `StartTableMigration`. You can sync after a start or sync that succeeded, failed, or was cancelled, if an earlier start or sync of the table has a valid plan (`hasValidPlan`). You can't sync a table while a start or sync is in progress for it, and you can sync a table until you call `CompleteTableMigration` for it.
+ *
+ * If you overwrite a source object after an earlier migration migrated it, the sync fails. If no earlier start or sync of the table has a valid plan, you can't sync the table. To migrate it again, delete the destination table and start a new migration.
+ *
+ * ### Permissions
+ *
+ * - You must have the `s3tables:SyncTableMigration` permission to use this operation.
+ *
+ * - You must have the `iam:PassRole` permission on the role that you specify in `roleARN`, with a condition that allows passing it to `migration.s3tables.amazonaws.com`. Set the `iam:AssociatedResourceArn` condition key to the table ARN.
+ */
+export const syncTableMigration: API.OperationMethod<
+  SyncTableMigrationRequest & RegionInput,
+  SyncTableMigrationResponse,
+  SyncTableMigrationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1280, __c80, 0) as any as S.Schema<SyncTableMigrationRequest>,
+  output: __S(1266, __c79, 2) as any as S.Schema<SyncTableMigrationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "SyncTableMigration",
+  telemetry: TELEMETRY,
+  span: "SyncTableMigration",
 }));
 
 export type TagResourceError =
@@ -2608,16 +3770,16 @@ export type TagResourceError =
  *
  * ### Permissions
  *
- * For tables and table buckets, you must have the `s3tables:TagResource` permission to use this operation.
+ * For tables, table buckets, and S3 Storage Lens for Tables configurations, you must have the `s3tables:TagResource` permission to use this operation.
  */
 export const tagResource: API.OperationMethod<
-  TagResourceRequest,
+  TagResourceRequest & RegionInput,
   TagResourceResponse,
   TagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<TagResourceRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<TagResourceResponse>,
+  input: __S(1296, __c81, 0) as any as S.Schema<TagResourceRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<TagResourceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2626,6 +3788,7 @@ export const tagResource: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "TagResource",
@@ -2648,16 +3811,16 @@ export type UntagResourceError =
  *
  * ### Permissions
  *
- * For tables and table buckets, you must have the `s3tables:UntagResource` permission to use this operation.
+ * For tables, table buckets, and S3 Storage Lens for Tables configurations, you must have the `s3tables:UntagResource` permission to use this operation.
  */
 export const untagResource: API.OperationMethod<
-  UntagResourceRequest,
+  UntagResourceRequest & RegionInput,
   UntagResourceResponse,
   UntagResourceError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<UntagResourceRequest>,
-  output: __S(64, __c2, 0) as any as S.Schema<UntagResourceResponse>,
+  input: __S(1312, __c82, 0) as any as S.Schema<UntagResourceRequest>,
+  output: __S(1376, __c86, 0) as any as S.Schema<UntagResourceResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2666,6 +3829,7 @@ export const untagResource: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UntagResource",
@@ -2689,13 +3853,13 @@ export type UpdateTableMetadataLocationError =
  * You must have the `s3tables:UpdateTableMetadataLocation` permission to use this operation.
  */
 export const updateTableMetadataLocation: API.OperationMethod<
-  UpdateTableMetadataLocationRequest,
+  UpdateTableMetadataLocationRequest & RegionInput,
   UpdateTableMetadataLocationResponse,
   UpdateTableMetadataLocationError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<UpdateTableMetadataLocationRequest>,
-  output: __S(1857, __c58, 1) as any as S.Schema<UpdateTableMetadataLocationResponse>,
+  input: __S(1328, __c83, 0) as any as S.Schema<UpdateTableMetadataLocationRequest>,
+  output: __S(1329, __c83, 1) as any as S.Schema<UpdateTableMetadataLocationResponse>,
   errors: [
     BadRequestException,
     ConflictException,
@@ -2704,11 +3868,57 @@ export const updateTableMetadataLocation: API.OperationMethod<
     NotFoundException,
     TooManyRequestsException,
   ],
+  serviceErrors: AwsServiceErrors,
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateTableMetadataLocation",
   telemetry: TELEMETRY,
   span: "UpdateTableMetadataLocation",
+}));
+
+export type UpdateTableMigrationError =
+  | AccessDeniedException
+  | BadRequestException
+  | ConflictException
+  | ForbiddenException
+  | InternalServerErrorException
+  | NotFoundException
+  | TooManyRequestsException
+  | CommonErrors;
+/**
+ * Requests a state change for a migration. Identify the migration by its `migrationId` or by the `tableARN` of its destination table.
+ *
+ * Set `requestedState` to `queued` to continue a migration in the `pendingReview` state. The migration then moves to `queued` or `migrating`. Set it to `cancelled` to cancel a migration that's `new`, `planning`, `pendingReview`, `queued`, or `migrating`. A migration in the `new` state moves directly to `cancelled`. From the other states, the migration moves to `cancelling` and finishes the work in progress. It then ends in the `cancelled` state, or in the `failed` state if any objects failed to migrate. Data that the migration already committed stays in the destination table.
+ *
+ * If you request `queued` for a migration that's already `queued` or `migrating`, the request fails with a `ConflictException`. From any other state except `pendingReview`, it fails with a `BadRequestException`.
+ *
+ * ### Permissions
+ *
+ * - You must have the `s3tables:UpdateTableMigration` permission to use this operation.
+ */
+export const updateTableMigration: API.OperationMethod<
+  UpdateTableMigrationRequest & RegionInput,
+  UpdateTableMigrationResponse,
+  UpdateTableMigrationError,
+  Credentials | HttpClient.HttpClient
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1344, __c84, 0) as any as S.Schema<UpdateTableMigrationRequest>,
+  output: __S(1345, __c84, 1) as any as S.Schema<UpdateTableMigrationResponse>,
+  errors: [
+    AccessDeniedException,
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    InternalServerErrorException,
+    NotFoundException,
+    TooManyRequestsException,
+  ],
+  serviceErrors: AwsServiceErrors,
+  protocol: AwsProtocol,
+  retry: Retry,
+  operationName: "UpdateTableMigration",
+  telemetry: TELEMETRY,
+  span: "UpdateTableMigration",
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
@@ -2717,19 +3927,195 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
+          namespace: __S(16, __c1, 0),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/namespaces/{tableBucketARN}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateNamespaceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ tableBucketARN: S.String, namespace: __S(16, __c1, 0) }),
+      ).annotate({ identifier: "CreateNamespaceResponse" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.Number),
           name: S.String,
-          encryptionConfiguration: S.optional(__S(1984, __c62, 0)),
-          storageClassConfiguration: S.optional(__S(2016, __c63, 0)),
-          tags: S.optional(__S(2048, __c64, 0)),
+          type: S.String,
+          required: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "SchemaField" });
+    case 1:
+      return S.Array(__S(32, __c2, 0));
+    case 2:
+      return S.suspend(() => S.Struct({ fields: __S(33, __c2, 1) })).annotate({
+        identifier: "IcebergSchema",
+      });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          sourceId: S.Number,
+          transform: S.String,
+          name: S.String,
+          fieldId: S.optional(S.Number),
+        }).pipe(S.encodeKeys({ sourceId: "source-id", fieldId: "field-id" })),
+      ).annotate({ identifier: "IcebergPartitionField" });
+    case 4:
+      return S.Array(__S(35, __c2, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({ fields: __S(36, __c2, 4), specId: S.optional(S.Number) }).pipe(
+          S.encodeKeys({ specId: "spec-id" }),
+        ),
+      ).annotate({ identifier: "IcebergPartitionSpec" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          schema: S.optional(__S(34, __c2, 2)),
+          schemaV2: S.optional(__S(99, __c6, 3)),
+          partitionSpec: S.optional(__S(37, __c2, 5)),
+          writeOrder: S.optional(__S(102, __c6, 6)),
+          properties: S.optional(__S(80, __c5, 0)),
+        }),
+      ).annotate({ identifier: "IcebergMetadata" });
+    case 7:
+      return S.Union([/*@__PURE__*/ S.Struct({ iceberg: __S(38, __c2, 6) })]);
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
+          namespace: S.String.pipe(T.HttpLabel("namespace")),
+          name: S.String,
+          format: S.String,
+          metadata: S.optional(__S(39, __c2, 7)),
+          encryptionConfiguration: S.optional(__S(48, __c3, 0)),
+          storageClassConfiguration: S.optional(__S(64, __c4, 0)),
+          tags: S.optional(__S(80, __c5, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/tables/{tableBucketARN}/{namespace}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "CreateTableRequest" });
+    case 9:
+      return S.suspend(() => S.Struct({ tableARN: S.String, versionToken: S.String })).annotate({
+        identifier: "CreateTableResponse",
+      });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ sseAlgorithm: S.String, kmsKeyArn: S.optional(S.String) }),
+      ).annotate({ identifier: "EncryptionConfiguration" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ storageClass: S.String })).annotate({
+        identifier: "StorageClassConfiguration",
+      });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.Number,
+          name: S.String,
+          type: S.Any,
+          required: S.Boolean,
+          doc: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SchemaV2Field" });
+    case 1:
+      return S.Array(__S(96, __c6, 0));
+    case 2:
+      return S.Array(S.Number);
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          fields: __S(97, __c6, 1),
+          schemaId: S.optional(S.Number),
+          identifierFieldIds: S.optional(__S(98, __c6, 2)),
+        }).pipe(
+          S.encodeKeys({ schemaId: "schema-id", identifierFieldIds: "identifier-field-ids" }),
+        ),
+      ).annotate({ identifier: "IcebergSchemaV2" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          sourceId: S.Number,
+          transform: S.String,
+          direction: S.String,
+          nullOrder: S.String,
+        }).pipe(S.encodeKeys({ sourceId: "source-id", nullOrder: "null-order" })),
+      ).annotate({ identifier: "IcebergSortField" });
+    case 5:
+      return S.Array(__S(100, __c6, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({ orderId: S.Number, fields: __S(101, __c6, 5) }).pipe(
+          S.encodeKeys({ orderId: "order-id" }),
+        ),
+      ).annotate({ identifier: "IcebergSortOrder" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          encryptionConfiguration: S.optional(__S(48, __c3, 0)),
+          storageClassConfiguration: S.optional(__S(64, __c4, 0)),
+          tags: S.optional(__S(80, __c5, 0)),
         }).pipe(T.all(T.Http({ method: "PUT", uri: "/buckets" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateTableBucketRequest" });
-    case 1:
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() => S.Struct({ arn: S.String })).annotate({
         identifier: "CreateTableBucketResponse",
       });
   }
 }
-function __c1(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2749,13 +4135,24 @@ function __c1(j: number): any {
       ).annotate({ identifier: "DeleteNamespaceRequest" });
   }
 }
-function __c2(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteNamespaceResponse" });
+      return S.suspend(() =>
+        S.Struct({ storageLensId: S.String.pipe(T.HttpLabel("storageLensId")) }).pipe(
+          T.all(
+            T.Http({ method: "DELETE", uri: "/storagelens/{storageLensId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DeleteStorageLensConfigurationRequest" });
   }
 }
-function __c3(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2777,7 +4174,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "DeleteTableRequest" });
   }
 }
-function __c4(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2794,7 +4191,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "DeleteTableBucketRequest" });
   }
 }
-function __c5(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2811,7 +4208,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "DeleteTableBucketEncryptionRequest" });
   }
 }
-function __c6(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2828,7 +4225,7 @@ function __c6(j: number): any {
       ).annotate({ identifier: "DeleteTableBucketMetricsConfigurationRequest" });
   }
 }
-function __c7(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2845,7 +4242,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "DeleteTableBucketPolicyRequest" });
   }
 }
-function __c8(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2865,7 +4262,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "DeleteTableBucketReplicationRequest" });
   }
 }
-function __c9(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2886,7 +4283,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "DeleteTablePolicyRequest" });
   }
 }
-function __c10(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2906,7 +4303,54 @@ function __c10(j: number): any {
       ).annotate({ identifier: "DeleteTableReplicationRequest" });
   }
 }
-function __c11(j: number): any {
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ tableArn: S.String.pipe(T.HttpQuery("tableArn")) }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/table-replication/disassociate" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "DisassociateTableReplicationRequest" });
+  }
+}
+function __c20(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tableARN: S.String.pipe(T.HttpQuery("tableArn"), T.ContextParam("TableResourceArn")),
+          channelId: S.optional(S.String).pipe(T.HttpQuery("channelId")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/tables/channel" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+            T.StaticContextParams({ IsPutRowsEndpoint: { value: true } }),
+          ),
+        ),
+      ).annotate({ identifier: "GetChannelRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          state: S.String,
+          approximateNumberOfBufferedRows: S.Number,
+          errorCode: S.optional(S.String),
+          errorMessage: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "GetChannelResponse" });
+  }
+}
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2926,12 +4370,12 @@ function __c11(j: number): any {
       ).annotate({ identifier: "GetNamespaceRequest" });
   }
 }
-function __c12(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          namespace: __S(1920, __c60, 0),
+          namespace: __S(16, __c1, 0),
           createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
           createdBy: S.String,
           ownerAccountId: S.String,
@@ -2941,7 +4385,85 @@ function __c12(j: number): any {
       ).annotate({ identifier: "GetNamespaceResponse" });
   }
 }
-function __c13(j: number): any {
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ storageLensId: S.String.pipe(T.HttpLabel("storageLensId")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/storagelens/{storageLensId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetStorageLensConfigurationRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ storageLensConfiguration: __S(391, __c24, 7) })).annotate({
+        identifier: "GetStorageLensConfigurationResponse",
+      });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          tableBuckets: S.optional(__S(16, __c1, 0)),
+          regions: S.optional(__S(16, __c1, 0)),
+        }),
+      ).annotate({ identifier: "StorageLensScope" });
+    case 2:
+      return S.suspend(() => S.Struct({ isEnabled: S.Boolean })).annotate({
+        identifier: "StorageLensConfigurationItem",
+      });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          format: S.String,
+          outputSchemaVersion: S.String,
+          accountId: S.String,
+          arn: S.String,
+          prefix: S.optional(S.String),
+          encryption: S.optional(__S(48, __c3, 0)),
+        }),
+      ).annotate({ identifier: "S3BucketDestination" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({ isEnabled: S.Boolean, encryption: S.optional(__S(48, __c3, 0)) }),
+      ).annotate({ identifier: "StorageLensTableDestination" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          cloudWatchMetrics: S.optional(__S(386, __c24, 2)),
+          s3BucketDestination: S.optional(__S(387, __c24, 3)),
+          storageLensTableDestination: S.optional(__S(388, __c24, 4)),
+        }),
+      ).annotate({ identifier: "StorageLensDataExport" });
+    case 6:
+      return S.suspend(() => S.Struct({ arn: S.optional(S.String) })).annotate({
+        identifier: "StorageLensAwsOrg",
+      });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          advancedMetricsCategories: __S(384, __c24, 0),
+          include: S.optional(__S(385, __c24, 1)),
+          exclude: S.optional(__S(385, __c24, 1)),
+          dataExport: S.optional(__S(389, __c24, 5)),
+          isEnabled: S.Boolean,
+          awsOrg: S.optional(__S(390, __c24, 6)),
+          storageLensArn: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "StorageLensConfiguration" });
+  }
+}
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2958,7 +4480,7 @@ function __c13(j: number): any {
       });
     case 2:
       return S.suspend(() =>
-        S.Struct({ replicationInformation: S.optional(__S(417, __c13, 1)) }),
+        S.Struct({ replicationInformation: S.optional(__S(401, __c25, 1)) }),
       ).annotate({ identifier: "ManagedTableInformation" });
     case 3:
       return S.suspend(() =>
@@ -2966,7 +4488,7 @@ function __c13(j: number): any {
           name: S.String,
           type: S.String,
           tableARN: S.String,
-          namespace: __S(1920, __c60, 0),
+          namespace: __S(16, __c1, 0),
           namespaceId: S.optional(S.String),
           versionToken: S.String,
           metadataLocation: S.optional(S.String),
@@ -2979,12 +4501,12 @@ function __c13(j: number): any {
           ownerAccountId: S.String,
           format: S.String,
           tableBucketId: S.optional(S.String),
-          managedTableInformation: S.optional(__S(418, __c13, 2)),
+          managedTableInformation: S.optional(__S(402, __c25, 2)),
         }),
       ).annotate({ identifier: "GetTableResponse" });
   }
 }
-function __c14(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3001,7 +4523,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "GetTableBucketRequest" });
   }
 }
-function __c15(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3016,7 +4538,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "GetTableBucketResponse" });
   }
 }
-function __c16(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3033,15 +4555,60 @@ function __c16(j: number): any {
       ).annotate({ identifier: "GetTableBucketEncryptionRequest" });
   }
 }
-function __c17(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ encryptionConfiguration: __S(1984, __c62, 0) })).annotate({
+      return S.suspend(() => S.Struct({ encryptionConfiguration: __S(48, __c3, 0) })).annotate({
         identifier: "GetTableBucketEncryptionResponse",
       });
   }
 }
-function __c18(j: number): any {
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")) }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/buckets/{tableBucketARN}/logging" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetTableBucketLoggingRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ tableBucketLoggingStatus: __S(499, __c31, 3) })).annotate({
+        identifier: "GetTableBucketLoggingResponse",
+      });
+  }
+}
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({ partitionDateSource: S.String })).annotate({
+        identifier: "PartitionedPrefix",
+      });
+    case 1:
+      return S.suspend(() => S.Struct({ partitionedPrefix: __S(496, __c31, 0) })).annotate({
+        identifier: "TargetObjectKeyFormat",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          targetBucket: S.String,
+          targetPrefix: S.String,
+          targetObjectKeyFormat: __S(497, __c31, 1),
+        }),
+      ).annotate({ identifier: "LoggingEnabled" });
+    case 3:
+      return S.suspend(() => S.Struct({ loggingEnabled: S.optional(__S(498, __c31, 2)) })).annotate(
+        { identifier: "TableBucketLoggingStatus" },
+      );
+  }
+}
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3057,14 +4624,14 @@ function __c18(j: number): any {
         ),
       ).annotate({ identifier: "GetTableBucketMaintenanceConfigurationRequest" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(610, __c19, 2).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(530, __c33, 2).pipe(S.optional));
     case 2:
       return S.suspend(() =>
-        S.Struct({ tableBucketARN: S.String, configuration: __S(577, __c18, 1) }),
+        S.Struct({ tableBucketARN: S.String, configuration: __S(513, __c32, 1) }),
       ).annotate({ identifier: "GetTableBucketMaintenanceConfigurationResponse" });
   }
 }
-function __c19(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3072,15 +4639,15 @@ function __c19(j: number): any {
       ).annotate({ identifier: "IcebergUnreferencedFileRemovalSettings" });
     case 1:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ icebergUnreferencedFileRemoval: __S(608, __c19, 0) }),
+        /*@__PURE__*/ S.Struct({ icebergUnreferencedFileRemoval: __S(528, __c33, 0) }),
       ]);
     case 2:
       return S.suspend(() =>
-        S.Struct({ status: S.optional(S.String), settings: S.optional(__S(609, __c19, 1)) }),
+        S.Struct({ status: S.optional(S.String), settings: S.optional(__S(529, __c33, 1)) }),
       ).annotate({ identifier: "TableBucketMaintenanceConfigurationValue" });
   }
 }
-function __c20(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3101,7 +4668,7 @@ function __c20(j: number): any {
       ).annotate({ identifier: "GetTableBucketMetricsConfigurationResponse" });
   }
 }
-function __c21(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3118,7 +4685,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "GetTableBucketPolicyRequest" });
   }
 }
-function __c22(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ resourcePolicy: S.String })).annotate({
@@ -3126,7 +4693,7 @@ function __c22(j: number): any {
       });
   }
 }
-function __c23(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3143,35 +4710,35 @@ function __c23(j: number): any {
       ).annotate({ identifier: "GetTableBucketReplicationRequest" });
   }
 }
-function __c24(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ versionToken: S.String, configuration: __S(804, __c25, 4) }),
+        S.Struct({ versionToken: S.String, configuration: __S(628, __c39, 4) }),
       ).annotate({ identifier: "GetTableBucketReplicationResponse" });
   }
 }
-function __c25(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ destinationTableBucketARN: S.String })).annotate({
         identifier: "ReplicationDestination",
       });
     case 1:
-      return S.Array(__S(800, __c25, 0));
+      return S.Array(__S(624, __c39, 0));
     case 2:
-      return S.suspend(() => S.Struct({ destinations: __S(801, __c25, 1) })).annotate({
+      return S.suspend(() => S.Struct({ destinations: __S(625, __c39, 1) })).annotate({
         identifier: "TableBucketReplicationRule",
       });
     case 3:
-      return S.Array(__S(802, __c25, 2));
+      return S.Array(__S(626, __c39, 2));
     case 4:
-      return S.suspend(() => S.Struct({ role: S.String, rules: __S(803, __c25, 3) })).annotate({
+      return S.suspend(() => S.Struct({ role: S.String, rules: __S(627, __c39, 3) })).annotate({
         identifier: "TableBucketReplicationConfiguration",
       });
   }
 }
-function __c26(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3188,15 +4755,15 @@ function __c26(j: number): any {
       ).annotate({ identifier: "GetTableBucketStorageClassRequest" });
   }
 }
-function __c27(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() => S.Struct({ storageClassConfiguration: __S(2016, __c63, 0) })).annotate(
-        { identifier: "GetTableBucketStorageClassResponse" },
-      );
+      return S.suspend(() => S.Struct({ storageClassConfiguration: __S(64, __c4, 0) })).annotate({
+        identifier: "GetTableBucketStorageClassResponse",
+      });
   }
 }
-function __c28(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3220,7 +4787,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "GetTableEncryptionRequest" });
   }
 }
-function __c29(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3243,14 +4810,14 @@ function __c29(j: number): any {
         ),
       ).annotate({ identifier: "GetTableMaintenanceConfigurationRequest" });
     case 1:
-      return S.Record(S.String, /*@__PURE__*/ __S(963, __c30, 3).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(721, __c45, 1).pipe(S.optional));
     case 2:
       return S.suspend(() =>
-        S.Struct({ tableARN: S.String, configuration: __S(929, __c29, 1) }),
+        S.Struct({ tableARN: S.String, configuration: __S(689, __c43, 1) }),
       ).annotate({ identifier: "GetTableMaintenanceConfigurationResponse" });
   }
 }
-function __c30(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3263,18 +4830,22 @@ function __c30(j: number): any {
           maxSnapshotAgeHours: S.optional(S.Number),
         }),
       ).annotate({ identifier: "IcebergSnapshotManagementSettings" });
-    case 2:
+  }
+}
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
       return S.Union([
-        /*@__PURE__*/ S.Struct({ icebergCompaction: __S(960, __c30, 0) }),
-        /*@__PURE__*/ S.Struct({ icebergSnapshotManagement: __S(961, __c30, 1) }),
+        /*@__PURE__*/ S.Struct({ icebergCompaction: __S(704, __c44, 0) }),
+        /*@__PURE__*/ S.Struct({ icebergSnapshotManagement: __S(705, __c44, 1) }),
       ]);
-    case 3:
+    case 1:
       return S.suspend(() =>
-        S.Struct({ status: S.optional(S.String), settings: S.optional(__S(962, __c30, 2)) }),
+        S.Struct({ status: S.optional(S.String), settings: S.optional(__S(720, __c45, 0)) }),
       ).annotate({ identifier: "TableMaintenanceConfigurationValue" });
   }
 }
-function __c31(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3305,14 +4876,14 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "TableMaintenanceJobStatusValue" });
     case 2:
-      return S.Record(S.String, /*@__PURE__*/ __S(993, __c31, 1).pipe(S.optional));
+      return S.Record(S.String, /*@__PURE__*/ __S(737, __c46, 1).pipe(S.optional));
     case 3:
-      return S.suspend(() => S.Struct({ tableARN: S.String, status: __S(994, __c31, 2) })).annotate(
+      return S.suspend(() => S.Struct({ tableARN: S.String, status: __S(738, __c46, 2) })).annotate(
         { identifier: "GetTableMaintenanceJobStatusResponse" },
       );
   }
 }
-function __c32(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3344,7 +4915,122 @@ function __c32(j: number): any {
       ).annotate({ identifier: "GetTableMetadataLocationResponse" });
   }
 }
-function __c33(j: number): any {
+function __c48(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          migrationId: S.optional(S.String).pipe(T.HttpQuery("migrationId")),
+          tableARN: S.optional(S.String).pipe(T.HttpQuery("tableARN")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/get-table-migration" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "GetTableMigrationRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ code: S.String, detail: S.optional(S.String) })).annotate({
+        identifier: "MigrationFailureReason",
+      });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          objectsScanned: S.optional(S.Number),
+          objectsPlanned: S.optional(S.Number),
+          partitionCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "PlanningStats" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          objectsMigrated: S.optional(S.Number),
+          objectsFailedMigration: S.optional(S.Number),
+          objectsPendingMigration: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "MigrationStats" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          maintenanceSettings: __S(786, __c49, 2),
+          migrationPolicies: __S(787, __c49, 3),
+        }),
+      ).annotate({ identifier: "DataMigrationOverview" });
+    case 5:
+      return S.Record(S.String, /*@__PURE__*/ S.Number.pipe(S.optional));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          prefix: S.optional(S.String),
+          key: S.optional(S.String),
+          checksumCRC64NVME: S.optional(S.String),
+          invalidFindings: S.optional(__S(773, __c48, 5)),
+        }),
+      ).annotate({ identifier: "ReportOverview" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          bucket: S.String,
+          tableCompatibilityReport: __S(774, __c48, 6),
+          objectCompatibilityReport: __S(774, __c48, 6),
+          objectMigrationReport: __S(774, __c48, 6),
+        }),
+      ).annotate({ identifier: "MigrationOutputOverview" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          migrationId: S.String,
+          tableBucketARN: S.String,
+          namespace: S.String,
+          tableARN: S.optional(S.String),
+          name: S.String,
+          type: S.String,
+          state: S.String,
+          roleARN: S.String,
+          reviewMigrationPlan: S.Boolean,
+          hasValidPlan: S.optional(S.Boolean),
+          createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+          stateUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+          failureReason: S.optional(__S(769, __c48, 1)),
+          planningStats: S.optional(__S(770, __c48, 2)),
+          migrationStats: S.optional(__S(771, __c48, 3)),
+          sourceType: S.String,
+          source: __S(785, __c49, 1),
+          dataMigration: __S(772, __c48, 4),
+          migrationOutput: __S(775, __c48, 7),
+        }),
+      ).annotate({ identifier: "GetTableMigrationResponse" });
+  }
+}
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ catalogId: S.String, databaseName: S.String, tableName: S.String }),
+      ).annotate({ identifier: "GlueTableSource" });
+    case 1:
+      return S.Union([/*@__PURE__*/ S.Struct({ glueTable: __S(784, __c49, 0) })]);
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          icebergCompaction: S.optional(__S(704, __c44, 0)),
+          icebergSnapshotManagement: S.optional(__S(705, __c44, 1)),
+        }),
+      ).annotate({ identifier: "MaintenanceSettings" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          unmatchedSourceFieldsPolicy: S.optional(S.String),
+          incompatibleValuesPolicy: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "MigrationPolicies" });
+  }
+}
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3365,7 +5051,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "GetTablePolicyRequest" });
   }
 }
-function __c34(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3381,12 +5067,12 @@ function __c34(j: number): any {
         ),
       ).annotate({ identifier: "GetTableRecordExpirationConfigurationRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ configuration: __S(1121, __c35, 1) })).annotate({
+      return S.suspend(() => S.Struct({ configuration: __S(833, __c52, 1) })).annotate({
         identifier: "GetTableRecordExpirationConfigurationResponse",
       });
   }
 }
-function __c35(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ days: S.optional(S.Number) })).annotate({
@@ -3394,11 +5080,11 @@ function __c35(j: number): any {
       });
     case 1:
       return S.suspend(() =>
-        S.Struct({ status: S.optional(S.String), settings: S.optional(__S(1120, __c35, 0)) }),
+        S.Struct({ status: S.optional(S.String), settings: S.optional(__S(832, __c52, 0)) }),
       ).annotate({ identifier: "TableRecordExpirationConfigurationValue" });
   }
 }
-function __c36(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3427,12 +5113,12 @@ function __c36(j: number): any {
           status: S.String,
           lastRunTimestamp: S.optional(T.DateFromString.pipe(T.TimestampFormat("date-time"))),
           failureMessage: S.optional(S.String),
-          metrics: S.optional(__S(1153, __c36, 1)),
+          metrics: S.optional(__S(849, __c53, 1)),
         }),
       ).annotate({ identifier: "GetTableRecordExpirationJobStatusResponse" });
   }
 }
-function __c37(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3442,7 +5128,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "GetTableReplicationRequest" });
   }
 }
-function __c38(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3470,19 +5156,19 @@ function __c38(j: number): any {
           replicationStatus: S.String,
           destinationTableBucketArn: S.String,
           destinationTableArn: S.optional(S.String),
-          lastSuccessfulReplicatedUpdate: S.optional(__S(1217, __c38, 1)),
+          lastSuccessfulReplicatedUpdate: S.optional(__S(881, __c55, 1)),
           failureMessage: S.optional(S.String),
         }),
       ).annotate({ identifier: "ReplicationDestinationStatusModel" });
     case 3:
-      return S.Array(__S(1218, __c38, 2));
+      return S.Array(__S(882, __c55, 2));
     case 4:
       return S.suspend(() =>
-        S.Struct({ sourceTableArn: S.String, destinations: __S(1219, __c38, 3) }),
+        S.Struct({ sourceTableArn: S.String, destinations: __S(883, __c55, 3) }),
       ).annotate({ identifier: "GetTableReplicationStatusResponse" });
   }
 }
-function __c39(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3506,7 +5192,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetTableStorageClassRequest" });
   }
 }
-function __c40(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3527,14 +5213,42 @@ function __c40(j: number): any {
         ),
       ).annotate({ identifier: "ListNamespacesRequest" });
     case 1:
-      return S.Array(__S(384, __c12, 0));
+      return S.Array(__S(352, __c22, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ namespaces: __S(1281, __c40, 1), continuationToken: S.optional(S.String) }),
+        S.Struct({ namespaces: __S(913, __c57, 1), continuationToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListNamespacesResponse" });
   }
 }
-function __c41(j: number): any {
+function __c58(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({ nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")) }).pipe(
+          T.all(T.Http({ method: "GET", uri: "/storagelens" }), svc, auth, proto, ver, rules),
+        ),
+      ).annotate({ identifier: "ListStorageLensConfigurationsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          homeRegion: S.String,
+          id: S.String,
+          storageLensArn: S.String,
+          isEnabled: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "StorageLensConfigurationSummary" });
+    case 2:
+      return S.Array(__S(929, __c58, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          nextToken: S.optional(S.String),
+          storageLensConfigurations: __S(930, __c58, 2),
+        }),
+      ).annotate({ identifier: "ListStorageLensConfigurationsResponse" });
+  }
+}
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3546,14 +5260,61 @@ function __c41(j: number): any {
         }).pipe(T.all(T.Http({ method: "GET", uri: "/buckets" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "ListTableBucketsRequest" });
     case 1:
-      return S.Array(__S(480, __c15, 0));
+      return S.Array(__S(432, __c27, 0));
     case 2:
       return S.suspend(() =>
-        S.Struct({ tableBuckets: __S(1313, __c41, 1), continuationToken: S.optional(S.String) }),
+        S.Struct({ tableBuckets: __S(945, __c59, 1), continuationToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListTableBucketsResponse" });
   }
 }
-function __c42(j: number): any {
+function __c60(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tableBucketARN: S.optional(S.String).pipe(T.HttpQuery("tableBucketARN")),
+          namespace: S.optional(S.String).pipe(T.HttpQuery("namespace")),
+          name: S.optional(S.String).pipe(T.HttpQuery("name")),
+          tableARN: S.optional(S.String).pipe(T.HttpQuery("tableARN")),
+          state: S.optional(S.String).pipe(T.HttpQuery("state")),
+          hasValidPlan: S.optional(S.Boolean).pipe(T.HttpQuery("hasValidPlan")),
+          maxResults: S.optional(S.Number).pipe(T.HttpQuery("maxResults")),
+          nextToken: S.optional(S.String).pipe(T.HttpQuery("nextToken")),
+        }).pipe(
+          T.all(
+            T.Http({ method: "GET", uri: "/list-table-migrations" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "ListTableMigrationsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          migrationId: S.String,
+          tableBucketARN: S.String,
+          namespace: S.String,
+          tableARN: S.optional(S.String),
+          name: S.String,
+          type: S.String,
+          state: S.String,
+          hasValidPlan: S.optional(S.Boolean),
+          createdAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+          stateUpdatedAt: T.DateFromString.pipe(T.TimestampFormat("date-time")),
+        }),
+      ).annotate({ identifier: "MigrationSummary" });
+    case 2:
+      return S.Array(__S(961, __c60, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({ migrations: __S(962, __c60, 2), nextToken: S.optional(S.String) }),
+      ).annotate({ identifier: "ListTableMigrationsResponse" });
+  }
+}
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3577,7 +5338,7 @@ function __c42(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          namespace: __S(1920, __c60, 0),
+          namespace: __S(16, __c1, 0),
           name: S.String,
           type: S.String,
           tableARN: S.String,
@@ -3589,14 +5350,14 @@ function __c42(j: number): any {
         }),
       ).annotate({ identifier: "TableSummary" });
     case 2:
-      return S.Array(__S(1345, __c42, 1));
+      return S.Array(__S(977, __c61, 1));
     case 3:
       return S.suspend(() =>
-        S.Struct({ tables: __S(1346, __c42, 2), continuationToken: S.optional(S.String) }),
+        S.Struct({ tables: __S(978, __c61, 2), continuationToken: S.optional(S.String) }),
       ).annotate({ identifier: "ListTablesResponse" });
   }
 }
-function __c43(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3605,18 +5366,73 @@ function __c43(j: number): any {
         ),
       ).annotate({ identifier: "ListTagsForResourceRequest" });
     case 1:
-      return S.suspend(() => S.Struct({ tags: S.optional(__S(2048, __c64, 0)) })).annotate({
+      return S.suspend(() => S.Struct({ tags: S.optional(__S(80, __c5, 0)) })).annotate({
         identifier: "ListTagsForResourceResponse",
       });
   }
 }
-function __c44(j: number): any {
+function __c63(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tableARN: S.String.pipe(T.HttpQuery("tableArn"), T.ContextParam("TableResourceArn")),
+          channelId: S.optional(S.String).pipe(T.HttpQuery("channelId")),
+          payload: T.Blob.pipe(T.HttpPayload()),
+          payloadFormat: S.String.pipe(T.HttpHeader("x-amz-payload-format")),
+          checksumAlgorithm: S.optional(S.String).pipe(
+            T.HttpHeader("x-amz-sdk-checksum-algorithm"),
+          ),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/tables/rows" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+            T.AwsProtocolsHttpChecksum({
+              requestAlgorithmMember: "checksumAlgorithm",
+              requestChecksumRequired: true,
+            }),
+            T.StaticContextParams({ IsPutRowsEndpoint: { value: true } }),
+          ),
+        ),
+      ).annotate({ identifier: "PutRowsRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({ acceptedRows: S.Number })).annotate({
+        identifier: "PutRowsResponse",
+      });
+  }
+}
+function __c64(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          storageLensId: S.String.pipe(T.HttpLabel("storageLensId")),
+          storageLensConfiguration: __S(391, __c24, 7),
+          tags: S.optional(__S(80, __c5, 0)),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/storagelens/{storageLensId}" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "PutStorageLensConfigurationRequest" });
+  }
+}
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
-          encryptionConfiguration: __S(1984, __c62, 0),
+          encryptionConfiguration: __S(48, __c3, 0),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/buckets/{tableBucketARN}/encryption" }),
@@ -3630,14 +5446,34 @@ function __c44(j: number): any {
       ).annotate({ identifier: "PutTableBucketEncryptionRequest" });
   }
 }
-function __c45(j: number): any {
+function __c66(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
+          tableBucketLoggingStatus: __S(499, __c31, 3),
+        }).pipe(
+          T.all(
+            T.Http({ method: "PUT", uri: "/buckets/{tableBucketARN}/logging" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "PutTableBucketLoggingRequest" });
+  }
+}
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
           type: S.String.pipe(T.HttpLabel("type")),
-          value: __S(610, __c19, 2),
+          value: __S(530, __c33, 2),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/buckets/{tableBucketARN}/maintenance/{type}" }),
@@ -3651,7 +5487,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "PutTableBucketMaintenanceConfigurationRequest" });
   }
 }
-function __c46(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3668,7 +5504,7 @@ function __c46(j: number): any {
       ).annotate({ identifier: "PutTableBucketMetricsConfigurationRequest" });
   }
 }
-function __c47(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3688,14 +5524,14 @@ function __c47(j: number): any {
       ).annotate({ identifier: "PutTableBucketPolicyRequest" });
   }
 }
-function __c48(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tableBucketARN: S.String.pipe(T.HttpQuery("tableBucketARN")),
           versionToken: S.optional(S.String).pipe(T.HttpQuery("versionToken")),
-          configuration: __S(804, __c25, 4),
+          configuration: __S(628, __c39, 4),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/table-bucket-replication" }),
@@ -3709,7 +5545,7 @@ function __c48(j: number): any {
       ).annotate({ identifier: "PutTableBucketReplicationRequest" });
   }
 }
-function __c49(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({ versionToken: S.String, status: S.String })).annotate({
@@ -3717,13 +5553,13 @@ function __c49(j: number): any {
       });
   }
 }
-function __c50(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
-          storageClassConfiguration: __S(2016, __c63, 0),
+          storageClassConfiguration: __S(64, __c4, 0),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/buckets/{tableBucketARN}/storage-class" }),
@@ -3737,7 +5573,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "PutTableBucketStorageClassRequest" });
   }
 }
-function __c51(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3746,7 +5582,7 @@ function __c51(j: number): any {
           namespace: S.String.pipe(T.HttpLabel("namespace")),
           name: S.String.pipe(T.HttpLabel("name")),
           type: S.String.pipe(T.HttpLabel("type")),
-          value: __S(963, __c30, 3),
+          value: __S(721, __c45, 1),
         }).pipe(
           T.all(
             T.Http({
@@ -3763,7 +5599,7 @@ function __c51(j: number): any {
       ).annotate({ identifier: "PutTableMaintenanceConfigurationRequest" });
   }
 }
-function __c52(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3785,13 +5621,13 @@ function __c52(j: number): any {
       ).annotate({ identifier: "PutTablePolicyRequest" });
   }
 }
-function __c53(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tableArn: S.String.pipe(T.HttpQuery("tableArn")),
-          value: __S(1121, __c35, 1),
+          value: __S(833, __c52, 1),
         }).pipe(
           T.all(
             T.Http({ method: "PUT", uri: "/table-record-expiration" }),
@@ -3805,21 +5641,21 @@ function __c53(j: number): any {
       ).annotate({ identifier: "PutTableRecordExpirationConfigurationRequest" });
   }
 }
-function __c54(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           tableArn: S.String.pipe(T.HttpQuery("tableArn")),
           versionToken: S.optional(S.String).pipe(T.HttpQuery("versionToken")),
-          configuration: __S(804, __c25, 4),
+          configuration: __S(628, __c39, 4),
         }).pipe(
           T.all(T.Http({ method: "PUT", uri: "/table-replication" }), svc, auth, proto, ver, rules),
         ),
       ).annotate({ identifier: "PutTableReplicationRequest" });
   }
 }
-function __c55(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3843,13 +5679,110 @@ function __c55(j: number): any {
       ).annotate({ identifier: "RenameTableRequest" });
   }
 }
-function __c56(j: number): any {
+function __c78(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          writeFormat: S.optional(S.String),
+          icebergFormatVersion: S.optional(S.Number),
+          compressionCodec: S.optional(S.String),
+          dictionaryEncoding: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "MigrationTableProperties" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          tableBucketARN: S.String,
+          namespace: S.String,
+          name: S.String,
+          encryptionConfiguration: S.optional(__S(48, __c3, 0)),
+          storageClassConfiguration: S.optional(__S(64, __c4, 0)),
+          tags: S.optional(__S(80, __c5, 0)),
+          properties: S.optional(__S(1248, __c78, 0)),
+          schema: S.optional(__S(99, __c6, 3)),
+          icebergSortOrder: S.optional(__S(102, __c6, 6)),
+        }),
+      ).annotate({ identifier: "DestinationTable" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          maintenanceSettings: S.optional(__S(786, __c49, 2)),
+          migrationPolicies: S.optional(__S(787, __c49, 3)),
+        }),
+      ).annotate({ identifier: "DataMigrationSettings" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          roleARN: S.String,
+          destinationTable: __S(1249, __c78, 1),
+          sourceType: S.String,
+          source: __S(785, __c49, 1),
+          dataMigration: S.optional(__S(1250, __c78, 2)),
+          reviewMigrationPlan: S.optional(S.Boolean),
+          migrationOutput: __S(1265, __c79, 1),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/start-table-migration" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "StartTableMigrationRequest" });
+  }
+}
+function __c79(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          tableCompatibilityReport: S.optional(S.String),
+          objectCompatibilityReport: S.optional(S.String),
+          objectMigrationReport: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "MigrationReportPrefixes" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({ bucket: S.String, prefixes: S.optional(__S(1264, __c79, 0)) }),
+      ).annotate({ identifier: "MigrationOutputConfiguration" });
+    case 2:
+      return S.suspend(() => S.Struct({ migrationId: S.String, state: S.String })).annotate({
+        identifier: "StartTableMigrationResponse",
+      });
+  }
+}
+function __c80(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          roleARN: S.String,
+          tableARN: S.String,
+          reviewMigrationPlan: S.optional(S.Boolean),
+          migrationOutput: __S(1265, __c79, 1),
+        }).pipe(
+          T.all(
+            T.Http({ method: "POST", uri: "/sync-table-migration" }),
+            svc,
+            auth,
+            proto,
+            ver,
+            rules,
+          ),
+        ),
+      ).annotate({ identifier: "SyncTableMigrationRequest" });
+  }
+}
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tags: __S(2048, __c64, 0),
+          tags: __S(80, __c5, 0),
         }).pipe(
           T.all(
             T.Http({ method: "POST", uri: "/tag/{resourceArn}" }),
@@ -3863,13 +5796,13 @@ function __c56(j: number): any {
       ).annotate({ identifier: "TagResourceRequest" });
   }
 }
-function __c57(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           resourceArn: S.String.pipe(T.HttpLabel("resourceArn")),
-          tagKeys: __S(1920, __c60, 0).pipe(T.HttpQuery("tagKeys")),
+          tagKeys: __S(16, __c1, 0).pipe(T.HttpQuery("tagKeys")),
         }).pipe(
           T.all(
             T.Http({ method: "DELETE", uri: "/tag/{resourceArn}" }),
@@ -3883,7 +5816,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "UntagResourceRequest" });
   }
 }
-function __c58(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3912,23 +5845,25 @@ function __c58(j: number): any {
         S.Struct({
           name: S.String,
           tableARN: S.String,
-          namespace: __S(1920, __c60, 0),
+          namespace: __S(16, __c1, 0),
           versionToken: S.String,
           metadataLocation: S.String,
         }),
       ).annotate({ identifier: "UpdateTableMetadataLocationResponse" });
   }
 }
-function __c59(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
-          namespace: __S(1920, __c60, 0),
+          tableARN: S.optional(S.String).pipe(T.HttpQuery("tableARN")),
+          migrationId: S.optional(S.String).pipe(T.HttpQuery("migrationId")),
+          requestedState: S.String,
+          updateDescription: S.optional(S.String),
         }).pipe(
           T.all(
-            T.Http({ method: "PUT", uri: "/namespaces/{tableBucketARN}" }),
+            T.Http({ method: "POST", uri: "/update-table-migration" }),
             svc,
             auth,
             proto,
@@ -3936,121 +5871,20 @@ function __c59(j: number): any {
             rules,
           ),
         ),
-      ).annotate({ identifier: "CreateNamespaceRequest" });
+      ).annotate({ identifier: "UpdateTableMigrationRequest" });
     case 1:
       return S.suspend(() =>
-        S.Struct({ tableBucketARN: S.String, namespace: __S(1920, __c60, 0) }),
-      ).annotate({ identifier: "CreateNamespaceResponse" });
+        S.Struct({ migrationId: S.String, state: S.String, tableARN: S.optional(S.String) }),
+      ).annotate({ identifier: "UpdateTableMigrationResponse" });
   }
 }
-function __c60(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c61(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.Number),
-          name: S.String,
-          type: S.String,
-          required: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "SchemaField" });
-    case 1:
-      return S.Array(__S(1952, __c61, 0));
-    case 2:
-      return S.suspend(() => S.Struct({ fields: __S(1953, __c61, 1) })).annotate({
-        identifier: "IcebergSchema",
-      });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.Number,
-          name: S.String,
-          type: S.Any,
-          required: S.Boolean,
-          doc: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "SchemaV2Field" });
-    case 4:
-      return S.Array(__S(1955, __c61, 3));
-    case 5:
-      return S.Array(S.Number);
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          fields: __S(1956, __c61, 4),
-          schemaId: S.optional(S.Number),
-          identifierFieldIds: S.optional(__S(1957, __c61, 5)),
-        }).pipe(
-          S.encodeKeys({ schemaId: "schema-id", identifierFieldIds: "identifier-field-ids" }),
-        ),
-      ).annotate({ identifier: "IcebergSchemaV2" });
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          sourceId: S.Number,
-          transform: S.String,
-          name: S.String,
-          fieldId: S.optional(S.Number),
-        }).pipe(S.encodeKeys({ sourceId: "source-id", fieldId: "field-id" })),
-      ).annotate({ identifier: "IcebergPartitionField" });
-    case 8:
-      return S.Array(__S(1959, __c61, 7));
-    case 9:
-      return S.suspend(() =>
-        S.Struct({ fields: __S(1960, __c61, 8), specId: S.optional(S.Number) }).pipe(
-          S.encodeKeys({ specId: "spec-id" }),
-        ),
-      ).annotate({ identifier: "IcebergPartitionSpec" });
-    case 10:
-      return S.suspend(() =>
-        S.Struct({
-          sourceId: S.Number,
-          transform: S.String,
-          direction: S.String,
-          nullOrder: S.String,
-        }).pipe(S.encodeKeys({ sourceId: "source-id", nullOrder: "null-order" })),
-      ).annotate({ identifier: "IcebergSortField" });
-    case 11:
-      return S.Array(__S(1962, __c61, 10));
-    case 12:
-      return S.suspend(() =>
-        S.Struct({ orderId: S.Number, fields: __S(1963, __c61, 11) }).pipe(
-          S.encodeKeys({ orderId: "order-id" }),
-        ),
-      ).annotate({ identifier: "IcebergSortOrder" });
-    case 13:
-      return S.suspend(() =>
-        S.Struct({
-          schema: S.optional(__S(1954, __c61, 2)),
-          schemaV2: S.optional(__S(1958, __c61, 6)),
-          partitionSpec: S.optional(__S(1961, __c61, 9)),
-          writeOrder: S.optional(__S(1964, __c61, 12)),
-          properties: S.optional(__S(2048, __c64, 0)),
-        }),
-      ).annotate({ identifier: "IcebergMetadata" });
-    case 14:
-      return S.Union([/*@__PURE__*/ S.Struct({ iceberg: __S(1965, __c61, 13) })]);
-    case 15:
-      return S.suspend(() =>
-        S.Struct({
-          tableBucketARN: S.String.pipe(T.HttpLabel("tableBucketARN")),
-          namespace: S.String.pipe(T.HttpLabel("namespace")),
-          name: S.String,
-          format: S.String,
-          metadata: S.optional(__S(1966, __c61, 14)),
-          encryptionConfiguration: S.optional(__S(1984, __c62, 0)),
-          storageClassConfiguration: S.optional(__S(2016, __c63, 0)),
-          tags: S.optional(__S(2048, __c64, 0)),
-        }).pipe(
+        S.Struct({ tableARN: S.String.pipe(T.HttpQuery("tableARN")) }).pipe(
           T.all(
-            T.Http({ method: "PUT", uri: "/tables/{tableBucketARN}/{namespace}" }),
+            T.Http({ method: "POST", uri: "/complete-table-migration" }),
             svc,
             auth,
             proto,
@@ -4058,33 +5892,15 @@ function __c61(j: number): any {
             rules,
           ),
         ),
-      ).annotate({ identifier: "CreateTableRequest" });
-    case 16:
-      return S.suspend(() => S.Struct({ tableARN: S.String, versionToken: S.String })).annotate({
-        identifier: "CreateTableResponse",
+      ).annotate({ identifier: "CompleteTableMigrationRequest" });
+  }
+}
+function __c86(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({})).annotate({
+        identifier: "CompleteTableMigrationResponse",
       });
-  }
-}
-function __c62(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({ sseAlgorithm: S.String, kmsKeyArn: S.optional(S.String) }),
-      ).annotate({ identifier: "EncryptionConfiguration" });
-  }
-}
-function __c63(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({ storageClass: S.String })).annotate({
-        identifier: "StorageClassConfiguration",
-      });
-  }
-}
-function __c64(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, /*@__PURE__*/ S.String.pipe(S.optional));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

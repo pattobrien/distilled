@@ -1,3 +1,4 @@
+import type { PaginatedTrait } from "@distilled.cloud/core/pagination";
 import { booleanStringEnums, STRING_ENCODED_TRAIT } from "./boolean-string-enums.ts";
 import {
   enumDecl,
@@ -9,8 +10,16 @@ import {
   PURE,
   suspendConst,
 } from "./emit.ts";
+import { SPREAD_TRAIT } from "./flatten-payload.ts";
 import { orderIndex, reachableFrom, shapeDeps, topoOrder, type ShapeMap } from "./graph.ts";
-import { ADDITIONAL_PROPERTIES_TRAIT, memberBases, smithyWireName } from "./members.ts";
+import {
+  ADDITIONAL_PROPERTIES_TRAIT,
+  DEFAULT_TRAIT,
+  memberBases,
+  smithyWireName,
+  STREAM_WHEN_TRAIT,
+  streamsOutput,
+} from "./members.ts";
 /**
  * The generic smithy→SDK service generator (dev-time only).
  *
@@ -32,10 +41,17 @@ import {
   collectOperations,
   collectOpErrorIds,
   ensureNamedIo,
+  inheritServiceErrors,
   modelNamespace,
   type OpEntry,
 } from "./operations.ts";
-import { validatePaginated } from "./pagination.ts";
+import {
+  assertPaginationFields,
+  CORE_STRATEGY_FIELDS,
+  defaultStrategyFields,
+  type PaginationField,
+  validatePaginated,
+} from "./pagination.ts";
 import { JSON_PRELUDE, makeSchemaRef, makeTsRef, TS_JSON_PRELUDE } from "./prelude.ts";
 import {
   ATTRIBUTES_TRAIT as TELEMETRY_ATTRIBUTES_TRAIT,
@@ -62,10 +78,15 @@ const PAGINATED_TRAIT = "smithy.api#paginated";
  *
  * and the error class is emitted with `.pipe(C.withNotFoundError)`. A model
  * with no `httpError` gets no categories — the same as today.
+ *
+ * A category the status can't say (an AWS 400 that means "not found", a
+ * conflict that means "already exists") goes in {@link ERROR_CATEGORIES_TRAIT}:
+ *
+ *   "traits": { "distilled.errors#categories": ["AlreadyExistsError"] }
  */
 export const errorCategories = (
   traits: Record<string, any> | undefined,
-  /** Categories a provider knows that the traits don't say (AWS's spec file). */
+  /** Categories a provider derives that the traits don't say (AWS's name rules). */
   extra: readonly string[] = [],
 ): string[] => {
   const categories: string[] = [];
@@ -97,13 +118,98 @@ export const errorCategories = (
     add("RetryableError");
     if (retryable?.throttling) add("ThrottlingError");
   }
+  const declared = traits?.[ERROR_CATEGORIES_TRAIT];
+  if (declared !== undefined) {
+    if (!Array.isArray(declared) || declared.some((name) => !ERROR_CATEGORY_NAMES.has(name))) {
+      throw new Error(
+        `${ERROR_CATEGORIES_TRAIT} must list categories from core category.ts (${[...ERROR_CATEGORY_NAMES].join(", ")}), got ${JSON.stringify(declared)}`,
+      );
+    }
+    for (const name of declared) add(name);
+  }
   for (const name of extra) add(name);
   return categories;
 };
 
-/** `["NotFoundError"]` → `C.withNotFoundError`. */
-const categoryPipes = (traits: Record<string, any> | undefined): string[] =>
-  errorCategories(traits).map((name) => `C.with${name}`);
+/**
+ * Operation trait listing the JSON bodies the spec documents for the
+ * operation's error responses, `[{ status, target }]`, as the OpenAPI
+ * converter writes it. An error class's `body` is typed with the bodies its
+ * operations document for the statuses it matches, or the raw text of a
+ * non-JSON response.
+ */
+export const ERROR_BODIES_TRAIT = "distilled.errors#bodies";
+
+/**
+ * Marks the member of a synthesized response wrapper that receives the whole
+ * response body (bare array/scalar bodies, binary downloads). SdkSpecs bind
+ * it with a `rootPipe` (`T.RawResponseRoot()` from `core/protocol-rest`), so
+ * a sole such member makes the emitted response type the payload type. A
+ * `Blob` one is a binary download: see {@link binaryBody}.
+ */
+export const RAW_RESPONSE_TRAIT = "com.distilled.openapi#rawResponse";
+
+/** The HTTP statuses an error class stands for: its `httpError`, then its matchers' statuses. */
+const errorStatuses = (
+  traits: Record<string, any> | undefined,
+  matchersTrait?: string,
+): number[] => {
+  const out: number[] = [];
+  const add = (s: unknown) => {
+    if (typeof s === "number" && !out.includes(s)) out.push(s);
+  };
+  add(traits?.["smithy.api#httpError"]);
+  if (matchersTrait) for (const m of traits?.[matchersTrait] ?? []) add(m?.status);
+  return out;
+};
+
+/** Error categories a model states that its error traits can't (see {@link errorCategories}). */
+export const ERROR_CATEGORIES_TRAIT = "distilled.errors#categories";
+
+/** The categories core `category.ts` has a `with<Name>` for. */
+const ERROR_CATEGORY_NAMES = new Set([
+  "AuthError",
+  "BadRequestError",
+  "ConflictError",
+  "NotFoundError",
+  "QuotaError",
+  "ServerError",
+  "ThrottlingError",
+  "NetworkError",
+  "ParseError",
+  "ConfigurationError",
+  "TimeoutError",
+  "RetryableError",
+  "LockedError",
+  "AbortedError",
+  "AlreadyExistsError",
+  "DependencyViolationError",
+]);
+
+/** Categories whose errors the retry policy may retry, so they carry the server's hint. */
+const RETRY_HINT_CATEGORIES = new Set(["RetryableError", "ThrottlingError", "ServerError"]);
+
+/**
+ * The response fields core fills on an error (`body`, `headers`, and the
+ * `retryAfter` hint on errors the retry policy may retry) that `fields` does
+ * not already declare.
+ */
+const responseFieldLines = (
+  fields: readonly string[],
+  categories: readonly string[],
+  body: string = "S.Unknown",
+): string[] => {
+  const declared = new Set(fields.map((line) => line.match(/^\s*"?([\w$]+)"?\??:/)?.[1]));
+  const out: string[] = [];
+  if (!declared.has("body")) out.push(`  body: ${PURE}S.optional(${body}),`);
+  if (!declared.has("headers")) {
+    out.push(`  headers: ${PURE}S.optional(${PURE}S.Record(S.String, S.String)),`);
+  }
+  if (!declared.has("retryAfter") && categories.some((c) => RETRY_HINT_CATEGORIES.has(c))) {
+    out.push(`  retryAfter: ${PURE}S.optional(S.Duration),`);
+  }
+  return out;
+};
 
 /** A member's resolved binding. The four generic kinds plus provider extras. */
 export type MemberBinding = "label" | "query" | "header" | "body" | (string & {});
@@ -118,13 +224,42 @@ export interface EmittedMember {
   readonly nullable: boolean;
   readonly doc: string | undefined;
   readonly traits: Record<string, any>;
+  /** A binary upload's body: see {@link rawUploadBody}. */
+  readonly rawUpload?: boolean;
 }
+
+/**
+ * A binary download's body: a `Blob` member receiving the whole response
+ * ({@link RAW_RESPONSE_TRAIT}). It decodes as a stream of the response's
+ * bytes (`T.BinaryResponse()`, core `protocol-rest`), whatever the SDK's `Blob`
+ * prelude is for requests. `finalizeConvert` gives its output a
+ * `contentType` header member (`./binary-response.ts`).
+ */
+/** Core `protocol-rest` schemas (and types) a generated module imports when it names them. */
+const CORE_BODY_SCHEMAS = ["BinaryStream", "RawBody"] as const;
+
+/**
+ * A binary upload's body: a `Blob` member sent as the whole request body
+ * (`smithy.api#httpPayload`) of an operation that is not multipart. It takes
+ * what core `buildRequest` sends verbatim, a stream included (core
+ * `RawBody`), whatever the SDK's `Blob` prelude is.
+ */
+export const rawUploadBody = (m: Pick<EmittedMember, "rawUpload">): boolean => m.rawUpload === true;
+
+export const binaryBody = (m: Pick<EmittedMember, "target" | "traits">): boolean =>
+  m.target === "smithy.api#Blob" && RAW_RESPONSE_TRAIT in m.traits;
 
 export interface PaginationProfile {
   /** Protocol const for paginated ops. Defaults to operationDecl.protocol. */
   readonly protocol?: string;
   /** Strategy expression passed as makePaginated's second argument. */
   readonly strategy?: string;
+  /**
+   * The trait fields {@link strategy} reads. Core strategies (and no
+   * strategy, i.e. `paginateWithDefaults`) have them built in; a provider
+   * strategy must declare them, or generation fails.
+   */
+  readonly requires?: (trait: PaginatedTrait) => readonly PaginationField[];
   /** Items path fallback when the trait omits `items`. */
   readonly itemsFallback: string;
   /** Output names accepted even when not modeled (delivered by the protocol). */
@@ -170,7 +305,52 @@ export interface OperationEmit {
    * spec's own `operation` emitter must include them.
    */
   readonly telemetry: readonly string[];
+  /**
+   * The op config line for `distilled.retry#policy` (`retryPolicy: {…}`,
+   * the service's trait with the operation's on top); undefined when
+   * neither sets one. A spec's own `operation` emitter must include it.
+   */
+  readonly retryPolicy?: string;
 }
+
+/** Retry numbers for a service or an operation (see core `RetryOverride`). */
+export const RETRY_POLICY_TRAIT = "distilled.retry#policy";
+const RETRY_POLICY_KEYS = [
+  "maxAttempts",
+  "baseMs",
+  "throttlingBaseMs",
+  "capMs",
+  "factor",
+  "longPoll",
+] as const;
+
+/** The trait's value, checked: known keys, whole numbers, `factor` ≥ 1, `longPoll` a boolean. */
+const retryPolicyOf = (value: unknown, where: string): Record<string, number | boolean> => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`${where}: ${RETRY_POLICY_TRAIT} must be an object`);
+  }
+  for (const [key, n] of Object.entries(value)) {
+    if (!(RETRY_POLICY_KEYS as readonly string[]).includes(key)) {
+      throw new Error(`${where}: ${RETRY_POLICY_TRAIT} has unknown key ${key}`);
+    }
+    if (key === "longPoll") {
+      if (typeof n !== "boolean") {
+        throw new Error(`${where}: ${RETRY_POLICY_TRAIT}.longPoll must be a boolean`);
+      }
+      continue;
+    }
+    if (key === "factor") {
+      if (typeof n !== "number" || !(n >= 1)) {
+        throw new Error(`${where}: ${RETRY_POLICY_TRAIT}.factor must be a number of at least 1`);
+      }
+      continue;
+    }
+    if (!Number.isInteger(n) || (n as number) < (key === "maxAttempts" ? 1 : 0)) {
+      throw new Error(`${where}: ${RETRY_POLICY_TRAIT}.${key} must be a whole number`);
+    }
+  }
+  return value as Record<string, number | boolean>;
+};
 
 export interface SdkSpec {
   /** Namespace fallback for models with no operations. Default `"smithy.unknown"`. */
@@ -291,6 +471,14 @@ export interface SdkSpec {
   readonly paginationProfileFor?: (trait: any, op: OpEntry) => string | undefined;
 
   /**
+   * The operations' protocol implements `stream` (core's gRPC protocol
+   * does), so server-streaming operations may be emitted as
+   * `API.makeStreaming`. Without it, generation fails on one: its
+   * `.stream()` would die on every call.
+   */
+  readonly streams?: boolean;
+
+  /**
    * Service-wide fallback key dictionary stamped on op I/O roots (emitted
    * as a `KEY_DICTIONARY` header const + `T.KeyDictionary(KEY_DICTIONARY)`
    * root pipe). `doc` is the const's doc comment. An entry may list several
@@ -338,11 +526,16 @@ export interface SdkSpec {
    * return every case's keys with nulls, like Cloudflare's).
    * `"untagged"`: validate the value directly against the case schemas.
    * `"primitive"`: emit unwrapped unions of primitive or enum values.
-   * `unionKeyDictionary` gives an opaque-cases union its own
-   * `T.KeyDictionary`, emitted once per distinct dictionary as a
-   * `KEY_DICTIONARY_<n>` header const.
    */
   readonly unionStyle?: "opaque-cases" | "untagged" | "primitive";
+  /**
+   * Member trait whose value is the member's own key dictionary (also listed
+   * in `memberTraitPipes`). An opaque-cases union cannot carry member pipes,
+   * so each case's dictionaries go on `T.UnionCases` instead, and
+   * `unionKeyDictionary` gives the union its own `T.KeyDictionary`, emitted
+   * once per distinct dictionary as a `KEY_DICTIONARY_<n>` header const.
+   */
+  readonly memberKeyDictionaryTrait?: string;
   readonly unionKeyDictionary?: (
     id: string,
   ) => Record<string, string | ReadonlyArray<string>> | undefined;
@@ -381,6 +574,14 @@ export interface SdkSpec {
     readonly field?: (name: string, target: string) => string;
     /** Optional wrapper (e.g. matcher application) from the shape's traits. */
     readonly wrap?: (traits: Record<string, any>) => ((cls: string) => string) | undefined;
+    /**
+     * Declare the fields core fills on every error built from a response:
+     * `body`, `headers`, and `retryAfter` on retryable, throttling and
+     * server errors (see `responseErrorFields` in core `protocol-http`).
+     * Default `true`. Set `false` only for a protocol that builds its errors
+     * without core's `matchTypedError`, so the fields would stay empty.
+     */
+    readonly responseFields?: boolean;
   };
 
   /**
@@ -393,11 +594,32 @@ export interface SdkSpec {
     readonly contextType: string;
     /** Base of the per-op error union alias (e.g. `CloudflareOpError`). */
     readonly commonErrorType: string;
-    /** Error classes appended to every op's `errors: [...]` list. */
-    readonly commonErrorClasses: readonly string[];
+    /**
+     * Error classes appended to every op's `errors: [...]` list. Leave it
+     * out: a service's errors go in `serviceErrors`, and a protocol's errors
+     * reach every operation through its type.
+     */
+    readonly commonErrorClasses?: readonly string[];
+    /**
+     * The errors declared on the service: the name of a list of error
+     * classes that `../errors.ts` exports. Every operation gets it as its
+     * `serviceErrors`, next to its own `errors`.
+     */
+    readonly serviceErrors?: string;
     readonly protocol: string;
     /** The retry tag expression (e.g. `Retry.Retry`). Omit to disable retries. */
     readonly retry?: string;
+    /**
+     * A type intersected with every operation's input: optional members the
+     * protocol reads and never sends, e.g. `maxMessageBytes` from
+     * `MaxMessageBytesInput` in `@distilled.cloud/core/max-message-bytes`.
+     * An input that models a member of the same name keeps its own.
+     */
+    readonly callInput?: {
+      readonly type: string;
+      readonly from: string;
+      readonly member: string;
+    };
     /**
      * Extra config lines inserted before the pagination entry (e.g. AWS's
      * `operationName` and `endpointHostPrefix`).
@@ -458,6 +680,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   // their string spelling (see boolean-string-enums.ts).
   booleanStringEnums(model);
   const shapes: ShapeMap = model.shapes;
+  inheritServiceErrors(shapes);
   const pure = spec.pure ?? PURE;
   const prelude = spec.prelude ?? JSON_PRELUDE;
   const tsPrelude = spec.tsPrelude ?? TS_JSON_PRELUDE;
@@ -490,7 +713,40 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   if (selected.length === 0 && extraRoots.length === 0) return { code: "", operations: 0 };
 
   // 2. Reachability + dependencies-first order (cycles suspend at refs).
-  const roots = [...selected.flatMap((op) => [op.def.__input, op.def.__output]), ...extraRoots];
+  // An operation that streams only when its input asks also roots its frame.
+  const streamWhenOf = (
+    op: OpEntry,
+  ): { input: Record<string, unknown>; items: string } | undefined =>
+    op.def.traits?.[STREAM_WHEN_TRAIT];
+  // Each error's documented body shapes: what the operations that list it
+  // document for the statuses it matches.
+  const errorBodies = new Map<string, string[]>();
+  for (const op of selected) {
+    const documented = (op.def.traits?.[ERROR_BODIES_TRAIT] ?? []) as Array<{
+      status: number;
+      target: string;
+    }>;
+    if (documented.length === 0) continue;
+    for (const e of op.def.errors ?? []) {
+      const statuses = errorStatuses(shapes[e.target]?.traits, spec.errorMatchersTrait);
+      for (const { status, target } of documented) {
+        if (!statuses.includes(status) || !shapes[target]) continue;
+        const list = errorBodies.get(e.target) ?? [];
+        if (!list.includes(target)) list.push(target);
+        errorBodies.set(e.target, list);
+      }
+    }
+  }
+  const errorBodyTargets = (id: string): string[] => errorBodies.get(id) ?? [];
+  const roots = [
+    ...selected.flatMap((op) => [
+      op.def.__input,
+      op.def.__output,
+      ...(streamWhenOf(op) ? [streamWhenOf(op)!.items] : []),
+    ]),
+    ...collectOpErrorIds(selected, shapes).flatMap(errorBodyTargets),
+    ...extraRoots,
+  ];
   const reachable = reachableFrom(shapes, roots, shapeDeps);
   const order = topoOrder(shapes, reachable, shapeDeps);
   const indexOf = orderIndex(order);
@@ -599,13 +855,33 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         )
       : undefined;
 
+  const opInputIds = new Set(selected.map((op) => op.def.__input));
   const memberInfos = (d: any, ownerId?: string): EmittedMember[] =>
     memberBases(d, memberName).map((base) => {
       const traits = base.traits;
       const binding = bindingOf(traits);
       return {
         ...base,
+        // A member with a default (Smithy 2.0 `@default`) is always present
+        // in a response, so response-only shapes require it. Shapes a
+        // request also reaches keep it optional: the sender may omit it.
+        // An operation input's idempotency token is optional even when the
+        // spec requires it: core fills a missing one on every call.
+        required:
+          (base.required &&
+            !(
+              "smithy.api#idempotencyToken" in traits &&
+              ownerId !== undefined &&
+              opInputIds.has(ownerId)
+            )) ||
+          (DEFAULT_TRAIT in traits && ownerId !== undefined && !requestReachable.has(ownerId)),
         binding,
+        rawUpload:
+          binding === "rawBody" &&
+          base.target === "smithy.api#Blob" &&
+          ownerId !== undefined &&
+          httpFor[ownerId] !== undefined &&
+          httpFor[ownerId].contentType !== "multipart",
         wire: smithyWireName(traits, base.name, wireKind(binding)),
         nullable:
           (spec.nullableTrait ? spec.nullableTrait in traits : false) ||
@@ -682,6 +958,12 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
     }
   };
 
+  /** Trait-table pipes: trait value JSON-inlined as the argument. */
+  const traitTablePipes = (info: EmittedMember): string[] =>
+    Object.entries(spec.memberTraitPipes ?? {})
+      .filter(([trait]) => info.traits[trait] !== undefined)
+      .map(([trait, builder]) => `${builder}(${JSON.stringify(info.traits[trait])})`);
+
   const memberPipes =
     spec.memberPipes ??
     ((info: EmittedMember) => [
@@ -690,11 +972,16 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       ...(spec.extraBindings ?? [])
         .filter((b) => b.binding === info.binding && b.trait in info.traits)
         .map((b) => b.pipe),
-      // Trait-table pipes: trait value JSON-inlined as the argument.
-      ...Object.entries(spec.memberTraitPipes ?? {})
-        .filter(([trait]) => info.traits[trait] !== undefined)
-        .map(([trait, builder]) => `${builder}(${JSON.stringify(info.traits[trait])})`),
+      ...traitTablePipes(info),
       ...(STRING_ENCODED_TRAIT in info.traits ? ["T.StringEncoded()"] : []),
+      // Core fills a missing token once per call, before the retry.
+      ...("smithy.api#idempotencyToken" in info.traits
+        ? [
+            info.traits["distilled.idempotency#format"] === "uuidv7"
+              ? `T.IdempotencyToken("uuidv7")`
+              : "T.IdempotencyToken()",
+          ]
+        : []),
       ...(spec.memberExtraPipes?.(info) ?? []),
     ]);
 
@@ -702,15 +989,21 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
     info: EmittedMember,
     tsRefFn: (target: string) => string,
   ): string | undefined =>
+    (binaryBody(info) ? "BinaryStream" : rawUploadBody(info) ? "RawBody" : undefined) ??
     spec.memberTsType?.(info, tsRefFn) ??
     (spec.extraBindings ?? []).find((b) => b.binding === info.binding && b.tsType !== undefined)
       ?.tsType;
 
   const memberExpr = (info: EmittedMember, selfIdx: number): string => {
-    let expr =
-      spec.memberSchema?.(info, (target) => ref(target, selfIdx)) ?? ref(info.target, selfIdx);
+    const binary = binaryBody(info);
+    let expr = binary
+      ? "BinaryStream"
+      : rawUploadBody(info)
+        ? "RawBody"
+        : (spec.memberSchema?.(info, (target) => ref(target, selfIdx)) ??
+          ref(info.target, selfIdx));
     if (info.nullable) expr = `S.NullOr(${expr})`;
-    const pipes = memberPipes(info);
+    const pipes = [...memberPipes(info), ...(binary ? ["T.BinaryResponse()"] : [])];
     if (pipes.length) expr = `${expr}.pipe(${pipes.join(", ")})`;
     return expr;
   };
@@ -762,6 +1055,19 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         syntheticOutputs: new Set(profile.syntheticOutputs ?? []),
       });
       if (ok) {
+        const strategy = profile.strategy ?? "paginateWithDefaults";
+        const fields =
+          profile.requires?.(pg) ??
+          (profile.strategy === undefined
+            ? defaultStrategyFields(pg)
+            : CORE_STRATEGY_FIELDS[profile.strategy]);
+        if (fields === undefined) {
+          throw new Error(
+            `pagination profile "${profileName}": ${strategy} is not a core strategy; ` +
+              `declare the trait fields it reads in \`requires\``,
+          );
+        }
+        assertPaginationFields(op.id, strategy, fields, pg);
         op.def.__pagination = pg;
         paginatedOutputs.add(op.def.__output);
         // A profile that injects a page member (Cloudflare's `resultInfo`)
@@ -832,13 +1138,32 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
             errorField("code", "smithy.api#Integer"),
             errorField("message", "smithy.api#String"),
           ]);
+    const categoryNames = errorCategories(d.traits);
+    const members: string[] = [];
+    if (spec.errors?.responseFields ?? true) {
+      // A documented body is typed, with the raw text of a non-JSON response
+      // (an HTML error page from a proxy) as the other case. The schema is
+      // for the runtime (core maps the body's keys by it); the class body
+      // states the type, since generated schemas are typed `any`.
+      const bodies = errorBodyTargets(id);
+      const body = bodies.length
+        ? `${PURE}S.Union([${bodies
+            .map((t) => `S.suspend(() => ${ref(t, Number.MAX_SAFE_INTEGER)})`)
+            .join(", ")}, S.String])`
+        : undefined;
+      fields.push(...responseFieldLines(fields, categoryNames, body));
+      if (body !== undefined && !(d.members && "body" in d.members)) {
+        members.push(`  declare readonly body?: ${bodies.map(tsRef).join(" | ")} | string;`);
+      }
+    }
     const matchers = spec.errorMatchersTrait ? d.traits?.[spec.errorMatchersTrait] : undefined;
-    const categories = categoryPipes(d.traits);
+    const categories = categoryNames.map((n) => `C.with${n}`);
     if (categories.length) usesCategories = true;
     out.push(
       errorClass({
         name,
         fields,
+        members,
         pipes: categories.length ? `.pipe(${categories.join(", ")})` : undefined,
         wrap:
           spec.errors?.wrap?.(d.traits ?? {}) ??
@@ -893,19 +1218,28 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         // key dictionary so opaque content (union cases, freeform maps)
         // nested in the payload decodes with the same wire mapping as
         // struct-form roots.
+        const nullable = spec.nullableTrait !== undefined && spec.nullableTrait in (m.traits ?? {});
+        // The member's trait-table pipes (a sensitive mark) move to the
+        // root with its payload, and so does the TS type they imply.
+        const rootMember: EmittedMember = { ...memberInfos(d, id)[0]!, nullable };
+        const traitPipes = traitTablePipes(rootMember);
         const rootUnionDictionary =
           spec.unionStyle === "opaque-cases" && shapes[m.target]?.type === "union"
             ? spec.unionKeyDictionary?.(m.target)
             : undefined;
         const rootPipes = [
           soleMemberRoot.rootPipe,
+          ...traitPipes,
           ...(spec.rootKeyDictionary && opIoShapes.has(id)
             ? [
                 `T.KeyDictionary(${rootUnionDictionary ? sharedKeyDictionary(rootUnionDictionary) : "KEY_DICTIONARY"})`,
               ]
             : []),
         ];
-        out.push(`export type ${name} = ${tsRef(m.target)};`);
+        const rootType =
+          (traitPipes.length ? memberTsTypeOf(rootMember, tsRef) : undefined) ??
+          `${tsRef(m.target)}${nullable ? " | null" : ""}`;
+        out.push(`export type ${name} = ${rootType};`);
         out.push(
           suspendConst({
             name,
@@ -913,7 +1247,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
             multiline: true,
             annotateIdentifier: true,
             castTo: `S.${spec.schemaType ?? "Schema"}<${name}>`,
-            expr: `${ref(m.target, i)}.pipe(${rootPipes.join(", ")})`,
+            expr: `${nullable ? `S.NullOr(${ref(m.target, i)})` : ref(m.target, i)}.pipe(${rootPipes.join(", ")})`,
           }),
         );
         return;
@@ -921,9 +1255,13 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
 
       // Paginated outputs always deliver their items member — required.
       const itemsRoot = paginatedItemsRoot.get(id);
-      const infos = memberInfos(d, id).map((info) =>
+      const allInfos = memberInfos(d, id).map((info) =>
         info.tsName === itemsRoot ? { ...info, required: true } : info,
       );
+      // An inlined request body (see ./flatten-payload.ts): the shape
+      // extends the body's struct and interface instead of copying them.
+      const spread = allInfos.find((info) => SPREAD_TRAIT in info.traits);
+      const infos = spread ? allInfos.filter((info) => info !== spread) : allInfos;
       const fields = infos.flatMap((info) =>
         interfaceField({
           name: info.tsName,
@@ -946,7 +1284,11 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       // to accept every declared member's type too, so it stays `unknown`.
       const open = ADDITIONAL_PROPERTIES_TRAIT in (d.traits ?? {});
       if (open) fields.push(`  [key: string]: unknown;`);
-      const struct = open ? `S.StructWithRest(${closed}, [S.Record(S.String, S.Unknown)])` : closed;
+      const struct = spread
+        ? `S.Extend(${ref(spread.target, i)}, ${closed})`
+        : open
+          ? `S.StructWithRest(${closed}, [S.Record(S.String, S.Unknown)])`
+          : closed;
       const structCtx = {
         id,
         isOpIo: opIoShapes.has(id),
@@ -982,7 +1324,24 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         if (!structCtx.isOpIo) {
           structBodies.set(bodyKey, { id, name });
         }
-        out.push(interfaceDecl(name, fields));
+        if (spread) {
+          // Body fields a path or query member shadows are left out.
+          const own = new Set(infos.map((info) => info.tsName));
+          const shadowed = memberInfos(shapes[spread.target] ?? {})
+            .map((m) => m.tsName)
+            .filter((n) => own.has(n));
+          const base = tsRefAt(spread.target, id);
+          const parent = shadowed.length
+            ? `Omit<${base}, ${shadowed.map((n) => JSON.stringify(n)).join(" | ")}>`
+            : base;
+          out.push(
+            fields.length
+              ? `export interface ${name} extends ${parent} {\n${fields.join("\n")}\n}`
+              : `export interface ${name} extends ${parent} {}`,
+          );
+        } else {
+          out.push(interfaceDecl(name, fields));
+        }
         out.push(
           suspendConst({
             name,
@@ -1065,9 +1424,26 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         );
       } else if (spec.unionStyle === "opaque-cases") {
         const disc = unionDiscriminator(caseTargets);
+        const dictTrait = spec.memberKeyDictionaryTrait;
+        const dictionaries = caseTargets.map((t: string) => {
+          const cd = shapes[t];
+          return dictTrait && cd?.type === "structure"
+            ? Object.fromEntries(
+                memberInfos(cd)
+                  .filter((mi) => mi.traits[dictTrait] !== undefined)
+                  .map((mi) => [mi.tsName, mi.traits[dictTrait]]),
+              )
+            : {};
+        });
+        const hasDictionaries = dictionaries.some((d) => Object.keys(d).length > 0);
+        const args = [
+          JSON.stringify(caseKeys),
+          ...(disc ? [JSON.stringify(disc)] : hasDictionaries ? ["undefined"] : []),
+          ...(hasDictionaries ? [JSON.stringify(dictionaries)] : []),
+        ];
         const unionDictionary = spec.unionKeyDictionary?.(id);
         const pipes = [
-          `T.UnionCases(${JSON.stringify(caseKeys)}${disc ? `, ${JSON.stringify(disc)}` : ""})`,
+          `T.UnionCases(${args.join(", ")})`,
           ...(unionDictionary ? [`T.KeyDictionary(${sharedKeyDictionary(unionDictionary)})`] : []),
         ];
         out.push(
@@ -1144,17 +1520,58 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       if (!decl) {
         throw new Error("SdkSpec needs either operationDecl or operation");
       }
-      const errList = [...ctx.errorNames, ...decl.commonErrorClasses];
+      const errList = [...ctx.errorNames, ...(decl.commonErrorClasses ?? [])];
       const overrides = decl.overrides?.(ctx);
       const contextType = overrides?.contextType ?? decl.contextType;
       const paginated = ctx.pagination !== undefined;
+      const streaming = !paginated && streamsOutput(ctx.op.def.traits);
+      if (streaming && !spec.streams) {
+        throw new Error(
+          `${ctx.op.id}: a server-streaming operation needs a protocol that streams; ` +
+            "set `streams: true` on the SdkSpec only if its protocol implements `stream`",
+        );
+      }
+      const streamWhen = streaming ? streamWhenOf(ctx.op) : undefined;
+      const streamLines: string[] = [];
+      if (streamWhen !== undefined) {
+        if (shapes[streamWhen.items] === undefined) {
+          throw new Error(
+            `${ctx.op.id}: ${STREAM_WHEN_TRAIT} items ${streamWhen.items} is not a shape`,
+          );
+        }
+        const inputMembers = memberInfos(shapes[ctx.op.def.__input] ?? {});
+        const fixed = Object.fromEntries(
+          Object.entries(streamWhen.input).map(([name, value]) => {
+            const member = inputMembers.find((m) => m.name === name);
+            if (member === undefined) {
+              throw new Error(
+                `${ctx.op.id}: ${STREAM_WHEN_TRAIT} input member ${name} is not in the input`,
+              );
+            }
+            return [member.tsName, value];
+          }),
+        );
+        streamLines.push(
+          `items: ${ref(streamWhen.items, indexOf.size)}`,
+          `streamInput: ${JSON.stringify(fixed)}`,
+        );
+      }
       const itemTsType = paginated
         ? paginatedItemTsType(ctx.op.def.__output, paginatedItemsPath.get(ctx.op.id) ?? "")
-        : undefined;
+        : streamWhen !== undefined
+          ? tsRef(streamWhen.items)
+          : undefined;
+      const callInput =
+        decl.callInput !== undefined &&
+        !memberInfos(shapes[ctx.op.def.__input] ?? {}).some(
+          (m) => m.tsName === decl.callInput!.member,
+        )
+          ? ` & ${decl.callInput.type}`
+          : "";
       const typeAnnotation =
         overrides?.typeAnnotation ??
-        `API.${paginated ? "PaginatedOperationMethod" : "OperationMethod"}<\n` +
-          `  ${ctx.inputName},\n` +
+        `API.${paginated ? "PaginatedOperationMethod" : streaming ? "StreamingOperationMethod" : "OperationMethod"}<\n` +
+          `  ${ctx.inputName}${callInput},\n` +
           `  ${ctx.outputTsType},\n` +
           `  ${ctx.opName}Error,\n` +
           `  ${contextType}` +
@@ -1168,10 +1585,13 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         `  input: ${ctx.inputName},\n` +
         `  output: ${ctx.outputSchema},\n` +
         `  errors: [${errList.join(", ")}],\n` +
+        (decl.serviceErrors ? `  serviceErrors: ${decl.serviceErrors},\n` : "") +
         `  protocol: ${protocol},\n` +
         (decl.retry ? `  retry: ${decl.retry},\n` : "") +
         (decl.extraConfig?.(ctx) ?? []).map((l) => `  ${l},\n`).join("") +
+        streamLines.map((l) => `  ${l},\n`).join("") +
         ctx.telemetry.map((l) => `  ${l},\n`).join("") +
+        (ctx.retryPolicy !== undefined ? `  ${ctx.retryPolicy},\n` : "") +
         (paginated ? `  pagination: ${JSON.stringify(ctx.pagination)} as const,\n` : "") +
         `}`;
       return [
@@ -1180,7 +1600,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         operationConst({
           exportName: ctx.exportName,
           typeAnnotation,
-          factory: paginated ? "API.makePaginated" : "API.make",
+          factory: paginated ? "API.makePaginated" : streaming ? "API.makeStreaming" : "API.make",
           pure,
           extraArg: paginated ? opProfile.get(ctx.op.id)?.strategy : undefined,
           config,
@@ -1413,7 +1833,17 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       extensions.push(`${key}: ${use(target[0])}.${target[1]}(${JSON.stringify(place)})`);
     }
     if (stream !== undefined) {
-      const rule = { ...stream, member: tsName(op.def.__output, stream.member) };
+      const rule: Record<string, unknown> = {
+        ...stream,
+        member: tsName(op.def.__output, stream.member),
+      };
+      if (stream.events !== undefined) {
+        // Event rules are keyed by the stream union's members.
+        const union = (shapes[op.def.__output]?.members ?? {})[stream.member]?.target;
+        rule.events = Object.fromEntries(
+          Object.entries(stream.events).map(([event, rules]) => [tsName(union, event), rules]),
+        );
+      }
       extensions.push(`hold: ${use(TX_STREAM)}.holdForStream(${JSON.stringify(rule)})`);
     }
     const spanCode =
@@ -1426,6 +1856,20 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       ...(serviceTelemetry !== undefined ? ["telemetry: TELEMETRY"] : []),
       `span: ${spanCode}`,
     ];
+  };
+
+  const serviceRetryPolicy = (() => {
+    const svc = Object.values(shapes).find((d: any) => d?.type === "service") as any;
+    const trait = svc?.traits?.[RETRY_POLICY_TRAIT];
+    return trait === undefined ? undefined : retryPolicyOf(trait, "service");
+  })();
+  const retryPolicyLine = (op: { id: string; def: any }): string | undefined => {
+    const own = op.def.traits?.[RETRY_POLICY_TRAIT];
+    const merged = {
+      ...serviceRetryPolicy,
+      ...(own === undefined ? {} : retryPolicyOf(own, op.id)),
+    };
+    return Object.keys(merged).length === 0 ? undefined : `retryPolicy: ${JSON.stringify(merged)}`;
   };
 
   for (const op of selected) {
@@ -1446,6 +1890,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         doc: oneLine(op.def.traits?.["smithy.api#documentation"]),
         pagination: op.def.__pagination,
         telemetry: telemetryLines(op),
+        retryPolicy: retryPolicyLine(op),
       }),
     );
   }
@@ -1496,6 +1941,15 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         ]),
       ),
     ];
+    // The service's error list is a value only operations read: like the
+    // protocol, a module without operations (GitHub's webhook payloads) does
+    // not import it.
+    const errorImports = [
+      ...(decl.commonErrorClasses ?? []),
+      ...(decl.serviceErrors && (spec.operation || usedProtocols.size > 0)
+        ? [decl.serviceErrors]
+        : []),
+    ].sort();
     return (
       `// AUTO-GENERATED by scripts/generate.ts${
         spec.sourceNote ? ` from ${spec.sourceNote}` : ""
@@ -1514,8 +1968,9 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       (ctx.hasPaginated && pagImports.length
         ? `import { ${pagImports.join(", ")} } from "../pagination.ts";\n`
         : "") +
-      (decl.commonErrorClasses.length
-        ? `import { ${[...decl.commonErrorClasses].sort().join(", ")} } from "../errors.ts";\n`
+      (errorImports.length ? `import { ${errorImports.join(", ")} } from "../errors.ts";\n` : "") +
+      (decl.callInput
+        ? `import type { ${decl.callInput.type} } from "${decl.callInput.from}";\n`
         : "") +
       (retryNs ? `import * as ${retryNs} from "../retry.ts";\n\n` : "\n") +
       // Re-exported so inferred provider types downstream can always name them.
@@ -1573,11 +2028,18 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   })();
   // After the header's last import (imports are hoisted either way).
   const withImport = (text: string): string => {
-    if (telemetryImports.size === 0) return text;
-    const line = [...telemetryImports]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([ns, mod]) => `import * as ${ns} from "${mod}";\n`)
-      .join("");
+    // Core's body schemas: `BinaryStream` for a binary download, `RawBody`
+    // for a binary upload.
+    const streamTypes = CORE_BODY_SCHEMAS.filter((name) => new RegExp(`\\b${name}\\b`).test(text));
+    if (telemetryImports.size === 0 && streamTypes.length === 0) return text;
+    const line =
+      [...telemetryImports]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([ns, mod]) => `import * as ${ns} from "${mod}";\n`)
+        .join("") +
+      (streamTypes.length > 0
+        ? `import { ${streamTypes.join(", ")} } from "@distilled.cloud/core/protocol-rest";\n`
+        : "");
     const last = [...text.matchAll(/^import [^;]*;\n/gm)].pop();
     if (last === undefined) return line + text;
     const at = last.index! + last[0].length;
