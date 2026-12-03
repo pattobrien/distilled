@@ -34,7 +34,7 @@ permissions:
 jobs:
   effect:
     name: Effect (${{ matrix.effect }} in the peer range)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
     strategy:
       fail-fast: false
       matrix:
@@ -78,7 +78,7 @@ jobs:
   # the newest LTS. CI already runs Node 24 (.node-version).
   node:
     name: Node ${{ matrix.node }}
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
     strategy:
       fail-fast: false
       matrix:
@@ -109,7 +109,7 @@ jobs:
 
   bun:
     name: Bun (core tests)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
     steps:
       - name: Skipped (runs in the merge queue)
         if: ${{ inputs.skip }}
@@ -143,7 +143,7 @@ jobs:
 
   workerd:
     name: workerd (the published SDKs in a Worker)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
     steps:
       - name: Skipped (runs in the merge queue)
         if: ${{ inputs.skip }}

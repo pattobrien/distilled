@@ -31,7 +31,8 @@ permissions:
 jobs:
   update:
     name: Update the lockfile to alchemy main
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    if: github.repository == 'alchemy-run/distilled'
+    runs-on: namespace-profile-linux-default
     timeout-minutes: 90
     steps:
       # The PR comes from the alchemy-version-bot app: a push with the

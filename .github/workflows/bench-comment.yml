@@ -28,9 +28,10 @@ jobs:
   comment:
     name: Comment benchmarks on the PR
     if: >-
+      github.repository == 'alchemy-run/distilled' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success'
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     # github.token, as github-actions[bot]: a workflow_run job runs in this
     # repo, so it can write even when a fork PR triggered the Benchmarks run.
     permissions:

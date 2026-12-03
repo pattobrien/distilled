@@ -34,7 +34,7 @@ permissions:
 jobs:
   typecheck:
     name: Typecheck (all packages, generated code included)
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,7 +51,7 @@ jobs:
 
   test:
     name: Test
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,7 +105,7 @@ jobs:
 
   bundlers:
     name: Bundlers
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,7 +126,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -171,7 +171,7 @@ jobs:
 
   typecheck-stacks:
     name: Typecheck (deployment stacks)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -212,7 +212,7 @@ jobs:
 
   website:
     name: Website (typecheck & static build)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -251,7 +251,7 @@ jobs:
 
   format:
     name: Check formatting
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

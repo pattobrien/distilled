@@ -41,7 +41,7 @@ jobs:
   build:
     name: Build and pack
     needs: compat
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     permissions:
       contents: read
     outputs:

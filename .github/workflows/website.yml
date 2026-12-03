@@ -79,6 +79,7 @@ jobs:
     #   - the PR carries the `deploy-website` label (opt-in — most PRs
     #     don't need a website preview, so default to skipping).
     if: >-
+      github.repository == 'alchemy-run/distilled' &&
       (github.event_name != 'pull_request' ||
        (github.event.pull_request.head.repo.full_name == github.repository &&
         contains(github.event.pull_request.labels.*.name, 'deploy-website') &&
@@ -86,7 +87,7 @@ jobs:
         github.event.action != 'unlabeled' &&
         (github.event.action != 'labeled' ||
          github.event.label.name == 'deploy-website')))
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     # A deploy takes about 4 min. Without a limit a stuck step holds the
     # runner and the deploy queue for GitHub's 6 h default.
     timeout-minutes: 20
@@ -179,8 +180,9 @@ jobs:
 
   cleanup:
     name: Cleanup
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: namespace-profile-linux-default
     if: >-
+      github.repository == 'alchemy-run/distilled' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action == 'closed' &&
         contains(github.event.pull_request.labels.*.name, 'deploy-website')) ||
